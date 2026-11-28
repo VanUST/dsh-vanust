@@ -8,12 +8,11 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 |---|---|---|---|---|
 | TASK-273 | Codex sign-in tool: codex_signin_start/status/cancel | REQ-111, REQ-112, REQ-113, REQ-114 | 0/5 | no |
 
-## active (2)
+## active (1)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-517 | Кейсы после правок: перемерить устаревшие | — | — | yes |
-| TASK-518 | Финальный батч: коммит и push | — | — | yes |
+| TASK-521 | Финальный коммит и push: зелёная ветка | — | — | yes |
 
 ## review (2)
 
@@ -22,7 +21,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-337 | Independent acceptance case: devops role and the one-live-deployment lane |  | — | no |
 | TASK-383 | Отказ board_limit: назвать причину — долг проверки и minimal viable change | — | — | yes |
 
-## done (418)
+## done (422)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -444,6 +443,10 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-513 | Приёмка вкладки плана: независимый кейс | REQ-309 | — | no |
 | TASK-515 | TESTER: браузер из .tools вместо схем в контексте | — | — | yes |
 | TASK-516 | Вкладка плана: «Reading…» навсегда — дефект или стенд? | — | — | yes |
+| TASK-517 | Кейсы после правок: перемерить устаревшие | — | — | yes |
+| TASK-518 | Финальный батч: коммит и push | — | — | yes |
+| TASK-519 | Кейс архитектуры: перепривязать и подтвердить | — | — | yes |
+| TASK-520 | GUIDE: сверить с сегодняшними правилами и вернуть verify в зелёное | — | — | yes |
 
 ## blocked (1)
 

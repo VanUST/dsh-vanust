@@ -5,7 +5,7 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-11-28
+Дата проверки: 2026-11-29
 
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
@@ -15,7 +15,8 @@ Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `ru
 
 Where the work stands: `state/views/plan.md` is the generated view of the journal — the initiatives,
 their stage, what is confirmed, what is left and the open tasks. It is a view, not a document: it is
-regenerated with the other projections and never edited by hand.
+regenerated with the other projections and never edited by hand. The panel's **Plan** tab reads it
+once, when the tab opens; only **Reload** re-reads it, and the panel never writes it.
 
 ## 1. What dsh-kit is
 
@@ -74,6 +75,7 @@ session and frozen for a turn — a prompt change needs a new session or a resta
 | `state/` | the project ledger: `req/`, `task/`, `test/`, `views/`, `events.jsonl`. Generated views are not edited by hand. |
 | `reports/` | agent evidence artifacts (gitignored); never a contract. |
 | `tests/` | acceptance tests and drivers run by `make test` and the case library. |
+| `.tools/` | the driver-side browser stack a driver script imports: `playwright-core`, `axe-core`, `@axe-core/playwright`, `pixelmatch`; its `node_modules` is gitignored, `package.json` is not. |
 | `.dsh/` | the workspace's runtime: `taskboard.json`, `rules.md`, session caches (gitignored except the board). |
 | `Makefile` | `verify`, `test`, `cases`, `pull`, `provision*`, `session*`, `harness-guard*`. |
 
@@ -182,7 +184,7 @@ preset (`ROLE_PRESETS`). Twelve declarations exist: `orchestrator` plus eleven w
 | `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
 | `reviewer` | REVIEWER | judges a diff, runs it | yes | case gate, no write/edit tools |
 | `critic` | CRITIC | attacks a running behaviour on a disposable copy | yes | no browser, no fix |
-| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write |
+| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write; no browser tool — the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) |
 | `docs` | DOCS | keeps documentation true | yes | write/edit, web, cases |
 
 Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
@@ -274,6 +276,13 @@ business outcome (separate from the requested solution), process, requirements (
 acceptance), architecture (components with an owner, contract impact), data, contracts, invariants,
 decisions, trace. `analysis_check` must pass before `delegate_task` accepts a delegation with
 `changeClass` + `analysisId` + `requirementIds` (the FR/NFR ids, not the REQ ids).
+
+**An architecture change is consulted before it starts.** Set `architectureImpact: true` when the
+change adds a component, changes a contract, changes who owns data, or brings a new external
+dependency. `delegate_task` then refuses `architect_consult_required` unless the record holds an
+`ARCH-` decision in `decisions[]`, and refuses `analysis_required` when the record names no component;
+`analysis_impact` names the requirements, components, contracts and tasks the change touches and
+reopens the record as `draft`.
 
 The record mirrors every requirement into the project ledger as a `REQ` row with criteria. A
 requirement can be marked `proven` only when a `TEST` row covering it carries a passed red and

@@ -4,7 +4,7 @@
   "title": "The Plan tab shows the whole generated plan after one read and names an empty plan",
   "requirement": "Opening the Plan tab in the Project state panel must cost exactly one read of the generated plan view (state/views/plan.md) and no command, must not re-read on a tab switch, must list the initiatives with work left with their stage and confirmed-of-total count, the decisions newest first with their initiative and the open tasks, and must name both an empty plan and a missing plan view in words instead of drawing a blank pane.",
   "kind": "scenario",
-  "status": "unverified",
+  "status": "superseded",
   "source": "agent",
   "automated": true,
   "testPath": ".tmp/panel-plan/run.mjs",
@@ -93,11 +93,22 @@
       "unit": "state"
     }
   ],
-  "revision": 1,
+  "revision": 2,
   "createdAt": "2026-11-28T17:37:06.836Z",
-  "updatedAt": "2026-11-28T17:37:06.836Z",
+  "updatedAt": "2026-11-28T21:07:37.442Z",
   "createdBy": "ux",
   "createdByKind": "agent",
-  "history": [],
-  "evidence": {}
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-28T21:07:37.442Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "the-plan-tab-shows-the-long-term-plan-in-one-read-names-an-e",
+      "reason": "The same behaviour is covered by the live case the-plan-tab-shows-the-long-term-plan-in-one-read-names-an-e, measured in Chromium on the real client.js and the real state/views/plan.md. This one was never verified (unverified), its driver lives in .tmp/panel-plan/run.mjs outside the case library, and its counters (30 initiative rows, 6 open tasks) no longer match the generated plan view (31 with unfinished requirements, 5 open tasks), so its expectation is no longer true."
+    }
+  ],
+  "evidence": {},
+  "supersededBy": "the-plan-tab-shows-the-long-term-plan-in-one-read-names-an-e",
+  "supersedeReason": "The same behaviour is covered by the live case the-plan-tab-shows-the-long-term-plan-in-one-read-names-an-e, measured in Chromium on the real client.js and the real state/views/plan.md. This one was never verified (unverified), its driver lives in .tmp/panel-plan/run.mjs outside the case library, and its counters (30 initiative rows, 6 open tasks) no longer match the generated plan view (31 with unfinished requirements, 5 open tasks), so its expectation is no longer true."
 }

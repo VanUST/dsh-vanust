@@ -3,8 +3,8 @@
 schemaVersion: 1
 initiativesWithOpenWork: 30
 initiativesListed: 10
-openTasksInJournal: 6
-openTasksListed: 6
+openTasksInJournal: 5
+openTasksListed: 5
 work:
   - id: "agent-surface-and-shell"
     title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
@@ -85,9 +85,6 @@ next:
   - id: "TASK-383"
     status: "review"
     title: "Отказ board_limit: назвать причину — долг проверки и minima…"
-  - id: "TASK-517"
+  - id: "TASK-521"
     status: "active"
-    title: "Кейсы после правок: перемерить устаревшие"
-  - id: "TASK-518"
-    status: "active"
-    title: "Финальный батч: коммит и push"
+    title: "Финальный коммит и push: зелёная ветка"
