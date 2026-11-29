@@ -6,11 +6,17 @@ Behavior: the taskboard client registers only the Tasks panel in main; the desig
   and the state panel renders Back to chat, the left-sidebar toggle and a right-column toggle (no
   third "Close right sidebar" button) whose aria-pressed and
   label ("Скрыть правую колонку" / "Показать правую колонку") reflect the ps-rail's presence.
+  The header toggle names #ps-rail with aria-controls, and #ps-rail EXISTS while the drawer is
+  closed - present but hidden - because an IDREF to an element that is absent is an axe critical
+  (aria-valid-attr-value); the shell drops the third column with .ps-no-rail so the panel looks
+  the same.
 Fails when: conversation.session.header.actions is registered again in the taskboard or designmap
   client, the taskboard header button (aria-label "Open tasks") or the designmap HeaderTrigger comes
   back, the designmap bundle registers a main-slot panel again (name: "main" / key: "designmap" /
   LivePanel) or loses the PageEditor or apply export, the panel loses Back to chat / the sidebar
-  toggle / the rail toggle and its state, or the rail stops leaving the grid when it is hidden.
+  toggle / the rail toggle and its state, the toggle stops naming #ps-rail, the rail is removed
+  from the DOM while closed (the axe critical comes back), or the rail stops leaving the grid
+  when it is hidden.
   CASE_NEGATIVE_CONTROL=expect-pre-fix flips the assertions to the pre-fix shape, which must fail on
   the fixed files (the measured red).
 Production path: plugins/taskboard/client.js, plugins/project-state-panel/client.js,
@@ -73,7 +79,13 @@ function violations() {
   if (!/const \[railOpen, setRailOpen\] = useState\(false\)/.test(panel)) found.push('the panel does not keep the evidence-rail state (railOpen) hidden by default')
   if (!/aria-pressed': !railOpen/.test(panel)) found.push('the right-column toggle does not reflect the rail state in aria-pressed')
   if (!/Скрыть правую колонку/.test(panel) || !/Показать правую колонку/.test(panel)) found.push('the right-column toggle label does not switch between "Скрыть правую колонку" and "Показать правую колонку"')
-  if (!/railOpen && drawer !== null \? h\('div', \{ className: 'ps-rail', id: 'ps-rail' \}/.test(panel)) found.push('the ps-rail is not rendered only when a detail drawer is open')
+  // The rail is PRESENT while closed and hidden, not unmounted: the header toggle names it with
+  // aria-controls, and an IDREF to an element that is absent is axe aria-valid-attr-value
+  // (critical). This is the shape REQ-306 protects; the panel only changed the render, not the
+  // navigation contract.
+  if (!/'aria-controls': 'ps-rail'/.test(panel)) found.push('the right-column toggle does not name #ps-rail with aria-controls')
+  if (!/h\('div', \{ className: 'ps-rail', id: 'ps-rail', hidden: !\(railOpen && drawer !== null\) \}/.test(panel)) found.push('the ps-rail is not present-and-hidden while the drawer is closed (the toggle would point at an absent element)')
+  if (!/className: railOpen && drawer !== null \? 'ps-shell' : 'ps-shell ps-no-rail'/.test(panel)) found.push('the shell does not drop the third column while the rail is closed')
   if (!/\.ps-shell\.ps-no-rail \{ grid-template-columns: 212px minmax\(0, 1fr\); \}/.test(panel)) found.push('the grid keeps the third column when the rail is hidden (no .ps-shell.ps-no-rail rule)')
   return found
 }

@@ -3,9 +3,9 @@ id: TEST-132
 kind: test
 title: "A plan tab reaches a requirement in two actions and a case in three"
 status: verified
-revision: 3
+revision: 4
 createdAt: 2026-11-29T12:42:53.710Z
-updatedAt: 2026-11-29T12:46:01.503Z
+updatedAt: 2026-11-29T12:55:13.643Z
 authorRole: tester
 caseId: a-plan-tab-reaches-a-requirement-in-two-actions-and-a-case-i
 command: "node docs/cases/drivers/panel-hierarchy-acceptance.mjs"

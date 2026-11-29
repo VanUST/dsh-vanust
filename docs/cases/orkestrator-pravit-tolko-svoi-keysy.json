@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "orkestrator-pravit-tolko-svoi-keysy",
+  "title": "Оркестратор правит свои кейсы, но не снимает их",
+  "requirement": "REQ-179: владелец кейса правит свои записи, но снятие остаётся полномочием владельца библиотеки. Оркестратор получает case_update (перепривязка к требованию, смена назначения) и не получает case_deprecate; чужая запись по-прежнему AUTHOR_ONLY.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/role-tools.mjs",
+  "runCommand": "node docs/cases/drivers/role-tools.mjs",
+  "steps": [
+    "Проверить карту ролей (INTAKE_TOOLS): у оркестратора ровно шесть глаголов, case_deprecate отсутствует.",
+    "Проверить строку orchestrator в README и allow-лист профиля: тот же набор без case_deprecate.",
+    "Смонтировать плагин кейсов для preset orchestrator и увидеть зарегистрированные глаголы без снятия.",
+    "Перепривязать свой кейс на другой reqId (проходит) и попробовать чужой (AUTHOR_ONLY).",
+    "node scripts/check-role-table.mjs: зелёный в обе стороны."
+  ],
+  "expected": "Оркестратор получает case_record, case_update, case_list, case_get, case_drift, case_gate; case_deprecate отсутствует в карте, README и профиле; свой кейс перепривязывается, чужой отказывает AUTHOR_ONLY; check-role-table exit 0.",
+  "tags": [
+    "test-cases",
+    "roles",
+    "authority",
+    "orchestrator",
+    "author-only"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases/test-cases.mjs",
+      "sha256": "837dace95c82e4a616532c4964bf44fb9e80b43a6751532010e3daab7806bac4"
+    },
+    {
+      "path": "plugins/test-cases/README.md",
+      "sha256": "d94299af93f13825affaa60de3fab0c8fca6a994902755390d97372b7b8e5578"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "c006f0d1a319a66c73dba626c16e21aa3731aceeed245a47e8fd4d36c8efc912"
+    }
+  ],
+  "linkedTaskId": "task-mx1urbe5-gvbw9l",
+  "reqId": "REQ-179",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+  "purpose": "implementation",
+  "testHash": "b7013970222f2e6731932de17217b8e888243ef99c19469a05c8ba78571e2881",
+  "negativeControl": "role-tools",
+  "revision": 7,
+  "createdAt": "2026-11-29T13:04:27.626Z",
+  "updatedAt": "2026-11-29T13:12:41.417Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T13:04:31.506Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-pre-fix\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T13:04:37.132Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-11-29T13:04:37.132Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Оркестратор правит только свои кейсы",
+        "requirement": "REQ-179: владелец кейса может его исправить; оркестратор получает case_update и case_deprecate для своих записей (перепривязка, назначение, снятие с причиной), а чужая запись по-прежнему AUTHOR_ONLY; карта ролей, README и профиль совпадают.",
+        "expected": "Карта ролей, README и профиль согласованы (check-role-table exit 0); оркестратор получает case_update и case_deprecate; свой кейс перепривязывается, чужой отказывает AUTHOR_ONLY.",
+        "steps": [
+          "Проверить, что карта ролей (INTAKE_TOOLS), строка orchestrator в README и allow-лист профиля называют case_update и case_deprecate.",
+          "Смонтировать плагин кейсов для preset orchestrator и увидеть case_update и case_deprecate среди зарегистрированных глаголов.",
+          "Записать кейс от orchestrator и перепривязать его на другой reqId: проходит, файл содержит новый reqId.",
+          "Записать кейс от backend и попробовать перепривязать его от orchestrator: AUTHOR_ONLY.",
+          "node scripts/check-role-table.mjs: зелёный в обе стороны."
+        ],
+        "automated": true,
+        "testPath": "plugins/test-cases/test/policy-docs.test.mjs",
+        "runCommand": "node --test plugins/test-cases/test/policy-docs.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": "expect-pre-fix",
+        "linkedTaskId": "task-mx1uio50-5hj38y"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-11-29T13:06:57.561Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Оркестратор правит свои кейсы, но не снимает их",
+        "requirement": "REQ-179: владелец кейса правит свои записи, но снятие остаётся полномочием владельца библиотеки. Оркестратор получает case_update (перепривязка к требованию, смена назначения) и не получает case_deprecate; чужая запись по-прежнему AUTHOR_ONLY.",
+        "expected": "Оркестратор получает case_record, case_update, case_list, case_get, case_drift, case_gate; case_deprecate отсутствует в карте, README и профиле; свой кейс перепривязывается, чужой отказывает AUTHOR_ONLY; check-role-table exit 0.",
+        "steps": [
+          "Проверить карту ролей (INTAKE_TOOLS): у оркестратора ровно шесть глаголов, case_deprecate отсутствует.",
+          "Проверить строку orchestrator в README и allow-лист профиля: тот же набор без case_deprecate.",
+          "Смонтировать плагин кейсов для preset orchestrator и увидеть зарегистрированные глаголы без снятия.",
+          "Перепривязать свой кейс на другой reqId (проходит) и попробовать чужой (AUTHOR_ONLY).",
+          "node scripts/check-role-table.mjs: зелёный в обе стороны."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/role-tools.mjs",
+        "runCommand": "node docs/cases/drivers/role-tools.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": "role-tools",
+        "linkedTaskId": "task-mx1urbe5-gvbw9l"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-11-29T13:12:37.902Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"role-tools\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-11-29T13:12:41.417Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx1uphrt-ink7i-1",
+      "at": "2026-11-29T13:04:31.504Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1uio50-5hj38y"
+      },
+      "control": "expect-pre-fix",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 164,
+      "commandSha256": "371a2da4bfc2d1264bedda99cb652643117e85bd8c9a9c882b66a1c1435646de",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "f994167a0bc6280039ac15ab9f59fb30f1539aad",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uphrt-ink7i-1/stdout.log",
+      "stderr": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uphrt-ink7i-1/stderr.log",
+      "summary": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uphrt-ink7i-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1upm40-jq7zi-1",
+      "at": "2026-11-29T13:04:37.131Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1uio50-5hj38y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 168,
+      "commandSha256": "371a2da4bfc2d1264bedda99cb652643117e85bd8c9a9c882b66a1c1435646de",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "f994167a0bc6280039ac15ab9f59fb30f1539aad",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1upm40-jq7zi-1/stdout.log",
+      "stderr": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1upm40-jq7zi-1/stderr.log",
+      "summary": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1upm40-jq7zi-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1uzx58-olrdj-1",
+      "at": "2026-11-29T13:12:37.900Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "1a06a279-cddf-4378-8d2a-315c2b0f0aa4",
+        "taskId": "task-mx1urbe5-gvbw9l"
+      },
+      "control": "role-tools",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79,
+      "commandSha256": "ed0ae15e4e61fe295317abaaa1aa6d233a9951047be77405628cfb18f3d8fc0a",
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-old-list-wt",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-old-list-wt",
+      "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uzx58-olrdj-1/stdout.log",
+      "stderr": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uzx58-olrdj-1/stderr.log",
+      "summary": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uzx58-olrdj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1uzzua-e0ffd-1",
+      "at": "2026-11-29T13:12:41.416Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "1a06a279-cddf-4378-8d2a-315c2b0f0aa4",
+        "taskId": "task-mx1urbe5-gvbw9l"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 86,
+      "commandSha256": "ed0ae15e4e61fe295317abaaa1aa6d233a9951047be77405628cfb18f3d8fc0a",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "f994167a0bc6280039ac15ab9f59fb30f1539aad",
+      "dirty": true,
+      "stdout": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uzzua-e0ffd-1/stdout.log",
+      "stderr": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uzzua-e0ffd-1/stderr.log",
+      "summary": "docs/cases/runs/orkestrator-pravit-tolko-svoi-keysy/mx1uzzua-e0ffd-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-11-29T13:12:41.417Z",
+    "command": "node docs/cases/drivers/role-tools.mjs",
+    "exitCode": 0,
+    "runId": "mx1uzzua-e0ffd-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "1a06a279-cddf-4378-8d2a-315c2b0f0aa4",
+      "taskId": "task-mx1urbe5-gvbw9l"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-11-29T13:12:37.902Z",
+    "runId": "mx1uzx58-olrdj-1",
+    "exitCode": 1,
+    "control": "role-tools",
+    "command": "node docs/cases/drivers/role-tools.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-old-list-wt",
+    "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "1a06a279-cddf-4378-8d2a-315c2b0f0aa4",
+      "taskId": "task-mx1urbe5-gvbw9l"
+    }
+  }
+}

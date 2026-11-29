@@ -21,7 +21,7 @@
   "tags": [
     "panel",
     "search",
-    "REQ-313",
+    "REQ-314",
     "R3"
   ],
   "surfaceFiles": [
@@ -32,7 +32,7 @@
   ],
   "linkedTaskId": "task-mx1tqzyj-x2keyl",
   "criterionId": "R3",
-  "reqId": "REQ-313",
+  "reqId": "REQ-314",
   "authorRole": "tester",
   "authorPreset": "tester",
   "authorSessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
@@ -44,9 +44,9 @@
   "realism": "The working install over the live state/views: REQ-001, TASK-001, DEC-001/DEC-004 and a real case id from cases.json; the refresh reply is a state command with lag 3 and a generatedAt time.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-11-29T13:40:00.000Z",
-  "revision": 3,
+  "revision": 5,
   "createdAt": "2026-11-29T12:43:02.049Z",
-  "updatedAt": "2026-11-29T12:46:23.797Z",
+  "updatedAt": "2026-11-29T12:55:27.642Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -63,6 +63,56 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-11-29T12:46:23.797Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Search covers the four kinds, opens their level and names an empty result",
+        "requirement": "REQ-313: search covers requirements, tasks, decisions and cases, a result opens the level it names, an empty result is named; the views-refresh button prints the lag and the generation time, and long sections page by 200 rows.",
+        "expected": "Search finds a requirement, a task, a decision (DEC-001 and DEC-004) and a case, names the level of each result, opens the level it names, and names an empty result in words; the refresh-views button prints the journal lag and the generation time; a 200-row section offers its next page and the control extends it.",
+        "steps": [
+          "Open the Plan tab on the live data.",
+          "Search an empty string that matches nothing and read the named empty result.",
+          "Search a requirement id, a task id, DEC-001, DEC-004 and a case id; read the level of each result.",
+          "Click a requirement result and check the requirement opens.",
+          "Click the views-refresh button and read the note with lag and time.",
+          "Extend a 200-row section with its page control."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx1tqzyj-x2keyl"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-11-29T12:55:13.939Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Search covers the four kinds, opens their level and names an empty result",
+        "requirement": "REQ-313: search covers requirements, tasks, decisions and cases, a result opens the level it names, an empty result is named; the views-refresh button prints the lag and the generation time, and long sections page by 200 rows.",
+        "expected": "Search finds a requirement, a task, a decision (DEC-001 and DEC-004) and a case, names the level of each result, opens the level it names, and names an empty result in words; the refresh-views button prints the journal lag and the generation time; a 200-row section offers its next page and the control extends it.",
+        "steps": [
+          "Open the Plan tab on the live data.",
+          "Search an empty string that matches nothing and read the named empty result.",
+          "Search a requirement id, a task id, DEC-001, DEC-004 and a case id; read the level of each result.",
+          "Click a requirement result and check the requirement opens.",
+          "Click the views-refresh button and read the note with lag and time.",
+          "Extend a 200-row section with its page control."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx1tqzyj-x2keyl"
+      }
     }
   ],
   "evidence": {},

@@ -93,8 +93,14 @@ export const inject = ['tools', 'systemPrompt', 'commands']
 
 /** Tools every tester role gets: the full library, including execution and evidence. */
 export const ALL_TOOLS = ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_remove', 'case_drift']
-/** The root intake set: record a human requirement, read the library and check the gate; never claim a run. */
-export const INTAKE_TOOLS = ['case_record', 'case_list', 'case_get', 'case_drift', 'case_gate']
+/**
+ * The root set: record a human requirement, read the library, check the gate, and REPAIR THE
+ * ORCHESTRATOR'S OWN RECORDS - retarget the requirement and change the purpose. Retirement
+ * (case_deprecate) is the LIBRARY OWNER'S power, not the author's: an author who can retire a case
+ * can remove the proof that judges them, so the tester keeps that verb. The author rule in
+ * case_update still refuses a foreign record (AUTHOR_ONLY), and the set never claims a run.
+ */
+export const INTAKE_TOOLS = ['case_record', 'case_update', 'case_list', 'case_get', 'case_drift', 'case_gate']
 
 /**
  * Per-preset tool policy.

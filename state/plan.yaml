@@ -73,9 +73,9 @@ decisions: 4
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
 next:
-  - id: "TASK-540"
-    status: "review"
-    title: "Приёмка иерархии и поиска на рабочей установке"
-  - id: "TASK-544"
+  - id: "TASK-550"
     status: "active"
-    title: "Батч: обход, автогенерация видов, правило уровня"
+    title: "Убрать у оркестратора снятие кейсов"
+  - id: "TASK-552"
+    status: "active"
+    title: "Пересобрать test-cases и закоммитить батч"

@@ -20,7 +20,7 @@
     "panel",
     "hierarchy",
     "live-view",
-    "REQ-313",
+    "REQ-312",
     "R1"
   ],
   "surfaceFiles": [
@@ -31,7 +31,7 @@
   ],
   "linkedTaskId": "task-mx1tqzyj-x2keyl",
   "criterionId": "R1",
-  "reqId": "REQ-313",
+  "reqId": "REQ-312",
   "authorRole": "tester",
   "authorPreset": "tester",
   "authorSessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
@@ -43,9 +43,9 @@
   "realism": "The working install (project-state 0.1.27, project-state-panel 0.1.57) over the live state/views: 304 requirements with initiative, seq 3974, panel at port 3080; measured on the real generated plan and index.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-11-29T13:40:00.000Z",
-  "revision": 3,
+  "revision": 5,
   "createdAt": "2026-11-29T12:43:01.131Z",
-  "updatedAt": "2026-11-29T12:45:38.487Z",
+  "updatedAt": "2026-11-29T12:55:27.235Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -62,6 +62,52 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-11-29T12:45:38.487Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "The plan tab opens on the live hierarchy, not a flat list",
+        "requirement": "REQ-313: the panel opens on the live hierarchy: only unfinished work is shown by default, the finished rows sit behind a counter and open with one action, and an empty plan is named in words.",
+        "expected": "The default Plan screen names the open tasks, the initiatives with work left and the requirements without proof; the finished initiatives and the requirements with proof are behind one counter and appear after one action; a missing plan is named in words.",
+        "steps": [
+          "Mount the real client.js of the working install in Chromium on the live state/views with a 25-250 ms transport.",
+          "Open the Plan tab and read the default screen: open tasks, initiatives with work left, requirements without proof.",
+          "Check the finished initiatives are collapsed and appear after one click on the counter control.",
+          "Point the panel at a missing plan and read the named empty state."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx1tqzyj-x2keyl"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-11-29T12:55:13.082Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "The plan tab opens on the live hierarchy, not a flat list",
+        "requirement": "REQ-313: the panel opens on the live hierarchy: only unfinished work is shown by default, the finished rows sit behind a counter and open with one action, and an empty plan is named in words.",
+        "expected": "The default Plan screen names the open tasks, the initiatives with work left and the requirements without proof; the finished initiatives and the requirements with proof are behind one counter and appear after one action; a missing plan is named in words.",
+        "steps": [
+          "Mount the real client.js of the working install in Chromium on the live state/views with a 25-250 ms transport.",
+          "Open the Plan tab and read the default screen: open tasks, initiatives with work left, requirements without proof.",
+          "Check the finished initiatives are collapsed and appear after one click on the counter control.",
+          "Point the panel at a missing plan and read the named empty state."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx1tqzyj-x2keyl"
+      }
     }
   ],
   "evidence": {},

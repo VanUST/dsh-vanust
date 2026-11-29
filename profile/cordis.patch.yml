@@ -490,6 +490,7 @@
               - case_get
               - case_list
               - case_record
+              - case_update
               - codex_signin_cancel
               - codex_signin_start
               - codex_signin_status
