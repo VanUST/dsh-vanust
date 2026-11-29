@@ -1799,7 +1799,10 @@ window.__ModuleLoader__.load({
           if (!openTasks.some((task) => task.id === row.id)) openTasks.push({ id: row.id, title: row.title, status: row.status, reqId: null, reqIds: [] })
         }
       }
-      const initiatives = view === null ? [] : view.initiatives.map((row) => {
+      // EVERY INITIATIVE ROW GETS THE SAME BUILT SHAPE, finished ones included: the plan view's
+      // raw row carries `requirements` as a COUNT, and a finished row rendered as a disclosure
+      // without this mapping crashed the tab (`row.requirements.map is not a function`).
+      const built = view === null ? [] : (Array.isArray(view.all) ? view.all : view.initiatives).map((row) => {
         const mine = reqs.filter((req) => req.initiative === row.id)
         const ids = new Set(mine.map((req) => req.id))
         return {
@@ -1809,10 +1812,10 @@ window.__ModuleLoader__.load({
           openTasks: openTasks.filter((task) => (task.reqId !== null && ids.has(task.reqId)) || task.reqIds.some((id) => ids.has(id))),
         }
       })
-      const withWorkIds = new Set(initiatives.map((row) => row.id))
+      const withWorkIds = new Set((view === null ? [] : view.initiatives).map((row) => row.id))
       return {
-        initiatives,
-        finished: view === null ? [] : view.all.filter((row) => !withWorkIds.has(row.id)),
+        initiatives: built.filter((row) => withWorkIds.has(row.id)),
+        finished: built.filter((row) => !withWorkIds.has(row.id)),
         openTasks,
         requirements: reqs,
         withoutProof: reqs.filter((row) => !row.proven),
@@ -1884,7 +1887,7 @@ window.__ModuleLoader__.load({
         )
       }
 
-      const jump = (kind, id, reqId) => {
+      const jump = (kind, id, reqId, initiative = null) => {
         setQuery('')
         if (kind === 'initiative') { setOpenInitiative(id); setOpenRequirement(null); setFocusId('initiative-' + id); return }
         if (kind === 'requirement' || kind === 'case') {
@@ -1896,7 +1899,7 @@ window.__ModuleLoader__.load({
           return
         }
         if (kind === 'task') { setFocusId('task-' + id); return }
-        if (kind === 'decision') { setOpenInitiative(id); setOpenRequirement(null); setFocusId('initiative-' + id); return }
+        if (kind === 'decision') { setOpenInitiative(initiative); setOpenRequirement(null); setShowRest(true); setFocusId('decision-' + id); return }
       }
 
       const matches = (() => {
@@ -1906,7 +1909,11 @@ window.__ModuleLoader__.load({
         const out = []
         for (const row of tree.requirements) if (hit(row.id) || hit(row.title)) out.push({ kind: 'requirement', id: row.id, reqId: row.id, label: row.id + ' · ' + row.title, level: 'Requirement' })
         for (const row of tree.openTasks) if (hit(row.id) || hit(row.title)) out.push({ kind: 'task', id: row.id, label: row.id + ' · ' + row.title, level: 'Task' })
-        for (const row of tree.decisions) if (hit(row.id) || hit(row.title)) out.push({ kind: 'decision', id: row.initiative, label: row.id + ' · ' + row.title, level: 'Decision' })
+        // ALL DECISIONS OF THE PLAN VIEW, finished initiatives included: DEC-001…DEC-004 all sit
+        // on finished ones, so a search limited to the live list found nothing (reported by
+        // acceptance). The result names the decision and its initiative, so the jump can open
+        // both.
+        for (const row of tree.decisions) if (hit(row.id) || hit(row.title)) out.push({ kind: 'decision', id: row.id, initiative: row.initiative, label: row.id + ' · ' + row.title, level: 'Decision' })
         for (const row of caseRows) if (hit(row.id) || hit(row.title)) out.push({ kind: 'case', id: row.id, reqId: row.reqId ?? null, label: row.id + ' · ' + row.title, level: 'Case' })
         return out.slice(0, 40)
       })()
@@ -1985,7 +1992,7 @@ window.__ModuleLoader__.load({
                 h('h4', null, 'Decisions (' + row.decisions.length + ')'),
                 row.decisions.length === 0
                   ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
-                  : h('ul', { className: 'ps-planlist' }, row.decisions.map((decision) => h('li', { key: decision.id },
+                  : h('ul', { className: 'ps-planlist' }, row.decisions.map((decision) => h('li', { key: decision.id, id: 'ps-node-decision-' + decision.id, tabIndex: -1 },
                       h('code', null, decision.id), ' ', h('b', null, decision.title), h('span', { className: 'ps-meta' }, ' · ' + decision.status)))),
                 h('h4', null, 'Open tasks (' + row.openTasks.length + ')'),
                 row.openTasks.length === 0
@@ -2022,7 +2029,7 @@ window.__ModuleLoader__.load({
               matches.length === 0
                 ? h('p', { className: 'ps-empty' }, 'Nothing in this workspace plan, requirements, decisions or cases contains "' + query.trim() + '".')
                 : h('ul', { className: 'ps-planlist' }, matches.map((entry, position) => h('li', { key: position },
-                    h('button', { type: 'button', className: 'ps-hbtn', onClick: () => jump(entry.kind, entry.id, entry.reqId) },
+                    h('button', { type: 'button', className: 'ps-hbtn', onClick: () => jump(entry.kind, entry.id, entry.reqId, entry.initiative) },
                       h('span', { className: 'ps-meta' }, entry.level), ' ', h('code', null, entry.id), ' ', h('span', null, entry.label.split('· ')[1] ?? entry.label)),
                   ))),
             ),

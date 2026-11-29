@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva",
+  "title": "Команда состояния regenerate обновляет проекции и называет ревизию журнала",
+  "requirement": "REQ-313: панель обновляет виды командой /state {\"op\":\"regenerate\"}: команда перегенерирует проекции через сервис состояния, отвечает ревизией журнала, временем генерации и списком файлов, а без новых событий ничего не пишет и говорит fresh; отсутствие журнала названо.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/project-state/test/state-command.test.mjs",
+  "runCommand": "node --test plugins/project-state/test/state-command.test.mjs",
+  "steps": [
+    "Создать рабочее пространство и сущность состояния с analysisRef, чтобы появилось событие журнала.",
+    "Вызвать /state {\"op\":\"regenerate\"} и разобрать ответ: fresh/wrote, journal, seq, generatedAt, files.",
+    "Прочитать state/views/index.json: lastSeq и generatedAt совпадают с ответом, строка REQ несёт initiative.",
+    "Вызвать regenerate повторно без новых событий: fresh=true, wrote=false, файл не изменился и не переписан.",
+    "Создать ещё одно событие и вызвать regenerate: previousSeq и lag называют, насколько виды отстали.",
+    "Вызвать regenerate в пустом рабочем пространстве без журнала: journal=\"absent\", seq=0, виды сгенерированы."
+  ],
+  "expected": "Ответ {ok, fresh, wrote, journal, seq, previousSeq, lag, generatedAt, files}; первый вызов пишет виды и называет ревизию и файлы, повторный без событий не пишет и говорит fresh, отсутствие журнала названо состоянием absent.",
+  "tags": [
+    "project-state",
+    "state-command",
+    "views",
+    "regenerate",
+    "hierarchy"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/lib/core.mjs",
+      "sha256": "9a89d86274a30e86c3249aff90fda8f61a06a090786a8392e3a88475753f5e20"
+    },
+    {
+      "path": "plugins/project-state/index.mjs",
+      "sha256": "56c526ee22b54de03f8b5072b74bb384c1ff97d14f3bae412cf869573e521475"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "3c21b6680956762e722bf2292d31bdbe290208a8c36b1eca6041659872e8d1e5"
+    }
+  ],
+  "linkedTaskId": "task-mx1sk2mm-8oq3fb",
+  "reqId": "REQ-313",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+  "purpose": "implementation",
+  "testHash": "52d59e706f6de597b47023bdd600849c1b371d5cecab537598194b1818c76a0f",
+  "negativeControl": "state-regenerate",
+  "revision": 3,
+  "createdAt": "2026-11-29T12:08:12.325Z",
+  "updatedAt": "2026-11-29T12:08:20.383Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T12:08:16.958Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"state-regenerate\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T12:08:20.383Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx1sp5v3-odimy-1",
+      "at": "2026-11-29T12:08:16.957Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1sk2mm-8oq3fb"
+      },
+      "control": "state-regenerate",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 265,
+      "commandSha256": "3bc0b6f65c3b00057c82b30c3ca07f99c7229d51198feff27d36ed10b0d35501",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "60f1fe9d1d3863066ff444ad8ae13f4885482e19",
+      "dirty": true,
+      "stdout": "docs/cases/runs/komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva/mx1sp5v3-odimy-1/stdout.log",
+      "stderr": "docs/cases/runs/komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva/mx1sp5v3-odimy-1/stderr.log",
+      "summary": "docs/cases/runs/komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva/mx1sp5v3-odimy-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1sp8ib-us0zs-1",
+      "at": "2026-11-29T12:08:20.381Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1sk2mm-8oq3fb"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 267,
+      "commandSha256": "3bc0b6f65c3b00057c82b30c3ca07f99c7229d51198feff27d36ed10b0d35501",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "60f1fe9d1d3863066ff444ad8ae13f4885482e19",
+      "dirty": true,
+      "stdout": "docs/cases/runs/komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva/mx1sp8ib-us0zs-1/stdout.log",
+      "stderr": "docs/cases/runs/komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva/mx1sp8ib-us0zs-1/stderr.log",
+      "summary": "docs/cases/runs/komanda-sostoyaniya-regenerate-obnovlyaet-proektsii-i-nazyva/mx1sp8ib-us0zs-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T12:08:16.958Z",
+    "runId": "mx1sp5v3-odimy-1",
+    "exitCode": 1,
+    "control": "state-regenerate",
+    "command": "node --test plugins/project-state/test/state-command.test.mjs",
+    "source": "negative-control",
+    "redSource": "runner",
+    "cwd": "C:\\dsh-kit",
+    "head": "60f1fe9d1d3863066ff444ad8ae13f4885482e19",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+      "taskId": "task-mx1sk2mm-8oq3fb"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T12:08:20.383Z",
+    "command": "node --test plugins/project-state/test/state-command.test.mjs",
+    "exitCode": 0,
+    "runId": "mx1sp8ib-us0zs-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+      "taskId": "task-mx1sk2mm-8oq3fb"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

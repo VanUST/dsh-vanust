@@ -6,15 +6,16 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-533 | Батч: команда обновления видов и правки панели | — | — | yes |
+| TASK-536 | Батч: поиск решений | — | — | yes |
 
-## review (1)
+## review (2)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
 | TASK-526 | Иерархия в панели: инициатива → требование → кейс | REQ-312, REQ-313, REQ-314 | — | no |
+| TASK-534 | Приёмка иерархии на сборке 3081 | REQ-312, REQ-313, REQ-314 | — | no |
 
-## done (432)
+## done (434)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -450,14 +451,10 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-530 | Второй экземпляр на 3081 с новой панелью | — | — | yes |
 | TASK-531 | Команда обновления проекций состояния | — | — | yes |
 | TASK-532 | Панель: обновление видов, решения плана, пустой план, длинные списки | — | — | yes |
+| TASK-533 | Батч: команда обновления видов и правки панели | — | — | yes |
+| TASK-535 | Поиск находит решения всех инициатив | — | — | yes |
 
-## blocked (1)
-
-| id | title | reqs | steps | chore |
-|---|---|---|---|---|
-| TASK-528 | Приёмка иерархии панели на живой версии | REQ-312, REQ-313, REQ-314 | — | no |
-
-## cancelled (98)
+## cancelled (99)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -559,3 +556,4 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-438 | Приёмка шва харнесса: обе формы и отсутствие формы в оркестраторе | REQ-296 | — | no |
 | TASK-446 | Разобрать красный delegation-basis-proof | — | — | yes |
 | TASK-514 | Роль TESTER: браузер для измерения интерфейса | — | — | yes |
+| TASK-528 | Приёмка иерархии панели на живой версии | REQ-312, REQ-313, REQ-314 | — | no |
