@@ -736,13 +736,34 @@ window.__ModuleLoader__.load({
 .ps-crumb:hover { background: var(--ps-surface-2); }
 .ps-crumb-current { font-size: 11.5px; color: var(--ps-ink); }
 .ps-navframe { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 12px; height: min(72vh, 760px); min-height: 320px; }
-.ps-navlist { overflow: auto; display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: start; gap: 2px 6px; border: 1px solid var(--ps-line); border-radius: 10px; padding: 6px; background: var(--ps-surface); }
-.ps-navitem { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 5px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: 10.5px; line-height: 1.5; padding: 1px 4px; border-radius: 6px; cursor: pointer; text-align: left; min-height: 20px; }
+.ps-navpane { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
+.ps-sortbar { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.ps-sortbtn { border: 1px solid transparent; background: transparent; color: var(--ps-muted); font: inherit; font-size: 10.5px; padding: 2px 6px; border-radius: 999px; cursor: pointer; }
+.ps-sortbtn:hover { background: var(--ps-surface-2); color: var(--ps-ink); }
+.ps-sortbtn.on { border-color: var(--ps-line-strong); background: var(--ps-surface-2); color: var(--ps-ink); }
+.ps-navlist { overflow: auto; display: block; border: 1px solid var(--ps-line); border-radius: 10px; padding: 6px; background: var(--ps-surface); }
+.ps-navgroupwrap { display: block; }
+.ps-navgrouprows { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: start; gap: 2px 6px; }
+.ps-navitem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: 8px; border-radius: 8px; cursor: pointer; text-align: left; }
+.ps-navtitle { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+.ps-navmeta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+.ps-navstage { font-size: 11.5px; color: var(--ps-muted); }
+.ps-navmeta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+/* THE TRACK IS VISIBLE AT ZERO TOO: 4 px, a solid rule colour, the same width in every row; the
+   fill is the accent. N/M sits right before the track, so the pair reads as one value. */
+.ps-navbar { flex: 0 0 64px; width: 64px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ps-ink) 45%, var(--ps-surface)); overflow: hidden; }
+.ps-navbar i { display: block; height: 100%; background: var(--ps-accent); border-radius: 999px; }
+.ps-navmeta .ps-navcount { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ps-muted); }
+.ps-navgroup { position: sticky; top: -6px; z-index: 2; margin: 8px 0 2px; padding: 3px 4px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); background: var(--ps-surface); }
+.ps-navitem > .ps-navmeta .ps-navcount { color: var(--ps-muted); }
 .ps-navitem:hover { background: var(--ps-surface-2); }
+/* THE RING IS PAINTED INSIDE THE ROW: the browser outline drew a heavy frame that escaped the
+   row's edges on the screenshot, so it is removed and 2 px of inset shadow replace it. */
+.ps-navitem:focus, .ps-navitem:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ps-accent); }
+.ps-navitem.sel:focus, .ps-navitem.sel:focus-visible { box-shadow: inset 0 0 0 2px var(--ps-accent), inset 0 0 0 1px var(--ps-line-strong); }
 .ps-navitem.sel { background: color-mix(in srgb, var(--ps-accent) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 40%, transparent); }
-.ps-navtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ps-navcount { font-variant-numeric: tabular-nums; color: var(--ps-muted); font-size: 10px; }
-.ps-navitem.sel .ps-navcount { color: var(--ps-ink); }
+.ps-navitem.sel .ps-navcount, .ps-navitem.sel .ps-navstage { color: var(--ps-ink); }
 .ps-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ps-muted); display: inline-block; }
 .ps-dot-broken { background: var(--ps-bad); }
 .ps-dot-in-work { background: var(--ps-accent); }
@@ -750,9 +771,16 @@ window.__ModuleLoader__.load({
 .ps-dot-verified { background: var(--ps-ok); }
 .ps-dot-proposed { background: var(--ps-violet); }
 .ps-dot-none { background: var(--ps-line-strong); }
-.ps-planbody { overflow: auto; min-width: 0; border: 1px solid var(--ps-line); border-radius: 10px; padding: 12px; background: var(--ps-surface); }
+.ps-planbody { overflow-y: auto; overflow-x: hidden; min-width: 0; border: 1px solid var(--ps-line); border-radius: 10px; padding: 12px; background: var(--ps-surface); }
 .ps-planbody-h { margin: 0 0 6px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
-.ps-bodyhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.ps-bodyhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; min-width: 0; }
+.ps-rrow, .ps-rbtn, .ps-rtitle, .ps-rmeta, .ps-planlist li { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.ps-rbody { overflow-wrap: anywhere; }
+/* THE RETURNED-PROOF LINE WRAPS: it inherits .ps-meta's nowrap and a case id is a long token, so
+   the line used to run past the pane's right edge. */
+.ps-returned { white-space: normal; overflow-wrap: anywhere; }
+.ps-returned code { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
+.ps-planbody .ps-meta, .ps-planbody p { overflow-wrap: anywhere; }
 .ps-bodyhead .ps-iprog-n { font-size: 14px; font-variant-numeric: tabular-nums; }
 .ps-fold { border-top: 1px solid var(--ps-line); padding: 6px 0 0; margin: 8px 0 0; }
 .ps-fold summary { cursor: pointer; font-size: 11.5px; color: var(--ps-muted); }
@@ -1987,6 +2015,15 @@ window.__ModuleLoader__.load({
     }
 
     // THE OWNER'S WORDS FOR THE FOUR STAGES. The stage itself is derived in buildHierarchy.
+    /** Russian plural for a count noun: 1 требование, 2 требования, 5 требований. */
+    function pluralRu(count, one, few, many) {
+      const mod10 = count % 10
+      const mod100 = count % 100
+      if (mod10 === 1 && mod100 !== 11) return one
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
+      return many
+    }
+
     const STAGE_LABEL = {
       proposed: 'предложено',
       'in-work': 'в работе',
@@ -2039,9 +2076,56 @@ window.__ModuleLoader__.load({
       const navigatorRows = stageFilter === null
         ? allInitiatives
         : allInitiatives.filter((row) => requirementsIn(row, stageFilter).length > 0).map((row) => ({ ...row, filteredRows: requirementsIn(row, stageFilter) }))
-      const selected = navigatorRows.find((row) => row.id === openInitiative) ?? navigatorRows[0] ?? null
+      // SORTING THE TABLE OF CONTENTS. Four modes, all of them computed from the three files
+      // already read. "Activity" is the honest one: the views carry no change time for an
+      // initiative, so it sorts by the newest case run among its requirements and says so.
+      const SORT_MODES = [
+        { id: 'stage', label: 'по стадии', title: 'Urgency: broken proof, then in work, waiting, verified, not started; inside a stage the least confirmed first' },
+        { id: 'progress', label: 'по прогрессу', title: 'Least confirmed first (confirmed of total)' },
+        { id: 'activity', label: 'по активности', title: 'Newest case run first. The generated views carry no change time for an initiative, so a case run is the only date they hold' },
+        { id: 'title', label: 'по названию', title: 'Title A to Z' },
+      ]
+      const STAGE_URGENCY = { broken: 0, 'in-work': 1, waiting: 2, verified: 3, 'not-started': 4, proposed: 5, none: 6 }
+      const progressOf = (row) => (row.requirementCount > 0 ? (typeof row.confirmed === 'number' ? row.confirmed : 0) / row.requirementCount : 0)
+      const activityOf = (row) => row.requirementRows.reduce((newest, requirement) => {
+        for (const entry of requirement.cases) {
+          const at = typeof entry.lastRun?.at === 'string' ? entry.lastRun.at : ''
+          if (at > newest) return at
+        }
+        return newest
+      }, '')
+      const sortMode = ui.sort ?? 'stage'
+      const byTitle = (left, right) => String(left.title).localeCompare(String(right.title), 'ru')
+      const ordered = [...navigatorRows].sort((left, right) => {
+        if (sortMode === 'title') return byTitle(left, right)
+        if (sortMode === 'progress') return progressOf(left) - progressOf(right) || byTitle(left, right)
+        if (sortMode === 'activity') return activityOf(right).localeCompare(activityOf(left)) || byTitle(left, right)
+        return (STAGE_URGENCY[left.stage] ?? 9) - (STAGE_URGENCY[right.stage] ?? 9) || progressOf(left) - progressOf(right) || byTitle(left, right)
+      })
+      // Headings are sticky INSIDE their own group, so a heading stays until the next group
+      // reaches the top and pushes it out; a flat list of sticky headings would pile up instead.
+      const navigatorGroups = sortMode !== 'stage'
+        ? [{ stage: null, label: null, rows: ordered }]
+        : ordered.reduce((groups, row) => {
+            const last = groups[groups.length - 1]
+            if (last !== undefined && last.stage === row.stage) last.rows.push(row)
+            else groups.push({ stage: row.stage, label: STAGE_LABEL[row.stage] + ' · ' + ordered.filter((entry) => entry.stage === row.stage).length + ' ' + pluralRu(ordered.filter((entry) => entry.stage === row.stage).length, 'инициатива', 'инициативы', 'инициатив'), rows: [row] })
+            return groups
+          }, [])
+      const selected = ordered.find((row) => row.id === openInitiative) ?? ordered[0] ?? null
       const selectedRows = selected === null ? [] : (selected.filteredRows ?? selected.requirementRows)
       const selectedRequirement = openRequirement === null ? null : selectedRows.find((row) => row.id === openRequirement) ?? null
+
+      // THE SELECTED ROW IS ALWAYS IN VIEW: when the panel opens, when the filter changes, when
+      // the sort changes and when the reader picks another initiative, the navigator scrolls so
+      // that the selected row is visible (block: nearest, so a visible row is not moved).
+      useEffect(() => {
+        if (selected === null) return
+        const node = document.getElementById('ps-node-initiative-' + selected.id)
+        if (node !== null) node.scrollIntoView({ block: 'nearest' })
+      }, [selected === null ? '' : selected.id, sortMode, ui.stage, ui.sort])
+
+
 
       // A JUMP LANDS ON THE LEVEL IT NAMES: the node is focused (tabIndex -1) and scrolled to, so
       // a keyboard user continues from there instead of at the top of a repainted pane.
@@ -2244,14 +2328,19 @@ window.__ModuleLoader__.load({
         // THE HEADER NUMBERS ARE THE NAVIGATOR'S FILTERS: pressing "22 доказательство сломалось"
         // leaves only the initiatives that have such a requirement; pressing it again clears.
         h('div', { className: 'ps-stages' },
-          [['broken', 'доказательство сломалось'], ['in-work', 'в работе'], ['waiting', 'ждут доказательства'], ['verified', 'проверено']].map(([stage, label]) =>
+          // THE HEADER COUNTS REQUIREMENTS, THE GROUP HEADINGS COUNT INITIATIVES: each number
+          // carries its unit, so the same word never means two things.
+          [['broken', 'сломано'], ['in-work', 'в работе'], ['waiting', 'ждут доказательства'], ['verified', 'проверено']].map(([stage, label]) =>
             h('button', {
               type: 'button',
               key: stage,
               className: 'ps-stagecount' + (stageFilter === stage ? ' on' : '') + (stage === 'broken' ? ' ps-stagecount-broken' : ''),
               'aria-pressed': stageFilter === stage,
+              title: tree.byStage[stage].length + ' ' + pluralRu(tree.byStage[stage].length, 'требование', 'требования', 'требований'),
               onClick: () => setUi((previous) => ({ ...previous, stage: previous.stage === stage ? null : stage, requirement: null })),
-            }, h('b', null, String(tree.byStage[stage].length)), ' ', label)),
+            },
+              h('b', null, String(tree.byStage[stage].length)),
+              ' ' + pluralRu(tree.byStage[stage].length, 'требование', 'требования', 'требований') + ' ' + label)),
         ),
         h('div', { className: 'ps-searchbar' },
           h('input', {
@@ -2283,41 +2372,66 @@ window.__ModuleLoader__.load({
           selectedRequirement === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => { setOpenRequirement(null); setFocusId('nav-' + (selected === null ? '' : selected.id)) } }, '↑ Back to requirements'),
         ),
         h('div', { className: 'ps-navframe' },
-          h('nav', {
-            className: 'ps-navlist',
-            'aria-label': 'Initiatives, one row each: stage, name, confirmed of total',
-            onKeyDown: (event) => {
-              const items = [...event.currentTarget.querySelectorAll('.ps-navitem')]
-              const at = items.indexOf(document.activeElement)
-              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault()
-                const next = at + (event.key === 'ArrowDown' ? 1 : -1)
-                if (next >= 0 && next < items.length) items[next].focus()
-              } else if (event.key === 'Escape') {
-                setUi((previous) => ({ ...previous, stage: null, requirement: null }))
-              }
+          h('div', { className: 'ps-navpane' },
+            // THE SORT SWITCH: compact, one line, the active mode pressed. Its choice lives in the
+            // panel's view state, so switching initiatives or tabs keeps it.
+            h('div', { className: 'ps-sortbar', role: 'group', 'aria-label': 'Sort the table of contents' },
+              SORT_MODES.map((mode) => h('button', {
+                key: mode.id,
+                type: 'button',
+                className: 'ps-sortbtn' + (sortMode === mode.id ? ' on' : ''),
+                'aria-pressed': sortMode === mode.id,
+                title: mode.title,
+                onClick: () => setUi((previous) => ({ ...previous, sort: mode.id })),
+              }, mode.label)),
+            ),
+            h('nav', {
+              className: 'ps-navlist',
+              'aria-label': 'Initiatives, one row each: stage, name, confirmed of total',
+              onKeyDown: (event) => {
+                const items = [...event.currentTarget.querySelectorAll('.ps-navitem')]
+                const at = items.indexOf(document.activeElement)
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault()
+                  const next = at + (event.key === 'ArrowDown' ? 1 : -1)
+                  if (next >= 0 && next < items.length) items[next].focus()
+                } else if (event.key === 'Escape') {
+                  setUi((previous) => ({ ...previous, stage: null, requirement: null }))
+                }
+              },
             },
-          },
-            navigatorRows.length === 0
-              ? h('p', { className: 'ps-empty' }, 'No initiative has a requirement at this stage. Press the number again to clear the filter.')
-              : navigatorRows.map((row) => {
-                  const total = row.requirementCount
-                  const done = typeof row.confirmed === 'number' ? row.confirmed : 0
-                  return h('button', {
-                    key: row.id,
-                    type: 'button',
-                    id: 'ps-node-initiative-' + row.id,
-                    className: 'ps-navitem' + (selected !== null && selected.id === row.id ? ' sel' : ''),
-                    'aria-current': selected !== null && selected.id === row.id ? 'true' : undefined,
-                    tabIndex: selected !== null && selected.id === row.id ? 0 : -1,
-                    title: row.title,
-                    onClick: () => { setOpenInitiative(row.id); setOpenRequirement(null) },
-                  },
-                    h('span', { className: 'ps-dot ps-dot-' + row.stage, 'aria-hidden': 'true' }),
-                    h('span', { className: 'ps-navtitle' }, row.title),
-                    h('span', { className: 'ps-navcount' }, done + '/' + total),
-                  )
-                }),
+              navigatorGroups.length === 0
+                ? h('p', { className: 'ps-empty' }, 'No initiative has a requirement at this stage. Press the number again to clear the filter.')
+                : navigatorGroups.map((group, groupIndex) => h('div', { className: 'ps-navgroupwrap', key: 'wrap-' + (group.stage ?? 'all') + '-' + groupIndex },
+                    group.stage === null
+                      ? null
+                      : h('h3', { className: 'ps-navgroup' }, group.label),
+                    h('div', { className: 'ps-navgrouprows' },
+                      group.rows.map((row) => {
+                        const total = row.requirementCount
+                        const done = typeof row.confirmed === 'number' ? row.confirmed : 0
+                        const percent = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0
+                        return h('button', {
+                          key: row.id,
+                          type: 'button',
+                          id: 'ps-node-initiative-' + row.id,
+                          className: 'ps-navitem' + (selected !== null && selected.id === row.id ? ' sel' : ''),
+                          'aria-current': selected !== null && selected.id === row.id ? 'true' : undefined,
+                          tabIndex: selected !== null && selected.id === row.id ? 0 : -1,
+                          title: row.id,
+                          onClick: () => { setOpenInitiative(row.id); setOpenRequirement(null) },
+                        },
+                          h('span', { className: 'ps-navtitle' }, row.title),
+                          h('span', { className: 'ps-navmeta' },
+                            sortMode === 'stage' ? null : h('span', { className: 'ps-navstage' }, STAGE_LABEL[row.stage]),
+                            h('span', { className: 'ps-navcount' }, done + '/' + total),
+                            h('span', { className: 'ps-navbar', role: 'img', 'aria-label': done + ' of ' + total + ' confirmed' }, h('i', { style: { width: percent + '%' } })),
+                          ),
+                        )
+                      }),
+                    ),
+                  )),
+            ),
           ),
           h('div', {
             className: 'ps-planbody',
@@ -2970,7 +3084,7 @@ window.__ModuleLoader__.load({
       // same session must not read the file again (REQ-309).
       const [plan, setPlan] = useState({ phase: 'idle' })
       // Where the owner stands in the Plan tree; survives a mode switch (see PlanMode).
-      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false, limits: {}, stage: null, openStages: {} })
+      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false, limits: {}, stage: null, openStages: {}, sort: 'stage' })
       // THE THIRD READ of the Plan tab: the case index. Same ref-token guard as the plan, so the
       // effect cannot abort its own read (the defect found in .tmp/panel-plan-read).
       const [cases, setCases] = useState({ phase: 'idle' })
