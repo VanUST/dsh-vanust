@@ -424,6 +424,20 @@ function acceptanceRefusal(result) {
 }
 
 /**
+ * The board's close rule over a task-shaped row, WITHOUT writing: the row must be in review and
+ * its result must carry a summary and at least one evidence item.
+ *
+ * ONE RULE, TWO DOORS. `closeOne` uses it for `task_close`, and the state command asks the
+ * taskboard service for it before it would accept a TASK status edit, so the state panel cannot
+ * close a row the board's close would refuse (the 2026-11-29 bypass: `status` was a hand-editable
+ * field, so /state set a task to done with no result and no evidence).
+ */
+export function closeRefusal(task) {
+  if (displayStatus(task?.status) !== 'review') return 'needs_review'
+  return acceptanceRefusal(task?.result)
+}
+
+/**
  * FR8: an explicit waiver turns a lifecycle refusal into an accepted, RECORDED decision.
  * A waiver is `{reason, by: 'human'}`: both fields are required, and only the human may waive.
  * A missing waiver leaves the gate's own code; a malformed one is `waiver_required`.
@@ -1650,9 +1664,8 @@ function createService(config, logger, hooks = {}) {
     const from = displayStatus(task.status)
     if (from === 'cancelled') return { ok: false, code: 'cancelled', task }
     if (from === 'done') return { ok: true, task, interrupted: [], errors: [], note: 'already done' }
-    if (from !== 'review') return { ok: false, code: 'needs_review', task }
     const next = fillResult(task.result, incoming)
-    const refusal = acceptanceRefusal(next)
+    const refusal = closeRefusal({ status: from, result: next })
     if (refusal !== null) return { ok: false, code: refusal, task }
     const { interrupted, errors, skipped, gone } = interruptChildren(task, input?.parentSessionId, board)
     if (errors.length > 0) return { ok: false, code: 'interrupt_failed', task, interrupted, errors }
@@ -1780,6 +1793,8 @@ function createService(config, logger, hooks = {}) {
   return {
     file,
     pathFor,
+    /** The close rule over a task-shaped row, without writing; see `closeRefusal`. */
+    closeRefusal: (task) => closeRefusal(task),
     /** One chat's board, or the whole workspace with `all`. */
     list(cwd, options = {}) {
       sweepOnLoad(cwd)

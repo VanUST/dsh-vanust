@@ -1105,6 +1105,16 @@ export function createStateService(options = {}) {
     },
   }
 
+  // THE VIEWS ARE GENERATED ARTEFACTS AND ARE NOT IN GIT. A clean clone has none, and the panel
+  // reads the files before it sends any command, so waiting for a manual /state regenerate shows
+  // an empty directory to the first reader. Kick the same generation the command runs, once, when
+  // the service is created; `skipIfFresh` keeps a warm workspace read-only (same journal revision
+  // and every manifest file present writes nothing). `ready` is the promise a caller or a test
+  // awaits, and it resolves to the same answer the command returns.
+  service.ready = Promise.resolve()
+    .then(() => service.regenerateViews({ skipIfFresh: true }))
+    .catch((error) => fail('views_failed', error instanceof Error ? error.message : String(error)))
+
   return service
 }
 

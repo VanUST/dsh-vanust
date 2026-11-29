@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "id": "vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa",
+  "title": "Виды состояния появляются при инициализации сервиса",
+  "requirement": "REQ-078: проекции views/ детерминированны и появляются сами: создание сервиса состояния без видов выполняет ту же перегенерацию, что команда, а повторная инициализация на свежих видах ничего не пишет.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/project-state/test/views-autoregen.test.mjs",
+  "runCommand": "node --test plugins/project-state/test/views-autoregen.test.mjs",
+  "steps": [
+    "Создать пустой рабочий каталог без state/views и создать в нём сервис состояния.",
+    "Дождаться service.ready и проверить, что index.json и cases.json появились без команды.",
+    "Создать второй сервис на том же каталоге со свежими видами и дождаться ready: fresh=true, wrote=false, файлы не изменились.",
+    "На чистом клоне без видов создать сервис и получить те же виды, затем повторно — fresh без записи."
+  ],
+  "expected": "Первый сервис сам генерирует виды (wrote=true, seq журнала, index.json с generatedAt); второй сервис на свежих видах отвечает fresh=true, wrote=false, files=[] и не меняет ни байты, ни mtime index.json.",
+  "tags": [
+    "project-state",
+    "views",
+    "autogeneration",
+    "init"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/lib/core.mjs",
+      "sha256": "56d2b33f480de478d462ce63fede432a3840a1b5d38490824b08a2e9f09631c1"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "3c21b6680956762e722bf2292d31bdbe290208a8c36b1eca6041659872e8d1e5"
+    }
+  ],
+  "linkedTaskId": "task-mx1tzs4s-hlhpem",
+  "reqId": "REQ-078",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+  "purpose": "implementation",
+  "testHash": "cb9d6ec9876590507a2c960ba1bb3c64fdeff78178387a4880a673880669af65",
+  "negativeControl": "views-autoregen",
+  "revision": 3,
+  "createdAt": "2026-11-29T12:47:55.698Z",
+  "updatedAt": "2026-11-29T12:48:05.356Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T12:48:00.135Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"views-autoregen\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T12:48:05.356Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx1u48ts-8ka0k-1",
+      "at": "2026-11-29T12:48:00.134Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1tzs4s-hlhpem"
+      },
+      "control": "views-autoregen",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 161,
+      "commandSha256": "1d0202b268f64aad4a6eecbdee564aa508a0da827abfeda73be1bc5b4ea235f5",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa/mx1u48ts-8ka0k-1/stdout.log",
+      "stderr": "docs/cases/runs/vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa/mx1u48ts-8ka0k-1/stderr.log",
+      "summary": "docs/cases/runs/vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa/mx1u48ts-8ka0k-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1u4cut-d2l2r-1",
+      "at": "2026-11-29T12:48:05.355Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1tzs4s-hlhpem"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 158,
+      "commandSha256": "1d0202b268f64aad4a6eecbdee564aa508a0da827abfeda73be1bc5b4ea235f5",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa/mx1u4cut-d2l2r-1/stdout.log",
+      "stderr": "docs/cases/runs/vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa/mx1u4cut-d2l2r-1/stderr.log",
+      "summary": "docs/cases/runs/vidy-sostoyaniya-poyavlyayutsya-pri-initsializatsii-servisa/mx1u4cut-d2l2r-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T12:48:00.135Z",
+    "runId": "mx1u48ts-8ka0k-1",
+    "exitCode": 1,
+    "control": "views-autoregen",
+    "command": "node --test plugins/project-state/test/views-autoregen.test.mjs",
+    "source": "negative-control",
+    "redSource": "runner",
+    "cwd": "C:\\dsh-kit",
+    "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+      "taskId": "task-mx1tzs4s-hlhpem"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T12:48:05.356Z",
+    "command": "node --test plugins/project-state/test/views-autoregen.test.mjs",
+    "exitCode": 0,
+    "runId": "mx1u4cut-d2l2r-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+      "taskId": "task-mx1tzs4s-hlhpem"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

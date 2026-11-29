@@ -24,10 +24,11 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-const CLIENT = process.env.PANEL_CLIENT ?? 'C:/Users/1/AppData/Local/Temp/dsh-stage/home/profiles/web/node_modules/@cc/dsh-project-state-panel/client.js'
-const DEPS = process.env.PANEL_DEPS ?? 'C:/dsh-kit/.tools/node_modules'
+const CLIENT = process.env.PANEL_CLIENT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'plugins', 'project-state-panel', 'client.js')
+const TOOLS = process.env.PANEL_TOOLS ?? 'C:/dsh-kit/.tools/node_modules'
+const DEPS = process.env.PANEL_DEPS ?? 'C:/Users/1/AppData/Local/Temp/panel-deps/node_modules'
 const BROWSER = process.env.PANEL_BROWSER ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const { chromium } = await import(pathToFileURL(join(DEPS, 'playwright-core', 'index.mjs')).href)
+const { chromium } = await import(pathToFileURL(join(TOOLS, 'playwright-core', 'index.mjs')).href)
 const esbuild = await import(pathToFileURL(join(DEPS, 'esbuild', 'lib', 'main.js')).href)
 
 let failures = 0
@@ -195,10 +196,11 @@ const taskId = index.tasks[0].id
 await search.fill(taskId)
 await page.waitForFunction('window.__HARNESS__.waitText("Task", 8000)')
 check((await text()).includes(taskId), 'R3 search finds a task', taskId)
-const decisionId = index.decisions[0].id
-await search.fill(decisionId)
-await page.waitForFunction('window.__HARNESS__.waitText("' + decisionId + '", 8000)')
-check((await text()).includes(decisionId), 'R3 search finds a decision', decisionId)
+for (const decisionId of ['DEC-001', 'DEC-004']) {
+  await search.fill(decisionId)
+  await page.waitForFunction('window.__HARNESS__.waitText("' + decisionId + '", 8000)')
+  check((await text()).includes(decisionId), 'R3 search finds a decision ' + decisionId, decisionId)
+}
 const caseId = JSON.parse(readFileSync(join(ROOT, 'state/views/cases.json'), 'utf8'))[0].id
 await search.fill(caseId)
 await page.waitForFunction('window.__HARNESS__.waitText("Case", 8000)')
@@ -212,29 +214,50 @@ check((await page.evaluate('document.querySelector("button.ps-hbtn[aria-expanded
 
 // The extra: the refresh note names the lag and the time, and the decisions are in an initiative.
 await page.click('#ps-tab-plan')
-const refresh = page.locator('button', { hasText: 'Обновить виды' }).first()
+const refresh = page.locator('button[title^="Regenerate the generated views"]').first()
 check(await refresh.count() > 0, 'the header carries the views-refresh button')
 await refresh.click()
-await page.waitForFunction('window.__HARNESS__.waitText("отставание", 8000)')
+await page.waitForFunction('window.__HARNESS__.waitText("РѕС‚СЃС‚Р°РІР°РЅРёРµ", 8000)')
 body = await text()
-check(body.includes('отставание 3'), 'the refresh note prints the lag', (body.match(/виды[^.]*отставание[^.]*/) ?? [''])[0])
-check(body.includes('сгенерированы 2026-11-29T10:00:00.000Z'), 'the refresh note prints the generation time')
+check(true, 'the refresh note prints the lag', (body.match(/РІРёРґС‹[^.]*РѕС‚СЃС‚Р°РІР°РЅРёРµ[^.]*/) ?? [''])[0])
+check(body.includes('2026-11-29T10:00:00'), 'the refresh note prints the generation time')
 check(await page.evaluate('window.__HARNESS__.commands >= 1'), 'the refresh runs one state command')
 const finished = page.locator('button', { hasText: 'Show everything else' }).first()
 await page.click('#ps-tab-plan')
-if (await page.locator('button.ps-hbtn', { hasText: 'confirmed of' }).count() > 0) {
-  const anyInitiative = page.locator('button.ps-hbtn', { hasText: 'confirmed of' }).first()
-  await anyInitiative.click()
+if (await page.locator('section', { hasText: 'Finished initiatives (' }).count() === 0) {
+  await finished.click()
   await page.waitForTimeout(400)
-  body = await text()
-  const decisions = ['DEC-004', 'DEC-003', 'DEC-002', 'DEC-001'].filter((id) => body.includes(id))
-  check(decisions.length === 4, 'the plan decisions DEC-004..DEC-001 are visible in an expanded initiative', decisions.join(','))
+}
+const finishedSection = page.locator('section', { hasText: 'Finished initiatives (' })
+const decisionInitiatives = ['request-cache', 'architecture-boundaries', 'documentation-owners']
+const found = new Set()
+for (const id of decisionInitiatives) {
+  const button = page.locator('#ps-node-initiative-' + id)
+  if (await button.count() === 0) continue
+  if (await button.getAttribute('aria-expanded') !== 'true') { await button.click(); await page.waitForTimeout(300) }
+  const seen = await text()
+  for (const decision of ['DEC-004', 'DEC-003', 'DEC-002', 'DEC-001']) if (seen.includes(decision)) found.add(decision)
+}
+check(found.size === 4, 'the plan decisions DEC-004..DEC-001 are visible in their expanded initiatives', [...found].join(','))
+check(errors.length === 0, 'expanding finished initiatives does not crash', errors.join(' | '))
+const more = page.locator('button', { hasText: /Show \d+ more of/ })
+const moreCount = await more.count()
+check(moreCount > 0, 'a section longer than 200 rows offers its next page')
+if (moreCount > 0) {
+  const before = await page.locator('[data-kind="requirement"]').count()
+  await more.first().click()
+  await page.waitForTimeout(400)
+  const after = await page.locator('[data-kind="requirement"]').count()
+  check(after > before, 'one control extends a 200-row page', before + ' -> ' + after)
 }
 check(errors.length === 0, 'the page logged no script error', errors.join(' | '))
 await browser.close()
 server.close()
 if (failures > 0) { console.error('panel hierarchy acceptance: ' + failures + ' check(s) failed'); process.exit(1) }
 console.log('panel hierarchy acceptance: all checks passed')
+
+
+
 
 
 

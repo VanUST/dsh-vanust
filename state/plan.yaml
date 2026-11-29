@@ -3,8 +3,8 @@
 schemaVersion: 1
 initiativesWithOpenWork: 31
 initiativesListed: 10
-openTasksInJournal: 3
-openTasksListed: 3
+openTasksInJournal: 2
+openTasksListed: 2
 work:
   - id: "agent-surface-and-shell"
     title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
@@ -73,12 +73,9 @@ decisions: 4
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
 next:
-  - id: "TASK-526"
+  - id: "TASK-540"
     status: "review"
-    title: "Иерархия в панели: инициатива → требование → кейс"
-  - id: "TASK-534"
-    status: "review"
-    title: "Приёмка иерархии на сборке 3081"
-  - id: "TASK-536"
+    title: "Приёмка иерархии и поиска на рабочей установке"
+  - id: "TASK-544"
     status: "active"
-    title: "Батч: поиск решений"
+    title: "Батч: обход, автогенерация видов, правило уровня"

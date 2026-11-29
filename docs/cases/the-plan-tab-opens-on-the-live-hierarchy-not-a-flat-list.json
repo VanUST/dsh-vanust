@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list",
+  "title": "The plan tab opens on the live hierarchy, not a flat list",
+  "requirement": "REQ-313: the panel opens on the live hierarchy: only unfinished work is shown by default, the finished rows sit behind a counter and open with one action, and an empty plan is named in words.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+  "runCommand": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+  "steps": [
+    "Mount the real client.js of the working install in Chromium on the live state/views with a 25-250 ms transport.",
+    "Open the Plan tab and read the default screen: open tasks, initiatives with work left, requirements without proof.",
+    "Check the finished initiatives are collapsed and appear after one click on the counter control.",
+    "Point the panel at a missing plan and read the named empty state."
+  ],
+  "expected": "The default Plan screen names the open tasks, the initiatives with work left and the requirements without proof; the finished initiatives and the requirements with proof are behind one counter and appear after one action; a missing plan is named in words.",
+  "tags": [
+    "panel",
+    "hierarchy",
+    "live-view",
+    "REQ-313",
+    "R1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "2280495ff1462577aecaad77914d54d3d1b2ed63ac3643224f9cdc21d383e3a7"
+    }
+  ],
+  "linkedTaskId": "task-mx1tqzyj-x2keyl",
+  "criterionId": "R1",
+  "reqId": "REQ-313",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+  "purpose": "acceptance",
+  "testHash": "df1b1469e088f1e4380280422f0614461f744a755718f8c85c751cc13ba01c3c",
+  "failsWhen": "The default screen hides a live group, paints finished rows before the toggle, needs more than one action to expand them, or shows a blank pane for an empty plan.",
+  "trigger": "An owner opens the Project state panel and selects the Plan tab.",
+  "oracle": "REQ-313 and the brief's R1: the live view shows only unfinished work, the finished rows sit behind a counter and open with one action, the empty state is named.",
+  "realism": "The working install (project-state 0.1.27, project-state-panel 0.1.57) over the live state/views: 304 requirements with initiative, seq 3974, panel at port 3080; measured on the real generated plan and index.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-11-29T13:40:00.000Z",
+  "revision": 3,
+  "createdAt": "2026-11-29T12:43:01.131Z",
+  "updatedAt": "2026-11-29T12:45:38.487Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T12:43:51.233Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T12:45:38.487Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx1ty264-tyvxm-1",
+      "at": "2026-11-29T12:43:51.230Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": "task-mx1tqzyj-x2keyl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 39820,
+      "commandSha256": "08af641c53a23ce9f3119b2d5f0de1c1cbdc7c4a6359c9313232d2137684f8c7",
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\panel-red-before-60f1fe9",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/panel-red-before-60f1fe9",
+      "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list/mx1ty264-tyvxm-1/stdout.log",
+      "stderr": "docs/cases/runs/the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list/mx1ty264-tyvxm-1/stderr.log",
+      "summary": "docs/cases/runs/the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list/mx1ty264-tyvxm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1u0qrp-mlhcf-1",
+      "at": "2026-11-29T12:45:38.486Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": "task-mx1tqzyj-x2keyl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 21885,
+      "commandSha256": "08af641c53a23ce9f3119b2d5f0de1c1cbdc7c4a6359c9313232d2137684f8c7",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list/mx1u0qrp-mlhcf-1/stdout.log",
+      "stderr": "docs/cases/runs/the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list/mx1u0qrp-mlhcf-1/stderr.log",
+      "summary": "docs/cases/runs/the-plan-tab-opens-on-the-live-hierarchy-not-a-flat-list/mx1u0qrp-mlhcf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T12:43:51.233Z",
+    "runId": "mx1ty264-tyvxm-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\panel-red-before-60f1fe9",
+    "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": "task-mx1tqzyj-x2keyl"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T12:45:38.487Z",
+    "command": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+    "exitCode": 0,
+    "runId": "mx1u0qrp-mlhcf-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": "task-mx1tqzyj-x2keyl"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

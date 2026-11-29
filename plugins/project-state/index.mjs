@@ -42,6 +42,63 @@ function workingDir(agent) {
 }
 
 /**
+ * A TASK's status is a board transition, not a state field.
+ *
+ * The state command used to accept `status` as a hand-editable TASK field, so
+ * `/state {"op":"edit",...,"patch":{"status":"done"}}` closed a task the board's `task_close`
+ * would refuse (needs_review / needs_result / needs_evidence). The rule is the board's own
+ * `closeRefusal`: the command asks the taskboard service for it, the same function `closeOne`
+ * uses. A row that would pass is still refused with `task_status_board_only`, because a
+ * state-only status write would desync the mirror; the board owns the write.
+ *
+ * @returns {{code: string, message: string}|null} the refusal, or null when this is not a TASK
+ *   status edit (the caller then proceeds normally).
+ */
+function taskStatusRefusal(ctx, task, patch) {
+  if (typeof patch?.status !== 'string') return null
+  if (patch.status !== 'done') {
+    return {
+      code: 'task_status_board_only',
+      message: 'a TASK status is changed by the taskboard, not the state command; use /taskboard task_update (or task_close) so the transition passes the board checks',
+    }
+  }
+  const board = (() => {
+    try {
+      return ctx.get?.('taskboard')
+    } catch {
+      return undefined
+    }
+  })()
+  if (typeof board?.closeRefusal !== 'function') {
+    return {
+      code: 'taskboard_unavailable',
+      message: 'the taskboard service is not mounted, so the board close checks cannot run; a TASK is closed by the board, not by the state command',
+    }
+  }
+  const summary = typeof patch.resultSummary === 'string' && patch.resultSummary.trim() !== ''
+    ? patch.resultSummary
+    : (typeof task.resultSummary === 'string' ? task.resultSummary : '')
+  const evidence = Array.isArray(patch.resultEvidence)
+    ? patch.resultEvidence
+    : (Array.isArray(task.resultEvidence) ? task.resultEvidence : [])
+  const code = board.closeRefusal({ status: task.status, result: { summary, evidence } })
+  if (typeof code === 'string' && code !== '') {
+    const why = code === 'needs_review'
+      ? 'a task closes only from review'
+      : code === 'needs_result'
+        ? 'the task has no result summary; a close needs one (needs_result)'
+        : code === 'needs_evidence'
+          ? 'the task has no evidence; a close needs at least one item (needs_evidence)'
+          : 'the board refuses this close'
+    return { code, message: `${why}; the state command cannot close a TASK - use /taskboard task_close so the board performs and checks the transition` }
+  }
+  return {
+    code: 'task_status_board_only',
+    message: 'this close would pass the board checks, but a TASK status is changed by the taskboard, not the state command; use /taskboard task_close',
+  }
+}
+
+/**
  * Publish the service and the command.
  *
  * @param ctx - host context.
@@ -138,6 +195,15 @@ export function apply(ctx, config = {}) {
           }
           if (typeof op.body === 'string') patch.body = op.body
           if (Array.isArray(op.release)) patch.release = op.release
+          // ONE DOOR FOR A TASK TRANSITION. A human edit may touch a TASK's title, scope or
+          // result; its status is the board's, and the board's close rule answers first.
+          if (typeof patch.status === 'string') {
+            const current = await service.get(cwd, id)
+            if (current?.ok !== false && current?.frontmatter?.kind === 'task') {
+              const refusal = taskStatusRefusal(ctx, current.frontmatter, patch)
+              if (refusal !== null) return { kind: 'error', text: `state: ${refusal.code}; ${refusal.message}` }
+            }
+          }
           const result = await service.update(cwd, id, patch)
           if (result?.ok === false) {
             const details = [result.code]

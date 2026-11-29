@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "id": "search-covers-the-four-kinds-opens-their-level-and-names-an",
+  "title": "Search covers the four kinds, opens their level and names an empty result",
+  "requirement": "REQ-313: search covers requirements, tasks, decisions and cases, a result opens the level it names, an empty result is named; the views-refresh button prints the lag and the generation time, and long sections page by 200 rows.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+  "runCommand": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+  "steps": [
+    "Open the Plan tab on the live data.",
+    "Search an empty string that matches nothing and read the named empty result.",
+    "Search a requirement id, a task id, DEC-001, DEC-004 and a case id; read the level of each result.",
+    "Click a requirement result and check the requirement opens.",
+    "Click the views-refresh button and read the note with lag and time.",
+    "Extend a 200-row section with its page control."
+  ],
+  "expected": "Search finds a requirement, a task, a decision (DEC-001 and DEC-004) and a case, names the level of each result, opens the level it names, and names an empty result in words; the refresh-views button prints the journal lag and the generation time; a 200-row section offers its next page and the control extends it.",
+  "tags": [
+    "panel",
+    "search",
+    "REQ-313",
+    "R3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "2280495ff1462577aecaad77914d54d3d1b2ed63ac3643224f9cdc21d383e3a7"
+    }
+  ],
+  "linkedTaskId": "task-mx1tqzyj-x2keyl",
+  "criterionId": "R3",
+  "reqId": "REQ-313",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+  "purpose": "acceptance",
+  "testHash": "df1b1469e088f1e4380280422f0614461f744a755718f8c85c751cc13ba01c3c",
+  "failsWhen": "A kind is missing from the search, a result opens the wrong level, the empty result is silent, the refresh note has no lag or time, or a section past 200 rows has no page control.",
+  "trigger": "An owner types a requirement, task, decision or case id into the Plan tab search, or refreshes the generated views.",
+  "oracle": "REQ-313 and the brief's R3 plus its extra: search across the four kinds with the level named, the empty result named, the refresh note naming lag and time, pages of 200 rows.",
+  "realism": "The working install over the live state/views: REQ-001, TASK-001, DEC-001/DEC-004 and a real case id from cases.json; the refresh reply is a state command with lag 3 and a generatedAt time.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-11-29T13:40:00.000Z",
+  "revision": 3,
+  "createdAt": "2026-11-29T12:43:02.049Z",
+  "updatedAt": "2026-11-29T12:46:23.797Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T12:45:12.782Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T12:46:23.797Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx1tzt5l-3zr7q-1",
+      "at": "2026-11-29T12:45:12.781Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": "task-mx1tqzyj-x2keyl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 39741,
+      "commandSha256": "08af641c53a23ce9f3119b2d5f0de1c1cbdc7c4a6359c9313232d2137684f8c7",
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\panel-red-before-60f1fe9",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/panel-red-before-60f1fe9",
+      "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/search-covers-the-four-kinds-opens-their-level-and-names-an/mx1tzt5l-3zr7q-1/stdout.log",
+      "stderr": "docs/cases/runs/search-covers-the-four-kinds-opens-their-level-and-names-an/mx1tzt5l-3zr7q-1/stderr.log",
+      "summary": "docs/cases/runs/search-covers-the-four-kinds-opens-their-level-and-names-an/mx1tzt5l-3zr7q-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1u1pwb-p7dfj-1",
+      "at": "2026-11-29T12:46:23.795Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": "task-mx1tqzyj-x2keyl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 21665,
+      "commandSha256": "08af641c53a23ce9f3119b2d5f0de1c1cbdc7c4a6359c9313232d2137684f8c7",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "09732f19cb1a7734353a49216ec87f3c12a38eae",
+      "dirty": true,
+      "stdout": "docs/cases/runs/search-covers-the-four-kinds-opens-their-level-and-names-an/mx1u1pwb-p7dfj-1/stdout.log",
+      "stderr": "docs/cases/runs/search-covers-the-four-kinds-opens-their-level-and-names-an/mx1u1pwb-p7dfj-1/stderr.log",
+      "summary": "docs/cases/runs/search-covers-the-four-kinds-opens-their-level-and-names-an/mx1u1pwb-p7dfj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T12:45:12.782Z",
+    "runId": "mx1tzt5l-3zr7q-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\panel-red-before-60f1fe9",
+    "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": "task-mx1tqzyj-x2keyl"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T12:46:23.797Z",
+    "command": "node docs/cases/drivers/panel-hierarchy-acceptance.mjs",
+    "exitCode": 0,
+    "runId": "mx1u1pwb-p7dfj-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": "task-mx1tqzyj-x2keyl"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

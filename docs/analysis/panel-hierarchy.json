@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-hierarchy",
-  "rev": 12,
+  "rev": 13,
   "status": "ready",
   "createdAt": "2026-11-29T11:33:05.301Z",
-  "updatedAt": "2026-11-29T12:15:51.651Z",
+  "updatedAt": "2026-11-29T12:37:41.960Z",
   "updatedBy": "agent",
   "title": "Иерархия в панели и правило различения требования и решения",
   "requestedSolution": "Три уровня в панели вместо плоских списков, живой режим по умолчанию, поиск по всем уровням и правило разделения требования и решения.",
@@ -211,6 +211,12 @@
           "role": "TESTER",
           "at": "2026-11-29T12:15:51.651Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mx1tqzyj-x2keyl",
+          "role": "TESTER",
+          "at": "2026-11-29T12:37:41.960Z",
+          "evidence": []
         }
       ]
     },
@@ -254,6 +260,12 @@
           "role": "TESTER",
           "at": "2026-11-29T12:15:51.651Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mx1tqzyj-x2keyl",
+          "role": "TESTER",
+          "at": "2026-11-29T12:37:41.960Z",
+          "evidence": []
         }
       ]
     },
@@ -279,6 +291,12 @@
           "taskId": "task-mx1sywx5-tgfuxl",
           "role": "TESTER",
           "at": "2026-11-29T12:15:51.651Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx1tqzyj-x2keyl",
+          "role": "TESTER",
+          "at": "2026-11-29T12:37:41.960Z",
           "evidence": []
         }
       ]
@@ -406,6 +424,14 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx1sywx5-tgfuxl -> R1, R2, R3"
+    },
+    {
+      "revision": 13,
+      "at": "2026-11-29T12:37:41.960Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1tqzyj-x2keyl -> R1, R2, R3"
     }
   ]
 }
