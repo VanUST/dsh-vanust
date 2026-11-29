@@ -2,11 +2,14 @@
 
 GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`.
 
-## active (1)
+## active (4)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-536 | Батч: поиск решений | — | — | yes |
+| TASK-539 | Кэш префикса: измерение по логам сессий | — | — | yes |
+| TASK-540 | Приёмка иерархии и поиска на рабочей установке | REQ-312, REQ-313, REQ-314 | — | no |
+| TASK-541 | Закрыть обход проверок доски через состояние | — | — | yes |
+| TASK-542 | Виды состояния — не в git | — | — | yes |
 
 ## review (2)
 
@@ -15,7 +18,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-526 | Иерархия в панели: инициатива → требование → кейс | REQ-312, REQ-313, REQ-314 | — | no |
 | TASK-534 | Приёмка иерархии на сборке 3081 | REQ-312, REQ-313, REQ-314 | — | no |
 
-## done (434)
+## done (437)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -453,6 +456,9 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-532 | Панель: обновление видов, решения плана, пустой план, длинные списки | — | — | yes |
 | TASK-533 | Батч: команда обновления видов и правки панели | — | — | yes |
 | TASK-535 | Поиск находит решения всех инициатив | — | — | yes |
+| TASK-536 | Батч: поиск решений | — | — | yes |
+| TASK-537 | Проверка после перезапуска: версии, дрейф, виды | — | — | yes |
+| TASK-538 | Дыры функционала и цена записей | — | — | yes |
 
 ## cancelled (99)
 

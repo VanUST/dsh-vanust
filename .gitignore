@@ -52,3 +52,11 @@ designmap/manifest.json
 # Case-run evidence: logs, driver summaries and artifacts. The CASE files are the source of
 # truth and stay in git; a run is derived output and is pruned by the runner (last 20 per case).
 docs/cases/runs/
+
+# Generated state views: every projection under state/views/ is rebuilt from the journal
+# and the tracked rows (state/events.jsonl, state/req, state/task, state/test) either by
+# the server on start or by the state command's {"op":"regenerate"}, so a committed copy
+# keeps no fact of its own. Measured over the last twenty commits: 143 of 507 record
+# writes touched these files (28%), and each write added a diff that drowned the changes
+# that matter.
+state/views/
