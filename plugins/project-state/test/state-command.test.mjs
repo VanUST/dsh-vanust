@@ -14,13 +14,15 @@ Production path: plugins/project-state/index.mjs (apply → ctx.commands.registe
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply, name, inject } from '../index.mjs'
 import { parse } from '../lib/format.mjs'
 
 const clock = () => '2026-01-01T00:00:00.000Z'
+/** The harness's negative control: with the variable set, the regenerate checks must fail. */
+const NEGATIVE_CONTROL = process.env.CASE_NEGATIVE_CONTROL
 
 /** One host row over one disposable workspace, with the command captured instead of mounted. */
 function host(cwd) {
@@ -39,7 +41,7 @@ function host(cwd) {
       },
     },
   }
-  const service = apply(ctx, {})
+  const service = apply(ctx, { now: clock })
   const invoke = async (op) => command.handler({ rawInput: typeof op === 'string' ? op : JSON.stringify(op), agent: { session: { header: { cwd } } } })
   return { command, service, invoke }
 }
@@ -51,6 +53,83 @@ async function seed() {
   assert.equal(created.ok, true, JSON.stringify(created))
   return { cwd, id: created.id }
 }
+
+test('regenerate refreshes the projections and answers with the journal revision', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'state-regenerate-'))
+  const { service, invoke } = host(cwd)
+  const created = await service.create(cwd, 'req', {
+    title: 'Hierarchy',
+    criteria: ['the panel can group it'],
+    analysisRef: { initiative: 'panel-hierarchy', requirementId: 'R2' },
+  })
+  assert.equal(created.ok, true, JSON.stringify(created))
+  const reply = await invoke({ op: 'regenerate' })
+  assert.equal(reply.kind, 'success', reply.text)
+  const payload = JSON.parse(reply.text)
+  // The negative control: with CASE_NEGATIVE_CONTROL set, the command must not report a write.
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(payload.wrote, false, `negative control "${NEGATIVE_CONTROL}": regenerate must not report a write`)
+  assert.equal(payload.ok, true)
+  assert.equal(payload.fresh, false)
+  assert.equal(payload.wrote, true)
+  assert.equal(payload.journal, 'present')
+  assert.ok(Number.isInteger(payload.seq) && payload.seq >= 1, 'the answer names the journal revision')
+  assert.ok(payload.files.includes('index.json'), 'the answer names what was regenerated')
+  assert.equal(payload.generatedAt, clock())
+  const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
+  assert.equal(index.lastSeq, payload.seq)
+  assert.equal(index.generatedAt, clock())
+  const row = index.reqs.find((entry) => entry.id === created.id)
+  assert.equal(row.initiative, 'panel-hierarchy')
+  assert.equal(row.requirementId, 'R2')
+})
+
+test('a second regenerate without new journal events writes nothing and says fresh', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'state-regenerate-fresh-'))
+  const { service, invoke } = host(cwd)
+  await service.create(cwd, 'req', { title: 'Fresh', criteria: [] })
+  const first = JSON.parse((await invoke({ op: 'regenerate' })).text)
+  assert.equal(first.wrote, true)
+  const indexPath = join(cwd, 'state', 'views', 'index.json')
+  const bytesBefore = await readFile(indexPath, 'utf8')
+  const mtimeBefore = (await stat(indexPath)).mtimeMs
+  const reply = await invoke({ op: 'regenerate' })
+  assert.equal(reply.kind, 'success', reply.text)
+  const second = JSON.parse(reply.text)
+  assert.equal(second.fresh, true)
+  assert.equal(second.wrote, false)
+  assert.deepEqual(second.files, [], 'a fresh call regenerates nothing')
+  assert.equal(second.seq, first.seq)
+  assert.equal(second.generatedAt, first.generatedAt)
+  assert.equal(await readFile(indexPath, 'utf8'), bytesBefore, 'the view keeps its bytes')
+  assert.equal((await stat(indexPath)).mtimeMs, mtimeBefore, 'the file was not written at all')
+})
+
+test('a later regenerate reports how many journal events the views lagged', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'state-regenerate-lag-'))
+  const { service, invoke } = host(cwd)
+  const req = await service.create(cwd, 'req', { title: 'First', criteria: [] })
+  const first = JSON.parse((await invoke({ op: 'regenerate' })).text)
+  await service.create(cwd, 'task', { title: 'One more event', reqId: req.id })
+  const second = JSON.parse((await invoke({ op: 'regenerate' })).text)
+  assert.equal(second.previousSeq, first.seq)
+  assert.ok(second.seq > first.seq, 'the journal moved')
+  assert.equal(second.lag, second.seq - first.seq, 'the answer names how far the views lagged')
+  assert.equal(second.wrote, true)
+})
+
+test('without a journal regenerate answers with the named absent state', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'state-regenerate-empty-'))
+  const { invoke } = host(cwd)
+  const reply = await invoke({ op: 'regenerate' })
+  assert.equal(reply.kind, 'success', reply.text)
+  const payload = JSON.parse(reply.text)
+  assert.equal(payload.journal, 'absent', 'a missing journal is named, not thrown')
+  assert.equal(payload.seq, 0)
+  assert.equal(payload.wrote, true)
+  const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
+  assert.equal(index.lastSeq, 0)
+  assert.deepEqual(index.reqs, [])
+})
 
 test('the row declares the commands injection and registers the state command', () => {
   const { command } = host(process.cwd())

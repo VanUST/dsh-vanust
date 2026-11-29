@@ -3,8 +3,8 @@
 schemaVersion: 1
 initiativesWithOpenWork: 31
 initiativesListed: 10
-openTasksInJournal: 2
-openTasksListed: 2
+openTasksInJournal: 3
+openTasksListed: 3
 work:
   - id: "agent-surface-and-shell"
     title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
@@ -76,6 +76,9 @@ next:
   - id: "TASK-526"
     status: "review"
     title: "Иерархия в панели: инициатива → требование → кейс"
-  - id: "TASK-527"
+  - id: "TASK-528"
+    status: "blocked"
+    title: "Приёмка иерархии панели на живой версии"
+  - id: "TASK-533"
     status: "active"
-    title: "Батч: иерархия в панели и виды"
+    title: "Батч: команда обновления видов и правки панели"

@@ -5,9 +5,10 @@
  *   machine-readable `index.json` that the future panel consumes instead of parsing markdown.
  *
  * DETERMINISM
- *   Every list is sorted by id, every section has a fixed order and no wall-clock appears in
- *   the output. Regenerating from unchanged state therefore produces identical bytes, which is
- *   what lets `verify()` detect a hand edit through the hash manifest.
+ *   Every list is sorted by id and every section has a fixed order. The one wall-clock field is
+ *   `index.json.generatedAt`, and it is STICKY to the journal revision: regeneration keeps the
+ *   timestamp already recorded for that revision, so unchanged state still produces identical
+ *   bytes — which is what lets `verify()` detect a hand edit through the hash manifest.
  *
  * WHAT THIS MODULE DOES NOT DO
  *   It never writes: the core owns the files under `state/views/`. It also never parses the
@@ -93,10 +94,13 @@ export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [] }
 }
 
 /** The machine-readable contract (stable ids, no prose). */
-export function renderIndex(model, { lastSeq = 0 } = {}) {
+export function renderIndex(model, { lastSeq = 0, generatedAt = null } = {}) {
   const index = {
     schemaVersion: INDEX_SCHEMA_VERSION,
+    // The journal revision these views were built from; the panel compares it with the journal
+    // it sees to say how far the views lag. `generatedAt` is the time of that generation.
     lastSeq,
+    generatedAt,
     counts: {
       req: model.reqs.length,
       task: model.tasks.length,
@@ -631,7 +635,7 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }) {
 export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
   return {
-    'index.json': renderIndex(model, { lastSeq }),
+    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null }),
     'cases.json': renderCasesIndex(options.cases ?? [], model),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),
     'board.md': renderBoard(model),

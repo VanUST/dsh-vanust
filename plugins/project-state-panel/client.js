@@ -1873,15 +1873,13 @@ window.__ModuleLoader__.load({
         return h('div', null,
           h('p', { className: 'ps-kicker' }, 'Plan'),
           h(Alert, { code: plan.code }, plan.message),
-          h('button', { type: 'button', className: 'ps-btn small', onClick: reload }, 'Read it again'),
         )
       }
       if (plan.phase === 'empty') {
         return h('div', null,
           h('p', { className: 'ps-kicker' }, 'Plan'),
-          h(Empty, { title: 'No generated plan in this workspace' },
-            h('p', null, 'Expected ', h('code', null, PLAN_VIEW_PATH), '. The state core writes it with ', h('code', null, 'regenerateViews()'), ' from docs/analysis/*.json and the journal; the panel never creates it.'),
-            h('button', { type: 'button', className: 'ps-btn small', onClick: reload }, 'Read it again'),
+          h(Empty, { title: 'This workspace has no generated plan yet' },
+            h('p', null, 'The long-term plan is a projection of the analysis records and the journal, and the state core has not written it for this workspace. The panel never creates it; “Обновить виды” in the header asks the core to build it.'),
           ),
         )
       }
@@ -1912,6 +1910,23 @@ window.__ModuleLoader__.load({
         for (const row of caseRows) if (hit(row.id) || hit(row.title)) out.push({ kind: 'case', id: row.id, reqId: row.reqId ?? null, label: row.id + ' · ' + row.title, level: 'Case' })
         return out.slice(0, 40)
       })()
+
+      // LONG LISTS ARE PAGED, NOT PAINTED: the first 200 rows and a button that says how many are
+      // left and how many there are. The heading keeps the honest total.
+      const PAGE = 200
+      const page = (rows, key) => {
+        const limit = (ui.limits !== null && ui.limits !== undefined && typeof ui.limits[key] === 'number') ? ui.limits[key] : PAGE
+        return {
+          shown: rows.slice(0, limit),
+          more: rows.length > limit
+            ? h('button', {
+                type: 'button',
+                className: 'ps-btn small',
+                onClick: () => setUi((previous) => ({ ...previous, limits: { ...(previous.limits ?? {}), [key]: limit + PAGE } })),
+              }, 'Show ' + Math.min(PAGE, rows.length - limit) + ' more of ' + rows.length)
+            : null,
+        }
+      }
 
       const requirementPanel = (row) => {
         if (openRequirement !== row.id) return null
@@ -2031,7 +2046,7 @@ window.__ModuleLoader__.load({
           h('p', { className: 'ps-meta' }, 'A requirement is proven when one of its cases has a green last run.'),
           tree.withoutProof.length === 0
             ? h('p', { className: 'ps-empty' }, 'Every requirement in this index has a case with a green last run.')
-            : tree.withoutProof.map(requirementRow),
+            : h('div', null, page(tree.withoutProof, 'withoutProof').shown.map(requirementRow), page(tree.withoutProof, 'withoutProof').more),
         ),
         h('section', { className: 'ps-plansec' },
           h('button', {
@@ -2045,12 +2060,14 @@ window.__ModuleLoader__.load({
                 h('h3', null, 'Finished initiatives (' + tree.finished.length + ')'),
                 tree.finished.length === 0
                   ? h('p', { className: 'ps-empty' }, 'No initiative is finished.')
-                  : h('ul', { className: 'ps-planlist' }, tree.finished.map((row) => h('li', { key: row.id },
-                      h('code', null, row.id), ' ', h('b', null, row.title), h('span', { className: 'ps-meta' }, ' · ' + row.stage + ' · ' + row.confirmed + ' of ' + row.requirements)))),
+                  // A FINISHED INITIATIVE IS STILL AN INITIATIVE: it expands to its requirements,
+                  // its decisions and its open tasks, which is the only way the plan's decisions
+                  // (all four belong to finished initiatives) can be read in the panel.
+                  : h('div', null, page(tree.finished, 'finished').shown.map(initiativeRow), page(tree.finished, 'finished').more),
                 h('h3', null, 'Requirements with proof (' + tree.withProof.length + ')'),
                 tree.withProof.length === 0
                   ? h('p', { className: 'ps-empty' }, 'No requirement has a case with a green run yet.')
-                  : tree.withProof.map(requirementRow),
+                  : h('div', null, page(tree.withProof, 'withProof').shown.map(requirementRow), page(tree.withProof, 'withProof').more),
               )
             : null,
         ),
@@ -2663,7 +2680,7 @@ window.__ModuleLoader__.load({
       // same session must not read the file again (REQ-309).
       const [plan, setPlan] = useState({ phase: 'idle' })
       // Where the owner stands in the Plan tree; survives a mode switch (see PlanMode).
-      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false })
+      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false, limits: {} })
       // THE THIRD READ of the Plan tab: the case index. Same ref-token guard as the plan, so the
       // effect cannot abort its own read (the defect found in .tmp/panel-plan-read).
       const [cases, setCases] = useState({ phase: 'idle' })
@@ -2891,6 +2908,10 @@ window.__ModuleLoader__.load({
       // board (which owns the row), the mirror moves the TASK and the projections, and the
       // panel re-reads index.json. A refusal is quoted with its code, never swallowed.
       const [statusNotice, setStatusNotice] = useState(null)
+      // THE VIEWS REFRESH. The answer names the state in one line: fresh, or how many journal
+      // events the views were behind, and when they were generated.
+      const [viewsBusy, setViewsBusy] = useState(false)
+      const [viewsNote, setViewsNote] = useState(null)
       const [statusBusy, setStatusBusy] = useState(null)
       useEffect(() => {
         // A REFUSAL STAYS. An error that erased itself after nine seconds left the owner with
@@ -2900,6 +2921,47 @@ window.__ModuleLoader__.load({
         const timer = setTimeout(() => setStatusNotice(null), 9000)
         return () => clearTimeout(timer)
       }, [statusNotice])
+      const refreshViews = useCallback(() => {
+        if (typeof sessionId !== 'string' || sessionId === '') return
+        setViewsBusy(true)
+        runStateCommand(remote, sessionId, { op: 'regenerate' }).then(
+          (result) => {
+            setViewsBusy(false)
+            if (result.ok !== true) {
+              setViewsNote({ text: 'виды не обновлены: ' + (result.code ?? 'refused'), title: result.message ?? '' })
+              setStatusNotice({ tone: 'bad', code: result.code ?? null, message: 'the views were not regenerated: ' + (result.message ?? result.code ?? 'refused') })
+              return
+            }
+            const payload = result.payload ?? {}
+            const generated = typeof payload.generatedAt === 'string' ? payload.generatedAt : ''
+            const when = generated === '' ? '' : ' · сгенерированы ' + generated
+            const lag = typeof payload.lag === 'number' ? payload.lag : 0
+            const files = Array.isArray(payload.files) ? payload.files.length : 0
+            const plural = (n, one, few, many) => {
+              const mod10 = n % 10
+              const mod100 = n % 100
+              if (mod10 === 1 && mod100 !== 11) return one
+              if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
+              return many
+            }
+            const text = payload.fresh === true
+              ? 'виды свежие: новых событий журнала нет' + when
+              : 'виды обновлены: ' + files + ' ' + plural(files, 'файл', 'файла', 'файлов')
+                + (lag > 0 ? ', отставание ' + lag + ' ' + plural(lag, 'событие', 'события', 'событий') : ', отставания нет') + when
+            setViewsNote({ text, title: Array.isArray(payload.files) ? payload.files.join(', ') : '' })
+            setStatusNotice({ tone: 'ok', code: null, message: text })
+            // ONE RE-READ PER VIEW: index.json now; plan.md and cases.json re-read when the Plan
+            // tab is the open one (their effect is keyed on the same token and the tab).
+            setReloadToken((value) => value + 1)
+          },
+          (error) => {
+            setViewsBusy(false)
+            setViewsNote({ text: 'виды не обновлены: команда не ответила', title: errorText(error) })
+            setStatusNotice({ tone: 'bad', code: 'views_refresh_failed', message: errorText(error) })
+          },
+        )
+      }, [remote, sessionId])
+
       const changeStatus = useCallback((taskId, status, reason = '') => {
         if (typeof sessionId !== 'string' || sessionId === '') return
         const before = (dataRef.current?.index?.tasks ?? []).find((row) => row.id === taskId)?.status
@@ -3121,7 +3183,17 @@ window.__ModuleLoader__.load({
               onClick: () => setRailOpen((value) => !value),
             }, h(RightColumnIcon, { size: 16 })),
           ),
-          h('button', { type: 'button', className: 'ps-btn small', onClick: () => setReloadToken((value) => value + 1), disabled: data.phase === 'loading' || data.phase === 'refreshing', title: 'Re-read state/views and the entity files' }, 'Reload'),
+          // ONE REFRESH BUTTON, NOT TWO. It runs the state core's own command (the same transport
+          // the status write and the Edit tab use), reports what came back, and then re-reads each
+          // view ONCE: index.json here, plan.md and cases.json when the Plan tab is open.
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            onClick: refreshViews,
+            disabled: viewsBusy || data.phase === 'loading',
+            title: 'Regenerate the generated views from the entities and the journal, then re-read them',
+          }, viewsBusy ? 'Обновляю виды…' : 'Обновить виды'),
+          viewsNote === null ? null : h('span', { className: 'ps-meta', title: viewsNote.title }, viewsNote.text),
         ),
         filter === null ? null : h('div', { className: 'ps-filterbar', role: 'status' },
           h(TypeChip, { kind: 'req', id: filter, static: true }),
@@ -3228,7 +3300,10 @@ window.__ModuleLoader__.load({
           ),
         ) : null,
         h('p', { className: 'ps-visually-hidden', 'aria-live': 'polite' },
-          filter === null ? 'No requirement filter.' : `Filtered by ${filter}.`,
+          // THE REGION STAYS (a live region must exist before its text), but it says nothing while
+          // no filter is set: an empty text is not an announcement, and the phrase read as noise on
+          // every tab.
+          filter === null ? '' : `Filtered by ${filter}.`,
         ),
       )
     }

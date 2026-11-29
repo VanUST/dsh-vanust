@@ -6,7 +6,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-527 | Батч: иерархия в панели и виды | — | — | yes |
+| TASK-533 | Батч: команда обновления видов и правки панели | — | — | yes |
 
 ## review (1)
 
@@ -14,7 +14,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 |---|---|---|---|---|
 | TASK-526 | Иерархия в панели: инициатива → требование → кейс | REQ-312, REQ-313, REQ-314 | — | no |
 
-## done (427)
+## done (432)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -445,6 +445,17 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-523 | Ворота в установленной сборке 0.1.88 | — | — | yes |
 | TASK-524 | Данные для иерархии панели: что уже есть | — | — | yes |
 | TASK-525 | Виды для иерархии: инициатива в требовании и индекс кейсов | REQ-312 | — | no |
+| TASK-527 | Батч: иерархия в панели и виды | — | — | yes |
+| TASK-529 | Критика панели: чего не хватает и что блокирует | — | — | yes |
+| TASK-530 | Второй экземпляр на 3081 с новой панелью | — | — | yes |
+| TASK-531 | Команда обновления проекций состояния | — | — | yes |
+| TASK-532 | Панель: обновление видов, решения плана, пустой план, длинные списки | — | — | yes |
+
+## blocked (1)
+
+| id | title | reqs | steps | chore |
+|---|---|---|---|---|
+| TASK-528 | Приёмка иерархии панели на живой версии | REQ-312, REQ-313, REQ-314 | — | no |
 
 ## cancelled (98)
 

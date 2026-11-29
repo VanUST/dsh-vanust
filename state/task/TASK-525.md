@@ -3,15 +3,14 @@ id: TASK-525
 kind: task
 title: "Виды для иерархии: инициатива в требовании и индекс кейсов"
 status: done
-revision: 8
+revision: 9
 createdAt: 2026-11-29T11:37:58.066Z
-updatedAt: 2026-11-29T11:45:06.319Z
+updatedAt: 2026-11-29T12:04:20.609Z
 boardId: task-mx1rm65s-foy3ei
 nonScope: ["Не менять панель (client.js) — следующая задача.", "Не менять схему записи анализа и журнал."]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: cb9ebcbb-b716-4ef9-a4b0-21f5da23a770
 preset: backend
 reqId: REQ-312
 reqIds: [REQ-312]
@@ -19,11 +18,6 @@ resultEvidence: ["state/views/index.json: 271 550 → 290 185 B (+18 635 при 
 resultSummary: "Виды для иерархии готовы и доказаны: требование несёт инициативу (303 из 303), появился индекс кейсов с последним прогоном и пометками, индекс вырос на 18,6 КБ при лимите 25."
 role: BACKEND
 scope: [plugins/project-state/lib/views.mjs, plugins/project-state/test/]
-sessions:
-  - sessionId: cb9ebcbb-b716-4ef9-a4b0-21f5da23a770
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
 ---
 
 Дай панели данные для иерархии «инициатива → требование → кейс» на уровне генератора видов. Сейчас инициатива в строке требования не выводится, хотя модель её вычисляет (из-за этого первый уровень требует 303 чтений файлов state/req/*.md), а индекса кейсов нет вовсе (третий уровень стоит 120 чтений и почти мегабайт). Сделай: (1) в строку REQ в state/views/index.json добавь поля initiative и requirementId (аддитивно); (2) добавь генерируемый вид state/views/cases.json: id, title, status, reqId, linkedTaskId, automated, последний прогон (runId, mode, exitCode, at, passed) и число прогонов; при двух носителях прогонов (встроенный runs[] и каталог runs/) выбери один, назови выбор и причину; (3) приложи размеры до и после и сколько требований получили связь с инициативой; (4) тесты: строка REQ содержит инициативу, индекс кейсов содержит все 120 кейсов, кейс без reqId виден с пометкой; (5) прогони набор project-state, приложи коды. Верни: что изменилось, размеры, коды, что осталось.

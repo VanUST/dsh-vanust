@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-hierarchy",
-  "rev": 7,
+  "rev": 10,
   "status": "ready",
   "createdAt": "2026-11-29T11:33:05.301Z",
-  "updatedAt": "2026-11-29T11:53:49.313Z",
+  "updatedAt": "2026-11-29T11:59:44.529Z",
   "updatedBy": "agent",
   "title": "Иерархия в панели и правило различения требования и решения",
   "requestedSolution": "Три уровня в панели вместо плоских списков, живой режим по умолчанию, поиск по всем уровням и правило разделения требования и решения.",
@@ -94,6 +94,17 @@
         "AC-2: Запись анализа предупреждает о решении без отвергнутой альтернативы, но не блокирует работу."
       ],
       "status": "planned"
+    },
+    {
+      "id": "R5",
+      "kind": "FR",
+      "text": "Упавшее доказательство возвращает то же требование в работу, а не создаёт новое.",
+      "acceptance": [
+        "AC-1: Требование, у которого кейс перестал быть verified, видно как требующее работы — в плане и в панели, без нового требования.",
+        "AC-2: Возврат в работу не создаёт ни новой записи анализа, ни новой строки плана.",
+        "AC-3: Инициатива такого требования снова попадает в раздел «с работой»."
+      ],
+      "status": "planned"
     }
   ],
   "architecture": {
@@ -159,6 +170,11 @@
       "id": "I-DECISION-VS-REQ",
       "text": "Требование проверяется прогоном; решение объясняет выбор и называет отвергнутую альтернативу, иначе оно переписывает требование.",
       "scope": "analysis"
+    },
+    {
+      "id": "I-REOPEN-ON-REGRESSION",
+      "text": "Требование доказано только пока его кейс verified: упавшее доказательство возвращает то же требование в работу, новое не создаётся.",
+      "scope": "analysis"
     }
   ],
   "decisions": [],
@@ -185,9 +201,9 @@
       "status": "planned",
       "tasks": [
         {
-          "taskId": "task-mx1rv9h7-6izo6z",
-          "role": "UX/UI",
-          "at": "2026-11-29T11:45:01.679Z",
+          "taskId": "task-mx1se6on-htcb9v",
+          "role": "TESTER",
+          "at": "2026-11-29T11:59:44.529Z",
           "evidence": []
         }
       ]
@@ -210,15 +226,21 @@
           "role": "BACKEND",
           "at": "2026-11-29T11:50:00.000Z",
           "evidence": [
-            "state/views/index.json: 271 550 → 290 185 B; строка REQ несёт initiative и requirementId у 303 из 303.",
-            "Новый вид state/views/cases.json 37 435 B: 121 кейс, последний прогон и число записанных прогонов, пометки missing 54 / linked 63 / unknown 4.",
-            "Продуктовая генерация exit 0, deterministic True; набор project-state 46/46 exit 0; кейс verified, красный mx1rtpu4-kx9bg exit 1 и зелёный mx1rtsq1-3sda0 exit 0."
+            "Виды: state/views/index.json +18 635 B, требование несёт инициативу 303/303, индекс кейсов 121 запись; тесты project-state 46/46."
           ]
         },
         {
           "taskId": "task-mx1rv9h7-6izo6z",
           "role": "UX/UI",
-          "at": "2026-11-29T11:45:01.679Z",
+          "at": "2026-11-29T11:52:00.000Z",
+          "evidence": [
+            "Иерархия в панели: 31 инициатива, 261 требование без доказательства, раскрытие даёт требования/решения/задачи и кейсы; драйвер зелёный exit 0, красный на прежнем бандле exit 1 (десять провалов)."
+          ]
+        },
+        {
+          "taskId": "task-mx1se6on-htcb9v",
+          "role": "TESTER",
+          "at": "2026-11-29T11:59:44.529Z",
           "evidence": []
         }
       ]
@@ -236,9 +258,9 @@
       "status": "planned",
       "tasks": [
         {
-          "taskId": "task-mx1rv9h7-6izo6z",
-          "role": "UX/UI",
-          "at": "2026-11-29T11:45:01.679Z",
+          "taskId": "task-mx1se6on-htcb9v",
+          "role": "TESTER",
+          "at": "2026-11-29T11:59:44.529Z",
           "evidence": []
         }
       ]
@@ -253,10 +275,23 @@
       "dataIds": [],
       "status": "planned",
       "tasks": []
+    },
+    {
+      "requirementId": "R5",
+      "processId": "P-TARGET",
+      "componentId": "C-VIEWS",
+      "contractIds": [
+        "CT-READ"
+      ],
+      "dataIds": [
+        "D-PLANVIEW"
+      ],
+      "status": "planned",
+      "tasks": []
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "a669f50a7fe450f53c2c576b94f6c52658e3a32d68d589105e15ae632c9f7b4f",
+  "fingerprint": "f9d794c83ac0a17a16971c089299b757e98ad3a8cba1ed4afb5e08d21460584b",
   "history": [
     {
       "revision": 1,
@@ -313,6 +348,30 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx1rv9h7-6izo6z -> R2"
+    },
+    {
+      "revision": 8,
+      "at": "2026-11-29T11:59:37.600Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R5 added; impacts: 2"
+    },
+    {
+      "revision": 9,
+      "at": "2026-11-29T11:59:43.726Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 10,
+      "at": "2026-11-29T11:59:44.529Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1se6on-htcb9v -> R1, R2, R3"
     }
   ]
 }

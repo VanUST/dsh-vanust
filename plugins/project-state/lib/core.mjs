@@ -312,6 +312,9 @@ export function createStateService(options = {}) {
   async function writeSeqCounter(seq) {
     const target = join(root, SEQ_FILE)
     const temp = `${target}.${process.pid}.tmp`
+    // A workspace with no state yet still has a journal position (zero); the counter write is
+    // what creates `state/` there, so a first regenerate can answer instead of failing ENOENT.
+    await mkdir(root, { recursive: true })
     await writeFile(temp, `${seq}\n`, { encoding: 'utf8' })
     await rename(temp, target)
   }
@@ -494,6 +497,38 @@ export function createStateService(options = {}) {
       }
     }
     return { entities, invalid }
+  }
+
+  /** The current index projection, or null when it is missing or unreadable. */
+  async function readIndexView() {
+    try {
+      return JSON.parse(await readFile(join(root, VIEW_DIR, 'index.json'), 'utf8'))
+    } catch {
+      return null
+    }
+  }
+
+  /** True when every file the projection manifest names is on disk. */
+  async function viewsComplete() {
+    try {
+      const manifest = JSON.parse(await readFile(join(root, VIEW_DIR, '.hashes.json'), 'utf8'))
+      const names = Object.keys(manifest.files ?? {})
+      if (names.length === 0) return false
+      for (const name of names) await stat(join(root, VIEW_DIR, name))
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** A missing journal is a named state, not an empty one: the panel shows it by name. */
+  async function journalAbsent() {
+    try {
+      await stat(join(root, 'events.jsonl'))
+      return false
+    } catch {
+      return true
+    }
   }
 
   const service = {
@@ -833,10 +868,35 @@ export function createStateService(options = {}) {
     /**
      * Regenerate every projection under `state/views/` from the current entities, then write
      * the hash manifest `views/.hashes.json`. Read-only with respect to `state/` itself: only
-     * `state/views/` is written. A second run on unchanged state produces identical bytes.
+     * `state/views/` and `state/plan.yaml` are written.
+     *
+     * `options.skipIfFresh` is the panel's refresh path: when the index already names this
+     * journal revision and every file the manifest names is present, nothing is written and the
+     * answer says `fresh: true`. `generatedAt` is sticky per revision, so unchanged state keeps
+     * identical bytes even though the timestamp is a wall clock (no new event, same timestamp).
      */
-    async regenerateViews() {
+    async regenerateViews(options = {}) {
       try {
+        const lastSeq = await journalLastSeq()
+        const absent = await journalAbsent()
+        const previous = await readIndexView()
+        const previousSeq = Number.isInteger(previous?.lastSeq) ? previous.lastSeq : null
+        // A legacy index without `generatedAt` is not fresh for this feature: the first refresh
+        // backfills the timestamp instead of reporting a view it cannot date.
+        if (options.skipIfFresh === true && previousSeq === lastSeq && typeof previous?.generatedAt === 'string' && await viewsComplete()) {
+          return {
+            ok: true,
+            fresh: true,
+            wrote: false,
+            journal: absent ? 'absent' : 'present',
+            seq: lastSeq,
+            previousSeq,
+            lag: 0,
+            generatedAt: typeof previous.generatedAt === 'string' ? previous.generatedAt : null,
+            files: [],
+          }
+        }
+        const generatedAt = previousSeq === lastSeq && typeof previous?.generatedAt === 'string' ? previous.generatedAt : now()
         const { entities } = await scanEntities()
         const pick = (kind) => entities.filter((entity) => entity.fileKind === kind).map((entity) => entity.frontmatter)
         const model = buildModel({ reqs: pick('req'), tasks: pick('task'), tests: pick('test'), decisions: pick('decision') })
@@ -850,15 +910,13 @@ export function createStateService(options = {}) {
             }
           }
         }
-        // The counter, not the whole journal: the projections only need the highest seq.
-        const lastSeq = await journalLastSeq()
         // The plan view reads the analysis records beside the journal: same renderer, same
         // manifest, one owner of state/views/.
         const plan = await loadInitiatives(cwd)
         // The case library is the panel's third level: it lives in docs/cases/, so the caller
         // reads it once here (the renderer stays pure) and the index carries it in one file.
         const cases = await loadCases(cwd)
-        const files = renderViews(model, { lastSeq, staleIds, plan, cases })
+        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt })
         const viewsDir = join(root, VIEW_DIR)
         await mkdir(viewsDir, { recursive: true })
         // Remove a map subgraph whose REQ is gone, so a rename never leaves an orphan projection.
@@ -884,8 +942,20 @@ export function createStateService(options = {}) {
         const manifest = { schemaVersion: 1, files: hashes, stateFiles: { 'plan.yaml': sha256(planYaml) } }
         await writeFile(join(viewsDir, '.hashes.json'), `${JSON.stringify(manifest, null, 2)}\n`, { encoding: 'utf8' })
         // No journal event: a projection is derived, and appending one would move `lastSeq` on
-        // every run — the digest would stop being byte-identical on unchanged state.
-        return { ok: true, files: Object.keys(hashes), digestBytes: Buffer.byteLength(files['digest.md'], 'utf8') }
+        // every run — the digest would stop being byte-identical on unchanged state. The answer
+        // names the revision the views now reflect and how far the previous index lagged behind.
+        return {
+          ok: true,
+          fresh: false,
+          wrote: true,
+          journal: absent ? 'absent' : 'present',
+          seq: lastSeq,
+          previousSeq,
+          lag: previousSeq === null ? null : lastSeq - previousSeq,
+          generatedAt,
+          files: Object.keys(hashes),
+          digestBytes: Buffer.byteLength(files['digest.md'], 'utf8'),
+        }
       } catch (error) {
         return fail('views_failed', error.message)
       }

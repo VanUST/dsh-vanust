@@ -58,6 +58,7 @@ export function apply(ctx, config = {}) {
         stateDir: dirName,
         lockTimeoutMs: config.lockTimeoutMs,
         lockStaleMs: config.lockStaleMs,
+        now: config.now,
         logger: ctx.logger,
       }))
     }
@@ -99,7 +100,7 @@ export function apply(ctx, config = {}) {
   if (typeof ctx.commands?.register === 'function') {
     ctx.commands.register({
       name: 'state',
-      description: 'Edit one state entity by hand (used by the Project state panel): {"op":"edit","id":"REQ-001","expectedRevision":3,"patch":{...},"release":[...]}. The core writes it, the journal records origin human, and the projections are regenerated.',
+      description: 'The Project state panel\'s command. {"op":"edit","id":"REQ-001","expectedRevision":3,"patch":{...},"release":[...]} edits one entity by hand: the core writes it, the journal records origin human, and the projections are regenerated. {"op":"regenerate"} regenerates the projections and answers {ok, fresh, wrote, journal, seq, previousSeq, lag, generatedAt, files}; without new journal events it writes nothing and says fresh.',
       recordInput: false,
       handler: async (invocation) => {
         let op
@@ -110,7 +111,19 @@ export function apply(ctx, config = {}) {
         }
         const cwd = workingDir(invocation.agent)
         try {
-          if (op?.op !== 'edit') return { kind: 'error', text: `state: unknown op "${op?.op ?? ''}"; the panel sends "edit"` }
+          // THE PANEL'S REFRESH. It runs the same command, from the same agent, with the same
+          // permission path as an edit; only the projections are written, and a repeat without
+          // new journal events writes nothing at all.
+          if (op?.op === 'regenerate') {
+            const views = await service.regenerateViews(cwd, { skipIfFresh: true })
+            if (views?.ok === false) {
+              const details = [views.code ?? 'views_failed']
+              if (typeof views.message === 'string' && views.message !== '') details.push(views.message)
+              return { kind: 'error', text: `state: ${details.join('; ')}` }
+            }
+            return { kind: 'success', text: JSON.stringify(views) }
+          }
+          if (op?.op !== 'edit') return { kind: 'error', text: `state: unknown op "${op?.op ?? ''}"; the panel sends "edit" or "regenerate"` }
           const id = typeof op.id === 'string' ? op.id.trim() : ''
           if (id === '') return { kind: 'error', text: 'state: edit needs id' }
           // THE REVISION IS REQUIRED, never defaulted: a panel that lost track of the file must

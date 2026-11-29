@@ -2,16 +2,17 @@
 
 GENERATED — DO NOT EDIT.
 
-- last journal event: 3900
-- REQ: 303
+- last journal event: 3944
+- REQ: 304
 - DECISION: 4
-- TASK: 527
-- TEST: 130
+- TASK: 533
+- TEST: 131
 - active agents: 1
 
 ## Tasks by status
 
 - active: 1
+- blocked: 1
 - cancelled: 98
-- done: 427
+- done: 432
 - review: 1

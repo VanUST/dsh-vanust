@@ -2,15 +2,15 @@
 
 GENERATED — DO NOT EDIT.
 
-REQ 303 · TASK 527 · TEST 130 · event 3900
+REQ 304 · TASK 533 · TEST 131 · event 3944
 
 ## Gaps
 
-- REQ without TASK: 297 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
-- TASK without reqId: 521
+- REQ without TASK: 298 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
+- TASK without reqId: 527
 - TEST without reqId: 52
 
-## Open requirements (18)
+## Open requirements (19)
 
 - REQ-111 proposed: Инструмент начинает вход в OpenAI (ChatGPT Plus/Pro) и отдаёт владельцу ссылку и код подтверждения.
 - REQ-112 proposed: После подтверждения запись llm-pi-ai/openai-codex лежит в хранилище харнесса и маршрут openai-codex 
