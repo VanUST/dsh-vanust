@@ -2,26 +2,19 @@
 
 GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`.
 
-## open (1)
-
-| id | title | reqs | steps | chore |
-|---|---|---|---|---|
-| TASK-273 | Codex sign-in tool: codex_signin_start/status/cancel | REQ-111, REQ-112, REQ-113, REQ-114 | 0/5 | no |
-
 ## active (1)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-521 | Финальный коммит и push: зелёная ветка | — | — | yes |
+| TASK-527 | Батч: иерархия в панели и виды | — | — | yes |
 
-## review (2)
+## review (1)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-337 | Independent acceptance case: devops role and the one-live-deployment lane |  | — | no |
-| TASK-383 | Отказ board_limit: назвать причину — долг проверки и minimal viable change | — | — | yes |
+| TASK-526 | Иерархия в панели: инициатива → требование → кейс | REQ-312, REQ-313, REQ-314 | — | no |
 
-## done (422)
+## done (427)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -447,14 +440,13 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-518 | Финальный батч: коммит и push | — | — | yes |
 | TASK-519 | Кейс архитектуры: перепривязать и подтвердить | — | — | yes |
 | TASK-520 | GUIDE: сверить с сегодняшними правилами и вернуть verify в зелёное | — | — | yes |
+| TASK-521 | Финальный коммит и push: зелёная ветка | — | — | yes |
+| TASK-522 | Проверка после перезапуска: версии и содержимое установленного | — | — | yes |
+| TASK-523 | Ворота в установленной сборке 0.1.88 | — | — | yes |
+| TASK-524 | Данные для иерархии панели: что уже есть | — | — | yes |
+| TASK-525 | Виды для иерархии: инициатива в требовании и индекс кейсов | REQ-312 | — | no |
 
-## blocked (1)
-
-| id | title | reqs | steps | chore |
-|---|---|---|---|---|
-| TASK-372 | Задержка отправки и размер контекста: есть ли связь | — | — | yes |
-
-## cancelled (94)
+## cancelled (98)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -541,12 +533,16 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-203 | V1.2: состав пресетов под бюджеты полного заголовка | — | — | no |
 | TASK-206 | FR2: бюджеты контекста — ждёт решения о PTC-пресетах | — | — | no |
 | TASK-243 | Остаток окна Codex и цена модели — в сессии | REQ-132, REQ-133 | 0/4 | no |
+| TASK-273 | Codex sign-in tool: codex_signin_start/status/cancel | REQ-111, REQ-112, REQ-113, REQ-114 | 0/5 | no |
 | TASK-292 | P1 pilot: TESTER на временном DSH-профиле (другой порт) | REQ-191 | — | no |
 | TASK-325 | A command to retire a case, and the two cases that assert removed behaviour | — | — | yes |
+| TASK-337 | Independent acceptance case: devops role and the one-live-deployment lane |  | — | no |
 | TASK-349 | Измерить клиент: байты, время до интерактивности, длинные задачи, панели | REQ-275 | — | no |
 | TASK-350 | [проба] шаг-выход: выкатка версии | — | — | yes |
 | TASK-351 | [проба] шаг-вход: тест после выкатки | — | — | yes |
 | TASK-370 | Панель задач читает доску через сервер, а не устаревший файл | REQ-279 | — | no |
+| TASK-372 | Задержка отправки и размер контекста: есть ли связь | — | — | yes |
+| TASK-383 | Отказ board_limit: назвать причину — долг проверки и minimal viable change | — | — | yes |
 | TASK-423 | Измерить влияние изменений запроса на кэш провайдера | — | — | yes |
 | TASK-424 | Прогнать замер кэша на одном маршруте модели | — | — | yes |
 | TASK-438 | Приёмка шва харнесса: обе формы и отсутствие формы в оркестраторе | REQ-296 | — | no |

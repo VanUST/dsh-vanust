@@ -45,6 +45,9 @@ window.__ModuleLoader__.load({
     // summary that lists ten initiatives and points at this file for the rest ("+20 more ..."),
     // so the full view is the only one that answers "what is the plan" in one read.
     const PLAN_VIEW_PATH = 'state/views/plan.md'
+    // The case index: one row per case with its requirement and its last run. It is the third
+    // read of the Plan tab and the only source of "has this requirement any proof" (REQ-310).
+    const CASES_VIEW_PATH = 'state/views/cases.json'
     const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision' }
     const KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' }
     const KIND_NAME = { req: 'Requirement', task: 'Task', test: 'Test', decision: 'Decision', evidence: 'Evidence', node: 'Map node' }
@@ -701,6 +704,19 @@ window.__ModuleLoader__.load({
 .ps-plansec h3 { margin: 0 0 6px; }
 .ps-planlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ps-planlist li { border-bottom: 1px solid var(--ps-line); padding-bottom: 6px; }
+.ps-searchbar { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.ps-searchbar .ps-input { flex: 1; min-width: 0; }
+.ps-hrow { border-bottom: 1px solid var(--ps-line); }
+.ps-hbtn { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 7px 4px; cursor: pointer; border-radius: 6px; }
+.ps-hbtn:hover { background: var(--ps-surface-2); }
+.ps-hbtn[aria-expanded="true"] { background: var(--ps-surface-2); }
+.ps-node { padding: 4px 4px 10px 16px; border-left: 2px solid var(--ps-line-strong); margin: 0 0 6px 4px; }
+.ps-node h4, .ps-plansec h3 { margin: 12px 0 5px; }
+.ps-node h4 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ps-muted); }
+.ps-run { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 650; }
+.ps-run.ok { color: var(--ps-ok-ink); }
+.ps-run.bad { color: var(--ps-bad); }
+.ps-linkbtn { border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); border-radius: 6px; font: inherit; font-size: 11px; padding: 0 5px; cursor: pointer; }
 .ps-planinit th:nth-child(1), .ps-planinit td:nth-child(1) { width: 58%; }
 .ps-planinit th:nth-child(2), .ps-planinit td:nth-child(2) { width: 14%; }
 .ps-planinit th:nth-child(3), .ps-planinit td:nth-child(3) { width: 28%; }
@@ -1730,20 +1746,128 @@ window.__ModuleLoader__.load({
           openTasks: row[4] === '—' ? 0 : row[4],
         })
       }
-      // UNFINISHED WORK ONLY, and the newest decision first (DEC-004 before DEC-001).
+      // UNFINISHED WORK ONLY in `initiatives`; `all` keeps every row so the finished ones can sit
+      // behind the "everything else" count instead of disappearing.
       const withWork = initiatives.filter((row) => row.remaining !== '—' || row.openTasks !== 0)
       decisions.sort((left, right) => right.id.localeCompare(left.id))
       return {
         totals: meta === null ? null : { initiatives: Number(meta[1]), withOpenTasks: Number(meta[2]), withWork: Number(meta[3]) },
+        all: initiatives,
         initiatives: withWork,
         decisions,
         openTasks,
       }
     }
 
-    function PlanMode({ plan, reload }) {
-      if (plan.phase === 'loading' || plan.phase === 'idle') {
-        return h('div', null, h('p', { className: 'ps-kicker' }, 'Plan'), h('p', { className: 'ps-loading' }, 'Reading state/views/plan.md…'))
+    /**
+     * THE HIERARCHY: initiative -> requirement -> case.
+     *
+     * Pure, so the panel rebuilds it on any state update without reading anything: the plan view
+     * names the initiatives and their counters, the index names each requirement with its
+     * initiative (analysisRef.initiative), and the case index names each case with its
+     * requirement and its last run. A requirement belongs to an initiative only when its row says
+     * so; nothing is guessed from ids.
+     */
+    function buildHierarchy(view, index, caseRows) {
+      const byReq = new Map()
+      for (const row of caseRows) {
+        if (typeof row?.reqId !== 'string' || row.reqId === '') continue
+        if (!byReq.has(row.reqId)) byReq.set(row.reqId, [])
+        byReq.get(row.reqId).push(row)
+      }
+      const OPEN = new Set(['open', 'active', 'review', 'blocked'])
+      const reqs = index === null ? [] : index.reqs.map((row) => {
+        const cases = byReq.get(row.id) ?? []
+        const proven = cases.some((entry) => entry.lastRun !== null && entry.lastRun !== undefined && entry.lastRun.passed === true)
+        return {
+          id: row.id,
+          title: row.title,
+          status: row.status,
+          initiative: typeof row.initiative === 'string' && row.initiative !== '' ? row.initiative : null,
+          criteria: Array.isArray(row.criteria) ? row.criteria : null,
+          cases,
+          proven,
+        }
+      })
+      const reqById = new Map(reqs.map((row) => [row.id, row]))
+      const tasks = index === null ? [] : index.tasks.map((row) => ({ id: row.id, title: row.title, status: row.status, reqId: row.reqId ?? null, reqIds: Array.isArray(row.reqIds) ? row.reqIds : [] }))
+      const openTasks = tasks.filter((row) => OPEN.has(row.status))
+      // THE PLAN'S OWN OPEN LIST ADDS WHAT THE INDEX CANNOT SEE: a journal task whose TASK row is
+      // not in this workspace's index yet. The index row wins when both name the same id.
+      if (view !== null) {
+        for (const row of view.openTasks) {
+          if (!openTasks.some((task) => task.id === row.id)) openTasks.push({ id: row.id, title: row.title, status: row.status, reqId: null, reqIds: [] })
+        }
+      }
+      const initiatives = view === null ? [] : view.initiatives.map((row) => {
+        const mine = reqs.filter((req) => req.initiative === row.id)
+        const ids = new Set(mine.map((req) => req.id))
+        return {
+          ...row,
+          requirements: mine,
+          decisions: view.decisions.filter((decision) => decision.initiative === row.id),
+          openTasks: openTasks.filter((task) => (task.reqId !== null && ids.has(task.reqId)) || task.reqIds.some((id) => ids.has(id))),
+        }
+      })
+      const withWorkIds = new Set(initiatives.map((row) => row.id))
+      return {
+        initiatives,
+        finished: view === null ? [] : view.all.filter((row) => !withWorkIds.has(row.id)),
+        openTasks,
+        requirements: reqs,
+        withoutProof: reqs.filter((row) => !row.proven),
+        withProof: reqs.filter((row) => row.proven),
+        unlinked: reqs.filter((row) => row.initiative === null),
+        reqById,
+        decisions: view === null ? [] : view.decisions,
+      }
+    }
+
+    function LastRun({ row }) {
+      const run = row.lastRun
+      if (run === null || run === undefined) return h('span', { className: 'ps-meta' }, 'never run')
+      const passed = run.passed === true
+      const at = typeof run.at === 'string' ? run.at.slice(0, 10) : ''
+      return h('span', { className: passed ? 'ps-run ok' : 'ps-run bad' },
+        h('span', { className: 'ps-dot', 'aria-hidden': 'true' }),
+        passed ? 'green' : 'red',
+        typeof run.exitCode === 'number' ? ' · exit ' + run.exitCode : '',
+        at === '' ? '' : ' · ' + at,
+        typeof run.runId === 'string' && run.runId !== '' ? h('span', { className: 'ps-meta' }, ' · ' + run.runId) : null,
+      )
+    }
+
+    function PlanMode({ plan, cases, data, reload, ui, setUi }) {
+      // THE PLACE IS THE PANEL'S, NOT THE TAB'S. A mode switch unmounts this component, so the
+      // open initiative, the open requirement, the query and the "everything else" toggle live
+      // one level up: coming back to Plan lands on the same node (REQ-310).
+      const openInitiative = ui.initiative
+      const openRequirement = ui.requirement
+      const query = ui.query
+      const showRest = ui.rest
+      const setOpenInitiative = (value) => setUi((previous) => ({ ...previous, initiative: value }))
+      const setOpenRequirement = (value) => setUi((previous) => ({ ...previous, requirement: value }))
+      const setQuery = (value) => setUi((previous) => ({ ...previous, query: value }))
+      const setShowRest = (value) => setUi((previous) => ({ ...previous, rest: value }))
+      const [focusId, setFocusId] = useState(null)
+      const view = plan.phase === 'ready' ? plan.view : null
+      const index = data !== null && data !== undefined && (data.phase === 'ready' || data.phase === 'refreshing') ? data.index : null
+      const caseRows = cases.phase === 'ready' ? cases.rows : []
+      const tree = useMemo(() => buildHierarchy(view, index, caseRows), [view, index, caseRows])
+
+      // A JUMP LANDS ON THE LEVEL IT NAMES: the node is focused (tabIndex -1) and scrolled to, so
+      // a keyboard user continues from there instead of at the top of a repainted pane.
+      useEffect(() => {
+        if (focusId === null) return undefined
+        const node = document.getElementById('ps-node-' + focusId)
+        if (node === null) return undefined
+        node.scrollIntoView({ block: 'center' })
+        node.focus()
+        return undefined
+      }, [focusId, openInitiative, openRequirement, showRest])
+
+      if (plan.phase === 'loading' || plan.phase === 'idle' || cases.phase === 'idle' || cases.phase === 'loading') {
+        return h('div', null, h('p', { className: 'ps-kicker' }, 'Plan'), h('p', { className: 'ps-loading' }, 'Reading the plan, the requirements and the cases…'))
       }
       if (plan.phase === 'error') {
         return h('div', null,
@@ -1761,58 +1885,178 @@ window.__ModuleLoader__.load({
           ),
         )
       }
-      const view = plan.view
-      const nothing = view.initiatives.length === 0 && view.decisions.length === 0 && view.openTasks.length === 0
+
+      const jump = (kind, id, reqId) => {
+        setQuery('')
+        if (kind === 'initiative') { setOpenInitiative(id); setOpenRequirement(null); setFocusId('initiative-' + id); return }
+        if (kind === 'requirement' || kind === 'case') {
+          const req = reqId === null || reqId === undefined ? id : reqId
+          const row = tree.reqById.get(req)
+          setOpenInitiative(row === undefined ? null : row.initiative)
+          setOpenRequirement(req)
+          setFocusId('requirement-' + req)
+          return
+        }
+        if (kind === 'task') { setFocusId('task-' + id); return }
+        if (kind === 'decision') { setOpenInitiative(id); setOpenRequirement(null); setFocusId('initiative-' + id); return }
+      }
+
+      const matches = (() => {
+        const needle = query.trim().toLowerCase()
+        if (needle === '') return null
+        const hit = (text) => String(text ?? '').toLowerCase().includes(needle)
+        const out = []
+        for (const row of tree.requirements) if (hit(row.id) || hit(row.title)) out.push({ kind: 'requirement', id: row.id, reqId: row.id, label: row.id + ' · ' + row.title, level: 'Requirement' })
+        for (const row of tree.openTasks) if (hit(row.id) || hit(row.title)) out.push({ kind: 'task', id: row.id, label: row.id + ' · ' + row.title, level: 'Task' })
+        for (const row of tree.decisions) if (hit(row.id) || hit(row.title)) out.push({ kind: 'decision', id: row.initiative, label: row.id + ' · ' + row.title, level: 'Decision' })
+        for (const row of caseRows) if (hit(row.id) || hit(row.title)) out.push({ kind: 'case', id: row.id, reqId: row.reqId ?? null, label: row.id + ' · ' + row.title, level: 'Case' })
+        return out.slice(0, 40)
+      })()
+
+      const requirementPanel = (row) => {
+        if (openRequirement !== row.id) return null
+        return h('div', { className: 'ps-node', id: 'ps-node-requirement-' + row.id, tabIndex: -1 },
+          h('h4', null, 'Criteria'),
+          row.criteria === null || row.criteria.length === 0
+            ? h('p', { className: 'ps-empty' }, 'This requirement carries no criteria in the index. They live in state/req/' + row.id + '.md, which the panel reads only when the drawer opens; regenerate the views to bring them into the index.')
+            : h('ul', { className: 'ps-planlist' }, row.criteria.map((criterion, position) => h('li', { key: position }, String(criterion)))),
+          h('h4', null, 'Cases (' + row.cases.length + ')'),
+          row.cases.length === 0
+            ? h('p', { className: 'ps-empty' }, 'No case names this requirement. A requirement without a case has no evidence and stays in the live list.')
+            : h('ul', { className: 'ps-planlist' }, row.cases.map((entry) => h('li', { key: entry.id },
+                h('code', null, entry.id), ' ', h('b', null, entry.title), ' ',
+                h('span', { className: 'ps-meta' }, entry.status), ' ',
+                h(LastRun, { row: entry }),
+              ))),
+          h('p', { className: 'ps-meta' }, 'The case index records the run id, the mode and the exit code, not who measured it; that is in the case record under docs/cases/.'),
+        )
+      }
+
+      const requirementRow = (row) => {
+        const open = openRequirement === row.id
+        return h('div', { className: 'ps-hrow', key: row.id, 'data-kind': 'requirement' },
+          h('button', {
+            type: 'button',
+            className: 'ps-hbtn',
+            'aria-expanded': open,
+            onClick: () => setOpenRequirement(open ? null : row.id),
+          },
+            h('code', null, row.id), ' ', h('span', null, row.title),
+            h('span', { className: 'ps-meta' }, ' ' + row.status + ' · ' + row.cases.length + ' case' + (row.cases.length === 1 ? '' : 's') + ' · ' + (row.proven ? 'proof' : 'no proof')),
+          ),
+          requirementPanel(row),
+        )
+      }
+
+      const initiativeRow = (row) => {
+        const open = openInitiative === row.id
+        return h('div', { className: 'ps-hrow', key: row.id, 'data-kind': 'initiative' },
+          h('button', {
+            type: 'button',
+            className: 'ps-hbtn',
+            id: 'ps-node-initiative-' + row.id,
+            'aria-expanded': open,
+            onClick: () => { setOpenInitiative(open ? null : row.id); setOpenRequirement(null) },
+          },
+            h('b', null, row.title), h('div', { className: 'ps-meta' }, h('code', null, row.id)),
+            h('span', { className: 'ps-meta' }, ' ' + row.stage + ' · ' + row.confirmed + ' of ' + row.requirements + ' confirmed · ' + row.requirements.length + ' requirement' + (row.requirements.length === 1 ? '' : 's')),
+          ),
+          open
+            ? h('div', { className: 'ps-node' },
+                h('h4', null, 'Requirements (' + row.requirements.length + ')'),
+                row.requirements.length === 0
+                  ? h('p', { className: 'ps-empty' }, 'No requirement in this index names this initiative. The index row carries initiative from the REQ analysisRef; this workspace index predates that field, so regenerate state/views.')
+                  : row.requirements.map(requirementRow),
+                h('h4', null, 'Decisions (' + row.decisions.length + ')'),
+                row.decisions.length === 0
+                  ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
+                  : h('ul', { className: 'ps-planlist' }, row.decisions.map((decision) => h('li', { key: decision.id },
+                      h('code', null, decision.id), ' ', h('b', null, decision.title), h('span', { className: 'ps-meta' }, ' · ' + decision.status)))),
+                h('h4', null, 'Open tasks (' + row.openTasks.length + ')'),
+                row.openTasks.length === 0
+                  ? h('p', { className: 'ps-empty' }, 'No open task sits on this initiative.')
+                  : h('ul', { className: 'ps-planlist' }, row.openTasks.map((task) => h('li', { key: task.id },
+                      h('code', null, task.id), ' ', h('b', null, task.title), h('span', { className: 'ps-meta' }, ' · ' + task.status)))),
+              )
+            : null,
+        )
+      }
+
       return h('div', null,
         h('p', { className: 'ps-kicker' }, 'Plan'),
         h('h2', { className: 'ps-planh' }, 'Long-term plan'),
         h('p', { className: 'ps-meta' },
           view.totals === null
             ? PLAN_VIEW_PATH
-            // The header's "with open tasks" count is NOT printed: the view's own header says 0 while
-            // the file lists six open tasks below, and a pane that repeats a number it contradicts
-            // reads as broken. The section headings carry the counts the panel actually drew.
-            : `${view.totals.initiatives} initiative${view.totals.initiatives === 1 ? '' : 's'}, ${view.totals.withWork} with requirements left. Read from ${PLAN_VIEW_PATH}.`),
-        nothing
-          ? h('p', { className: 'ps-empty' }, 'The plan is empty: no initiative has work left, no decision is recorded and no task is open.')
-          : null,
-        view.initiatives.length === 0
+            : view.totals.initiatives + ' initiatives · ' + tree.initiatives.length + ' with work left · ' + tree.openTasks.length + (tree.openTasks.length === 1 ? ' open task · ' : ' open tasks · ') + tree.withoutProof.length + ' requirements without proof. Read from ' + PLAN_VIEW_PATH + ', ' + INDEX_PATH + ' and ' + CASES_VIEW_PATH + '.'),
+        h('div', { className: 'ps-searchbar' },
+          h('input', {
+            type: 'search',
+            className: 'ps-input',
+            value: query,
+            placeholder: 'Search requirements, tasks, decisions and cases',
+            'aria-label': 'Search requirements, tasks, decisions and cases; a result opens the level it names',
+            onChange: (event) => setQuery(event.target.value),
+          }),
+          matches === null ? null : h('span', { className: 'ps-meta' }, matches.length + ' result' + (matches.length === 1 ? '' : 's')),
+        ),
+        matches === null
           ? null
           : h('section', { className: 'ps-plansec' },
-              h('h3', null, `Initiatives with work left (${view.initiatives.length})`),
-              h('div', { className: 'ps-tablewrap' },
-                h('table', { className: 'ps-table ps-planinit' },
-                  h('thead', null, h('tr', null,
-                    h('th', { scope: 'col' }, 'Initiative'),
-                    h('th', { scope: 'col' }, 'Stage'),
-                    h('th', { scope: 'col' }, 'Confirmed'),
-                  )),
-                  h('tbody', null, view.initiatives.map((row) => h('tr', { key: row.id },
-                    h('td', null, h('b', null, row.title), h('div', { className: 'ps-meta' }, h('code', null, row.id))),
-                    h('td', null, h('span', { className: 'ps-meta' }, row.stage)),
-                    h('td', null, row.confirmed === null ? h('span', { className: 'none' }, '—') : `${row.confirmed} of ${row.requirements}`),
+              h('h3', null, 'Search results (' + matches.length + ')'),
+              matches.length === 0
+                ? h('p', { className: 'ps-empty' }, 'Nothing in this workspace plan, requirements, decisions or cases contains "' + query.trim() + '".')
+                : h('ul', { className: 'ps-planlist' }, matches.map((entry, position) => h('li', { key: position },
+                    h('button', { type: 'button', className: 'ps-hbtn', onClick: () => jump(entry.kind, entry.id, entry.reqId) },
+                      h('span', { className: 'ps-meta' }, entry.level), ' ', h('code', null, entry.id), ' ', h('span', null, entry.label.split('· ')[1] ?? entry.label)),
                   ))),
-                ),
-              ),
             ),
-        view.decisions.length === 0
-          ? null
-          : h('section', { className: 'ps-plansec' },
-              h('h3', null, `Decisions (${view.decisions.length})`),
-              h('ul', { className: 'ps-planlist' }, view.decisions.map((row) => h('li', { key: row.id },
-                h('code', null, row.id), ' ', h('b', null, row.title),
-                h('span', { className: 'ps-meta' }, ` · ${row.initiative} · ${row.status}`),
+        h('section', { className: 'ps-plansec' },
+          h('h3', null, 'Open tasks (' + tree.openTasks.length + ')'),
+          tree.openTasks.length === 0
+            ? h('p', { className: 'ps-empty' }, 'No task is open, active, in review or blocked right now.')
+            : h('ul', { className: 'ps-planlist' }, tree.openTasks.map((task) => h('li', { key: task.id, id: 'ps-node-task-' + task.id, tabIndex: -1 },
+                h('code', null, task.id), ' ', h('b', null, task.title), h('span', { className: 'ps-meta' }, ' · ' + task.status),
+                task.reqId === null ? null : h('span', null, ' ', h('button', { type: 'button', className: 'ps-linkbtn', onClick: () => jump('requirement', task.reqId) }, task.reqId)),
               ))),
-            ),
-        view.openTasks.length === 0
+        ),
+        h('section', { className: 'ps-plansec' },
+          h('h3', null, 'Initiatives with work left (' + tree.initiatives.length + ')'),
+          tree.initiatives.length === 0
+            ? h('p', { className: 'ps-empty' }, 'No initiative has unfinished requirements: the plan is complete.')
+            : tree.initiatives.map(initiativeRow),
+        ),
+        h('section', { className: 'ps-plansec' },
+          h('h3', null, 'Requirements without proof (' + tree.withoutProof.length + ')'),
+          h('p', { className: 'ps-meta' }, 'A requirement is proven when one of its cases has a green last run.'),
+          tree.withoutProof.length === 0
+            ? h('p', { className: 'ps-empty' }, 'Every requirement in this index has a case with a green last run.')
+            : tree.withoutProof.map(requirementRow),
+        ),
+        h('section', { className: 'ps-plansec' },
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            'aria-expanded': showRest,
+            onClick: () => setShowRest(!showRest),
+          }, (showRest ? 'Hide' : 'Show') + ' everything else (' + tree.finished.length + ' finished initiatives, ' + tree.withProof.length + ' requirements with proof)'),
+          showRest
+            ? h('div', null,
+                h('h3', null, 'Finished initiatives (' + tree.finished.length + ')'),
+                tree.finished.length === 0
+                  ? h('p', { className: 'ps-empty' }, 'No initiative is finished.')
+                  : h('ul', { className: 'ps-planlist' }, tree.finished.map((row) => h('li', { key: row.id },
+                      h('code', null, row.id), ' ', h('b', null, row.title), h('span', { className: 'ps-meta' }, ' · ' + row.stage + ' · ' + row.confirmed + ' of ' + row.requirements)))),
+                h('h3', null, 'Requirements with proof (' + tree.withProof.length + ')'),
+                tree.withProof.length === 0
+                  ? h('p', { className: 'ps-empty' }, 'No requirement has a case with a green run yet.')
+                  : tree.withProof.map(requirementRow),
+              )
+            : null,
+        ),
+        tree.unlinked.length === 0
           ? null
-          : h('section', { className: 'ps-plansec' },
-              h('h3', null, `Open tasks (${view.openTasks.length})`),
-              h('ul', { className: 'ps-planlist' }, view.openTasks.map((row) => h('li', { key: row.id },
-                h('code', null, row.id), ' ', h('b', null, row.title),
-                h('span', { className: 'ps-meta' }, ` · ${row.status}`),
-              ))),
-            ),
+          : h('p', { className: 'ps-meta' }, tree.unlinked.length + ' requirement' + (tree.unlinked.length === 1 ? '' : 's') + ' name no initiative and sit in the live list only.'),
       )
     }
 
@@ -2418,6 +2662,12 @@ window.__ModuleLoader__.load({
       // The parsed plan view lives in the panel, not in the tab: opening Plan a second time in the
       // same session must not read the file again (REQ-309).
       const [plan, setPlan] = useState({ phase: 'idle' })
+      // Where the owner stands in the Plan tree; survives a mode switch (see PlanMode).
+      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false })
+      // THE THIRD READ of the Plan tab: the case index. Same ref-token guard as the plan, so the
+      // effect cannot abort its own read (the defect found in .tmp/panel-plan-read).
+      const [cases, setCases] = useState({ phase: 'idle' })
+      const casesLoad = useRef({ token: -1 })
       const returnFocus = useRef(null)
       // Elapsed labels are computed at render; a minute tick keeps them honest without a poll.
       const [, setClockTick] = useState(0)
@@ -2472,9 +2722,11 @@ window.__ModuleLoader__.load({
         return () => controller.abort()
       }, [remote, sessionId, reloadToken])
 
-      // Reload re-reads the plan as well, and only then: every other paint keeps the parsed one.
+      // Reload re-reads the plan and the cases as well, and only then: every other paint keeps
+      // the parsed ones.
       useEffect(() => {
         setPlan({ phase: 'idle' })
+        setCases({ phase: 'idle' })
       }, [reloadToken])
 
       // ONE READ FOR THE PLAN. It runs when the Plan tab is first opened (and after Reload), never
@@ -2518,6 +2770,40 @@ window.__ModuleLoader__.load({
           // Leaving the tab (or the panel) mid-read leaves the plan unparsed: let the next open
           // start it again instead of sticking on "Reading…" for this session.
           if (!finished) planLoad.current.token = -1
+        }
+      }, [mode, reloadToken, remote, sessionId])
+
+      // ONE READ FOR THE CASES, on the same rules as the plan.
+      useEffect(() => {
+        if (mode !== 'plan') return undefined
+        if (casesLoad.current.token === reloadToken) return undefined
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setCases({ phase: 'empty', rows: [] })
+          return undefined
+        }
+        casesLoad.current.token = reloadToken
+        let finished = false
+        const controller = new AbortController()
+        setCases({ phase: 'loading' })
+        readJson(remote, sessionId, CASES_VIEW_PATH, controller.signal).then(
+          (read) => {
+            finished = true
+            if (controller.signal.aborted) return
+            if (read.ok !== true) {
+              // A workspace without cases is not an error: the requirements simply have no proof.
+              setCases(read.missing === true ? { phase: 'empty', rows: [] } : { phase: 'error', code: read.code ?? 'cases_unreadable', message: read.message ?? 'state/views/cases.json could not be read' })
+              return
+            }
+            setCases({ phase: 'ready', rows: Array.isArray(read.value) ? read.value : (Array.isArray(read.value?.cases) ? read.value.cases : []) })
+          },
+          (error) => {
+            finished = true
+            if (!controller.signal.aborted) setCases({ phase: 'error', code: 'cases_unreadable', message: errorText(error) })
+          },
+        )
+        return () => {
+          controller.abort()
+          if (!finished) casesLoad.current.token = -1
         }
       }, [mode, reloadToken, remote, sessionId])
 
@@ -2910,7 +3196,7 @@ window.__ModuleLoader__.load({
                 : mode === 'map'
                   ? h(MapMode, { remote, sessionId })
                   : mode === 'plan'
-                    ? h(PlanMode, { plan, reload: () => setReloadToken((value) => value + 1) })
+                    ? h(PlanMode, { plan, cases, data, ui: planUi, setUi: setPlanUi, reload: () => setReloadToken((value) => value + 1) })
                     : h(TestsMode, { data, filter, subview, setSubview, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
           ),
           // THE COLUMN EXISTS EVEN WHEN IT IS CLOSED. The header's right-column toggle names it

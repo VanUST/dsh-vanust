@@ -109,7 +109,21 @@ export function renderIndex(model, { lastSeq = 0 } = {}) {
     // THE PANEL'S FIRST PAINT READS THIS ONE FILE. It used to follow the index with one read
     // per entity (hundreds of round trips, several seconds); the rows below carry every field
     // a list or a card draws, and the entity file is fetched only when a body is opened.
-    reqs: model.reqs.map((req) => ({ id: req.id, title: req.title, status: req.status, ...(typeof req.updatedAt === 'string' ? { updatedAt: req.updatedAt } : {}), tasks: req.tasks, tests: req.tests, decisions: req.decisions })),
+    // THE FIRST LEVEL OF THE HIERARCHY READS THIS FILE ALONE. `initiative` and `requirementId`
+    // come from the REQ's `analysisRef`, which the model already carries; before they were
+    // listed here the panel had to read every state/req/*.md to find them. Additive: the keys
+    // above keep their names and meaning.
+    reqs: model.reqs.map((req) => ({
+      id: req.id,
+      title: req.title,
+      status: req.status,
+      ...(typeof req.updatedAt === 'string' ? { updatedAt: req.updatedAt } : {}),
+      initiative: req.analysisRef?.initiative ?? null,
+      requirementId: req.analysisRef?.requirementId ?? null,
+      tasks: req.tasks,
+      tests: req.tests,
+      decisions: req.decisions,
+    })),
     tasks: model.tasks.map((task) => ({
       id: task.id,
       title: task.title,
@@ -135,6 +149,51 @@ export function renderIndex(model, { lastSeq = 0 } = {}) {
   // few hundred entities crosses that. This file is the machine contract (a human reads
   // board.md/digest.md), so compact JSON keeps the panel's first paint at one read.
   return `${JSON.stringify(index)}\n`
+}
+
+/**
+ * `cases.json`: the case library as one read for the panel's third level.
+ *
+ * WHERE THE RUNS COME FROM. A case has two carriers of its run history: the record's own
+ * `runs[]` and the artifact directory `docs/cases/runs/<case>/<runId>/`. This index reads
+ * `runs[]`: it already holds the last run's `runId`, `mode`, `exitCode`, `at` and
+ * `passed`, while the directory holds logs of the same runs. The case tool caps `runs[]` at
+ * KEEP_RUNS = 20 (`plugins/test-cases/lib/runner.mjs`), so `runCount` is the number of
+ * RECORDED runs, not every run the case ever had.
+ *
+ * A case whose `reqId` is missing or names no REQ in `state/` stays in the index exactly as
+ * the library holds it and carries `reqMark`: `missing` or `unknown`. Repairing the library
+ * is a separate job; the index does not hide the row or invent a requirement.
+ */
+export function renderCasesIndex(cases = [], model = { reqs: [] }) {
+  const knownReqs = new Set((Array.isArray(model.reqs) ? model.reqs : []).map((req) => req.id))
+  const rows = (Array.isArray(cases) ? cases : [])
+    .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string')
+    .map((entry) => {
+      const runs = Array.isArray(entry.runs) ? entry.runs.filter((run) => run !== null && typeof run === 'object') : []
+      const last = runs.length > 0 ? runs[runs.length - 1] : null
+      const reqId = entry.reqId ?? null
+      return {
+        id: entry.id,
+        title: typeof entry.title === 'string' ? entry.title : '',
+        status: typeof entry.status === 'string' ? entry.status : 'unknown',
+        reqId,
+        reqMark: reqId === null || reqId === '' ? 'missing' : knownReqs.has(String(reqId)) ? null : 'unknown',
+        linkedTaskId: typeof entry.linkedTaskId === 'string' && entry.linkedTaskId !== '' ? entry.linkedTaskId : null,
+        automated: entry.automated === true,
+        lastRun: last === null ? null : {
+          runId: typeof last.runId === 'string' ? last.runId : null,
+          mode: typeof last.mode === 'string' ? last.mode : null,
+          exitCode: Number.isInteger(last.exitCode) ? last.exitCode : null,
+          at: typeof last.at === 'string' ? last.at : null,
+          passed: last.passed === true,
+        },
+        runCount: runs.length,
+      }
+    })
+    .sort(byId)
+  // One line like index.json: the panel pages a read and reads the whole library in one go.
+  return `${JSON.stringify(rows)}\n`
 }
 
 /** `board.md`: the TASK board grouped by status in a fixed order. */
@@ -573,6 +632,7 @@ export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
   return {
     'index.json': renderIndex(model, { lastSeq }),
+    'cases.json': renderCasesIndex(options.cases ?? [], model),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),
     'board.md': renderBoard(model),
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),

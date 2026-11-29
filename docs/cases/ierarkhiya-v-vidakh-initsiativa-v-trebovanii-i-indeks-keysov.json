@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "id": "ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov",
+  "title": "Иерархия в видах: инициатива в требовании и индекс кейсов",
+  "requirement": "REQ-313: панель получает иерархию из сгенерированных видов: строка REQ в state/views/index.json несёт initiative и requirementId, а state/views/cases.json — все кейсы с последним записанным прогоном и пометкой отсутствующего или неизвестного reqId.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/project-state/test/views.test.mjs",
+  "runCommand": "node --test plugins/project-state/test/views.test.mjs",
+  "steps": [
+    "Создать рабочее пространство, требование с analysisRef {initiative, requirementId} и файлы docs/cases: связанный кейс с двумя прогонами, кейс без reqId и кейс с неизвестным reqId.",
+    "Вызвать regenerateViews и прочитать state/views/index.json и state/views/cases.json.",
+    "Проверить, что строка REQ несёт initiative и requirementId, а прежние ключи не переименованы.",
+    "Проверить, что индекс содержит все кейсы, lastRun взят из runs[], runCount равен числу записанных прогонов, а reqMark равен missing или unknown."
+  ],
+  "expected": "index.json: строка REQ содержит initiative и requirementId; cases.json: все кейсы библиотеки, последний прогон из runs[] (runId, mode, exitCode, at, passed), runCount и reqMark missing/unknown; кейс без reqId не скрыт.",
+  "tags": [
+    "project-state",
+    "views",
+    "index",
+    "cases",
+    "hierarchy"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "ec45814141b59d9034af4b600cf2d45b0261806c52072b4af8d1f08bedb7f98d"
+    },
+    {
+      "path": "plugins/project-state/lib/core.mjs",
+      "sha256": "1e910a533a922c4ae6763d780dbd43fc6fb7c185111da8089fa744afc8f011f5"
+    }
+  ],
+  "linkedTaskId": "task-mx1rm65s-foy3ei",
+  "reqId": "REQ-313",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+  "purpose": "implementation",
+  "testHash": "0dcd5ba4e01d3bd2f17db6cb7f9e38cd66864941df1b9aec0a8b8560ed3226e1",
+  "negativeControl": "hierarchy-views",
+  "revision": 3,
+  "createdAt": "2026-11-29T11:43:46.619Z",
+  "updatedAt": "2026-11-29T11:43:54.029Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T11:43:50.348Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"hierarchy-views\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T11:43:54.029Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx1rtpu4-kx9bg-1",
+      "at": "2026-11-29T11:43:50.347Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1rm65s-foy3ei"
+      },
+      "control": "hierarchy-views",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 768,
+      "commandSha256": "19ded9ebc9b2b0f45ea247bb2010b62a077fd10a0e2f9d12372743415641cb81",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov/mx1rtpu4-kx9bg-1/stdout.log",
+      "stderr": "docs/cases/runs/ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov/mx1rtpu4-kx9bg-1/stderr.log",
+      "summary": "docs/cases/runs/ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov/mx1rtpu4-kx9bg-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx1rtsq1-3sda0-1",
+      "at": "2026-11-29T11:43:54.028Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+        "taskId": "task-mx1rm65s-foy3ei"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 711,
+      "commandSha256": "19ded9ebc9b2b0f45ea247bb2010b62a077fd10a0e2f9d12372743415641cb81",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov/mx1rtsq1-3sda0-1/stdout.log",
+      "stderr": "docs/cases/runs/ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov/mx1rtsq1-3sda0-1/stderr.log",
+      "summary": "docs/cases/runs/ierarkhiya-v-vidakh-initsiativa-v-trebovanii-i-indeks-keysov/mx1rtsq1-3sda0-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T11:43:50.348Z",
+    "runId": "mx1rtpu4-kx9bg-1",
+    "exitCode": 1,
+    "control": "hierarchy-views",
+    "command": "node --test plugins/project-state/test/views.test.mjs",
+    "source": "negative-control",
+    "redSource": "runner",
+    "cwd": "C:\\dsh-kit",
+    "head": "8e7660eb53a0aedb655f0f2c5543bb0335c22e3d",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+      "taskId": "task-mx1rm65s-foy3ei"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T11:43:54.029Z",
+    "command": "node --test plugins/project-state/test/views.test.mjs",
+    "exitCode": 0,
+    "runId": "mx1rtsq1-3sda0-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "cb9ebcbb-b716-4ef9-a4b0-21f5da23a770",
+      "taskId": "task-mx1rm65s-foy3ei"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

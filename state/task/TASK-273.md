@@ -2,10 +2,10 @@
 id: TASK-273
 kind: task
 title: "Codex sign-in tool: codex_signin_start/status/cancel"
-status: open
-revision: 1
+status: cancelled
+revision: 2
 createdAt: 2026-11-22T06:45:28.423Z
-updatedAt: 2026-11-22T06:45:28.423Z
+updatedAt: 2026-11-29T10:45:25.619Z
 acceptance:
   - text: "codex_signin_start returns verification URL + user code within 10 s and keeps the flow running in the background"
     done: false

@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "panel-hierarchy",
+  "rev": 7,
+  "status": "ready",
+  "createdAt": "2026-11-29T11:33:05.301Z",
+  "updatedAt": "2026-11-29T11:53:49.313Z",
+  "updatedBy": "agent",
+  "title": "Иерархия в панели и правило различения требования и решения",
+  "requestedSolution": "Три уровня в панели вместо плоских списков, живой режим по умолчанию, поиск по всем уровням и правило разделения требования и решения.",
+  "businessOutcome": {
+    "problem": "Панель показывает плоские списки: 299 требований, 523 задачи, 31 инициатива. Такой экран не читают. Кроме того, решение часто переписывает требование в другом наклонении, и читатель не может отличить обязательство от выбора.",
+    "outcome": "Владелец видит текущий и глобальный план и понимает, как проверяются требования: тридцать одна строка верхнего уровня вместо трёх плоских списков на сотни строк.",
+    "successMetrics": [
+      "Экран по умолчанию показывает только живое.",
+      "До требования и его кейсов — не больше трёх действий от верхнего уровня.",
+      "Поиск ведёт прямо к требованию, задаче, решению или кейсу.",
+      "Решение без отвергнутой альтернативы не считается решением в правилах записи."
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CURRENT",
+        "name": "Просмотр состояния",
+        "actors": [
+          "владелец",
+          "панель"
+        ],
+        "steps": [
+          "Открывает вкладку со списком всех требований или задач.",
+          "Прокручивает сотни строк.",
+          "Сопоставляет требование с задачей и кейсом вручную."
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-TARGET",
+        "name": "Просмотр состояния",
+        "actors": [
+          "владелец",
+          "панель"
+        ],
+        "steps": [
+          "Открывает план: тридцать одна инициатива со счётчиками.",
+          "Раскрывает инициативу: требования, решения, открытые задачи.",
+          "Раскрывает требование: критерии и кейсы с прогонами.",
+          "Или вводит строку в поиск и попадает сразу на нужный уровень."
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "FR",
+      "text": "Экран по умолчанию показывает живое: открытые задачи, инициативы с работой и требования без доказательства.",
+      "acceptance": [
+        "AC-1: Экран по умолчанию показывает открытые задачи, инициативы с незавершённой работой и требования без доказательства.",
+        "AC-2: Завершённые, отклонённые и предложенные строки свёрнуты под счётчиком и раскрываются одним действием.",
+        "AC-3: Пустое состояние называет словами, что работы нет."
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "R2",
+      "kind": "FR",
+      "text": "Навигация иерархична: инициатива → требования и решения → кейсы требования.",
+      "acceptance": [
+        "AC-1: От верхнего уровня до требования — не больше двух действий, до кейса требования — не больше трёх.",
+        "AC-2: Переход вниз и обратно сохраняет место, клавиатура работает, заголовки уровней настоящие.",
+        "AC-3: Числа в строке инициативы согласуются с тем, что раскрывается под ней."
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "R3",
+      "kind": "FR",
+      "text": "Поиск по всем уровням ведёт прямо к нужной сущности.",
+      "acceptance": [
+        "AC-1: Поиск ищет по требованиям, задачам, решениям и кейсам.",
+        "AC-2: Выбор результата открывает нужный уровень, а не список.",
+        "AC-3: Пустой результат назван словами."
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "R4",
+      "kind": "NFR",
+      "text": "Требование и решение различаются по форме: требование проверяется, решение называет отвергнутую альтернативу.",
+      "acceptance": [
+        "AC-1: Правило записано там, где решения пишутся.",
+        "AC-2: Запись анализа предупреждает о решении без отвергнутой альтернативы, но не блокирует работу."
+      ],
+      "status": "planned"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-PANEL",
+        "name": "панель состояния",
+        "responsibility": "Три уровня навигации: инициатива → требование → кейсы, живой режим по умолчанию, поиск.",
+        "owner": "plugins/project-state-panel",
+        "owns": [
+          "D-INDEX",
+          "D-PLANVIEW"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-VIEWS",
+        "name": "генератор видов",
+        "responsibility": "Отдаёт панели то, что нужно для раскрытия: требования по инициативе и их статусы, не только счётчики.",
+        "owner": "plugins/project-state",
+        "owns": [],
+        "dependsOn": [
+          "C-PANEL"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-INDEX",
+      "name": "индекс состояния",
+      "owner": "kit",
+      "ownerComponentId": "C-PANEL",
+      "description": "state/views/index.json — то, что панель читает для списков."
+    },
+    {
+      "id": "D-PLANVIEW",
+      "name": "вид плана",
+      "owner": "kit",
+      "ownerComponentId": "C-PANEL",
+      "description": "state/views/plan.md — генерируемый вид плана: инициативы с этапами и счётчиками."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-READ",
+      "name": "чтение видов панелью",
+      "between": [
+        "C-PANEL"
+      ],
+      "change": "additive",
+      "description": "Панель читает индекс состояния и вид плана; раскрытие по инициативе не меняет формат данных."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I-LIVING-FIRST",
+      "text": "По умолчанию видны только незавершённые работы; завершённое и предложенное свёрнуто под счётчик.",
+      "scope": "panel"
+    },
+    {
+      "id": "I-DECISION-VS-REQ",
+      "text": "Требование проверяется прогоном; решение объясняет выбор и называет отвергнутую альтернативу, иначе оно переписывает требование.",
+      "scope": "analysis"
+    }
+  ],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": []
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R1",
+      "processId": "P-TARGET",
+      "componentId": "C-PANEL",
+      "contractIds": [
+        "CT-READ"
+      ],
+      "dataIds": [
+        "D-INDEX",
+        "D-PLANVIEW"
+      ],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mx1rv9h7-6izo6z",
+          "role": "UX/UI",
+          "at": "2026-11-29T11:45:01.679Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R2",
+      "processId": "P-TARGET",
+      "componentId": "C-PANEL",
+      "contractIds": [
+        "CT-READ"
+      ],
+      "dataIds": [
+        "D-INDEX",
+        "D-PLANVIEW"
+      ],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mx1rm65s-foy3ei",
+          "role": "BACKEND",
+          "at": "2026-11-29T11:50:00.000Z",
+          "evidence": [
+            "state/views/index.json: 271 550 → 290 185 B; строка REQ несёт initiative и requirementId у 303 из 303.",
+            "Новый вид state/views/cases.json 37 435 B: 121 кейс, последний прогон и число записанных прогонов, пометки missing 54 / linked 63 / unknown 4.",
+            "Продуктовая генерация exit 0, deterministic True; набор project-state 46/46 exit 0; кейс verified, красный mx1rtpu4-kx9bg exit 1 и зелёный mx1rtsq1-3sda0 exit 0."
+          ]
+        },
+        {
+          "taskId": "task-mx1rv9h7-6izo6z",
+          "role": "UX/UI",
+          "at": "2026-11-29T11:45:01.679Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R3",
+      "processId": "P-TARGET",
+      "componentId": "C-PANEL",
+      "contractIds": [
+        "CT-READ"
+      ],
+      "dataIds": [
+        "D-INDEX"
+      ],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mx1rv9h7-6izo6z",
+          "role": "UX/UI",
+          "at": "2026-11-29T11:45:01.679Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R4",
+      "processId": "P-TARGET",
+      "componentId": "C-VIEWS",
+      "contractIds": [
+        "CT-READ"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": []
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "a669f50a7fe450f53c2c576b94f6c52658e3a32d68d589105e15ae632c9f7b4f",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T11:33:05.301Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T11:37:57.482Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1rm65s-foy3ei -> R1, R2"
+    },
+    {
+      "revision": 3,
+      "at": "2026-11-29T11:40:58.736Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1rm65s-foy3ei -> R1, R2"
+    },
+    {
+      "revision": 4,
+      "at": "2026-11-29T11:44:50.929Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 5,
+      "at": "2026-11-29T11:45:01.679Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1rv9h7-6izo6z -> R1, R2, R3"
+    },
+    {
+      "revision": 6,
+      "at": "2026-11-29T11:52:19.050Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1rv9h7-6izo6z -> R2, R3"
+    },
+    {
+      "revision": 7,
+      "at": "2026-11-29T11:53:49.313Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx1rv9h7-6izo6z -> R2"
+    }
+  ]
+}

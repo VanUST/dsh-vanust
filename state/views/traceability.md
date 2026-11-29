@@ -303,6 +303,10 @@ GENERATED — DO NOT EDIT. Regenerated from `state/` by `regenerateViews()`.
 | REQ-309 | done | TASK-513 | TEST-123, TEST-129 | — | no |
 | REQ-310 | rejected | TASK-492 | — | — | no |
 | REQ-311 | done | TASK-493 | TEST-125, TEST-128 | — | no |
+| REQ-312 | proposed | TASK-525 | — | — | no |
+| REQ-313 | proposed | — | TEST-130 | — | no |
+| REQ-314 | proposed | — | — | — | no |
+| REQ-315 | proposed | — | — | — | no |
 
 ## Tests
 
@@ -437,3 +441,4 @@ GENERATED — DO NOT EDIT. Regenerated from `state/` by `regenerateViews()`.
 | TEST-127 | REQ-308 | verified | — |
 | TEST-128 | REQ-311 | verified | — |
 | TEST-129 | REQ-309 | verified | — |
+| TEST-130 | REQ-313 | verified | — |

@@ -162,6 +162,32 @@ async function loadInitiatives(cwd) {
   return records.sort((a, b) => String(a.id).localeCompare(String(b.id)))
 }
 
+/**
+ * The case records the cases view reads: docs/cases/<id>.json, in id order.
+ *
+ * The case library is the third level of the panel's hierarchy and lives outside `state/`; this
+ * is the only read of it. A missing directory or an unreadable record is skipped, never guessed
+ * at: the index then names only cases the workspace can prove.
+ */
+async function loadCases(cwd) {
+  let names
+  try {
+    names = await readdir(join(cwd, 'docs', 'cases'))
+  } catch {
+    return []
+  }
+  const records = []
+  for (const name of names.filter((entry) => entry.endsWith('.json')).sort()) {
+    try {
+      const parsed = JSON.parse(await readFile(join(cwd, 'docs', 'cases', name), 'utf8'))
+      if (parsed !== null && typeof parsed === 'object' && typeof parsed.id === 'string') records.push(parsed)
+    } catch {
+      // skipped: an unreadable case is not an index entry
+    }
+  }
+  return records.sort((a, b) => String(a.id).localeCompare(String(b.id)))
+}
+
 export function createStateService(options = {}) {
   const cwd = options.cwd ?? process.cwd()
   const root = join(cwd, typeof options.stateDir === 'string' && options.stateDir !== '' ? options.stateDir : 'state')
@@ -829,7 +855,10 @@ export function createStateService(options = {}) {
         // The plan view reads the analysis records beside the journal: same renderer, same
         // manifest, one owner of state/views/.
         const plan = await loadInitiatives(cwd)
-        const files = renderViews(model, { lastSeq, staleIds, plan })
+        // The case library is the panel's third level: it lives in docs/cases/, so the caller
+        // reads it once here (the renderer stays pure) and the index carries it in one file.
+        const cases = await loadCases(cwd)
+        const files = renderViews(model, { lastSeq, staleIds, plan, cases })
         const viewsDir = join(root, VIEW_DIR)
         await mkdir(viewsDir, { recursive: true })
         // Remove a map subgraph whose REQ is gone, so a rename never leaves an orphan projection.

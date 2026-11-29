@@ -2,7 +2,7 @@
 
 Сгенерированный вид из docs/analysis/*.json и журнала проекта (regenerateViews). Руками не правится; тексты требований остаются в записях анализа.
 
-Инициатив: 57; с открытыми задачами: 0; с несделанными требованиями: 30. Открытых задач журнала: 5; из них связаны с инициативой: 0.
+Инициатив: 58; с открытыми задачами: 0; с несделанными требованиями: 31. Открытых задач журнала: 2; из них связаны с инициативой: 0.
 
 | Инициатива | Этап | Подтверждено | Осталось | Открытые задачи |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | independent-verification — Независимая проверка: происхождение доказательства, роль TESTER и условие приёмки без сам… | ready | 0 из 11 | BR1, FR1, FR2, FR3 +7 | — |
 | kit-boot-convergence — Одна команда `dsh web`: сведение кита, отказ вместо тихого устаревшего запуска и явный пе… | ready | 0 из 2 | FR1, FR2 | — |
 | openai-codex-signin — Вход в OpenAI Codex по подписке ChatGPT Plus/Pro без кнопки в GUI | ready | 0 из 4 | FR1, FR2, FR3, NFR1 | — |
+| panel-hierarchy — Иерархия в панели и правило различения требования и решения | ready | 0 из 4 | R1, R2, R3, R4 | — |
 | panel-manual-status — Панель: ручная смена статуса и ревью клиента | ready | 0 из 3 | R1, R2, R3 | — |
 | preset-playbooks — Плейбуки пресетов: правильный ход работы и два типа ложного завершения | ready | 0 из 3 | FR1, FR2, NFR1 | — |
 | project-hygiene-guide-and-docs — Project hygiene: one working guide, durable docs only, a legacy audit, and the orchestrat… | ready | 0 из 6 | FR1, FR2, FR3, FR4 +2 | — |
@@ -77,11 +78,8 @@
 
 Файлы решений: state/decision/<ID>.md.
 
-## Открытые задачи журнала (5)
-- TASK-273 (open): Codex sign-in tool: codex_signin_start/status/cancel
-- TASK-337 (review): Independent acceptance case: devops role and the one-live-deployment lane
-- TASK-372 (blocked): Задержка отправки и размер контекста: есть ли связь
-- TASK-383 (review): Отказ board_limit: назвать причину — долг проверки и minimal viable change
-- TASK-521 (active): Финальный коммит и push: зелёная ветка
+## Открытые задачи журнала (2)
+- TASK-526 (review): Иерархия в панели: инициатива → требование → кейс
+- TASK-527 (active): Батч: иерархия в панели и виды
 
 Записи анализа: docs/analysis/<initiative>.json.

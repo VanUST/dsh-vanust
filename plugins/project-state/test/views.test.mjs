@@ -14,7 +14,7 @@ Production path: plugins/project-state/lib/core.mjs (regenerateViews, verify) wi
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
@@ -23,6 +23,9 @@ import { PLAN_INITIATIVE_ROWS, PLAN_TASK_ROWS, PLAN_YAML_LIMIT_BYTES, renderPlan
 
 const clock = () => '2026-01-02T00:00:00.000Z'
 const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
+
+/** The harness's negative control: with the variable set, the new hierarchy checks must fail. */
+const NEGATIVE_CONTROL = process.env.CASE_NEGATIVE_CONTROL
 
 async function workspace() {
   const cwd = await mkdtemp(join(tmpdir(), 'project-state-views-'))
@@ -104,6 +107,79 @@ test('index.json is the full link contract: REQ tasks/tests, TEST reqId and evid
   assert.equal(index.counts.req, 2)
   assert.equal(index.counts.task, 2)
   assert.equal(index.counts.test, 1)
+})
+
+/*
+PROOF: the hierarchy's first level reads the index alone
+Behavior: a REQ row in state/views/index.json carries `initiative` and `requirementId` from the
+  REQ's analysisRef, so the panel does not read state/req/*.md to find the initiative; the keys
+  the row already had keep their names and values.
+Fails when: the row drops the initiative, invents one, or renames an existing key.
+*/
+test('a REQ row carries its initiative and requirement id', async () => {
+  const { cwd, state } = await workspace()
+  const req = await state.create('req', {
+    title: 'Hierarchy',
+    criteria: ['the panel can group it'],
+    analysisRef: { initiative: 'panel-hierarchy', requirementId: 'R2' },
+  })
+  await state.regenerateViews()
+  const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
+  const row = index.reqs.find((entry) => entry.id === req.id)
+  // The negative control: with CASE_NEGATIVE_CONTROL set, the row must NOT carry the initiative.
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(row.initiative, null, `negative control "${NEGATIVE_CONTROL}": the REQ row must not carry the initiative`)
+  assert.equal(row.initiative, 'panel-hierarchy')
+  assert.equal(row.requirementId, 'R2')
+  assert.equal(row.title, 'Hierarchy', 'the keys the row already had keep their names')
+  assert.deepEqual(row.tasks, [])
+})
+
+/*
+PROOF: the hierarchy's third level reads one generated file
+Behavior: state/views/cases.json lists every record in docs/cases, with the last run taken from
+  the record's own runs[] (runId, mode, exitCode, at, passed), the number of recorded runs, and a
+  reqMark of "missing" or "unknown" when the reqId is absent or names no REQ in state/.
+Fails when: a case is dropped, a run is taken from the artifact directory instead of the record,
+  the last run is not the last entry, or an unlinked case is hidden instead of marked.
+*/
+test('cases.json indexes every case, its last recorded run and its requirement mark', async () => {
+  const { cwd, state } = await workspace()
+  const req = await state.create('req', { title: 'A requirement', criteria: ['x'] })
+  await mkdir(join(cwd, 'docs', 'cases'), { recursive: true })
+  const write = (name, record) => writeFile(join(cwd, 'docs', 'cases', `${name}.json`), JSON.stringify(record, null, 2))
+  await write('a-linked', {
+    id: 'a-linked',
+    title: 'Linked case',
+    status: 'verified',
+    reqId: req.id,
+    linkedTaskId: 'task-1',
+    automated: true,
+    runs: [
+      { runId: 'r1', mode: 'red', exitCode: 1, at: '2026-01-01T00:00:00.000Z', passed: false },
+      { runId: 'r2', mode: 'green', exitCode: 0, at: '2026-01-02T00:00:00.000Z', passed: true },
+    ],
+  })
+  await write('b-no-req', { id: 'b-no-req', title: 'No requirement', status: 'unverified', automated: false })
+  await write('c-unknown-req', { id: 'c-unknown-req', title: 'Unknown requirement', status: 'stale', reqId: 'REQ-999', automated: true, runs: [] })
+  await state.regenerateViews()
+  const cases = JSON.parse(await readFile(join(cwd, 'state', 'views', 'cases.json'), 'utf8'))
+  // The negative control: with CASE_NEGATIVE_CONTROL set, the index must NOT list the cases.
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(cases.length, 0, `negative control "${NEGATIVE_CONTROL}": the case index must not list cases`)
+  assert.equal(cases.length, 3, 'every case in docs/cases is in the index')
+  const linked = cases.find((entry) => entry.id === 'a-linked')
+  assert.equal(linked.reqMark, null)
+  assert.equal(linked.linkedTaskId, 'task-1')
+  assert.equal(linked.automated, true)
+  assert.deepEqual(linked.lastRun, { runId: 'r2', mode: 'green', exitCode: 0, at: '2026-01-02T00:00:00.000Z', passed: true }, 'the last entry of runs[], not the artifact directory')
+  assert.equal(linked.runCount, 2)
+  const missing = cases.find((entry) => entry.id === 'b-no-req')
+  assert.equal(missing.reqId, null)
+  assert.equal(missing.reqMark, 'missing')
+  assert.equal(missing.lastRun, null)
+  assert.equal(missing.runCount, 0)
+  const unknown = cases.find((entry) => entry.id === 'c-unknown-req')
+  assert.equal(unknown.reqId, 'REQ-999')
+  assert.equal(unknown.reqMark, 'unknown')
 })
 
 /*
