@@ -3,8 +3,8 @@
 schemaVersion: 1
 initiativesWithOpenWork: 31
 initiativesListed: 10
-openTasksInJournal: 2
-openTasksListed: 2
+openTasksInJournal: 1
+openTasksListed: 1
 work:
   - id: "agent-surface-and-shell"
     title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
@@ -73,9 +73,6 @@ decisions: 4
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
 next:
-  - id: "TASK-550"
+  - id: "TASK-557"
     status: "active"
-    title: "Убрать у оркестратора снятие кейсов"
-  - id: "TASK-552"
-    status: "active"
-    title: "Пересобрать test-cases и закоммитить батч"
+    title: "Собрать панель с новым видом плана"

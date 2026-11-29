@@ -552,6 +552,7 @@ window.__ModuleLoader__.load({
      theme ink, so it darkens on light and lightens on dark and keeps following the shell theme
      instead of pinning a hex. */
   --ps-open-ink: color-mix(in srgb, var(--ps-open) 50%, var(--ps-ink));
+  --ps-violet-ink: color-mix(in srgb, var(--ps-violet) 50%, var(--ps-ink));
   --ps-ok-ink: color-mix(in srgb, var(--ps-ok) 85%, var(--ps-ink));
   --ps-violet: #C4B5FD;
   --ps-ink: var(--dsw-alias-label-primary);
@@ -623,12 +624,12 @@ window.__ModuleLoader__.load({
 .ps-status.info { color: var(--ps-accent); border-color: color-mix(in srgb, var(--ps-accent) 35%, var(--ps-line)); background: color-mix(in srgb, var(--ps-accent) 8%, transparent); }
 .ps-status.muted { color: var(--ps-muted); border-style: dashed; }
 .ps-status.open { color: var(--ps-open-ink); border-color: color-mix(in srgb, var(--ps-open) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-open) 10%, transparent); }
-.ps-status.proposed { color: var(--ps-violet); border-color: color-mix(in srgb, var(--ps-violet) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-violet) 10%, transparent); }
+.ps-status.proposed { color: var(--ps-violet-ink); border-color: color-mix(in srgb, var(--ps-violet) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-violet) 10%, transparent); }
 .ps-status.unverified { color: var(--ps-open-ink); border-color: color-mix(in srgb, var(--ps-open) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-open) 10%, transparent); }
 .ps-status.active, .ps-status.running { color: var(--ps-accent); border-color: color-mix(in srgb, var(--ps-accent) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-accent) 12%, transparent); }
 .ps-status.review, .ps-status.stale { color: var(--ps-warn); border-color: color-mix(in srgb, var(--ps-warn) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-warn) 10%, transparent); }
 .ps-status.blocked, .ps-status.failing, .ps-status.rejected { color: var(--ps-bad); border-color: color-mix(in srgb, var(--ps-bad) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); }
-.ps-status.done, .ps-status.verified, .ps-status.accepted { color: var(--ps-ok); border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); }
+.ps-status.done, .ps-status.verified, .ps-status.accepted { color: var(--ps-ok-ink); border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); }
 .ps-status.cancelled, .ps-status.superseded, .ps-status.dropped { color: var(--ps-muted); border-style: dashed; }
 .ps-gap { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; border: 1px dashed color-mix(in srgb, var(--ps-warn) 55%, var(--ps-line)); background: color-mix(in srgb, var(--ps-warn) 6%, transparent); color: var(--ps-ink); border-radius: 6px; padding: 3px 6px; font: 11px/1.55 inherit; font-weight: 600; cursor: pointer; }
 .ps-gap:before { content: "△"; color: var(--ps-warn); font-size: 10px; }
@@ -704,6 +705,37 @@ window.__ModuleLoader__.load({
 .ps-plansec h3 { margin: 0 0 6px; }
 .ps-planlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ps-planlist li { border-bottom: 1px solid var(--ps-line); padding-bottom: 6px; }
+/* THE PLAN READS AS THREE LEVELS: a card (initiative), a row (requirement), a monospace line
+   (case). Rhythm is 8 px; metadata is smaller and dimmer than the title it sits under. */
+.ps-plan { display: grid; gap: 8px; }
+.ps-planlead { margin: 0 0 8px; }
+.ps-igrid { display: grid; gap: 8px; }
+.ps-icard { border: 1px solid var(--ps-line); border-radius: 10px; background: var(--ps-surface); padding: 12px 12px 8px; display: grid; gap: 8px; }
+.ps-ititle { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 650; white-space: normal; overflow-wrap: anywhere; }
+.ps-imetro { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ps-iid { font-size: 10.5px; color: var(--ps-muted); }
+.ps-iprog { display: flex; align-items: center; gap: 8px; }
+.ps-iprog-n { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ps-bar { flex: 1; max-width: 220px; height: 6px; border-radius: 999px; background: var(--ps-surface-3); overflow: hidden; }
+.ps-bar i { display: block; height: 100%; background: var(--ps-accent); border-radius: 999px; }
+.ps-ibtn { justify-self: start; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); border-radius: 8px; padding: 4px 10px; min-height: 28px; font: inherit; font-size: 11.5px; cursor: pointer; }
+.ps-ibtn:hover { background: var(--ps-surface-3); }
+.ps-ibody { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--ps-line); }
+.ps-rrow { border-bottom: 1px solid var(--ps-line); }
+.ps-rbtn { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 8px 4px; cursor: pointer; border-radius: 6px; }
+.ps-rbtn:hover { background: var(--ps-surface-2); }
+.ps-rtitle { display: block; font-size: 12.5px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
+.ps-rmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 5px; }
+.ps-rid { font-size: 10.5px; color: var(--ps-muted); }
+.ps-countchip { border: 1px solid var(--ps-line); border-radius: 999px; padding: 0 6px; font-size: 10.5px; line-height: 1.5; color: var(--ps-muted); }
+.ps-noproof { font-size: 10.5px; font-weight: 650; color: var(--ps-bad); }
+.ps-casetitle { display: block; }
+.ps-casemeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.ps-rbody { padding: 0 0 8px 8px; }
+.ps-caselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ps-case { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.5; border-bottom: 1px solid var(--ps-line); padding-bottom: 4px; overflow-wrap: anywhere; }
+.ps-plansec h5 { margin: 8px 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); }
+.ps-root .ps-plansec .ps-meta, .ps-root .ps-icard .ps-meta { font-size: 10.5px; }
 .ps-searchbar { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
 .ps-searchbar .ps-input { flex: 1; min-width: 0; }
 .ps-hrow { border-bottom: 1px solid var(--ps-line); }
@@ -1805,9 +1837,15 @@ window.__ModuleLoader__.load({
       const built = view === null ? [] : (Array.isArray(view.all) ? view.all : view.initiatives).map((row) => {
         const mine = reqs.filter((req) => req.initiative === row.id)
         const ids = new Set(mine.map((req) => req.id))
+        // ONE NAME, ONE VALUE. The plan row's `requirements` is a COUNT; the linked index rows
+        // used to be stored under the same name, and printing the row concatenated the whole
+        // array into "7 of [object Object],[object Object]…". The built row now carries
+        // `requirementRows` (the rows) and `requirementCount` (the count); the raw plan field is
+        // left untouched.
         return {
           ...row,
-          requirements: mine,
+          requirementCount: typeof row.requirements === 'number' ? row.requirements : mine.length,
+          requirementRows: mine,
           decisions: view.decisions.filter((decision) => decision.initiative === row.id),
           openTasks: openTasks.filter((task) => (task.reqId !== null && ids.has(task.reqId)) || task.reqIds.some((id) => ids.has(id))),
         }
@@ -1937,80 +1975,107 @@ window.__ModuleLoader__.load({
 
       const requirementPanel = (row) => {
         if (openRequirement !== row.id) return null
-        return h('div', { className: 'ps-node', id: 'ps-node-requirement-' + row.id, tabIndex: -1 },
-          h('h4', null, 'Criteria'),
+        return h('div', { className: 'ps-node ps-rbody', id: 'ps-node-requirement-' + row.id, tabIndex: -1 },
+          h('h5', null, 'Criteria'),
           row.criteria === null || row.criteria.length === 0
-            ? h('p', { className: 'ps-empty' }, 'This requirement carries no criteria in the index. They live in state/req/' + row.id + '.md, which the panel reads only when the drawer opens; regenerate the views to bring them into the index.')
+            ? h('p', { className: 'ps-empty' }, 'This requirement carries no criteria in the index. They live in its record, which the panel reads only when the drawer opens; regenerate the views to bring them into the index.')
             : h('ul', { className: 'ps-planlist' }, row.criteria.map((criterion, position) => h('li', { key: position }, String(criterion)))),
-          h('h4', null, 'Cases (' + row.cases.length + ')'),
+          h('h5', null, 'Cases (' + row.cases.length + ')'),
           row.cases.length === 0
-            ? h('p', { className: 'ps-empty' }, 'No case names this requirement. A requirement without a case has no evidence and stays in the live list.')
-            : h('ul', { className: 'ps-planlist' }, row.cases.map((entry) => h('li', { key: entry.id },
-                h('code', null, entry.id), ' ', h('b', null, entry.title), ' ',
-                h('span', { className: 'ps-meta' }, entry.status), ' ',
-                h(LastRun, { row: entry }),
+            ? h('p', { className: 'ps-empty' }, 'No case names this requirement. A requirement without a case has no evidence and stays in the list of what needs doing.')
+            : h('ul', { className: 'ps-caselist' }, row.cases.map((entry) => h('li', { key: entry.id, className: 'ps-case' },
+                h('span', { className: 'ps-casetitle' }, h('code', null, entry.id), ' ', entry.title),
+                h('span', { className: 'ps-casemeta' },
+                  h('span', { className: 'ps-status ' + statusTone(entry.status) }, entry.status),
+                  h(LastRun, { row: entry }),
+                ),
               ))),
-          h('p', { className: 'ps-meta' }, 'The case index records the run id, the mode and the exit code, not who measured it; that is in the case record under docs/cases/.'),
+          h('p', { className: 'ps-meta' }, 'The case index records the run id, the mode and the exit code, not who measured it; that is in the case record.'),
         )
       }
 
       const requirementRow = (row) => {
         const open = openRequirement === row.id
-        return h('div', { className: 'ps-hrow', key: row.id, 'data-kind': 'requirement' },
+        return h('div', { className: 'ps-rrow', key: row.id, 'data-kind': 'requirement' },
           h('button', {
             type: 'button',
-            className: 'ps-hbtn',
+            className: 'ps-rbtn ps-hbtn',
             'aria-expanded': open,
+            'aria-controls': 'ps-rbody-' + row.id,
             onClick: () => setOpenRequirement(open ? null : row.id),
           },
-            h('code', null, row.id), ' ', h('span', null, row.title),
-            h('span', { className: 'ps-meta' }, ' ' + row.status + ' · ' + row.cases.length + ' case' + (row.cases.length === 1 ? '' : 's') + ' · ' + (row.proven ? 'proof' : 'no proof')),
+            // THE TITLE OWNS ITS LINE. The identifier and the state used to be concatenated into
+            // the same sentence ("…такая.REQ-232 · 0 cases · no proof"); they are a separate block
+            // under it now, and only what differs from row to row is drawn as a chip: the status
+            // always, the case count always (it is the evidence), "no proof" only when the
+            // requirement has none.
+            h('span', { className: 'ps-rtitle' }, row.title),
+            h('span', { className: 'ps-rmeta' },
+              h('code', { className: 'ps-rid' }, row.id),
+              h('span', { className: 'ps-status ' + statusTone(row.status) }, row.status),
+              h('span', { className: 'ps-countchip' }, row.cases.length + (row.cases.length === 1 ? ' case' : ' cases')),
+              row.proven ? null : h('span', { className: 'ps-noproof' }, 'no proof'),
+            ),
           ),
-          requirementPanel(row),
+          h('div', { id: 'ps-rbody-' + row.id, hidden: !open }, open ? requirementPanel(row) : h('span', { hidden: true })),
         )
       }
 
       const initiativeRow = (row) => {
         const open = openInitiative === row.id
-        return h('div', { className: 'ps-hrow', key: row.id, 'data-kind': 'initiative' },
+        const total = row.requirementCount
+        const done = typeof row.confirmed === 'number' ? row.confirmed : 0
+        const percent = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0
+        return h('article', { className: 'ps-icard', key: row.id, 'data-kind': 'initiative' },
+          h('h4', { className: 'ps-ititle' }, row.title),
+          h('div', { className: 'ps-imetro' },
+            h('code', { className: 'ps-iid' }, row.id),
+            h('span', { className: 'ps-meta' }, row.stage),
+          ),
+          h('div', { className: 'ps-iprog' },
+            h('b', { className: 'ps-iprog-n' }, done + '/' + total),
+            h('span', { className: 'ps-bar', role: 'img', 'aria-label': done + ' of ' + total + ' requirements confirmed' }, h('i', { style: { width: percent + '%' } })),
+          ),
           h('button', {
             type: 'button',
-            className: 'ps-hbtn',
+            className: 'ps-ibtn ps-hbtn',
             id: 'ps-node-initiative-' + row.id,
             'aria-expanded': open,
+            'aria-controls': 'ps-ibody-' + row.id,
             onClick: () => { setOpenInitiative(open ? null : row.id); setOpenRequirement(null) },
           },
-            h('b', null, row.title), h('div', { className: 'ps-meta' }, h('code', null, row.id)),
-            h('span', { className: 'ps-meta' }, ' ' + row.stage + ' · ' + row.confirmed + ' of ' + row.requirements + ' confirmed · ' + row.requirements.length + ' requirement' + (row.requirements.length === 1 ? '' : 's')),
+            h('span', null, open ? 'Свернуть' : 'Развернуть'),
+            h('span', { className: 'ps-meta' }, ' · требования ' + row.requirementRows.length + ' · решения ' + row.decisions.length + ' · задачи ' + row.openTasks.length),
           ),
-          open
-            ? h('div', { className: 'ps-node' },
-                h('h4', null, 'Requirements (' + row.requirements.length + ')'),
-                row.requirements.length === 0
-                  ? h('p', { className: 'ps-empty' }, 'No requirement in this index names this initiative. The index row carries initiative from the REQ analysisRef; this workspace index predates that field, so regenerate state/views.')
-                  : row.requirements.map(requirementRow),
-                h('h4', null, 'Decisions (' + row.decisions.length + ')'),
-                row.decisions.length === 0
-                  ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
-                  : h('ul', { className: 'ps-planlist' }, row.decisions.map((decision) => h('li', { key: decision.id, id: 'ps-node-decision-' + decision.id, tabIndex: -1 },
-                      h('code', null, decision.id), ' ', h('b', null, decision.title), h('span', { className: 'ps-meta' }, ' · ' + decision.status)))),
-                h('h4', null, 'Open tasks (' + row.openTasks.length + ')'),
-                row.openTasks.length === 0
-                  ? h('p', { className: 'ps-empty' }, 'No open task sits on this initiative.')
-                  : h('ul', { className: 'ps-planlist' }, row.openTasks.map((task) => h('li', { key: task.id },
-                      h('code', null, task.id), ' ', h('b', null, task.title), h('span', { className: 'ps-meta' }, ' · ' + task.status)))),
-              )
-            : null,
+          h('div', { className: 'ps-ibody', id: 'ps-ibody-' + row.id, hidden: !open },
+            open
+              ? h('div', null,
+                  h('h5', null, 'Requirements (' + row.requirementRows.length + ')'),
+                  row.requirementRows.length === 0
+                    ? h('p', { className: 'ps-empty' }, 'No requirement in this index names this initiative. The index row carries initiative from the REQ analysisRef; if the views predate that field, regenerate them with “Обновить виды”.')
+                    : row.requirementRows.map(requirementRow),
+                  h('h5', null, 'Decisions (' + row.decisions.length + ')'),
+                  row.decisions.length === 0
+                    ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
+                    : h('ul', { className: 'ps-planlist' }, row.decisions.map((decision) => h('li', { key: decision.id, id: 'ps-node-decision-' + decision.id, tabIndex: -1 },
+                        h('code', null, decision.id), ' ', h('b', null, decision.title), h('span', { className: 'ps-meta' }, ' · ' + decision.status)))),
+                  h('h5', null, 'Open tasks (' + row.openTasks.length + ')'),
+                  row.openTasks.length === 0
+                    ? h('p', { className: 'ps-empty' }, 'No open task sits on this initiative.')
+                    : h('ul', { className: 'ps-planlist' }, row.openTasks.map((task) => h('li', { key: task.id },
+                        h('code', null, task.id), ' ', h('b', null, task.title), h('span', { className: 'ps-meta' }, ' · ' + task.status)))),
+                )
+              : null,
+          ),
         )
       }
 
-      return h('div', null,
+      return h('div', { className: 'ps-plan' },
         h('p', { className: 'ps-kicker' }, 'Plan'),
         h('h2', { className: 'ps-planh' }, 'Long-term plan'),
-        h('p', { className: 'ps-meta' },
-          view.totals === null
-            ? PLAN_VIEW_PATH
-            : view.totals.initiatives + ' initiatives · ' + tree.initiatives.length + ' with work left · ' + tree.openTasks.length + (tree.openTasks.length === 1 ? ' open task · ' : ' open tasks · ') + tree.withoutProof.length + ' requirements without proof. Read from ' + PLAN_VIEW_PATH + ', ' + INDEX_PATH + ' and ' + CASES_VIEW_PATH + '.'),
+        h('p', { className: 'ps-meta ps-planlead' },
+          'What needs doing next. ' + tree.openTasks.length + (tree.openTasks.length === 1 ? ' open task' : ' open tasks') + ' · '
+            + tree.withoutProof.length + ' requirements without proof · ' + tree.initiatives.length + ' initiatives with work left.'),
         h('div', { className: 'ps-searchbar' },
           h('input', {
             type: 'search',
@@ -2043,17 +2108,17 @@ window.__ModuleLoader__.load({
               ))),
         ),
         h('section', { className: 'ps-plansec' },
-          h('h3', null, 'Initiatives with work left (' + tree.initiatives.length + ')'),
-          tree.initiatives.length === 0
-            ? h('p', { className: 'ps-empty' }, 'No initiative has unfinished requirements: the plan is complete.')
-            : tree.initiatives.map(initiativeRow),
-        ),
-        h('section', { className: 'ps-plansec' },
           h('h3', null, 'Requirements without proof (' + tree.withoutProof.length + ')'),
           h('p', { className: 'ps-meta' }, 'A requirement is proven when one of its cases has a green last run.'),
           tree.withoutProof.length === 0
             ? h('p', { className: 'ps-empty' }, 'Every requirement in this index has a case with a green last run.')
             : h('div', null, page(tree.withoutProof, 'withoutProof').shown.map(requirementRow), page(tree.withoutProof, 'withoutProof').more),
+        ),
+        h('section', { className: 'ps-plansec' },
+          h('h3', null, 'Initiatives with work left (' + tree.initiatives.length + ')'),
+          tree.initiatives.length === 0
+            ? h('p', { className: 'ps-empty' }, 'No initiative has unfinished requirements: the plan is complete.')
+            : h('div', { className: 'ps-igrid' }, tree.initiatives.map(initiativeRow)),
         ),
         h('section', { className: 'ps-plansec' },
           h('button', {
@@ -2067,10 +2132,7 @@ window.__ModuleLoader__.load({
                 h('h3', null, 'Finished initiatives (' + tree.finished.length + ')'),
                 tree.finished.length === 0
                   ? h('p', { className: 'ps-empty' }, 'No initiative is finished.')
-                  // A FINISHED INITIATIVE IS STILL AN INITIATIVE: it expands to its requirements,
-                  // its decisions and its open tasks, which is the only way the plan's decisions
-                  // (all four belong to finished initiatives) can be read in the panel.
-                  : h('div', null, page(tree.finished, 'finished').shown.map(initiativeRow), page(tree.finished, 'finished').more),
+                  : h('div', { className: 'ps-igrid' }, page(tree.finished, 'finished').shown.map(initiativeRow), page(tree.finished, 'finished').more),
                 h('h3', null, 'Requirements with proof (' + tree.withProof.length + ')'),
                 tree.withProof.length === 0
                   ? h('p', { className: 'ps-empty' }, 'No requirement has a case with a green run yet.')
@@ -2080,7 +2142,7 @@ window.__ModuleLoader__.load({
         ),
         tree.unlinked.length === 0
           ? null
-          : h('p', { className: 'ps-meta' }, tree.unlinked.length + ' requirement' + (tree.unlinked.length === 1 ? '' : 's') + ' name no initiative and sit in the live list only.'),
+          : h('p', { className: 'ps-meta' }, tree.unlinked.length + ' requirement' + (tree.unlinked.length === 1 ? '' : 's') + ' name no initiative and sit in the list above only.'),
       )
     }
 
