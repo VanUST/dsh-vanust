@@ -937,7 +937,7 @@ export function createStateService(options = {}) {
         // `state/plan.yaml` is the plan summary the state feed puts in a new session's first
         // message; it lives at the state root, not under `state/views/`, because that is where
         // the feed reads it. Same pass, same `plan` input, same renderer as `plan.md`.
-        const planYaml = renderPlanYaml(plan, model)
+        const planYaml = renderPlanYaml(plan, model, cases)
         await writeFile(join(root, 'plan.yaml'), planYaml, { encoding: 'utf8' })
         const manifest = { schemaVersion: 1, files: hashes, stateFiles: { 'plan.yaml': sha256(planYaml) } }
         await writeFile(join(viewsDir, '.hashes.json'), `${JSON.stringify(manifest, null, 2)}\n`, { encoding: 'utf8' })

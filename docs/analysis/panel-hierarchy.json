@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-hierarchy",
-  "rev": 14,
+  "rev": 15,
   "status": "ready",
   "createdAt": "2026-11-29T11:33:05.301Z",
-  "updatedAt": "2026-11-29T12:55:54.975Z",
+  "updatedAt": "2026-11-29T16:32:13.953Z",
   "updatedBy": "agent",
   "title": "Иерархия в панели и правило различения требования и решения",
   "requestedSolution": "Три уровня в панели вместо плоских списков, живой режим по умолчанию, поиск по всем уровням и правило разделения требования и решения.",
@@ -357,7 +357,14 @@
         "D-PLANVIEW"
       ],
       "status": "planned",
-      "tasks": []
+      "tasks": [
+        {
+          "taskId": "task-mx224lz2-d80su6",
+          "role": "BACKEND",
+          "at": "2026-11-29T16:32:13.953Z",
+          "evidence": []
+        }
+      ]
     }
   ],
   "pendingImpacts": [],
@@ -474,6 +481,14 @@
       "action": "upsert",
       "status": "ready",
       "summary": ""
+    },
+    {
+      "revision": 15,
+      "at": "2026-11-29T16:32:13.953Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx224lz2-d80su6 -> R5"
     }
   ]
 }

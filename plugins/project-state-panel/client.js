@@ -1807,10 +1807,32 @@ window.__ModuleLoader__.load({
         if (!byReq.has(row.reqId)) byReq.set(row.reqId, [])
         byReq.get(row.reqId).push(row)
       }
+      // A CASE IN ONE OF THESE STATUSES NO LONGER STANDS AS PROOF: the requirement returns to work
+      // as a DERIVED state of the rows that already exist - no new requirement, no analysis record,
+      // no second plan row. The same set the plan view reads (plugins/project-state/lib/views.mjs).
+      const FAILED_PROOF = new Set(['stale', 'failing', 'flaky', 'superseded'])
+      const proofWhen = (entry) => typeof entry.updatedAt === 'string' && entry.updatedAt !== ''
+        ? entry.updatedAt
+        : (entry.lastRun !== null && entry.lastRun !== undefined && typeof entry.lastRun.at === 'string' ? entry.lastRun.at : null)
+      // THE FULL INITIATIVE TITLE COMES FROM THE INDEX. plan.md cuts a title to stay inside its
+      // byte budget; index.json carries the whole one, additive, beside the rows the panel draws.
+      const fullTitle = new Map((index === null || !Array.isArray(index.initiatives) ? [] : index.initiatives)
+        .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string')
+        .map((entry) => [entry.id, typeof entry.title === 'string' ? entry.title : '']))
       const OPEN = new Set(['open', 'active', 'review', 'blocked'])
+      // The statuses the analysis record uses for a requirement it counts as confirmed.
+      const CONFIRMED_REQ = new Set(['done', 'accepted', 'completed', 'implemented', 'verified', 'met', 'proven'])
       const reqs = index === null ? [] : index.reqs.map((row) => {
         const cases = byReq.get(row.id) ?? []
-        const proven = cases.some((entry) => entry.lastRun !== null && entry.lastRun !== undefined && entry.lastRun.passed === true)
+        const failed = cases.filter((entry) => FAILED_PROOF.has(String(entry.status)))
+        // PROVEN MEANS A CASE IN STATUS verified, not merely a green last run: a green run with no
+        // recorded red is a measurement. A requirement loses its proof only when NO case is
+        // verified any more and at least one fell; a verified case beside a fallen one (a repair,
+        // or a superseded case replaced by its successor) keeps the requirement proven.
+        const proven = cases.some((entry) => entry.status === 'verified')
+        const failedProof = proven || failed.length === 0 || !CONFIRMED_REQ.has(String(row.status))
+          ? null
+          : { id: failed[0].id, status: String(failed[0].status), at: proofWhen(failed[0]) }
         return {
           id: row.id,
           title: row.title,
@@ -1819,6 +1841,7 @@ window.__ModuleLoader__.load({
           criteria: Array.isArray(row.criteria) ? row.criteria : null,
           cases,
           proven,
+          failedProof,
         }
       })
       const reqById = new Map(reqs.map((row) => [row.id, row]))
@@ -1844,6 +1867,10 @@ window.__ModuleLoader__.load({
         // left untouched.
         return {
           ...row,
+          // THE CARD DRAWS THIS TITLE. plan.md cut it to its byte budget; the index carries the full
+          // one, so the card shows the whole initiative name. A projection that predates the field
+          // still reads as its cut title instead of breaking the tab.
+          title: fullTitle.get(row.id) ?? row.title,
           requirementCount: typeof row.requirements === 'number' ? row.requirements : mine.length,
           requirementRows: mine,
           decisions: view.decisions.filter((decision) => decision.initiative === row.id),
@@ -2014,8 +2041,15 @@ window.__ModuleLoader__.load({
               h('code', { className: 'ps-rid' }, row.id),
               h('span', { className: 'ps-status ' + statusTone(row.status) }, row.status),
               h('span', { className: 'ps-countchip' }, row.cases.length + (row.cases.length === 1 ? ' case' : ' cases')),
-              row.proven ? null : h('span', { className: 'ps-noproof' }, 'no proof'),
+              row.proven ? null : h('span', { className: 'ps-noproof' }, row.failedProof === null ? 'no proof' : 'proof returned'),
             ),
+          ),
+          // THE REASON SITS BESIDE THE REQUIREMENT: which case stopped standing and when. A bare
+          // "no proof" chip does not say whether the evidence never existed or came back undone.
+          row.failedProof === null ? null : h('p', { className: 'ps-meta ps-returned' },
+            'Proof returned: case ', h('code', null, row.failedProof.id), ' is ', row.failedProof.status,
+            row.failedProof.at === null ? '' : ' since ' + row.failedProof.at.slice(0, 10),
+            '. This requirement needs work again; no new requirement was created.',
           ),
           h('div', { id: 'ps-rbody-' + row.id, hidden: !open }, open ? requirementPanel(row) : h('span', { hidden: true })),
         )
@@ -2109,9 +2143,9 @@ window.__ModuleLoader__.load({
         ),
         h('section', { className: 'ps-plansec' },
           h('h3', null, 'Requirements without proof (' + tree.withoutProof.length + ')'),
-          h('p', { className: 'ps-meta' }, 'A requirement is proven when one of its cases has a green last run.'),
+          h('p', { className: 'ps-meta' }, 'A requirement is proven when one of its cases is in status verified. A case that falls (stale, failing, flaky, superseded) returns the requirement to work.'),
           tree.withoutProof.length === 0
-            ? h('p', { className: 'ps-empty' }, 'Every requirement in this index has a case with a green last run.')
+            ? h('p', { className: 'ps-empty' }, 'Every requirement in this index has a verified case.')
             : h('div', null, page(tree.withoutProof, 'withoutProof').shown.map(requirementRow), page(tree.withoutProof, 'withoutProof').more),
         ),
         h('section', { className: 'ps-plansec' },
@@ -3472,6 +3506,9 @@ window.__ModuleLoader__.load({
       // The pure count/sort helpers, so the test can exercise what the UI calls instead of a copy.
       __test: {
         statusRank, sortTasks, taskCounts, activeSubagents, taskRow, chatRootOf, taskSessions, parseEntityText,
+        // The plan hierarchy and its parser, so a test proves the returned proof and the full
+        // initiative title on the rows the card draws, not on a copy of the rule.
+        parsePlanView, buildHierarchy,
         loadWorkspace, loadEntity, relativeLabel,
         requirementIdsOf, TASK_STATUS_CHOICES, taskStatusRequest, parseTaskboardReply, changeTaskStatus, runTaskboard,
         isChoreTask,

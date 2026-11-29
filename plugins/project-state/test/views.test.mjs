@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { createStateService } from '../lib/core.mjs'
-import { PLAN_INITIATIVE_ROWS, PLAN_TASK_ROWS, PLAN_YAML_LIMIT_BYTES, renderPlan, renderPlanYaml } from '../lib/views.mjs'
+import { PLAN_INITIATIVE_ROWS, PLAN_TASK_ROWS, PLAN_YAML_LIMIT_BYTES, renderIndex, renderPlan, renderPlanYaml } from '../lib/views.mjs'
 
 const clock = () => '2026-01-02T00:00:00.000Z'
 const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
@@ -443,5 +443,104 @@ test('the plan counters equal the lists under them, in both projections', () => 
   assert.equal(value('initiativesWithOpenWork'), withWork, 'plan.yaml and plan.md agree on the initiatives with work')
   assert.equal(value('openTasksInJournal'), journalOpen, 'plan.yaml and plan.md agree on the journal open tasks')
 })
+
+/*
+PROOF: a case that stopped being verified returns its requirement to work in the plan
+Behavior: a requirement whose analysis status is confirmed stops counting as confirmed the moment a
+  case that names it (through the REQ's analysisRef bridge to the analysis requirement) is stale,
+  failing, flaky or superseded; the SAME requirement row moves to "Осталось", the case and the day
+  it changed are named under "Требования без доказательства", and plan.yaml lists the initiative
+  under work with a lower confirmed count. When the case is verified again the count and both lists
+  go back. No requirement row, analysis record or plan row is created by the return, and plan.yaml
+  stays inside its 4096-byte budget.
+Fails when: a fallen case still counts as proof (the pre-fix shape), the reason is a bare number,
+  the return duplicates the initiative row, or the return survives the case going back to verified.
+Production path: plugins/project-state/lib/views.mjs (planSections through renderPlan and
+  renderPlanYaml); the state core passes loadCases() into both in regenerateViews().
+*/
+test('a case that stopped being verified returns its requirement to work', () => {
+  const initiative = {
+    id: 'init-a',
+    title: 'Initiative A',
+    status: 'active',
+    requirements: [{ id: 'R1', status: 'done' }, { id: 'R2', status: 'done' }, { id: 'R3', status: 'done' }],
+    trace: [],
+  }
+  // The case records name the STATE REQ; the plan names the ANALYSIS requirement. analysisRef is
+  // the bridge the derivation reads.
+  const model = {
+    tasks: [],
+    reqs: [
+      { id: 'REQ-1', status: 'done', analysisRef: { initiative: 'init-a', requirementId: 'R1' }, tasks: [], tests: [], decisions: [] },
+      { id: 'REQ-2', status: 'done', analysisRef: { initiative: 'init-a', requirementId: 'R2' }, tasks: [], tests: [], decisions: [] },
+      { id: 'REQ-3', status: 'done', analysisRef: { initiative: 'init-a', requirementId: 'R3' }, tasks: [], tests: [], decisions: [] },
+    ],
+  }
+  // R1 falls; R2 stays verified; R3 has a stale case AND a verified one, so its proof still stands.
+  const cases = (status) => [
+    { id: 'case-r1', reqId: 'REQ-1', status, updatedAt: '2026-11-29T10:00:00.000Z', runs: [] },
+    { id: 'case-r2', reqId: 'REQ-2', status: 'verified', updatedAt: '2026-11-28T10:00:00.000Z', runs: [] },
+    { id: 'case-r3a', reqId: 'REQ-3', status: 'stale', updatedAt: '2026-11-27T10:00:00.000Z', runs: [] },
+    { id: 'case-r3b', reqId: 'REQ-3', status: 'verified', updatedAt: '2026-11-26T10:00:00.000Z', runs: [] },
+  ]
+
+  // ── red: the case fell to stale ─────────────────────────────────────────────────────────────
+  const stale = renderPlan([initiative], model, cases('stale'))
+  assert.match(stale, /\| init-a — Initiative A \| active \| 2 из 3 \| R1 \| — \|/, 'the returned requirement is not confirmed and is listed as remaining')
+  assert.match(stale, /## Требования без доказательства \(1\)/)
+  assert.match(stale, /- init-a\/R1: case-r1 — stale, 2026-11-29/, 'the reason names the case and the day')
+  assert.doesNotMatch(stale, /- init-a\/R3/, 'a requirement with a verified case beside a fallen one keeps its proof')
+  assert.equal((stale.match(/^\| init-a /gm) ?? []).length, 1, 'the return does not duplicate the initiative row')
+  const staleYaml = renderPlanYaml([initiative], model, cases('stale'))
+  assert.match(staleYaml, /id: "init-a"/, 'the initiative is back in the work list')
+  assert.match(staleYaml, /confirmed: 2/)
+  assert.ok(Buffer.byteLength(staleYaml, 'utf8') <= PLAN_YAML_LIMIT_BYTES, 'plan.yaml stays inside its byte budget')
+
+  // ── green: the case is verified again ───────────────────────────────────────────────────────
+  const verified = renderPlan([initiative], model, cases('verified'))
+  assert.match(verified, /\| init-a — Initiative A \| active \| 3 из 3 \| — \| — \|/)
+  assert.doesNotMatch(verified, /Требования без доказательства/)
+  const verifiedYaml = renderPlanYaml([initiative], model, cases('verified'))
+  assert.match(verifiedYaml, /work: \[\]/, 'an all-confirmed initiative is not in the work list')
+  assert.doesNotMatch(verifiedYaml, /id: "init-a"/)
+
+  // A record with no REQ row still names its own fallen case by the analysis id.
+  const direct = renderPlan(
+    [{ id: 'init-b', title: 'B', status: 'active', requirements: [{ id: 'R9', status: 'proven' }], trace: [] }],
+    { tasks: [], reqs: [] },
+    [{ id: 'case-r9', reqId: 'R9', status: 'failing', updatedAt: '2026-11-29T10:00:00.000Z', runs: [] }],
+  )
+  assert.match(direct, /- init-b\/R9: case-r9 — failing, 2026-11-29/)
+})
+
+/*
+PROOF: the state index carries the full initiative title the plan view had to cut
+Behavior: renderIndex() lists every analysis record with its WHOLE title beside the req rows, so the
+  panel can draw the card without the ellipsis plan.md and plan.yaml use to stay inside their byte
+  budgets. The plan view keeps its cut title and its 4096-byte cap; the index keeps every key the
+  panel already reads.
+Fails when: a title in the index is cut, the index loses an existing key, or plan.yaml grows past
+  PLAN_YAML_LIMIT_BYTES for a long title.
+Production path: plugins/project-state/lib/views.mjs (renderIndex through renderViews); the panel
+  reads state/views/index.json on its first paint.
+*/
+test('the index carries the full initiative title while the plan view keeps its cut one', () => {
+  const longTitle = 'An initiative title that is far longer than the ninety characters one plan row can spend, so the plan view must cut it with an ellipsis and only the index can carry the whole name'
+  const initiatives = [{ id: 'init-a', title: longTitle, status: 'active', requirements: [], trace: [] }]
+  const model = { reqs: [], tasks: [], tests: [], decisions: [] }
+  const index = JSON.parse(renderIndex(model, { initiatives }))
+  assert.equal(index.initiatives.length, 1)
+  assert.equal(index.initiatives[0].id, 'init-a')
+  assert.equal(index.initiatives[0].title, longTitle, 'the index carries the whole title')
+  assert.equal(index.initiatives[0].status, 'active')
+  for (const key of ['counts', 'reqs', 'tasks', 'tests', 'decisions']) assert.ok(key in index, 'the existing key ' + key + ' keeps its name')
+  // The plan view keeps the cut, which is exactly why the index has to carry the whole one.
+  const plan = renderPlan(initiatives, model)
+  assert.match(plan, /…/)
+  assert.ok(!plan.includes(longTitle), 'the plan view does not carry the whole title')
+  const yaml = renderPlanYaml(initiatives, model)
+  assert.ok(Buffer.byteLength(yaml, 'utf8') <= PLAN_YAML_LIMIT_BYTES, 'plan.yaml stays inside its byte budget')
+})
+
 
 

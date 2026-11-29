@@ -94,7 +94,7 @@ export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [] }
 }
 
 /** The machine-readable contract (stable ids, no prose). */
-export function renderIndex(model, { lastSeq = 0, generatedAt = null } = {}) {
+export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [] } = {}) {
   const index = {
     schemaVersion: INDEX_SCHEMA_VERSION,
     // The journal revision these views were built from; the panel compares it with the journal
@@ -128,6 +128,19 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null } = {}) {
       tests: req.tests,
       decisions: req.decisions,
     })),
+    //
+    // THE INITIATIVES' FULL TITLES LIVE HERE, NOT IN plan.yaml. The plan view cuts a title to stay
+    // inside its 4096-byte budget (PLAN_YAML_TITLE_LIMIT), and a cut title cannot be restored by a
+    // reader; the panel already reads this file for its first paint, so the whole title travels
+    // beside the rows it draws. Additive: every previous key keeps its name and meaning.
+    initiatives: (Array.isArray(initiatives) ? initiatives : [])
+      .filter((record) => record !== null && typeof record === 'object' && typeof record.id === 'string')
+      .sort((left, right) => String(left.id).localeCompare(String(right.id)))
+      .map((record) => ({
+        id: record.id,
+        title: typeof record.title === 'string' ? record.title : '',
+        status: typeof record.status === 'string' ? record.status : 'unknown',
+      })),
     tasks: model.tasks.map((task) => ({
       id: task.id,
       title: task.title,
@@ -181,6 +194,7 @@ export function renderCasesIndex(cases = [], model = { reqs: [] }) {
         id: entry.id,
         title: typeof entry.title === 'string' ? entry.title : '',
         status: typeof entry.status === 'string' ? entry.status : 'unknown',
+        ...(typeof entry.updatedAt === 'string' ? { updatedAt: entry.updatedAt } : {}),
         reqId,
         reqMark: reqId === null || reqId === '' ? 'missing' : knownReqs.has(String(reqId)) ? null : 'unknown',
         linkedTaskId: typeof entry.linkedTaskId === 'string' && entry.linkedTaskId !== '' ? entry.linkedTaskId : null,
@@ -348,6 +362,33 @@ export function renderDigest(model, { lastSeq = 0, limit = DIGEST_LIMIT_BYTES } 
 
 /** Requirement statuses the analysis record uses for a CONFIRMED requirement. */
 const CONFIRMED_REQUIREMENT_STATUSES = new Set(['done', 'accepted', 'completed', 'implemented', 'verified', 'met', 'proven'])
+/**
+ * A case in one of these statuses no longer stands as proof. The requirement it names returns to
+ * work as a DERIVED state: the plan stops counting it as confirmed and the initiative comes back
+ * to the work list; no requirement row and no analysis record is created or edited.
+ */
+const FAILED_PROOF_CASE_STATUSES = new Set(['stale', 'failing', 'flaky', 'superseded'])
+
+/** Cases grouped by the requirement their record names (the state REQ id, `reqId`). */
+function casesByRequirement(cases) {
+  const byReq = new Map()
+  for (const entry of Array.isArray(cases) ? cases : []) {
+    if (entry === null || typeof entry !== 'object') continue
+    if (typeof entry.id !== 'string' || entry.id === '') continue
+    if (typeof entry.reqId !== 'string' || entry.reqId === '') continue
+    if (!byReq.has(entry.reqId)) byReq.set(entry.reqId, [])
+    byReq.get(entry.reqId).push(entry)
+  }
+  return byReq
+}
+
+/** When a case last changed: its record's `updatedAt`, else the clock of its last recorded run. */
+function caseWhen(entry) {
+  if (typeof entry.updatedAt === 'string' && entry.updatedAt !== '') return entry.updatedAt
+  const runs = Array.isArray(entry.runs) ? entry.runs.filter((run) => run !== null && typeof run === 'object') : []
+  const last = runs.length > 0 ? runs[runs.length - 1] : null
+  return last !== null && typeof last.at === 'string' ? last.at : null
+}
 /** TASK statuses that are finished: everything else is open work. */
 const CLOSED_TASK_STATUSES = new Set(['done', 'cancelled', 'dropped', 'deprecated', 'superseded'])
 
@@ -384,18 +425,60 @@ const idCell = (ids) => (ids.length === 0 ? '—' : ids.length <= 4 ? ids.join('
  * neither of them derives it.
  *
  * @param {object[]} initiatives - the analysis records, as `loadInitiatives` returns them.
- * @param {{tasks?: object[]}} [model] - output of `buildModel`.
+ * @param {{tasks?: object[], reqs?: object[]}} [model] - output of `buildModel`; `reqs` bridges
+ *   an analysis requirement (R1…) to the state REQ (REQ-…) the case records name.
+ * @param {object[]} [cases] - the case records, as `loadCases` returns them: a case that stopped
+ *   being verified returns its requirement to work (derived, never stored).
  */
-function planSections(initiatives, model = { tasks: [] }) {
+function planSections(initiatives, model = { tasks: [] }, cases = []) {
   const tasks = new Map((Array.isArray(model.tasks) ? model.tasks : []).map((task) => [task.id, task]))
+  // THE CASE LIBRARY IS PART OF THE PLAN'S INPUT. A requirement is counted as confirmed only while
+  // the cases that prove it still stand. A case record names the STATE REQ (REQ-…) while the plan
+  // row names the ANALYSIS requirement (R1…), so the bridge is the REQ's `analysisRef`.
+  const caseIndex = casesByRequirement(cases)
+  const stateReqByAnalysis = new Map()
+  for (const req of Array.isArray(model.reqs) ? model.reqs : []) {
+    const ref = req?.analysisRef
+    if (ref === null || typeof ref !== 'object') continue
+    if (typeof ref.initiative !== 'string' || typeof ref.requirementId !== 'string') continue
+    if (!stateReqByAnalysis.has(ref.initiative)) stateReqByAnalysis.set(ref.initiative, new Map())
+    stateReqByAnalysis.get(ref.initiative).set(ref.requirementId, req.id)
+  }
   const records = (Array.isArray(initiatives) ? initiatives : [])
     .filter((record) => record !== null && typeof record === 'object' && typeof record.id === 'string')
   const rows = records.map((record) => {
     const requirements = (Array.isArray(record.requirements) ? record.requirements : [])
       .filter((requirement) => requirement !== null && typeof requirement === 'object' && typeof requirement.id === 'string')
       .sort(byId)
-    const confirmed = requirements.filter((requirement) => CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status)))
-    const remaining = requirements.filter((requirement) => !CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status)))
+    const bridged = stateReqByAnalysis.get(record.id) ?? new Map()
+    // THE EVIDENCE OF ONE ANALYSIS REQUIREMENT: the cases that name the state REQ it bridges to,
+    // plus the analysis id itself for a record whose REQ row is absent (the plan still names the
+    // case rather than guess at nothing). `failed` is every case that stopped standing,
+    // `standing` is whether ANY case is still verified.
+    const proofOf = (requirement) => {
+      const ids = new Set([bridged.get(requirement.id), requirement.id].filter((id) => typeof id === 'string' && id !== ''))
+      const linked = []
+      for (const id of ids) for (const entry of caseIndex.get(id) ?? []) linked.push(entry)
+      const failed = linked
+        .filter((entry) => FAILED_PROOF_CASE_STATUSES.has(String(entry.status)))
+        .map((entry) => ({ id: entry.id, status: String(entry.status), at: caseWhen(entry) }))
+        .sort((left, right) => left.id.localeCompare(right.id))
+      const standing = linked.some((entry) => String(entry.status) === 'verified')
+      return { failed, standing }
+    }
+    const proof = new Map(requirements.map((requirement) => [requirement.id, proofOf(requirement)]))
+    const lostProof = (requirement) => proof.get(requirement.id).failed
+    // A REQUIREMENT IS CONFIRMED BY ITS STATUS AND BY ITS EVIDENCE. The analysis record keeps the
+    // status it had; the plan stops counting the requirement as confirmed when the cases that prove
+    // it no longer stand - no case is verified any more, and at least one of them fell. A second
+    // case that is still verified keeps the requirement proven: a replaced (superseded) case or one
+    // failed case beside a verified one is a repair in progress, not a lost proof. Nothing is
+    // created and no record is edited: this is a derivation over the two files that already exist.
+    const confirmed = requirements.filter((requirement) => CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status))
+      && (proof.get(requirement.id).failed.length === 0 || proof.get(requirement.id).standing))
+    const confirmedIds = new Set(confirmed.map((requirement) => requirement.id))
+    const remaining = requirements.filter((requirement) => !confirmedIds.has(requirement.id))
+    const returned = requirements.filter((requirement) => !confirmedIds.has(requirement.id) && CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status)))
     const traced = new Set()
     for (const trace of Array.isArray(record.trace) ? record.trace : []) {
       for (const link of Array.isArray(trace?.tasks) ? trace.tasks : []) {
@@ -408,7 +491,7 @@ function planSections(initiatives, model = { tasks: [] }) {
       .sort()
       .map((id) => tasks.get(id))
       .filter((task) => task !== undefined && !CLOSED_TASK_STATUSES.has(String(task.status)))
-    return { record, requirements, confirmed, remaining, openTasks }
+    return { record, requirements, confirmed, remaining, returned, lostProof, openTasks }
   })
   rows.sort((a, b) => planStageRank(a.record.status) - planStageRank(b.record.status) || byId(a.record, b.record))
   // The open-work section lists only work that is actionable NOW (an open task); a remaining
@@ -420,7 +503,12 @@ function planSections(initiatives, model = { tasks: [] }) {
   const openJournalTasks = (Array.isArray(model.tasks) ? model.tasks : [])
     .filter((task) => task !== null && typeof task === 'object' && typeof task.id === 'string' && !CLOSED_TASK_STATUSES.has(String(task.status)))
     .sort(byId)
-  return { records, rows, inFlight, withRemaining, openJournalTasks }
+  // WHY A REQUIREMENT IS BACK: the plan names the case that fell and when, beside the requirement.
+  const withoutProof = []
+  for (const row of rows) {
+    for (const requirement of row.returned) withoutProof.push({ initiative: row.record.id, requirement, cases: row.lostProof(requirement) })
+  }
+  return { records, rows, inFlight, withRemaining, openJournalTasks, withoutProof }
 }
 
 /**
@@ -469,8 +557,8 @@ function planDecisions(model = {}) {
  * DETERMINISM. Work in flight first, then the stage order, then id; requirements and tasks by id;
  * no date, no wall clock and no absolute path reaches the text. One input, one byte sequence.
  */
-export function renderPlan(initiatives = [], model = { tasks: [] }) {
-  const { records, rows, inFlight, withRemaining, openJournalTasks } = planSections(initiatives, model)
+export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) {
+  const { records, rows, inFlight, withRemaining, openJournalTasks, withoutProof } = planSections(initiatives, model, cases)
   const lines = [
     '# План: инициативы журнала',
     '',
@@ -496,6 +584,15 @@ export function renderPlan(initiatives = [], model = { tasks: [] }) {
   lines.push('|---|---|---|---|---|')
   for (const row of rows) {
     lines.push(`| ${row.record.id} — ${shortTitle(row.record.title)} | ${String(row.record.status ?? 'unknown')} | ${row.confirmed.length} из ${row.requirements.length} | ${idCell(row.remaining.map((requirement) => requirement.id))} | ${idCell(row.openTasks.map((task) => task.id))} |`)
+  }
+  // A FALLEN PROOF IS NAMED, NOT JUST COUNTED. The same requirement row comes back to "Осталось";
+  // this block says which case stopped standing and when, because "0 of 5" alone does not.
+  if (withoutProof.length > 0) {
+    lines.push('', `## Требования без доказательства (${withoutProof.length})`, '', 'Кейс требования перестал быть verified: та же строка требования снова требует работы; запись анализа не меняется и новое требование не создаётся.', '')
+    for (const entry of withoutProof) {
+      const reason = entry.cases.map((item) => `${item.id} — ${item.status}${item.at === null ? '' : `, ${item.at.slice(0, 10)}`}`)
+      lines.push(`- ${entry.initiative}/${entry.requirement.id}: ${reason.join('; ')}`)
+    }
   }
   lines.push(...decisionSection(decisions))
   if (inFlight.length > 0) {
@@ -556,8 +653,8 @@ const yamlString = (value) => JSON.stringify(String(value ?? ''))
  * @param {{tasks?: object[]}} [model] - output of `buildModel`.
  * @returns {string} the YAML document, newline-terminated.
  */
-export function renderPlanYaml(initiatives = [], model = { tasks: [] }) {
-  const { rows, openJournalTasks } = planSections(initiatives, model)
+export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = []) {
+  const { rows, openJournalTasks } = planSections(initiatives, model, cases)
   const live = rows.filter((row) => row.remaining.length > 0 || row.openTasks.length > 0)
   // WHAT IS COUNTED AND WHAT IS PRINTED, side by side. "initiativesWithOpenWork" is the total of
   // initiatives that have unfinished work; "initiativesListed" is how many rows follow in this
@@ -635,13 +732,13 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }) {
 export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
   return {
-    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null }),
+    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [] }),
     'cases.json': renderCasesIndex(options.cases ?? [], model),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),
     'board.md': renderBoard(model),
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),
     'snapshot.md': renderSnapshot(model, { lastSeq }),
-    'plan.md': renderPlan(options.plan ?? [], model),
+    'plan.md': renderPlan(options.plan ?? [], model, options.cases ?? []),
     ...renderMaps(model),
   }
 }
