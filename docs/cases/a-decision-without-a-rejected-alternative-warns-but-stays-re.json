@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "id": "a-decision-without-a-rejected-alternative-warns-but-stays-re",
+  "title": "A decision without a rejected alternative warns but stays ready",
+  "requirement": "REQ-315: требование и решение различаются по форме — требование проверяется, решение называет отвергнутую альтернативу; запись анализа предупреждает о решении без отвергнутой альтернативы, но не блокирует работу.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/decision-form.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/decision-form.test.mjs",
+  "steps": [
+    "Build a complete Analysis Record that is ready.",
+    "Add a decision that names no rejected alternative and run the check: the record stays ready and a decision_without_alternative warning names the decision, the missing field and the fix.",
+    "Replace the decision with one that names the rejected alternative and why it lost: no warning is reported."
+  ],
+  "expected": "An Analysis Record whose decision names no rejected alternative is still ready (ok true, status ready) and the check reports a warning with code decision_without_alternative that names the decision id, the missing field decisions[i].alternatives and how to fix it; a decision that names the rejected alternative and why it lost gets no such warning.",
+  "tags": [
+    "analysis",
+    "decision-form",
+    "warning",
+    "REQ-315",
+    "R4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "1dc65e21e3a524d106cdbfd64fc458f6779147171d7e23dc49542d6291653440"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "3252f20e0e8c6db183fe02fe067f2129d4af42709a63e460cc7e27b60ad65a9c"
+    }
+  ],
+  "criterionId": "R4",
+  "reqId": "REQ-315",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+  "purpose": "acceptance",
+  "testHash": "13b8f75cdd3f8b86f5d72fa208a60297d29f9b0b9c49e4dc79ab6e1c6e378ff7",
+  "failsWhen": "A decision without a rejected alternative is silently accepted (no warning), the warning blocks the record or turns ready into a refusal, the warning names no decision or field, or a decision with an alternative is still warned about.",
+  "trigger": "An Analysis Record carries a decision that names no rejected alternative; the analysis check runs over the record.",
+  "oracle": "REQ-315 (analysis row R4, AC-2): the analysis record warns about a decision without a rejected alternative but does not block the work; the record stays ready.",
+  "realism": "REQ-315 was stated for the panel-hierarchy analysis; the test builds a complete ready record and the same record with a decision that names no alternative, which is the shape the analysis writes and the check reads.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-11-29T16:50:00.000Z",
+  "revision": 3,
+  "createdAt": "2026-11-29T16:54:24.076Z",
+  "updatedAt": "2026-11-29T16:54:29.675Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T16:54:27.136Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T16:54:29.675Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx22x6ka-37hma-1",
+      "at": "2026-11-29T16:54:27.135Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 148,
+      "commandSha256": "386457ceeff1b2578b7bd04ee3834d9133ad5106f620270b6a5af7c0d4451938",
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\decision-red-db2313c",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/decision-red-db2313c",
+      "head": "db2313cb39a0375374ae8f5de6ff0d20f955bd62",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-decision-without-a-rejected-alternative-warns-but-stays-re/mx22x6ka-37hma-1/stdout.log",
+      "stderr": "docs/cases/runs/a-decision-without-a-rejected-alternative-warns-but-stays-re/mx22x6ka-37hma-1/stderr.log",
+      "summary": "docs/cases/runs/a-decision-without-a-rejected-alternative-warns-but-stays-re/mx22x6ka-37hma-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx22x8gc-i969h-1",
+      "at": "2026-11-29T16:54:29.674Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 220,
+      "commandSha256": "386457ceeff1b2578b7bd04ee3834d9133ad5106f620270b6a5af7c0d4451938",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "b2cac2de71c31496c3e4162fad61f1b956b40654",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-decision-without-a-rejected-alternative-warns-but-stays-re/mx22x8gc-i969h-1/stdout.log",
+      "stderr": "docs/cases/runs/a-decision-without-a-rejected-alternative-warns-but-stays-re/mx22x8gc-i969h-1/stderr.log",
+      "summary": "docs/cases/runs/a-decision-without-a-rejected-alternative-warns-but-stays-re/mx22x8gc-i969h-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T16:54:27.136Z",
+    "runId": "mx22x6ka-37hma-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/analysis/test/decision-form.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\decision-red-db2313c",
+    "head": "db2313cb39a0375374ae8f5de6ff0d20f955bd62",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": null
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T16:54:29.675Z",
+    "command": "node --test plugins/analysis/test/decision-form.test.mjs",
+    "exitCode": 0,
+    "runId": "mx22x8gc-i969h-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": null
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "a-fallen-proof-returns-the-same-requirement-to-work",
+  "title": "A fallen proof returns the same requirement to work",
+  "requirement": "REQ-316: упавшее доказательство возвращает то же требование в работу, а не создаёт новое: требование видно как требующее работы, причина названа, инициатива снова в разделе «с работой», новой записи анализа и строки плана нет.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/project-state/test/panel-proof-return.test.mjs",
+  "runCommand": "node --test plugins/project-state/test/panel-proof-return.test.mjs plugins/project-state/test/views.test.mjs",
+  "steps": [
+    "Build a requirement with a verified case and a plan view where it counts as proof.",
+    "Change the case so its last run is no longer verified (stale, with a changed-at date).",
+    "Rebuild the plan and index: the requirement is in Requirements without proof with the failed case named, and its initiative is in Initiatives with work left.",
+    "Restore the verified case: the reason disappears and the requirement returns to Requirements with proof.",
+    "Check the index keeps the full initiative title while the plan view keeps its cut one."
+  ],
+  "expected": "The requirement whose case stopped being verified appears in \"Requirements without proof\" with the failed case id, its stale status and the date; its initiative stays in \"Initiatives with work left\"; a verified case again removes the reason and moves the requirement back to \"Requirements with proof\"; the index carries the full initiative title while the plan view keeps its cut one.",
+  "tags": [
+    "project-state",
+    "plan",
+    "proof-return",
+    "REQ-316",
+    "R5"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "d7f0bbee8e5ed31ca12aab2b1b526374cfed789a5c588bfab0b62f4c60dd75a5"
+    }
+  ],
+  "criterionId": "R5",
+  "reqId": "REQ-316",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+  "purpose": "acceptance",
+  "testHash": "3acdb6c1757b27c6a39ae98f44d35c60c61a1b92a84a2bc56347b1b0010d947d",
+  "failsWhen": "A green last run still counts as proof after its case fell, the reason is missing, the returned requirement is not in \"without proof\", its initiative disappears from \"with work left\", or a new analysis record or plan row is created instead of the same requirement returning.",
+  "trigger": "A case that was verified stops being green (its last run is stale); the plan view and the index are rebuilt from the state and the case index.",
+  "oracle": "REQ-316 (analysis row R5): a fallen proof returns the same requirement to work, the reason is named, no new analysis record or plan row is created; the tests encode the requirement's AC-1..AC-3.",
+  "realism": "REQ-316 was stated for the panel-hierarchy initiative after a case fell; the tests build the plan view and the index from state entities and the case index, the same inputs the panel reads (state/views/plan.md, index.json, cases.json).",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-11-29T16:45:00.000Z",
+  "revision": 3,
+  "createdAt": "2026-11-29T16:46:31.449Z",
+  "updatedAt": "2026-11-29T16:46:38.963Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T16:46:35.761Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T16:46:38.963Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx22n2ar-t1u2v-1",
+      "at": "2026-11-29T16:46:35.758Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 856,
+      "commandSha256": "772db269d519654438b3c434402275057d70d8b707f8ca40b6272c1fb7bec979",
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\proof-return-red-b109ab5",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/proof-return-red-b109ab5",
+      "head": "b109ab562708461659a54b42a9ecf2a5498379c3",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-fallen-proof-returns-the-same-requirement-to-work/mx22n2ar-t1u2v-1/stdout.log",
+      "stderr": "docs/cases/runs/a-fallen-proof-returns-the-same-requirement-to-work/mx22n2ar-t1u2v-1/stderr.log",
+      "summary": "docs/cases/runs/a-fallen-proof-returns-the-same-requirement-to-work/mx22n2ar-t1u2v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "violations": 1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx22n4tq-c10rn-1",
+      "at": "2026-11-29T16:46:38.961Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 782,
+      "commandSha256": "772db269d519654438b3c434402275057d70d8b707f8ca40b6272c1fb7bec979",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "b2cac2de71c31496c3e4162fad61f1b956b40654",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-fallen-proof-returns-the-same-requirement-to-work/mx22n4tq-c10rn-1/stdout.log",
+      "stderr": "docs/cases/runs/a-fallen-proof-returns-the-same-requirement-to-work/mx22n4tq-c10rn-1/stderr.log",
+      "summary": "docs/cases/runs/a-fallen-proof-returns-the-same-requirement-to-work/mx22n4tq-c10rn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "violations": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-11-29T16:46:35.761Z",
+    "runId": "mx22n2ar-t1u2v-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/project-state/test/panel-proof-return.test.mjs plugins/project-state/test/views.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\proof-return-red-b109ab5",
+    "head": "b109ab562708461659a54b42a9ecf2a5498379c3",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": null
+    }
+  },
+  "lastVerified": {
+    "at": "2026-11-29T16:46:38.963Z",
+    "command": "node --test plugins/project-state/test/panel-proof-return.test.mjs plugins/project-state/test/views.test.mjs",
+    "exitCode": 0,
+    "runId": "mx22n4tq-c10rn-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "e3081072-4b62-40c3-857f-01ec790401ac",
+      "taskId": null
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

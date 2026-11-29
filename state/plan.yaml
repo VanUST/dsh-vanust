@@ -73,6 +73,6 @@ decisions: 4
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
 next:
-  - id: "TASK-569"
+  - id: "TASK-572"
     status: "active"
-    title: "Финальный батч: стадии, связь требований, предупреждение"
+    title: "Собрать панель с навигатором"

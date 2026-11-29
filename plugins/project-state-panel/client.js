@@ -707,7 +707,7 @@ window.__ModuleLoader__.load({
 .ps-planlist li { border-bottom: 1px solid var(--ps-line); padding-bottom: 6px; }
 /* THE PLAN READS AS THREE LEVELS: a card (initiative), a row (requirement), a monospace line
    (case). Rhythm is 8 px; metadata is smaller and dimmer than the title it sits under. */
-.ps-plan { display: grid; gap: 8px; }
+.ps-plan { display: grid; gap: 8px; align-content: start; }
 .ps-planlead { margin: 0 0 8px; }
 .ps-igrid { display: grid; gap: 8px; }
 .ps-icard { border: 1px solid var(--ps-line); border-radius: 10px; background: var(--ps-surface); padding: 12px 12px 8px; display: grid; gap: 8px; }
@@ -729,6 +729,36 @@ window.__ModuleLoader__.load({
 .ps-rid { font-size: 10.5px; color: var(--ps-muted); }
 .ps-countchip { border: 1px solid var(--ps-line); border-radius: 999px; padding: 0 6px; font-size: 10.5px; line-height: 1.5; color: var(--ps-muted); }
 .ps-noproof { font-size: 10.5px; font-weight: 650; color: var(--ps-bad); }
+
+/* THE TWO PANES: a table of contents that scrolls on its own and one initiative to read. */
+.ps-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); }
+.ps-crumb { border: 0; background: transparent; color: var(--ps-ink); font: inherit; font-size: 11.5px; padding: 2px 4px; border-radius: 6px; cursor: pointer; text-align: left; white-space: normal; }
+.ps-crumb:hover { background: var(--ps-surface-2); }
+.ps-crumb-current { font-size: 11.5px; color: var(--ps-ink); }
+.ps-navframe { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 12px; height: min(72vh, 760px); min-height: 320px; }
+.ps-navlist { overflow: auto; display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: start; gap: 2px 6px; border: 1px solid var(--ps-line); border-radius: 10px; padding: 6px; background: var(--ps-surface); }
+.ps-navitem { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 5px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: 10.5px; line-height: 1.5; padding: 1px 4px; border-radius: 6px; cursor: pointer; text-align: left; min-height: 20px; }
+.ps-navitem:hover { background: var(--ps-surface-2); }
+.ps-navitem.sel { background: color-mix(in srgb, var(--ps-accent) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 40%, transparent); }
+.ps-navtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-navcount { font-variant-numeric: tabular-nums; color: var(--ps-muted); font-size: 10px; }
+.ps-navitem.sel .ps-navcount { color: var(--ps-ink); }
+.ps-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ps-muted); display: inline-block; }
+.ps-dot-broken { background: var(--ps-bad); }
+.ps-dot-in-work { background: var(--ps-accent); }
+.ps-dot-waiting { background: var(--ps-warn); }
+.ps-dot-verified { background: var(--ps-ok); }
+.ps-dot-proposed { background: var(--ps-violet); }
+.ps-dot-none { background: var(--ps-line-strong); }
+.ps-planbody { overflow: auto; min-width: 0; border: 1px solid var(--ps-line); border-radius: 10px; padding: 12px; background: var(--ps-surface); }
+.ps-planbody-h { margin: 0 0 6px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.ps-bodyhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.ps-bodyhead .ps-iprog-n { font-size: 14px; font-variant-numeric: tabular-nums; }
+.ps-fold { border-top: 1px solid var(--ps-line); padding: 6px 0 0; margin: 8px 0 0; }
+.ps-fold summary { cursor: pointer; font-size: 11.5px; color: var(--ps-muted); }
+.ps-stagecount.on { border-radius: 8px; background: var(--ps-surface-2); box-shadow: inset 0 0 0 1px var(--ps-line-strong); }
+.ps-stagecount { border: 1px solid transparent; background: transparent; font: inherit; padding: 2px 8px 2px 4px; border-radius: 8px; cursor: pointer; color: var(--ps-muted); font-size: 11.5px; }
+.ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
 .ps-stages { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); }
 .ps-stagecount-broken b { color: var(--ps-bad); }
 .ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
@@ -1999,6 +2029,20 @@ window.__ModuleLoader__.load({
       const caseRows = cases.phase === 'ready' ? cases.rows : []
       const tree = useMemo(() => buildHierarchy(view, index, caseRows), [view, index, caseRows])
 
+      // THE TWO-PANE PLACE: which initiative the body shows, which requirement inside it, and
+      // which stage filters the navigator. All of it is panel state, so a tab switch comes back
+      // to the same place and no selection reads anything.
+      const stageFilter = ui.stage ?? null
+      const allInitiatives = [...tree.initiatives, ...tree.finished]
+      const stageOfRow = (row) => row.stage
+      const requirementsIn = (initiative, stage) => (initiative === null ? [] : initiative.requirementRows.filter((row) => stage === null || stageOfRow(row) === stage || (stage === 'broken' && row.stage === 'broken')))
+      const navigatorRows = stageFilter === null
+        ? allInitiatives
+        : allInitiatives.filter((row) => requirementsIn(row, stageFilter).length > 0).map((row) => ({ ...row, filteredRows: requirementsIn(row, stageFilter) }))
+      const selected = navigatorRows.find((row) => row.id === openInitiative) ?? navigatorRows[0] ?? null
+      const selectedRows = selected === null ? [] : (selected.filteredRows ?? selected.requirementRows)
+      const selectedRequirement = openRequirement === null ? null : selectedRows.find((row) => row.id === openRequirement) ?? null
+
       // A JUMP LANDS ON THE LEVEL IT NAMES: the node is focused (tabIndex -1) and scrolled to, so
       // a keyboard user continues from there instead of at the top of a repainted pane.
       useEffect(() => {
@@ -2197,12 +2241,17 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'ps-plan' },
         h('p', { className: 'ps-kicker' }, 'Plan'),
         h('h2', { className: 'ps-planh' }, 'Long-term plan'),
-        // THE HEADER ANSWERS "WHAT IS HAPPENING" IN ONE LINE: three numbers, nothing else.
-        h('p', { className: 'ps-stages' },
-          h('span', { className: 'ps-stagecount ps-stagecount-broken' }, h('b', null, String(tree.byStage.broken.length)), ' доказательство сломалось'),
-          h('span', { className: 'ps-stagecount' }, h('b', null, String(tree.byStage['in-work'].length)), ' в работе'),
-          h('span', { className: 'ps-stagecount' }, h('b', null, String(tree.byStage.waiting.length)), ' ждут доказательства'),
-          h('span', { className: 'ps-stagecount' }, h('b', null, String(tree.byStage.verified.length)), ' проверено'),
+        // THE HEADER NUMBERS ARE THE NAVIGATOR'S FILTERS: pressing "22 доказательство сломалось"
+        // leaves only the initiatives that have such a requirement; pressing it again clears.
+        h('div', { className: 'ps-stages' },
+          [['broken', 'доказательство сломалось'], ['in-work', 'в работе'], ['waiting', 'ждут доказательства'], ['verified', 'проверено']].map(([stage, label]) =>
+            h('button', {
+              type: 'button',
+              key: stage,
+              className: 'ps-stagecount' + (stageFilter === stage ? ' on' : '') + (stage === 'broken' ? ' ps-stagecount-broken' : ''),
+              'aria-pressed': stageFilter === stage,
+              onClick: () => setUi((previous) => ({ ...previous, stage: previous.stage === stage ? null : stage, requirement: null })),
+            }, h('b', null, String(tree.byStage[stage].length)), ' ', label)),
         ),
         h('div', { className: 'ps-searchbar' },
           h('input', {
@@ -2215,95 +2264,106 @@ window.__ModuleLoader__.load({
           }),
           matches === null ? null : h('span', { className: 'ps-meta' }, matches.length + ' result' + (matches.length === 1 ? '' : 's')),
         ),
-        matches === null
-          ? null
-          : h('section', { className: 'ps-plansec' },
-              h('h3', null, 'Search results (' + matches.length + ')'),
-              matches.length === 0
-                ? h('p', { className: 'ps-empty' }, 'Nothing in this workspace plan, requirements, decisions or cases contains "' + query.trim() + '".')
-                : h('ul', { className: 'ps-planlist' }, matches.map((entry, position) => h('li', { key: position },
-                    h('button', { type: 'button', className: 'ps-hbtn', onClick: () => jump(entry.kind, entry.id, entry.reqId, entry.initiative) },
-                      h('span', { className: 'ps-meta' }, entry.level), ' ', h('code', null, entry.id), ' ', h('span', null, entry.label.split('· ')[1] ?? entry.label)),
-                  ))),
-            ),
-        h('section', { className: 'ps-plansec' },
-          h('h3', null, 'Open tasks (' + tree.openTasks.length + ')'),
-          tree.openTasks.length === 0
-            ? h('p', { className: 'ps-empty' }, 'No task is open, active, in review or blocked right now.')
-            : h('ul', { className: 'ps-planlist' }, tree.openTasks.map((task) => h('li', { key: task.id, id: 'ps-node-task-' + task.id, tabIndex: -1 },
-                h('code', null, task.id), ' ', h('b', null, task.title), h('span', { className: 'ps-meta' }, ' · ' + task.status),
-                task.reqId === null ? null : h('span', null, ' ', h('button', { type: 'button', className: 'ps-linkbtn', onClick: () => jump('requirement', task.reqId) }, task.reqId)),
+        matches === null ? null : h('section', { className: 'ps-plansec' },
+          h('h3', null, 'Search results (' + matches.length + ')'),
+          matches.length === 0
+            ? h('p', { className: 'ps-empty' }, 'Nothing in this workspace plan, requirements, decisions or cases contains "' + query.trim() + '".')
+            : h('ul', { className: 'ps-planlist' }, matches.map((entry, position) => h('li', { key: position },
+                h('button', { type: 'button', className: 'ps-hbtn', onClick: () => jump(entry.kind, entry.id, entry.reqId, entry.initiative) },
+                  h('span', { className: 'ps-meta' }, entry.level), ' ', h('code', null, entry.id), ' ', h('span', null, entry.label.split('· ')[1] ?? entry.label)),
               ))),
         ),
-        // GROUPED BY STAGE, ONE SECTION PER ANSWER. The stage word is the heading; the rows carry
-        // the same chip, so a reader can scan a group without reading a single requirement.
-        ...['broken', 'in-work', 'waiting', 'verified'].map((stage) => {
-          const rows = tree.byStage[stage]
-          if (rows.length === 0) {
-            return h('section', { className: 'ps-plansec', key: stage, 'data-stage': stage },
-              h('h3', null, STAGE_LABEL[stage] + ' (0)'),
-              h('p', { className: 'ps-empty' }, stage === 'broken'
-                ? 'No requirement lost its proof: every requirement whose work is finished still has a verified case.'
-                : (stage === 'in-work'
-                    ? 'No requirement is named by an open task right now: the board’s open tasks carry no requirement, so nothing is counted as work in progress.'
-                    : 'Nothing in this workspace is at this stage.')),
-            )
-          }
-          return h('section', { className: 'ps-plansec', key: stage, 'data-stage': stage },
-            h('h3', null, STAGE_LABEL[stage] + ' (' + rows.length + ')'),
-            stage === 'broken'
-              ? h('p', { className: 'ps-meta' }, 'Its proof stood once and a case has since fallen (stale, failing, flaky, superseded): a regression, and the first thing to read.')
-              : (stage === 'waiting'
-                  ? h('p', { className: 'ps-meta' }, 'No case of this requirement has ever been verified. Never proven is not the same as proven and broken.')
-                  : null),
-            h('div', null, page(rows, 'stage-' + stage).shown.map(requirementRow), page(rows, 'stage-' + stage).more),
-          )
-        }),
-        // NOT STARTED AND PROPOSED SIT BELOW THEIR OWN COUNTERS, collapsed: they are context, not
-        // today's work, and they would otherwise be nine tenths of the screen.
-        ...['not-started', 'proposed'].map((stage) => {
-          const rows = tree.byStage[stage]
-          if (rows.length === 0) return null
-          const shown = ui.openStages !== undefined && ui.openStages[stage] === true
-          return h('section', { className: 'ps-plansec', key: stage, 'data-stage': stage },
-            h('button', {
-              type: 'button',
-              className: 'ps-btn small',
-              'aria-expanded': shown,
-              onClick: () => setUi((previous) => ({ ...previous, openStages: { ...(previous.openStages ?? {}), [stage]: !shown } })),
-            }, (shown ? 'Hide ' : '') + STAGE_LABEL[stage] + ' (' + rows.length + ')'),
-            shown ? h('div', null, page(rows, 'stage-' + stage).shown.map(requirementRow), page(rows, 'stage-' + stage).more) : null,
-          )
-        }),
-        h('section', { className: 'ps-plansec' },
-          h('h3', null, 'Initiatives with work left (' + tree.initiatives.length + ')'),
-          tree.initiatives.length === 0
-            ? h('p', { className: 'ps-empty' }, 'No initiative has unfinished requirements: the plan is complete.')
-            : h('div', { className: 'ps-igrid' }, tree.initiatives.map(initiativeRow)),
+        // WHERE AM I: the path from all initiatives down to the open requirement, one click up.
+        h('div', { className: 'ps-crumbs' },
+          h('button', { type: 'button', className: 'ps-crumb', onClick: () => { setUi((previous) => ({ ...previous, stage: null, requirement: null })); setFocusId('nav-' + (selected === null ? '' : selected.id)) } }, 'All initiatives (' + navigatorRows.length + ')'),
+          selected === null ? null : h('span', null, ' › '),
+          selected === null ? null : h('button', { type: 'button', className: 'ps-crumb', 'aria-current': selectedRequirement === null ? 'true' : undefined, onClick: () => { setOpenRequirement(null); setFocusId('nav-' + selected.id) } }, selected.title),
+          selectedRequirement === null ? null : h('span', null, ' › '),
+          selectedRequirement === null ? null : h('code', { className: 'ps-crumb-current' }, selectedRequirement.id),
+          selectedRequirement === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => { setOpenRequirement(null); setFocusId('nav-' + (selected === null ? '' : selected.id)) } }, '↑ Back to requirements'),
         ),
-        h('section', { className: 'ps-plansec' },
-          h('button', {
-            type: 'button',
-            className: 'ps-btn small',
-            'aria-expanded': showRest,
-            onClick: () => setShowRest(!showRest),
-          }, (showRest ? 'Hide' : 'Show') + ' everything else (' + tree.finished.length + ' finished initiatives, ' + tree.withProof.length + ' requirements with proof)'),
-          showRest
-            ? h('div', null,
-                h('h3', null, 'Finished initiatives (' + tree.finished.length + ')'),
-                tree.finished.length === 0
-                  ? h('p', { className: 'ps-empty' }, 'No initiative is finished.')
-                  : h('div', { className: 'ps-igrid' }, page(tree.finished, 'finished').shown.map(initiativeRow), page(tree.finished, 'finished').more),
-                h('h3', null, 'Requirements with proof (' + tree.withProof.length + ')'),
-                tree.withProof.length === 0
-                  ? h('p', { className: 'ps-empty' }, 'No requirement has a case with a green run yet.')
-                  : h('div', null, page(tree.withProof, 'withProof').shown.map(requirementRow), page(tree.withProof, 'withProof').more),
-              )
-            : null,
+        h('div', { className: 'ps-navframe' },
+          h('nav', {
+            className: 'ps-navlist',
+            'aria-label': 'Initiatives, one row each: stage, name, confirmed of total',
+            onKeyDown: (event) => {
+              const items = [...event.currentTarget.querySelectorAll('.ps-navitem')]
+              const at = items.indexOf(document.activeElement)
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault()
+                const next = at + (event.key === 'ArrowDown' ? 1 : -1)
+                if (next >= 0 && next < items.length) items[next].focus()
+              } else if (event.key === 'Escape') {
+                setUi((previous) => ({ ...previous, stage: null, requirement: null }))
+              }
+            },
+          },
+            navigatorRows.length === 0
+              ? h('p', { className: 'ps-empty' }, 'No initiative has a requirement at this stage. Press the number again to clear the filter.')
+              : navigatorRows.map((row) => {
+                  const total = row.requirementCount
+                  const done = typeof row.confirmed === 'number' ? row.confirmed : 0
+                  return h('button', {
+                    key: row.id,
+                    type: 'button',
+                    id: 'ps-node-initiative-' + row.id,
+                    className: 'ps-navitem' + (selected !== null && selected.id === row.id ? ' sel' : ''),
+                    'aria-current': selected !== null && selected.id === row.id ? 'true' : undefined,
+                    tabIndex: selected !== null && selected.id === row.id ? 0 : -1,
+                    title: row.title,
+                    onClick: () => { setOpenInitiative(row.id); setOpenRequirement(null) },
+                  },
+                    h('span', { className: 'ps-dot ps-dot-' + row.stage, 'aria-hidden': 'true' }),
+                    h('span', { className: 'ps-navtitle' }, row.title),
+                    h('span', { className: 'ps-navcount' }, done + '/' + total),
+                  )
+                }),
+          ),
+          h('div', {
+            className: 'ps-planbody',
+            role: 'region',
+            'aria-label': 'Selected initiative',
+            onKeyDown: (event) => {
+              if (event.key !== 'Escape' || selectedRequirement === null) return
+              event.preventDefault()
+              setOpenRequirement(null)
+              const back = document.getElementById('ps-node-initiative-' + selected.id)
+              if (back !== null) back.focus()
+            },
+          },
+            selected === null
+              ? h('p', { className: 'ps-empty' }, 'No initiative to show. Clear the filter above.')
+              : h('div', null,
+                  h('h3', { className: 'ps-planbody-h' }, selected.title),
+                  h('div', { className: 'ps-bodyhead' },
+                    h('code', { className: 'ps-iid' }, selected.id),
+                    h('span', { className: 'ps-stagechip ps-stage-' + selected.stage }, STAGE_LABEL[selected.stage]),
+                    h('b', { className: 'ps-iprog-n' }, (typeof selected.confirmed === 'number' ? selected.confirmed : 0) + '/' + selected.requirementCount),
+                  ),
+                  h('h4', null, 'Requirements (' + selectedRows.length + ')'),
+                  selectedRows.length === 0
+                    ? h('p', { className: 'ps-empty' }, 'No requirement in this index names this initiative. Regenerate the views if the index predates the initiative field.')
+                    : selectedRows.map(requirementRow),
+                  h('details', { className: 'ps-fold' },
+                    h('summary', null, 'Open tasks (' + selected.openTasks.length + ')'),
+                    selected.openTasks.length === 0
+                      ? h('p', { className: 'ps-empty' }, 'No open task sits on this initiative.')
+                      : h('ul', { className: 'ps-planlist' }, selected.openTasks.map((task) => h('li', { key: task.id },
+                          h('code', null, task.id), ' ', h('span', null, task.title), ' ', h('span', { className: 'ps-status ' + statusTone(task.status) }, task.status)))),
+                  ),
+                  h('details', { className: 'ps-fold' },
+                    h('summary', null, 'Decisions (' + selected.decisions.length + ')'),
+                    selected.decisions.length === 0
+                      ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
+                      : h('ul', { className: 'ps-planlist' }, selected.decisions.map((decision) => h('li', { key: decision.id, id: 'ps-node-decision-' + decision.id, tabIndex: -1 },
+                          h('code', null, decision.id), ' ', h('span', null, decision.title), h('span', { className: 'ps-meta' }, ' · ' + decision.status)))),
+                  ),
+                ),
+          ),
         ),
         tree.unlinked.length === 0
           ? null
-          : h('p', { className: 'ps-meta' }, tree.unlinked.length + ' requirement' + (tree.unlinked.length === 1 ? '' : 's') + ' name no initiative and sit in the list above only.'),
+          : h('p', { className: 'ps-meta' }, tree.unlinked.length + ' requirement' + (tree.unlinked.length === 1 ? '' : 's') + ' name no initiative and are reachable from their own list.'),
       )
     }
 
@@ -2910,7 +2970,7 @@ window.__ModuleLoader__.load({
       // same session must not read the file again (REQ-309).
       const [plan, setPlan] = useState({ phase: 'idle' })
       // Where the owner stands in the Plan tree; survives a mode switch (see PlanMode).
-      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false, limits: {} })
+      const [planUi, setPlanUi] = useState({ initiative: null, requirement: null, query: '', rest: false, limits: {}, stage: null, openStages: {} })
       // THE THIRD READ of the Plan tab: the case index. Same ref-token guard as the plan, so the
       // effect cannot abort its own read (the defect found in .tmp/panel-plan-read).
       const [cases, setCases] = useState({ phase: 'idle' })
