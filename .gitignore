@@ -54,9 +54,10 @@ designmap/manifest.json
 docs/cases/runs/
 
 # Generated state views: every projection under state/views/ is rebuilt from the journal
-# and the tracked rows (state/events.jsonl, state/req, state/task, state/test) either by
-# the server on start or by the state command's {"op":"regenerate"}, so a committed copy
-# keeps no fact of its own. Measured over the last twenty commits: 143 of 507 record
-# writes touched these files (28%), and each write added a diff that drowned the changes
-# that matter.
+# and the tracked rows (state/events.jsonl, state/req, state/task, state/test) by the state
+# command's {"op":"regenerate"}, which the panel runs when it opens; a server start alone did
+# not write them in a clean clone (0 files after boot), so the command is the recovery path.
+# A committed copy keeps no fact of its own. Measured: the last 20 commits that touched this
+# tree carried 492 file entries and 3 996 bytes of diff; the last 30 days, 60 commits,
+# 1 018 entries and 13 967 bytes - all of it rebuilt output, none of it a fact.
 state/views/
