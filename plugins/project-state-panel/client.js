@@ -729,6 +729,16 @@ window.__ModuleLoader__.load({
 .ps-rid { font-size: 10.5px; color: var(--ps-muted); }
 .ps-countchip { border: 1px solid var(--ps-line); border-radius: 999px; padding: 0 6px; font-size: 10.5px; line-height: 1.5; color: var(--ps-muted); }
 .ps-noproof { font-size: 10.5px; font-weight: 650; color: var(--ps-bad); }
+.ps-stages { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); }
+.ps-stagecount-broken b { color: var(--ps-bad); }
+.ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
+.ps-stagechip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 0 7px; font-size: 10.5px; line-height: 1.6; font-weight: 650; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); }
+.ps-stage-in-work { border-color: color-mix(in srgb, var(--ps-accent) 45%, var(--ps-line)); color: var(--ps-accent); background: color-mix(in srgb, var(--ps-accent) 10%, transparent); }
+.ps-stage-not-started { color: var(--ps-muted); border-color: var(--ps-line-strong); background: transparent; }
+.ps-stage-waiting { border-color: color-mix(in srgb, var(--ps-warn) 45%, var(--ps-line)); color: var(--ps-warn); background: color-mix(in srgb, var(--ps-warn) 10%, transparent); }
+.ps-stage-broken { border-color: color-mix(in srgb, var(--ps-bad) 50%, var(--ps-line)); color: var(--ps-bad); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); }
+.ps-stage-verified { border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); color: var(--ps-ok-ink); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); }
+.ps-stage-proposed { color: var(--ps-violet-ink); border-color: color-mix(in srgb, var(--ps-violet) 45%, var(--ps-line)); }
 .ps-casetitle { display: block; }
 .ps-casemeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
 .ps-rbody { padding: 0 0 8px 8px; }
@@ -1846,6 +1856,14 @@ window.__ModuleLoader__.load({
       })
       const reqById = new Map(reqs.map((row) => [row.id, row]))
       const tasks = index === null ? [] : index.tasks.map((row) => ({ id: row.id, title: row.title, status: row.status, reqId: row.reqId ?? null, reqIds: Array.isArray(row.reqIds) ? row.reqIds : [] }))
+      const tasksByReq = new Map()
+      for (const task of tasks) {
+        for (const id of [task.reqId, ...task.reqIds]) {
+          if (typeof id !== 'string' || id === '') continue
+          if (!tasksByReq.has(id)) tasksByReq.set(id, [])
+          if (!tasksByReq.get(id).some((entry) => entry.id === task.id)) tasksByReq.get(id).push(task)
+        }
+      }
       const openTasks = tasks.filter((row) => OPEN.has(row.status))
       // THE PLAN'S OWN OPEN LIST ADDS WHAT THE INDEX CANNOT SEE: a journal task whose TASK row is
       // not in this workspace's index yet. The index row wins when both name the same id.
@@ -1853,6 +1871,43 @@ window.__ModuleLoader__.load({
         for (const row of view.openTasks) {
           if (!openTasks.some((task) => task.id === row.id)) openTasks.push({ id: row.id, title: row.title, status: row.status, reqId: null, reqIds: [] })
         }
+      }
+      // THE STAGE IS DERIVED FROM WHAT THE PANEL ALREADY READ: the requirement's status, whether
+      // an open task names it, and the cases it carries. It is not a field in any view and costs
+      // no read. "Broken proof" is its own word inside the waiting stage, because a requirement
+      // that was proven once and fell reads differently from one that never was.
+      // THE STAGE READS THE CANONICAL REQUIREMENT LIST, not the single `reqId`: a batch task names
+      // its requirements in `reqIds`, and reading only `reqId` left every requirement of an open
+      // batch task sitting at "verified" or "not started" while the work was plainly in flight.
+      const openReqIds = new Set(openTasks.flatMap((task) => requirementIdsOf(task)).filter((id) => typeof id === 'string' && id !== ''))
+      for (const row of reqs) {
+        const confirmed = CONFIRMED_REQ.has(String(row.status))
+        const openTask = openReqIds.has(row.id)
+        if (row.status === 'proposed') row.stage = 'proposed'
+        // A REGRESSION OUTRANKS CURRENT WORK: a requirement named by an open task whose proof has
+        // fallen reads "доказательство сломалось", not "в работе". The work is real, but the
+        // broken proof is the thing to look at first.
+        else if (row.failedProof !== null) row.stage = 'broken'
+        else if (openTask) row.stage = 'in-work'
+        else if (confirmed) row.stage = row.proven ? 'verified' : 'waiting'
+        // NO OPEN TASK AND NO STANDING PROOF IS NOT "IN WORK". It used to fall through to
+        // in-work, which made 87 requirements "in work" while the board had one open task. A
+        // requirement nobody is working on is "не начато".
+        else row.stage = row.proven ? 'verified' : 'not-started'
+        // A BROKEN PROOF IS ITS OWN STAGE, NOT A WORD INSIDE "WAITING": a requirement that was
+        // proven and fell is a regression, and the owner reads it before anything else. Only a
+        // requirement whose case never stood (no fallen case) stays in "waiting".
+        row.brokenProof = row.failedProof !== null
+      }
+      // AN INITIATIVE WEARS THE STAGE THAT NEEDS ATTENTION MOST: a broken proof first, then a
+      // requirement waiting for one, then work, then done.
+      const stageOfRows = (rows) => {
+        if (rows.length === 0) return 'none'
+        if (rows.some((row) => row.stage === 'broken')) return 'broken'
+        if (rows.some((row) => row.stage === 'waiting')) return 'waiting'
+        if (rows.some((row) => row.stage === 'in-work')) return 'in-work'
+        if (rows.some((row) => row.stage === 'verified')) return 'verified'
+        return 'proposed'
       }
       // EVERY INITIATIVE ROW GETS THE SAME BUILT SHAPE, finished ones included: the plan view's
       // raw row carries `requirements` as a COUNT, and a finished row rendered as a disclosure
@@ -1871,6 +1926,7 @@ window.__ModuleLoader__.load({
           // one, so the card shows the whole initiative name. A projection that predates the field
           // still reads as its cut title instead of breaking the tab.
           title: fullTitle.get(row.id) ?? row.title,
+          stage: stageOfRows(mine),
           requirementCount: typeof row.requirements === 'number' ? row.requirements : mine.length,
           requirementRows: mine,
           decisions: view.decisions.filter((decision) => decision.initiative === row.id),
@@ -1885,10 +1941,30 @@ window.__ModuleLoader__.load({
         requirements: reqs,
         withoutProof: reqs.filter((row) => !row.proven),
         withProof: reqs.filter((row) => row.proven),
+        byStage: {
+          broken: reqs.filter((row) => row.stage === 'broken'),
+          'in-work': reqs.filter((row) => row.stage === 'in-work'),
+          'not-started': reqs.filter((row) => row.stage === 'not-started'),
+          waiting: reqs.filter((row) => row.stage === 'waiting'),
+          verified: reqs.filter((row) => row.stage === 'verified'),
+          proposed: reqs.filter((row) => row.stage === 'proposed'),
+        },
         unlinked: reqs.filter((row) => row.initiative === null),
         reqById,
+        tasksByReq,
         decisions: view === null ? [] : view.decisions,
       }
+    }
+
+    // THE OWNER'S WORDS FOR THE FOUR STAGES. The stage itself is derived in buildHierarchy.
+    const STAGE_LABEL = {
+      proposed: 'предложено',
+      'in-work': 'в работе',
+      'not-started': 'не начато',
+      waiting: 'ждёт доказательства',
+      broken: 'доказательство сломалось',
+      verified: 'проверено',
+      none: 'нет требований',
     }
 
     function LastRun({ row }) {
@@ -2002,6 +2078,7 @@ window.__ModuleLoader__.load({
 
       const requirementPanel = (row) => {
         if (openRequirement !== row.id) return null
+        const namingTasks = tree.tasksByReq.get(row.id) ?? []
         return h('div', { className: 'ps-node ps-rbody', id: 'ps-node-requirement-' + row.id, tabIndex: -1 },
           h('h5', null, 'Criteria'),
           row.criteria === null || row.criteria.length === 0
@@ -2015,7 +2092,19 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'ps-casemeta' },
                   h('span', { className: 'ps-status ' + statusTone(entry.status) }, entry.status),
                   h(LastRun, { row: entry }),
+                  // WHY IT FELL, in the same line as the run: the status word and the date the
+                  // case stopped standing as proof.
+                  entry.status === 'verified' || entry.status === 'unverified'
+                    ? null
+                    : h('span', { className: 'ps-meta' }, ' · ' + entry.status + ' since ' + (typeof (entry.lastRun?.at ?? entry.updatedAt) === 'string' ? String(entry.lastRun?.at ?? entry.updatedAt).slice(0, 10) : 'an unknown date')),
                 ),
+              ))),
+          h('h5', null, 'Tasks naming this requirement (' + namingTasks.length + ')'),
+          namingTasks.length === 0
+            ? h('p', { className: 'ps-empty' }, 'No task names this requirement by its id; nothing is being worked on here.')
+            : h('ul', { className: 'ps-planlist' }, namingTasks.map((task) => h('li', { key: task.id },
+                h('code', null, task.id), ' ', h('span', null, task.title), ' ',
+                h('span', { className: 'ps-status ' + statusTone(task.status) }, task.status),
               ))),
           h('p', { className: 'ps-meta' }, 'The case index records the run id, the mode and the exit code, not who measured it; that is in the case record.'),
         )
@@ -2039,9 +2128,8 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ps-rtitle' }, row.title),
             h('span', { className: 'ps-rmeta' },
               h('code', { className: 'ps-rid' }, row.id),
-              h('span', { className: 'ps-status ' + statusTone(row.status) }, row.status),
+              h('span', { className: 'ps-stagechip ps-stage-' + row.stage }, STAGE_LABEL[row.stage]),
               h('span', { className: 'ps-countchip' }, row.cases.length + (row.cases.length === 1 ? ' case' : ' cases')),
-              row.proven ? null : h('span', { className: 'ps-noproof' }, row.failedProof === null ? 'no proof' : 'proof returned'),
             ),
           ),
           // THE REASON SITS BESIDE THE REQUIREMENT: which case stopped standing and when. A bare
@@ -2062,13 +2150,15 @@ window.__ModuleLoader__.load({
         const percent = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0
         return h('article', { className: 'ps-icard', key: row.id, 'data-kind': 'initiative' },
           h('h4', { className: 'ps-ititle' }, row.title),
+          // THE CARD PRINTS THE IDENTIFIER ONLY. The stage is the Russian chip beside the
+          // progress; printing the raw stage word here said the same thing twice, once in English.
           h('div', { className: 'ps-imetro' },
             h('code', { className: 'ps-iid' }, row.id),
-            h('span', { className: 'ps-meta' }, row.stage),
           ),
           h('div', { className: 'ps-iprog' },
             h('b', { className: 'ps-iprog-n' }, done + '/' + total),
             h('span', { className: 'ps-bar', role: 'img', 'aria-label': done + ' of ' + total + ' requirements confirmed' }, h('i', { style: { width: percent + '%' } })),
+            row.stage === 'none' ? null : h('span', { className: 'ps-stagechip ps-stage-' + row.stage }, STAGE_LABEL[row.stage]),
           ),
           h('button', {
             type: 'button',
@@ -2107,9 +2197,13 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'ps-plan' },
         h('p', { className: 'ps-kicker' }, 'Plan'),
         h('h2', { className: 'ps-planh' }, 'Long-term plan'),
-        h('p', { className: 'ps-meta ps-planlead' },
-          'What needs doing next. ' + tree.openTasks.length + (tree.openTasks.length === 1 ? ' open task' : ' open tasks') + ' · '
-            + tree.withoutProof.length + ' requirements without proof · ' + tree.initiatives.length + ' initiatives with work left.'),
+        // THE HEADER ANSWERS "WHAT IS HAPPENING" IN ONE LINE: three numbers, nothing else.
+        h('p', { className: 'ps-stages' },
+          h('span', { className: 'ps-stagecount ps-stagecount-broken' }, h('b', null, String(tree.byStage.broken.length)), ' доказательство сломалось'),
+          h('span', { className: 'ps-stagecount' }, h('b', null, String(tree.byStage['in-work'].length)), ' в работе'),
+          h('span', { className: 'ps-stagecount' }, h('b', null, String(tree.byStage.waiting.length)), ' ждут доказательства'),
+          h('span', { className: 'ps-stagecount' }, h('b', null, String(tree.byStage.verified.length)), ' проверено'),
+        ),
         h('div', { className: 'ps-searchbar' },
           h('input', {
             type: 'search',
@@ -2141,13 +2235,46 @@ window.__ModuleLoader__.load({
                 task.reqId === null ? null : h('span', null, ' ', h('button', { type: 'button', className: 'ps-linkbtn', onClick: () => jump('requirement', task.reqId) }, task.reqId)),
               ))),
         ),
-        h('section', { className: 'ps-plansec' },
-          h('h3', null, 'Requirements without proof (' + tree.withoutProof.length + ')'),
-          h('p', { className: 'ps-meta' }, 'A requirement is proven when one of its cases is in status verified. A case that falls (stale, failing, flaky, superseded) returns the requirement to work.'),
-          tree.withoutProof.length === 0
-            ? h('p', { className: 'ps-empty' }, 'Every requirement in this index has a verified case.')
-            : h('div', null, page(tree.withoutProof, 'withoutProof').shown.map(requirementRow), page(tree.withoutProof, 'withoutProof').more),
-        ),
+        // GROUPED BY STAGE, ONE SECTION PER ANSWER. The stage word is the heading; the rows carry
+        // the same chip, so a reader can scan a group without reading a single requirement.
+        ...['broken', 'in-work', 'waiting', 'verified'].map((stage) => {
+          const rows = tree.byStage[stage]
+          if (rows.length === 0) {
+            return h('section', { className: 'ps-plansec', key: stage, 'data-stage': stage },
+              h('h3', null, STAGE_LABEL[stage] + ' (0)'),
+              h('p', { className: 'ps-empty' }, stage === 'broken'
+                ? 'No requirement lost its proof: every requirement whose work is finished still has a verified case.'
+                : (stage === 'in-work'
+                    ? 'No requirement is named by an open task right now: the board’s open tasks carry no requirement, so nothing is counted as work in progress.'
+                    : 'Nothing in this workspace is at this stage.')),
+            )
+          }
+          return h('section', { className: 'ps-plansec', key: stage, 'data-stage': stage },
+            h('h3', null, STAGE_LABEL[stage] + ' (' + rows.length + ')'),
+            stage === 'broken'
+              ? h('p', { className: 'ps-meta' }, 'Its proof stood once and a case has since fallen (stale, failing, flaky, superseded): a regression, and the first thing to read.')
+              : (stage === 'waiting'
+                  ? h('p', { className: 'ps-meta' }, 'No case of this requirement has ever been verified. Never proven is not the same as proven and broken.')
+                  : null),
+            h('div', null, page(rows, 'stage-' + stage).shown.map(requirementRow), page(rows, 'stage-' + stage).more),
+          )
+        }),
+        // NOT STARTED AND PROPOSED SIT BELOW THEIR OWN COUNTERS, collapsed: they are context, not
+        // today's work, and they would otherwise be nine tenths of the screen.
+        ...['not-started', 'proposed'].map((stage) => {
+          const rows = tree.byStage[stage]
+          if (rows.length === 0) return null
+          const shown = ui.openStages !== undefined && ui.openStages[stage] === true
+          return h('section', { className: 'ps-plansec', key: stage, 'data-stage': stage },
+            h('button', {
+              type: 'button',
+              className: 'ps-btn small',
+              'aria-expanded': shown,
+              onClick: () => setUi((previous) => ({ ...previous, openStages: { ...(previous.openStages ?? {}), [stage]: !shown } })),
+            }, (shown ? 'Hide ' : '') + STAGE_LABEL[stage] + ' (' + rows.length + ')'),
+            shown ? h('div', null, page(rows, 'stage-' + stage).shown.map(requirementRow), page(rows, 'stage-' + stage).more) : null,
+          )
+        }),
         h('section', { className: 'ps-plansec' },
           h('h3', null, 'Initiatives with work left (' + tree.initiatives.length + ')'),
           tree.initiatives.length === 0

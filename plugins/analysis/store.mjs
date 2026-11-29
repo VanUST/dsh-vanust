@@ -1024,6 +1024,18 @@ export function checkRecord(record, context = {}) {
     if (row.status === 'deferred' && asString(row.reason) === '') addFinding(findings, 'deferred_without_reason', 'error', `${path}.reason`, `trace for "${row.requirementId}" is deferred without a reason`)
   }
 
+  // A DECISION IS NOT A REQUIREMENT. A requirement states an obligation and is checked; a decision
+  // states a CHOICE, and without the path it rejected a reader cannot tell the choice from a
+  // restated obligation. This is a WARNING, never an error: the owner's decision is accepted, the
+  // record stays ready, and an existing decision is not rewritten behind the owner's back. The
+  // message names the missing field and the fix, because a warning that only says "add an
+  // alternative" leaves the reader to guess the shape.
+  for (let at = 0; at < record.decisions.length; at += 1) {
+    const decision = record.decisions[at]
+    if (decision.alternatives.length > 0) continue
+    addFinding(findings, 'decision_without_alternative', 'warning', `decisions[${at}].alternatives`, `decision "${decision.id}" names no rejected alternative; add decisions[${at}].alternatives: ["<the path not taken> - rejected because <why>"] through analysis_upsert, or say in rationale why the chosen path is better. The record stays ready and the decision is accepted: this is a warning, not a refusal.`)
+  }
+
   for (let at = 0; at < record.openQuestions.length; at += 1) {
     const question = record.openQuestions[at]
     if (question.blocks && question.answer === '') addFinding(findings, 'unresolved_open_question', 'error', `openQuestions[${at}]`, `blocking question "${question.id}" has no answer`)

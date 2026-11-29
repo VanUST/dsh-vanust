@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-hierarchy",
-  "rev": 15,
+  "rev": 22,
   "status": "ready",
   "createdAt": "2026-11-29T11:33:05.301Z",
-  "updatedAt": "2026-11-29T16:32:13.953Z",
+  "updatedAt": "2026-11-29T17:05:14.498Z",
   "updatedBy": "agent",
   "title": "Иерархия в панели и правило различения требования и решения",
   "requestedSolution": "Три уровня в панели вместо плоских списков, живой режим по умолчанию, поиск по всем уровням и правило разделения требования и решения.",
@@ -93,7 +93,7 @@
         "AC-1: Правило записано там, где решения пишутся.",
         "AC-2: Запись анализа предупреждает о решении без отвергнутой альтернативы, но не блокирует работу."
       ],
-      "status": "planned"
+      "status": "proven"
     },
     {
       "id": "R5",
@@ -104,7 +104,7 @@
         "AC-2: Возврат в работу не создаёт ни новой записи анализа, ни новой строки плана.",
         "AC-3: Инициатива такого требования снова попадает в раздел «с работой»."
       ],
-      "status": "planned"
+      "status": "proven"
     }
   ],
   "architecture": {
@@ -205,7 +205,7 @@
           "role": "TESTER",
           "at": "2026-11-29T11:59:44.000Z",
           "evidence": [
-            "Остановлен на старой сборке: в живом профиле были 0.1.25/0.1.54, мерить было нечего — правильное поведение, задача отменена."
+            "Остановлен на старой сборке, отменён."
           ]
         },
         {
@@ -213,7 +213,7 @@
           "role": "TESTER",
           "at": "2026-11-29T12:15:51.000Z",
           "evidence": [
-            "Заменена приёмкой на рабочей установке (TASK-540), задача отменена."
+            "Заменена приёмкой, отменена."
           ]
         },
         {
@@ -221,7 +221,7 @@
           "role": "UX/UI",
           "at": "2026-11-29T11:52:00.000Z",
           "evidence": [
-            "Панель: живой режим по умолчанию — 31 инициатива с работой, 261 требование без доказательства, завершённое под счётчиком; драйвер зелёный exit 0, красный на прежнем бандле exit 1."
+            "Панель: живой режим по умолчанию."
           ]
         },
         {
@@ -229,7 +229,31 @@
           "role": "TESTER",
           "at": "2026-11-29T12:45:38.000Z",
           "evidence": [
-            "Кейс the-plan-tab-opens-on-the-live-hierarchy (REQ-312) verified: красный mx1ty264-tyvxm-1 exit 1 на дереве 8e7660e, зелёный mx1u0qrp-mlhcf-1 exit 0 на 0.1.57."
+            "Кейс the-plan-tab-opens-on-the-live-hierarchy verified."
+          ]
+        },
+        {
+          "taskId": "task-mx22wo82-zs40wb",
+          "role": "UX/UI",
+          "at": "2026-11-29T16:56:00.000Z",
+          "evidence": [
+            "Стадийная модель: шапка из чисел, группы, чип стадии."
+          ]
+        },
+        {
+          "taskId": "task-mx233vta-n9liyk",
+          "role": "BACKEND",
+          "at": "2026-11-29T17:04:00.000Z",
+          "evidence": [
+            "Связь задачи и требования канонизирована: reqIds у всех 566 задач, «в работе» 0 → 2."
+          ]
+        },
+        {
+          "taskId": "task-mx239z76-1msmkx",
+          "role": "UX/UI",
+          "at": "2026-11-29T17:10:00.000Z",
+          "evidence": [
+            "В работе: сломанное доказательство отдельной группой выше остальных, больше сведений по раскрытию."
           ]
         }
       ]
@@ -252,15 +276,7 @@
           "role": "BACKEND",
           "at": "2026-11-29T11:50:00.000Z",
           "evidence": [
-            "Виды: индекс вырос на 18 635 B, требование несёт инициативу 303/303, индекс кейсов 121 запись; тесты project-state 46/46."
-          ]
-        },
-        {
-          "taskId": "task-mx1rv9h7-6izo6z",
-          "role": "UX/UI",
-          "at": "2026-11-29T11:52:00.000Z",
-          "evidence": [
-            "Иерархия: раскрытие инициативы даёт требования, решения, задачи; раскрытие требования — кейсы с прогонами; возврат сохраняет место."
+            "Виды: инициатива у требований 303/303."
           ]
         },
         {
@@ -276,7 +292,7 @@
           "role": "TESTER",
           "at": "2026-11-29T12:15:51.000Z",
           "evidence": [
-            "Заменена приёмкой на рабочей установке, отменена."
+            "Заменена приёмкой, отменена."
           ]
         },
         {
@@ -284,7 +300,39 @@
           "role": "TESTER",
           "at": "2026-11-29T12:45:38.000Z",
           "evidence": [
-            "Кейс a-plan-tab-reaches-a-requirement (REQ-313) verified: два действия до требования, кейсы третьим, счётчик 21 против 21, Enter, возврат сохраняет место — красный mx1tyxmb-idi7a-1 exit 1, зелёный mx1u18ca-ljr9w-1 exit 0."
+            "Кейс a-plan-tab-reaches-a-requirement verified."
+          ]
+        },
+        {
+          "taskId": "task-mx21y5c6-bggbet",
+          "role": "UX/UI",
+          "at": "2026-11-29T16:29:00.000Z",
+          "evidence": [
+            "Строки требований разведены, [object Object] 158 → 0."
+          ]
+        },
+        {
+          "taskId": "task-mx22wo82-zs40wb",
+          "role": "UX/UI",
+          "at": "2026-11-29T16:56:00.000Z",
+          "evidence": [
+            "Стадии с чипом в строке и карточке."
+          ]
+        },
+        {
+          "taskId": "task-mx233vta-n9liyk",
+          "role": "BACKEND",
+          "at": "2026-11-29T17:04:00.000Z",
+          "evidence": [
+            "Задача видит все свои требования: REQ-312 и REQ-313 в «в работе»."
+          ]
+        },
+        {
+          "taskId": "task-mx239z76-1msmkx",
+          "role": "UX/UI",
+          "at": "2026-11-29T17:10:00.000Z",
+          "evidence": [
+            "В работе: разделение «не доказано никогда» и «доказательство сломалось»."
           ]
         }
       ]
@@ -306,7 +354,7 @@
           "role": "UX/UI",
           "at": "2026-11-29T12:29:00.000Z",
           "evidence": [
-            "Поиск по всем четырём решениям плана: DEC-001 и DEC-004 находятся и открывают уровень решения; попутно исправлено падение раскрытия завершённых инициатив."
+            "Поиск по четырём решениям плана."
           ]
         },
         {
@@ -322,7 +370,7 @@
           "role": "TESTER",
           "at": "2026-11-29T12:15:51.000Z",
           "evidence": [
-            "Заменена приёмкой на рабочей установке, отменена."
+            "Заменена приёмкой, отменена."
           ]
         },
         {
@@ -330,7 +378,7 @@
           "role": "TESTER",
           "at": "2026-11-29T12:46:23.000Z",
           "evidence": [
-            "Кейс search-covers-the-four-kinds (REQ-314) verified: REQ-001, TASK-001, DEC-001, DEC-004 и кейс находятся, результат открывает уровень, пустой результат назван — красный mx1tzt5l-3zr7q-1 exit 1, зелёный mx1u1pwb-p7dfj-1 exit 0."
+            "Кейс search-covers-the-four-kinds verified."
           ]
         }
       ]
@@ -343,8 +391,25 @@
         "CT-READ"
       ],
       "dataIds": [],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx22oaul-svr078",
+          "role": "BACKEND",
+          "at": "2026-11-29T16:52:00.000Z",
+          "evidence": [
+            "Предупреждение в checkRecord: decision_without_alternative, ok true, запись ready."
+          ]
+        },
+        {
+          "taskId": "task-mx22wnvx-56shuf",
+          "role": "TESTER",
+          "at": "2026-11-29T17:05:00.000Z",
+          "evidence": [
+            "Кейс TEST-139 verified: красный exit 1 на db2313c, зелёный exit 0."
+          ]
+        }
+      ]
     },
     {
       "requirementId": "R5",
@@ -356,19 +421,29 @@
       "dataIds": [
         "D-PLANVIEW"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mx224lz2-d80su6",
           "role": "BACKEND",
-          "at": "2026-11-29T16:32:13.953Z",
-          "evidence": []
+          "at": "2026-11-29T16:45:00.000Z",
+          "evidence": [
+            "Признак в planSections, правило «нет стоящего доказательства»."
+          ]
+        },
+        {
+          "taskId": "task-mx22m35n-gr48cm",
+          "role": "TESTER",
+          "at": "2026-11-29T16:50:00.000Z",
+          "evidence": [
+            "Кейс TEST-138 verified: красный exit 1 на b109ab5, зелёный exit 0."
+          ]
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "e48f36f66edb7bb54f33eb84c0781cdcdc6398084a93d5253ce7fca46c788a12",
+  "fingerprint": "6acbba45dfe7a90a21affc400802c89e37d092aa1bf3081c45479dd06b1a37df",
   "history": [
     {
       "revision": 1,
@@ -489,6 +564,62 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx224lz2-d80su6 -> R5"
+    },
+    {
+      "revision": 16,
+      "at": "2026-11-29T16:47:11.664Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 17,
+      "at": "2026-11-29T16:47:32.662Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx22oaul-svr078 -> R4"
+    },
+    {
+      "revision": 18,
+      "at": "2026-11-29T16:54:03.236Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx22wo82-zs40wb -> R1, R2"
+    },
+    {
+      "revision": 19,
+      "at": "2026-11-29T16:54:46.333Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 20,
+      "at": "2026-11-29T16:59:39.665Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx233vta-n9liyk -> R1, R2"
+    },
+    {
+      "revision": 21,
+      "at": "2026-11-29T17:04:23.994Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx239z76-1msmkx -> R1, R2"
+    },
+    {
+      "revision": 22,
+      "at": "2026-11-29T17:05:14.498Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
     }
   ]
 }

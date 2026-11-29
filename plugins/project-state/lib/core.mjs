@@ -1049,8 +1049,12 @@ export function createStateService(options = {}) {
           if (entity.fileKind === 'req' && (!Array.isArray(fm.criteria) || fm.criteria.filter((item) => String(item).trim() !== '').length === 0)) {
             findings.push({ code: 'req_criteria_missing', id, path, message: 'REQ has no acceptance criteria' })
           }
-          if (entity.fileKind === 'task' && (fm.reqId === undefined || String(fm.reqId).trim() === '') && !(fm.chore === true && typeof fm.choreReason === 'string' && fm.choreReason.trim() !== '')) {
-            findings.push({ code: 'task_req_missing', id, path, message: 'TASK has no reqId and is not chore+reason' })
+          // A TASK names its requirements in `reqId` (one) or `reqIds` (a batch); either spelling
+          // answers "which requirement does this task serve". Reading only `reqId` made a batch
+          // task look like a task without a requirement.
+          const taskReqIds = [fm.reqId, ...(Array.isArray(fm.reqIds) ? fm.reqIds : [])].filter((value) => typeof value === 'string' && value.trim() !== '')
+          if (entity.fileKind === 'task' && taskReqIds.length === 0 && !(fm.chore === true && typeof fm.choreReason === 'string' && fm.choreReason.trim() !== '')) {
+            findings.push({ code: 'task_req_missing', id, path, message: 'TASK has no requirement (reqId or reqIds) and is not chore+reason' })
           }
           for (const link of links) {
             const target = byId.get(link.id)

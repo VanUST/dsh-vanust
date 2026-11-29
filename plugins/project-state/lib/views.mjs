@@ -53,6 +53,29 @@ function truncateBytes(text, limit) {
  *
  * @param {{reqs: object[], tasks: object[], tests: object[], decisions: object[]}} entities
  */
+/**
+ * THE REQUIREMENTS A TASK IS LINKED TO, in ONE canonical shape: a list of ids.
+ *
+ * A task may cover one requirement (stored as `reqId`; the single-requirement creation path and
+ * the older rows) or a batch (stored as `reqIds`). Every projection reads this helper, so the two
+ * stored spellings produce the same row. The first id is the primary one, the rest keep their
+ * order, and an empty list means the task names no requirement. The stored row is never rewritten.
+ *
+ * @param {object} task - a TASK frontmatter (or the model's task row).
+ * @returns {string[]} the requirement ids, deduplicated, in order.
+ */
+export function taskRequirementIds(task) {
+  const ids = []
+  const add = (value) => {
+    if (typeof value !== 'string') return
+    const id = value.trim()
+    if (id !== '' && !ids.includes(id)) ids.push(id)
+  }
+  add(task?.reqId)
+  for (const value of Array.isArray(task?.reqIds) ? task.reqIds : []) add(value)
+  return ids
+}
+
 export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [] }) {
   const tasksByReq = new Map()
   const testsByReq = new Map()
@@ -62,7 +85,9 @@ export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [] }
     if (!map.has(key)) map.set(key, [])
     map.get(key).push(value)
   }
-  for (const task of tasks) push(tasksByReq, task.reqId, task)
+  // A BATCH TASK IS LINKED TO EVERY REQUIREMENT IT NAMES, not only to the first: the traceability,
+  // the plan's traced tasks and the digest's gaps all read this map.
+  for (const task of tasks) for (const reqId of taskRequirementIds(task)) push(tasksByReq, reqId, task)
   for (const test of tests) push(testsByReq, test.reqId, test)
   for (const decision of decisions) push(decisionsByReq, decision.links?.find((link) => link.kind === 'req')?.id, decision)
   const reqRows = reqs.map((req) => ({
@@ -141,13 +166,19 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
         title: typeof record.title === 'string' ? record.title : '',
         status: typeof record.status === 'string' ? record.status : 'unknown',
       })),
-    tasks: model.tasks.map((task) => ({
+    tasks: model.tasks.map((task) => {
+      // ONE CANONICAL FIELD FOR THE LINK. The row always names the LIST, whether the stored task
+      // used the single `reqId` or a batch: a reader never has to guess between two spellings and
+      // a task with two requirements cannot read as a task with none. `reqId` stays as the derived
+      // primary requirement for readers that predate the list; it is never a second source of truth.
+      const reqIds = taskRequirementIds(task)
+      return {
       id: task.id,
       title: task.title,
-      reqId: task.reqId ?? null,
+      reqIds,
+      reqId: reqIds[0] ?? null,
       status: task.status,
       chore: task.chore === true,
-      ...(Array.isArray(task.reqIds) && task.reqIds.length > 0 ? { reqIds: task.reqIds } : {}),
       ...(Array.isArray(task.steps) && task.steps.length > 0 ? { steps: task.steps.length, stepsDone: Number.isSafeInteger(task.stepsDone) ? task.stepsDone : 0 } : {}),
       // LIST FIELDS ONLY. The card needs title/status/progress/sessions and the drawer's
       // details (scope, acceptance, result, full steps) come from the entity file when the
@@ -158,7 +189,8 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
       ...(task.owner !== undefined && task.owner !== null ? { owner: task.owner } : {}),
       ...(Array.isArray(task.sessions) && task.sessions.length > 0 ? { sessions: task.sessions } : {}),
       ...(typeof task.updatedAt === 'string' ? { updatedAt: task.updatedAt } : {}),
-    })),
+      }
+    }),
     tests: model.tests.map((test) => ({ id: test.id, title: test.title, reqId: test.reqId, status: test.status, authorRole: test.authorRole ?? null, command: test.command ?? null, ...(typeof test.updatedAt === 'string' ? { updatedAt: test.updatedAt } : {}), evidenceRefs: test.evidenceRefs })),
     decisions: model.decisions.map((decision) => ({ id: decision.id, title: decision.title, status: decision.status, ...(typeof decision.updatedAt === 'string' ? { updatedAt: decision.updatedAt } : {}) })),
   }
@@ -331,7 +363,7 @@ export function renderDigest(model, { lastSeq = 0, limit = DIGEST_LIMIT_BYTES } 
   // case where the reader must know that the REQ have no tasks and the tasks have no reqId.
   const OPEN_REQ = ['proposed', 'open', 'accepted', 'in_progress']
   const reqsWithoutTasks = model.reqs.filter((req) => req.tasks.length === 0)
-  const tasksWithoutReq = model.tasks.filter((task) => typeof task.reqId !== 'string' || task.reqId === '')
+  const tasksWithoutReq = model.tasks.filter((task) => taskRequirementIds(task).length === 0)
   const testsWithoutReq = model.tests.filter((test) => typeof test.reqId !== 'string' || test.reqId === '')
   if (reqsWithoutTasks.length > 0 || tasksWithoutReq.length > 0 || testsWithoutReq.length > 0) {
     lines.push('## Gaps', '')
