@@ -784,6 +784,9 @@ window.__ModuleLoader__.load({
 .ps-bodyhead .ps-iprog-n { font-size: 14px; font-variant-numeric: tabular-nums; }
 .ps-fold { border-top: 1px solid var(--ps-line); padding: 6px 0 0; margin: 8px 0 0; }
 .ps-fold summary { cursor: pointer; font-size: 11.5px; color: var(--ps-muted); }
+.ps-stagecount-quiet { color: var(--ps-muted); }
+.ps-stagecount-quiet b { font-size: 15px; font-weight: 500; color: var(--ps-muted); }
+.ps-stagecount-quiet { color: color-mix(in srgb, var(--ps-muted) 80%, var(--ps-ink)); }
 .ps-stagecount.on { border-radius: 8px; background: var(--ps-surface-2); box-shadow: inset 0 0 0 1px var(--ps-line-strong); }
 .ps-stagecount { border: 1px solid transparent; background: transparent; font: inherit; padding: 2px 8px 2px 4px; border-radius: 8px; cursor: pointer; color: var(--ps-muted); font-size: 11.5px; }
 .ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
@@ -1869,6 +1872,11 @@ window.__ModuleLoader__.load({
      * so; nothing is guessed from ids.
      */
     function buildHierarchy(view, index, caseRows) {
+      // WHICH INITIATIVES THE INDEX KNOWS AT ALL, so an empty body can tell "no requirements yet"
+      // apart from "the views do not know this initiative" and from "the views are too old to say".
+      const initiativeIds = new Set((index === null || !Array.isArray(index.initiatives) ? [] : index.initiatives)
+        .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string')
+        .map((entry) => entry.id))
       const byReq = new Map()
       for (const row of caseRows) {
         if (typeof row?.reqId !== 'string' || row.reqId === '') continue
@@ -1993,6 +2001,7 @@ window.__ModuleLoader__.load({
       })
       const withWorkIds = new Set((view === null ? [] : view.initiatives).map((row) => row.id))
       return {
+        initiativeIds,
         initiatives: built.filter((row) => withWorkIds.has(row.id)),
         finished: built.filter((row) => !withWorkIds.has(row.id)),
         openTasks,
@@ -2115,6 +2124,15 @@ window.__ModuleLoader__.load({
       const selected = ordered.find((row) => row.id === openInitiative) ?? ordered[0] ?? null
       const selectedRows = selected === null ? [] : (selected.filteredRows ?? selected.requirementRows)
       const selectedRequirement = openRequirement === null ? null : selectedRows.find((row) => row.id === openRequirement) ?? null
+      // THREE HONEST MESSAGES FOR AN EMPTY BODY. The advice to regenerate belongs to one case only:
+      // when the index holds requirements that name no initiative, which is what old views look like.
+      const emptyInitiativeMessage = selected === null
+        ? ''
+        : (tree.initiativeIds ?? new Set()).has(selected.id)
+          ? 'В этой инициативе пока нет требований.'
+          : tree.unlinked.length > 0
+            ? 'Требования есть, но у них нет поля инициативы: виды собраны до того, как это поле появилось. Обновите виды.'
+            : 'Инициатива не найдена в текущих видах.'
 
       // THE SELECTED ROW IS ALWAYS IN VIEW: when the panel opens, when the filter changes, when
       // the sort changes and when the reader picks another initiative, the navigator scrolls so
@@ -2257,7 +2275,10 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ps-rmeta' },
               h('code', { className: 'ps-rid' }, row.id),
               h('span', { className: 'ps-stagechip ps-stage-' + row.stage }, STAGE_LABEL[row.stage]),
-              h('span', { className: 'ps-countchip' }, row.cases.length + (row.cases.length === 1 ? ' case' : ' cases')),
+              h('span', {
+                className: 'ps-countchip',
+                title: 'проверено ' + row.cases.filter((entry) => entry.status === 'verified').length + ' из ' + row.cases.length + ' ' + pluralRu(row.cases.length, 'кейса', 'кейсов', 'кейсов'),
+              }, row.cases.filter((entry) => entry.status === 'verified').length + '/' + row.cases.length),
             ),
           ),
           // THE REASON SITS BESIDE THE REQUIREMENT: which case stopped standing and when. A bare
@@ -2271,72 +2292,20 @@ window.__ModuleLoader__.load({
         )
       }
 
-      const initiativeRow = (row) => {
-        const open = openInitiative === row.id
-        const total = row.requirementCount
-        const done = typeof row.confirmed === 'number' ? row.confirmed : 0
-        const percent = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0
-        return h('article', { className: 'ps-icard', key: row.id, 'data-kind': 'initiative' },
-          h('h4', { className: 'ps-ititle' }, row.title),
-          // THE CARD PRINTS THE IDENTIFIER ONLY. The stage is the Russian chip beside the
-          // progress; printing the raw stage word here said the same thing twice, once in English.
-          h('div', { className: 'ps-imetro' },
-            h('code', { className: 'ps-iid' }, row.id),
-          ),
-          h('div', { className: 'ps-iprog' },
-            h('b', { className: 'ps-iprog-n' }, done + '/' + total),
-            h('span', { className: 'ps-bar', role: 'img', 'aria-label': done + ' of ' + total + ' requirements confirmed' }, h('i', { style: { width: percent + '%' } })),
-            row.stage === 'none' ? null : h('span', { className: 'ps-stagechip ps-stage-' + row.stage }, STAGE_LABEL[row.stage]),
-          ),
-          h('button', {
-            type: 'button',
-            className: 'ps-ibtn ps-hbtn',
-            id: 'ps-node-initiative-' + row.id,
-            'aria-expanded': open,
-            'aria-controls': 'ps-ibody-' + row.id,
-            onClick: () => { setOpenInitiative(open ? null : row.id); setOpenRequirement(null) },
-          },
-            h('span', null, open ? 'Свернуть' : 'Развернуть'),
-            h('span', { className: 'ps-meta' }, ' · требования ' + row.requirementRows.length + ' · решения ' + row.decisions.length + ' · задачи ' + row.openTasks.length),
-          ),
-          h('div', { className: 'ps-ibody', id: 'ps-ibody-' + row.id, hidden: !open },
-            open
-              ? h('div', null,
-                  h('h5', null, 'Requirements (' + row.requirementRows.length + ')'),
-                  row.requirementRows.length === 0
-                    ? h('p', { className: 'ps-empty' }, 'No requirement in this index names this initiative. The index row carries initiative from the REQ analysisRef; if the views predate that field, regenerate them with “Обновить виды”.')
-                    : row.requirementRows.map(requirementRow),
-                  h('h5', null, 'Decisions (' + row.decisions.length + ')'),
-                  row.decisions.length === 0
-                    ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
-                    : h('ul', { className: 'ps-planlist' }, row.decisions.map((decision) => h('li', { key: decision.id, id: 'ps-node-decision-' + decision.id, tabIndex: -1 },
-                        h('code', null, decision.id), ' ', h('b', null, decision.title), h('span', { className: 'ps-meta' }, ' · ' + decision.status)))),
-                  h('h5', null, 'Open tasks (' + row.openTasks.length + ')'),
-                  row.openTasks.length === 0
-                    ? h('p', { className: 'ps-empty' }, 'No open task sits on this initiative.')
-                    : h('ul', { className: 'ps-planlist' }, row.openTasks.map((task) => h('li', { key: task.id },
-                        h('code', null, task.id), ' ', h('b', null, task.title), h('span', { className: 'ps-meta' }, ' · ' + task.status)))),
-                )
-              : null,
-          ),
-        )
-      }
-
       return h('div', { className: 'ps-plan' },
         h('p', { className: 'ps-kicker' }, 'Plan'),
         h('h2', { className: 'ps-planh' }, 'Long-term plan'),
-        // THE HEADER NUMBERS ARE THE NAVIGATOR'S FILTERS: pressing "22 доказательство сломалось"
-        // leaves only the initiatives that have such a requirement; pressing it again clears.
+        // THE HEADER COUNTS REQUIREMENTS AND COVERS ALL SIX STAGES, so no requirement is an
+        // invisible number: the four urgent stages carry the weight, the two quiet ones are
+        // lighter but just as clickable. The six numbers add up to the requirement count.
         h('div', { className: 'ps-stages' },
-          // THE HEADER COUNTS REQUIREMENTS, THE GROUP HEADINGS COUNT INITIATIVES: each number
-          // carries its unit, so the same word never means two things.
-          [['broken', 'сломано'], ['in-work', 'в работе'], ['waiting', 'ждут доказательства'], ['verified', 'проверено']].map(([stage, label]) =>
+          [['broken', 'сломано', false], ['in-work', 'в работе', false], ['waiting', 'ждут доказательства', false], ['verified', 'проверено', false], ['not-started', 'не начато', true], ['proposed', 'предложено', true]].map(([stage, label, quiet]) =>
             h('button', {
               type: 'button',
               key: stage,
-              className: 'ps-stagecount' + (stageFilter === stage ? ' on' : '') + (stage === 'broken' ? ' ps-stagecount-broken' : ''),
+              className: 'ps-stagecount' + (quiet ? ' ps-stagecount-quiet' : '') + (stageFilter === stage ? ' on' : '') + (stage === 'broken' ? ' ps-stagecount-broken' : ''),
               'aria-pressed': stageFilter === stage,
-              title: tree.byStage[stage].length + ' ' + pluralRu(tree.byStage[stage].length, 'требование', 'требования', 'требований'),
+              title: tree.byStage[stage].length + ' ' + pluralRu(tree.byStage[stage].length, 'требование', 'требования', 'требований') + ' — press to filter the navigator, press again to clear',
               onClick: () => setUi((previous) => ({ ...previous, stage: previous.stage === stage ? null : stage, requirement: null })),
             },
               h('b', null, String(tree.byStage[stage].length)),
@@ -2409,7 +2378,7 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'ps-navgrouprows' },
                       group.rows.map((row) => {
                         const total = row.requirementCount
-                        const done = typeof row.confirmed === 'number' ? row.confirmed : 0
+                        const done = row.requirementRows.filter((requirement) => requirement.stage === 'verified').length
                         const percent = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0
                         return h('button', {
                           key: row.id,
@@ -2424,7 +2393,7 @@ window.__ModuleLoader__.load({
                           h('span', { className: 'ps-navtitle' }, row.title),
                           h('span', { className: 'ps-navmeta' },
                             sortMode === 'stage' ? null : h('span', { className: 'ps-navstage' }, STAGE_LABEL[row.stage]),
-                            h('span', { className: 'ps-navcount' }, done + '/' + total),
+                            h('span', { className: 'ps-navcount', title: 'проверено ' + done + ' из ' + total + ' требований' }, done + '/' + total),
                             h('span', { className: 'ps-navbar', role: 'img', 'aria-label': done + ' of ' + total + ' confirmed' }, h('i', { style: { width: percent + '%' } })),
                           ),
                         )
@@ -2452,11 +2421,14 @@ window.__ModuleLoader__.load({
                   h('div', { className: 'ps-bodyhead' },
                     h('code', { className: 'ps-iid' }, selected.id),
                     h('span', { className: 'ps-stagechip ps-stage-' + selected.stage }, STAGE_LABEL[selected.stage]),
-                    h('b', { className: 'ps-iprog-n' }, (typeof selected.confirmed === 'number' ? selected.confirmed : 0) + '/' + selected.requirementCount),
+                    h('b', {
+                      className: 'ps-iprog-n',
+                      title: 'проверено ' + selected.requirementRows.filter((requirement) => requirement.stage === 'verified').length + ' из ' + selected.requirementCount + ' требований',
+                    }, selected.requirementRows.filter((requirement) => requirement.stage === 'verified').length + '/' + selected.requirementCount),
                   ),
                   h('h4', null, 'Requirements (' + selectedRows.length + ')'),
                   selectedRows.length === 0
-                    ? h('p', { className: 'ps-empty' }, 'No requirement in this index names this initiative. Regenerate the views if the index predates the initiative field.')
+                    ? h('p', { className: 'ps-empty' }, emptyInitiativeMessage)
                     : selectedRows.map(requirementRow),
                   h('details', { className: 'ps-fold' },
                     h('summary', null, 'Open tasks (' + selected.openTasks.length + ')'),
