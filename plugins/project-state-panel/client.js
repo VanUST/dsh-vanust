@@ -477,10 +477,10 @@ window.__ModuleLoader__.load({
       if (!Number.isFinite(time)) return '—'
       const delta = nowMs - time
       const abs = Math.abs(delta)
-      if (abs < 45_000) return 'сейчас'
-      if (abs < 3_600_000) return `${delta < 0 ? 'через ' : ''}${Math.max(1, Math.round(abs / 60_000))} мин ${delta < 0 ? '' : 'назад'}`.trim()
-      if (abs < 86_400_000) return `${delta < 0 ? 'через ' : ''}${Math.max(1, Math.round(abs / 3_600_000))} ч ${delta < 0 ? '' : 'назад'}`.trim()
-      if (abs < 30 * 86_400_000) return `${delta < 0 ? 'через ' : ''}${Math.max(1, Math.round(abs / 86_400_000))} дн ${delta < 0 ? '' : 'назад'}`.trim()
+      if (abs < 45_000) return 'now'
+      if (abs < 3_600_000) return `${delta < 0 ? 'in ' : ''}${Math.max(1, Math.round(abs / 60_000))} min ${delta < 0 ? '' : 'ago'}`.trim()
+      if (abs < 86_400_000) return `${delta < 0 ? 'in ' : ''}${Math.max(1, Math.round(abs / 3_600_000))} h ${delta < 0 ? '' : 'ago'}`.trim()
+      if (abs < 30 * 86_400_000) return `${delta < 0 ? 'in ' : ''}${Math.max(1, Math.round(abs / 86_400_000))} d ${delta < 0 ? '' : 'ago'}`.trim()
       try {
         return new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short' }).format(new Date(time))
       } catch {
@@ -2734,7 +2734,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
               return h('div', { key: field.key, className: manual ? 'ps-edit-field manual' : 'ps-edit-field' },
                 h('label', { className: 'ps-edit-label', htmlFor: `ps-edit-${field.key}` },
                   field.label,
-                  manual ? h('span', { className: 'ps-manual-badge', title: 'You edited this field by hand; a mirror write will not overwrite it until you release it.' }, 'правит человек') : null,
+                  manual ? h('span', { className: 'ps-manual-badge', title: 'You edited this field by hand; a mirror write will not overwrite it until you release it.' }, 'edited by hand') : null,
                   manual
                     ? h('button', {
                         type: 'button',
@@ -2742,7 +2742,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                         disabled: busy === true || revision === null,
                         title: 'Return this field to its source: the next mirror write will set it again.',
                         onClick: () => onRelease(field.key),
-                      }, '↺ вернуть источнику')
+                      }, '↺ revert to source')
                     : null,
                 ),
                 control(field),
@@ -2947,7 +2947,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                       ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.'))
                       : null,
                   updatedAt !== null
-                    ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === undefined ? '' : ` · created ${String(fm.createdAt)}`}` }, `Обновлено ${relativeLabel(updatedAt)}${fm.createdAt === undefined ? '' : ` · создано ${relativeLabel(fm.createdAt)}`}`)
+                    ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === undefined ? '' : ` · created ${String(fm.createdAt)}`}` }, `Updated ${relativeLabel(updatedAt)}${fm.createdAt === undefined ? '' : ` · created ${relativeLabel(fm.createdAt)}`}`)
                     : null,
                 ),
         ),
@@ -3333,13 +3333,13 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           (result) => {
             setViewsBusy(false)
             if (result.ok !== true) {
-              setViewsNote({ text: 'виды не обновлены: ' + (result.code ?? 'refused'), title: result.message ?? '' })
+              setViewsNote({ text: 'views not refreshed: ' + (result.code ?? 'refused'), title: result.message ?? '' })
               setStatusNotice({ tone: 'bad', code: result.code ?? null, message: 'the views were not regenerated: ' + (result.message ?? result.code ?? 'refused') })
               return
             }
             const payload = result.payload ?? {}
             const generated = typeof payload.generatedAt === 'string' ? payload.generatedAt : ''
-            const when = generated === '' ? '' : ' · сгенерированы ' + generated
+            const when = generated === '' ? '' : ' · generated ' + generated
             const lag = typeof payload.lag === 'number' ? payload.lag : 0
             const files = Array.isArray(payload.files) ? payload.files.length : 0
             const plural = (n, one, few, many) => {
@@ -3350,9 +3350,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
               return many
             }
             const text = payload.fresh === true
-              ? 'виды свежие: новых событий журнала нет' + when
-              : 'виды обновлены: ' + files + ' ' + plural(files, 'файл', 'файла', 'файлов')
-                + (lag > 0 ? ', отставание ' + lag + ' ' + plural(lag, 'событие', 'события', 'событий') : ', отставания нет') + when
+              ? 'views are fresh: no new journal events' + when
+              : 'views refreshed: ' + files + ' file' + (files === 1 ? '' : 's')
+                + (lag > 0 ? ', ' + lag + ' journal event' + (lag === 1 ? '' : 's') + ' behind' : ', up to date') + when
             setViewsNote({ text, title: Array.isArray(payload.files) ? payload.files.join(', ') : '' })
             setStatusNotice({ tone: 'ok', code: null, message: text })
             // ONE RE-READ PER VIEW: index.json now; plan.md and cases.json re-read when the Plan
@@ -3361,7 +3361,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           },
           (error) => {
             setViewsBusy(false)
-            setViewsNote({ text: 'виды не обновлены: команда не ответила', title: errorText(error) })
+            setViewsNote({ text: 'views not refreshed: the command did not answer', title: errorText(error) })
             setStatusNotice({ tone: 'bad', code: 'views_refresh_failed', message: errorText(error) })
           },
         )
@@ -3583,8 +3583,8 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
               className: 'ps-btn icon',
               'aria-pressed': !railOpen,
               'aria-controls': 'ps-rail',
-              title: railOpen ? 'Скрыть правую колонку' : 'Показать правую колонку',
-              'aria-label': railOpen ? 'Скрыть правую колонку' : 'Показать правую колонку',
+              title: railOpen ? 'Hide right column' : 'Show right column',
+              'aria-label': railOpen ? 'Hide right column' : 'Show right column',
               onClick: () => setRailOpen((value) => !value),
             }, h(RightColumnIcon, { size: 16 })),
           ),
@@ -3597,7 +3597,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
             onClick: refreshViews,
             disabled: viewsBusy || data.phase === 'loading',
             title: 'Regenerate the generated views from the entities and the journal, then re-read them',
-          }, viewsBusy ? 'Обновляю виды…' : 'Обновить виды'),
+          }, viewsBusy ? 'Refreshing views…' : 'Refresh views'),
           viewsNote === null ? null : h('span', { className: 'ps-meta', title: viewsNote.title }, viewsNote.text),
         ),
         filter === null ? null : h('div', { className: 'ps-filterbar', role: 'status' },
@@ -3766,16 +3766,16 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const unfinished = counts.phase === 'ready' ? String(counts.unfinished) : '—'
       const active = counts.phase === 'ready' ? String(counts.active) : '—'
       const subagentText = failed ? '—' : String(subagents)
-      const scope = 'Задачи считаются по state/views/index.json этого рабочего пространства; субагенты — живые дочерние сессии этого чата.'
+      const scope = 'Tasks are counted from state/views/index.json of this workspace; subagents are the live child sessions of this chat.'
       const hover = failed
-        ? `Счётчики недоступны: ${counts.message}. Открыть панель состояния.`
-        : `Незакрытых задач: ${unfinished}. Активных задач: ${active}. Активных субагентов: ${subagentText}.`
+        ? `Counts unavailable: ${counts.message}. Open the project state panel.`
+        : `Unfinished tasks: ${unfinished}. Active tasks: ${active}. Active subagents: ${subagentText}.`
       const label = failed
         ? `Counts unavailable: ${counts.message}. Open the project state panel.`
         : `Open the project state panel. Unfinished tasks in this workspace: ${unfinished}. Active tasks in this workspace: ${active}. Active subagents in this chat: ${subagentText}.`
       return h('button', {
         type: 'button',
-        title: failed ? `Счётчики недоступны: ${counts.message}. ${scope}` : `${hover} ${scope}`,
+        title: failed ? `Counts unavailable: ${counts.message}. ${scope}` : `${hover} ${scope}`,
         'aria-label': label,
         style: { display: 'inline-flex', alignItems: 'center', gap: 5, border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', borderRadius: 7, minHeight: 24, padding: '3px 8px', font: 'inherit', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' },
         onClick: () => {
@@ -3794,11 +3794,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         h('span', null, 'State'),
         h('span', { 'aria-hidden': 'true', style: { display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 2, color: 'var(--dsw-alias-label-secondary)', fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums' } },
           // Each number says what it counts on hover; the group is too terse to read otherwise.
-          h('span', { title: `Незакрытых задач: ${unfinished} — всё, что не done и не cancelled` }, unfinished),
+          h('span', { title: `Unfinished tasks: ${unfinished} — everything that is neither done nor cancelled` }, unfinished),
           h('span', null, '/'),
-          h('span', { title: `Активных задач: ${active} — статус active` }, active),
+          h('span', { title: `Active tasks: ${active} — status active` }, active),
           h('span', null, '/'),
-          h('span', { title: `Активных субагентов: ${subagentText} — живые дочерние сессии этого чата` }, subagentText),
+          h('span', { title: `Active subagents: ${subagentText} — live child sessions of this chat` }, subagentText),
         ),
       )
     }

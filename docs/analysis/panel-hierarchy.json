@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-hierarchy",
-  "rev": 40,
+  "rev": 41,
   "status": "ready",
   "createdAt": "2026-11-29T11:33:05.301Z",
-  "updatedAt": "2026-11-30T08:20:14.128Z",
+  "updatedAt": "2026-11-30T08:30:28.707Z",
   "updatedBy": "agent",
   "title": "Иерархия в панели и правило различения требования и решения",
   "requestedSolution": "Три уровня в панели вместо плоских списков, живой режим по умолчанию, поиск по всем уровням и правило разделения требования и решения.",
@@ -430,6 +430,12 @@
           "evidence": [
             "Интерфейс переведён на английский: стадии broken / in progress / waiting for proof / verified / not started / proposed, шапка с единицами счёта (сумма 304), группы и сортировка по-английски, четыре пустых состояния по-английски; кириллических интерфейсных строк 0, данные остались русскими (57 из 65 заголовков)."
           ]
+        },
+        {
+          "taskId": "task-mx30cx70-y3sxqg",
+          "role": "UX/UI",
+          "at": "2026-11-30T08:30:28.707Z",
+          "evidence": []
         }
       ]
     },
@@ -860,6 +866,14 @@
       "action": "upsert",
       "status": "ready",
       "summary": ""
+    },
+    {
+      "revision": 41,
+      "at": "2026-11-30T08:30:28.707Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx30cx70-y3sxqg -> R2"
     }
   ]
 }
