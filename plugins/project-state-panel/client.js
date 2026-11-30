@@ -787,6 +787,13 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
 .ps-bodyhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; min-width: 0; }
 .ps-rrow, .ps-rbtn, .ps-rtitle, .ps-rmeta, .ps-planlist li { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .ps-rbody { overflow-wrap: anywhere; }
+/* AN EMPTY STATE INSIDE A REQUIREMENT BODY IS A LINE OR TWO: .ps-empty pads 26 px for a
+   full-pane placeholder, which left ~52 px of dead height between the heading and the text. */
+.ps-rbody .ps-empty { padding: 0 4px; margin: 0; }
+/* 8 px rhythm inside the body: the default h5 margin left 19 px between a heading and its text. */
+.ps-rbody h5 { margin: 12px 0 4px; }
+.ps-rbody h5:first-child { margin-top: 0; }
+.ps-rbody .ps-empty + .ps-empty { margin-top: 4px; }
 /* THE RETURNED-PROOF LINE WRAPS: it inherits .ps-meta's nowrap and a case id is a long token, so
    the line used to run past the pane's right edge. */
 /* THE PANEL BODY WRAPS ITS METADATA. .ps-meta is nowrap by default (short labels in a
@@ -2041,6 +2048,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
     }
 
     // THE OWNER'S WORDS FOR THE FOUR STAGES. The stage itself is derived in buildHierarchy.
+    /** English count for the header: 1 requirement, 22 requirements. */
+    function countOf(count) {
+      return count + ' requirement' + (count === 1 ? '' : 's')
+    }
+
     /** Russian plural for a count noun: 1 требование, 2 требования, 5 требований. */
     function pluralRu(count, one, few, many) {
       const mod10 = count % 10
@@ -2051,13 +2063,13 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
     }
 
     const STAGE_LABEL = {
-      proposed: 'предложено',
-      'in-work': 'в работе',
-      'not-started': 'не начато',
-      waiting: 'ждёт доказательства',
-      broken: 'доказательство сломалось',
-      verified: 'проверено',
-      none: 'нет требований',
+      proposed: 'proposed',
+      'in-work': 'in progress',
+      'not-started': 'not started',
+      waiting: 'waiting for proof',
+      broken: 'broken',
+      verified: 'verified',
+      none: 'no requirements',
     }
 
     function LastRun({ row }) {
@@ -2106,10 +2118,10 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       // already read. "Activity" is the honest one: the views carry no change time for an
       // initiative, so it sorts by the newest case run among its requirements and says so.
       const SORT_MODES = [
-        { id: 'stage', label: 'по стадии', title: 'Urgency: broken proof, then in work, waiting, verified, not started; inside a stage the least confirmed first' },
-        { id: 'progress', label: 'по прогрессу', title: 'Least confirmed first (confirmed of total)' },
-        { id: 'activity', label: 'по активности', title: 'Newest case run first. The generated views carry no change time for an initiative, so a case run is the only date they hold' },
-        { id: 'title', label: 'по названию', title: 'Title A to Z' },
+        { id: 'stage', label: 'by stage', title: 'Urgency: broken proof, then in work, waiting, verified, not started; inside a stage the least confirmed first' },
+        { id: 'progress', label: 'by progress', title: 'Least confirmed first (confirmed of total)' },
+        { id: 'activity', label: 'by activity', title: 'Newest case run first. The generated views carry no change time for an initiative, so a case run is the only date they hold' },
+        { id: 'title', label: 'by title', title: 'Title A to Z' },
       ]
       const STAGE_URGENCY = { broken: 0, 'in-work': 1, waiting: 2, verified: 3, 'not-started': 4, proposed: 5, none: 6 }
       const progressOf = (row) => (row.requirementCount > 0 ? (typeof row.confirmed === 'number' ? row.confirmed : 0) / row.requirementCount : 0)
@@ -2135,7 +2147,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         : ordered.reduce((groups, row) => {
             const last = groups[groups.length - 1]
             if (last !== undefined && last.stage === row.stage) last.rows.push(row)
-            else groups.push({ stage: row.stage, label: STAGE_LABEL[row.stage] + ' · ' + ordered.filter((entry) => entry.stage === row.stage).length + ' ' + pluralRu(ordered.filter((entry) => entry.stage === row.stage).length, 'инициатива', 'инициативы', 'инициатив'), rows: [row] })
+            else groups.push({ stage: row.stage, label: STAGE_LABEL[row.stage] + ' · ' + ordered.filter((entry) => entry.stage === row.stage).length + ' initiative' + (ordered.filter((entry) => entry.stage === row.stage).length === 1 ? '' : 's'), rows: [row] })
             return groups
           }, [])
       const selected = ordered.find((row) => row.id === openInitiative) ?? ordered[0] ?? null
@@ -2146,10 +2158,10 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const emptyInitiativeMessage = selected === null
         ? ''
         : (tree.initiativeIds ?? new Set()).has(selected.id)
-          ? 'В этой инициативе пока нет требований.'
+          ? 'This initiative has no requirements yet.'
           : tree.unlinked.length > 0
-            ? 'Требования есть, но у них нет поля инициативы: виды собраны до того, как это поле появилось. Обновите виды.'
-            : 'Инициатива не найдена в текущих видах.'
+            ? 'Requirements exist, but none of them names an initiative: the views were generated before that field appeared. Refresh the views.'
+            : 'This initiative is not in the current views.'
 
       // THE SELECTED ROW IS ALWAYS IN VIEW: when the panel opens, when the filter changes, when
       // the sort changes and when the reader picks another initiative, the navigator scrolls so
@@ -2186,7 +2198,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         return h('div', null,
           h('p', { className: 'ps-kicker' }, 'Plan'),
           h(Empty, { title: 'This workspace has no generated plan yet' },
-            h('p', null, 'The long-term plan is a projection of the analysis records and the journal, and the state core has not written it for this workspace. The panel never creates it; “Обновить виды” in the header asks the core to build it.'),
+            h('p', null, 'The long-term plan is a projection of the analysis records and the journal, and the state core has not written it for this workspace. The panel never creates it; the Refresh views button in the header asks the core to build it.'),
           ),
         )
       }
@@ -2245,11 +2257,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         return h('div', { className: 'ps-node ps-rbody', id: 'ps-node-requirement-' + row.id, tabIndex: -1 },
           h('h5', null, 'Criteria'),
           row.criteria === null || row.criteria.length === 0
-            ? h('p', { className: 'ps-empty' }, 'This requirement carries no criteria in the index. They live in its record, which the panel reads only when the drawer opens; regenerate the views to bring them into the index.')
+            ? h('p', { className: 'ps-empty' }, 'No criteria for this requirement in the data the panel reads. The requirement record opens in edit mode.')
             : h('ul', { className: 'ps-planlist' }, row.criteria.map((criterion, position) => h('li', { key: position }, String(criterion)))),
           h('h5', null, 'Cases (' + row.cases.length + ')'),
           row.cases.length === 0
-            ? h('p', { className: 'ps-empty' }, 'No case names this requirement. A requirement without a case has no evidence and stays in the list of what needs doing.')
+            ? h('p', { className: 'ps-empty' }, 'No case names this requirement. Without a case the requirement has no proof and stays on the list of what needs doing.')
             : h('ul', { className: 'ps-caselist' }, row.cases.map((entry) => h('li', { key: entry.id, className: 'ps-case' },
                 h('span', { className: 'ps-casetitle' }, h('code', null, entry.id), ' ', entry.title),
                 h('span', { className: 'ps-casemeta' },
@@ -2264,12 +2276,12 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
               ))),
           h('h5', null, 'Tasks naming this requirement (' + namingTasks.length + ')'),
           namingTasks.length === 0
-            ? h('p', { className: 'ps-empty' }, 'No task names this requirement by its id; nothing is being worked on here.')
+            ? h('p', { className: 'ps-empty' }, 'No task names this requirement by its id, so nothing is being worked on here.')
             : h('ul', { className: 'ps-planlist' }, namingTasks.map((task) => h('li', { key: task.id },
                 h('code', null, task.id), ' ', h('span', null, task.title), ' ',
                 h('span', { className: 'ps-status ' + statusTone(task.status) }, task.status),
               ))),
-          h('p', { className: 'ps-meta' }, 'The case index records the run id, the mode and the exit code, not who measured it; that is in the case record.'),
+          h('p', { className: 'ps-meta' }, 'The case index records the run id, the mode and the exit code, but not who measured it: that is in the case record.'),
         )
       }
 
@@ -2294,7 +2306,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
               h('span', { className: 'ps-stagechip ps-stage-' + row.stage }, STAGE_LABEL[row.stage]),
               h('span', {
                 className: 'ps-countchip',
-                title: 'проверено ' + row.cases.filter((entry) => entry.status === 'verified').length + ' из ' + row.cases.length + ' ' + pluralRu(row.cases.length, 'кейса', 'кейсов', 'кейсов'),
+                title: 'verified ' + row.cases.filter((entry) => entry.status === 'verified').length + ' of ' + row.cases.length + ' case' + (row.cases.length === 1 ? '' : 's'),
               }, row.cases.filter((entry) => entry.status === 'verified').length + '/' + row.cases.length),
             ),
           ),
@@ -2316,17 +2328,17 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         // invisible number: the four urgent stages carry the weight, the two quiet ones are
         // lighter but just as clickable. The six numbers add up to the requirement count.
         h('div', { className: 'ps-stages' },
-          [['broken', 'сломано', false], ['in-work', 'в работе', false], ['waiting', 'ждут доказательства', false], ['verified', 'проверено', false], ['not-started', 'не начато', true], ['proposed', 'предложено', true]].map(([stage, label, quiet]) =>
+          [['broken', 'broken', false], ['in-work', 'in progress', false], ['waiting', 'waiting for proof', false], ['verified', 'verified', false], ['not-started', 'not started', true], ['proposed', 'proposed', true]].map(([stage, label, quiet]) =>
             h('button', {
               type: 'button',
               key: stage,
               className: 'ps-stagecount' + (quiet ? ' ps-stagecount-quiet' : '') + (stageFilter === stage ? ' on' : '') + (stage === 'broken' ? ' ps-stagecount-broken' : ''),
               'aria-pressed': stageFilter === stage,
-              title: tree.byStage[stage].length + ' ' + pluralRu(tree.byStage[stage].length, 'требование', 'требования', 'требований') + ' — press to filter the navigator, press again to clear',
+              title: countOf(tree.byStage[stage].length) + ' — press to filter the navigator, press again to clear',
               onClick: () => setUi((previous) => ({ ...previous, stage: previous.stage === stage ? null : stage, requirement: null })),
             },
               h('b', null, String(tree.byStage[stage].length)),
-              ' ' + pluralRu(tree.byStage[stage].length, 'требование', 'требования', 'требований') + ' ' + label)),
+              ' ' + (tree.byStage[stage].length === 1 ? 'requirement' : 'requirements') + ' ' + label)),
         ),
         h('div', { className: 'ps-searchbar' },
           h('input', {
@@ -2410,7 +2422,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                           h('span', { className: 'ps-navtitle' }, row.title),
                           h('span', { className: 'ps-navmeta' },
                             sortMode === 'stage' ? null : h('span', { className: 'ps-navstage' }, STAGE_LABEL[row.stage]),
-                            h('span', { className: 'ps-navcount', title: 'проверено ' + done + ' из ' + total + ' требований' }, done + '/' + total),
+                            h('span', { className: 'ps-navcount', title: 'verified ' + done + ' of ' + total + ' requirement' + (total === 1 ? '' : 's') }, done + '/' + total),
                             h('span', { className: 'ps-navbar', role: 'img', 'aria-label': done + ' of ' + total + ' confirmed' }, h('i', { style: { width: percent + '%' } })),
                           ),
                         )
@@ -2440,7 +2452,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                     h('span', { className: 'ps-stagechip ps-stage-' + selected.stage }, STAGE_LABEL[selected.stage]),
                     h('b', {
                       className: 'ps-iprog-n',
-                      title: 'проверено ' + selected.requirementRows.filter((requirement) => requirement.stage === 'verified').length + ' из ' + selected.requirementCount + ' требований',
+                      title: 'verified ' + selected.requirementRows.filter((requirement) => requirement.stage === 'verified').length + ' of ' + selected.requirementCount + ' requirement' + (selected.requirementCount === 1 ? '' : 's'),
                     }, selected.requirementRows.filter((requirement) => requirement.stage === 'verified').length + '/' + selected.requirementCount),
                   ),
                   h('h4', null, 'Requirements (' + selectedRows.length + ')'),

@@ -3,8 +3,8 @@
 schemaVersion: 1
 initiativesWithOpenWork: 34
 initiativesListed: 10
-openTasksInJournal: 1
-openTasksListed: 1
+openTasksInJournal: 2
+openTasksListed: 2
 work:
   - id: "agent-surface-and-shell"
     title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
@@ -73,6 +73,9 @@ decisions: 4
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
 next:
-  - id: "TASK-587"
+  - id: "TASK-590"
+    status: "open"
+    title: "Аналог Filelight на Windows (портативно, без прав администр…"
+  - id: "TASK-591"
     status: "active"
-    title: "Собрать панель с правкой переполнения"
+    title: "Собрать панель с английским интерфейсом"
