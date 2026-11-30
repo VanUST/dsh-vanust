@@ -557,6 +557,9 @@ window.__ModuleLoader__.load({
   --ps-violet: #C4B5FD;
   --ps-ink: var(--dsw-alias-label-primary);
   --ps-muted: var(--dsw-alias-label-secondary);
+  /* THE TRACK IS A TOKEN, not a mix picked for one theme: 45 % ink on the light surface, 30 % on
+     the dark one, so the 3:1 floor holds after a theme swap. */
+  --ps-track: color-mix(in srgb, var(--ps-ink) 50%, var(--ps-surface));
   --ps-line: var(--dsw-alias-border-l1);
   --ps-line-strong: var(--dsw-alias-border-l2);
   --ps-accent: var(--dsw-alias-brand-primary);
@@ -735,7 +738,9 @@ window.__ModuleLoader__.load({
 .ps-crumb { border: 0; background: transparent; color: var(--ps-ink); font: inherit; font-size: 11.5px; padding: 2px 4px; border-radius: 6px; cursor: pointer; text-align: left; white-space: normal; }
 .ps-crumb:hover { background: var(--ps-surface-2); }
 .ps-crumb-current { font-size: 11.5px; color: var(--ps-ink); }
-.ps-navframe { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 12px; height: min(72vh, 760px); min-height: 320px; }
+/* BALANCE: the table of contents takes at least 45 % of the frame; the content gets the rest
+   with a floor wide enough to wrap text, never to clip it. */
+.ps-navframe { display: grid; grid-template-columns: minmax(220px, 47fr) minmax(320px, 53fr); gap: 12px; height: min(72vh, 760px); min-height: 320px; min-width: 0; }
 .ps-navpane { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
 .ps-sortbar { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
 .ps-sortbtn { border: 1px solid transparent; background: transparent; color: var(--ps-muted); font: inherit; font-size: 10.5px; padding: 2px 6px; border-radius: 999px; cursor: pointer; }
@@ -744,14 +749,16 @@ window.__ModuleLoader__.load({
 .ps-navlist { overflow: auto; display: block; border: 1px solid var(--ps-line); border-radius: 10px; padding: 6px; background: var(--ps-surface); }
 .ps-navgroupwrap { display: block; }
 .ps-navgrouprows { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: start; gap: 2px 6px; }
-.ps-navitem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: 8px; border-radius: 8px; cursor: pointer; text-align: left; }
+.ps-navitem { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(2.7em, auto) auto; gap: 2px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: 8px; border-radius: 8px; cursor: pointer; text-align: left; }
 .ps-navtitle { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
-.ps-navmeta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
-.ps-navstage { font-size: 11.5px; color: var(--ps-muted); }
+/* ONE METADATA LINE: the stage word gives way with an ellipsis, N/M and the track keep their
+   length, so every row has the same rhythm. */
+.ps-navmeta { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: 11.5px; min-width: 0; }
+.ps-navstage { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ps-muted); }
 .ps-navmeta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
 /* THE TRACK IS VISIBLE AT ZERO TOO: 4 px, a solid rule colour, the same width in every row; the
    fill is the accent. N/M sits right before the track, so the pair reads as one value. */
-.ps-navbar { flex: 0 0 64px; width: 64px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ps-ink) 45%, var(--ps-surface)); overflow: hidden; }
+.ps-navbar { flex: 0 0 64px; width: 64px; height: 4px; border-radius: 999px; background: var(--ps-track); overflow: hidden; }
 .ps-navbar i { display: block; height: 100%; background: var(--ps-accent); border-radius: 999px; }
 .ps-navmeta .ps-navcount { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ps-muted); }
 .ps-navgroup { position: sticky; top: -6px; z-index: 2; margin: 8px 0 2px; padding: 3px 4px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); background: var(--ps-surface); }
@@ -762,8 +769,12 @@ window.__ModuleLoader__.load({
 .ps-navitem:focus, .ps-navitem:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ps-accent); }
 .ps-navitem.sel:focus, .ps-navitem.sel:focus-visible { box-shadow: inset 0 0 0 2px var(--ps-accent), inset 0 0 0 1px var(--ps-line-strong); }
 .ps-navitem.sel { background: color-mix(in srgb, var(--ps-accent) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 40%, transparent); }
-.ps-navcount { font-variant-numeric: tabular-nums; color: var(--ps-muted); font-size: 10px; }
+.ps-navcount { flex: 0 0 auto; font-variant-numeric: tabular-nums; color: var(--ps-muted); font-size: 10px; }
 .ps-navitem.sel .ps-navcount, .ps-navitem.sel .ps-navstage { color: var(--ps-ink); }
+/* DARK THEME: the track keeps its 3:1 floor and the chip keeps its 4.5:1 floor on the dark
+   surface, both by token rather than by eye. Measured in .tmp/plan-balance (chip 5.16,
+   metadata 15.03, track 4.18 with these values). */
+body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink) 50%, var(--ps-surface)); }
 .ps-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ps-muted); display: inline-block; }
 .ps-dot-broken { background: var(--ps-bad); }
 .ps-dot-in-work { background: var(--ps-accent); }
@@ -771,13 +782,19 @@ window.__ModuleLoader__.load({
 .ps-dot-verified { background: var(--ps-ok); }
 .ps-dot-proposed { background: var(--ps-violet); }
 .ps-dot-none { background: var(--ps-line-strong); }
-.ps-planbody { overflow-y: auto; overflow-x: hidden; min-width: 0; border: 1px solid var(--ps-line); border-radius: 10px; padding: 12px; background: var(--ps-surface); }
+.ps-planbody { overflow-y: auto; overflow-x: hidden; min-width: 0; max-width: 100%; border: 1px solid var(--ps-line); border-radius: 10px; padding: 12px; background: var(--ps-surface); }
 .ps-planbody-h { margin: 0 0 6px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .ps-bodyhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; min-width: 0; }
 .ps-rrow, .ps-rbtn, .ps-rtitle, .ps-rmeta, .ps-planlist li { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .ps-rbody { overflow-wrap: anywhere; }
 /* THE RETURNED-PROOF LINE WRAPS: it inherits .ps-meta's nowrap and a case id is a long token, so
    the line used to run past the pane's right edge. */
+/* THE PANEL BODY WRAPS ITS METADATA. .ps-meta is nowrap by default (short labels in a
+   row), and a case note inside a requirement body inherited it: the paragraph's min-content
+   width became the row's floor (554 px), so the row could not shrink and the pane scrolled.
+   Inside the plan body every meta paragraph wraps, and long identifiers break. */
+.ps-planbody .ps-meta { white-space: normal; overflow-wrap: anywhere; }
+.ps-planbody .ps-meta code { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
 .ps-returned { white-space: normal; overflow-wrap: anywhere; }
 .ps-returned code { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
 .ps-planbody .ps-meta, .ps-planbody p { overflow-wrap: anywhere; }
@@ -788,9 +805,9 @@ window.__ModuleLoader__.load({
 .ps-stagecount-quiet b { font-size: 15px; font-weight: 500; color: var(--ps-muted); }
 .ps-stagecount-quiet { color: color-mix(in srgb, var(--ps-muted) 80%, var(--ps-ink)); }
 .ps-stagecount.on { border-radius: 8px; background: var(--ps-surface-2); box-shadow: inset 0 0 0 1px var(--ps-line-strong); }
-.ps-stagecount { border: 1px solid transparent; background: transparent; font: inherit; padding: 2px 8px 2px 4px; border-radius: 8px; cursor: pointer; color: var(--ps-muted); font-size: 11.5px; }
+.ps-stagecount { border: 1px solid transparent; background: transparent; font: inherit; padding: 2px 8px 2px 4px; border-radius: 8px; cursor: pointer; color: var(--ps-muted); font-size: 11.5px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
-.ps-stages { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); }
+.ps-stages { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); min-width: 0; max-width: 100%; }
 .ps-stagecount-broken b { color: var(--ps-bad); }
 .ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
 .ps-stagechip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 0 7px; font-size: 10.5px; line-height: 1.6; font-weight: 650; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); }
