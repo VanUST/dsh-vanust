@@ -15,8 +15,10 @@
  *   `resolveHome()` → absolute harness home.
  *   `sessionFiles(home)` → every `session.*.jsonl.zstd` path, newest first.
  *   `decodeSession(bytes)` → the log's text.
- *   `usageSeries(text)` → one entry per billed request: `{turn, step, billed,
- *   cached, prompt, output, reasoning}`.
+ *   `usageSeries(text)` → one entry per billed request: `{turn, step, time,
+ *   billed, cached, prompt, output, reasoning}`, where `time` is the record's
+ *   epoch milliseconds (null when the record carries none) so a caller can price
+ *   a request against the provider's peak-hour tariff without a second scan.
  *   `recordTimeline(text)` → one entry per timestamped record, `{time, type}`,
  *   in file order, which is what a caller measures elapsed or concurrent agent
  *   time from.
@@ -115,9 +117,10 @@ export function decodeSession(bytes) {
  *
  * @param text - Decoded session text.
  * @returns One entry per `assistant/message` carrying usage:
- *   `{turn, step, billed, cached, prompt, output, reasoning}` where `billed` is
- *   provider-reported uncached input, `cached` is cache-read input, and `prompt`
- *   is their sum — the prompt size that request actually sent.
+ *   `{turn, step, time, billed, cached, prompt, output, reasoning}` where `billed`
+ *   is provider-reported uncached input, `cached` is cache-read input, `prompt` is
+ *   their sum — the prompt size that request actually sent — and `time` is the
+ *   record's epoch milliseconds, null when it has none.
  */
 export function usageSeries(text) {
   const series = []
@@ -137,6 +140,7 @@ export function usageSeries(text) {
     series.push({
       turn: record.data?.turn,
       step: record.data?.step,
+      time: Number.isFinite(record.time) ? record.time : null,
       billed,
       cached,
       prompt: billed + cached,
