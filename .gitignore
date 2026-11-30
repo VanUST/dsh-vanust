@@ -15,6 +15,11 @@ reports/
 # records. The kit ships the plugin, not your board.
 .dsh/
 
+# The panel's login URL that `start.ps1` leaves in $DSH_HOME for the phone helper. It lives
+# outside the checkout; the pattern is here so a copy dropped into the tree by hand is never
+# committed — the file names a token that logs a browser into this machine's harness.
+web-url.txt
+
 # Local run artefacts that fall out of working on this machine: tool caches, the
 # Playwright MCP session files, the launcher's pidfile, and the screenshots earlier
 # sessions left at the root as evidence. Evidence belongs in reports/ (ignored above);
