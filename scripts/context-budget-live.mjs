@@ -63,6 +63,7 @@ const perSession = []
 for (const file of files) {
   let rest = ''
   let refs = 0, pr = 0, prTokens = 0, st = 0, over = 0
+  const prompts = []
   try {
     for (const frame of frames(file)) {
       let decoded
@@ -86,6 +87,7 @@ for (const file of files) {
         } else if (event.type === 'assistant/message' && event.data?.usage) {
           st += 1
           const prompt = (event.data.usage.cacheReadTokens ?? 0) + (event.data.usage.inputTokens ?? 0)
+          prompts.push(prompt)
           if (prompt > CEILING) over += 1
         }
       }
@@ -94,7 +96,7 @@ for (const file of files) {
   if (st === 0) continue
   sessions += 1; steps += st; stepsOverCeiling += over
   references += refs; prunes += pr; prunedTokens += prTokens
-  perSession.push({ file: path.basename(path.dirname(file)), steps: st, refs, prunes: pr, prunedTokens: prTokens, over })
+  perSession.push({ file: path.basename(path.dirname(file)), steps: st, refs, prunes: pr, prunedTokens: prTokens, over, prompts })
 }
 console.log('context-budget live  baseline=' + baseline + ' (' + minutes + 'm)  sessions=' + sessions + '  steps=' + steps)
 console.log('  read-once reference lines    ' + String(references).padStart(8))
@@ -104,7 +106,9 @@ console.log('  tokens shadowed by pruning   ' + String(prunedTokens).padStart(8)
 console.log('  steps above the 400K ceiling ' + String(stepsOverCeiling).padStart(8))
 const top = perSession.sort((a, b) => (b.refs + b.prunes) - (a.refs + a.prunes)).slice(0, 5)
 for (const row of top) {
-  console.log('   ' + row.file.slice(0, 14) + ' steps ' + String(row.steps).padStart(4) + ' read-once ' + String(row.refs).padStart(3) + ' prunes ' + String(row.prunes).padStart(3) + ' shadowed ' + String(row.prunedTokens).padStart(7) + ' over400K ' + String(row.over).padStart(3))
+  const low = row.prompts.length ? Math.min(...row.prompts) : 0
+  const high = row.prompts.length ? Math.max(...row.prompts) : 0
+  console.log('   ' + row.file.slice(0, 14) + ' steps ' + String(row.steps).padStart(4) + ' read-once ' + String(row.refs).padStart(3) + ' prunes ' + String(row.prunes).padStart(3) + ' shadowed ' + String(row.prunedTokens).padStart(7) + ' over400K ' + String(row.over).padStart(3) + ' prompt ' + String(Math.round(low / 1000)) + 'K..' + String(Math.round(high / 1000)) + 'K')
 }
 if (references === 0 && prunes === 0) {
   console.log('nothing fired in this window: no traffic, or a session still running the preset it was created with')
