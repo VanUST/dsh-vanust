@@ -235,6 +235,45 @@ session it hosts; prove composition on a second server on a spare port with a co
 shell command (the pattern matches the shell itself). `script -qec "node ... --no-open" /tmp/log`
 gives the process a TTY so the launch URL is printed; without one the URL never reaches the log.
 
+### 5.5 The harness from a phone
+
+The panel is the same web app in a phone browser. `scripts/phone-connect.mjs` forwards the phone's own
+`:3080` to this machine's `:3080` over the ADB cable (`adb reverse tcp:3080 tcp:3080`): no firewall
+rule, no rebind to a LAN address. **The tunnel is loopback-only on this machine, not on the phone** —
+the phone-side listener binds every interface (`::`), so a device on the phone's Wi-Fi can reach the
+port too and gets `401` without the session cookie. Keep the phone off untrusted networks while the
+tunnel is up, and treat the port as open on that network.
+
+```bash
+node scripts/phone-connect.mjs      # tunnel + open the panel on the phone
+adb reverse --remove tcp:3080       # undo; unplugging the cable does the same
+```
+
+The panel admits a browser only through the token URL `dsh web` prints at boot. That URL is the
+login, not a per-visit step: the server answers it with a signed cookie (`cookieMaxAgeDays`, 30 days
+by default) that survives a server restart, so the phone stays in and can keep the plain address on
+its home screen. `start.ps1` leaves the running process's URL in `$DSH_HOME\web-url.txt`, which is
+where the script reads it first; when that file is missing or stale (a server booted without
+`start.ps1`), the newest `?token=` URL in the browser history is the fallback, and `--url` overrides
+both. A URL from an earlier process is refused by name instead of being opened into a 401 page. The
+tunnel dies with the cable, so the script is what to run after plugging the phone back in. A tab the
+script opens from another app is a cross-site navigation, and a `SameSite=Strict` cookie is not sent
+on it: if the browser shows the login text, one reload fixes it.
+
+Revoking the phone's access: delete or replace the `client-connection/browser-session` record in
+`$DSH_HOME\.credentials.yaml` (the next activation of the connection reloads it), clear the phone
+browser's data, and revoke USB debugging on the phone (Developer options → Revoke USB debugging
+authorizations); deleting `%USERPROFILE%\.android\adbkey` also drops this machine's adb key. USB
+debugging grants any process on this machine a shell on the phone — switch it off when the cable is
+not in use.
+
+Installing the panel as an app: the frontend ships the manifest and icons but no service worker, and a
+browser offers that install (a home-screen icon that opens without browser chrome) only to a page
+whose worker answers a navigation. `node scripts/phone-pwa.mjs --apply` writes a pass-through worker
+into the installed frontend and registers it from `index.html`; it caches nothing, so the panel is
+never served stale. The patch lives in the installed package, not in the kit: a harness upgrade
+replaces it, `--check` says whether it is still there, and `--remove` takes it out.
+
 ## 6. The taskboard — the ledger of work
 
 - Every change is a task: `task_create` (objective, scope, non-scope, acceptance, `steps`, `reqIds`

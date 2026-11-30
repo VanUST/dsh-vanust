@@ -20,7 +20,9 @@
 # OUTPUTS
 #   Exit code of `dsh web` (0 when it exits cleanly), or 1 when the kit check
 #   fails or a server already answers on the profile port. The update decision,
-#   the composed plugin rows and the token URL are printed to the console.
+#   the composed plugin rows and the token URL are printed to the console, and the
+#   token URL is also left in $DSH_HOME\web-url.txt for another device (see
+#   scripts\phone-connect.mjs); the token dies with the process that printed it.
 # KEYWORDS
 #   dsh-kit, startup, convergence, DSH_HOME, port, token URL
 #
@@ -104,6 +106,18 @@ if ($env:SESSION_STORE -ne '0' -and (Test-Path $SessionStoreScript)) {
   & node $SessionStoreScript ensure --quiet --home $env:DSH_HOME
 }
 
+# The panel's login URL is printed once, at boot, and the server keeps that token only in memory;
+# another device (a phone over ADB, see scripts\phone-connect.mjs) cannot log in without it. The boot
+# therefore leaves the URL in $env:DSH_HOME\web-url.txt: the token dies with this process, and the
+# next boot overwrites the file, so it never grants access to a server that is gone.
+$urlFile = Join-Path $env:DSH_HOME 'web-url.txt'
+Remove-Item $urlFile -Force -ErrorAction SilentlyContinue
 $openArgs = if ($Open) { @() } else { @('--no-open') }
-& dsh web --port $port @openArgs
+& dsh web --port $port @openArgs 2>&1 | ForEach-Object {
+  $line = [string]$_
+  Write-Host $line
+  if ($line -match '^dsh web: (http\S+)') {
+    Set-Content -Path $urlFile -Value $matches[1] -NoNewline -Encoding ascii
+  }
+}
 exit $LASTEXITCODE
