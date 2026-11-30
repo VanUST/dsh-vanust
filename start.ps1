@@ -6,7 +6,10 @@
 #   a harness pin changed in the kit otherwise waits for someone to remember a
 #   manual step.
 # INPUTS
-#   $env:DSH_HOME  harness home (default %USERPROFILE%\.npm\dsh)
+#   $env:DSH_HOME  harness home (default %USERPROFILE%\.npm\dsh). A `dsh web` started
+#                  without this variable uses %USERPROFILE%\.dsh instead; point this at
+#                  that home when the server already runs there, or the boot finds another
+#                  profile and another session store (see docs\GUIDE.md §5.5).
 #   $env:PORT      listen port (default 3080)
 #   $env:SESSION_STORE  set to 0 to boot without the session-store guard
 #   -NoUpdate      boot without checking the kit

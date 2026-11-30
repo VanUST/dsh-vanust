@@ -282,6 +282,21 @@ withheld from cross-site subresources and POSTs; it takes effect at the next boo
 a running server keeps the module it loaded. Same lifecycle as the worker patch: installed package,
 replaced by a harness upgrade, `--check` reports the state.
 
+Reaching the panel from another network: `tailscale serve --bg --https=443 http://127.0.0.1:3080`
+publishes it at `https://<machine>.<tailnet>.ts.net/` **inside the tailnet only** — nothing is open to
+the internet and the harness keeps listening on loopback. The harness must know that address, or its
+`/api` browser-trust fence refuses the page's own calls (`403 forbidden` while a same-origin request
+gets `401 unauthorized`): the address goes in the profile layer as the `trustedHosts` of the
+`connection` row, because a restart from the panel passes no `--trusted-host` flag and the address
+would be missing exactly when the remote page loads. **Edit the profile of the home the server
+actually reads** — `dsh web` started without `DSH_HOME` uses `~/.dsh`, while this kit's scripts default
+to `$DSH_HOME` (`~/.npm/dsh`); a second home's profile changes nothing and looks exactly like a rule
+that did not apply. `sessions/` under the home is the tell: the live one has files written now. The
+phone joins the tailnet, opens `https://<machine>.<tailnet>.ts.net/?token=…` once — `node
+scripts/phone-connect.mjs --remote <machine>.<tailnet>.ts.net` rewrites the login URL for the device —
+and installs the panel from that origin as an app (Chrome's install item, `org.chromium.webapk.*`); that
+icon works on any network and keeps its session as a cookie signed with the durable secret.
+
 ## 6. The taskboard — the ledger of work
 
 - Every change is a task: `task_create` (objective, scope, non-scope, acceptance, `steps`, `reqIds`
