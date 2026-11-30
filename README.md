@@ -1,6 +1,6 @@
 # dsh-kit
 
-Portable setup for **DeepSeek Harness (dsh)** plus the 29 plugins this
+Portable setup for **DeepSeek Harness (dsh)** plus the 30 plugins this
 deployment needs beyond upstream, across all your machines (2× Linux, 1× Windows).
 `plugins/inventory.json` is the single source of truth for the set:
 
@@ -33,8 +33,10 @@ cost a retry.
   rewrites every result over 8192 characters from the *oldest*: measured 2026-11-20 over three
   days (22 938 steps, 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the
   48.2 M fresh tokens, and replaying the recorded sessions under the tail policy keeps 3.4% of
-  that re-bill. `budgetRatio` (0.45, under the 0.5 compaction threshold of a 1M window) and
-  `protectResults: 3` are the knobs; the harness pruner and compaction stay mounted as the net.
+  that re-bill. `budgetRatio` (0.38 since 2026-11-30 — 398 459 tokens of a 1M window, a ~400K
+  ceiling under the 0.5 compaction threshold), `thresholdChars` (2048, so an ordinary 5 KB read
+  is a candidate) and `protectResults: 3` are the knobs; the harness pruner and compaction stay
+  mounted as the net.
 - **`@cc/dsh-notify`** — a desktop notification when an agent finishes a turn and when it asks
   the user a question: `notify-send` on Linux, a WinRT toast (with a tray-balloon fallback)
   through `powershell.exe` on Windows, `osascript` on macOS. The notifier is spawned detached
@@ -285,6 +287,14 @@ invent a justification.
   is one `read` away instead of on every request. Errors, media, short results, already-projected
   text and a result another policy replaced pass through untouched, and a failed write returns the
   original result with one log line.
+- **`@cc/dsh-read-once`** — a repeated read of an unchanged file costs one line instead of the
+  body again. On the same `tools/post-execute` seam, a `read` whose path AND content this
+  session already received becomes one line naming `<cwd>/.dsh/spill/read-once-<hash>.txt`,
+  written before the line is returned; the first read, a changed file, an error, a read of a
+  spill file and a session without a workspace are untouched. Measured 2026-11-23..30: 951 of
+  1 441 `read` calls re-read a path the session already had, 7,3 MB of output. The row must stay
+  AFTER `run-code-projection`: a listener registered later sees the raw result and leaves the
+  short line alone. `maxEntries` (64) and `maxTextBytes` (4 MiB) bound the memory.
 - **`@cc/dsh-skill-evolve`** — makes the skill library grow instead of rot: `skill_evolve`
   writes a validated `SKILL.md` under `$DSH_HOME/skills` (keeping the previous body under
   `.history/`, and refusing to overwrite a human-authored skill without explicit consent),
@@ -295,7 +305,7 @@ invent a justification.
 
 **Third-party add-on: Hindsight memory.** `@vectorize-io/hindsight-coding-agents@0.8.2`
 is installed separately by its own command (`npx @vectorize-io/hindsight-coding-agents install dsh`),
-not from this repository, and is therefore not one of the 29 in-repo plugins. It writes a
+not from this repository, and is therefore not one of the 30 in-repo plugins. It writes a
 row into `$DSH_HOME/cordis.patch.yml` (the home layer, shared by every profile) and a
 companion skill into `~/.agents/skills/hindsight-coding-agent`. Its settings live in
 `~/.hindsight/coding-agent.json`; this machine's file is enabled with `serverMode: daemon`
@@ -341,7 +351,7 @@ cd dsh-vanust               # the repository is dsh-vanust; the kit it contains 
 ```
 
 **What a clone alone gives you, stated exactly.** Everything the deployment
-installs is in the repository: the 29 plugin tarballs, the canonical profile, the
+installs is in the repository: the 30 plugin tarballs, the canonical profile, the
 procedure and the pinned version in both installers. Every plugin's source is here
 too — `plugins/notify/`, `plugins/diagrams/`,
 `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
@@ -367,7 +377,7 @@ dsh-kit/
 │                              #   session-analysis`: every session, in seconds per question)
 ├── scripts/kit-update.mjs     # update path: hash drift check + convergence for an existing machine
 ├── plugins/inventory.json     # the shipped plugin set (the source of truth)
-├── plugins/*.tgz              # plugin tarballs: 29 packages, including notify, diagrams, presentation,
+├── plugins/*.tgz              # plugin tarballs: 30 packages, including notify, diagrams, presentation,
 │                              #                  work-modes, godot-mcp, skills, flash-guard, role-model,
 │                              #                  proof-guard, taskboard, orchestrator
 ├── plugins/notify/            # source of @cc/dsh-notify (desktop notifications; packed above)
@@ -439,7 +449,7 @@ verified on and the procedure for reproducing that verification are `rules/DEPLO
   `plugins/proof-guard/`, `plugins/taskboard/`, `plugins/orchestrator/`,
   `plugins/papers/`.
   `plugins/inventory.json` is the set.
-- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 29 plugins and the
+- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 30 plugins and the
   12 presets with their tool sets, the deployment and verification principles, the working rules
   and the traps measured here. It is the page a session reads before changing anything.
 - **Durable contracts** — `docs/ARCHITECTURE.md` (boundaries, invariants and the decisions that

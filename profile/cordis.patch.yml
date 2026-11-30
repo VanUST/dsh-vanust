@@ -55,14 +55,21 @@
 # 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the 48.2 M
 # fresh tokens. This row prunes NEWEST-first, only above its own budget and only until
 # the projection fits it, so the break sits at the tail; the newest protectResults stay
-# intact. budgetRatio 0.45 sits under the 0.5 compaction threshold of the 1M windows;
-# the 272K Codex window gets 0.75 so it is not pruned early. The harness pruner and
-# compaction stay mounted as the safety net.
+# intact. budgetRatio is the ceiling of the deployment: 0.38 of a 1 048 576-token window
+# is 398 459 tokens, so a 1M-route session is held at ~400K and the 0.5 compaction
+# threshold above it is a safety net that no longer fires in a healthy turn. It was 0.45
+# (450K, the compaction threshold at 524K) until 2026-11-30, when the measured week
+# (40 sessions, 7 798 steps, 1.46 B prompt tokens) showed a median step of 144 670 and a
+# p90 of 415 659: most steps never reached the old budget, so the pruner almost never bit.
+# thresholdChars 8192 was the second miss - the median read result on the same week was
+# 5.1 KB, so a result had to be a third larger than usual to become a candidate at all.
+# The 272K Codex window keeps 0.75; the harness pruner and compaction stay as the net.
 - insert:
     - id: tail-pruner
       name: '@cc/dsh-tail-pruner'
       config:
-        budgetRatio: 0.45
+        budgetRatio: 0.38
+        thresholdChars: 2048
         protectResults: 3
         routes:
           - provider: openai-codex
@@ -961,6 +968,22 @@
           - glob
           - outline
           - task_list
+
+# ── read-once: a repeated read is a line, not the body again ───────────────
+# Measured over the week 23-30.11.2026 on this deployment: 1 441 `read` calls, 951 of
+# them of a path a read in the same session had already returned, 7.3 MB of read
+# output. This row listens on the same tools/post-execute seam as the row above, for
+# one tool: the first read is returned unchanged and remembered; the next read of the
+# same path with byte-identical content becomes ONE line naming the full text, written
+# under .dsh/spill BEFORE the line is returned, so the path in the line always reads
+# back whole. A changed file, another window, an error, a blocked call, a session with
+# no workspace and a read of a spill file are untouched. No new dependency; no text is
+# cut, so the full text is spilled whole. Mounted AFTER run-code-projection: listeners
+# registered later sit inside the chain, so this one sees the raw read result and the
+# projection sees the short line (below its 8 KiB floor) and leaves it alone.
+- insert:
+    - id: read-once
+      name: '@cc/dsh-read-once'
 
 # ── skill-evolve: the skill library grows instead of rotting ────────────────
 # The harness already discovers `<name>/SKILL.md` under $DSH_HOME/skills and

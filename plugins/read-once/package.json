@@ -1,0 +1,19 @@
+{
+  "name": "@cc/dsh-read-once",
+  "version": "0.1.1",
+  "description": "On tools/post-execute, a read whose path and content this session already received returns one line naming the earlier text instead of the body again; the full text is written under .dsh/spill before the line is returned. The first read, a changed file, an error, a read of a spill file and a blocked call pass through untouched.",
+  "type": "module",
+  "main": "read-once.mjs",
+  "exports": {
+    ".": "./read-once.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "read-once.mjs",
+    "README.md"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2"
+  }
+}

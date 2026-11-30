@@ -529,6 +529,24 @@ Measured with the shipped policy over the stored logs: 5.56% of all tool-result 
 measurement above (5.56%) was taken with the `run_code`-only policy; the tool list broadens the
 seam, it does not change the per-result rule.
 
+**Read once — a repeated read of an unchanged file returns a reference line
+(`@cc/dsh-read-once`).** Measured over the week 2026-11-23..30 on this deployment: 1 441
+`read` calls, 951 of them a path the same session had already read, 7,3 MB of `read` output —
+the largest single source of tool text after `run_code`. On the same `tools/post-execute`
+seam the projection uses, a `read` whose path AND body this session already received is
+replaced by one line naming the path of the earlier text, written under
+`<cwd>/.dsh/spill/read-once-<hash>.txt` BEFORE the line is returned. The first read, a changed
+file, an error, a read of a spill file, a blocked or replaced call and a session without a
+workspace pass through untouched. Memory is bounded (`maxEntries` 64, `maxTextBytes` 4 MiB);
+an evicted path is simply read in full again. **The profile row must stay AFTER
+`run-code-projection`** — a listener registered later sees the raw result, so the projection
+sees the short line and leaves it alone; the reverse order would project a body that is about
+to be deduplicated. Proof: `node plugins/read-once/proof/proof.mjs` — 27 checks, exit 0, and
+`node plugins/read-once/proof/negative-control.mjs` removes the rule and shows 7 red rows.
+Risk: the reference line is ~250 characters, so for a very small file it can be longer than
+the body it replaces; the rule is unconditional on size on purpose, because a size floor would
+leave the common 1-4 KB repeat in place.
+
 **PTC — the rollback, the upstream fix, and the first wave (`@deepseek-ai/dsh-tool-executor-ptc`).**
 Under `mode: ptc` the model sees one `run_code` transport plus a generated SDK instead of every
 tool schema, so several calls collapse into ONE step — and the step count, not the token price, is
