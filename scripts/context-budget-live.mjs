@@ -31,9 +31,21 @@ function* frames(file) {
   }
   if (start >= 0) yield buf.subarray(start)
 }
-const minutes = Number(argOf(process.argv, 'minutes', '90'))
 const home = argOf(process.argv, 'home', path.join(process.env.USERPROFILE ?? process.env.HOME ?? '.', '.dsh'))
-const since = Date.now() - minutes * 60_000
+const minutesArg = argOf(process.argv, 'minutes', null)
+// The question this check answers is "did the rules fire since the deployment started", so the
+// default baseline is the moment the installed profile was written (that is the apply). An
+// arbitrary window was wrong: a 90-minute window reported 36 steps over the ceiling, all of
+// them written before the restart, and it read like a failure of the new budget.
+const restartAt = (() => {
+  const file = path.join(home, 'profiles', 'web', 'cordis.patch.yml')
+  try { return fs.statSync(file).mtimeMs } catch { return null }
+})()
+const since = minutesArg !== null
+  ? Date.now() - Number(minutesArg) * 60_000
+  : (restartAt ?? Date.now() - 90 * 60_000)
+const minutes = Math.round((Date.now() - since) / 60_000)
+const baseline = minutesArg !== null ? 'window' : (restartAt !== null ? 'deployment start ' + new Date(restartAt).toISOString() : 'fallback window')
 const files = []
 const walk = (dir) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -84,7 +96,7 @@ for (const file of files) {
   references += refs; prunes += pr; prunedTokens += prTokens
   perSession.push({ file: path.basename(path.dirname(file)), steps: st, refs, prunes: pr, prunedTokens: prTokens, over })
 }
-console.log('context-budget live  window=' + minutes + 'm  sessions=' + sessions + '  steps=' + steps)
+console.log('context-budget live  baseline=' + baseline + ' (' + minutes + 'm)  sessions=' + sessions + '  steps=' + steps)
 console.log('  read-once reference lines    ' + String(references).padStart(8))
 console.log('  read-once bytes replaced     ' + String(referenceBytes).padStart(8))
 console.log('  tail-pruner passes           ' + String(prunes).padStart(8))

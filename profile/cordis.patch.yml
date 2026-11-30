@@ -70,10 +70,12 @@
       config:
         budgetRatio: 0.38
         # The plugin refuses headChars + marker + tailChars > thresholdChars, so 2048 was not a
-        # legal threshold for a 4096/1024 cut: the replay proof (scripts/context-budget-replay.mjs)
-        # caught it on the first run. 6144 is the smallest round threshold above a 2048/512 cut,
-        # and the 5.1 KB median read is then a candidate that really shrinks (5.1 KB -> 2.6 KB).
-        thresholdChars: 6144
+        # legal threshold for a 4096/1024 cut: the replay proof caught it on the first run. 6144
+        # was wrong for a second reason the critic found: the recorded week's MEDIAN read is
+        # 4 112 characters (p75 5 742, p90 9 028), not the 5,1 KB an earlier note said, so a
+        # 6 144 threshold left 77% of reads untouched. 4096 is above the 2 048/512 cut (2 599
+        # emitted) and below the median, so a typical read now shrinks to 2 599 characters.
+        thresholdChars: 4096
         headChars: 2048
         tailChars: 512
         protectResults: 3

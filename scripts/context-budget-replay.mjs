@@ -182,6 +182,10 @@ for (const file of sessionFiles(path.join(home, 'sessions'), since)) {
       for (let j = live.length - 1; j >= 0 && excess > 0; j -= 1) {
         if (j >= live.length - config.protectResults) continue
         const item = live[j]
+        // A result recorded later in the session does not exist at this step: pruning it here
+        // would credit steps that never carried it. The critic measured that mistake at
+        // 5 940 961 tokens of the 245.1 M claim.
+        if (!(item.step < s.step)) continue
         if (item.pruned || item.bytes <= tail.thresholdChars) continue
         const prunedBytes = textOf(pruneContent([{ type: 'text', text: 'x'.repeat(item.bytes) }], tail)).length
         if (!(prunedBytes < item.bytes)) continue
