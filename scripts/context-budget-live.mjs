@@ -108,7 +108,7 @@ const top = perSession.sort((a, b) => (b.refs + b.prunes) - (a.refs + a.prunes))
 for (const row of top) {
   const low = row.prompts.length ? Math.min(...row.prompts) : 0
   const high = row.prompts.length ? Math.max(...row.prompts) : 0
-  console.log('   ' + row.file.slice(0, 14) + ' steps ' + String(row.steps).padStart(4) + ' read-once ' + String(row.refs).padStart(3) + ' prunes ' + String(row.prunes).padStart(3) + ' shadowed ' + String(row.prunedTokens).padStart(7) + ' over400K ' + String(row.over).padStart(3) + ' prompt ' + String(Math.round(low / 1000)) + 'K..' + String(Math.round(high / 1000)) + 'K')
+  console.log('   ' + row.file.slice(0, 14) + ' steps ' + String(row.steps).padStart(4) + ' read-once ' + String(row.refs).padStart(3) + ' prunes ' + String(row.prunes).padStart(3) + ' shadowed ' + String(row.prunedTokens).padStart(7) + ' over420K ' + String(row.over).padStart(3) + ' prompt ' + String(Math.round(low / 1000)) + 'K..' + String(Math.round(high / 1000)) + 'K')
 }
 if (references === 0 && prunes === 0) {
   console.log('nothing fired in this window: no traffic, or a session still running the preset it was created with')
