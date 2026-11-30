@@ -95,6 +95,7 @@ const listener = readOnceHarness()
 
 let sessions = 0, readCalls = 0, replaced = 0, savedBytes = 0
 let prunePasses = 0, pruneRemovedTokens = 0, savedReadTokens = 0, removedBytes = 0
+let allSteps = 0, allPrompt = 0
 
 for (const file of sessionFiles(path.join(home, 'sessions'), since)) {
   let rest = ''
@@ -141,6 +142,8 @@ for (const file of sessionFiles(path.join(home, 'sessions'), since)) {
   }
   const totalSteps = steps.length
   if (totalSteps === 0) continue
+  allSteps += totalSteps
+  allPrompt += steps.reduce((a, s) => a + s.tokens, 0)
 
   // ---- read-once: the real listener, fed the recorded reads in order
   if (config.readOnce && listener) {
@@ -206,6 +209,7 @@ for (const file of sessionFiles(path.join(home, 'sessions'), since)) {
 
 const readOnceTokens = savedReadTokens
 console.log('context-budget replay  config=' + cfgName + '  days=' + days + '  sessions=' + sessions)
+console.log('  replayed prompt tokens        ' + String(allPrompt).padStart(9) + '  over ' + String(allSteps) + ' steps')
 console.log('  read calls                    ' + String(readCalls).padStart(9))
 console.log('  reads replaced by a line      ' + String(replaced).padStart(9))
 console.log('  bytes not re-sent (read-once) ' + String(savedBytes).padStart(9))
