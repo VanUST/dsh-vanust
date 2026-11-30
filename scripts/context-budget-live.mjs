@@ -62,6 +62,9 @@ for (const file of files) {
         if (!line.trim()) continue
         let event
         try { event = JSON.parse(line) } catch { continue }
+        // A session file keeps growing across a restart: only events WRITTEN in the window
+        // count, or an old prune pass would be reported as if the new rules had made it.
+        if ((event.time ?? 0) < since) continue
         if (event.type === 'tool/result') {
           const text = (event.data?.message?.content ?? []).map((c) => c.text ?? '').join('')
           if (text.startsWith('[read-once]')) { refs += 1; referenceBytes += text.length }
