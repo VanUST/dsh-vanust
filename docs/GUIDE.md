@@ -274,6 +274,14 @@ into the installed frontend and registers it from `index.html`; it caches nothin
 never served stale. The patch lives in the installed package, not in the kit: a harness upgrade
 replaces it, `--check` says whether it is still there, and `--remove` takes it out.
 
+The installed icon and the `am start` intent both open a page from `401` until one more harness patch
+is in place: the session cookie is set with `SameSite=Strict`, which a browser withholds from a
+navigation started by another app — the icon is such a launch. `node scripts/harness-cookie-samesite.mjs
+--apply` changes that attribute to `Lax`, which is sent on a top-level GET navigation and still
+withheld from cross-site subresources and POSTs; it takes effect at the next boot of `dsh web`, because
+a running server keeps the module it loaded. Same lifecycle as the worker patch: installed package,
+replaced by a harness upgrade, `--check` reports the state.
+
 ## 6. The taskboard — the ledger of work
 
 - Every change is a task: `task_create` (objective, scope, non-scope, acceptance, `steps`, `reqIds`
