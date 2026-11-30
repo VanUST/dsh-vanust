@@ -14,7 +14,7 @@ unless the `DSH_HOME` environment variable overrides it.
 
 ## 1. What this deployment is
 
-The upstream harness plus 29 plugins, all pinned and installed from one kit repository:
+The upstream harness plus 30 plugins, all pinned and installed from one kit repository:
 
 | Piece | What it does |
 |---|---|

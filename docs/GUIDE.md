@@ -5,7 +5,7 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-11-29
+Дата проверки: 2026-11-30
 
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
@@ -27,7 +27,7 @@ the kit's own, no database, and no build step. The artefacts are:
 
 - `profile/cordis.patch.yml` — the profile patch: host rows, one `preset-*` declaration per role, the
   tool-family allow lists and budgets, the model routes.
-- `plugins/inventory.json` — the single source of truth for which plugins ship: 29 plugins; the
+- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins; the
   mounted profile rows are 36 (some kit rows mount two plugins, some are host rows).
 - `plugins/cc-dsh-*.tgz` — the packed tarballs the profile installs. One per package, latest version.
 - `rules/DEPLOYMENT.md` — the procedure the operator follows; `make verify` reads it.
