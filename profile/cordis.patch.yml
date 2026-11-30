@@ -69,7 +69,13 @@
       name: '@cc/dsh-tail-pruner'
       config:
         budgetRatio: 0.38
-        thresholdChars: 2048
+        # The plugin refuses headChars + marker + tailChars > thresholdChars, so 2048 was not a
+        # legal threshold for a 4096/1024 cut: the replay proof (scripts/context-budget-replay.mjs)
+        # caught it on the first run. 6144 is the smallest round threshold above a 2048/512 cut,
+        # and the 5.1 KB median read is then a candidate that really shrinks (5.1 KB -> 2.6 KB).
+        thresholdChars: 6144
+        headChars: 2048
+        tailChars: 512
         protectResults: 3
         routes:
           - provider: openai-codex

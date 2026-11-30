@@ -45,6 +45,7 @@ endif
 
 # The session corpus and the statistics cut from it. Under .cache/ because both are derived and
 # large (the corpus is ~65 MB): regenerable from the logs, never a source of truth themselves.
+DAYS     ?= 7
 CORPUS   ?= .cache/session-analysis/corpus.json
 ANALYSIS ?= .cache/session-analysis/analysis.json
 
@@ -90,6 +91,17 @@ usage-check:
 # Fails today: that export carries a 41.6% peak share and $19.81 of retired-name premium.
 usage-gate:
 	@$(NODE) scripts/usage-analytics.mjs $(EXPORT_ARG) $(GATE_ARG)
+
+# The context-budget proof, by replay of the recorded sessions: what the shipped read-once
+# listener and the shipped tail-pruner would have kept out of the prompt, with the "before"
+# configuration (0.45/8192, no read-once) and the "off" control next to it. It reads the
+# session logs, so it is NOT part of verify: a clone with no sessions has nothing to replay.
+#   make context-replay            after / before / off
+#   make context-replay DAYS=14
+context-replay:
+	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config after
+	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config before
+	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config off
 
 
 # The other reason the UI can look wiped when every byte is on disk: dsh aborts the whole
