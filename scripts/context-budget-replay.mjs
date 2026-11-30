@@ -11,7 +11,7 @@
  * the session; compaction is not modelled (it would shorten, not lengthen, the saving).
  *
  * before = budgetRatio 0.45, thresholdChars 8192, no read-once (the deployment until 2026-11-30)
- * after  = budgetRatio 0.38, thresholdChars 6144 with a 2048/512 cut, read-once mounted
+ * after  = budgetRatio 0.40, thresholdChars 4096 with a 2048/512 cut, read-once mounted
  * off    = both rules disabled (the negative control: it must report zero saving)
  */
 import fs from 'node:fs'
@@ -26,7 +26,7 @@ const WINDOW = 1_048_576
 const PRICE = { hit: 0.006, miss: 0.30 } // USD per 1M tokens, peak
 const CONFIGS = {
   before: { budgetRatio: 0.45, thresholdChars: 8192, headChars: 4096, tailChars: 1024, protectResults: 3, readOnce: false },
-  after: { budgetRatio: 0.38, thresholdChars: 6144, headChars: 2048, tailChars: 512, protectResults: 3, readOnce: true },
+  after: { budgetRatio: 0.40, thresholdChars: 4096, headChars: 2048, tailChars: 512, protectResults: 3, readOnce: true },
   off: { budgetRatio: 0.999, thresholdChars: 8192, headChars: 4096, tailChars: 1024, protectResults: 3, readOnce: false },
 }
 

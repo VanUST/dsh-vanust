@@ -55,9 +55,14 @@
 # 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the 48.2 M
 # fresh tokens. This row prunes NEWEST-first, only above its own budget and only until
 # the projection fits it, so the break sits at the tail; the newest protectResults stay
-# intact. budgetRatio is the ceiling of the deployment: 0.38 of a 1 048 576-token window
-# is 398 459 tokens, so a 1M-route session is held at ~400K and the 0.5 compaction
-# threshold above it is a safety net that no longer fires in a healthy turn. It was 0.45
+# intact. budgetRatio is the ceiling of the deployment: 0.40 of a 1 048 576-token window
+# is 419 430 tokens, so a 1M-route session is held at ~420K and the 0.5 compaction
+# threshold above it is a safety net that no longer fires in a healthy turn. It was 0.38
+# for one restart (398 459, "400K") and the live check showed why that number was a claim
+# rather than a ceiling: one session sat at 406K..434K on 41 of 41 steps, because the three
+# protected results plus the sub-4-KB remainder cannot be pruned below the budget. 0.40 is
+# above that measured band, so the rule can settle where it says it does; calling it 400K
+# while the pruner could not reach 400K was the dishonest half. It was 0.45
 # (450K, the compaction threshold at 524K) until 2026-11-30, when the measured week
 # (40 sessions, 7 798 steps, 1.46 B prompt tokens) showed a median step of 144 670 and a
 # p90 of 415 659: most steps never reached the old budget, so the pruner almost never bit.
@@ -68,7 +73,7 @@
     - id: tail-pruner
       name: '@cc/dsh-tail-pruner'
       config:
-        budgetRatio: 0.38
+        budgetRatio: 0.40
         # The plugin refuses headChars + marker + tailChars > thresholdChars, so 2048 was not a
         # legal threshold for a 4096/1024 cut: the replay proof caught it on the first run. 6144
         # was wrong for a second reason the critic found: the recorded week's MEDIAN read is

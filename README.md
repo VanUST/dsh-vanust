@@ -33,8 +33,9 @@ cost a retry.
   rewrites every result over 8192 characters from the *oldest*: measured 2026-11-20 over three
   days (22 938 steps, 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the
   48.2 M fresh tokens, and replaying the recorded sessions under the tail policy keeps 3.4% of
-  that re-bill. `budgetRatio` (0.38 since 2026-11-30 — 398 459 tokens of a 1M window, a ~400K
-  ceiling under the 0.5 compaction threshold), `thresholdChars` (4096, so a read at the recorded
+  that re-bill. `budgetRatio` (0.40 since 2026-11-30 — 419 430 tokens of a 1M window, a ~420K
+  ceiling under the 0.5 compaction threshold; 0.38 claimed 400K but a live session sat
+  8–36K above it, because the protected results cannot be pruned), `thresholdChars` (4096, so a read at the recorded
   median of 4 112 characters — not the 5 KB an earlier note claimed — shrinks to 2 599) and `protectResults: 3` are the knobs; the harness pruner and compaction stay
   mounted as the net.
 - **`@cc/dsh-notify`** — a desktop notification when an agent finishes a turn and when it asks

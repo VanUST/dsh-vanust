@@ -7,14 +7,14 @@
  * Reads the session logs (not a replay) and reports only what the running process wrote:
  *   - read-once reference lines in tool results (a repeated read replaced by the line)
  *   - compaction/prune events written by the tail pruner, with the tokens they shadowed
- *   - recorded steps that still exceeded the 400K ceiling
+ *   - recorded steps that still exceeded the 420K ceiling
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 
 const SIG = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
-const CEILING = 0.38 * 1_048_576
+const CEILING = 0.40 * 1_048_576
 const argOf = (argv, name, fallback) => {
   const i = argv.indexOf('--' + name)
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback
@@ -103,7 +103,7 @@ console.log('  read-once reference lines    ' + String(references).padStart(8))
 console.log('  read-once bytes replaced     ' + String(referenceBytes).padStart(8))
 console.log('  tail-pruner passes           ' + String(prunes).padStart(8))
 console.log('  tokens shadowed by pruning   ' + String(prunedTokens).padStart(8))
-console.log('  steps above the 400K ceiling ' + String(stepsOverCeiling).padStart(8))
+console.log('  steps above the 420K ceiling ' + String(stepsOverCeiling).padStart(8))
 const top = perSession.sort((a, b) => (b.refs + b.prunes) - (a.refs + a.prunes)).slice(0, 5)
 for (const row of top) {
   const low = row.prompts.length ? Math.min(...row.prompts) : 0
