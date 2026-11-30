@@ -46,6 +46,7 @@ endif
 # The session corpus and the statistics cut from it. Under .cache/ because both are derived and
 # large (the corpus is ~65 MB): regenerable from the logs, never a source of truth themselves.
 DAYS     ?= 7
+MINUTES  ?= 90
 CORPUS   ?= .cache/session-analysis/corpus.json
 ANALYSIS ?= .cache/session-analysis/analysis.json
 
@@ -98,6 +99,9 @@ usage-gate:
 # session logs, so it is NOT part of verify: a clone with no sessions has nothing to replay.
 #   make context-replay            after / before / off
 #   make context-replay DAYS=14
+context-live:
+	@$(NODE) scripts/context-budget-live.mjs --minutes $(MINUTES)
+
 context-replay:
 	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config after
 	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config before
