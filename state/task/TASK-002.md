@@ -3,9 +3,9 @@ id: TASK-002
 kind: task
 title: "Коммит и пуш сброса состояния + перепаковка orchestrator"
 status: active
-revision: 2
+revision: 6
 createdAt: 2026-12-02T13:51:26.577Z
-updatedAt: 2026-12-02T13:51:26.910Z
+updatedAt: 2026-12-02T13:58:23.343Z
 boardId: task-mx66pdzc-bf1c9n
 chore: true
 choreReason: "Владелец просил закоммитить и запушить сброс состояния; заодно перепаковать orchestrator, чей исходник правился после упаковки 0.1.100 (make verify красный)."
