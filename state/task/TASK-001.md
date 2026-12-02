@@ -1,23 +1,21 @@
 ---
 id: TASK-001
 kind: task
-title: "Hindsight integration"
-status: done
-revision: 4
-createdAt: 2026-11-17T15:52:38.962Z
-updatedAt: 2026-11-20T10:09:11.790Z
-acceptance:
-  - text: "a fact retained in session A is recalled in session B"
-    done: false
-  - text: "the companion skill stays in the catalog"
-    done: false
-  - text: "no test files added"
-    done: false
-boardId: task-mvjjzc4e-b9ieff
-nonScope: ["no MCP server", "no credentials in the repo", "no second memory store"]
-resultEvidence: ["GET http://127.0.0.1:18888/health -> 200 {status: healthy, database: connected}", "Hindsight daemon log: OpenAI-compatible client provider=deepseek model=deepseek-chat; connection verified; embedded PostgreSQL started", "New session 1: hindsight_ingest_document returned {\"ok\": true, \"doc_id\": \"verification-token\"}", "New session 2: hindsight_reflect returned ORANGE-42; cross-session recall proved", "Tools updated 8 added; hindsight_search/list/reflect/status/diagnose/ingest present"]
-resultSummary: "Hindsight is installed, enabled and proven against a local daemon at 127.0.0.1:18888: DeepSeek provider verified, embedded Postgres healthy, session A ingested \\\"Verification token\\\" (doc_id verification-token), and a separate session B recalled ORANGE-42 via hindsight_reflect. The plugin tools are live in the restarted diagnostic profile."
-scope: ["server or token", "bank config", "retain + recall smoke test", "one-page handoff"]
+title: "Чекпойнт и чистка состояния: новый state с нуля"
+status: review
+revision: 2
+createdAt: 2026-12-02T13:51:18.904Z
+updatedAt: 2026-12-02T13:51:26.953Z
+boardId: task-mx66iy90-96pk7d
+chore: true
+choreReason: "Владелец разрешил полную чистку состояния: старые требования, инициативы и план проще удалить, чем поддерживать, и начать новый state с нуля. История сохраняется коммитом-чекпойнтом."
+nonScope: ["код плагинов и документы архитектуры — не трогать", "case_record и новые кейсы — не создавать", "перезапуск сервера — полоса DEVOPS", "tarballs и профиль"]
+owner:
+  kind: agent
+  label: BACKEND
+preset: backend
+role: BACKEND
+scope: [state/, docs/analysis/, docs/cases/]
 ---
 
-Finish the Hindsight memory integration: choose a daemon or Cloud bank, remove the disabled flag, and prove a retained fact is recalled in a new session.
+Сделать чекпойнт текущего дерева коммитом, затем удалить старый ledger целиком (state/, docs/analysis/, docs/cases/), создать пустые проекции штатным путём и доказать, что проект стартует с чистого состояния: 0 требований, 0 задач, 0 тестов, пустой план.
