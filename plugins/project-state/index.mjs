@@ -117,6 +117,20 @@ export function apply(ctx, config = {}) {
         lockStaleMs: config.lockStaleMs,
         now: config.now,
         logger: ctx.logger,
+        // THE DEBT COMES FROM ITS OWNER. The Analysis Record counts the unproven requirements
+        // (debt(cwd)); the state core only projects that answer. Asking the service keeps the
+        // boundary: project-state never imports the analysis store, and a composition without
+        // the analysis row gets no debt in the projections.
+        debtSource: (cwd) => {
+          const analysis = (() => {
+            try {
+              return ctx.get('analysis')
+            } catch {
+              return undefined
+            }
+          })()
+          return typeof analysis?.debt === 'function' ? analysis.debt(cwd) : undefined
+        },
       }))
     }
     return cores.get(root)

@@ -13,14 +13,14 @@
  *   The service is created by `analysis.mjs` and provided as `analysis`.
  *
  * OUTPUTS
- *   A service object: read, list, upsert, check, impact, linkTask, gate. Each method takes
+ *   A service object: read, list, upsert, check, impact, linkTask, gate, debt. Each method takes
  *   the workspace directory first and returns a canonical JSON value. A refusal is a value
  *   `{ok:false, code, message}`, not a throw, except an invalid patch which throws an
  *   AnalysisError carrying `code: 'invalid_record'`.
  *
  * KEYWORDS
  *   analysis record, CAS, atomic rename, semantic fingerprint, completeness, trace,
- *   requirement, process, component, contract, invariant, impact
+ *   requirement, process, component, contract, invariant, impact, evidence debt
  *
  * BEHAVIOUR ON EDGE CASES
  *   - A missing record is `{exists:false}` for a read and `analysis_required` for a gate,
@@ -49,6 +49,8 @@ export const SCHEMA_VERSION = 1
 export const RECORD_STATUSES = ['draft', 'ready', 'completed']
 export const CHANGE_CLASSES = ['L0', 'L1', 'L2']
 export const REQUIREMENT_KINDS = ['BR', 'FR', 'NFR']
+/** The one threshold of the evidence debt: the delegation gate reads it from `debt()`. */
+export const DEBT_THRESHOLD = 10
 export const REQUIREMENT_STATUSES = ['planned', 'proven', 'deferred', 'rejected']
 export const TRACE_STATUSES = ['planned', 'in_progress', 'proven', 'deferred', 'rejected']
 export const CONTRACT_CHANGES = ['none', 'additive', 'breaking']
@@ -68,6 +70,8 @@ export const LIMITS = Object.freeze({
   processSteps: 50,
   requirementText: 4000,
   acceptance: 30,
+  capability: 400,
+  newRequirementWhy: 1000,
   reason: 1000,
   name: 200,
   responsibility: 1000,
@@ -216,6 +220,11 @@ function requirementSpecHash(requirement) {
       kind: requirement.kind,
       text: requirement.text,
       acceptance: requirement.acceptance,
+      // Optional in the stored shape: an older record without these fields keeps the SAME hash
+      // it was written with, so the read side stays compatible. Adding one moves the hash and a
+      // hand edit that adds or removes it is a fingerprint mismatch.
+      ...(asString(requirement.capability) === '' ? {} : { capability: requirement.capability }),
+      ...(asString(requirement.newRequirementWhy) === '' ? {} : { newRequirementWhy: requirement.newRequirementWhy }),
       status: parked ? requirement.status : 'active',
       reason: parked ? requirement.reason ?? '' : '',
     })))
@@ -287,6 +296,8 @@ function normalizeRequirements(value) {
       text: asString(raw.text),
       acceptance: asStringArray(raw.acceptance),
       status,
+      ...(asString(raw.capability) === '' ? {} : { capability: asString(raw.capability) }),
+      ...(asString(raw.newRequirementWhy) === '' ? {} : { newRequirementWhy: asString(raw.newRequirementWhy) }),
       ...(asString(raw.reason) === '' ? {} : { reason: asString(raw.reason) }),
     }
   })
@@ -621,7 +632,7 @@ export function validateStrict(raw, options = {}) {
   const requirements = list(raw, 'requirements', 'requirements')
   for (let at = 0; at < requirements.length; at += 1) {
     const path = `requirements[${at}]`
-    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'reason'])
+    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason'])
     if (item === null) continue
     const id = string(item, 'id', `${path}.id`, true)
     if (id !== '') requirementIds.add(id)
@@ -629,6 +640,8 @@ export function validateStrict(raw, options = {}) {
     if (kind !== '' && !REQUIREMENT_KINDS.includes(kind)) add('invalid_enum', `${path}.kind`, `kind must be one of ${REQUIREMENT_KINDS.join(', ')}`)
     string(item, 'text', `${path}.text`, false, LIMITS.requirementText)
     strings(item, 'acceptance', `${path}.acceptance`, LIMITS.acceptance)
+    string(item, 'capability', `${path}.capability`, false, LIMITS.capability)
+    string(item, 'newRequirementWhy', `${path}.newRequirementWhy`, false, LIMITS.newRequirementWhy)
     const reqStatus = item.status === undefined ? 'planned' : string(item, 'status', `${path}.status`)
     if (!REQUIREMENT_STATUSES.includes(reqStatus)) add('invalid_enum', `${path}.status`, `status must be one of ${REQUIREMENT_STATUSES.join(', ')}`)
     string(item, 'reason', `${path}.reason`, false, LIMITS.reason)
@@ -966,6 +979,9 @@ export function checkRecord(record, context = {}) {
     const path = `requirements[${at}]`
     if (requirement.text === '') addFinding(findings, 'missing_requirement_text', 'error', `${path}.text`, 'state the requirement')
     if (requirement.acceptance.length === 0) addFinding(findings, 'missing_acceptance', 'error', `${path}.acceptance`, `requirement "${requirement.id}" has no acceptance criterion`)
+    if (asString(requirement.capability) === '') {
+      addFinding(findings, 'capability_missing', 'warning', `${path}.capability`, `requirement "${requirement.id}" states no capability; add one when the requirement is rewritten. Existing records are not rewritten by the read path.`)
+    }
     if ((requirement.status === 'deferred' || requirement.status === 'rejected') && asString(requirement.reason) === '') {
       addFinding(findings, 'deferred_without_reason', 'error', `${path}.reason`, `requirement "${requirement.id}" is ${requirement.status} without a reason`)
     }
@@ -1116,6 +1132,81 @@ function mergePatch(current, patch) {
 
 function requirementMap(requirements) {
   return new Map(requirements.map((requirement) => [requirement.id, requirement]))
+}
+
+/**
+ * The capability is a user/caller outcome, not an implementation action. The machine cannot judge
+ * whether the outcome is the right one; it can refuse a formulation that names a file, a command
+ * or a tool, which is the observable difference between a capability and a task. The vocabulary
+ * allows the word "tool" in prose; only a concrete name is refused.
+ */
+const ACTION_FILE = /\b[\w.-]+\.(?:mjs|js|cjs|ts|tsx|jsx|json|md|ya?ml|sh|ps1|toml|ini|excalidraw)\b/i
+const ACTION_PATH = /(?:^|[\s`'"([{])(?:(?:docs|plugins|scripts|state|tests|test|profile|src|app|lib|reports|designmap)\/[\w./-]+|(?:[\w.-]+\/){2,}[\w.-]+|[A-Za-z]:\\[\w.\\-]+)/
+const ACTION_COMMAND = /\b(?:node|npm|pnpm|yarn|make|git|bash|zsh|sh|python|python3|docker|kubectl|curl|wget|rg|grep|sed|awk)\s+[-\w/.]/i
+const ACTION_COMMAND_TOKEN = /\`(?:node|npm|pnpm|yarn|make|git|bash|zsh|sh|python|python3|docker|kubectl|curl|wget|rg|grep|sed|awk)\`/i
+const ACTION_TOOL = /(?:^|[^\w])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?=$|[^\w])/
+
+function capabilityActionOf(value) {
+  const text = asString(value)
+  if (text === '') return ''
+  const match = ACTION_FILE.exec(text) ?? ACTION_PATH.exec(text) ?? ACTION_COMMAND.exec(text) ?? ACTION_COMMAND_TOKEN.exec(text) ?? ACTION_TOOL.exec(text)
+  return match === null ? '' : match[0]
+}
+
+/**
+ * The write-time capability rule. It compares the incoming requirement with the STORED one, not
+ * with the patch: mergePatch replaces the whole requirements array, so a status-only patch carries
+ * every requirement and must not be read as "text changed". A new requirement and a changed text
+ * need a capability; a new requirement on an existing record also needs newRequirementWhy naming
+ * the existing requirement that does not cover it.
+ */
+function requirementWriteRefusal(current, requirements, rev) {
+  const previous = requirementMap(current.requirements)
+  for (const requirement of requirements) {
+    const before = previous.get(requirement.id)
+    const added = before === undefined
+    const textChanged = before !== undefined && before.text !== requirement.text
+    if (!added && !textChanged) continue
+    const capability = asString(requirement.capability)
+    if (capability === '') {
+      return {
+        ok: false,
+        code: 'capability_required',
+        ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+        message: `requirement "${requirement.id}" must carry a capability: what the user or caller gets and what stays true after the code is reworked. State the capability, not a file, command or tool. If the work implements an existing requirement, attach to it with reqIds; if it is side work, use chore:true with choreReason.`,
+      }
+    }
+    const action = capabilityActionOf(capability) || capabilityActionOf(requirement.text)
+    if (action !== '') {
+      return {
+        ok: false,
+        code: 'capability_action',
+        ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+        message: `requirement "${requirement.id}" names "${action}" in its capability or text: that is a file, command or tool, not a capability. State what the user or caller can do and what remains true; attach the work to an existing requirement (reqIds) or record it as side work (chore:true with choreReason) when it is an action.`,
+      }
+    }
+    if (added && current.requirements.length > 0) {
+      const why = asString(requirement.newRequirementWhy)
+      const existing = current.requirements.map((row) => row.id)
+      if (why === '') {
+        return {
+          ok: false,
+          code: 'new_requirement_why_required',
+          ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+          message: `new requirement "${requirement.id}" needs newRequirementWhy naming the existing requirement of this record (${existing.join(', ')}) that does not cover the capability; otherwise attach the work to that requirement (reqIds) or record it as side work (chore:true with choreReason).`,
+        }
+      }
+      if (!existing.some((id) => why.includes(id))) {
+        return {
+          ok: false,
+          code: 'new_requirement_why_invalid',
+          ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+          message: `newRequirementWhy for "${requirement.id}" names no existing requirement of this record (${existing.join(', ')}); name the requirement this capability is not covered by, attach the work to it (reqIds), or record it as side work (chore:true with choreReason).`,
+        }
+      }
+    }
+  }
+  return undefined
 }
 
 function requirementChanges(before, after) {
@@ -1463,6 +1554,10 @@ export function createService(config = {}, logger = undefined) {
     // REMOVED requirements count, not only an edited one; so do process/architecture/data/
     // contract/invariant/decision/open-question edits and a moved designRef.
     const changes = exists ? requirementChanges(current.requirements, next.requirements) : []
+    // CAPABILITY IS CHECKED AT THE WRITE, AGAINST THE STORED RECORD. A status-only patch carries
+    // every requirement, so comparing the patch would report a text change that did not happen.
+    const capabilityRefusal = requirementWriteRefusal(current, next.requirements, exists ? current.rev : 0)
+    if (capabilityRefusal !== undefined) return capabilityRefusal
     for (const change of changes) {
       if (change.kind !== 'removed') continue
       const tracedTasks = current.trace
@@ -1735,6 +1830,59 @@ export function createService(config = {}, logger = undefined) {
   }
 
   /**
+   * The evidence debt: every requirement still `planned` across the readable records, oldest
+   * first, and the most recent closed task the trace names (when the caller passed
+   * `closedTaskIds`). This is the ONE place the number is derived: the delegation gate, the
+   * state projections and the panel read this response and never recount.
+   */
+  const debt = (cwd, input = {}) => {
+    const { records } = loadAll(cwd)
+    const items = []
+    for (const { initiative, record } of records) {
+      for (const [rank, requirement] of record.requirements.entries()) {
+        if (requirement.status !== 'planned') continue
+        items.push({
+          initiative,
+          requirementId: requirement.id,
+          text: requirement.text,
+          createdAt: record.createdAt,
+          rank,
+        })
+      }
+    }
+    // Oldest first; a record's requirements share its createdAt, so the record order is the
+    // deterministic tie-break and the age is the record's own stored date, never a computed one.
+    items.sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt))
+      || left.initiative.localeCompare(right.initiative)
+      || left.rank - right.rank)
+    for (const item of items) delete item.rank
+
+    const closed = new Set(asStringArray(input.closedTaskIds))
+    let lastTracedClosure = null
+    if (closed.size > 0) {
+      for (const { initiative, record } of records) {
+        for (const row of record.trace) {
+          const requirement = record.requirements.find((entry) => entry.id === row.requirementId)
+          for (const task of row.tasks) {
+            if (!closed.has(task.taskId)) continue
+            const candidate = {
+              taskId: task.taskId,
+              initiative,
+              requirementId: row.requirementId,
+              at: task.at,
+              proved: row.status === 'proven' && requirement?.status === 'proven' && task.evidence.length > 0,
+            }
+            if (lastTracedClosure === null || String(candidate.at).localeCompare(String(lastTracedClosure.at)) > 0) {
+              lastTracedClosure = candidate
+            }
+          }
+        }
+      }
+    }
+    return { ok: true, count: items.length, threshold: DEBT_THRESHOLD, items, lastTracedClosure }
+  }
+
+  /**
    * Can `task_close` accept this task? A traced task may close only when the record is
    * completed, the requirement is proven with evidence, the requirement is explicitly
    * deferred/rejected, or another open task still carries the planned requirement (this is
@@ -1900,7 +2048,7 @@ export function createService(config = {}, logger = undefined) {
     }
     const requirementIds = asStringArray(input.requirementIds)
     if (requirementIds.length === 0) {
-      return { ok: false, code: 'analysis_required', rev: record.rev, message: `an ${effective} delegation must name the requirementIds it implements; the Analysis Record holds ${record.requirements.map((requirement) => requirement.id).join(', ')}` }
+      return { ok: false, code: 'analysis_required', rev: record.rev, message: `an ${effective} delegation must name the requirementIds it implements; the Analysis Record holds ${record.requirements.map((requirement) => requirement.id).join(', ')}. Three exits: attach the work to one of those requirements (reqIds), record it as side work with a reason (chore:true with choreReason), or add a new requirement with capability and newRequirementWhy through analysis_upsert.` }
     }
     const known = new Set(record.requirements.map((requirement) => requirement.id))
     const unknown = requirementIds.filter((id) => !known.has(id))
@@ -1939,7 +2087,7 @@ export function createService(config = {}, logger = undefined) {
     }
   }
 
-  return { read, list, upsert, check, impact, linkTask, gate, taskCloseRefusal, goalRefusal, dir: storeDir }
+  return { read, list, upsert, check, impact, linkTask, gate, debt, taskCloseRefusal, goalRefusal, dir: storeDir }
 }
 
 export const service = { createService, fingerprints: { fingerprintOf, requirementSpecHash } }

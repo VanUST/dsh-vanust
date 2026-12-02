@@ -82,7 +82,7 @@ session and frozen for a turn — a prompt change needs a new session or a resta
 ### 2.2 Commands you will actually use
 
 ```bash
-make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, budget, identity
+make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity
 make test                    # every plugin test, acceptance file and proof script (stops at the first failure)
 make test ONLY=taskboard     # one plugin's tests
 make cases                   # run the case library (TAG=..., ARGS=...)
@@ -93,11 +93,12 @@ make pull                    # git pull + merge the ledger (state-merge.mjs); ne
 make provision               # check the pinned external binaries; make provision-apply installs them
 ```
 
-Measurement and repair tools (none is wired into a gate; each is documented here so it has an
-owner):
+Measurement and repair tools (each is documented here so it has an owner; only the surface
+lint is a gate — `make verify` runs it in its `--surface-lint` mode):
 
 ```bash
 node scripts/audit-preset-composition.mjs   # per-preset composition: stated task, granted tools, first-request bytes
+node scripts/audit-preset-composition.mjs --surface-lint   # the gate: a persona promise the allow list does not grant (class A), or a global tool no allow list names (class B, dead); exit 2 with a reason on a profile it cannot lint
 node scripts/tail-pruner-savings.mjs [days] # what the tail pruner would have saved on the recorded sessions
 node scripts/normalize-eol.mjs [--check]    # repair CRLF in shipped source (check-portability detects it)
 node scripts/taskboard-flake-probe.mjs [n]  # rerun the taskboard suite in parallel and name a flaky test

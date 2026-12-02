@@ -195,6 +195,13 @@ export function createStateService(options = {}) {
   const lockTimeoutMs = options.lockTimeoutMs ?? 3000
   const lockStaleMs = options.lockStaleMs ?? 10000
   const logger = options.logger ?? { warn() {} }
+  // The Analysis Record's debt(cwd), asked through the service that owns it. A composition
+  // without the analysis row has no source, and its projections carry no debt at all.
+  const debtSource = options.debtSource
+  // A unique temp name per counter write: the creation-time regenerateViews and a consumer's
+  // first journal() can write the same counter concurrently, and a shared temp name made one
+  // rename lose with ENOENT (observed in the waiver path).
+  let seqTemp = 0
 
   const abs = (rel) => join(cwd, rel)
 
@@ -311,7 +318,7 @@ export function createStateService(options = {}) {
 
   async function writeSeqCounter(seq) {
     const target = join(root, SEQ_FILE)
-    const temp = `${target}.${process.pid}.tmp`
+    const temp = `${target}.${process.pid}.${++seqTemp}.tmp`
     // A workspace with no state yet still has a journal position (zero); the counter write is
     // what creates `state/` there, so a first regenerate can answer instead of failing ENOENT.
     await mkdir(root, { recursive: true })
@@ -916,7 +923,19 @@ export function createStateService(options = {}) {
         // The case library is the panel's third level: it lives in docs/cases/, so the caller
         // reads it once here (the renderer stays pure) and the index carries it in one file.
         const cases = await loadCases(cwd)
-        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt })
+        // ONE OWNER, ONE NUMBER. The debt is asked live from the Analysis Record; an absent
+        // source (a composition without that plugin) leaves the key out of every projection,
+        // and a failing source never blocks the state views.
+        let debt
+        if (typeof debtSource === 'function') {
+          try {
+            debt = await debtSource(cwd)
+          } catch (error) {
+            logger.warn?.(`project-state: debt source failed: ${error instanceof Error ? error.message : String(error)}`)
+            debt = undefined
+          }
+        }
+        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt, debt })
         const viewsDir = join(root, VIEW_DIR)
         await mkdir(viewsDir, { recursive: true })
         // Remove a map subgraph whose REQ is gone, so a rename never leaves an orphan projection.

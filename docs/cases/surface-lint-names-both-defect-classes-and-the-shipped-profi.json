@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "id": "surface-lint-names-both-defect-classes-and-the-shipped-profi",
+  "title": "Surface lint names both defect classes and the shipped profile is clean",
+  "requirement": "The role-surface lint reports (A) a tool a preset persona promises that the preset's allow list does not grant and (B) a kit tool registered globally that no allow list names, and exits 0 on the profile this tree ships; a profile it cannot read exits 2 with a written reason (REQ-322 FR1, REQ-325 NFR1).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/surface-lint-acceptance.mjs",
+  "runCommand": "node docs/cases/drivers/surface-lint-acceptance.mjs",
+  "steps": [
+    "Run node docs/cases/drivers/surface-lint-acceptance.mjs in the tree under test.",
+    "The driver copies the shipped profile to a temp file, injects one promised-but-not-granted token into the docs persona, removes every research_waive allow entry, and runs scripts/audit-preset-composition.mjs --surface-lint --profile on that copy.",
+    "It then runs the same lint with no profile override (the shipped profile) and with an empty profile, and reads the exit codes and report text."
+  ],
+  "expected": "On a profile carrying both defects the lint exits 1 and the report names the promised token (class A, the docs preset) and research_waive (class B, every preset); non-tool tokens (diagram, file:line) open no finding. On the shipped profile it exits 0 with \"surface lint: ok\". On an empty profile it exits 2 with \"surface-lint: exit 2: <reason>\" on stderr and no stack trace.",
+  "tags": [
+    "surface-lint",
+    "REQ-322",
+    "REQ-325",
+    "FR1",
+    "NFR1",
+    "prompt-surface-integrity"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/audit-preset-composition.mjs",
+      "sha256": "338949590024f612ddcff4c3001e32765e941fb021caec47e2c155e9fcfc190e"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "94cf0db0534389d7c84348db52069b6148fcbdc0ab7c0138f1d39e6f499f2293"
+    }
+  ],
+  "linkedTaskId": "task-mx53u1mu-ezb66v",
+  "reqId": "REQ-322",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+  "purpose": "acceptance",
+  "testHash": "50cdf6f315d93206f35adac0b0250461e8665f0fb5a7224f37cca773612c98d7",
+  "failsWhen": "The lint stops reporting a promised-but-not-granted token or a globally registered tool that no allow list names, reports a non-tool token, refuses the shipped profile, or throws instead of exiting 2 on an empty profile.",
+  "trigger": "An operator runs scripts/audit-preset-composition.mjs --surface-lint on a profile whose persona promises a tool its allow list omits and whose global tool is granted nowhere, then on the shipped profile (make verify runs the same command).",
+  "oracle": "REQ-322 (FR1) and REQ-325 (NFR1) plus the documented exit contract of the mode: 0 clean, 1 findings, 2 refused with a reason on stderr.",
+  "realism": "Data defect B is the real defect this task closes: before the fix profile/cordis.patch.yml registered research_waive globally while no allow list granted it, and the BACKEND red run named it. Class A is the same defect class from the owner requirement; the profile carries the personas and allow lists the lint reads.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-01T20:07:03.000Z",
+  "checks": [
+    {
+      "name": "both defect classes are findings",
+      "metric": "defectFindings",
+      "op": ">=",
+      "threshold": 2
+    },
+    {
+      "name": "the shipped profile is clean",
+      "metric": "cleanFindings",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "an empty profile exits 2",
+      "metric": "emptyProfileExit",
+      "op": "==",
+      "threshold": 2
+    }
+  ],
+  "negativeControl": "flip-expectation",
+  "revision": 4,
+  "createdAt": "2026-12-01T20:14:43.542Z",
+  "updatedAt": "2026-12-01T20:14:59.404Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-01T20:14:53.504Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-01T20:14:56.677Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-01T20:14:59.404Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx54ynb5-zrb2s-1",
+      "at": "2026-12-01T20:14:53.501Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx53u1mu-ezb66v"
+      },
+      "control": "flip-expectation",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 379,
+      "commandSha256": "ab334b590e64eb0ce365e54f488de53b7105f16498f0d1c2e0d39d813016841f",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54ynb5-zrb2s-1/stdout.log",
+      "stderr": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54ynb5-zrb2s-1/stderr.log",
+      "summary": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54ynb5-zrb2s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "defectExit": 1,
+        "defectFindings": 2,
+        "cleanExit": 0,
+        "cleanFindings": 0,
+        "emptyProfileExit": 2
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "both defect classes are findings",
+          "metric": "defectFindings",
+          "op": ">=",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "the shipped profile is clean",
+          "metric": "cleanFindings",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "an empty profile exits 2",
+          "metric": "emptyProfileExit",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx54yptl-55jtc-1",
+      "at": "2026-12-01T20:14:56.676Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx53u1mu-ezb66v"
+      },
+      "control": "flip-expectation",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 302,
+      "commandSha256": "ab334b590e64eb0ce365e54f488de53b7105f16498f0d1c2e0d39d813016841f",
+      "cwd": "/tmp/dsh-head-prompt-surface-1796155865",
+      "cwdRelative": "../../../../tmp/dsh-head-prompt-surface-1796155865",
+      "head": "4316b7fece5111e749011757fa2bb0ebca83f505",
+      "dirty": false,
+      "stdout": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54yptl-55jtc-1/stdout.log",
+      "stderr": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54yptl-55jtc-1/stderr.log",
+      "summary": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54yptl-55jtc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "defectExit": 0,
+        "defectFindings": 0,
+        "cleanExit": 0,
+        "cleanFindings": 0,
+        "emptyProfileExit": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "both defect classes are findings",
+          "metric": "defectFindings",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 2,
+          "pass": false,
+          "reason": "0 is not >= 2"
+        },
+        {
+          "name": "the shipped profile is clean",
+          "metric": "cleanFindings",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "an empty profile exits 2",
+          "metric": "emptyProfileExit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 2,
+          "pass": false,
+          "reason": "0 is not == 2"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx54yru3-nt89b-1",
+      "at": "2026-12-01T20:14:59.403Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx53u1mu-ezb66v"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 419,
+      "commandSha256": "ab334b590e64eb0ce365e54f488de53b7105f16498f0d1c2e0d39d813016841f",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54yru3-nt89b-1/stdout.log",
+      "stderr": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54yru3-nt89b-1/stderr.log",
+      "summary": "docs/cases/runs/surface-lint-names-both-defect-classes-and-the-shipped-profi/mx54yru3-nt89b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "defectExit": 1,
+        "defectFindings": 2,
+        "cleanExit": 0,
+        "cleanFindings": 0,
+        "emptyProfileExit": 2
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "both defect classes are findings",
+          "metric": "defectFindings",
+          "op": ">=",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "the shipped profile is clean",
+          "metric": "cleanFindings",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "an empty profile exits 2",
+          "metric": "emptyProfileExit",
+          "op": "==",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-01T20:14:56.677Z",
+    "runId": "mx54yptl-55jtc-1",
+    "exitCode": 1,
+    "control": "flip-expectation",
+    "command": "node docs/cases/drivers/surface-lint-acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-head-prompt-surface-1796155865",
+    "head": "4316b7fece5111e749011757fa2bb0ebca83f505",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+      "taskId": "task-mx53u1mu-ezb66v"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-01T20:14:59.404Z",
+    "command": "node docs/cases/drivers/surface-lint-acceptance.mjs",
+    "exitCode": 0,
+    "runId": "mx54yru3-nt89b-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+      "taskId": "task-mx53u1mu-ezb66v"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

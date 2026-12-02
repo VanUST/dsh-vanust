@@ -1,7 +1,9 @@
 /*
 PROOF: taskboard requires a requirement and mirrors TASK into the state core
 Behavior: with a project-state core mounted, task_create refuses a task that has neither a
-  reqId nor chore:true with a non-empty choreReason (code req_required, nothing written);
+  reqId nor chore:true with a non-empty choreReason (code req_required, nothing written) and the
+  refusal names the three exits: attach to an existing requirement, side work with a reason, or
+  a new requirement with capability and newRequirementWhy;
   an accepted task is mirrored into state/task/ with its status, reqId (or chore+reason) and
   boardId, and a later update updates the SAME TASK file; the projections are regenerated so
   board.md lists the task and index.json carries it with its reqId. Without the core the old
@@ -54,6 +56,9 @@ test('a task without reqId and without chore+reason is refused before anything i
   const refused = service.create(cwd, { title: 'No requirement', role: 'BACKEND', chatId: 'chat-1' })
   assert.equal(refused.ok, false)
   assert.equal(refused.code, 'req_required')
+  assert.match(refused.message, /existing requirement/)
+  assert.match(refused.message, /side work/)
+  assert.match(refused.message, /new requirement/)
   const tasks = await readdir(join(cwd, 'state', 'task')).catch(() => [])
   assert.deepEqual(tasks, [])
 })

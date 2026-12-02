@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "risk-closure",
-  "rev": 10,
+  "rev": 11,
   "status": "ready",
   "createdAt": "2026-11-22T20:14:29.992Z",
-  "updatedAt": "2026-11-22T20:52:39.920Z",
+  "updatedAt": "2026-12-02T11:36:22.039Z",
   "updatedBy": "agent",
   "title": "Закрытие остаточных рисков независимой проверки",
   "requestedSolution": "Владелец 2026-11-22: «закрой все риски (кроме живого профиля), потом закрой задачи в таскборде и запуши изменения». Закрыть или явно ограничить остаточные риски P0/P1/P2 и пакетного ревью: молчаливое игнорирование case_update, рассинхронизация task_update whitelist/parameters, неполный тест reviewResults, flake taskboard под параллельной нагрузкой, B2 hard link, B3 продуктовый файл с тестовым именем, shell-обход scoped write, S4/B1 синтетический красный, B1′ доверие строке задачи. Живой профиль не устанавливать и не трогать.",
@@ -75,8 +75,8 @@
         "ручная правка кейса/строки задачи без журнала отклоняется; журнал tamper-evident; тесты",
         "make test/make verify/proof зелёные; live профиль и :3080 не тронуты"
       ],
-      "status": "deferred",
-      "reason": "Все 7 рисков закрыты или названы: case_update/task_update parity, reviewResults, B2/B3, realism sign-off, shell audit (детектор), case journal + task journal (tamper-evident), board-lock EPERM причина и flake-probe. D5 (close по всем сессиям строки), D4 (profile roots), LOW (двусторонний паритет) подтверждены третьим ревьювером PASS. make test 87/87, make verify 19/19, proof 29/29, taskboard 56/56, proof-guard 11/11. Живой профиль не установлен (граница); формального TEST-а нет; push отдельной задачей."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     }
   ],
   "architecture": {
@@ -250,7 +250,7 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "fef01094c665fa1f2de71563baaa1e4494aa319e5507eb59a0659ba5fba8b6ad",
+  "fingerprint": "24f11aa43f5cd7ede2f6ecd3f326c7ac53f0da7b07be20b6d4183c77c436c2d0",
   "history": [
     {
       "revision": 1,
@@ -331,6 +331,14 @@
       "action": "upsert",
       "status": "ready",
       "summary": ""
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-02T11:36:22.039Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: FR1 changed; impacts: 1"
     }
   ]
 }

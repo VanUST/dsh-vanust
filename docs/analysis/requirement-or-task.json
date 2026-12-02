@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "id": "requirement-or-task",
+  "rev": 15,
+  "status": "ready",
+  "createdAt": "2026-12-02T11:19:05.723Z",
+  "updatedAt": "2026-12-02T11:46:51.488Z",
+  "updatedBy": "agent",
+  "title": "Требование как возможность, а не шаг",
+  "requestedSolution": "Владелец 2026-12-02: исключить одноразовые пункты из плана и требований; требование — только реальное бизнес-требование, план отражает их выполнение; побочные задачи не становятся ни требованием, ни пунктом плана.",
+  "businessOutcome": {
+    "problem": "Каждое изменение с контрактом становится инициативой с требованиями: гейт анализа требует запись на L1/L2, запись требует reqIds — задача «сделать вход в OpenAI» порождает требование «инструмент начинает вход». Так одноразовая работа попадает в план и требования (сейчас 62 инициативы и 322 требования, большая часть — шаги).",
+    "outcome": "Требование описывает возможность продукта, которая остаётся верной после рефакторинга; одноразовая работа становится задачей с причиной. План показывает области продукта и доказанные возможности, а не историю правок.",
+    "successMetrics": [
+      "требование без capability (возможность, без имени файла/команды/инструмента) не проходит готовность записи",
+      "новая запись анализа требует newRequirementWhy или привязки к существующему требованию",
+      "пункт плана — требование со статусом proven; задача без требования в план не попадает",
+      "одноразовая работа идёт как chore с причиной и не создаёт требования"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CUR",
+        "name": "Изменение порождает требование",
+        "actors": [
+          "оркестратор",
+          "плагин анализа",
+          "план"
+        ],
+        "steps": [
+          "L1/L2-задача требует запись анализа",
+          "запись требует reqIds",
+          "задача формулируется как требование",
+          "план показывает инициативу-изменение"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-TGT",
+        "name": "Требование — возможность, задача — шаг",
+        "actors": [
+          "оркестратор",
+          "плагин анализа",
+          "план"
+        ],
+        "steps": [
+          "требование получает capability и проверку текста",
+          "задача привязывается к существующему требованию или идёт chore с причиной",
+          "новое требование — только с newRequirementWhy",
+          "план считает proven требования"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR1",
+      "kind": "FR",
+      "text": "Требование в записи анализа несёт capability — возможность, которую видит пользователь или вызывающий.",
+      "acceptance": [
+        "analysis_upsert отклоняет добавление требования или смену его текста без capability (capability_required)",
+        "формулировка с именем файла, команды или инструмента отклоняется (capability_action)",
+        "готовность записи даёт предупреждение capability_missing и не отказывает существующим записям"
+      ],
+      "status": "deferred",
+      "reason": "реализовано и проверено продуктовым прогоном (capability_required, capability_action, OLD_READ warnings=1), но приёмочного кейса с красным нет; доказательство — после кейса TESTER"
+    },
+    {
+      "id": "FR2",
+      "kind": "FR",
+      "text": "Новое требование создаётся только с обоснованием newRequirementWhy; иначе задача привязывается к существующему требованию или идёт как chore.",
+      "acceptance": [
+        "новая запись анализа без newRequirementWhy и без привязки к существующему требованию отклоняется",
+        "chore-задача с причиной проходит без требования",
+        "отказ называет два выхода: привязать или обосновать"
+      ],
+      "status": "deferred",
+      "reason": "реализовано (new_requirement_why_required, три выхода в req_required, chore проходит), кейса нет"
+    },
+    {
+      "id": "FR3",
+      "kind": "FR",
+      "text": "План считается по доказанным требованиям: пункт плана — требование-возможность, а не закрытая задача или одноразовое изменение.",
+      "acceptance": [
+        "пункт плана показывает требование с возможностью и его proven-статус, а не инициативу-изменение",
+        "закрытая задача и побочная работа не меняют чисел плана",
+        "производный список «proven без возможности» виден, чтобы ревизия была видима"
+      ],
+      "status": "deferred",
+      "reason": "реализовано (PLAN_ROW 1 из 3, DEFICIT, NO_JOURNAL, YAML_DEFICIT), кейса нет"
+    },
+    {
+      "id": "FR4",
+      "kind": "FR",
+      "text": "Новое требование несёт дословную цитату слов владельца и место (сессия, время) как единственный источник.",
+      "acceptance": [
+        "добавление требования без дословной цитаты слов владельца и места отклоняется (source_required)",
+        "цитата хранится в записи требования и видна в панели",
+        "поле обязано быть цитатой, а не пересказом — судит человек"
+      ],
+      "status": "deferred",
+      "reason": "правило записано в ARCHITECTURE.md (CT-REQUIREMENT), поля source в схеме ещё нет; архив долга применил цитату владельца в причинах rejected"
+    },
+    {
+      "id": "FR5",
+      "kind": "FR",
+      "text": "Инициатива — объединение нескольких требований в долгосрочную работу, а не решение оркестратора.",
+      "acceptance": [
+        "новая инициатива без нескольких требований отклоняется (initiative_single_requirement)",
+        "одиночное требование привязывается к существующей инициативе",
+        "план показывает инициативу как группу требований, а не как изменение"
+      ],
+      "status": "deferred",
+      "reason": "правило записано в ARCHITECTURE.md; проверка initiative_single_requirement не реализована"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-ANALYSIS",
+        "name": "plugins/analysis",
+        "responsibility": "схема записи анализа: поле capability у требования, обязательное обоснование нового требования",
+        "owner": "BACKEND",
+        "owns": [
+          "D-REQUIREMENT"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ORCH",
+        "name": "plugins/orchestrator",
+        "responsibility": "гейт delegate_task: привязка к существующему требованию или newRequirementWhy; chore без требования",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": [
+          "C-ANALYSIS"
+        ]
+      },
+      {
+        "id": "C-VIEWS",
+        "name": "plugins/project-state",
+        "responsibility": "план считает proven, а не закрытые задачи; инициатива — область продукта",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": [
+          "C-ANALYSIS"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-REQUIREMENT",
+      "name": "требование как возможность",
+      "owner": "kit",
+      "ownerComponentId": "C-ANALYSIS",
+      "description": "Требование = возможность продукта (<кто> может <что>); задача = шаг, который заканчивается; план считается по proven требованиям."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-REQUIREMENT",
+      "name": "CT-REQUIREMENT",
+      "between": [
+        "C-ANALYSIS",
+        "C-ORCH"
+      ],
+      "change": "additive",
+      "description": "Запись анализа требует capability у требования; delegate_task читает, привязана ли задача к существующему требованию, или требует newRequirementWhy для нового; план считает proven."
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "DEC-OWNER-REQ-TASK",
+      "decision": "Ввести четыре правила (выбор владельца 2026-12-02): требование формулируется как возможность; инициатива — область продукта; новое требование только с обоснованием; план считает proven.",
+      "rationale": "Одноразовый пункт физически не сможет стать строкой плана: у него нет требования, а требование без возможности не проходит проверку записи.",
+      "alternatives": [
+        "оставить как есть — план остаётся списком правок",
+        "чистить руками — 62 записи и 322 требования без правила на будущее"
+      ]
+    },
+    {
+      "id": "ARCH-REQ-1",
+      "decision": "ARCH-REQ-1: три вида работы — требование (возможность), задача (шаг), побочная работа (chore); capability обязательна в момент записи (capability_required / capability_action), готовность записи только предупреждает (capability_missing); newRequirementWhy обязателен для добавленного требования; план — по proven-возможностям.",
+      "rationale": "Требование — единственная запись, которую видит план, а задача без требования не проходит доску; проверки стоят в двух моментах — запись требования и основание делегирования.",
+      "alternatives": [
+        "checkRecord отказывает — в день выката все старые записи стали бы неготовыми и работа встала бы",
+        "проверка на делегировании — работа встала бы на записях вне ревизии",
+        "проверять патч целиком — первая правка бизнес-результата потребовала бы capability у всех требований записи"
+      ]
+    },
+    {
+      "id": "DEC-OWNER-PROVENANCE",
+      "decision": "Требование имеет единственного источника — владельца: новая запись требования несёт дословную цитату слов владельца и место (сессия, дата); без цитаты добавление требования отклоняется. Инициатива — объединение нескольких требований в долгосрочную работу, а не решение оркестратора: одиночное требование привязывается к существующей инициативе, новая инициатива требует нескольких требований.",
+      "rationale": "Оркестратор может ошибаться в чтении слов владельца; дословная цитата делает ошибку видимой и проверяемой, а не растворимой в пересказе.",
+      "alternatives": [
+        "агент сам формулирует требование из смысла задачи — источник теряется, требование становится выдумкой",
+        "источник — запись анализа или брифа, а не человек — агентский документ становится источником требований"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняется контракт записи анализа и делегирования",
+      "риск-триггер: контракт и данные"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "FR1",
+      "processId": "P-TGT",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [
+        "D-REQUIREMENT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx619tzj-ponldd",
+          "role": "SYSTEM-ARCHITECT-4",
+          "at": "2026-12-02T11:19:22.700Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx61hzae-ro0sz5",
+          "role": "BACKEND",
+          "at": "2026-12-02T11:25:55.000Z",
+          "evidence": [
+            "capability_required/capability_action; OLD_READ warnings=1"
+          ]
+        }
+      ],
+      "reason": "реализовано и проверено продуктовым прогоном, приёмочного кейса нет"
+    },
+    {
+      "requirementId": "FR2",
+      "processId": "P-TGT",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [
+        "D-REQUIREMENT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx619tzj-ponldd",
+          "role": "SYSTEM-ARCHITECT-4",
+          "at": "2026-12-02T11:19:22.700Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx61hzae-ro0sz5",
+          "role": "BACKEND",
+          "at": "2026-12-02T11:25:55.000Z",
+          "evidence": [
+            "три выхода в req_required; CHORE true"
+          ]
+        }
+      ],
+      "reason": "реализовано (new_requirement_why_required, три выхода, chore проходит), кейса нет"
+    },
+    {
+      "requirementId": "FR3",
+      "processId": "P-TGT",
+      "componentId": "C-VIEWS",
+      "contractIds": [],
+      "dataIds": [
+        "D-REQUIREMENT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx619tzj-ponldd",
+          "role": "SYSTEM-ARCHITECT-4",
+          "at": "2026-12-02T11:19:22.700Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx61hzae-ro0sz5",
+          "role": "BACKEND",
+          "at": "2026-12-02T11:25:55.000Z",
+          "evidence": [
+            "план = proven+capability; список дефицита"
+          ]
+        }
+      ],
+      "reason": "реализовано (PLAN_ROW, DEFICIT, NO_JOURNAL), кейса нет"
+    },
+    {
+      "requirementId": "FR4",
+      "processId": "P-TGT",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [
+        "D-REQUIREMENT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx61qogr-2zx506",
+          "role": "BACKEND",
+          "at": "2026-12-02T11:31:00.000Z",
+          "evidence": [
+            "106 требований переведены в rejected с дословной цитатой решения владельца"
+          ]
+        }
+      ],
+      "reason": "правило записано в ARCHITECTURE.md, поля source в схеме нет; архив долга применил цитату владельца в причинах rejected"
+    },
+    {
+      "requirementId": "FR5",
+      "processId": "P-TGT",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [
+        "D-REQUIREMENT"
+      ],
+      "status": "deferred",
+      "tasks": [],
+      "reason": "правило записано в ARCHITECTURE.md, проверка initiative_single_requirement не реализована"
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "6753b048220d99a3a6ff2f185e5f911bfb004124e595727fcb5bdd0a146b2214",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T11:19:05.723Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T11:19:11.247Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T11:19:15.358Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T11:19:22.668Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx619tzj-ponldd -> FR1, FR2, FR3"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T11:25:08.099Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T11:25:20.027Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: FR1 changed, FR3 changed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T11:25:32.819Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-02T11:25:42.788Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx61hzae-ro0sz5 -> FR1, FR2, FR3"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-02T11:31:49.247Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-02T11:32:13.086Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: FR4 added, FR5 added"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-02T11:32:20.279Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-02T11:32:28.677Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx61qogr-2zx506 -> FR4"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-02T11:46:35.123Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: FR1 changed, FR2 changed, FR3 changed, FR4 changed, FR5 changed; impacts: 5"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-02T11:46:48.064Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-02T11:46:51.488Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    }
+  ]
+}

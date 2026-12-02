@@ -53,6 +53,7 @@ const requirement = (overrides = {}) => ({
   kind: 'FR',
   text: 'The context budget gate fails above 1.5x the declared allowance',
   acceptance: ['a budget above 1.5x exits 1', 'a budget above the table warns with exit 0'],
+  capability: 'The owner can see a budget above 1.5x fail the gate instead of passing silently.',
   status: 'planned',
   ...overrides,
 })

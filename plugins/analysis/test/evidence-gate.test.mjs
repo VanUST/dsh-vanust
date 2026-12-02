@@ -27,6 +27,7 @@ const requirement = (overrides = {}) => ({
   kind: 'FR',
   text: 'A REQ closes only on a red-green pair',
   acceptance: ['a green-only test does not close it'],
+  capability: 'The owner can trust a closed REQ because its case passed red then green.',
   status: 'proven',
   ...overrides,
 })

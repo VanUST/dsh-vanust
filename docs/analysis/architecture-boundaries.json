@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "architecture-boundaries",
-  "rev": 6,
+  "rev": 7,
   "status": "completed",
   "createdAt": "2026-11-28T13:45:28.718Z",
-  "updatedAt": "2026-11-28T13:53:06.726Z",
+  "updatedAt": "2026-12-02T11:36:22.002Z",
   "updatedBy": "agent",
   "title": "Границы архитектуры: опись и проверка",
   "requestedSolution": "Машинная опись компонентов и проверка двух границ с именованными исключениями; сначала отчёт, потом пилот.",
@@ -66,8 +66,8 @@
       "acceptance": [
         "AC-1: Проверка запускается штатным гейтом (тест в scripts/test, шаг в make verify), а не только вручную."
       ],
-      "status": "deferred",
-      "reason": "Проверено командами: test-all --list 89 шагов, make test ONLY=check-boundaries 5/5, make verify зелёный с шагом границ на копии чистого дерева. Автотеста с красным прогоном для самого подключения нет."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     }
   ],
   "architecture": {
@@ -181,7 +181,7 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "3f671f0f493c3db8cd0ce7d3b6d418396edb71ce576c09001b65193da6e1ea73",
+  "fingerprint": "37b42fd421e5ba6587c4c6b7acee5626632a9e7f0b9f5169d2b8a9be9d2446b1",
   "history": [
     {
       "revision": 1,
@@ -226,6 +226,14 @@
     {
       "revision": 6,
       "at": "2026-11-28T13:53:06.726Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "completed",
+      "summary": "requirements: R2 changed; impacts: 1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T11:36:22.002Z",
       "editedBy": "agent",
       "action": "upsert",
       "status": "completed",

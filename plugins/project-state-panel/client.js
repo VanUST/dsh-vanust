@@ -39,6 +39,10 @@ window.__ModuleLoader__.load({
     // instead of waiting for their five-second poll (REQ-136: the panel shows the new status
     // without a reload).
     const STATE_CHANGED_EVENT = 'dsh:project-state-changed'
+    // The State badge's first number is the evidence debt; clicking it opens the panel AT the
+    // debt list. The event covers a panel already mounted, the storage key a cold mount.
+    const DEBT_OPEN_EVENT = 'dsh:project-state-debt-open'
+    const DEBT_OPEN_KEY = 'dsh:project-state-panel:debt-open'
     const INDEX_PATH = 'state/views/index.json'
     const ANALYSIS_DIR = 'docs/analysis'
     // THE LONG-TERM PLAN IS READ FROM ITS GENERATED VIEW, NOT FROM state/plan.yaml: the yaml is a
@@ -593,6 +597,17 @@ window.__ModuleLoader__.load({
 .ps-counts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ps-count { display: inline-flex; align-items: center; gap: 4px; color: var(--ps-muted); font-size: 11px; white-space: nowrap; }
 .ps-count b { color: var(--ps-ink); font-variant-numeric: tabular-nums; }
+  .ps-count.debt { border: 0; background: transparent; padding: 0; font: inherit; color: var(--ps-muted); cursor: pointer; }
+  .ps-count.debt b { color: var(--ps-ink); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+  .ps-count.debt:hover b, .ps-count.debt:focus-visible b { text-decoration-style: solid; }
+  .ps-debt { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .35); }
+  .ps-debtcard { width: min(760px, 100%); max-height: min(80vh, 720px); overflow: auto; background: var(--ps-surface-1, var(--ps-surface-2)); border: 1px solid var(--ps-line); border-radius: 10px; padding: 16px 18px 22px; box-shadow: 0 18px 48px rgba(0, 0, 0, .3); }
+  .ps-debtcard h2 { font-size: 16px; margin: 0 0 4px; }
+  .ps-debtcard ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .ps-debtcard li { border-top: 1px solid var(--ps-line); padding-top: 10px; }
+  .ps-debtcard li:first-child { border-top: 0; padding-top: 0; }
+  .ps-debtrow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ps-debttext { margin: 3px 0 0; color: var(--ps-muted); }
 .ps-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .ps-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; }
 .ps-btn:hover { background: var(--ps-surface-3); }
@@ -3056,6 +3071,50 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       return { ...data, index: { ...data.index, tasks }, entities }
     }
 
+    /**
+     * The list behind the first number of the header. It draws the projection's own rows
+     * (initiative, requirement, text, createdAt); the age is computed HERE for display only,
+     * so unchanged analysis records keep the projection byte-identical.
+     */
+    function DebtList({ debt, onClose }) {
+      const items = Array.isArray(debt?.items) ? debt.items : []
+      const count = Number.isInteger(debt?.count) ? debt.count : items.length
+      useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose() }
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('keydown', onKey)
+        return () => {
+          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('keydown', onKey)
+        }
+      }, [onClose])
+      return h('div', {
+        className: 'ps-debt',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'ps-debt-title',
+        onClick: (event) => { if (event.target === event.currentTarget) onClose() },
+      },
+        h('div', { className: 'ps-debtcard' },
+          h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10 } },
+            h('div', { style: { flex: 1, minWidth: 0 } },
+              h('h2', { id: 'ps-debt-title' }, `Evidence debt: ${count}`),
+              h('p', { className: 'ps-muted', style: { margin: 0 } }, `Requirements still planned (unproven). The gate refuses new L1/L2 work above ${debt?.threshold ?? 'the threshold'}.`),
+            ),
+            h('button', { type: 'button', className: 'ps-btn small', onClick: onClose }, 'Close'),
+          ),
+          items.length === 0
+            ? h('p', { className: 'ps-muted' }, 'No unproven requirement: every requirement is proven, deferred or rejected.')
+            : h('ul', null, items.map((item) => h('li', { key: `${item.initiative}/${item.requirementId}` },
+                h('div', { className: 'ps-debtrow' },
+                  h('b', null, String(item.requirementId ?? '')),
+                  h('span', { className: 'ps-muted' }, String(item.initiative ?? '')),
+                  h('span', { className: 'ps-meta' }, relativeLabel(item.createdAt)),
+                ),
+                h('p', { className: 'ps-debttext' }, String(item.text ?? '')),
+              ))),
+        ),
+      )
+    }
+
     function ProjectStatePage(props) {
       const remote = props.remote
       const sessionsById = props.useSessions === undefined ? {} : props.useSessions((snapshot) => snapshot.byId)
@@ -3072,6 +3131,14 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       dataRef.current = data
       const [drawer, setDrawer] = useState(null)
       const [drawerTab, setDrawerTab] = useState('overview')
+      // The evidence-debt list behind the header's first number and the State badge.
+      const [debtOpen, setDebtOpen] = useState(() => {
+        try {
+          return sessionStorage.getItem(DEBT_OPEN_KEY) === '1'
+        } catch {
+          return false
+        }
+      })
       // The evidence column belongs to the panel, not to the shell layout: layout has no
       // handle on it, so the panel keeps the show/hide state and the button reflects it.
       const [railOpen, setRailOpen] = useState(false)
@@ -3101,7 +3168,25 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       useEffect(() => {
         setFilter(null)
         setDrawer(null)
+        setDebtOpen(false)
       }, [sessionId])
+
+      useEffect(() => {
+        if (!debtOpen) return undefined
+        try {
+          sessionStorage.removeItem(DEBT_OPEN_KEY)
+        } catch {
+          /* private mode: the event still opened the list */
+        }
+        return undefined
+      }, [debtOpen])
+
+      useEffect(() => {
+        const onOpen = () => setDebtOpen(true)
+        if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+        window.addEventListener(DEBT_OPEN_EVENT, onOpen)
+        return () => window.removeEventListener(DEBT_OPEN_EVENT, onOpen)
+      }, [])
 
       useEffect(() => {
         if (sessionId === null || sessionId === undefined || sessionId === '') {
@@ -3529,6 +3614,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const ready = data.phase === 'ready' || data.phase === 'refreshing'
       const index = ready ? data.index : null
       const counts = index === null ? null : {
+        // The Analysis Record's number, carried by the projection; absent when the workspace
+        // does not mount that plugin, and then the header shows no DEBT counter at all.
+        debt: index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count) ? index.debt.count : null,
         req: index.reqs.length,
         task: index.tasks.length,
         test: index.tests.length,
@@ -3571,6 +3659,15 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           h('span', { className: 'ps-ro', title: 'The panel is a lens over the state projections and writes no file. Your two writes go through commands: a task status to the taskboard (which owns the row) and any field of a REQ/TASK/TEST to the state core (which checks the revision and marks the field as yours).' }, 'lens · owner edits via the core'),
           h('span', { className: 'ps-spacer' }),
           counts === null ? null : h('div', { className: 'ps-counts', 'aria-label': 'Projection counts' },
+            // THE FIRST NUMBER IS THE EVIDENCE DEBT. It is the Analysis Record's count of
+            // requirements still planned; the click opens the list the projection carries.
+            counts.debt === null ? null : h('button', {
+              type: 'button',
+              className: 'ps-count debt',
+              title: `Unproven requirements: ${counts.debt}. The delegation gate refuses new L1/L2 work above ${index.debt.threshold ?? 'the threshold'}; open the list`,
+              'aria-label': `Evidence debt: ${counts.debt} unproven requirements. Open the list.`,
+              onClick: () => setDebtOpen(true),
+            }, h('b', null, String(counts.debt)), 'DEBT'),
             h('span', { className: 'ps-count', title: 'Requirements in index.json' }, h('b', null, String(counts.req)), 'REQ'),
             h('span', { className: 'ps-count', title: 'Tasks in index.json' }, h('b', null, String(counts.task)), 'TASK'),
             h('span', { className: 'ps-count', title: 'Tests in index.json' }, h('b', null, String(counts.test)), 'TEST'),
@@ -3710,6 +3807,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           // every tab.
           filter === null ? '' : `Filtered by ${filter}.`,
         ),
+        debtOpen && index !== null ? h(DebtList, { debt: index.debt, onClose: () => setDebtOpen(false) }) : null,
       )
     }
 
@@ -3746,7 +3844,12 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
             return
           }
           const next = taskCounts(result.value.tasks)
-          setCounts({ phase: 'ready', unfinished: next.unfinished, active: next.active })
+          setCounts({
+            phase: 'ready',
+            unfinished: next.unfinished,
+            active: next.active,
+            debt: result.value.debt !== null && typeof result.value.debt === 'object' && Number.isInteger(result.value.debt.count) ? result.value.debt.count : null,
+          })
         }
         tick().catch((error) => { if (!cancelled) setCounts({ phase: 'error', message: errorText(error) }) })
         const timer = setInterval(() => { tick().catch(() => {}) }, 5000)
@@ -3766,13 +3869,16 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const unfinished = counts.phase === 'ready' ? String(counts.unfinished) : '—'
       const active = counts.phase === 'ready' ? String(counts.active) : '—'
       const subagentText = failed ? '—' : String(subagents)
+      // The Analysis Record's number, read from the projection; null means this workspace does
+      // not mount the analysis plugin, and then the badge keeps its task counters only.
+      const debt = counts.phase === 'ready' && Number.isInteger(counts.debt) ? String(counts.debt) : null
       const scope = 'Tasks are counted from state/views/index.json of this workspace; subagents are the live child sessions of this chat.'
       const hover = failed
         ? `Counts unavailable: ${counts.message}. Open the project state panel.`
-        : `Unfinished tasks: ${unfinished}. Active tasks: ${active}. Active subagents: ${subagentText}.`
+        : `${debt === null ? '' : `Evidence debt: ${debt} unproven requirements. `}Unfinished tasks: ${unfinished}. Active tasks: ${active}. Active subagents: ${subagentText}.`
       const label = failed
         ? `Counts unavailable: ${counts.message}. Open the project state panel.`
-        : `Open the project state panel. Unfinished tasks in this workspace: ${unfinished}. Active tasks in this workspace: ${active}. Active subagents in this chat: ${subagentText}.`
+        : `${debt === null ? '' : `Open the project state panel at the evidence-debt list. Unproven requirements: ${debt}. `}Unfinished tasks in this workspace: ${unfinished}. Active tasks in this workspace: ${active}. Active subagents in this chat: ${subagentText}.`
       return h('button', {
         type: 'button',
         title: failed ? `Counts unavailable: ${counts.message}. ${scope}` : `${hover} ${scope}`,
@@ -3781,8 +3887,16 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         onClick: () => {
           try {
             if (typeof sessionId === 'string' && sessionId !== '') sessionStorage.setItem(SESSION_KEY, sessionId)
+            if (debt !== null) sessionStorage.setItem(DEBT_OPEN_KEY, '1')
           } catch {
             /* private mode: the panel falls back to the live session */
+          }
+          if (debt !== null) {
+            try {
+              window.dispatchEvent(new window.CustomEvent(DEBT_OPEN_EVENT))
+            } catch {
+              /* no CustomEvent: the storage key still opens the list on a cold mount */
+            }
           }
           layout.selectPanel(PANEL_ID)
         },
@@ -3794,6 +3908,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         h('span', null, 'State'),
         h('span', { 'aria-hidden': 'true', style: { display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 2, color: 'var(--dsw-alias-label-secondary)', fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums' } },
           // Each number says what it counts on hover; the group is too terse to read otherwise.
+          // THE FIRST NUMBER IS THE EVIDENCE DEBT; the array keeps the slash between neighbours.
+          ...(debt === null ? [] : [
+            h('span', { title: `Evidence debt: ${debt} — requirements still planned, unproven` }, debt),
+            h('span', null, '/'),
+          ]),
           h('span', { title: `Unfinished tasks: ${unfinished} — everything that is neither done nor cancelled` }, unfinished),
           h('span', null, '/'),
           h('span', { title: `Active tasks: ${active} — status active` }, active),

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "cache-aware-tool-result-pruning",
-  "rev": 5,
+  "rev": 6,
   "status": "completed",
   "createdAt": "2026-11-20T11:00:31.366Z",
-  "updatedAt": "2026-11-20T11:24:06.819Z",
+  "updatedAt": "2026-12-02T11:36:22.010Z",
   "updatedBy": "agent",
   "title": "Точка обрыва кэша при обрезке результатов инструментов",
   "requestedSolution": "Владелец 2026-11-20: согласен с поправками аудита префикс-кэша — обрезать результаты инструментов начиная с новейших, чтобы точка перезаписи уходила к хвосту, и проверить результат.",
@@ -64,8 +64,8 @@
         "обрезка продолжается только пока измеренный объём выше бюджета, затем прекращается",
         "на каждую обрезку пишется compaction/prune и tool/result с surfaceOp replace и sourceEventSeqs"
       ],
-      "status": "deferred",
-      "reason": "Поведение доказано прогоном scripts/tail-pruner-proof.mjs (25 проверок зелёные, включая негативный контроль «oldest-first plan fails the newest-first predicate») и реплеем scripts/tail-pruner-savings.mjs, но реестр требует TEST-сущность с парой red:fail/green:pass, а её создаёт только case_run, которого в этой сессии нет (поверхность intake: case_record/case_list/case_get/case_drift/case_gate). Требование отложено явно, а не помечено proven: прогон есть, записи о нём в реестре нет."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "FR2",
@@ -76,8 +76,8 @@
         "проверка на fake-сессии: три последних результата не тронуты",
         "если подходящих кандидатов нет, плагин ничего не пишет"
       ],
-      "status": "deferred",
-      "reason": "Поведение доказано прогоном scripts/tail-pruner-proof.mjs (25 проверок зелёные, включая негативный контроль «oldest-first plan fails the newest-first predicate») и реплеем scripts/tail-pruner-savings.mjs, но реестр требует TEST-сущность с парой red:fail/green:pass, а её создаёт только case_run, которого в этой сессии нет (поверхность intake: case_record/case_list/case_get/case_drift/case_gate). Требование отложено явно, а не помечено proven: прогон есть, записи о нём в реестре нет."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "FR3",
@@ -88,8 +88,8 @@
         "budgetRatio 0.45 ниже thresholdRatio 0.5 на 1M-маршрутах",
         "если contextWindow неизвестен, плагин молчит и не мешает страховочному пути"
       ],
-      "status": "deferred",
-      "reason": "Поведение доказано прогоном scripts/tail-pruner-proof.mjs (25 проверок зелёные, включая негативный контроль «oldest-first plan fails the newest-first predicate») и реплеем scripts/tail-pruner-savings.mjs, но реестр требует TEST-сущность с парой red:fail/green:pass, а её создаёт только case_run, которого в этой сессии нет (поверхность intake: case_record/case_list/case_get/case_drift/case_gate). Требование отложено явно, а не помечено proven: прогон есть, записи о нём в реестре нет."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "NFR1",
@@ -100,8 +100,8 @@
         "check-documentation: все заявленные числа плагинов совпадают с inventory",
         "тарбол собран, inventory и профиль согласованы"
       ],
-      "status": "deferred",
-      "reason": "make verify exit 0 (18/18 portability, documentation ok, glossary ok, schema-lint, context-budget, identity-guard) — зелёный прогон; пара red:fail/green:pass для гейта потребовала бы искусственно сломанных исходников, поэтому требование отложено явно."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     }
   ],
   "architecture": {
@@ -288,7 +288,7 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "3da9ab76db70fb09648ab3986c0e40af9bda14489193c43c4529adba714124a5",
+  "fingerprint": "bb237a0dfc41b66d2a65ceb95be2c14334ac8896f60e471afada3bcc2a863a52",
   "history": [
     {
       "revision": 1,
@@ -329,6 +329,14 @@
       "action": "upsert",
       "status": "completed",
       "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T11:36:22.010Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "completed",
+      "summary": "requirements: FR1 changed, FR2 changed, FR3 changed, NFR1 changed; impacts: 4"
     }
   ]
 }

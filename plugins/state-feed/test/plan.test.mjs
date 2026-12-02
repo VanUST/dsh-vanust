@@ -24,7 +24,7 @@ const clock = () => '2026-01-04T00:00:00.000Z'
 /** The negative control: the harness sets this to prove the case can fail at all. */
 const NEGATIVE_CONTROL = process.env.CASE_NEGATIVE_CONTROL
 
-/** One initiative with one confirmed and one open requirement, plus one open journal task. */
+/** One initiative with two capability-bearing requirements, plus one open journal task. */
 async function seeded() {
   const cwd = await mkdtemp(join(tmpdir(), 'state-feed-plan-'))
   await mkdir(join(cwd, 'docs', 'analysis'), { recursive: true })
@@ -33,9 +33,9 @@ async function seeded() {
     title: 'Довести план до модели',
     status: 'active',
     requirements: [
-      { id: 'BR1', status: 'done' },
-      { id: 'BR2', status: 'open' },
-      { id: 'BR3', status: 'open' },
+      { id: 'BR1', status: 'proven', capability: 'The owner can see the plan in the first message.' },
+      { id: 'BR2', status: 'planned', capability: 'The owner can see what the plan still leaves open.' },
+      { id: 'BR3', status: 'planned', capability: 'The owner can see the third capability.' },
     ],
   }, null, 2)}\n`)
   const state = createStateService({ cwd, now: clock })
@@ -80,7 +80,7 @@ test('a changed analysis record changes the state hash', async () => {
   await state.regenerateViews()
   const before = readState(cwd)
   const record = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', 'deliver-the-plan.json'), 'utf8'))
-  record.requirements[1].status = 'done'
+  record.requirements[1].status = 'proven'
   await writeFile(join(cwd, 'docs', 'analysis', 'deliver-the-plan.json'), `${JSON.stringify(record, null, 2)}\n`)
   await state.regenerateViews()
   const after = readState(cwd)

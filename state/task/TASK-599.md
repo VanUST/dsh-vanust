@@ -2,10 +2,10 @@
 id: TASK-599
 kind: task
 title: "Записать доступ к харнессу с телефона в GUIDE"
-status: active
-revision: 2
+status: done
+revision: 3
 createdAt: 2026-11-30T08:36:32.766Z
-updatedAt: 2026-11-30T08:36:36.664Z
+updatedAt: 2026-12-02T12:59:00.225Z
 acceptance:
   - text: "AC-1: в docs/GUIDE.md есть §5.5 с тремя командами (включить туннель, открыть страницу, снять туннель) и одной фразой о том, что туннель исчезает при отключении телефона"
     done: false

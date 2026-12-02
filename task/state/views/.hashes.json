@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "board.md": "ba271895d5167007309f471edf468d2ab43b58c8311fbefb724e7ab575218c86",
+    "cases.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "digest.md": "13a4ff72e0db661bd6f5297501e6079a94f24e69da011e95421ecf99aee6e44e",
+    "index.json": "8a90c79672c3d48a564684c7717cb5d88c2674f5a78c10048c74418159b65cf7",
+    "plan.md": "be03ec820380c12a4a758339d6cc3e578159b7b6a0a6a42e7bde693d1ce1ca1f",
+    "snapshot.md": "629a4d6ba3e615d507854f4260b84304ca49165b08f29dccef3a3cc0d35c2df3",
+    "traceability.md": "bdb33e84f728db1d7d1182681e462c49716c88454245c3c2cacc70b872845ba4"
+  },
+  "stateFiles": {
+    "plan.yaml": "d9ad4801cca5b003fb0934404e8eab75fdba6f97d462f95777070d410f6ce72b"
+  }
+}

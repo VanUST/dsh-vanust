@@ -89,7 +89,9 @@ export const DOCUMENT_DATE = /^\s*Дата проверки:\s*(\d{4}-\d{2}-\d{2
 export const DOCUMENT_MAX_AGE_DAYS = 180
 /** State a document must not carry: its owner is the journal (versions, task numbers, counters). */
 const DOCUMENT_STATE = [
-  { code: 'state_version', pattern: /\b\d+\.\d+\.\d+\b/, what: 'версия' },
+  // A dotted quad is an address, not a version: without the lookarounds `127.0.0.1`
+  // matched as `127.0.0`, so the tailnet URL in GUIDE.md failed the state ban.
+  { code: 'state_version', pattern: /(?<![\d.])\b\d+\.\d+\.\d+\b(?!\.\d)/, what: 'версия' },
   { code: 'state_task_id', pattern: /\bTASK-\d+\b|\btask-[a-z0-9]{6,}-[a-z0-9]+\b/, what: 'номер задачи' },
   { code: 'state_counter', pattern: /\b\d+\s+из\s+\d+\b/, what: 'счётчик' },
 ]

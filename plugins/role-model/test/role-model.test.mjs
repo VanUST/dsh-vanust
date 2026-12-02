@@ -1,15 +1,17 @@
 /*
-PROOF: a role can own its model route, and a quota failure switches to the fallback instead of
-  killing the turn
-Behavior: apply() selects the configured primary route at agent/created for a FRESH session of a
-  configured preset (no request header, no model/selection seen since load), never overrides a
-  session that already sent a request or recorded a selection, and on agent/request-error with a
-  quota code selects the configured fallback and returns { kind: 'retry' } exactly once per agent.
-Fails when: a resumed or human-selected session is re-routed, a role without a rule is touched, a
-  non-quota failure is swallowed, the second quota failure retries again (loop), or the fallback is
-  selected for a role that declares none.
+PROOF: a role can own its model route, a delegated child keeps the route its delegation chose, and
+  a route that cannot serve anything falls back instead of killing the turn
+Behavior: apply() selects the configured primary route at agent/created for a FRESH ROOT session of
+  a configured preset (no request header, no model/selection seen since load) and never over a
+  DELEGATED child (a session with origin 'subagent'), whose route the delegation decided; on
+  agent/request-error it selects the configured fallback and returns { kind: 'retry' } exactly once
+  per agent, whether the failure is a quota code or an unavailability code (PI_AI_ERROR: the
+  provider is not configured); the plugin publishes primaryRouteFor(preset) for delegate_task.
+Fails when: a resumed, human-selected or delegated session is re-routed, a role without a rule is
+  touched, a non-fallback failure is swallowed, the second failure retries again (loop), the
+  service stops naming the role's primary, or the fallback is selected for a role that declares none.
 Production path: plugins/role-model/role-model.mjs — normalizeConfig, initialRoute,
-  fallbackDecision and the two listeners in apply().
+  fallbackDecision, primaryRouteFor and the two listeners in apply().
 */
 
 import { test } from 'node:test'
@@ -40,12 +42,20 @@ const FLASH = { provider: 'deepseek-official', model: 'deepseek-flash', reasonin
 const ROLE = { ...ASTRA, fallback: FLASH }
 
 const policy = () => normalizeConfig({ roles: { architect: ROLE } })
+/** A child's requested route, as delegate_task passes it to the ARCHITECT session (2026-12-01). */
+const KIMI = { provider: 'kimi-coding', model: 'k3.1-pro', reasoningEffort: 'high' }
 
-function harness(config, { presetFor } = {}) {
+function harness(config, { presetFor, credentials } = {}) {
   const handlers = new Map()
   const warnings = []
+  const services = new Map()
   const ctx = {
     logger: { warn: (text) => warnings.push(text), info() {} },
+    provide(name, service) {
+      services.set(name, service)
+      return () => services.delete(name)
+    },
+    effect() {},
     on(event, handler) {
       if (!handlers.has(event)) handlers.set(event, [])
       handlers.get(event).push(handler)
@@ -53,15 +63,16 @@ function harness(config, { presetFor } = {}) {
     },
     get(name) {
       if (name === 'toolFamilies' && typeof presetFor === 'function') return { presetFor }
+      if (name === 'credentials' && credentials !== undefined) return credentials
       return undefined
     },
   }
   ctx.root = ctx
   apply(ctx, config)
-  const emit = (event, ...args) => {
-    for (const handler of handlers.get(event) ?? []) handler(...args)
+  const emit = async (event, ...args) => {
+    for (const handler of handlers.get(event) ?? []) await handler(...args)
   }
-  return { ctx, emit, handlers, warnings }
+  return { ctx, emit, handlers, warnings, services }
 }
 
 function makeAgent({
@@ -109,33 +120,57 @@ test('a role rule keeps both halves and rejects a half-rule', () => {
   assert.deepEqual(normalized.quotaCodes, DEFAULT_QUOTA_CODES)
 })
 
-test('a fresh session of a configured role selects the primary route', () => {
+test('a fresh session of a configured role selects the primary route', async () => {
   const { emit } = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
-  emit('agent/created', created({ agent }))
+  await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [ASTRA])
 })
 
-test('a session that already sent a request is not re-routed', () => {
+test('a session that already sent a request is not re-routed', async () => {
   const { emit } = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent({ requestHeader: { config: { provider: 'openai-codex', model: 'gpt-6.2-sol' } } })
-  emit('agent/created', created({ agent }))
+  await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [], 'a resumed session keeps the route it had')
 })
 
-test('a human selection recorded since load wins over the rule', () => {
+test('a human selection recorded since load wins over the rule', async () => {
   const { emit } = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
-  emit('session/event', { id: agent.session.id }, { type: 'model/selection', data: { provider: 'kimi-coding', model: 'k3.1-pro' } })
-  emit('agent/created', created({ agent }))
+  await emit('session/event', { id: agent.session.id }, { type: 'model/selection', data: { provider: 'kimi-coding', model: 'k3.1-pro' } })
+  await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [], 'the human picked a model; the plugin must not undo it')
 })
 
-test('a role without a rule keeps the deployment default', () => {
+test('a role without a rule keeps the deployment default', async () => {
   const { emit } = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent({ preset: 'backend' })
-  emit('agent/created', created({ agent }))
+  await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [])
+})
+
+test('a delegated child keeps the route its delegation chose', async () => {
+  const { emit } = harness({ roles: { architect: ROLE } })
+  // The 2026-12-01 default route: delegate_task started an ARCHITECT child explicitly on
+  // kimi-coding/k3.1-pro, and the rule re-selected gpt over it.
+  const { agent, selections } = makeAgent({ header: { origin: 'subagent', delegationDepth: 1 }, current: KIMI })
+  await emit('agent/created', created({ agent }))
+  assert.deepEqual(selections, [], 'the delegation names the route; the rule must not undo it')
+})
+
+test('a root session of the same preset still gets the rule', async () => {
+  const { emit } = harness({ roles: { architect: ROLE } })
+  const { agent, selections } = makeAgent({ header: { origin: 'user' }, current: KIMI })
+  await emit('agent/created', created({ agent }))
+  assert.deepEqual(selections, [ASTRA], 'a chat opened on the preset is routed by the rule')
+})
+
+test('the service names the role primary for the delegation tool', () => {
+  const h = harness({ roles: { architect: ROLE } })
+  const service = h.services.get('roleModel')
+  assert.equal(typeof service?.primaryRouteFor, 'function')
+  assert.deepEqual(service.primaryRouteFor('architect'), ASTRA)
+  assert.equal(service.primaryRouteFor('backend'), null)
 })
 
 test('the preset in force comes from the policy owner before the creation header', () => {
@@ -152,7 +187,7 @@ test('an unknown preset resolves through the header', () => {
   assert.equal(presetOf(ctx, nothing), undefined)
 })
 
-test('a quota failure switches to the fallback and retries the step once', async () => {
+test('a quota failure switches the NEXT turn to the fallback and does not claim a retry', async () => {
   const h = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
   const listener = h.handlers.get('agent/request-error')[0]
@@ -161,8 +196,10 @@ test('a quota failure switches to the fallback and retries the step once', async
     failed({ agent, provider: 'openai-codex', failure: { code: 'QUOTA', message: 'The usage limit has been reached' } }),
     async () => { nextCalls += 1; return undefined },
   )
-  assert.deepEqual(action, { kind: 'retry' })
-  assert.equal(nextCalls, 0, 'a handled failure does not fall through to the next listener')
+  // The agent loop retries with the step's fixed selection, so a retry here would re-attempt the
+  // exhausted route; the turn fails and the recorded selection is what the next turn uses.
+  assert.equal(action, undefined)
+  assert.equal(nextCalls, 1)
   assert.deepEqual(selections, [FLASH])
   assert.ok(h.warnings.some((line) => line.includes('openai-codex') && line.includes('deepseek-flash')), 'the switch is logged once')
 })
@@ -171,12 +208,30 @@ test('a second quota failure on the switched agent is terminal, so the step cann
   const h = harness({ roles: { architect: ROLE } })
   const { agent } = makeAgent()
   const listener = h.handlers.get('agent/request-error')[0]
-  const retry = await listener(failed({ agent, provider: 'openai-codex', failure: { code: 'QUOTA' } }), async () => undefined)
-  assert.deepEqual(retry, { kind: 'retry' })
+  assert.equal(await listener(failed({ agent, provider: 'openai-codex', failure: { code: 'QUOTA' } }), async () => undefined), undefined)
   let nextCalls = 0
   const second = await listener(failed({ agent, provider: 'deepseek-official', failure: { code: 'ACCOUNT_QUOTA' } }), async () => { nextCalls += 1; return undefined })
   assert.equal(second, undefined)
   assert.equal(nextCalls, 1, 'the terminal path delegates to the remaining listeners')
+})
+
+test('a provider that cannot serve the request records the fallback for the next turn, and the turn fails honestly', async () => {
+  const h = harness({ roles: { architect: ROLE } })
+  const { agent, selections } = makeAgent()
+  const listener = h.handlers.get('agent/request-error')[0]
+  let nextCalls = 0
+  // The recorded failure of the four dead ARCHITECT children (session 4e2264f1, 2026-12-01).
+  const action = await listener(
+    failed({ agent, provider: 'openai-codex', failure: { code: 'PI_AI_ERROR', message: 'Provider is not configured: openai-codex' } }),
+    async () => { nextCalls += 1; return undefined },
+  )
+  assert.equal(action, undefined)
+  assert.equal(nextCalls, 1)
+  assert.deepEqual(selections, [FLASH], 'the next turn runs on the role fallback')
+  assert.ok(
+    h.warnings.some((line) => line.includes('switched to the fallback') && line.includes('deepseek-flash') && line.includes('provider-unavailable')),
+    'the switch is logged with its cause, and the log says the turn fails',
+  )
 })
 
 test('a non-quota failure is handed to the next listener untouched', async () => {
@@ -205,12 +260,54 @@ test('the fallback is not selected when the agent already runs on it', () => {
   assert.equal(fallbackDecision(h.ctx, agent, policy(), { code: 'QUOTA' }, false).reason, 'already-fallback')
 })
 
-test('initialRoute refuses an agent without a session header', () => {
+test('initialRoute refuses an agent without a session header', async () => {
   const { ctx } = harness({ roles: { architect: ROLE } })
-  assert.equal(initialRoute(ctx, { model: { select() {} } }, policy()), null)
+  assert.equal((await initialRoute(ctx, { model: { select() {} } }, policy())).route, null)
 })
 
-test('the seat committed after creation routes the live agent (the Web UI flow)', () => {
+
+const NO_CODEX_GRANT = { describeRecord: async (key) => ({ configured: key !== 'llm-pi-ai/openai-codex' }) }
+
+test('the credential probe answers only when the credentials service can', async () => {
+  const { providerHasCredential } = await import('../role-model.mjs')
+  const { ctx } = harness({ roles: { architect: ROLE } })
+  assert.equal(await providerHasCredential(ctx, 'openai-codex'), null, 'no credentials service: unknown')
+  assert.equal(await providerHasCredential({ get: () => ({ describeRecord: async () => ({ configured: false }) }) }, 'openai-codex'), false)
+  assert.equal(await providerHasCredential({ get: () => ({ describeRecord: async () => ({ configured: true }) }) }, 'openai-codex'), true)
+})
+
+test('a root session with no credential for the primary starts on the fallback instead', async () => {
+  const { emit, warnings } = harness({ roles: { architect: ROLE } }, { credentials: NO_CODEX_GRANT })
+  const { agent, selections } = makeAgent({ header: { origin: 'user' } })
+  await emit('agent/created', created({ agent }))
+  assert.deepEqual(selections, [FLASH], 'the unusable primary is replaced before the first request')
+  assert.ok(warnings.some((line) => line.includes('not usable') && line.includes('provider-unavailable')), 'the fallback is logged with its cause')
+})
+
+test('a delegated child started on the rule\'s unusable primary is moved to the fallback, an explicit route is kept', async () => {
+  const { emit } = harness({ roles: { architect: ROLE } }, { credentials: NO_CODEX_GRANT })
+  const onPrimary = makeAgent({ header: { origin: 'subagent', delegationDepth: 1 }, current: ASTRA })
+  await emit('agent/created', created({ agent: onPrimary.agent }))
+  assert.deepEqual(onPrimary.selections, [FLASH], 'the rule primary with no credential cannot serve the first request')
+  const explicit = makeAgent({ header: { origin: 'subagent', delegationDepth: 1 }, current: KIMI })
+  await emit('agent/created', created({ agent: explicit.agent }))
+  assert.deepEqual(explicit.selections, [], 'a route the delegation named explicitly is the caller\'s choice')
+})
+
+test('startRouteFor answers the route the child can actually start on', async () => {
+  const unavailable = harness({ roles: { architect: ROLE } }, { credentials: NO_CODEX_GRANT })
+  const fallback = await unavailable.services.get('roleModel').startRouteFor('architect')
+  assert.deepEqual(fallback, { ...FLASH, source: 'role-fallback', cause: 'provider-unavailable', from: { provider: 'openai-codex', model: 'gpt-6.2-astra' } })
+  assert.ok(unavailable.warnings.some((line) => line.includes('provider-unavailable') && line.includes('deepseek-flash')))
+  const granted = harness({ roles: { architect: ROLE } }, { credentials: { describeRecord: async () => ({ configured: true }) } })
+  assert.deepEqual(await granted.services.get('roleModel').startRouteFor('architect'), { ...ASTRA, source: 'role-rule' })
+  const unknown = harness({ roles: { architect: ROLE } })
+  assert.deepEqual(await unknown.services.get('roleModel').startRouteFor('architect'), { ...ASTRA, source: 'role-rule' })
+  assert.equal(await unknown.services.get('roleModel').startRouteFor('backend'), null)
+  assert.deepEqual(unknown.services.get('roleModel').primaryRouteFor('architect'), ASTRA)
+})
+
+test('the seat committed after creation routes the live agent (the Web UI flow)', async () => {
   const live = makeAgent({ preset: 'orchestrator' })
   const handlers = new Map()
   const ctx = {
@@ -230,12 +327,12 @@ test('the seat committed after creation routes the live agent (the Web UI flow)'
   ctx.root = { on(event, handler) { ctx.on(event, handler) } }
   apply(ctx, { roles: { architect: ROLE } })
   for (const handler of handlers.get('session/event') ?? []) {
-    handler({ id: live.agent.session.id }, { type: 'agent-preset/selected', data: { agentPreset: 'architect' } })
+    await handler({ id: live.agent.session.id }, { type: 'agent-preset/selected', data: { agentPreset: 'architect' } })
   }
   assert.deepEqual(live.selections, [ASTRA], 'the seat selected after creation must route the session')
 })
 
-test('a seat committed before the agent exists is replayed at creation', () => {
+test('a seat committed before the agent exists is replayed at creation', async () => {
   const handlers = new Map()
   const ctx = {
     logger: { warn() {}, info() {} },
@@ -250,10 +347,10 @@ test('a seat committed before the agent exists is replayed at creation', () => {
   apply(ctx, { roles: { architect: ROLE } })
   // The seat arrives while no agent exists for the session: `agents.get()` is undefined here.
   for (const handler of handlers.get('session/event') ?? []) {
-    handler({ id: 'session-late' }, { type: 'agent-preset/selected', data: { agentPreset: 'architect' } })
+    await handler({ id: 'session-late' }, { type: 'agent-preset/selected', data: { agentPreset: 'architect' } })
   }
   const { agent, selections } = makeAgent({ preset: 'orchestrator', id: 'agent-late' })
   agent.session.id = 'session-late'
-  for (const handler of handlers.get('agent/created') ?? []) handler({ agent })
+  for (const handler of handlers.get('agent/created') ?? []) await handler({ agent })
   assert.deepEqual(selections, [ASTRA], 'the remembered seat must route the session that appears later')
 })

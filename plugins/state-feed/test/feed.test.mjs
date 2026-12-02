@@ -7,7 +7,9 @@ Behavior: a root session receives L1 exactly once as a model-visible message con
   1200 bytes, and never twice in the same turn even when the state changes more than once.
   Both the first message and the delta name the active task count and list the open tasks
   (open, active and review; each count is that status's own) from state/views/board.md, at most
-  twelve titles with a "+N more" line, and say "no open tasks" when there are none.
+  twelve titles with a "+N more" line, and say "no open tasks" when there are none. The L2
+  counts block carries the snapshot's - DEBT: line when the workspace has the analysis row, and
+  says nothing about debt when it does not.
 Fails when: L1 repeats, a worker or a stateless workspace receives an injection, L2 fires on an
   unchanged hash, a second change inside one turn produces a second delta, the pre-step
   participant writes the session itself (agent.inject() inside the hook, which parks the delta
@@ -143,6 +145,9 @@ test('an oversized architecture page is cut on a line, inside ARCHITECTURE_LIMIT
   const { cwd } = await workspace()
   const lines = ['# Architecture probe', '']
   for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  // PAST the budget by construction: a probe frozen at 400 lines stops being oversized the moment
+  // the budget is raised above it, and the case would silently assert nothing.
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
   await writeFile(join(cwd, ARCHITECTURE_PATH), lines.join('\n'))
   const state = readState(cwd)
   const bytes = Buffer.byteLength(state.architecture, 'utf8')
@@ -183,6 +188,7 @@ test('the shipped architecture page arrives whole; a page past the budget is cut
 
   const lines = ['# Architecture probe', '']
   for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
   await writeFile(join(cwd, ARCHITECTURE_PATH), lines.join('\n'))
   const capped = readState(cwd).architecture
   assert.ok(Buffer.byteLength(capped, 'utf8') <= ARCHITECTURE_LIMIT_BYTES, 'the cut section is past its budget')
@@ -210,6 +216,7 @@ test('the architecture page is part of the state hash, including past the cap', 
   // An edit past the cut is invisible in L1 and must still move the hash: that is the delta.
   const lines = ['# Architecture probe', '']
   for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
   const big = lines.join('\n')
   await writeFile(join(cwd, ARCHITECTURE_PATH), big)
   const capped = readState(cwd)
@@ -238,8 +245,12 @@ Production path: plugins/state-feed/lib/feed.mjs (architectureExcerpt, readState
 */
 test('a one-line architecture page keeps the fragment that fits, then the marker naming the path', async () => {
   const { cwd } = await workspace()
-  const page = '# Architecture probe ' + 'x'.repeat(20001 - 21)
-  assert.equal(Buffer.byteLength(page, 'utf8'), 20001)
+  // The page has to be PAST the budget, and the budget is a constant: the size is derived from it
+  // so a raised budget does not quietly turn this case into "a page that fits" (545 bytes was the
+  // margin when the budget was 19456 and the page 20001).
+  const pageBytes = ARCHITECTURE_LIMIT_BYTES + 545
+  const page = '# Architecture probe ' + 'x'.repeat(pageBytes - 21)
+  assert.equal(Buffer.byteLength(page, 'utf8'), pageBytes)
   await writeFile(join(cwd, ARCHITECTURE_PATH), page)
   const state = readState(cwd)
   const section = state.architecture
@@ -294,6 +305,7 @@ test('an architecture edit reaches a warm session as the section; a normal delta
   // A page past the section budget: the delta still carries the section, cut and named.
   const lines = ['# Architecture probe', '']
   for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
   await writeFile(join(cwd, ARCHITECTURE_PATH), lines.join('\n'))
   const bigDelta = (await preStep(env, agent, 4, 1, [])).messages[0].content[0].text
   assert.ok(bigDelta.includes('## Architecture'), 'a page past the budget dropped the section from the delta')
@@ -402,6 +414,15 @@ test('L1 that missed agent/created arrives in the first step, before the delta',
   assert.equal(decision.messages.length, 2)
   assert.ok(decision.messages[0].content[0].text.startsWith(L1_HEADER))
   assert.equal(decision.messages[1], claimed[0])
+})
+
+test('the delta counts the evidence debt when the snapshot carries it', async () => {
+  const snapshot = '# State snapshot\n\n- last journal event: 9\n- REQ: 3\n- DEBT: 11 (oldest alpha/FR1 since 2026-01-01T00:00:00.000Z)\n'
+  const delta = composeL2({ digest: '', snapshot, hash: 'a'.repeat(64) }, 'b'.repeat(64))
+  assert.match(delta, /## Counts/)
+  assert.match(delta, /^- DEBT: 11 \(oldest alpha\/FR1 since 2026-01-01T00:00:00\.000Z\)$/m, 'the evidence debt travels in the same counts block as REQ/TASK/TEST')
+  const without = composeL2({ digest: '', snapshot: '# State snapshot\n\n- last journal event: 9\n- REQ: 3\n', hash: 'a'.repeat(64) }, 'b'.repeat(64))
+  assert.doesNotMatch(without, /^- DEBT:/m, 'a composition without the analysis row says nothing about debt')
 })
 
 test('composeL2 aggregates several changes into one bounded delta', async () => {

@@ -33,10 +33,40 @@
 #     profile after a failed apply is a silent stale start, not a rescue.
 #   - Every decision is appended to <DSH_HOME>/kit-boot.log, so a refused or
 #     skipped boot leaves a record instead of a mystery.
+# The kit's node and npm prefix when the machine has them, else the node and the npm global
+# bin this shell resolves. A hardcoded ~/.npm/node made this file unrunnable on a machine whose
+# node comes from nvm: the path the installer wrote never existed, so every launch died at the
+# exec below with "not found" before any convergence could happen.
 NODE="$HOME/.npm/node/bin/node"
-ENTRY="$(readlink -f "$HOME/.npm/node/bin/dsh")"
+[ -x "$NODE" ] || NODE="$(command -v node 2>/dev/null || true)"
+if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
+  echo "dsh: Node.js not found - install Node >= 24.9.0 first." >&2
+  exit 1
+fi
 KIT="${DSH_KIT_DIR:-@KIT_DIR@}"
 HOME_DIR="${DSH_HOME:-$HOME/.npm/dsh}"
+# The harness ENTRY is the JavaScript file behind the npm shim named dsh. Never call that name
+# here: this file is installed as dsh and would recurse. The shim sits next to node when node
+# belongs to the npm prefix; otherwise take the first dsh on PATH that is not this file.
+ENTRY="$(readlink -f "$(dirname "$NODE")/dsh" 2>/dev/null || true)"
+if [ -z "$ENTRY" ] || [ ! -f "$ENTRY" ]; then
+  SELF="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+  OLD_IFS="$IFS"
+  IFS=:
+  for dir in $PATH; do
+    [ -n "$dir" ] || continue
+    candidate="$dir/dsh"
+    [ -f "$candidate" ] || continue
+    [ "$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")" = "$SELF" ] && continue
+    ENTRY="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
+    break
+  done
+  IFS="$OLD_IFS"
+fi
+if [ -z "$ENTRY" ] || [ ! -f "$ENTRY" ]; then
+  echo "dsh: cannot find the installed harness - run install.sh first." >&2
+  exit 1
+fi
 LOG="$HOME_DIR/kit-boot.log"
 
 log_line() {

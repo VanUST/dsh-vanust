@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": 1,
+  "id": "both-brief-renderers-name-the-preset-s-required-output-secti",
+  "title": "Both brief renderers name the preset's required-output sections from the owner's table",
+  "requirement": "The per-role required-output contract lives as data: for each of the 11 child presets, the delegate_task brief and the delegation_brief renderer name the artifact and the sections of that preset verbatim and in the order the owner's table gives, an unknown preset or role degrades to the general four-item form without throwing, and the common acceptance prose stays in CHILD_POLICY - it is not copied into the per-preset block or into the per-role map data (REQ-324 FR3).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/required-output-acceptance.mjs",
+  "runCommand": "node docs/cases/drivers/required-output-acceptance.mjs",
+  "steps": [
+    "Run node docs/cases/drivers/required-output-acceptance.mjs in the tree under test.",
+    "The driver parses reports/naryad-fr3-table.md (the owner's 12-row table, one row per preset) into preset -> artifact, sections, note.",
+    "For each of the 11 child presets it renders the delegate_task brief (renderBrief with the role, no explicit preset, so the role->preset path is exercised) and the delegation_brief (renderBrief with the preset), extracts the '## Required output' block and compares artifact, section list and note with the table.",
+    "It then renders unknown preset and unknown role cases on both paths and checks the general four-item form, and it checks no block carries the CHILD_POLICY acceptance prose."
+  ],
+  "expected": "For every child preset the '## Required output' block of both renderers names the table's artifact, its sections in the table's order and its note (gatherer); the two renderers agree with the table. An unknown preset on either path and an unknown role on delegate_task render the general four-item form (Summary, Evidence, What you skipped or could not verify, Risks or decisions) and never throw. No per-preset block and no row of the map module carries the common acceptance prose.",
+  "tags": [
+    "delegation-brief",
+    "required-output",
+    "REQ-324",
+    "FR3",
+    "prompt-surface-integrity",
+    "orchestrator"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "d4863df144aafdf61d02c415ef7fa0feb3b8f628c10b5cdcdaec911055377085"
+    },
+    {
+      "path": "plugins/delegation-brief/lib/brief.mjs",
+      "sha256": "4c72cbc26ec8fe63c731ed87911651dd50ebeeb443671cbb8f0f41d6d5f3cd21"
+    }
+  ],
+  "linkedTaskId": "task-mx55pxjy-znwjgr",
+  "reqId": "REQ-324",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+  "purpose": "acceptance",
+  "testHash": "995a926a18f93e0c6731866d5a6e7a5471b8fb7e3b8a1979ccc9edaade30f1fa",
+  "failsWhen": "A renderer keeps its own required-output form (the pre-FR3 hard four-item block), a preset's sections are missing, renamed, reordered or borrowed from another preset, the two renderers disagree with the owner's table, an unknown preset throws instead of degrading to the general form, or the common acceptance prose is copied into the per-preset block or into the per-role map data.",
+  "trigger": "The orchestrator delegates a task to a child preset (delegate_task renders the brief) or calls delegation_brief for a REQ with a preset, and the worker reads the '## Required output' block; an unknown preset or role is the degraded case.",
+  "oracle": "reports/naryad-fr3-table.md - the owner's 12-row table approved 2026-12-01 - and REQ-324 (FR3); the driver parses that table and renders the two public brief functions, and reads the map module only to check the common acceptance prose is absent from it, never as the source of the expected sections.",
+  "realism": "The owner's table is the approved change contract (reports/naryad-fr3-table.md, section 4 of the naryad) and the pre-FR3 tree is the observed red: delegate_task rendered the hard four-item block and delegation_brief rendered no required-output block at all.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-01T21:11:39.000Z",
+  "checks": [
+    {
+      "name": "the owner's table has 11 child presets",
+      "metric": "presetsChecked",
+      "op": "==",
+      "threshold": 11
+    },
+    {
+      "name": "delegate_task matches the table for every preset",
+      "metric": "delegateMatches",
+      "op": "==",
+      "threshold": 11
+    },
+    {
+      "name": "delegation_brief matches the table for every preset",
+      "metric": "registerMatches",
+      "op": "==",
+      "threshold": 11
+    },
+    {
+      "name": "unknown preset and role degrade to the general form",
+      "metric": "unknownGeneralForm",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "no common acceptance prose in the per-preset block",
+      "metric": "commonPartLeaks",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "the per-role map does not carry the common acceptance prose",
+      "metric": "mapCommonMarkers",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "flip-expectation",
+  "revision": 11,
+  "createdAt": "2026-12-01T21:14:01.466Z",
+  "updatedAt": "2026-12-01T21:15:33.226Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-01T21:14:06.899Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-01T21:14:09.648Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-01T21:14:12.294Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-01T21:14:12.294Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Both brief renderers name the preset's required-output sections from the owner's table",
+        "requirement": "The per-role required-output contract lives as data: for each of the 11 child presets, the delegate_task brief and the delegation_brief renderer name the artifact and the sections of that preset verbatim and in the order the owner's table gives, an unknown preset or role degrades to the general four-item form without throwing, and the common acceptance prose stays out of the per-preset block (REQ-324 FR3).",
+        "expected": "For every child preset the '## Required output' block of both renderers names the table's artifact, its sections in the table's order and its note (gatherer); the two renderers agree with the table. An unknown preset on either path and an unknown role on delegate_task render the general four-item form (Summary, Evidence, What you skipped or could not verify, Risks or decisions) and never throw. No per-preset block contains the common acceptance prose.",
+        "steps": [
+          "Run node docs/cases/drivers/required-output-acceptance.mjs in the tree under test.",
+          "The driver parses reports/naryad-fr3-table.md (the owner's 12-row table, one row per preset) into preset -> artifact, sections, note.",
+          "For each of the 11 child presets it renders the delegate_task brief (renderBrief with the role, no explicit preset, so the role->preset path is exercised) and the delegation_brief (renderBrief with the preset), extracts the '## Required output' block and compares artifact, section list and note with the table.",
+          "It then renders unknown preset and unknown role cases on both paths and checks the general four-item form, and it checks no block carries the CHILD_POLICY acceptance prose."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/required-output-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/required-output-acceptance.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "the owner's table has 11 child presets",
+            "metric": "presetsChecked",
+            "op": "==",
+            "threshold": 11
+          },
+          {
+            "name": "delegate_task matches the table for every preset",
+            "metric": "delegateMatches",
+            "op": "==",
+            "threshold": 11
+          },
+          {
+            "name": "delegation_brief matches the table for every preset",
+            "metric": "registerMatches",
+            "op": "==",
+            "threshold": 11
+          },
+          {
+            "name": "unknown preset and role degrade to the general form",
+            "metric": "unknownGeneralForm",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "no common acceptance prose in the per-preset block",
+            "metric": "commonPartLeaks",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "flip-expectation",
+        "linkedTaskId": "task-mx55pxjy-znwjgr"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-01T21:15:10.425Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-01T21:15:12.965Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-01T21:15:15.181Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-01T21:15:15.181Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Both brief renderers name the preset's required-output sections from the owner's table",
+        "requirement": "The per-role required-output contract lives as data: for each of the 11 child presets, the delegate_task brief and the delegation_brief renderer name the artifact and the sections of that preset verbatim and in the order the owner's table gives, an unknown preset or role degrades to the general four-item form without throwing, and the common acceptance prose stays in CHILD_POLICY - it is not copied into the per-preset block or into the per-role map data (REQ-324 FR3).",
+        "expected": "For every child preset the '## Required output' block of both renderers names the table's artifact, its sections in the table's order and its note (gatherer); the two renderers agree with the table. An unknown preset on either path and an unknown role on delegate_task render the general four-item form (Summary, Evidence, What you skipped or could not verify, Risks or decisions) and never throw. No per-preset block and no row of the map module carries the common acceptance prose.",
+        "steps": [
+          "Run node docs/cases/drivers/required-output-acceptance.mjs in the tree under test.",
+          "The driver parses reports/naryad-fr3-table.md (the owner's 12-row table, one row per preset) into preset -> artifact, sections, note.",
+          "For each of the 11 child presets it renders the delegate_task brief (renderBrief with the role, no explicit preset, so the role->preset path is exercised) and the delegation_brief (renderBrief with the preset), extracts the '## Required output' block and compares artifact, section list and note with the table.",
+          "It then renders unknown preset and unknown role cases on both paths and checks the general four-item form, and it checks no block carries the CHILD_POLICY acceptance prose."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/required-output-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/required-output-acceptance.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "the owner's table has 11 child presets",
+            "metric": "presetsChecked",
+            "op": "==",
+            "threshold": 11
+          },
+          {
+            "name": "delegate_task matches the table for every preset",
+            "metric": "delegateMatches",
+            "op": "==",
+            "threshold": 11
+          },
+          {
+            "name": "delegation_brief matches the table for every preset",
+            "metric": "registerMatches",
+            "op": "==",
+            "threshold": 11
+          },
+          {
+            "name": "unknown preset and role degrade to the general form",
+            "metric": "unknownGeneralForm",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "no common acceptance prose in the per-preset block",
+            "metric": "commonPartLeaks",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "the per-role map does not carry the common acceptance prose",
+            "metric": "mapCommonMarkers",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "flip-expectation",
+        "linkedTaskId": "task-mx55pxjy-znwjgr"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-01T21:15:30.574Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-01T21:15:33.226Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx572tbc-bjvug-1",
+      "at": "2026-12-01T21:14:06.895Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "control": "flip-expectation",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 121,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572tbc-bjvug-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572tbc-bjvug-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572tbc-bjvug-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 11,
+        "registerMatches": 11,
+        "unknownGeneralForm": 1,
+        "commonPartLeaks": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx572vfz-lm20s-1",
+      "at": "2026-12-01T21:14:09.647Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "control": "flip-expectation",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 120,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/tmp/dsh-head-fr3-1796159626",
+      "cwdRelative": "../../../../tmp/dsh-head-fr3-1796159626",
+      "head": "c45e1b07fe59a373e6a5cd560fc8afae7cd0cfed",
+      "dirty": false,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572vfz-lm20s-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572vfz-lm20s-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572vfz-lm20s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 0,
+        "registerMatches": 0,
+        "unknownGeneralForm": 0,
+        "commonPartLeaks": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 0,
+          "threshold": 11,
+          "pass": false,
+          "reason": "0 is not == 11"
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 0,
+          "threshold": 11,
+          "pass": false,
+          "reason": "0 is not == 11"
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx572xh5-jeixp-1",
+      "at": "2026-12-01T21:14:12.293Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 125,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572xh5-jeixp-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572xh5-jeixp-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx572xh5-jeixp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 11,
+        "registerMatches": 11,
+        "unknownGeneralForm": 1,
+        "commonPartLeaks": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx5746by-2lu45-1",
+      "at": "2026-12-01T21:15:10.424Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "control": "flip-expectation",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 133,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx5746by-2lu45-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx5746by-2lu45-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx5746by-2lu45-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 11,
+        "registerMatches": 11,
+        "unknownGeneralForm": 1,
+        "commonPartLeaks": 0,
+        "mapCommonMarkers": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the per-role map does not carry the common acceptance prose",
+          "metric": "mapCommonMarkers",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx5748b3-4vgpm-1",
+      "at": "2026-12-01T21:15:12.965Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "control": "flip-expectation",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 121,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/tmp/dsh-head-fr3-1796159626",
+      "cwdRelative": "../../../../tmp/dsh-head-fr3-1796159626",
+      "head": "b0d03c77c2992f9950ef11122d18ca72199a69cc",
+      "dirty": false,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx5748b3-4vgpm-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx5748b3-4vgpm-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx5748b3-4vgpm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 0,
+        "registerMatches": 0,
+        "unknownGeneralForm": 0,
+        "commonPartLeaks": 0,
+        "mapCommonMarkers": -1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 0,
+          "threshold": 11,
+          "pass": false,
+          "reason": "0 is not == 11"
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 0,
+          "threshold": 11,
+          "pass": false,
+          "reason": "0 is not == 11"
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the per-role map does not carry the common acceptance prose",
+          "metric": "mapCommonMarkers",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx574a0f-s276f-1",
+      "at": "2026-12-01T21:15:15.180Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 122,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574a0f-s276f-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574a0f-s276f-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574a0f-s276f-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 11,
+        "registerMatches": 11,
+        "unknownGeneralForm": 1,
+        "commonPartLeaks": 0,
+        "mapCommonMarkers": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the per-role map does not carry the common acceptance prose",
+          "metric": "mapCommonMarkers",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx574lv0-knd0a-1",
+      "at": "2026-12-01T21:15:30.573Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "control": "flip-expectation",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 138,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/tmp/dsh-head-fr3-1796159626",
+      "cwdRelative": "../../../../tmp/dsh-head-fr3-1796159626",
+      "head": "b0d03c77c2992f9950ef11122d18ca72199a69cc",
+      "dirty": false,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574lv0-knd0a-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574lv0-knd0a-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574lv0-knd0a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 0,
+        "registerMatches": 0,
+        "unknownGeneralForm": 0,
+        "commonPartLeaks": 0,
+        "mapCommonMarkers": -1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 0,
+          "threshold": 11,
+          "pass": false,
+          "reason": "0 is not == 11"
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 0,
+          "threshold": 11,
+          "pass": false,
+          "reason": "0 is not == 11"
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the per-role map does not carry the common acceptance prose",
+          "metric": "mapCommonMarkers",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx574nxf-fcwmu-1",
+      "at": "2026-12-01T21:15:33.224Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx55pxjy-znwjgr"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 134,
+      "commandSha256": "43ce3a44a1e38f32074daa238b7c1d21e4dd1024d7aac9e52db6b51905b5bfbc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574nxf-fcwmu-1/stdout.log",
+      "stderr": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574nxf-fcwmu-1/stderr.log",
+      "summary": "docs/cases/runs/both-brief-renderers-name-the-preset-s-required-output-secti/mx574nxf-fcwmu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "presetsChecked": 11,
+        "delegateMatches": 11,
+        "registerMatches": 11,
+        "unknownGeneralForm": 1,
+        "commonPartLeaks": 0,
+        "mapCommonMarkers": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "the owner's table has 11 child presets",
+          "metric": "presetsChecked",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegate_task matches the table for every preset",
+          "metric": "delegateMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "delegation_brief matches the table for every preset",
+          "metric": "registerMatches",
+          "op": "==",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "unknown preset and role degrade to the general form",
+          "metric": "unknownGeneralForm",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "no common acceptance prose in the per-preset block",
+          "metric": "commonPartLeaks",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the per-role map does not carry the common acceptance prose",
+          "metric": "mapCommonMarkers",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-01T21:15:33.226Z",
+    "command": "node docs/cases/drivers/required-output-acceptance.mjs",
+    "exitCode": 0,
+    "runId": "mx574nxf-fcwmu-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+      "taskId": "task-mx55pxjy-znwjgr"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-01T21:15:30.574Z",
+    "runId": "mx574lv0-knd0a-1",
+    "exitCode": 1,
+    "control": "flip-expectation",
+    "command": "node docs/cases/drivers/required-output-acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-head-fr3-1796159626",
+    "head": "b0d03c77c2992f9950ef11122d18ca72199a69cc",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+      "taskId": "task-mx55pxjy-znwjgr"
+    }
+  }
+}

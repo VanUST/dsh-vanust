@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "project-hygiene-guide-and-docs",
-  "rev": 17,
+  "rev": 18,
   "status": "ready",
   "createdAt": "2026-11-27T11:26:08.208Z",
-  "updatedAt": "2026-11-27T12:48:53.571Z",
+  "updatedAt": "2026-12-02T11:36:22.033Z",
   "updatedBy": "agent",
   "title": "Project hygiene: one working guide, durable docs only, a legacy audit, and the orchestrator lessons",
   "requestedSolution": "Owner, 2026-11-27: after a day of work, clean the project up. Write ONE guide file for working in the project - tools, deployment principles, available functionality - so future sessions start with the right context, and fold in every problem that came from a wrong or insufficient understanding of that context. Deduplicate and update the documentation, delete everything that is runtime documentation (plans, check results) because it goes stale. Audit the codebase for junk and legacy - the same class of problem hit today. Propose how the orchestrator preset should account for this class of problem.",
@@ -67,8 +67,8 @@
         "README.md is a thin entry point: what the kit is, install, quickstart, doc map, verification, no duplicated guide content",
         "make verify is green and the documentation gate names the same set of mounted plugins"
       ],
-      "status": "deferred",
-      "reason": "Работа выполнена и проверена прогонами: GUIDE связан из README, 8 относительных ссылок разрешаются, make verify exit 0 (0 строк FAIL), make test 80/80; заголовки GUIDE покрывают layout, tools/presets, deployment, verification, traps. Отложено, потому что форма доказательства, которую требует запись анализа — TEST с измеренной парой красный→зелёный на поведении — к прозе и к удалённым страницам неприменима; вопрос формы доказательства для документационных инициатив остаётся решением владельца (D5)."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "FR2",
@@ -80,8 +80,8 @@
         "each surviving durable doc states what it owns, and the repeated sections are cut from the others",
         "make verify and make test are green"
       ],
-      "status": "deferred",
-      "reason": "Удалено 102 пути (67 docs + 24 spike + 6 .reasonix/tasks + design.excalidraw), в git ls-files ни одного из них нет; висячие ссылки по живому дереву вычищены (остались только фикстуры и датированное историческое упоминание retired-плагина); make verify зелёный. Отложено по той же причине, что FR1: у удалённой страницы нет поведения, на котором можно измерить красный→зелёный (D5)."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "FR3",
@@ -93,8 +93,8 @@
         "kept candidates carry a one-line reason in the audit",
         "make verify and make test are green after the removals"
       ],
-      "status": "deferred",
-      "reason": "Аудит выполнен и независимо перепроверен: 6 из 8 строк Findings подтверждены, 1 (висячие ссылки) опровергнута и исправлена в дереве, 1 подтверждена с оговоркой; остаток устранён — rules/DEPLOYMENT.md и README больше не выдают retired-плагин за живой, отчёт несёт раздел поправок с командами. Отложено: аудит — это документ и удаления, а не поведение с парой красный→зелёный (D5)."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "FR4",
@@ -106,8 +106,8 @@
         "each proposal names the decision the owner must take, and none is silently implemented",
         "the proposal is recorded where the next session will read it (the guide or the task)"
       ],
-      "status": "deferred",
-      "reason": "Предложение записано дважды и переживёт сессию: docs/GUIDE.md §10 (шесть детерминированных и три промптовых предложения, с ценой и решением на каждой) и решение D7 в этой записи. Принятые владельцем части реализованы ранее (check-preset-configs, role-spellings, relink). Отложено: доказательство здесь — текст и принятые решения, а не поведение с парой красный→зелёный."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "FR5",
@@ -119,8 +119,8 @@
         "a tree check fails when the guide re-copies a development rule opening, so the duplication cannot return silently",
         "the measured evidence is recorded: the kit carried the rules in its source while the machine ran a build that predates them"
       ],
-      "status": "deferred",
-      "reason": "Сделано и измерено: правило (f) в ROOT_POLICY, GUIDE §8 — указатель, заявка проверки печатает «6 rule(s)» и на возвращённой в GUIDE формулировке даёт красный прогон с названной причиной, после возврата файла снова зелёная (негативный контроль, TASK-342). Отложено: прогон гейта — не TEST с парой красный→зелёный в смысле библиотеки кейсов; вопрос формы — за владельцем (D5)."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     },
     {
       "id": "NFR1",
@@ -131,8 +131,8 @@
         "make verify and make test are green on the final tree",
         "the guide's commands were run at least once, and quoted"
       ],
-      "status": "deferred",
-      "reason": "История не потеряна: 102 удаления сделаны в коммите c52520d, git ls-files по всем путям даёт 0, пять untracked-путей названы невосстановимыми; гейты зелёные (make verify exit 0, make test 80/80). Отложено по той же причине: удалённая страница не имеет поведения для пары красный→зелёный (D5)."
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
     }
   ],
   "architecture": {
@@ -470,7 +470,7 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "9170fd29706cb71d9f276c651baccc9fa8ce60536b204737e07568a3dd7bd4ac",
+  "fingerprint": "df156f14c711fe56fb6e32641622d64d8c902e0a845d2c8d94556995355652e3",
   "history": [
     {
       "revision": 1,
@@ -607,6 +607,14 @@
       "action": "upsert",
       "status": "ready",
       "summary": ""
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-02T11:36:22.033Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: FR1 changed, FR2 changed, FR3 changed, FR4 changed, FR5 changed, NFR1 changed; impacts: 6"
     }
   ]
 }

@@ -16,12 +16,15 @@
  *   tests      TEST frontmatter rows that name this REQ (with command/testPath/evidenceRefs)
  *   nonScope   string[] the caller wants excluded (rendered verbatim)
  *   role       optional role label the brief is addressed to
+ *   preset     optional preset id; the '## Required output' block is the map row for it
+ *              (lib/required-output.mjs), and an unknown or absent preset renders the general form
  *
  * OUTPUT
  *   { text, briefHash, criteria: [{id, text}], status }
  */
 
 import { createHash } from 'node:crypto'
+import { requiredOutputSection } from './required-output.mjs'
 
 export const RETURN_STATUSES = ['done', 'blocked', 'design_problem']
 
@@ -58,7 +61,7 @@ export function criteriaOf(req) {
  *
  * @returns {{ok: true, text: string, briefHash: string, criteria: object[]} | {ok: false, code, message}}
  */
-export function renderBrief({ req, decisions = [], tests = [], nonScope = [], role = '' }) {
+export function renderBrief({ req, decisions = [], tests = [], nonScope = [], role = '', preset = '' }) {
   if (req === undefined || req === null) return { ok: false, code: 'feature_required', message: 'no REQ to brief' }
   if (!briefableReq(req.status)) {
     return { ok: false, code: 'feature_required', message: `REQ ${req.id} is "${req.status}"; a brief is rendered for a planned or accepted requirement (${BRIEFABLE_REQ_STATUSES.join(', ')}), not for a finished or rejected one` }
@@ -103,6 +106,8 @@ export function renderBrief({ req, decisions = [], tests = [], nonScope = [], ro
   lines.push('## Checks')
   lines.push('')
   lines.push('Run the full gate ONCE, at the boundary of this task: batch the edits, then run the suite and quote the command, output and exit code. Do not rerun the gate after every edit.')
+  lines.push('')
+  lines.push(requiredOutputSection(preset))
   lines.push('')
   lines.push('## Return format')
   lines.push('')

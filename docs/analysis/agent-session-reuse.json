@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-session-reuse",
+  "rev": 7,
+  "status": "ready",
+  "createdAt": "2026-12-02T12:30:25.267Z",
+  "updatedAt": "2026-12-02T12:43:47.498Z",
+  "updatedBy": "agent",
+  "title": "Прерванная задача продолжает свою сессию",
+  "requestedSolution": "Владелец 2026-12-02, дословно: «после перезагрузки оркестратор на прерванную задачу делегирует НОВОГО субагента, хотя мог спокойно продолжить старого — это критическая проблема либо системного промпта либо самого харнесса», затем «да, нужно исправить».",
+  "businessOutcome": {
+    "problem": "После перезапуска сервера ребёнок умирает без события окончания; строка роли остаётся active с currentTaskId той задачи. Повторная делегация той же задачи решала «роль занята» и поднимала нового ребёнка — работа прерывалась и начиналась с нуля, хотя сессия на диске жива и может быть продолжена.",
+    "outcome": "Оркестратор продолжает прерванную задачу в её же сессии: контекст ребёнка, принятые решения и прочитанные файлы не теряются, работа не начинается заново. Роль, занятая ДРУГОЙ задачей, по-прежнему не получает второй бриф.",
+    "successMetrics": [
+      "повторная делегация прерванной задачи возвращает тот же childId и не создаёт второго ребёнка",
+      "делегация другой задачи при занятой роли по-прежнему создаёт нового ребёнка и называет причину",
+      "make verify exit 0, тесты оркестратора зелёные"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CUR",
+        "name": "Любая active-строка считается занятой",
+        "actors": [
+          "оркестратор",
+          "таскборд"
+        ],
+        "steps": [
+          "ребёнок умирает без окончания",
+          "строка роли остаётся active с currentTaskId",
+          "делегация видит занятость и поднимает нового ребёнка"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-TGT",
+        "name": "Та же задача — продолжение",
+        "actors": [
+          "оркестратор",
+          "таскборд"
+        ],
+        "steps": [
+          "строка занята, только если currentTaskId — другая задача",
+          "та же задача возвращает записанную сессию",
+          "другая задача — новый ребёнок с причиной"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR1",
+      "kind": "FR",
+      "text": "Прерванная задача продолжается в записанной сессии специалиста, а не получает нового ребёнка.",
+      "acceptance": [
+        "canReuseAgent со строкой active и currentTaskId той же задачи возвращает true",
+        "canReuseAgent со строкой active и currentTaskId другой задачи возвращает false",
+        "повторная делегация прерванной задачи не создаёт второго ребёнка"
+      ],
+      "status": "proven",
+      "capability": "оркестратор продолжает прерванную задачу в её же сессии специалиста, а не начинает работу заново с новым ребёнком"
+    },
+    {
+      "id": "FR2",
+      "kind": "FR",
+      "text": "Устаревшая строка роли сверяется с живым состоянием: ребёнок, умерший без события окончания, не считается работающим.",
+      "acceptance": [
+        "при загрузке доски или при делегации строка роли с умершим ребёнком перестаёт считаться занятой",
+        "закрытие или остановка ребёнка обновляет строку роли, а не только задачу"
+      ],
+      "status": "proven",
+      "capability": "оркестратор видит правду о живом или умершем специалисте: устаревшая строка роли не блокирует продолжение работы"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-ORCH",
+        "name": "plugins/orchestrator",
+        "responsibility": "решать, продолжать ли записанную сессию специалиста или поднять новую",
+        "owner": "BACKEND",
+        "owns": [
+          "D-SESSION"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-BOARD",
+        "name": "plugins/taskboard",
+        "responsibility": "хранить строку роли: status, currentTaskId, sessionId",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": [
+          "C-ORCH"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-SESSION",
+      "name": "строка роли специалиста",
+      "owner": "kit",
+      "ownerComponentId": "C-ORCH",
+      "description": "Строка роли в таскборде (status, currentTaskId, sessionId) — вход правила переиспользования сессии; живое состояние сессии ей не принадлежит."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-SESSION-REUSE",
+      "name": "CT-SESSION-REUSE",
+      "between": [
+        "C-ORCH",
+        "C-BOARD"
+      ],
+      "change": "additive",
+      "description": "Правило переиспользования сессии: строка роли (status, currentTaskId, sessionId) читается оркестратором; роль занята, только если currentTaskId — другая задача. Та же задача продолжает записанную сессию."
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "DEC-OWNER-REUSE",
+      "decision": "Роль занята, только если её currentTaskId — другая задача; та же задача продолжает записанную сессию (выбор владельца 2026-12-02).",
+      "rationale": "Продолжение той же задачи не является вторым брифом; форк теряет контекст ребёнка и начинает работу заново. Дословные слова владельца — в requestedSolution.",
+      "alternatives": [
+        "считать занятой любую active-строку — текущее поведение: прерванная задача получает нового ребёнка",
+        "всегда продолжать сессию — второй бриф падает внутрь чужого хода (измерено 2026-11-12)"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "поведение делегирования внутри существующего компонента",
+      "риск-триггер: контракт делегирования"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "FR1",
+      "processId": "P-TGT",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-SESSION-REUSE"
+      ],
+      "dataIds": [
+        "D-SESSION"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx63lqbp-bft06o",
+          "role": "BACKEND",
+          "at": "2026-12-02T12:24:37.000Z",
+          "evidence": [
+            "busyTaskOf: роль занята только другой задачей; orchestrator 0.1.99",
+            "юнит-тест 4/4"
+          ]
+        },
+        {
+          "taskId": "task-mx63tkpj-kqqr3z",
+          "role": "TESTER",
+          "at": "2026-12-02T12:31:00.000Z",
+          "evidence": [
+            "TEST-145 verified: mx63wsyt-fxzcl-1 exit 0"
+          ]
+        }
+      ]
+    },
+    {
+      "requirementId": "FR2",
+      "processId": "P-TGT",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-SESSION-REUSE"
+      ],
+      "dataIds": [
+        "D-SESSION"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx63xa9i-5zvszh",
+          "role": "BACKEND",
+          "at": "2026-12-02T12:40:00.000Z",
+          "evidence": [
+            "releaseGoneAgents в reconcileBoard той же once-per-process сверкой (childLiveness/runtimeGone)",
+            "stale-role-row.test.mjs: 2 падения до правки, 4/4 после",
+            "TEST-146: красный mx641la7-2rk34-1 exit 1, зелёный mx641p37-1p4lu-1 exit 0, verified",
+            "make verify 20/20; taskboard-proof скрипты 26/26, 40/40, 27/27, 13/13, 15/15",
+            "taskboard 0.1.106, tarball сверен"
+          ]
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "c17af5de5dda676857cbde4fb7954349feca59099e5a2ed92fca86c8d8a29839",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T12:30:25.267Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T12:30:30.775Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T12:30:35.213Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T12:30:43.003Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx63tkpj-kqqr3z -> FR1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T12:33:36.093Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx63xa9i-5zvszh -> FR2"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T12:34:06.156Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T12:43:47.498Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    }
+  ]
+}

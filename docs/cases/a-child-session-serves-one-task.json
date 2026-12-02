@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "a-child-session-serves-one-task",
   "title": "A child session serves one task",
-  "requirement": "One child session serves one task at a time: handing it to a second task must transfer the lease so the first task can no longer stop it, a role whose session is still running must not receive a second brief, and a root agent must be able to write another chat's task on purpose without widening that right to children.",
+  "requirement": "One child session serves one task at a time: a brief for the SAME task continues in the session that already works it, a brief for a DIFFERENT task must start a fresh child (a role's session is a socket, not a queue), handing the session to a second task transfers the lease so the first task can no longer stop it, and a root agent must be able to write another chat's task on purpose without widening that right to children.",
   "kind": "regression",
   "status": "stale",
   "source": "human",
@@ -17,7 +17,7 @@
     "Проверить, что childEnded освобождает аренду, а canReuseAgent отказывает занятой сессии и разрешает свободной",
     "Записать заметку и правку в задачу чужого чата без scope (other_chat) и с scope workspace (успех, в таймлайне указан чат-источник)"
   ],
-  "expected": "linkChild transfers the lease (the first task no longer lists the child, its child row is moved, the role row leases the second task); closing the first task interrupts nothing and reports the skipped child; closing the owning task interrupts it; a settled child releases the lease; a busy role session is not reused and says why; a cross-chat note/update is refused with other_chat without the workspace scope and accepted (with the originating chat in the timeline) with it.",
+  "expected": "linkChild transfers the lease (the first task no longer lists the child, its child row is moved, the role row leases the second task); closing the first task interrupts nothing and reports the skipped child; closing the owning task interrupts it; a settled child releases the lease; a role's session is reused when the brief belongs to the SAME task it is already working (a continuation, not a second brief) and is not reused when it is busy with a DIFFERENT task — then a fresh child starts and the note names that other task; a cross-chat note/update is refused with other_chat without the workspace scope and accepted (with the originating chat in the timeline) with it.",
   "tags": [
     "taskboard",
     "delegation",
@@ -36,9 +36,9 @@
     }
   ],
   "linkedTaskId": "task-mwdnodn1-u3hp2m",
-  "revision": 2,
+  "revision": 3,
   "createdAt": "2026-11-12T14:55:18.455Z",
-  "updatedAt": "2026-11-13T15:20:17.382Z",
+  "updatedAt": "2026-12-02T12:33:25.081Z",
   "createdBy": "orchestrator",
   "createdByKind": "agent",
   "history": [
@@ -48,6 +48,31 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-13T15:20:17.382Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "A child session serves one task",
+        "requirement": "One child session serves one task at a time: handing it to a second task must transfer the lease so the first task can no longer stop it, a role whose session is still running must not receive a second brief, and a root agent must be able to write another chat's task on purpose without widening that right to children.",
+        "expected": "linkChild transfers the lease (the first task no longer lists the child, its child row is moved, the role row leases the second task); closing the first task interrupts nothing and reports the skipped child; closing the owning task interrupts it; a settled child releases the lease; a busy role session is not reused and says why; a cross-chat note/update is refused with other_chat without the workspace scope and accepted (with the originating chat in the timeline) with it.",
+        "steps": [
+          "Создать две задачи и зарегистрировать роль с дочерней сессией, привязать её к первой задаче через linkChild",
+          "Привязать ту же сессию ко второй задаче; проверить, что первая задача потеряла id, её child row стала moved, а роль арендует вторую задачу",
+          "Закрыть первую задачу и убедиться, что interrupt не вызван, а skipped называет арендующую задачу",
+          "Закрыть вторую (арендующую) задачу и убедиться, что interrupt вызван именно для этой сессии",
+          "Проверить, что childEnded освобождает аренду, а canReuseAgent отказывает занятой сессии и разрешает свободной",
+          "Записать заметку и правку в задачу чужого чата без scope (other_chat) и с scope workspace (успех, в таймлайне указан чат-источник)"
+        ],
+        "automated": true,
+        "testPath": "scripts/taskboard-lease-proof.mjs",
+        "runCommand": "node scripts/taskboard-lease-proof.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mwdnodn1-u3hp2m"
+      }
     }
   ],
   "evidence": {},
@@ -58,5 +83,9 @@
       "plugins/orchestrator/orchestrator.mjs"
     ],
     "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
-  }
+  },
+  "purpose": "acceptance",
+  "testHash": "ee565091846cb87fb70a7c36715178c27c13840a1eaa712f1855d0d6f26898cc",
+  "lastVerified": null,
+  "degraded": false
 }

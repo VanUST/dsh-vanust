@@ -1,0 +1,623 @@
+{
+  "schemaVersion": 1,
+  "id": "a-board-restores-the-missing-open-rows-from-the-project-jour",
+  "title": "A board restores the missing open rows from the project journal",
+  "requirement": "The board restores a missing open TASK row from the project journal on load: after the load it holds a row for every open TASK (open, active, review, blocked) with that TASK's boardId, the row keeps the journal's status and title with revision 1, a done or cancelled TASK and a TASK without boardId are never resurrected, each restored row gets one log record, and a repeated load with nothing to restore writes neither the board nor the project journal (REQ-326 FR1, REQ-327 FR2, REQ-328 NFR1; CT-RESTORE).",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/taskboard-restore-acceptance.mjs",
+  "runCommand": "node docs/cases/drivers/taskboard-restore-acceptance.mjs",
+  "steps": [
+    "Run node docs/cases/drivers/taskboard-restore-acceptance.mjs in the tree under test.",
+    "The driver creates a temp workspace, mounts the project-state plugin (ccProjectState) and creates six TASK rows through it: three open (active, open, review) with boardIds, done and cancelled rows with boardIds, and an active row without boardId; the board is left empty.",
+    "It spawns a fresh process that mounts the taskboard plugin, opens the board through the registered task_list tool (scope workspace) and waits for the load-time restore; the driver reads the rows from task_list and from the board export.",
+    "It checks the restored rows (boardId, journal status and title, revision 1, one timeline record), the absent closed/boardId-less rows, the board write, and that the project journal (events, seq, TASK rows) is unchanged.",
+    "It spawns a second fresh process for a repeated load and compares the board and journal digests, then repeats the load on a second temp workspace holding only a done TASK and checks that no board was written."
+  ],
+  "expected": "In a temp workspace whose board is empty while the project journal holds three open TASKs (active, open, review) with boardIds, one done and one cancelled TASK, and one active TASK without boardId: after the first production board load (task_list scope workspace) the board shows exactly the three open rows, each with the journal's boardId, status and title, revision 1 and exactly one timeline record; the closed TASKs and the boardId-less TASK are absent; the board file was written once; the project journal is unchanged. A second load in a fresh process shows the same three rows and writes neither the board nor the journal. A board with nothing to restore is not written.",
+  "tags": [
+    "taskboard",
+    "restore",
+    "REQ-326",
+    "REQ-327",
+    "REQ-328",
+    "FR1",
+    "FR2",
+    "NFR1",
+    "ARCH-RESTORE-1",
+    "CT-RESTORE"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "ec517b4346271bb8fb5e8844acd290500dd4cee5fa72912a152db5b7c94aba73"
+    },
+    {
+      "path": "plugins/project-state/index.mjs",
+      "sha256": "a7c6b2299d20067139f814c9fd4deb25c3818aae472dd44eea0932ad351db55a"
+    }
+  ],
+  "criterionId": "FR1",
+  "reqId": "REQ-326",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+  "purpose": "acceptance",
+  "testHash": "09ddc7e889a00a66abbbf8a26ccdab7c01d9cc6cba3652eb41905e430853bc6f",
+  "failsWhen": "The board load leaves the journal's open TASKs missing (the panel's boardId lookup answers not_found forever), restores a done or cancelled TASK or one without boardId, gives a restored row a status or title that is not the journal's or copies the journal's revision instead of revision 1, writes no log record, duplicates or rewrites the board on a repeated load, writes the project journal from the board, or writes a board with nothing to restore.",
+  "trigger": "The board lost its rows (a fresh genesis, a replaced .dsh/taskboard.json) while state/ still holds the open TASKs - the live incident: TASK-596..600 are open in state/ and their boardIds are absent from .dsh/taskboard.json. A panel or the orchestrator opens the board with task_list scope workspace, and a second process opens it again.",
+  "oracle": "REQ-326 (FR1), REQ-327 (FR2) and REQ-328 (NFR1) in docs/analysis/taskboard-restore-from-ledger.json, CT-RESTORE and the two invariants in docs/ARCHITECTURE.md section 2: open statuses are restored, done/cancelled and boardId-less rows are not, a restored row gets revision 1 and one log record, the journal is not written by the board, and a repeated load with nothing to restore writes nothing.",
+  "realism": "The live incident: .dsh/taskboard.json has no rows for TASK-596..600 while state/ holds them open, so the panel's owner-status on those boardIds answers not_found and the tasks stay active forever. The driver reproduces the same shape on a temp workspace (open rows in the journal, board empty), through the production task_list load path and the real ccProjectState journal.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T10:34:39.000Z",
+  "checks": [
+    {
+      "name": "the journal holds the three open TASKs",
+      "metric": "openTasks",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "every open TASK is restored",
+      "metric": "restoredRows",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "restored rows carry the journal status",
+      "metric": "statusFromJournal",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "restored rows have revision 1",
+      "metric": "revisionOne",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "one log record per restored row",
+      "metric": "logRecords",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "closed TASKs are not restored",
+      "metric": "closedRestored",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "a repeated load does not write the board",
+      "metric": "repeatedLoadWrites",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "the restore does not write the journal",
+      "metric": "journalWrites",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "an empty board is not written",
+      "metric": "emptyBoardWrites",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "flip-expectation",
+  "revision": 5,
+  "createdAt": "2026-12-02T10:40:51.803Z",
+  "updatedAt": "2026-12-02T11:01:36.276Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T10:41:05.899Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T10:41:22.527Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"flip-expectation\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T10:41:22.527Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "A board restores the missing open rows from the project journal",
+        "requirement": "The board restores a missing open TASK row from the project journal on load: after the load it holds a row for every open TASK (open, active, review, blocked) with that TASK's boardId, the row keeps the journal's status and title with revision 1, a done or cancelled TASK and a TASK without boardId are never resurrected, each restored row gets one log record, and a repeated load with nothing to restore writes neither the board nor the project journal (REQ-326 FR1, REQ-327 FR2, REQ-328 NFR1; CT-RESTORE).",
+        "expected": "In a temp workspace whose board is empty while the project journal holds three open TASKs (active, open, review) with boardIds, one done and one cancelled TASK, and one active TASK without boardId: after the first production board load (task_list scope workspace) the board shows exactly the three open rows, each with the journal's boardId, status and title, revision 1 and exactly one timeline record; the closed TASKs and the boardId-less TASK are absent; the board file was written once; the project journal is unchanged. A second load in a fresh process shows the same three rows and writes neither the board nor the journal. A board with nothing to restore is not written.",
+        "steps": [
+          "Run node docs/cases/drivers/taskboard-restore-acceptance.mjs in the tree under test.",
+          "The driver creates a temp workspace, mounts the project-state plugin (ccProjectState) and creates six TASK rows through it: three open (active, open, review) with boardIds, done and cancelled rows with boardIds, and an active row without boardId; the board is left empty.",
+          "It spawns a fresh process that mounts the taskboard plugin, opens the board through the registered task_list tool (scope workspace) and waits for the load-time restore; the driver reads the rows from task_list and from the board export.",
+          "It checks the restored rows (boardId, journal status and title, revision 1, one timeline record), the absent closed/boardId-less rows, the board write, and that the project journal (events, seq, TASK rows) is unchanged.",
+          "It spawns a second fresh process for a repeated load and compares the board and journal digests, then repeats the load on a second temp workspace holding only a done TASK and checks that no board was written."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/taskboard-restore-acceptance.mjs",
+        "runCommand": "node docs/cases/drivers/taskboard-restore-acceptance.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "the journal holds the three open TASKs",
+            "metric": "openTasks",
+            "op": "==",
+            "threshold": 3
+          },
+          {
+            "name": "every open TASK is restored",
+            "metric": "restoredRows",
+            "op": "==",
+            "threshold": 3
+          },
+          {
+            "name": "restored rows carry the journal status",
+            "metric": "statusFromJournal",
+            "op": "==",
+            "threshold": 3
+          },
+          {
+            "name": "restored rows have revision 1",
+            "metric": "revisionOne",
+            "op": "==",
+            "threshold": 3
+          },
+          {
+            "name": "one log record per restored row",
+            "metric": "logRecords",
+            "op": "==",
+            "threshold": 3
+          },
+          {
+            "name": "closed TASKs are not restored",
+            "metric": "closedRestored",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "a repeated load does not write the board",
+            "metric": "repeatedLoadWrites",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "the restore does not write the journal",
+            "metric": "journalWrites",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "an empty board is not written",
+            "metric": "emptyBoardWrites",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "flip-expectation",
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T11:01:36.276Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx5zwfl6-fkur9-1",
+      "at": "2026-12-02T10:41:05.895Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": null
+      },
+      "control": "flip-expectation",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7999,
+      "commandSha256": "0124d1fa835ddb5fac29a12b394e8b6544fb7501e1833875fb375a115b93bab1",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx5zwfl6-fkur9-1/stdout.log",
+      "stderr": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx5zwfl6-fkur9-1/stderr.log",
+      "summary": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx5zwfl6-fkur9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "openTasks": 3,
+        "restoredRows": 0,
+        "statusFromJournal": 0,
+        "revisionOne": 0,
+        "logRecords": 0,
+        "closedRestored": 0,
+        "repeatedLoadWrites": 0,
+        "journalWrites": 0,
+        "emptyBoardWrites": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the journal holds the three open TASKs",
+          "metric": "openTasks",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "every open TASK is restored",
+          "metric": "restoredRows",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "restored rows carry the journal status",
+          "metric": "statusFromJournal",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "restored rows have revision 1",
+          "metric": "revisionOne",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "one log record per restored row",
+          "metric": "logRecords",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "closed TASKs are not restored",
+          "metric": "closedRestored",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "a repeated load does not write the board",
+          "metric": "repeatedLoadWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the restore does not write the journal",
+          "metric": "journalWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "an empty board is not written",
+          "metric": "emptyBoardWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx5zwsg7-b14fw-1",
+      "at": "2026-12-02T10:41:22.526Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": null
+      },
+      "control": "flip-expectation",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7954,
+      "commandSha256": "0124d1fa835ddb5fac29a12b394e8b6544fb7501e1833875fb375a115b93bab1",
+      "cwd": "/tmp/dsh-head-restore-1796208014",
+      "cwdRelative": "../../../../tmp/dsh-head-restore-1796208014",
+      "head": "4fef74ab1520b92995dfd68092fcf2402fa5367a",
+      "dirty": false,
+      "stdout": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx5zwsg7-b14fw-1/stdout.log",
+      "stderr": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx5zwsg7-b14fw-1/stderr.log",
+      "summary": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx5zwsg7-b14fw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "openTasks": 3,
+        "restoredRows": 0,
+        "statusFromJournal": 0,
+        "revisionOne": 0,
+        "logRecords": 0,
+        "closedRestored": 0,
+        "repeatedLoadWrites": 0,
+        "journalWrites": 0,
+        "emptyBoardWrites": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "the journal holds the three open TASKs",
+          "metric": "openTasks",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "every open TASK is restored",
+          "metric": "restoredRows",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "restored rows carry the journal status",
+          "metric": "statusFromJournal",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "restored rows have revision 1",
+          "metric": "revisionOne",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "one log record per restored row",
+          "metric": "logRecords",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "closed TASKs are not restored",
+          "metric": "closedRestored",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "a repeated load does not write the board",
+          "metric": "repeatedLoadWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the restore does not write the journal",
+          "metric": "journalWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "an empty board is not written",
+          "metric": "emptyBoardWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx60mxip-otppi-1",
+      "at": "2026-12-02T11:01:36.272Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+        "taskId": "task-mx604yv9-wgnirz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2082,
+      "commandSha256": "0124d1fa835ddb5fac29a12b394e8b6544fb7501e1833875fb375a115b93bab1",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "ba37f8140bd074dc1105450d16980735c31e567c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx60mxip-otppi-1/stdout.log",
+      "stderr": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx60mxip-otppi-1/stderr.log",
+      "summary": "docs/cases/runs/a-board-restores-the-missing-open-rows-from-the-project-jour/mx60mxip-otppi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "openTasks": 3,
+        "restoredRows": 3,
+        "statusFromJournal": 3,
+        "revisionOne": 3,
+        "logRecords": 3,
+        "closedRestored": 0,
+        "repeatedLoadWrites": 0,
+        "journalWrites": 0,
+        "emptyBoardWrites": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "the journal holds the three open TASKs",
+          "metric": "openTasks",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "every open TASK is restored",
+          "metric": "restoredRows",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "restored rows carry the journal status",
+          "metric": "statusFromJournal",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "restored rows have revision 1",
+          "metric": "revisionOne",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "one log record per restored row",
+          "metric": "logRecords",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "closed TASKs are not restored",
+          "metric": "closedRestored",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "a repeated load does not write the board",
+          "metric": "repeatedLoadWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "the restore does not write the journal",
+          "metric": "journalWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "an empty board is not written",
+          "metric": "emptyBoardWrites",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T10:41:22.527Z",
+    "runId": "mx5zwsg7-b14fw-1",
+    "exitCode": 1,
+    "control": "flip-expectation",
+    "command": "node docs/cases/drivers/taskboard-restore-acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-head-restore-1796208014",
+    "head": "4fef74ab1520b92995dfd68092fcf2402fa5367a",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+      "taskId": null
+    }
+  },
+  "linkedTaskId": "task-mx604yv9-wgnirz",
+  "lastVerified": {
+    "at": "2026-12-02T11:01:36.276Z",
+    "command": "node docs/cases/drivers/taskboard-restore-acceptance.mjs",
+    "exitCode": 0,
+    "runId": "mx60mxip-otppi-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "b430c591-9fc4-415c-9312-156c9e2a5abc",
+      "taskId": "task-mx604yv9-wgnirz"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

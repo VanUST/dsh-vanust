@@ -162,6 +162,8 @@ const PRIORITIES = ['low', 'normal', 'high']
 const EDITABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'cancelled']
 /** The retired names, mapped on read only. */
 const LEGACY_STATUS = { proposed: 'open', ready: 'open' }
+/** The journal TASK statuses a missing board row is restored from; done and cancelled are terminal. */
+const RESTORABLE_STATUSES = ['open', 'active', 'review', 'blocked']
 
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'taskboard'
@@ -486,6 +488,72 @@ function fillResult(existing, incoming) {
 function timeline(task, kind, actor, text, extra = {}, limit = 120) {
   const entry = { at: now(), kind, actor, text: String(text).slice(0, 1000), ...extra }
   task.timeline = [...(Array.isArray(task.timeline) ? task.timeline : []), entry].slice(-limit)
+}
+
+/**
+ * THE ROW ONE OPEN JOURNAL TASK RESTORES.
+ *
+ * The journal is durable and the board is its view (CT-RESTORE in docs/ARCHITECTURE.md), so a
+ * TASK opened before the board lost its file is brought back with the journal's own title,
+ * status, objective and task fields. Two fields are the board's, not the journal's: `revision`
+ * is 1 - the board's own write counter, so the panel's compare-and-set still converges because
+ * it re-reads before writing, while a copied journal revision would claim writes this board
+ * never made - and the chat is absent because the journal does not store one, so the row shows
+ * in the workspace scope and only the root (`scope: "workspace"`) or the human (panel) writes it.
+ *
+ * The timeline carries the restore itself: exactly one record per restored row, so the panel and
+ * the owner can see where the row came from. Nothing else is invented: a field the journal omits
+ * keeps the board's empty shape.
+ */
+function restoredTask(record) {
+  const frontmatter = record?.frontmatter ?? {}
+  const at = typeof frontmatter.updatedAt === 'string' && frontmatter.updatedAt !== '' ? frontmatter.updatedAt : now()
+  const createdAt = typeof frontmatter.createdAt === 'string' && frontmatter.createdAt !== '' ? frontmatter.createdAt : at
+  const role = typeof frontmatter.role === 'string' ? frontmatter.role.trim() : ''
+  const owner = frontmatter.owner !== null && typeof frontmatter.owner === 'object' && typeof frontmatter.owner.label === 'string' && frontmatter.owner.label.trim() !== ''
+    ? {
+        kind: frontmatter.owner.kind === 'human' ? 'human' : 'agent',
+        label: frontmatter.owner.label.trim(),
+        ...(typeof frontmatter.owner.sessionId === 'string' && frontmatter.owner.sessionId !== '' ? { sessionId: frontmatter.owner.sessionId } : {}),
+      }
+    : (role === '' ? undefined : { kind: 'agent', label: role })
+  const result = {
+    ...(typeof frontmatter.resultSummary === 'string' && frontmatter.resultSummary.trim() !== '' ? { summary: frontmatter.resultSummary } : {}),
+    ...(strings(frontmatter.resultEvidence).length === 0 ? {} : { evidence: strings(frontmatter.resultEvidence) }),
+    ...(strings(frontmatter.resultArtifacts).length === 0 ? {} : { artifacts: strings(frontmatter.resultArtifacts) }),
+  }
+  const steps = strings(frontmatter.steps, 20)
+  const task = {
+    id: String(frontmatter.boardId),
+    revision: 1,
+    title: String(frontmatter.title ?? '').slice(0, 200),
+    objective: String(record?.body ?? '').slice(0, 4000),
+    scope: strings(frontmatter.scope),
+    nonScope: strings(frontmatter.nonScope),
+    acceptance: acceptance(frontmatter.acceptance),
+    status: String(frontmatter.status),
+    priority: 'normal',
+    ...(role === '' ? {} : { role }),
+    ...(owner === undefined ? {} : { owner }),
+    ...(frontmatter.inline === true ? { inline: true } : {}),
+    ...(role !== '' && typeof frontmatter.preset === 'string' && frontmatter.preset !== '' ? { preset: frontmatter.preset } : {}),
+    caseIds: [],
+    ...(typeof frontmatter.reqId === 'string' && frontmatter.reqId !== '' ? { reqId: frontmatter.reqId } : {}),
+    ...(strings(frontmatter.reqIds, 10).length === 0 ? {} : { reqIds: strings(frontmatter.reqIds, 10) }),
+    ...(steps.length === 0 ? {} : { steps }),
+    ...(steps.length > 0 && Number.isSafeInteger(frontmatter.stepsDone) ? { stepsDone: Math.max(0, Math.min(steps.length, frontmatter.stepsDone)) } : {}),
+    ...(frontmatter.chore === true ? { chore: true } : {}),
+    ...(typeof frontmatter.choreReason === 'string' && frontmatter.choreReason !== '' ? { choreReason: frontmatter.choreReason } : {}),
+    dependsOn: [],
+    childSessionIds: [],
+    children: [],
+    ...(Object.keys(result).length === 0 ? {} : { result }),
+    timeline: [],
+    createdAt,
+    updatedAt: at,
+  }
+  timeline(task, 'restored', 'orchestrator', `Restored from the project journal (${String(frontmatter.id ?? frontmatter.boardId ?? '')})`)
+  return task
 }
 
 /**
@@ -1026,6 +1094,58 @@ export function reconcileTasks(board, limit = 120, options = {}) {
     result.ids.push(task.id)
   }
   return result
+}
+
+/**
+ * Release role rows whose recorded child the RUNTIME proves it no longer holds.
+ *
+ * WHY THIS EXISTS. `childEnded` is the live path, and it never fires for a child that died with
+ * its chat or with the Host: the row keeps `status: active` and `currentTaskId`, so the
+ * delegator reads a dead child as a busy socket. Measured 2026-12-02: BACKEND child 65173473
+ * died in a restart without an ending event, its task row stayed `active` and the next
+ * delegation of that task was told the role was still running it.
+ *
+ * WHAT IT MAY DECIDE. Only what the runtime proves: a row is released when the runtime answers
+ * "gone" for its session AND the row still claims work. A child in neither the registry nor the
+ * roster is one the runtime holds no session for, so no `subagent/end` will ever arrive for it.
+ * A runtime that cannot answer (no agents service, a registry without a roster) proves nothing
+ * and every row is left exactly as it was - the ledger never invents a liveness flag.
+ *
+ * WHAT IT CANNOT SEE. A child still running in ANOTHER process on the same workspace is not in
+ * this runtime's registry either, so its row is released here as well - the ledger has no
+ * cross-process view, and `reconcileTasks` above carries the same limitation for task rows.
+ *
+ * HOW IT RELEASES. The way `childEnded` does: `status: sleeping`, `currentTaskId: null`. The
+ * `sessionId` stays, so the role's recorded session is still what a same-task delegation
+ * continues (the reuse rule reads the row, not the runtime).
+ *
+ * @param board - Parsed board; mutated in place.
+ * @param gone - `(childId) => boolean`, true only when the runtime proves it holds no such child.
+ * @returns The released rows as `{sessionId, role, taskId}`, so a caller can quote them.
+ */
+export function releaseGoneAgents(board, gone) {
+  const released = []
+  const rows = Array.isArray(board?.agents) ? board.agents : []
+  for (const agent of rows) {
+    if (agent === null || typeof agent !== 'object') continue
+    const sessionId = typeof agent.sessionId === 'string' ? agent.sessionId : ''
+    if (sessionId === '') continue
+    const taskId = typeof agent.currentTaskId === 'string' ? agent.currentTaskId : ''
+    // A row that claims no work is already free; releasing it would be a write with no news.
+    if (agent.status !== 'active' && taskId === '') continue
+    let vanished = false
+    try {
+      vanished = typeof gone === 'function' && gone(sessionId) === true
+    } catch {
+      vanished = false
+    }
+    if (!vanished) continue
+    released.push({ sessionId, role: typeof agent.role === 'string' ? agent.role : '', taskId })
+    agent.status = 'sleeping'
+    agent.currentTaskId = null
+    agent.updatedAt = now()
+  }
+  return released
 }
 
 /**
@@ -1756,10 +1876,86 @@ function createService(config, logger, hooks = {}) {
   const reconcileBoard = (cwd) => {
     const out = mutate(cwd, (board) => {
       const result = reconcileTasks(board, timelineLimit, { gone: runtimeGone })
-      return { changed: result.fixed > 0, value: { ok: true, ...result } }
+      // THE ROLE ROW IS THE LEASE, NOT A HISTORY NOTE. `reconcileTasks` settles the TASK; the
+      // row that leased the dead child keeps `currentTaskId` and reads as a busy socket to the
+      // next delegation, so the same load releases it with the same runtime proof.
+      const released = releaseGoneAgents(board, runtimeGone)
+      return { changed: result.fixed > 0 || released.length > 0, value: { ok: true, ...result, released } }
     })
     if (out?.ok === true && Array.isArray(out.ids) && out.ids.length > 0) mirrorByIds(cwd, out.ids)
     return out
+  }
+
+  /**
+   * THE JOURNAL RESTORE. The journal is durable and the board is its view, so a TASK the journal
+   * still holds open while the board has no row is brought back on the load pass (CT-RESTORE in
+   * docs/ARCHITECTURE.md). `hooks.journalTasks` lists the journal's TASK summaries and
+   * `hooks.journalTask` reads the fields of one; the board WRITES nothing back to the journal.
+   *
+   * ONLY MISSING ROWS ARE ADDED, in ONE mutate under the board lock: a row the board already has
+   * is neither overwritten nor resurrected when the journal later says done/cancelled, a TASK
+   * with no `boardId` never had a board row, and done/cancelled TASKs are closed by their own
+   * status. The full record of each missing row is read BEFORE the lock (the journal read is
+   * async and the board lock must not be held across it); inside the lock the presence check is
+   * repeated, so two processes restoring the same workspace add the row once.
+   *
+   * NOTHING TO RESTORE WRITES NOTHING: an empty board stays absent and a second load over a
+   * restored board takes no lock at all.
+   */
+  const restoredPaths = new Map()
+  const restoreOnLoad = (cwd) => {
+    let path
+    try {
+      path = pathFor(cwd)
+    } catch {
+      return undefined
+    }
+    const pending = restoredPaths.get(path)
+    if (pending !== undefined) return pending
+    const run = async () => {
+      let rows = []
+      try {
+        const listed = await hooks.journalTasks?.(cwd)
+        rows = Array.isArray(listed) ? listed : []
+      } catch (error) {
+        logger?.warn?.(`taskboard: could not read the project journal for ${path}: ${error instanceof Error ? error.message : String(error)}`)
+        return { restored: 0 }
+      }
+      const candidates = rows.filter((row) => typeof row?.boardId === 'string' && row.boardId !== '' && RESTORABLE_STATUSES.includes(row.status))
+      if (candidates.length === 0) return { restored: 0 }
+      const present = new Set(readBoard(path).tasks.map((task) => task?.id))
+      const missing = candidates.filter((row) => !present.has(row.boardId))
+      if (missing.length === 0) return { restored: 0 }
+      const records = []
+      for (const row of missing) {
+        const record = await hooks.journalTask?.(cwd, row.id)
+        // A record read after the board key moved is not the row that was listed.
+        if (record === null || record === undefined || record.frontmatter?.boardId !== row.boardId) continue
+        records.push(record)
+      }
+      if (records.length === 0) return { restored: 0 }
+      const result = mutate(cwd, (board) => {
+        const known = new Set(board.tasks.map((task) => task?.id))
+        let added = 0
+        for (const record of records) {
+          const task = restoredTask(record)
+          if (task.id === '' || known.has(task.id)) continue
+          known.add(task.id)
+          board.tasks.push(task)
+          added += 1
+        }
+        return { changed: added > 0, value: { restored: added } }
+      })
+      const restored = Number.isSafeInteger(result?.restored) ? result.restored : 0
+      if (restored > 0) logger?.info?.(`taskboard: restored ${restored} open task row(s) from the project journal into ${path}`)
+      return { restored }
+    }
+    const promise = run().catch((error) => {
+      logger?.warn?.(`taskboard: the journal restore of ${path} failed: ${error instanceof Error ? error.message : String(error)}`)
+      return { restored: 0 }
+    })
+    restoredPaths.set(path, promise)
+    return promise
   }
 
   /**
@@ -1782,8 +1978,9 @@ function createService(config, logger, hooks = {}) {
     swept.add(path)
     try {
       reconcileBoard(cwd)
-      // The register check rides the same once-per-process load: it is the half of the mirror
-      // that heals a divergence no retry could see (the write never happened at all).
+      // The restore and the register check ride the same once-per-process load: together they
+      // heal a board that lost rows and a TASK whose last write never reached the journal.
+      restoreOnLoad(cwd)
       hooks.onLoad?.(cwd)
     } catch (error) {
       logger?.warn?.(`taskboard: the load-time sweep of ${path} failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -1803,6 +2000,22 @@ function createService(config, logger, hooks = {}) {
       return readBoard(pathFor(cwd)).tasks
         .filter((task) => all || chatId === '' || chatOf(task) === chatId)
         .map(summary)
+    },
+    /**
+     * Wait for the load-time restore of this workspace, starting the load pass if this process
+     * has not loaded the board yet. The panel's first action after a lost board must find the
+     * row the journal still holds instead of `not_found`, so the `/taskboard` command awaits
+     * this before it applies its operation; a read-only caller may keep the synchronous read
+     * and see the restored rows on its next poll.
+     */
+    async whenRestored(cwd) {
+      try {
+        sweepOnLoad(cwd)
+        const pending = restoredPaths.get(pathFor(cwd))
+        if (pending !== undefined) await pending
+      } catch (error) {
+        logger?.warn?.(`taskboard: waiting for the journal restore failed: ${error instanceof Error ? error.message : String(error)}`)
+      }
     },
     /** Persistent specialists for one workspace, with stale/orphan flags. */
     /**
@@ -1829,6 +2042,11 @@ function createService(config, logger, hooks = {}) {
     findAgent(cwd, role, chatId) {
       const wanted = typeof role === 'string' ? role.trim().toLowerCase() : ''
       if (wanted === '') return undefined
+      // THE DELEGATION IS A LOAD TOO. A delegation can be the first read of a board in a fresh
+      // process, and the row it reads decides reuse: without the sweep a dead child's row still
+      // reads busy and the delegator is told to wait for a session that will never speak again.
+      // The sweep is once per process and path, so this costs one write at most.
+      sweepOnLoad(cwd)
       const rows = annotateAgents(readBoard(pathFor(cwd)), staleAfterMs)
       const scoped = typeof chatId === 'string' && chatId !== ''
       return rows.find((agent) => agent.role.trim().toLowerCase() === wanted
@@ -1988,7 +2206,7 @@ function createService(config, logger, hooks = {}) {
       const chore = input?.chore === true
       const choreReason = typeof input?.choreReason === 'string' ? input.choreReason.trim() : ''
       if (typeof hooks.mirrorActive === 'function' && hooks.mirrorActive() && reqIds.length === 0 && !(chore && choreReason !== '')) {
-        if (input?.waiver === undefined) return { ok: false, code: 'req_required', message: 'a task needs reqIds (the REQs it covers) or reqId (one REQ), or chore:true with a non-empty choreReason; or an explicit waiver {reason, by: "human"}' }
+        if (input?.waiver === undefined) return { ok: false, code: 'req_required', message: 'a task needs reqIds (the REQs it covers) or reqId (one REQ); or chore:true with a non-empty choreReason (side work); or a new requirement with capability and newRequirementWhy through analysis_upsert. Three exits: attach to an existing requirement, record side work with a reason, or justify the new requirement. An explicit waiver {reason, by: "human"} is the last resort.' }
         const waived = waiverRefusal('req_required', input.waiver)
         if (waived !== null) return waived
         if (validWaiver(input?.waiver) && typeof hooks.waive === 'function') hooks.waive(cwd, 'req_required', input.waiver, { title })
@@ -2887,14 +3105,51 @@ function createService(config, logger, hooks = {}) {
       }
       return { ok: errors.length === 0, stopped, errors, ...(errors.length === 0 ? {} : { code: 'interrupt_failed' }) }
     },
-    /** Remove a task from the ledger; linked child sessions keep running. */
-    remove(cwd, input) {
+    /**
+     * Remove a task from the ledger; linked child sessions keep running.
+     *
+     * THE JOURNAL ROW IS CLOSED FIRST. The board is a view of the journal, and the journal has no
+     * deletion - a status is its only vocabulary for the end of a task. Removing only the board
+     * row would make the next load restore the row as if the work were still open. So the TASK
+     * that mirrors this row is written to a terminal status before the row leaves the board: the
+     * row's own `done` when it was accepted, `cancelled` when it is dropped. A TASK that is
+     * already terminal is not rewritten, and a TASK with no open row is nothing to close. A
+     * refused mirror refuses the removal, because removing anyway would resurrect the row.
+     */
+    async remove(cwd, input) {
       const id = typeof input?.id === 'string' ? input.id : ''
       const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
+      const current = readBoard(pathFor(cwd)).tasks.find((entry) => entry?.id === id)
+      if (current === undefined) return { ok: false, code: 'not_found' }
+      if (!writable(current, chatId, input?.actor, input?.scope)) return { ok: false, code: 'other_chat', chatId: chatOf(current) }
+      if (typeof hooks.journalTasks === 'function' && typeof hooks.mirror === 'function') {
+        let open = []
+        try {
+          open = await hooks.journalTasks(cwd)
+        } catch (error) {
+          // The journal decides whether a TASK is still open; when it cannot be read the removal
+          // cannot prove the row is closed, so the failure is reported rather than hidden.
+          logger?.warn?.(`taskboard: could not read the project journal before removing ${id}: ${error instanceof Error ? error.message : String(error)}`)
+          open = []
+        }
+        const register = (Array.isArray(open) ? open : []).find((row) => row?.boardId === id)
+        if (register !== undefined) {
+          const closed = { ...current, status: displayStatus(current.status) === 'done' ? 'done' : 'cancelled' }
+          const mirrored = await hooks.mirror(cwd, closed)
+          if (mirrored !== undefined && mirrored !== null && mirrored.ok === false) {
+            return {
+              ok: false,
+              code: mirrored.code ?? 'mirror_failed',
+              message: `the TASK ${String(register.id ?? '')} could not be closed in the project journal; the task is not removed`,
+              task: current,
+            }
+          }
+        }
+      }
       return mutate(cwd, (board) => {
         const index = board.tasks.findIndex((entry) => entry.id === id)
         if (index === -1) return { value: { ok: false, code: 'not_found' } }
-        if (!writable(board.tasks[index], chatId, input?.actor)) return otherChat(board.tasks[index])
+        if (!writable(board.tasks[index], chatId, input?.actor, input?.scope)) return otherChat(board.tasks[index])
         const [task] = board.tasks.splice(index, 1)
         for (const childId of task.childSessionIds ?? []) {
           const links = (childLinks.get(childId) ?? []).filter((entry) => !(entry.cwd === cwd && entry.id === id))
@@ -3273,6 +3528,39 @@ export function apply(ctx, config = {}) {
     if (repaired > 0) ctx.logger?.info?.(`taskboard: the startup register check re-mirrored ${repaired} of ${checked} task row(s)`)
     return { checked, repaired }
   }
+  /**
+   * THE JOURNAL AS A READ-ONLY SOURCE FOR THE BOARD'S LOAD PASS (CT-RESTORE). The board is a view
+   * of the journal; when its own file lost the row, the load pass brings the open TASK back.
+   * `journalTasks` lists one summary row per TASK - enough to pick the open ones and to skip the
+   * closed - and `journalTask` reads the fields the board row needs (the objective body, scope,
+   * acceptance, steps, result). A TASK with no `boardId` was never on a board, and a done or
+   * cancelled one is closed by its own status: neither is restorable. Nothing here writes.
+   */
+  const stateOf = (cwd) => {
+    const core = coreOf()
+    if (core === undefined || core === null) return undefined
+    const state = typeof core.open === 'function' ? core.open(cwd) : core
+    return state === null || state === undefined ? undefined : state
+  }
+  const journalTasks = async (cwd) => {
+    const state = stateOf(cwd)
+    if (state === undefined || typeof state.list !== 'function') return []
+    const listed = await state.list('task')
+    return Array.isArray(listed?.rows) ? listed.rows : []
+  }
+  const journalTask = async (cwd, id) => {
+    const state = stateOf(cwd)
+    if (state === undefined || typeof state.get !== 'function') return null
+    try {
+      const record = await state.get(id)
+      if (record === null || record === undefined || record.ok === false) return null
+      const frontmatter = record.frontmatter
+      if (frontmatter === null || typeof frontmatter !== 'object') return null
+      return { frontmatter, body: typeof record.body === 'string' ? record.body : '' }
+    } catch {
+      return null
+    }
+  }
   const service = createService(config, ctx.logger, {
     rootOf,
     /**
@@ -3307,6 +3595,9 @@ export function apply(ctx, config = {}) {
         ctx.logger?.warn?.(`taskboard: the startup register check failed: ${error instanceof Error ? error.message : String(error)}`)
       })
     },
+    // The load-time restore reads the journal through these; the board never writes it.
+    journalTasks,
+    journalTask,
     /**
      * WHAT THE RUNTIME HOLDS, per linked child: `'running'`, `'idle'`, `'gone'`, or `undefined`
      * when it cannot answer.
@@ -3599,7 +3890,14 @@ export function apply(ctx, config = {}) {
       reason: { type: 'string', description: 'Why the task is blocked. Required when moving it to blocked, and a BLANK reason on a blocked task is refused (needs_reason) - omit the field to keep the current one.' },
       title: { type: 'string', description: 'New title.' },
       objective: { type: 'string', description: 'New objective.' },
-      scope: { type: 'array', items: { type: 'string' }, description: 'New scope list.' },
+      // ONE KEY, TWO SHAPES, AND THE KEY IS NAMED ONCE. The list is the column; the string
+      // 'workspace' is the root's widening route to another chat's task (the same word
+      // task_note/task_cancel/task_close take). Declared as oneOf so the two meanings share
+      // one declaration instead of two keys where the later one silently shadowed the array.
+      scope: {
+        oneOf: [{ type: 'array', items: { type: 'string' } }, { type: 'string', enum: ['workspace'] }],
+        description: 'New scope list. The string "workspace" instead lets a ROOT agent write a task another chat created (the ledger is one per workspace); refused for child sessions.',
+      },
       nonScope: { type: 'array', items: { type: 'string' }, description: 'New non-scope list.' },
       acceptance: { type: 'array', items: { type: 'string' }, description: 'New acceptance list.' },
       resultSummary: { type: 'string', description: 'Result summary.' },
@@ -3620,7 +3918,6 @@ export function apply(ctx, config = {}) {
       reviewResults: { type: 'array', items: { type: 'object', properties: { taskId: { type: 'string' }, verdict: { type: 'string', enum: ['pass', 'fail'] }, findings: { type: 'array', items: { type: 'string' } }, evidence: { type: 'array', items: { type: 'string' } } }, additionalProperties: false, description: 'The per-task verdict of a batch review: one entry for every reviewedTaskIds entry. The review task closes only when every reviewed task has a verdict.' } },
       caseIds: { type: 'array', items: { type: 'string' }, description: 'The case ids this task owes for acceptance. Use it to attach a case that case_record could not link (no taskboard mounted at write time) or to detach one. An empty list means the task owes no case.' },
       chore: { type: 'boolean' }, choreReason: { type: 'string' },
-      scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent write a task another chat created (the ledger is one per workspace). Refused for child sessions." },
     },
     output: out(),
     async execute(args, exec) {
@@ -3628,6 +3925,9 @@ export function apply(ctx, config = {}) {
       if (widened.refused !== undefined) return Promise.resolve(widened.refused)
       const patch = {}
       for (const key of TASK_UPDATE_FIELDS) {
+        // `scope` is the list (a column) or the widening string (a permission). Only the array
+        // is a column value; the string travelled to workspaceScope above.
+        if (key === 'scope' && args[key] !== undefined && !Array.isArray(args[key])) continue
         if (args[key] !== undefined) patch[key] = args[key]
       }
       if (args.resultSummary !== undefined || args.resultEvidence !== undefined || args.resultArtifacts !== undefined || args.resultDecisions !== undefined || args.resultRisks !== undefined) {
@@ -3764,10 +4064,13 @@ export function apply(ctx, config = {}) {
       ids: { type: 'array', items: { type: 'string' }, description: 'Task ids for a batch cancel: one ledger write, per-task results, partial by design.' },
       reason: { type: 'string', description: 'Why the work is being dropped, in one line. Shared by a batch and kept on every result and timeline.' },
       force: { type: 'boolean', description: 'Skip the child interrupt and mark linked children settled; only for a row whose sessions no longer exist (artifact cleanup). The owner asserts the work is dropped.' },
+      scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent cancel a task another chat created (the ledger is one per workspace). Refused for child sessions." },
     },
     output: out(),
     execute(args, exec) {
-      const base = { parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' }
+      const widened = workspaceScope(args, exec)
+      if (widened.refused !== undefined) return Promise.resolve(widened.refused)
+      const base = { parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator', ...(widened.scope === undefined ? {} : { scope: widened.scope }) }
       if (Array.isArray(args.ids)) {
         return Promise.resolve(service.cancelMany(workingDir(exec.agent), { ...base, ids: args.ids, reason: args.reason }))
       }
@@ -3803,9 +4106,12 @@ export function apply(ctx, config = {}) {
           },
         },
       },
+      scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent close a task another chat created (the ledger is one per workspace). Refused for child sessions." },
     },
     output: out(),
     execute(args, exec) {
+      const widened = workspaceScope(args, exec)
+      if (widened.refused !== undefined) return Promise.resolve(widened.refused)
       const result = {}
       for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks']) {
         const source = 'result' + key.slice(0, 1).toUpperCase() + key.slice(1)
@@ -3815,6 +4121,7 @@ export function apply(ctx, config = {}) {
         parentSessionId: exec.agent?.id,
         chatId: rootOf(exec.agent?.id),
         actor: 'orchestrator',
+        ...(widened.scope === undefined ? {} : { scope: widened.scope }),
         ...(Object.keys(result).length === 0 ? {} : { result }),
         ...(Array.isArray(args.results) ? { results: args.results } : {}),
       }
@@ -3861,10 +4168,14 @@ export function apply(ctx, config = {}) {
       } catch {
         return { kind: 'error', text: 'taskboard: expected a JSON operation' }
       }
+      const cwd = workingDir(invocation.agent)
       try {
+        // THE FIRST ACTION AFTER A LOST BOARD FINDS ITS ROW: the load-time restore is awaited,
+        // so `get`/`update` do not answer not_found for a row the journal still holds.
+        await service.whenRestored(cwd)
         // `owner-status` mirrors the row and writes the state journal before it answers, so
         // this one op is awaited; the others keep their synchronous result.
-        const result = await service.applyOp(workingDir(invocation.agent), op, 'human', invocation.agent?.id)
+        const result = await service.applyOp(cwd, op, 'human', invocation.agent?.id)
         if (result?.ok === false) {
           const details = []
           if (result.code) details.push(result.code)

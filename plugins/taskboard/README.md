@@ -40,7 +40,11 @@ only when the child actually finished; a `stopReason` of `error`/`aborted`/`inte
 `cancelled`/`timeout`/`failed` parks it in `blocked` with that reason and a `child_failed`
 timeline entry. `reconcile(cwd)` (also `applyOp {op: "reconcile"}`) settles `active` rows the
 ledger can prove have no running child: every linked child has a settled `children[]` entry; a
-child with no entry, or one still `active`/`paused`, is left alone and counted.
+child with no entry, or one still `active`/`paused`, is left alone and counted. The same pass
+releases the ROLE row whose child the runtime proves it no longer holds (`status: sleeping`,
+`currentTaskId: null`, the `sessionId` kept): without it a child that died with its process
+keeps reading as a busy specialist to the next delegation. The answer names what it released in
+`released`.
 
 ## The project-state mirror
 
@@ -54,6 +58,20 @@ know the task but not its executor. A field the panel clears (a removed scope li
 as an empty list, which the state core reads as a clear, not as "keep the old value". Without
 the core the ledger behaves exactly as before; the requirement gate (`req_required`) exists
 only when the core is mounted.
+
+**The board restores a row the journal still holds open.** The journal is the durable owner of a
+task and the board is its view, so the first load of a workspace (the same once-per-process pass
+that reconciles `active` rows) reads the journal's open TASK rows — `open`, `active`, `review`,
+`blocked` — and adds the ones the board does not have, in one locked write with `revision: 1`, one
+`restored` timeline record per row and no write back to the journal. A row the board already has is
+never overwritten; a closed TASK (`done`, `cancelled`) and a TASK with no `boardId` are not
+restored; a load with nothing to restore writes nothing. The restored row has no chat (the journal
+does not store one): the root reaches it with `scope: "workspace"` on `task_update`, `task_note`,
+`task_close` and `task_cancel`, and the human through the panel, whose `/taskboard` command waits
+for a restore already started. `task_remove` writes the terminal status to the mirrored TASK first
+— `done` for an accepted row, `cancelled` otherwise — because the journal has no deletion and the
+next load would otherwise bring the row back; a TASK already terminal is left as it is, and a
+refused mirror refuses the removal.
 
 **Liveness is not the task status.** A task is `active` from the moment a child is linked until
 it is accepted, so `status` cannot say whether anybody is working right now. `task_list` and
@@ -94,7 +112,7 @@ and the human's panel reach the same service. Every refusal is a value with a na
 | `use_resume` | any move out of `paused` through an ordinary update |
 | `needs_review` | `task_close` on a task that is not in review |
 | `needs_result` | also `task_close` on a task whose result has no summary — the child settling is not an acceptance |
-| `req_required` | `task_create` with the project-state core mounted and neither a `reqId` nor `chore: true` with a non-empty `choreReason`; the task is not written |
+| `req_required` | `task_create` with the project-state core mounted and no basis: no `reqId`/`reqIds`, no `chore: true` with a non-empty `choreReason`, and no new requirement with `capability`/`newRequirementWhy`; the refusal names the three exits and the task is not written |
 | `initial_status` | `task_create` with any status other than `open` (or `blocked` with its reason); a task is born open |
 | `needs_revision` | a command-path write without the `expectedRevision` it read |
 | `terminal` | any move out of `done` or `cancelled` |

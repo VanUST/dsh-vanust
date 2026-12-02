@@ -80,6 +80,7 @@
  *     when that update refuses. A task can no longer sit in `ready` saying only "Created".
  */
 
+import { createRequire } from 'node:module'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 // THE ACTIVATION FORM LIVES IN ONE PLACE (harness-seam.mjs): this file passes the facts of a
 // delegation and never names a spec field. Kept re-exported for scripts/dsh-migration-proof.mjs,
@@ -449,7 +450,9 @@ export const ROOT_COMMON_POLICY = `## Working policy (deployment)
 
 **Report once, when the work is done.** A human who walked away reads the last message, not the seven before it, so an intermediate summary is tokens and attention spent twice. While a turn is still running, the taskboard note and the tool output are the record; write the report when the work is finished. A goal that continues on its own does not get a report per round either - one, at the end.
 
-**Batch the work; the task is the unit of acceptance.** One task covers a batch of steps or several requirements: pass \`reqIds\` and \`steps\` to \`task_create\` and the board shows \`done/total\`. A micro-edit inside an open task updates THAT task — no new task, no new \`reqId\`. Several tasks of one kind form a batch: they keep their own acceptance and evidence, and the full gate runs ONCE at the boundary of the batch, not after every edit: a green run per keystroke buys nothing and costs the turn. A one-line change or a question is not delegated: make it inline and keep the speed.`
+**Batch the work; the task is the unit of acceptance.** One task covers a batch of steps or several requirements: pass \`reqIds\` and \`steps\` to \`task_create\` and the board shows \`done/total\`. A micro-edit inside an open task updates THAT task — no new task, no new \`reqId\`. Several tasks of one kind form a batch: they keep their own acceptance and evidence, and the full gate runs ONCE at the boundary of the batch, not after every edit: a green run per keystroke buys nothing and costs the turn. A one-line change or a question is not delegated: make it inline and keep the speed.
+
+Never print a credential: do not read or echo \`$DSH_HOME/.credentials.yaml\`, \`.env\` values, tokens or API keys. Name the key (\`KIMI_CODING_API_KEY\`), never its value. A secret pasted into a report is persisted in the session journal and travels with it.`
 
 /**
  * The work-in-flight ceiling for one chat's board.
@@ -492,6 +495,10 @@ That ledger is not bookkeeping for delegation: it is the record that outlives th
 
 **The board has a work-in-flight ceiling.** While this chat's board holds more than ${BOARD_WIP_LIMIT} unclosed tasks — done and cancelled do not count — \`delegate_task\` refuses a NEW task for an executor with \`board_limit\` and allows only the two checkers, TESTER and CRITIC. An attach to an already open task with taskId is allowed — the ceiling is on new work, not on finishing what is open. The ceiling is about verification debt, not throughput: each change must be proved working before the next one starts (minimal viable change), and the refusal shows separately how many rows are waiting for acceptance (status review). Close or cancel settled work before adding more.
 
+**Evidence debt is a gate.** The Analysis Record counts the requirements still \`planned\`; while that number is over its threshold and the latest traced task close proved none, \`delegate_task\` refuses a NEW L1/L2 task with \`debt_limit\` and names the three oldest with the two ways out: prove one with its evidence, or defer it with a reason. An attach, TESTER, CRITIC and the read-only presets pass. The owner alone can waive one delegation with \`debtWaiver {reason, by:"human"}\`, and the waiver is written to the state journal.
+
+**The ledger has three kinds of work and one source.** A task on the board is a step that ends; a requirement in an Analysis Record is a capability that stays true; side work is a \`chore\` with a reason. (a) **A requirement comes only from the owner.** That rule is recorded, not yet enforced: the record schema has no \`source\` field (FR4 of \`requirement-or-task\` is deferred), so YOU hold it - a requirement you add must quote the owner's words verbatim in its text or in the record's \`requestedSolution\`, and the agent's reading of a task is a task, not a requirement. What the write does enforce is \`capability\` (who can do what, without file names or commands) and, on a record that already has requirements, \`newRequirementWhy\` naming the existing requirement it is not covered by; otherwise attach the task to an existing requirement (\`reqIds\`) or run it as a \`chore\` with \`choreReason\` - three exits, and the refusal names all three. (b) **An initiative is a product area, not a change.** It groups requirements for long-term work; one requirement attaches to an existing initiative instead of creating one (the refusal \`initiative_single_requirement\` is recorded and deferred, FR5, and is not enforced yet). (c) **The plan counts proven capabilities.** A plan item is a requirement with a \`capability\`, the status \`proven\`, AND a standing case: a case that went stale, failing, flaky or superseded without a re-measured green returns the requirement to "remaining" - and a closed task or a chore moves no plan number, while work without a requirement stays on the board. (d) **A requirement is proven by a measured case, not by a closed task.** The TESTER writes the case from the requirement and its criteria, measures a wrong-product red and then the green; a green without a red is not a verification, and a requirement without its case stays \`deferred\` with the reason.
+
 **Stopping work.** \`task_cancel\`, \`task_pause\` and \`task_close\` interrupt every linked child before they change the task, and \`task_stop\` force-stops one task's children (or one \`sessionId\`) without changing the task status. A refused interrupt leaves the task where it was and names the child. The owner can stop the same children from the Tasks panel: a subagent belongs to both the orchestrator and the human, and both have the authority.
 
 **Parallel work must not interrupt a running agent.** A file, a contract, a seat and the RUNNING DEPLOYMENT are the four things that serialise work, and an order that ignores one of them is not parallel, it is destructive. The deployment is one lane: DEVOPS owns it, one live deployment task per chat is the rule (\`delegate_task\` refuses a second with \`devops_lane_busy\` and names the open one), and everything that touches no file, contract, seat or runtime may run at once. Before you delegate a restart, a version switch or a cleanup, read the board for tasks whose \`runningChildSessionIds\` is not empty: those children die with the runtime, and the version they measured stops being the version that runs. Let them settle, or stop them deliberately with \`task_stop\`, and name in the brief the stand, the port, the version it replaces and what must be left running. **Scope is the claim:** \`delegate_task\` refuses a task whose scope names a file another active task already claims - the same file, or a directory that contains it - with \`scope_overlap\`, so write the scope as paths (a file with its extension, a directory with its trailing slash) and put the prose after them; two agents on different files may run together, two on one file never do.
@@ -500,7 +507,7 @@ That ledger is not bookkeeping for delegation: it is the record that outlives th
 
 **Bigger than one sitting** — more than one file or subsystem, research then implementation then review, more than roughly fifteen minutes, or the human asks for a project, feature, migration, audit or setup:
 
-1. If a material decision is ambiguous, load \`grilling\` and run one round (frontier only, recommendation beside each question), then wait. Do not grill a specified task.
+1. If a material decision is ambiguous, load \`grilling\` (the superpowers \`grill-me\` procedure: interview the owner in rounds over the decision frontier, a recommendation beside each question) and run one round, then wait. Do not grill a specified task.
 2. Create a goal with \`create_goal\`, and break the work into tasks: the goal is the objective, the tasks are what the panel shows and what can be delegated.
 3. Create the rows once, then delegate them in batches into one seat per role: the first brief starts that role's session and every further row attaches to the SAME live session with \`taskId\` - one brief per row, sent once that seat has settled. Several tasks of one kind go to ONE agent whose role fits, and that is the default, not an optimisation: a fresh child per row pays the whole context cost again for nothing, and each row still keeps its own acceptance and evidence. Start every task that touches nothing in common with the others together; the only things that serialise work are a shared file, a shared contract, a shared seat or the shared runtime (the running server, its port, the installed version and its state), and you name which one when you order the batch. Each brief must be self-contained and name its non-scope. Never delegate final integration or the human's judgment.
 4. Use \`workflow\` for deterministic fan-out with structured results. There is no two-child cap, but each parallel child is a full agent turn: fan out as wide as the work justifies and no wider, and prefer one child doing several steps over several children doing one step each.
@@ -547,7 +554,10 @@ You are a delegated specialist. Do exactly the task brief you received.
 - **How your result is accepted.** The orchestrator owns acceptance and closes the task: your result is accepted when a run you can quote shows the product doing what the brief asked and every acceptance criterion in the brief is met by that evidence - not when the report says it is done, and not by the size of the diff; name what you could not verify.
 - Write in the project's words: the vocabulary is \`docs/TERMINOLOGY.md\` when the workspace has one, otherwise the project's own docs and the brief's terms. Do not coin names, abbreviations or compounds; paths, tool ids and codes are evidence, not subject words. Your report is read by someone who has not seen your code.
 - **If a document this policy names is absent, say so and use the brief.** A workspace without \`docs/GUIDE.md\`, \`docs/TERMINOLOGY.md\` or \`docs/ARCHITECTURE.md\` is normal: name the absence in one line and work from the brief, the task and the project's own files. Do not go looking for those rules in \`node_modules/@cc/*\` - those are the kit's own sources and its callers' implementation, not this project's documentation - and do not invent a rule to fill the gap. If the project has \`docs/GUIDE.md\` (navigation), \`docs/ARCHITECTURE.md\` (boundaries, owners, contracts, invariants) or \`docs/TERMINOLOGY.md\` (the words), read them before your first change: they are the way into a project you have not seen, and you do not create them - bootstrapping them is the orchestrator's job in a project that has none.
-- **Some of the tools in your header are the HOST's, not your role's**: the MCP bridge (mcp__godot__*, mcp__playwright__*), Hindsight memory, the taskboard and the skills library are mounted at the host and inherited by every preset, so they do not widen the composition your role deliberately chose. Use them for the brief's work, and do not reach for one to do a job your role was given no tool for (a reviewer has read and bash but no write/edit).
+- Some tools in your header come from the HOST, not from your preset: the MCP bridge (mcp__godot__*, mcp__playwright__*), Hindsight memory, the taskboard and the skills library. They are callable and you may use them when the brief needs them; their presence does not mean your role owns that job. Only a tool that is ABSENT from your header is a reason to stop and report.
+- Never print a credential: do not read or echo \`$DSH_HOME/.credentials.yaml\`, \`.env\` values, tokens or API keys. Name the key (\`KIMI_CODING_API_KEY\`), never its value. A secret pasted into a report is persisted in the session journal and travels with it.
+- If your role has no write/edit tool (gatherer, reviewer, critic), your shell is read-only too: no redirects into the workspace, no \`git checkout\`/\`stash\`/\`clean\`/\`reset\`, no package install, no mutation of a live service. Work on a disposable copy under /tmp.
+- When a tool refuses, the refusal names the rule and the next step. Do that step. Do not retry the same call, do not work around it, and do not report "blocked" before you have tried the named step. If the refusal names no step, quote its code verbatim in your report.
 - **No speculative tests: observe first, then persist the case.** Prove behaviour by running the product; when the behaviour is worth keeping, record it in the case library with \`case_record\` where your tool set has it, and when it does not, state the observation in your report (the steps, the expected outcome and the run you made) so the orchestrator records it; measure the red and then the green with \`case_run\` where you have it, and run \`case_gate\` where you have it, and otherwise the acceptance decision is the orchestrator's: a case is acceptance evidence for a task only when a measured run exists and neither its author nor its runner is the implementer, so a case you wrote for your own work (purpose \`implementation\`) never closes it. A behaviour that cannot be automated is recorded with its steps, expected outcome and a named reason: it keeps the requirement and is not evidence. Do not write a test to guess at behaviour.
 - Use \`task_note\` for significant findings and \`task_get\` to re-read your task. The orchestrator owns acceptance and the final report.
 - BEFORE you report the task done, close the loop on what the work taught. If it produced a procedure that is not obvious from the code - a build incantation, a trap, an order of operations that cost a retry - call \`skill_inventory\`; if nothing covers it, call \`skill_evolve\` with the exact steps, the failure it prevents and this task as the evidence. Never record trivia, one-off facts or a secret. A task that found nothing reusable simply reports that; do not invent a skill to look productive.`
@@ -620,11 +630,33 @@ export function contractBlock(task) {
   return `${lines.join('\n')}\n`
 }
 
+/**
+ * The required-output block for a preset, from the ONE owner of the form:
+ * plugins/delegation-brief/lib/required-output.mjs. Two specifiers because this file runs in two
+ * layouts: an installed profile resolves the package name through node_modules/@cc, a kit
+ * checkout resolves the sibling plugin directory. An unknown preset is not an error - the owner
+ * returns the general form.
+ */
+const requireFromHere = createRequire(import.meta.url)
+
+function requiredOutputSection(preset) {
+  for (const specifier of ['@cc/dsh-delegation-brief/lib/required-output.mjs', '../delegation-brief/lib/required-output.mjs']) {
+    try {
+      return requireFromHere(specifier).requiredOutputSection(preset)
+    } catch (error) {
+      const code = error === null || error === undefined ? '' : error.code
+      if (code !== 'MODULE_NOT_FOUND' && code !== 'ERR_MODULE_NOT_FOUND' && code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error
+    }
+  }
+  throw new Error('delegate_task: the required-output map (plugins/delegation-brief/lib/required-output.mjs) is not installed; @cc/dsh-delegation-brief must be installed next to @cc/dsh-orchestrator')
+}
+
 export function renderBrief(task, input, limit = 20000, extra = {}) {
   const list = (label, values) => {
     const entries = Array.isArray(values) ? values.filter((value) => typeof value === 'string' && value.trim() !== '') : []
     return entries.length === 0 ? `${label}: (none stated)\n` : `${label}:\n${entries.map((entry) => `- ${entry}`).join('\n')}\n`
   }
+  const preset = typeof input.preset === 'string' && input.preset !== '' ? input.preset : presetForRole(input.role ?? task.role)
   const brief = `You are a delegated specialist in DeepSeek Harness. Task ${task.id}: ${task.title}
 
 Role: ${input.role ?? task.role ?? 'specialist'}
@@ -635,12 +667,7 @@ ${list('Inputs', input.inputs)}
 ${list('Acceptance (the orchestrator decides)', task.acceptance.map((entry) => entry.text))}
 ${contractBlock(task)}
 ${typeof extra.carryForward === 'string' && extra.carryForward.trim() !== '' ? `\n${extra.carryForward}\n` : ''}
-## Required output
-
-1. Summary — at most ten lines, the outcome first.
-2. Evidence — the commands you ran, their output and exit codes, and the files you changed. A claim without evidence is not a result.
-3. What you skipped or could not verify.
-4. Risks or decisions the orchestrator must know.
+${requiredOutputSection(preset)}
 
 ## Rules
 
@@ -767,6 +794,203 @@ export function childRouteFor(ctx, args, defaults) {
   return { provider, model }
 }
 
+/** Providers whose route is OpenAI: a delegation on one of them pays for an availability probe. */
+const OPENAI_ROUTE_PROVIDERS = new Set(['openai-codex', 'openai'])
+
+/** How long one availability probe may take before the route counts as unavailable. */
+const PROBE_TIMEOUT_MS = 5000
+
+/** Whether one route starts on an OpenAI provider. */
+export function isOpenAiRoute(route) {
+  return OPENAI_ROUTE_PROVIDERS.has(route?.provider)
+}
+
+/**
+ * Ask the model one token, to prove the route the machine is about to use actually answers.
+ *
+ * A stored grant record is not proof: an expired token or an exhausted subscription passes that
+ * check and dies on the child's first request (the 2026-12-01 ARCHITECT failure). The probe is
+ * one minimal request with a hard timeout; anything but a normal finish is a failed probe. A
+ * composition that does not mount the `llm` service skips the probe — it cannot call any model
+ * here, and the delegation must not be refused for the composition's shape.
+ *
+ * @param ctx - Cordis context.
+ * @param route - `{ provider, model }` about to be used.
+ * @param options - `{ timeoutMs }` override for the probe budget.
+ * @returns `{ ok, skipped?, error? }`.
+ */
+export async function probeModelRoute(ctx, route, options) {
+  if (!isOpenAiRoute(route)) return { ok: true, skipped: true }
+  let llm
+  try {
+    llm = ctx?.get?.('llm')
+  } catch {
+    llm = undefined
+  }
+  if (llm === undefined || llm === null || typeof llm.stream !== 'function') {
+    return { ok: true, skipped: true, error: 'llm-unmounted' }
+  }
+  const timeoutMs = Number.isFinite(options?.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : PROBE_TIMEOUT_MS
+  const controller = new AbortController()
+  let timer
+  const timedOut = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      try { controller.abort() } catch { /* abort is best effort */ }
+      resolve({ ok: false, error: 'probe-timeout' })
+    }, timeoutMs)
+    if (typeof timer?.unref === 'function') timer.unref()
+  })
+  const answered = (async () => {
+    try {
+      const stream = llm.stream({
+        provider: route.provider,
+        model: route.model,
+        messages: [{ role: 'user', content: [{ type: 'text', text: 'ping' }] }],
+        maxTokens: 1,
+        signal: controller.signal,
+      })
+      for await (const chunk of stream) {
+        if (chunk?.type !== 'finish') continue
+        const kind = chunk?.reason?.kind
+        if (kind === 'error' || kind === 'aborted') {
+          return { ok: false, error: String(chunk?.reason?.failure?.message ?? kind) }
+        }
+        return { ok: true }
+      }
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: String(error?.message ?? error) }
+    }
+  })()
+  try {
+    return await Promise.race([answered, timedOut])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * Apply the availability probe to a decided route: an OpenAI route the machine cannot serve is
+ * replaced by the configured child route (the deployment's DeepSeek default), and the reason is
+ * carried in the result and written to the log. Every other route passes through untouched.
+ *
+ * @param ctx - Cordis context.
+ * @param decided - the route `delegationRoute` chose, with its `source`.
+ * @param defaults - the configured `{ provider, model }` child route.
+ * @returns The route the child actually starts on.
+ */
+async function withProbe(ctx, decided, defaults) {
+  if (!isOpenAiRoute(decided)) return decided
+  const probe = await probeModelRoute(ctx, decided)
+  if (probe.ok) return decided
+  const fallback = { ...defaults }
+  try {
+    ctx.logger?.warn?.(`orchestrator: ${decided.provider}/${decided.model} failed its availability probe (${probe.error}); the child starts on ${fallback.provider}/${fallback.model}`)
+  } catch {
+    // Logging must not take the delegation down.
+  }
+  return {
+    ...fallback,
+    source: 'probe-fallback',
+    cause: 'provider-unavailable',
+    from: { provider: decided.provider, model: decided.model },
+  }
+}
+
+/**
+ * The route a delegation starts its child on, and where the decision came from.
+ *
+ * An explicit provider/model from the orchestrator WINS: `childRouteFor` has already refused
+ * anything outside the allowed child routes, so this is the caller's choice, not a suggestion.
+ * Without one, the role's own route from `@cc/dsh-role-model` is used — a rule that exists for
+ * the role must not be replaced by the configured default, and the child's first request is
+ * prepared from these options, before `agent/created` could select anything. A role without a
+ * rule keeps the configured default. `source` names which of the four happened so the delegation
+ * result carries the reason.
+ *
+ * THE ROLE'S ROUTE IS THE ONE THE MACHINE CAN START. `startRouteFor` answers the rule's primary
+ * when its provider has a credential record and the rule's fallback when it does not; asking for
+ * the primary here is what started four ARCHITECT children on `openai-codex/gpt-6.2-sol` with no
+ * grant, and the harness could not switch them after the first failed request (the step retries
+ * with its fixed selection). `source: 'role-fallback'` with `cause: 'provider-unavailable'`
+ * records that decision instead of a failed turn.
+ *
+ * @param ctx - Cordis context (for the optional `roleModel` service).
+ * @param args - delegate_task arguments.
+ * @param defaults - the configured `{ provider, model }` child route.
+ * @param preset - the preset the child will run.
+ * @returns `{ provider, model, source, cause? }` with source 'orchestrator' | 'role-rule' |
+ *   'role-fallback' | 'probe-fallback' | 'default'.
+ */
+export async function delegationRoute(ctx, args, defaults, preset) {
+  const provider = typeof args?.provider === 'string' ? args.provider.trim() : ''
+  const model = typeof args?.model === 'string' ? args.model.trim() : ''
+  const route = childRouteFor(ctx, args, defaults)
+  let decided
+  if (provider !== '' || model !== '') {
+    decided = { ...route, source: 'orchestrator' }
+  } else {
+    let roleModel
+    try {
+      roleModel = ctx.get?.('roleModel')
+    } catch {
+      roleModel = undefined
+    }
+    if (typeof roleModel?.startRouteFor === 'function') {
+      let started
+      try {
+        started = await roleModel.startRouteFor(preset)
+      } catch {
+        started = null
+      }
+      if (started !== null && typeof started.provider === 'string' && typeof started.model === 'string') {
+        decided = {
+          provider: started.provider,
+          model: started.model,
+          source: started.source === 'role-fallback' ? 'role-fallback' : 'role-rule',
+          ...(started.cause === undefined ? {} : { cause: started.cause }),
+        }
+      }
+    }
+    if (decided === undefined) {
+      const roleRoute = roleModel?.primaryRouteFor?.(preset) ?? null
+      if (roleRoute !== null && typeof roleRoute.provider === 'string' && typeof roleRoute.model === 'string') {
+        decided = { provider: roleRoute.provider, model: roleRoute.model, source: 'role-rule' }
+      }
+    }
+    if (decided === undefined) decided = { ...route, source: 'default' }
+  }
+  return await withProbe(ctx, decided, defaults)
+}
+
+/**
+ * The task a role row is busy with FOR THIS DELEGATION: '' when the recorded session can take the
+ * brief, otherwise the task id the row is working.
+ *
+ * A ROLE'S SESSION IS A SOCKET, NOT A QUEUE. While it is still running ANOTHER task, a second
+ * brief delivered to it is executed INSIDE the first task's turn: measured 2026-11-12, a ledger
+ * brief landed in the child working the stored band, and neither the timeline nor the interrupt
+ * could tell the two apart afterwards.
+ *
+ * THE SAME TASK IS A CONTINUATION, NOT A SECOND BRIEF. A child that dies without an ending event
+ * leaves its role row `active` with `currentTaskId` (measured 2026-12-02: BACKEND 65173473
+ * after a restart), and re-delegating that task is the work resuming, not a second brief: the row
+ * names this very task, so the socket is free for it. Only another task, or a caller that names
+ * no task at all, makes the row busy.
+ *
+ * @param knownAgent - The role row from the taskboard, if any.
+ * @param taskId - The task the delegation is for ('' when the caller names none).
+ * @returns The task id the row is busy with, or '' when it is free for this delegation.
+ */
+function busyTaskOf(knownAgent, taskId) {
+  if (knownAgent === undefined) return ''
+  if (knownAgent.status !== 'active') return ''
+  const working = typeof knownAgent.currentTaskId === 'string' ? knownAgent.currentTaskId : ''
+  if (working === '') return ''
+  if (taskId !== '' && working === taskId) return ''
+  return working
+}
+
 /**
  * Whether a role's existing child session can take this brief. Only the same tool set is
  * safe: a session keeps the composition it was created with, and a brief that promises
@@ -774,21 +998,14 @@ export function childRouteFor(ctx, args, defaults) {
  *
  * @param knownAgent - The role row from the taskboard, if any.
  * @param preset - Preset id the delegation is about to use.
+ * @param taskId - The task the delegation is for; the same task reuses its own session.
  * @returns True when the recorded session can be messaged instead of starting a new one.
  */
-export function canReuseAgent(knownAgent, preset) {
+export function canReuseAgent(knownAgent, preset, taskId = '') {
   if (knownAgent === undefined) return false
   if (typeof knownAgent.sessionId !== 'string' || knownAgent.sessionId === '') return false
   if (knownAgent.preset !== preset) return false
-  // A ROLE'S SESSION IS A SOCKET, NOT A QUEUE. While it is still running a task, a second
-  // brief delivered to it is executed INSIDE the first task's turn: measured 2026-11-12, a
-  // ledger brief landed in the child working the stored band, and neither the timeline nor
-  // the interrupt could tell the two apart afterwards. A busy socket is not reused; the
-  // caller starts a fresh session and the role row keeps the old id in its history.
-  const busy = knownAgent.status === 'active'
-    && typeof knownAgent.currentTaskId === 'string'
-    && knownAgent.currentTaskId !== ''
-  return !busy
+  return busyTaskOf(knownAgent, taskId) === ''
 }
 
 /**
@@ -797,15 +1014,14 @@ export function canReuseAgent(knownAgent, preset) {
  * @param knownAgent - The role row from the taskboard, if any.
  * @param role - Role name, for the sentence.
  * @param preset - Preset id the delegation is about to use.
+ * @param taskId - The task the delegation is for; the same task is a continuation.
  * @returns The note for the delegation result, or undefined.
  */
-export function reuseNoteFor(knownAgent, role, preset) {
-  if (knownAgent === undefined || canReuseAgent(knownAgent, preset)) return undefined
+export function reuseNoteFor(knownAgent, role, preset, taskId = '') {
+  if (knownAgent === undefined || canReuseAgent(knownAgent, preset, taskId)) return undefined
   if (typeof knownAgent.sessionId !== 'string' || knownAgent.sessionId === '') return undefined
-  const busy = knownAgent.status === 'active'
-    && typeof knownAgent.currentTaskId === 'string'
-    && knownAgent.currentTaskId !== ''
-  if (busy) return `the existing ${role} session is still running task ${knownAgent.currentTaskId}; a fresh session was started instead of queueing a second brief into it`
+  const busy = busyTaskOf(knownAgent, taskId)
+  if (busy !== '') return `the existing ${role} session is still running task ${busy}; a fresh session was started instead of queueing a second brief into it`
   const previous = typeof knownAgent.preset === 'string' && knownAgent.preset !== '' ? knownAgent.preset : 'pre-preset'
   return `the existing ${role} session was created with the ${previous} composition, not ${preset}`
 }
@@ -918,7 +1134,7 @@ export function apply(ctx, config = {}) {
 
   const definition = defineTool({
     name: 'delegate_task',
-    description: `Create one task (or attach taskId), render a self-contained brief, start a child on the role preset and link its session. Roles: UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, DOCS; another role needs an explicit preset. DEVOPS owns the running deployment and runs one live deployment task per chat: a second is refused with devops_lane_busy. While this chat's board holds more than \${BOARD_WIP_LIMIT} unclosed tasks a NEW task is refused with board_limit and only TESTER and CRITIC may be delegated; the refusal names the unclosed total, how many rows wait for acceptance and the verification debt behind the limit. Attaching to an already open task with taskId stays allowed. A near-duplicate new role is refused unless forceRole. Pass provider/model only when the default route cannot do the work.`,
+    description: `Create one task (or attach taskId), render a self-contained brief, start a child on the role preset and link its session. Roles: UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, DOCS; another role needs an explicit preset. DEVOPS owns the running deployment and runs one live deployment task per chat: a second is refused with devops_lane_busy. While this chat's board holds more than \${BOARD_WIP_LIMIT} unclosed tasks a NEW task is refused with board_limit and only TESTER and CRITIC may be delegated; the refusal names the unclosed total, how many rows wait for acceptance and the verification debt behind the limit. Attaching to an already open task with taskId stays allowed. Every task needs a basis: reqIds/reqId (an existing requirement), chore:true with choreReason (side work), or a new requirement added with capability and newRequirementWhy; a task without one is refused req_required with those three exits. The analysis plugin also refuses a new L1/L2 task with \`debt_limit\` while more than its threshold of requirements is still planned and the latest traced closure proved none; TESTER, CRITIC, the read-only presets and an attach always pass. A near-duplicate new role is refused unless forceRole. Pass provider/model only when the default route cannot do the work.`,
     parameters: {
       title: { type: 'string', required: true, description: 'Short task title.' },
       role: { type: 'string', required: true, description: 'Specialist role, e.g. UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, DOCS. The roles this workspace already has are listed in your policy section - reuse one of those exact names; all fitting tasks belong to it.' },
@@ -935,11 +1151,12 @@ export function apply(ctx, config = {}) {
       timebox: { type: 'string', description: 'Optional timebox or stopping condition.' },
       parentTaskId: { type: 'string', description: 'Optional parent task id.' },
       taskId: { type: 'string', description: 'Attach this delegation to an existing task instead of creating a second one. The task must not be done, cancelled or paused, and its role must match.' },
-      reqIds: { type: 'array', items: { type: 'string' }, description: 'The requirements this task implements (REQ-001). Required when delegate_task CREATES the task, unless chore is true with a choreReason; an attach with taskId carries its own basis.' },
+      reqIds: { type: 'array', items: { type: 'string' }, description: 'The existing requirements this task implements (REQ-001). Required when delegate_task CREATES the task, unless chore is true with a choreReason (side work) or the requirement is added first with capability and newRequirementWhy; an attach with taskId carries its own basis.' },
       reqId: { type: 'string', description: 'One requirement id for a single-requirement task; merged with reqIds.' },
-      chore: { type: 'boolean', description: 'true when the work is justified housekeeping rather than a requirement; needs a non-empty choreReason. A standalone review that implements no requirement is a chore with the reason stated.' },
+      chore: { type: 'boolean', description: 'true when the work is justified side work rather than a requirement; needs a non-empty choreReason. A standalone review that implements no requirement is a chore with the reason stated. The third basis is a new requirement added with capability and newRequirementWhy.' },
       choreReason: { type: 'string', description: 'Why this chore is needed; required with chore:true.' },
       legacyAttach: { type: 'boolean', description: 'Explicitly continue a task that predates the analysis contour without an Analysis Record. Only valid with taskId and with no changeClass/analysisId/requirementIds/architectureImpact. A fresh task attach without this flag is refused analysis_required.' },
+      debtWaiver: { type: 'object', properties: { reason: { type: 'string', description: 'Why the work starts while the evidence debt is over the threshold.' }, by: { type: 'string', enum: ['human'], description: 'Only the owner can waive the debt gate; an agent cannot.' } }, additionalProperties: false, description: 'The owner\'s explicit waiver of debt_limit: a non-empty reason and by:"human" are both required. It removes the refusal for this ONE delegation and appends a waiver event to the state journal; it does not change the debt itself.' },
       forceRole: { type: 'boolean', description: 'Allow a role name that resembles an existing one. Use only for a genuinely different specialty; naming the work with the existing role is almost always right.' },
       cwd: { type: 'string', description: 'Optional working directory; inherits the parent cwd.' },
       priority: { type: 'string', enum: ['low', 'normal', 'high'], description: 'Task priority.' },
@@ -979,7 +1196,7 @@ export function apply(ctx, config = {}) {
       }
       // Resolve the route before any taskboard write: an unavailable child route
       // must fail the call, not leave a task row that says a child is coming.
-      const childRoute = childRouteFor(ctx, args, { provider: childProvider, model: childModel })
+      const childRoute = await delegationRoute(ctx, args, { provider: childProvider, model: childModel }, preset)
       const childCwd = typeof args.cwd === 'string' && args.cwd !== '' ? args.cwd : workingDir(parent)
       const taskCwd = workingDir(parent)
       let taskboard
@@ -1169,6 +1386,83 @@ export function apply(ctx, config = {}) {
         }
         analysisGate = gated
       }
+      // EVIDENCE DEBT IS A GATE, NOT A SENTENCE IN THE FEED. The Analysis Record owns the
+      // number; this call reads it live, so a stale projection cannot let a new task through.
+      // The refusal is BEFORE any taskboard write: no row and no child. An attach finishes what
+      // is open, the checkers accept work and the read-only presets read, so none of them waits
+      // for the debt. A waiver is the owner's explicit decision and leaves a journal entry.
+      if (analysisService !== undefined && typeof analysisService.debt === 'function') {
+        const debtAttach = typeof args.taskId === 'string' && args.taskId.trim() !== ''
+        const debtExemptPresets = new Set(['tester', 'critic', 'research', 'reviewer', 'gatherer'])
+        const debtExempt = debtAttach || debtExemptPresets.has(preset) || args.changeClass === 'L0'
+        if (!debtExempt) {
+          let closedTaskIds = []
+          try {
+            closedTaskIds = taskboard.list(taskCwd, { chatId })
+              .filter((task) => task !== null && typeof task === 'object' && (task.status === 'done' || task.status === 'cancelled'))
+              .sort((left, right) => String(right.updatedAt ?? '').localeCompare(String(left.updatedAt ?? '')))
+              .map((task) => task.id)
+          } catch {
+            closedTaskIds = []
+          }
+          let evidenceDebt
+          try {
+            evidenceDebt = analysisService.debt(taskCwd, { closedTaskIds })
+          } catch {
+            evidenceDebt = undefined
+          }
+          if (evidenceDebt?.ok === true
+            && Number.isInteger(evidenceDebt.count)
+            && evidenceDebt.count > evidenceDebt.threshold
+            && evidenceDebt.lastTracedClosure?.proved !== true) {
+            const waiver = args.debtWaiver
+            const waiverReason = waiver !== null && typeof waiver === 'object' && typeof waiver.reason === 'string' ? waiver.reason.trim() : ''
+            const waiverBy = waiver !== null && typeof waiver === 'object' && typeof waiver.by === 'string' ? waiver.by.trim().toLowerCase() : ''
+            if (waiver !== undefined && (waiverReason === '' || waiverBy !== 'human')) {
+              return {
+                ok: false,
+                code: 'debt_waiver_invalid',
+                message: 'delegate_task: debtWaiver needs a non-empty reason and by:"human"; an agent cannot waive the evidence-debt gate. No task was created and no child was started.',
+              }
+            }
+            if (waiver === undefined) {
+              const oldest = evidenceDebt.items.slice(0, 3)
+                .map((item) => `${item.initiative}/${item.requirementId}: ${item.text}`)
+                .join('; ')
+              throw new Error(`delegate_task: debt_limit - ${evidenceDebt.count} requirements are still planned (unproven), more than the threshold of ${evidenceDebt.threshold}, and the latest traced task close proved none. The three oldest: ${oldest}. Two ways out: prove one with its evidence, or defer it with a reason. The owner can waive this ONE delegation with debtWaiver {reason, by:"human"}. While the debt is over the threshold a NEW L1/L2 task is refused; an attach, TESTER, CRITIC and the read-only presets pass.`)
+            }
+            const state = (() => {
+              try {
+                return ctx.get('ccProjectState')
+              } catch {
+                return undefined
+              }
+            })()
+            if (typeof state?.journal !== 'function') {
+              return {
+                ok: false,
+                code: 'debt_waiver_unrecorded',
+                message: 'delegate_task: the evidence-debt waiver could not be recorded (ccProjectState.journal is not mounted); no task was created and no child was started.',
+              }
+            }
+            const recorded = await state.journal(taskCwd, {
+              code: 'debt_limit',
+              reason: waiverReason,
+              by: 'human',
+              count: evidenceDebt.count,
+              threshold: evidenceDebt.threshold,
+              role,
+            })
+            if (recorded?.ok === false) {
+              return {
+                ok: false,
+                code: 'debt_waiver_unrecorded',
+                message: `delegate_task: the evidence-debt waiver was not recorded (${recorded.code ?? 'journal_failed'}); no task was created and no child was started.`,
+              }
+            }
+          }
+        }
+      }
       // DEC-002 IS A GATE HERE, NOT A SENTENCE IN THE POLICY. The trigger is the DECLARED FLAG, not
       // the derived class: an omitted changeClass makes the record's gate answer "L1", and a class
       // test let that delegation through unconsulted. Any delegation that declares
@@ -1357,9 +1651,11 @@ export function apply(ctx, config = {}) {
       // reusing it would run this brief on a composition the brief does not describe: the
       // 2026-11-10 probe caught a "research" brief landing in a cordis session with a shell
       // and a write tool. Re-create instead, and say why.
-      let childId = canReuseAgent(knownAgent, preset) ? knownAgent.sessionId : ''
+      // The task id is what makes a row busy: the same task resumes its own session, another
+      // task needs a fresh one. One rule, inside canReuseAgent/reuseNoteFor, never here.
+      let childId = canReuseAgent(knownAgent, preset, task.id) ? knownAgent.sessionId : ''
       let reused = false
-      let reuseNote = reuseNoteFor(knownAgent, role, preset)
+      let reuseNote = reuseNoteFor(knownAgent, role, preset, task.id)
       let childBrief = brief
       try {
         exec.signal.throwIfAborted()
@@ -1458,6 +1754,12 @@ export function apply(ctx, config = {}) {
           reused,
           title: task.title,
           status: 'active',
+          // The route the child was started on and who chose it: 'orchestrator' (an explicit
+          // provider/model), 'role-rule' (@cc/dsh-role-model's rule for the preset), 'role-fallback'
+          // (the rule's fallback, because the primary's provider has no credential record - with
+          // `cause: 'provider-unavailable'`) or 'default' (the configured child route). Recorded
+          // in the parent session with the result.
+          route: { provider: childRoute.provider, model: childRoute.model, source: childRoute.source, ...(childRoute.cause === undefined ? {} : { cause: childRoute.cause }) },
           ...(analysisGate?.analysisRequired === true
             ? {
                 analysisId: analysisGate.initiative,

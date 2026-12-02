@@ -37,7 +37,7 @@ const readyRecord = (overrides = {}) => ({
     target: [{ id: 'P-1', name: 'write the rejected alternative beside the decision', actors: ['root'] }],
   },
   requirements: [
-    { id: 'FR-1', kind: 'FR', text: 'The check warns about a decision without a rejected alternative.', acceptance: ['the record stays ready'] },
+    { id: 'FR-1', kind: 'FR', text: 'The check warns about a decision without a rejected alternative.', acceptance: ['the record stays ready'], capability: 'The owner can see a decision that names no rejected alternative without blocking the record.' },
   ],
   architecture: {
     contractImpact: 'none',
@@ -114,7 +114,7 @@ test('a decision without a rejected alternative is a warning, and the record sta
       title: 'Decision form, alternative named',
       // A different requirement: the REQ register refuses a near-duplicate of the first record's
       // FR-1 before the record is written, and that refusal is not what this test measures.
-      requirements: [{ id: 'FR-2', kind: 'FR', text: 'A decision with a named alternative is left alone by the check.', acceptance: ['no decision warning'] }],
+      requirements: [{ id: 'FR-2', kind: 'FR', text: 'A decision with a named alternative is left alone by the check.', acceptance: ['no decision warning'], capability: 'The owner can keep a decision that names its rejected alternative without a warning.' }],
       trace: [{ requirementId: 'FR-2', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] }],
       decisions: [{
         id: 'DEC-1',

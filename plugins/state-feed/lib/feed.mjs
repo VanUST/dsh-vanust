@@ -28,8 +28,12 @@ export const ARCHITECTURE_PATH = 'docs/ARCHITECTURE.md'
  * Hard cap of the architecture section. The page travels inside L1, so it must stay a few
  * kilobytes; over the cap the section keeps whole lines within the budget and ends with a
  * marker that names the file, the budget and the real size — a visible cut, not a silent one.
+ *
+ * Raised twice on 2026-12-02: 19456 (19 KiB) cut the page when it measured 21295 bytes, and
+ * 22528 (22 KiB) carried it then. The page has since grown to 22674 bytes, so the budget moves
+ * to 23040 (22.5 KiB), 366 bytes to spare; a page past this is still cut and marked.
  */
-export const ARCHITECTURE_LIMIT_BYTES = 12288
+export const ARCHITECTURE_LIMIT_BYTES = 23040
 
 const utf8 = (text) => Buffer.byteLength(text ?? '', 'utf8')
 
@@ -252,7 +256,7 @@ function openWork(digest) {
 
 /** The counts block of the snapshot (`- REQ: …` …), for a compact delta. */
 function counts(snapshot) {
-  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|last journal event):/.test(line.trim())).map((line) => line.trim())
+  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|DEBT|last journal event):/.test(line.trim())).map((line) => line.trim())
 }
 
 /**

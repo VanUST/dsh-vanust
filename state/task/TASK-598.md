@@ -2,10 +2,10 @@
 id: TASK-598
 kind: task
 title: "Харнесс на телефоне: туннель adb reverse к живому :3080"
-status: active
-revision: 2
+status: done
+revision: 3
 createdAt: 2026-11-30T08:34:51.622Z
-updatedAt: 2026-11-30T08:34:52.077Z
+updatedAt: 2026-12-02T12:58:39.668Z
 acceptance:
   - text: "AC-1: `adb devices` показывает телефон в состоянии `device` (серийный номер и модель в отчёте), либо названа точная причина (`unauthorized`, `offline`)"
     done: false
@@ -28,11 +28,6 @@ owner:
 preset: devops
 role: DEVOPS
 scope: ["reports/phone/ — только сюда кладётся снимок экрана телефона и короткий отчёт", "прочее: команды adb (adb devices, adb reverse, adb shell am start, adb exec-out screencap), проверка ответа :3080 с ПК (curl / Invoke-WebRequest)"]
-sessions:
-  - sessionId: f3cf6909-d813-4c66-bc9f-4b3f2056134c
-    label: DEVOPS
-    role: DEVOPS
-    status: active
 ---
 
 Телефон, подключённый по ADB к этому ПК, открывает в своём браузере http://127.0.0.1:3080 и получает тот же работающий харнесс (тот же сервер, те же чаты, задачи, панель), без выхода порта в локальную сеть. Включить туннель `adb reverse tcp:3080 tcp:3080`, открыть страницу на телефоне, снять экран телефона в PNG и оставить туннель включённым. Сервер dsh web НЕ перезапускать и не трогать: в нём идёт эта сессия, его остановка убьёт работу.

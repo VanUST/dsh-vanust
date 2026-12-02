@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "id": "unproven-requirement-debt",
+  "rev": 15,
+  "status": "ready",
+  "createdAt": "2026-12-02T10:37:00.525Z",
+  "updatedAt": "2026-12-02T11:36:22.047Z",
+  "updatedBy": "agent",
+  "title": "Долг доказательств: число, гейт, панель",
+  "requestedSolution": "Владелец 2026-12-02: порог гейта — 10; отложить требование может оркестратор с причиной; центральное число панели состояния заменить на число неподтверждённых требований; больше 100 требований без доказательства надо закрыть.",
+  "businessOutcome": {
+    "problem": "Требование в записи анализа может годами висеть в статусе planned: доказательство требует только task_close для ПРИВЯЗАННОЙ задачи, а требование без задачи не встречает ни одного гейта. Счётчик в ленте состояния — подсказка, не отказ: оркестратор может его видеть и ничего не делать. Сегодня таких требований 144, из них 100+ без задачи.",
+    "outcome": "Оркестратор видит долг доказательств как число и как список и обязан на него реагировать: пока долг выше 10, новая работа L1/L2 отказывается, пока последние закрытые задачи не доказали ни одного требования; отложить требование может оркестратор с причиной. Больше 100 требований без доказательства закрываются ревизией: доказаны те, у чьих задач есть свидетельства, остальные отложены с причиной.",
+    "successMetrics": [
+      "число неподтверждённых требований видно на панели и в ленте состояния",
+      "delegate_task отказывает новой L1/L2-задаче при долге > 10, если последние закрытия не доказали ни одного требования",
+      "отказ называет три самых старых требования и два выхода: доказать или отложить с причиной",
+      "отложенное требование имеет поле reason",
+      "make test и make verify зелёные"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CUR",
+        "name": "Долг виден, но ничего не требует",
+        "actors": [
+          "оркестратор",
+          "плагин анализа",
+          "лента состояния"
+        ],
+        "steps": [
+          "задача закрывается, требование остаётся planned",
+          "лента состояния печатает счётчики",
+          "оркестратор решает сам, реагировать ли"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-TGT",
+        "name": "Долг — гейт делегирования",
+        "actors": [
+          "оркестратор",
+          "плагин анализа",
+          "лента состояния",
+          "таскборд"
+        ],
+        "steps": [
+          "плагин анализа считает долг и список один раз",
+          "лента состояния доставляет число и три самых старых требования",
+          "delegate_task сверяет долг с порогом 10",
+          "оркестратор доказывает или откладывает требование с причиной, затем начинает новую работу"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR1",
+      "kind": "FR",
+      "text": "Плагин анализа отдаёт число и список неподтверждённых требований (статус planned) с инициативой и возрастом.",
+      "acceptance": [
+        "одно чтение записей анализа даёт число и список неподтверждённых требований с инициативой и датой",
+        "число и список не дублируются ни в одном другом компоненте"
+      ],
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
+    },
+    {
+      "id": "FR2",
+      "kind": "FR",
+      "text": "Делегирование L1/L2 отказывает при долге выше порога 10, пока последние закрытые задачи не доказали ни одного требования.",
+      "acceptance": [
+        "delegate_task при долге > 10 и отсутствии доказательств в последних закрытиях отказывает L1/L2 с кодом и именами трёх самых старых требований",
+        "отказ перечисляет два выхода: доказать или отложить с причиной",
+        "waiver {reason, by: human} снимает отказ и пишется в журнал",
+        "порог 10 — одна константа в одном месте"
+      ],
+      "status": "proven"
+    },
+    {
+      "id": "FR3",
+      "kind": "FR",
+      "text": "Панель состояния показывает число неподтверждённых требований как центральное число, с переходом к списку.",
+      "acceptance": [
+        "центральное число панели состояния показывает неподтверждённые требования",
+        "клик из числа открывает список с инициативой и возрастом"
+      ],
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
+    },
+    {
+      "id": "NFR1",
+      "kind": "NFR",
+      "text": "Долг сокращён ревизией: требования с закрытыми задачами доказаны их свидетельствами, остальные отложены с причиной; число не растёт молча.",
+      "acceptance": [
+        "make test и make verify зелёные",
+        "все требования, у которых есть закрытые задачи со свидетельствами, переведены в proven; остальные — deferred с причиной",
+        "число неподтверждённых после ревизии не превышает порога"
+      ],
+      "status": "rejected",
+      "reason": "архив долга прошлого (решение владельца 2026-12-02): «касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого»"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-ANALYSIS",
+        "name": "plugins/analysis",
+        "responsibility": "записывать анализ и СЧИТАТЬ долг: список неподтверждённых требований с инициативой и возрастом",
+        "owner": "BACKEND",
+        "owns": [
+          "D-DEBT"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-FEED",
+        "name": "plugins/state-feed",
+        "responsibility": "доставлять долг в сессию корня сообщением состояния",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": [
+          "C-ANALYSIS"
+        ]
+      },
+      {
+        "id": "C-ORCH",
+        "name": "plugins/orchestrator",
+        "responsibility": "гейт делегирования: пока долг выше порога и пакет не доказал ни одного требования, новая задача L1/L2 отказывается",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": [
+          "C-ANALYSIS"
+        ]
+      },
+      {
+        "id": "C-PANEL",
+        "name": "plugins/project-state-panel",
+        "responsibility": "показывать число неподтверждённых требований как центральное число панели состояния",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": [
+          "C-ANALYSIS"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-DEBT",
+      "name": "долг доказательств",
+      "owner": "kit",
+      "ownerComponentId": "C-ANALYSIS",
+      "description": "Неподтверждённое требование — требование со статусом planned в записи анализа; список строится по записям docs/analysis/*.json и не дублируется нигде."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-DEBT",
+      "name": "CT-DEBT",
+      "between": [
+        "C-ANALYSIS",
+        "C-ORCH"
+      ],
+      "change": "additive",
+      "description": "Гейт делегирования читает долг через сервис анализа: число неподтверждённых требований, список с инициативой и возрастом, признак «последние закрытия пакета доказали требование». Оркестратор не выводит это число заново."
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "DEC-OWNER-THRESHOLD",
+      "decision": "Порог гейта — 10 неподтверждённых требований: пока долг выше и последние закрытия пакета не доказали ни одного требования, новая задача L1/L2 отказывается (выбор владельца 2026-12-02).",
+      "rationale": "10 — величина, которую оркестратор видит и успевает разобрать, но которая не запрещает работу после нескольких пакетов.",
+      "alternatives": [
+        "мягкое напоминание в ленте без отказа — ничего не меняет, долг рос молча",
+        "проверка только при close — требование без задачи не встречает гейта"
+      ]
+    },
+    {
+      "id": "DEC-OWNER-DEFER",
+      "decision": "Отложить требование (deferred) с причиной может оркестратор; удаление (rejected) остаётся за владельцем требования (выбор владельца 2026-12-02).",
+      "rationale": "Отсрочка — решение о приоритете, а не об архитектуре; удаление требования уничтожает след, поэтому остаётся владельцу.",
+      "alternatives": [
+        "откладывать может только владелец — очередь встаёт на каждом требовании без ценности",
+        "откладывать может архитектор — лишний круг на решение, которое не архитектурное"
+      ]
+    },
+    {
+      "id": "ARCH-DEBT-1",
+      "decision": "Долг считает и владеет им только запись анализа: debt(cwd) в plugins/analysis/store.mjs одним проходом по docs/analysis/*.json, DEBT_THRESHOLD = 10 — единственная константа, ответ несёт count/threshold/items/lastTracedClosure. Число попадает в проекции (state/views/index.json, строка - DEBT: в snapshot.md) через debtSource, который публикует плагин состояния; delegate_task отказывает debt_limit новой задаче L1/L2, когда count > threshold и последнее трассированное закрытие не доказало требования; attach, TESTER, CRITIC и read-only пресеты проходят всегда; debtWaiver {reason, by: human} снимает отказ и пишется в журнал; панель показывает debt.count первым числом шапки и бейджа State с переходом к списку требований.",
+      "rationale": "«planned» — слово записи анализа, любая вторая реализация фильтра разойдётся с ним; реестр REQ — зеркало, и его правка число не двигает. Проекции — единственный канал до панели и ленты, их единственный писатель — ядро состояния. Гейт читает debt() живьём, поэтому отказ не устаревает, даже когда проекция отстаёт.",
+      "alternatives": [
+        "считать долг в панели по статусу REQ proposed — вторая реализация «неподтверждённого», ручная правка реестра двигала бы число",
+        "считать долг в оркестраторе по доске — у доски нет понятия доказательства",
+        "новый плагин debt — одно производное число над данными существующего владельца",
+        "отдельный state/debt.json — вторая производная поверхность со своей свежестью",
+        "«доказательство с момента прошлого отказа» — память отказов без владельца"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняется контракт делегирования (гейт)",
+      "риск-триггер: контракт и данные"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "FR1",
+      "processId": "P-TGT",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-DEBT"
+      ],
+      "dataIds": [
+        "D-DEBT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx5zru50-n7qocj",
+          "role": "SYSTEM-ARCHITECT-2",
+          "at": "2026-12-02T10:37:23.436Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx602rvz-9kcjbq",
+          "role": "SYSTEM-ARCHITECT-3",
+          "at": "2026-12-02T10:45:53.729Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx60b895-km94cw",
+          "role": "BACKEND",
+          "at": "2026-12-02T10:52:28.211Z",
+          "evidence": [
+            "debt(cwd) в plugins/analysis/store.mjs"
+          ]
+        },
+        {
+          "taskId": "task-mx612cff-dzax93",
+          "role": "TESTER",
+          "at": "2026-12-02T11:13:33.321Z",
+          "evidence": [
+            "TEST-144 проверяет count и список"
+          ]
+        }
+      ],
+      "reason": "реализовано и проверено драйвером TEST-144, но собственного кейса у REQ-331 нет — зачёт привязан к REQ-332"
+    },
+    {
+      "requirementId": "FR2",
+      "processId": "P-TGT",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-DEBT"
+      ],
+      "dataIds": [
+        "D-DEBT"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx5zru50-n7qocj",
+          "role": "SYSTEM-ARCHITECT-2",
+          "at": "2026-12-02T10:37:23.436Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx602rvz-9kcjbq",
+          "role": "SYSTEM-ARCHITECT-3",
+          "at": "2026-12-02T10:45:53.729Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx60b895-km94cw",
+          "role": "BACKEND",
+          "at": "2026-12-02T10:52:28.211Z",
+          "evidence": [
+            "гейт debt_limit: отказ с тремя старейшими, waiver в журнал, исключения"
+          ]
+        },
+        {
+          "taskId": "task-mx612cff-dzax93",
+          "role": "TESTER",
+          "at": "2026-12-02T11:13:33.321Z",
+          "evidence": [
+            "TEST-144 verified: отказ L1/L2, waiver, проход проверяющих"
+          ]
+        }
+      ]
+    },
+    {
+      "requirementId": "FR3",
+      "processId": "P-TGT",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-DEBT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx5zru50-n7qocj",
+          "role": "SYSTEM-ARCHITECT-2",
+          "at": "2026-12-02T10:37:23.436Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx602rvz-9kcjbq",
+          "role": "SYSTEM-ARCHITECT-3",
+          "at": "2026-12-02T10:45:53.729Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx60b895-km94cw",
+          "role": "BACKEND",
+          "at": "2026-12-02T10:52:28.211Z",
+          "evidence": [
+            "client.js: debt.count первым числом, DebtList",
+            "тест debt-count.test.mjs"
+          ]
+        },
+        {
+          "taskId": "task-mx612cff-dzax93",
+          "role": "TESTER",
+          "at": "2026-12-02T11:13:33.321Z",
+          "evidence": []
+        }
+      ],
+      "reason": "реализовано и проверено модульным тестом, приёмочного кейса с красным нет; зелёный без красного не считается доказательством"
+    },
+    {
+      "requirementId": "NFR1",
+      "processId": "P-TGT",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-DEBT"
+      ],
+      "dataIds": [
+        "D-DEBT"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx5zru50-n7qocj",
+          "role": "SYSTEM-ARCHITECT-2",
+          "at": "2026-12-02T10:37:23.436Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx602rvz-9kcjbq",
+          "role": "SYSTEM-ARCHITECT-3",
+          "at": "2026-12-02T10:45:53.729Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx60b895-km94cw",
+          "role": "BACKEND",
+          "at": "2026-12-02T10:52:28.211Z",
+          "evidence": [
+            "debt() и DEBT_THRESHOLD в одном месте"
+          ]
+        },
+        {
+          "taskId": "task-mx61269e-td4bnr",
+          "role": "BACKEND",
+          "at": "2026-12-02T11:13:25.327Z",
+          "evidence": [
+            "scripts/debt-revision.mjs: 20 planned → 0 debt"
+          ]
+        }
+      ],
+      "reason": "ревизия выполнена (scripts/debt-revision.mjs, 20 → 0, make verify exit 0), но у REQ-334 нет собственного кейса с красным"
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "c29d6f0f96cf4eea2670c913ed7d5635d45cf59b91904fd16e10f18b5bf49fd2",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T10:37:00.525Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T10:37:06.294Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T10:37:16.780Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T10:37:23.436Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx5zru50-n7qocj -> FR1, FR2, FR3, NFR1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T10:45:53.729Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx602rvz-9kcjbq -> FR1, FR2, FR3, NFR1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T10:52:05.704Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T10:52:08.432Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-02T10:52:28.211Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx60b895-km94cw -> FR1, FR2, FR3, NFR1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-02T11:13:25.327Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx61269e-td4bnr -> NFR1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-02T11:13:33.321Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx612cff-dzax93 -> FR1, FR2, FR3"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-02T11:18:12.905Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: FR1 changed, FR2 changed, FR3 changed, NFR1 changed; impacts: 4"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-02T11:21:43.345Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: FR1 changed, FR2 changed, FR3 changed, NFR1 changed; impacts: 4"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-02T11:21:51.192Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-02T11:21:59.664Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-02T11:36:22.047Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: FR1 changed, FR3 changed, NFR1 changed; impacts: 3"
+    }
+  ]
+}

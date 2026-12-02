@@ -5,9 +5,12 @@ Behavior: regenerateViews() writes digest.md (hard-capped), board.md, traceabili
   TEST ↔ evidence links; a second run on unchanged state is byte-identical; verify() reports a
   hand-edited projection as view_modified and regeneration repairs it; the index carries every
   REQ's tasks and tests and every TEST's reqId and evidenceRefs; the snapshot carries the count of
-  agents the ledger records as working.
-Fails when: two regenerations differ, a manual edit goes unnoticed, the index drops a link, or
-  the digest grows past its byte cap.
+  agents the ledger records as working; the Analysis Record's debt answer arrives in index.json
+  and as a - DEBT: line in snapshot.md, stores createdAt and no computed age, and is absent from
+  both when no debt source is mounted.
+Fails when: two regenerations differ, a manual edit goes unnoticed, the index drops a link, the
+  digest grows past its byte cap, or the debt projection invents an age or survives without its
+  owner.
 Production path: plugins/project-state/lib/core.mjs (regenerateViews, verify) with
   plugins/project-state/lib/views.mjs; the panel reads index.json instead of parsing markdown.
 */
@@ -74,6 +77,45 @@ test('regenerateViews writes every projection and is byte-identical on a second 
   const second = await viewFiles(cwd)
   assert.deepEqual(second, first)
   assert.deepEqual(await state.snapshot(), before, 'regeneration never rewrites the entities')
+})
+
+test('the debt projection carries the Analysis Record answer and no computed age', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'project-state-debt-'))
+  const debt = {
+    ok: true,
+    count: 11,
+    threshold: 10,
+    items: [
+      { initiative: 'alpha', requirementId: 'FR1', text: 'oldest one', createdAt: '2026-01-01T00:00:00.000Z' },
+      { initiative: 'beta', requirementId: 'FR2', text: 'second one', createdAt: '2026-01-02T00:00:00.000Z' },
+    ],
+    lastTracedClosure: { taskId: 'TASK-9', initiative: 'alpha', requirementId: 'FR9', at: '2026-01-03T00:00:00.000Z', proved: false },
+  }
+  const state = createStateService({ cwd, now: clock, debtSource: () => debt })
+  await state.regenerateViews()
+  const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
+  assert.equal(index.debt.count, 11)
+  assert.equal(index.debt.threshold, 10)
+  assert.deepEqual(index.debt.items, [
+    { initiative: 'alpha', requirementId: 'FR1', text: 'oldest one', createdAt: '2026-01-01T00:00:00.000Z' },
+    { initiative: 'beta', requirementId: 'FR2', text: 'second one', createdAt: '2026-01-02T00:00:00.000Z' },
+  ])
+  assert.deepEqual(Object.keys(index.debt.items[0]).sort(), ['createdAt', 'initiative', 'requirementId', 'text'], 'the projection stores the date, never a computed age')
+  const snapshot = await readFile(join(cwd, 'state', 'views', 'snapshot.md'), 'utf8')
+  assert.match(snapshot, /^- DEBT: 11 \(oldest alpha\/FR1 since 2026-01-01T00:00:00\.000Z\)$/m)
+
+  // Unchanged records give the same bytes: the source is asked again, the projection is identical.
+  const first = await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8')
+  await state.regenerateViews()
+  assert.equal(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'), first)
+})
+
+test('without the analysis source the projections carry no debt key and no DEBT line', async () => {
+  const { cwd } = await seeded()
+  const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
+  assert.equal('debt' in index, false, 'a composition without the analysis plugin has no debt projection')
+  const snapshot = await readFile(join(cwd, 'state', 'views', 'snapshot.md'), 'utf8')
+  assert.doesNotMatch(snapshot, /^- DEBT:/m)
 })
 
 test('a hand-edited projection is a view_modified finding and regeneration repairs it', async () => {
@@ -350,17 +392,19 @@ test('the plan drops the OLDEST decision rows instead of leaving plan.yaml past 
 })
 
 /*
-PROOF: the plan's counters agree with the lists printed beside them
-Behavior: plan.md states the initiatives total, the initiatives with open tasks, the initiatives
-  with unfinished requirements and the journal's open tasks; each number equals the length of the
-  list under it (table rows, initiative blocks, bullets). plan.yaml names its four counters as a
-  pair per view - what exists and what is listed - so a capped list of ten cannot be read as a
-  total of thirty. Both projections derive the same numbers from the same planSections() call.
-Fails when: a header number counts one set and the list under it shows another (the pre-fix
-  header said "0 open tasks" above six of them), or plan.yaml reports a total where it printed a
-  capped list, or the two files disagree about the same fact.
-Production path: plugins/project-state/lib/views.mjs (renderPlan, renderPlanYaml) through
-  planSections; the state core writes them in regenerateViews.
+PROOF: the plan counts proven capabilities and no journal task without a requirement
+Behavior: plan.md states the initiatives total, the initiatives with open tasks and the
+  initiatives with unfinished requirements; each number equals the length of the list under it.
+  A plan item is a requirement with a capability and status proven: a proven requirement without
+  a capability is not counted and is listed under "Proven без возможности". The journal's open
+  tasks are not listed at all: board.md carries them, and a chore or a closed task does not move
+  a plan number. plan.yaml carries the same counts and a capped deficit list, not a total where
+  it printed a capped list.
+Fails when: a header number counts one set and the list under it shows another, a proven
+  requirement without capability is counted as plan progress, a journal task without a
+  requirement is listed in the plan, or the two files disagree about the same fact.
+Production path: plugins/project-state/lib/views.mjs (planSections, renderPlan, renderPlanYaml)
+  through planSections; the state core writes them in regenerateViews.
 */
 test('the plan counters equal the lists under them, in both projections', () => {
   const open = (id, title) => ({ id, title, status: 'active' })
@@ -371,7 +415,10 @@ test('the plan counters equal the lists under them, in both projections', () => 
       id,
       title: 'Initiative ' + index,
       status: 'ready',
-      requirements: [{ id: 'R1', status: 'planned' }, { id: 'R2', status: 'planned' }],
+      requirements: [
+        { id: 'R1', status: 'proven', capability: 'The owner can see initiative ' + index + '.' },
+        { id: 'R2', status: 'proven' },
+      ],
       // The first two initiatives carry traced open tasks: 1 + 2 = 3 open tasks under initiatives.
       trace: index === 1 ? [{ requirementId: 'R1', tasks: [{ taskId: 'task-a' }] }]
         : index === 2 ? [{ requirementId: 'R1', tasks: [{ taskId: 'task-b' }, { taskId: 'task-c' }] }]
@@ -390,37 +437,34 @@ test('the plan counters equal the lists under them, in both projections', () => 
   // The pre-fix shape this change removes: a header that counts only initiatives while the list
   // below it shows the journal's open tasks. It must be ABSENT from the fixed output.
   if (control === 'expect-pre-fix') {
-    assert.doesNotMatch(plan, /Открытых задач журнала:/)
-    assert.doesNotMatch(yaml, /^initiativesListed:/m)
+    assert.doesNotMatch(plan, /## Proven без возможности/)
+    assert.doesNotMatch(yaml, /^provenWithoutCapability:/m)
     return
   }
 
   // ── plan.md: every number in the header is the length of the list under it ──────────────
-  const header = /Инициатив: (\d+); с открытыми задачами: (\d+); с несделанными требованиями: (\d+)\. Открытых задач журнала: (\d+); из них связаны с инициативой: (\d+)\./.exec(plan)
-  assert.notEqual(header, null, 'the plan.md header no longer states both counts:\n' + plan.split('\n').slice(0, 8).join('\n'))
-  const [, initiativesTotal, initiativeBlocks, withWork, journalOpen, tracedOpen] = header.map(Number)
+  const header = /Инициатив: (\d+); с открытыми задачами: (\d+); с несделанными требованиями: (\d+)\./.exec(plan)
+  assert.notEqual(header, null, 'the plan.md header no longer states its three counts:\n' + plan.split('\n').slice(0, 8).join('\n'))
+  const [, initiativesTotal, initiativeBlocks, withWork] = header.map(Number)
   const lines = plan.split('\n')
   const tableRows = lines.filter((line) => line.startsWith('| ') && !line.startsWith('| Инициатива') && !line.startsWith('|---')).length
   assert.equal(initiativesTotal, tableRows, 'the initiatives total must equal the table rows')
+  assert.match(plan, /\| init-01 — Initiative 1 \| ready \| 1 из 2 \| R2 \| task-a \|/, 'a capability+proven is the plan item; the proven requirement without capability is remaining')
   const initiativeHeading = /^## Открытые задачи инициатив \((\d+) инициатив, (\d+) задач\)$/m.exec(plan)
   assert.notEqual(initiativeHeading, null, 'the initiative section no longer names its own counts')
   const sectionStart = lines.findIndex((line) => /^## Открытые задачи инициатив/m.test(line))
-  const journalStart = lines.findIndex((line) => /^## Открытые задачи журнала/m.test(line))
-  assert.ok(sectionStart >= 0 && journalStart > sectionStart, 'both open-work sections must be there')
-  const initiativeSection = lines.slice(sectionStart, journalStart)
+  const initiativeSection = lines.slice(sectionStart)
   assert.equal(Number(initiativeHeading[1]), initiativeSection.filter((line) => line.startsWith('### ')).length, 'initiative blocks under the heading')
   assert.equal(Number(initiativeHeading[2]), initiativeSection.filter((line) => line.startsWith('- ')).length, 'tasks listed under the initiatives')
   assert.equal(initiativeBlocks, Number(initiativeHeading[1]), 'the header and the section count the same initiatives')
-  assert.equal(tracedOpen, Number(initiativeHeading[2]), 'the header and the section count the same tasks')
-  const journalHeading = /^## Открытые задачи журнала \((\d+)\)$/.exec(lines[journalStart])
-  assert.notEqual(journalHeading, null)
-  assert.equal(journalOpen, Number(journalHeading[1]), 'the header and the section count the same open tasks')
-  assert.equal(Number(journalHeading[1]), lines.slice(journalStart + 1).filter((line) => line.startsWith('- ')).length, 'bullets under the journal heading')
-  // The two numbers are different facts, and both are right for this input.
   assert.equal(initiativeBlocks, 2)
   assert.equal(withWork, 30)
-  assert.equal(journalOpen, 12)
-  assert.equal(tracedOpen, 3)
+  // The journal's own open tasks are not plan work: the board carries them.
+  assert.doesNotMatch(plan, /^## Открытые задачи журнала/m)
+  assert.doesNotMatch(plan, /task-open-1/)
+  assert.match(plan, /^## Proven без возможности \(capability\) \(30\)$/m)
+  assert.match(plan, /^- init-01\/R2$/m)
+  assert.match(plan, /^- init-30\/R2$/m)
 
   // ── plan.yaml: total and listed, per view, with no ambiguous key ────────────────────────
   const value = (key) => {
@@ -428,20 +472,43 @@ test('the plan counters equal the lists under them, in both projections', () => 
     assert.notEqual(match, null, 'plan.yaml lost the counter ' + key)
     return Number(match[1])
   }
-  const workIds = (yaml.split(/^work:$/m)[1] ?? '').split(/^next:/m)[0].split('\n').filter((line) => line.startsWith('  - id:')).length
-  const nextIds = (yaml.split(/^next:/m)[1] ?? '').split('\n').filter((line) => line.startsWith('  - id:')).length
+  const workIds = (yaml.split(/^work:$/m)[1] ?? '').split(/^provenWithoutCapabilityItems:/m)[0].split('\n').filter((line) => line.startsWith('  - id:')).length
+  const deficitIds = (yaml.split(/^provenWithoutCapabilityItems:$/m)[1] ?? '').split(/^decisions:/m)[0].split('\n').filter((line) => line.startsWith('  - id:')).length
   assert.equal(value('initiativesWithOpenWork'), 30, 'initiatives with unfinished work is the total')
   assert.equal(value('initiativesListed'), workIds, 'initiativesListed equals the rows printed under work:')
-  assert.equal(value('openTasksInJournal'), 12, 'the journal total')
-  assert.equal(value('openTasksListed'), nextIds, 'openTasksListed equals the rows printed under next:')
+  assert.equal(value('provenWithoutCapability'), 30, 'the derived deficit total')
+  assert.equal(value('provenWithoutCapabilityListed'), deficitIds, 'the deficit list count equals its rows')
   assert.ok(value('initiativesListed') <= PLAN_INITIATIVE_ROWS, 'the list stays inside its row cap')
-  assert.ok(value('openTasksListed') <= PLAN_TASK_ROWS, 'the next list stays inside its row cap')
+  assert.ok(value('provenWithoutCapabilityListed') <= PLAN_TASK_ROWS, 'the deficit list stays inside its row cap')
+  assert.doesNotMatch(yaml, /^openTasksInJournal:/m, 'the journal task total is gone')
+  assert.doesNotMatch(yaml, /^next:/m, 'the journal task list is gone')
+  assert.doesNotMatch(yaml, /task-open-1/, 'a journal task without a requirement is not plan work')
   assert.doesNotMatch(yaml, /^initiatives: /m, 'the old ambiguous key is gone')
   assert.doesNotMatch(yaml, /^openTasks: /m, 'the old ambiguous key is gone')
 
   // ── the two projections count the same facts ───────────────────────────────────────────
   assert.equal(value('initiativesWithOpenWork'), withWork, 'plan.yaml and plan.md agree on the initiatives with work')
-  assert.equal(value('openTasksInJournal'), journalOpen, 'plan.yaml and plan.md agree on the journal open tasks')
+})
+
+test('a closed task and a chore do not move the plan numbers; a planned capability is not a plan item', () => {
+  const initiative = {
+    id: 'init-a',
+    title: 'A',
+    status: 'active',
+    requirements: [
+      { id: 'R1', status: 'proven', capability: 'The owner can see the proven capability.' },
+      { id: 'R2', status: 'planned', capability: 'The owner can see the planned capability.' },
+    ],
+    trace: [],
+  }
+  const plan = renderPlan([initiative], {
+    tasks: [
+      { id: 'TASK-1', title: 'A closed task', status: 'done' },
+      { id: 'TASK-2', title: 'A chore', status: 'active', chore: true, choreReason: 'cleanup' },
+    ],
+  }, [])
+  assert.match(plan, /\| init-a — A \| active \| 1 из 2 \| R2 \| — \|/)
+  assert.doesNotMatch(plan, /TASK-1|TASK-2/, 'the plan does not count a closed task or a chore')
 })
 
 /*
@@ -463,7 +530,11 @@ test('a case that stopped being verified returns its requirement to work', () =>
     id: 'init-a',
     title: 'Initiative A',
     status: 'active',
-    requirements: [{ id: 'R1', status: 'done' }, { id: 'R2', status: 'done' }, { id: 'R3', status: 'done' }],
+    requirements: [
+      { id: 'R1', status: 'proven', capability: 'The owner can see the first capability.' },
+      { id: 'R2', status: 'proven', capability: 'The owner can see the second capability.' },
+      { id: 'R3', status: 'proven', capability: 'The owner can see the third capability.' },
+    ],
     trace: [],
   }
   // The case records name the STATE REQ; the plan names the ANALYSIS requirement. analysisRef is
@@ -506,7 +577,7 @@ test('a case that stopped being verified returns its requirement to work', () =>
 
   // A record with no REQ row still names its own fallen case by the analysis id.
   const direct = renderPlan(
-    [{ id: 'init-b', title: 'B', status: 'active', requirements: [{ id: 'R9', status: 'proven' }], trace: [] }],
+    [{ id: 'init-b', title: 'B', status: 'active', requirements: [{ id: 'R9', status: 'proven', capability: 'The owner can see R9.' }], trace: [] }],
     { tasks: [], reqs: [] },
     [{ id: 'case-r9', reqId: 'R9', status: 'failing', updatedAt: '2026-11-29T10:00:00.000Z', runs: [] }],
   )
