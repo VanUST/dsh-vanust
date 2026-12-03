@@ -13,10 +13,12 @@ Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `ru
 `docs/TERMINOLOGY.md` (the words a report must use). Those three pages are the whole of `docs/`
 (see §2.3).
 
-Where the work stands: `state/views/plan.md` is the generated view of the journal — the initiatives,
-their stage, what is confirmed, what is left and the open tasks. It is a view, not a document: it is
-regenerated with the other projections and never edited by hand. The panel's **Plan** tab reads it
-once, when the tab opens; only **Reload** re-reads it, and the panel never writes it.
+Where the work stands: the panel's **Plan** tab groups the requirements of the analysis records by
+the owner's next action — needs a decision, deferred, proven, withdrawn or replaced, backlog — and
+shows a working task as an attribute of its requirement row. It reads no generated plan view and
+invents no stage; the requirement rows come from `docs/analysis/*.json`, the debt flag from
+`state/views/index.json`. `state/views/plan.md` remains a generated human projection of the journal
+(initiatives and open tasks), regenerated with the other views and never edited by hand.
 
 ## 1. What dsh-kit is
 
@@ -302,7 +304,13 @@ icon works on any network and keeps its session as a cookie signed with the dura
 
 - Every change is a task: `task_create` (objective, scope, non-scope, acceptance, `steps`, `reqIds`
   or `reqId`), `active`, then `review` and `task_close` with `resultSummary` + `resultEvidence`.
-  The close is refused without both, and refuses a task that is not in `review`.
+  The close is refused without both, and refuses a task that is not in `review`. A close that
+  accepts measured case runs also passes `resultRuns` (`{caseId, runId, coveredCriterionIds}`):
+  the Analysis Record writes `trace[].tasks[].evidence` from those references and can prove the
+  requirement, and the same close refreshes the requirement's `state/req` row — see
+  [plugins/analysis/README.md](../plugins/analysis/README.md).
+- `needs-rebrief` is open work whose brief no longer fits: it stays on the board until a new brief
+  and is `cancelled` only as a terminal decision.
 - A task's **scope is a file claim**: entries that start with a path token (a file with its
   extension, a directory with its trailing slash) are checked; `delegate_task` refuses
   `scope_overlap` when an ACTIVE task claims the same file or a containing directory. Prose entries
@@ -348,10 +356,14 @@ dependency. `delegate_task` then refuses `architect_consult_required` unless the
 reopens the record as `draft`.
 
 The record mirrors every requirement into the project ledger as a `REQ` row with criteria. A
-requirement can be marked `proven` only when a `TEST` row covering it carries a passed red and
-green run (`<runId>:red:fail` + `<runId>:green:pass`) — a green-only measurement is not a
-verification. If the case surface is not mounted in your session, delegate the case to TESTER
-rather than hand-editing the ledger.
+requirement becomes `proven` in one of two ways, and neither accepts a text claim: a
+`task_close` hands the record the accepted case runs (`resultRuns`), and the analysis service
+writes the evidence object and proves the requirement only when ONE run covers every current
+criterion and the case carries its saved wrong-product red; or a direct `analysis_upsert` to
+`proven` is refused unless a `TEST` row covering the REQ carries a passed red and green run
+(`<runId>:red:fail` + `<runId>:green:pass`). A green-only measurement is not a verification.
+If the case surface is not mounted in your session, delegate the case to TESTER rather than
+hand-editing the ledger.
 
 ### 7.2 The case library
 

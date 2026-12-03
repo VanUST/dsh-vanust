@@ -256,7 +256,7 @@ function openWork(digest) {
 
 /** The counts block of the snapshot (`- REQ: …` …), for a compact delta. */
 function counts(snapshot) {
-  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|DEBT|last journal event):/.test(line.trim())).map((line) => line.trim())
+  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|DEBT|DRIFT|last journal event):/.test(line.trim())).map((line) => line.trim())
 }
 
 /**

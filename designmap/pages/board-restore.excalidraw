@@ -20,13 +20,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a0",
       "roundness": {
         "type": 3
       },
       "seed": 1099390841,
-      "version": 1,
-      "versionNonce": 1917377042,
+      "version": 2,
+      "versionNonce": 1204199780,
       "isDeleted": false,
       "boundElements": [
         {
@@ -38,7 +38,7 @@
           "id": "e1"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false
     },
@@ -59,14 +59,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a1",
       "roundness": null,
       "seed": 1453902061,
-      "version": 1,
-      "versionNonce": 967436826,
+      "version": 2,
+      "versionNonce": 1987679964,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Журнал проекта state/",
@@ -96,13 +96,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a2",
       "roundness": {
         "type": 3
       },
       "seed": 1566466175,
-      "version": 1,
-      "versionNonce": 561232666,
+      "version": 2,
+      "versionNonce": 2025116900,
       "isDeleted": false,
       "boundElements": [
         {
@@ -118,7 +118,7 @@
           "id": "e2"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false
     },
@@ -139,14 +139,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a3",
       "roundness": null,
       "seed": 1317805307,
-      "version": 1,
-      "versionNonce": 699604114,
+      "version": 2,
+      "versionNonce": 962222940,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Ядро состояния ccProjectState",
@@ -176,13 +176,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a4",
       "roundness": {
         "type": 3
       },
       "seed": 1711757802,
-      "version": 1,
-      "versionNonce": 1458267526,
+      "version": 2,
+      "versionNonce": 1687197796,
       "isDeleted": false,
       "boundElements": [
         {
@@ -198,7 +198,7 @@
           "id": "e3"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false
     },
@@ -219,14 +219,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a5",
       "roundness": null,
       "seed": 508513729,
-      "version": 1,
-      "versionNonce": 1316898035,
+      "version": 2,
+      "versionNonce": 1554943964,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Загрузка доски: восстановление\nотсутствующих",
@@ -256,13 +256,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a6",
       "roundness": {
         "type": 3
       },
       "seed": 1141775739,
-      "version": 1,
-      "versionNonce": 620018362,
+      "version": 2,
+      "versionNonce": 1999104996,
       "isDeleted": false,
       "boundElements": [
         {
@@ -282,7 +282,7 @@
           "id": "e5"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false
     },
@@ -303,14 +303,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a7",
       "roundness": null,
       "seed": 802300763,
-      "version": 1,
-      "versionNonce": 1069729727,
+      "version": 2,
+      "versionNonce": 1619539036,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Строка доски: revision 1",
@@ -340,13 +340,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a8",
       "roundness": {
         "type": 3
       },
       "seed": 1291734086,
-      "version": 1,
-      "versionNonce": 662835733,
+      "version": 2,
+      "versionNonce": 1921568612,
       "isDeleted": false,
       "boundElements": [
         {
@@ -358,7 +358,7 @@
           "id": "e4"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false
     },
@@ -379,14 +379,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a9",
       "roundness": null,
       "seed": 803528597,
-      "version": 1,
-      "versionNonce": 1368565905,
+      "version": 2,
+      "versionNonce": 1924745436,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Панель: owner-status (CAS)",
@@ -416,13 +416,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aA",
       "roundness": {
         "type": 3
       },
       "seed": 1546355896,
-      "version": 1,
-      "versionNonce": 420392832,
+      "version": 2,
+      "versionNonce": 654394084,
       "isDeleted": false,
       "boundElements": [
         {
@@ -434,7 +434,7 @@
           "id": "e5"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false
     },
@@ -455,14 +455,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aB",
       "roundness": null,
       "seed": 302332623,
-      "version": 1,
-      "versionNonce": 1071811685,
+      "version": 2,
+      "versionNonce": 919850332,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Оркестратор: task_close, scope\nworkspace",
@@ -492,11 +492,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aC",
       "roundness": null,
       "seed": 68865796,
-      "version": 1,
-      "versionNonce": 1593093656,
+      "version": 2,
+      "versionNonce": 723469924,
       "isDeleted": false,
       "boundElements": [
         {
@@ -504,7 +504,7 @@
           "id": "e1:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "points": [
@@ -549,14 +549,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aD",
       "roundness": null,
       "seed": 1495195955,
-      "version": 1,
-      "versionNonce": 361684237,
+      "version": 2,
+      "versionNonce": 237617628,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "открытые TASK",
@@ -586,11 +586,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aE",
       "roundness": null,
       "seed": 85643415,
-      "version": 1,
-      "versionNonce": 1643426513,
+      "version": 2,
+      "versionNonce": 330357220,
       "isDeleted": false,
       "boundElements": [
         {
@@ -598,7 +598,7 @@
           "id": "e2:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "points": [
@@ -643,14 +643,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aF",
       "roundness": null,
       "seed": 1753348515,
-      "version": 1,
-      "versionNonce": 1380572762,
+      "version": 2,
+      "versionNonce": 1607280220,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "list/get",
@@ -680,11 +680,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aG",
       "roundness": null,
       "seed": 102421034,
-      "version": 1,
-      "versionNonce": 1626648894,
+      "version": 2,
+      "versionNonce": 734264676,
       "isDeleted": false,
       "boundElements": [
         {
@@ -692,7 +692,7 @@
           "id": "e3:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "points": [
@@ -737,14 +737,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aH",
       "roundness": null,
       "seed": 266158465,
-      "version": 1,
-      "versionNonce": 734143802,
+      "version": 2,
+      "versionNonce": 1620048604,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "добавить\nотсутствующую",
@@ -774,11 +774,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aI",
       "roundness": null,
       "seed": 119198653,
-      "version": 1,
-      "versionNonce": 1676981751,
+      "version": 2,
+      "versionNonce": 749121764,
       "isDeleted": false,
       "boundElements": [
         {
@@ -786,7 +786,7 @@
           "id": "e4:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "points": [
@@ -831,14 +831,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aJ",
       "roundness": null,
       "seed": 224995592,
-      "version": 1,
-      "versionNonce": 1759641744,
+      "version": 2,
+      "versionNonce": 1527005020,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "CAS",
@@ -868,11 +868,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aK",
       "roundness": null,
       "seed": 135976272,
-      "version": 1,
-      "versionNonce": 1660204132,
+      "version": 2,
+      "versionNonce": 1978070116,
       "isDeleted": false,
       "boundElements": [
         {
@@ -880,7 +880,7 @@
           "id": "e5:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "points": [
@@ -925,14 +925,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aL",
       "roundness": null,
       "seed": 303166007,
-      "version": 1,
-      "versionNonce": 802886017,
+      "version": 2,
+      "versionNonce": 2004612060,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "закрыть",
@@ -962,14 +962,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aM",
       "roundness": null,
       "seed": 138734806,
-      "version": 1,
-      "versionNonce": 1528447526,
+      "version": 2,
+      "versionNonce": 1163053028,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238312910,
       "link": null,
       "locked": false,
       "text": "Журнал долговечен, доска — его вид. Восстановление добавляет только отсутствующую строку открытого TASK (open/active/review/blocked) и не пишет журнал; закрытая (done/cancelled) не воскресает, существующая не меняется. Удаление строки сначала закрывает TASK в журнале, иначе восстановление вернёт её на следующей загрузке.",
@@ -984,8 +984,14 @@
     }
   ],
   "appState": {
+    "viewBackgroundColor": "#ffffff",
     "gridSize": null,
-    "viewBackgroundColor": "#ffffff"
+    "theme": "light",
+    "scrollX": 42.89900186160213,
+    "scrollY": 67.79099913915883,
+    "zoom": {
+      "value": 0.713482
+    }
   },
   "files": {}
 }

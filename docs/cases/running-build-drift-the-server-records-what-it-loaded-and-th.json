@@ -1,0 +1,1055 @@
+{
+  "schemaVersion": 1,
+  "id": "running-build-drift-the-server-records-what-it-loaded-and-th",
+  "title": "running build drift: the server records what it loaded and the projection reports the difference",
+  "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b2/drift.test.mjs",
+  "runCommand": "node --test tests/b2/drift.test.mjs",
+  "steps": [
+    "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+    "Mount the real state core and the state feed with the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); the launch facts are the launcher's environment, DSH_LOADED_PROFILE_HASH and DSH_LOADED_PLUGINS, not a loader call; commit readiness.",
+    "Read state/events.jsonl: one start event with the launcher hash, the launcher's plugin composition, pluginsSource launcher and UTC time; the index drift is in-sync 0.",
+    "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+    "Record an old-style start event with plugins {} and no source, and a launch without the launcher facts: the event reads null and the drift is unknown with count null and unmeasured naming plugins or both sides; a measured profile change over an unmeasured composition is behind with its one change.",
+    "Read state/views/snapshot.md and the feed hash: the DRIFT line is present, names unmeasured sides, and the hash moves only when the result moves.",
+    "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions.",
+    "The installer's plugin list counts only packages the profile mounts as loader rows: an installed library with no row (the live @cc/dsh-work-modes case) is not a plugin and must not become a phantom removed plugin in the drift."
+  ],
+  "expected": "Readiness writes one start event {profileHash, plugins, pluginsSource, startedAt, runId, pid, host} even though the application command line no longer carries `web`; plugins is the composition the launcher measured before exec, with pluginsSource launcher, and a launch outside the wrapper or an old {} without a source records null; the installer lists only mounted plugin rows; drift carries {status, count, changes, unmeasured, running, installed}: in-sync 0 only when both sides are measured and match, behind with one count per measured profile/plugin change even when another side is unmeasured, unknown with count null otherwise; the snapshot names the drift and unmeasured sides so the feed reports the change once.",
+  "tags": [
+    "b2",
+    "drift",
+    "arch-drift-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/lib/core.mjs",
+      "sha256": "156e7d1f99f4b986f610d47024b40e0c2e13fbfc92272925be48cd566c2e6e39"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/state-feed/index.mjs",
+      "sha256": "75e0c190b8bafe372d4cee61727a315a270b697370149fe594f131700af70f40"
+    },
+    {
+      "path": "plugins/state-feed/lib/feed.mjs",
+      "sha256": "d7c28d6b3104272b0453d5ad533a6e8b7be86ae25fa880e99bc9a9115ef2cc15"
+    },
+    {
+      "path": "scripts/kit-update.mjs",
+      "sha256": "453361cfb33fb8a6276c898d312b20338bf9a6c8cae946f2c63b54448ad8595d"
+    },
+    {
+      "path": "scripts/dsh-wrapper.sh",
+      "sha256": "169943b701b42f8afe85e059cee15accb946be72c31805021bce278183533a7f"
+    },
+    {
+      "path": "tests/b2/drift.test.mjs",
+      "sha256": "a901fc066d7c6b04614d25d3ab43a2acdb04bb50e386c18539ceb1c779813ece"
+    }
+  ],
+  "linkedTaskId": "task-mx6bj828-katk9u",
+  "reqId": "REQ-003",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+  "purpose": "implementation",
+  "testHash": "a901fc066d7c6b04614d25d3ab43a2acdb04bb50e386c18539ceb1c779813ece",
+  "revision": 26,
+  "createdAt": "2026-12-02T17:03:05.415Z",
+  "updatedAt": "2026-12-02T20:00:56.568Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T17:03:26.050Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T17:12:34.783Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T17:12:34.783Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host}; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and state feed with a fake loader/appReady carrying the launch env facts; commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T17:13:46.876Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T17:13:47.452Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T17:15:08.172Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T17:15:51.381Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-02T17:15:51.381Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host}; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and state feed with a fake loader, web command line and appReady carrying the launch env facts; commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-02T18:38:32.709Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host} even though the application command line no longer carries `web`; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with a fake loader, the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "B2 follow-up: the surface is read from the booted profile and process argv, not the rewritten cmdlineArgs; the test now uses the product's `--port 3080` shape.",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-02T18:38:49.419Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-02T18:38:52.644Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-02T18:39:40.542Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-02T18:39:40.542Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host} even though the application command line no longer carries `web`; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with a fake loader, the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "Re-pin the test after the surface fix: the same file now uses the product's rewritten command line.",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-02T19:06:08.629Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host} even though the application command line no longer carries `web`, and plugins is non-empty with the active local packages and their loaded versions read from the published Set/Map; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with a fake loader, the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions.",
+          "The fake plugin-package service publishes the real compiled shapes: localPackageNames is a Set and entries is a Map of name to entry, as dsh-app-boot compileResolution does; the feed must read those collections, not arrays."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "B2 follow-up: loadedPluginVersions read the published resolution as arrays (Set/Map in the product), so live start events carried plugins: {}. The case now pins the real collection shapes and a non-empty plugins map.",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-02T19:06:14.947Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-02T19:06:18.141Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-02T19:06:18.141Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host} even though the application command line no longer carries `web`, and plugins is non-empty with the active local packages and their loaded versions read from the published Set/Map; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with a fake loader, the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions.",
+          "The fake plugin-package service publishes the real compiled shapes: localPackageNames is a Set and entries is a Map of name to entry, as dsh-app-boot compileResolution does; the feed must read those collections, not arrays."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "Re-pin the test after the collection-shape fix.",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-02T19:07:57.611Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host} even though the application command line no longer carries `web`, and plugins is non-empty with the active local packages and their loaded versions read from the published Set/Map; the installer lists only mounted plugin rows; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with a fake loader, the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions.",
+          "The fake plugin-package service publishes the real compiled shapes: localPackageNames is a Set and entries is a Map of name to entry, as dsh-app-boot compileResolution does; the feed must read those collections, not arrays.",
+          "The installer's plugin list counts only packages the profile mounts as loader rows: an installed library with no row (the live @cc/dsh-work-modes case) is not a plugin and must not become a phantom removed plugin in the drift."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "B2 follow-up: the live start event carried plugins: {} because the resolution Set/Map were read as arrays; the installer also counted a mounted-only library as a plugin. The case pins both.",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-02T19:08:01.457Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-02T19:08:04.631Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-02T19:08:04.631Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, startedAt, runId, pid, host} even though the application command line no longer carries `web`, and plugins is non-empty with the active local packages and their loaded versions read from the published Set/Map; the installer lists only mounted plugin rows; drift is in-sync with count 0 when the installation matches, behind with one count per profile/plugin difference, and unknown with count null when either side lacks comparable data; the snapshot names the drift so the feed reports it once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with a fake loader, the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, active plugin versions and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions.",
+          "The fake plugin-package service publishes the real compiled shapes: localPackageNames is a Set and entries is a Map of name to entry, as dsh-app-boot compileResolution does; the feed must read those collections, not arrays.",
+          "The installer's plugin list counts only packages the profile mounts as loader rows: an installed library with no row (the live @cc/dsh-work-modes case) is not a plugin and must not become a phantom removed plugin in the drift."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "Re-pin the installer-row assertion.",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-02T19:39:37.348Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "running build drift: the server records what it loaded and the projection reports the difference",
+        "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
+        "expected": "Readiness writes one start event {profileHash, plugins, pluginsSource, startedAt, runId, pid, host} even though the application command line no longer carries `web`; plugins is the composition the launcher measured before exec, with pluginsSource launcher, and a launch outside the wrapper or an old {} without a source records null; the installer lists only mounted plugin rows; drift carries {status, count, changes, unmeasured, running, installed}: in-sync 0 only when both sides are measured and match, behind with one count per measured profile/plugin change even when another side is unmeasured, unknown with count null otherwise; the snapshot names the drift and unmeasured sides so the feed reports the change once.",
+        "steps": [
+          "Create a temp DSH_HOME with .dsh-kit-state.json {profileHash, pluginVersions} and a temp workspace.",
+          "Mount the real state core and the state feed with the booted web profile (profileContext.name) and the application command line the harness leaves after rewriting `web` into `--profile web` (only `--port 3080`); the launch facts are the launcher's environment, DSH_LOADED_PROFILE_HASH and DSH_LOADED_PLUGINS, not a loader call; commit readiness.",
+          "Read state/events.jsonl: one start event with the launcher hash, the launcher's plugin composition, pluginsSource launcher and UTC time; the index drift is in-sync 0.",
+          "Change the installed plugin version, profile hash, add and remove plugins, remove the state record: behind with the expected counts, then unknown null.",
+          "Record an old-style start event with plugins {} and no source, and a launch without the launcher facts: the event reads null and the drift is unknown with count null and unmeasured naming plugins or both sides; a measured profile change over an unmeasured composition is behind with its one change.",
+          "Read state/views/snapshot.md and the feed hash: the DRIFT line is present, names unmeasured sides, and the hash moves only when the result moves.",
+          "Call the installer's state builder and the --profile-hash CLI: both measure one profile fingerprint and the installed plugin versions.",
+          "The installer's plugin list counts only packages the profile mounts as loader rows: an installed library with no row (the live @cc/dsh-work-modes case) is not a plugin and must not become a phantom removed plugin in the drift."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/drift.test.mjs",
+        "runCommand": "node --test tests/b2/drift.test.mjs",
+        "reason": "ARCH-DRIFT-2: the launcher measures the composition (DSH_LOADED_PLUGINS) and the feed records it with pluginsSource; the loader path is gone, old {} without a source and a launch outside the wrapper are unmeasured, and drift carries unmeasured with behind/in-sync/unknown semantics.",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-02T19:39:47.585Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-02T19:39:49.986Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-02T20:00:56.568Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6dkad7-p5sig-1",
+      "at": "2026-12-02T17:03:26.048Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 173,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/tmp/b2-prev",
+      "cwdRelative": "../../../../tmp/b2-prev",
+      "head": "930d30a0b635f06a9c53748b93104dc7662afeb6",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dkad7-p5sig-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dkad7-p5sig-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dkad7-p5sig-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6dw1ir-5u9zz-1",
+      "at": "2026-12-02T17:12:34.782Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 499,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dw1ir-5u9zz-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dw1ir-5u9zz-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dw1ir-5u9zz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6dxld7-ushho-1",
+      "at": "2026-12-02T17:13:46.875Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 209,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/tmp/b2-prev",
+      "cwdRelative": "../../../../tmp/b2-prev",
+      "head": "930d30a0b635f06a9c53748b93104dc7662afeb6",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dxld7-ushho-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dxld7-ushho-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dxld7-ushho-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6dxllr-jlkg5-1",
+      "at": "2026-12-02T17:13:47.451Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 476,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dxllr-jlkg5-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dxllr-jlkg5-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dxllr-jlkg5-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6dzbua-m8v1c-1",
+      "at": "2026-12-02T17:15:08.171Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 550,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dzbua-m8v1c-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dzbua-m8v1c-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6dzbua-m8v1c-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6e096w-3zwhy-1",
+      "at": "2026-12-02T17:15:51.380Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 538,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6e096w-3zwhy-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6e096w-3zwhy-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6e096w-3zwhy-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6gyxek-7v6ct-1",
+      "at": "2026-12-02T18:38:49.416Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1682,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/tmp/b2-argv-bug",
+      "cwdRelative": "../../../../tmp/b2-argv-bug",
+      "head": "5c8888a332e505b521c6fa2eece78325b4a7fcc2",
+      "dirty": false,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6gyxek-7v6ct-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6gyxek-7v6ct-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6gyxek-7v6ct-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6gz0u0-z7m2g-1",
+      "at": "2026-12-02T18:38:52.643Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 455,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6gz0u0-z7m2g-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6gz0u0-z7m2g-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6gz0u0-z7m2g-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6h01sx-2sc8j-1",
+      "at": "2026-12-02T18:39:40.541Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 446,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6h01sx-2sc8j-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6h01sx-2sc8j-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6h01sx-2sc8j-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6hy7ze-xn2ep-1",
+      "at": "2026-12-02T19:06:14.944Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 502,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/tmp/b2-shape-bug",
+      "cwdRelative": "../../../../tmp/b2-shape-bug",
+      "head": "12d58bc7baba9fdfd0e239a44a127bd04f6c25f2",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6hy7ze-xn2ep-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6hy7ze-xn2ep-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6hy7ze-xn2ep-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6hyagl-hu9p5-1",
+      "at": "2026-12-02T19:06:18.140Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 502,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6hyagl-hu9p5-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6hyagl-hu9p5-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6hyagl-hu9p5-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6i0i66-gutgb-1",
+      "at": "2026-12-02T19:08:01.456Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 497,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/tmp/b2-plugins-bug",
+      "cwdRelative": "../../../../tmp/b2-plugins-bug",
+      "head": "1b0eed0ad36e62cfc201aa32728a0dbfb2cd855d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6i0i66-gutgb-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6i0i66-gutgb-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6i0i66-gutgb-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6i0klq-0097d-1",
+      "at": "2026-12-02T19:08:04.630Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 514,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6i0klq-0097d-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6i0klq-0097d-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6i0klq-0097d-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6j5cws-2m2v7-1",
+      "at": "2026-12-02T19:39:47.582Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 553,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/tmp/b2-loader-bug",
+      "cwdRelative": "../../../../tmp/b2-loader-bug",
+      "head": "b36142e586f722a6716c09aec71a5ad5972c0fa3",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6j5cws-2m2v7-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6j5cws-2m2v7-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6j5cws-2m2v7-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6j5esp-y0lds-1",
+      "at": "2026-12-02T19:39:49.986Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 515,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6j5esp-y0lds-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6j5esp-y0lds-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6j5esp-y0lds-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6jwjyb-u9xzg-1",
+      "at": "2026-12-02T20:00:56.567Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 690,
+      "commandSha256": "6aca14357b3b6ceace01c349ff3d9a69c76f26ef420c4d0b9949d23ece11191c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6jwjyb-u9xzg-1/stdout.log",
+      "stderr": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6jwjyb-u9xzg-1/stderr.log",
+      "summary": "docs/cases/runs/running-build-drift-the-server-records-what-it-loaded-and-th/mx6jwjyb-u9xzg-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-02T20:00:56.568Z",
+    "command": "node --test tests/b2/drift.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6jwjyb-u9xzg-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+      "taskId": "task-mx6bj828-katk9u"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "reason": "Re-pin after the env-based rewrite of the B2 test.",
+  "redFirst": {
+    "at": "2026-12-02T19:39:47.585Z",
+    "runId": "mx6j5cws-2m2v7-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b2/drift.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b2-loader-bug",
+    "head": "b36142e586f722a6716c09aec71a5ad5972c0fa3",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+      "taskId": "task-mx6bj828-katk9u"
+    }
+  }
+}

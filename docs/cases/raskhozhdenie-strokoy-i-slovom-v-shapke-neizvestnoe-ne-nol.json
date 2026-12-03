@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "id": "raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol",
+  "title": "Расхождение строкой и словом в шапке, неизвестное не ноль",
+  "requirement": "Расхождение показано строкой и словом в шапке, с status/count/changes/running/installed; без данных — «не измерено» и null, не 0.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-panel-0178.mjs",
+  "steps": [
+    "Открыть панель 0.1.78 на 3082.",
+    "Проверить строку Build: in sync в левой колонке и Build drift · In sync (0).",
+    "Проверить, что отдельной страницы Drift нет, а слово в шапке — Build: in sync.",
+    "Сверить status/count/changes/running/installed в проекции; неизвестное — «не измерено»/null, не 0.",
+    "Красный — named wrong implementation e2429e5: драйвер падает на фильтрах, 7/40; зелёный — 40/40."
+  ],
+  "expected": "0.1.78: Build: in sync и Build drift · In sync (0) строкой в левой колонке; status/count/changes/running/installed; без данных — «не измерено» и null, не 0.",
+  "tags": [
+    "b3",
+    "panel",
+    "0178",
+    "ac5"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "104f9fd48937a21529a6e4bf4668e8f2ba25e80d4bd2a78d474e33c8f2b0a544"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/state-feed/index.mjs",
+      "sha256": "75e0c190b8bafe372d4cee61727a315a270b697370149fe594f131700af70f40"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    }
+  ],
+  "linkedTaskId": "task-mx6ewmq4-crx1r7",
+  "criterionId": "AC-5",
+  "reqId": "REQ-007",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "4dbc12450b70f2492367e3dcf5721787a2e6caa5457e600a0da8ebac9b06f7e0",
+  "failsWhen": "Расхождение не строкой/словом в шапке, не показывает status/count/changes/running/installed, либо без данных показывает 0 вместо «не измерено»/null.",
+  "trigger": "Открыть панель, прочитать Build: in sync и Build drift, сверить проекцию; неизвестное — при отсутствии данных.",
+  "oracle": "Критерий B3 AC-5; CT-DRIFT (docs/ARCHITECTURE.md §2): drift {status,count,changes,unmeasured,running,installed}, in-sync только при полном измерении, иначе unknown и count null, не 0.",
+  "realism": "0.1.78 — копия живого дерева и данных; живой 3080 в in-sync; неизвестное — при отсутствии данных (0.1.74 показывал Build: not measured); путь владельца.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T21:10:00.000Z",
+  "checks": [
+    {
+      "name": "all 40 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 40
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-02T21:07:51.715Z",
+  "updatedAt": "2026-12-02T21:31:11.331Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T21:13:53.834Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T21:24:32.356Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T21:31:11.331Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6mgooi-hbqww-1",
+      "at": "2026-12-02T21:13:53.833Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79468,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6mgooi-hbqww-1/stdout.log",
+      "stderr": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6mgooi-hbqww-1/stderr.log",
+      "summary": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6mgooi-hbqww-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6mv63x-h2rq3-1",
+      "at": "2026-12-02T21:24:32.355Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42250,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6mv63x-h2rq3-1/stdout.log",
+      "stderr": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6mv63x-h2rq3-1/stderr.log",
+      "summary": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6mv63x-h2rq3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 7,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 40,
+          "pass": false,
+          "reason": "7 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6n2wqm-47jly-1",
+      "at": "2026-12-02T21:31:11.330Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 80093,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6n2wqm-47jly-1/stdout.log",
+      "stderr": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6n2wqm-47jly-1/stderr.log",
+      "summary": "docs/cases/runs/raskhozhdenie-strokoy-i-slovom-v-shapke-neizvestnoe-ne-nol/mx6n2wqm-47jly-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-02T21:31:11.331Z",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "exitCode": 0,
+    "runId": "mx6n2wqm-47jly-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    },
+    "cwd": "/tmp/dsh-panel-p",
+    "cwdRelative": "../../../../tmp/dsh-panel-p"
+  },
+  "redFirst": {
+    "at": "2026-12-02T21:24:32.356Z",
+    "runId": "mx6mv63x-h2rq3-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-panel-red",
+    "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    }
+  }
+}

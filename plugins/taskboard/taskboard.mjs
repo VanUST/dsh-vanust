@@ -33,7 +33,8 @@
  *                   Default 86400000 (one day).
  *     lockWaitMs    how long a writer waits for another process's board lock before it
  *                   refuses by name. Default 10000.
- *     lockStaleMs   age at which a lock left by a dead process is taken over. Default 30000.
+ *     lockStaleMs   last-resort age at which an ownerless or unknown-host lock is taken over.
+ *                   A lock whose recorded owner pid is gone is taken over at once. Default 30000.
  *
  * OUTPUTS
  *   A `taskboard` service (ctx.provide) used by the orchestrator's `delegate_task`
@@ -51,9 +52,11 @@
  *     lose the human's edits.
  *   - A write is temp-file + rename, so a crash cannot leave half a JSON document.
  *   - Every read-modify-write holds a directory lock next to the file (<file>.lock, created
- *     with mkdir, which is O_EXCL on the filesystem). A second process WAITS for the lock
- *     instead of overwriting the first process's rows; a lock left by a killed process is
- *     taken over once it is older than lockStaleMs.
+ *     with mkdir, which is O_EXCL on the filesystem). The holder records {pid, host, at} inside
+ *     it; a second process WAITS instead of overwriting the first process's rows, and a lock
+ *     whose owner pid is provably gone is taken over at once (lockStaleMs is the last resort).
+ *   - The export and the panel projection are derived: rebuilt from the journal after every
+ *     confirmed write and on load, so a reader's file cannot lag behind the journal.
  *   - A stale `expectedRevision` returns `stale` with the current task; it never
  *     overwrites the newer value.
  *   - A child start/end with no linked task is ignored; the orchestrator can link
@@ -130,17 +133,17 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { createHash } from 'node:crypto'
 import { mirrorTask, registerStatus } from './mirror.mjs'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { checkRow as checkJournalRow } from './lib/journal.mjs'
 import { createStore, exportText, SNAPSHOT_EVERY } from './lib/store.mjs'
-import { homedir } from 'node:os'
+import { homedir, hostname } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 /** Ledger format version. A different version is refused, never reinterpreted. */
 const BOARD_VERSION = 1
 
 /**
- * THE LIFECYCLE. Seven states, and no two of them mean the same thing.
+ * THE LIFECYCLE. Eight states, and no two of them mean the same thing.
  *
  *   open      created, nobody is working on it yet
  *   active    a specialist child or the owner itself is working on it
@@ -156,14 +159,17 @@ const BOARD_VERSION = 1
  * `displayStatus`) and the file is never rewritten by a read. The board format
  * version stays 1 for the same reason.
  */
-const STATUSES = ['open', 'active', 'paused', 'review', 'done', 'blocked', 'cancelled']
+const STATUSES = ['open', 'active', 'paused', 'review', 'done', 'blocked', 'cancelled', 'needs-rebrief']
 const PRIORITIES = ['low', 'normal', 'high']
 /** The statuses an ordinary compare-and-set update may set: paused and done are lifecycle tools. */
-const EDITABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'cancelled']
+const EDITABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'cancelled', 'needs-rebrief']
 /** The retired names, mapped on read only. */
 const LEGACY_STATUS = { proposed: 'open', ready: 'open' }
-/** The journal TASK statuses a missing board row is restored from; done and cancelled are terminal. */
-const RESTORABLE_STATUSES = ['open', 'active', 'review', 'blocked']
+/**
+ * The journal TASK statuses a missing board row is restored from; done and cancelled are
+ * terminal. `needs-rebrief` is an OPEN row: its work is not done, it is waiting for a brief.
+ */
+const RESTORABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'needs-rebrief']
 
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'taskboard'
@@ -343,7 +349,12 @@ function batchRefusal(ids, selfId) {
  * and the row came back {ok:true} with nothing written). A test now compares this list with the
  * tool's own parameters, so a field declared and not written fails the suite instead of the caller.
  */
-export const TASK_UPDATE_FIELDS = Object.freeze(['status', 'title', 'objective', 'scope', 'nonScope', 'acceptance', 'priority', 'reason', 'reqIds', 'steps', 'stepsDone', 'caseIds', 'verification', 'criteria', 'constraints', 'reviewedTaskIds', 'reviewResults', 'dependsOn', 'chore', 'choreReason', 'waiver'])
+export const TASK_UPDATE_FIELDS = Object.freeze(['status', 'title', 'objective', 'scope', 'nonScope', 'acceptance', 'priority', 'reason', 'reqIds', 'steps', 'stepsDone', 'caseIds', 'verification', 'criteria', 'constraints', 'reviewedTaskIds', 'reviewResults', 'dependsOn', 'chore', 'choreReason', 'waiver', 'class', 'severity', 'classBy'])
+
+/** A row's incident class, severity and who set it (ARCH-INCIDENT-1). */
+export const TASK_CLASSES = Object.freeze(['incident', 'committed', 'improvement'])
+export const TASK_SEVERITIES = Object.freeze(['blocker', 'major', 'minor'])
+const INCIDENT_LANE = 2
 
 /** A task's specialty: a role with its preset, or `inline` for work the owner does itself. */
 function assignmentOf(task) {
@@ -356,6 +367,50 @@ function assignmentOf(task) {
 function priorityOf(value) {
   return PRIORITIES.includes(value) ? value : 'normal'
 }
+
+function classOf(value, fallback = 'committed') {
+  return TASK_CLASSES.includes(value) ? value : fallback
+}
+
+function severityOf(value) {
+  return TASK_SEVERITIES.includes(value) ? value : undefined
+}
+
+function classByOf(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  const by = value.by === 'owner' ? 'owner' : (value.by === 'agent' ? 'agent' : null)
+  if (by === null) return null
+  const quote = typeof value.quote === 'string' ? value.quote.trim() : ''
+  return quote === '' ? { by } : { by, quote: quote.slice(0, 2000) }
+}
+
+/**
+ * The incident lane: class=incident and severity are the owner's, or an agent quoting the owner
+ * verbatim. The lane is reserved, not unlimited: two unclosed incidents at most, one blocker.
+ * Refusals are named for the caller: incident_owner_required, severity_requires_incident,
+ * incident_lane_full, incident_blocker_busy.
+ */
+function incidentRefusal(board, { className, severity, classBy }, currentId) {
+  const nextClass = classOf(className, 'committed')
+  if (nextClass !== 'incident' && severity !== undefined) {
+    return { ok: false, code: 'severity_requires_incident', message: 'severity belongs to class "incident" only; set class: "incident" with the owner\'s authority or leave severity out' }
+  }
+  if (nextClass !== 'incident') return null
+  const owner = classBy?.by === 'owner' || (typeof classBy?.quote === 'string' && classBy.quote.trim() !== '')
+  if (!owner) {
+    return { ok: false, code: 'incident_owner_required', message: 'class "incident" needs the owner: classBy {by:"owner"} or an agent carrying {by:"agent", quote:<the owner\'s verbatim words>}' }
+  }
+  const incidents = (Array.isArray(board?.tasks) ? board.tasks : []).filter((task) => task.id !== currentId && classOf(task.class, 'committed') === 'incident' && !['done', 'cancelled'].includes(displayStatus(task.status)))
+  if (incidents.length >= INCIDENT_LANE) {
+    return { ok: false, code: 'incident_lane_full', message: 'the incident lane holds ' + incidents.length + ' unclosed incidents (limit ' + INCIDENT_LANE + '); close or reclassify one before adding another' }
+  }
+  if (severity === 'blocker' && incidents.some((task) => task.severity === 'blocker')) {
+    return { ok: false, code: 'incident_blocker_busy', message: 'another unclosed incident is the blocker; only one blocker may hold the lane' }
+  }
+  return null
+}
+
+
 
 /** Strings, trimmed, deduplicated, with empty entries dropped. */
 function strings(value, limit = 50) {
@@ -398,6 +453,34 @@ function acceptance(value, existing = []) {
   return out
 }
 
+/**
+ * The run references a close carries: `{caseId, runId, coveredCriterionIds}` each.
+ *
+ * These are REFERENCES TO MEASUREMENTS, not a text claim: the analysis record writes evidence
+ * only from a run the case library holds. A malformed reference is dropped here and therefore
+ * proves nothing; it never becomes evidence by shape.
+ */
+function runsOf(value) {
+  if (!Array.isArray(value)) return []
+  const out = []
+  const seen = new Set()
+  for (const entry of value) {
+    if (entry === null || typeof entry !== 'object') continue
+    const caseId = typeof entry.caseId === 'string' ? entry.caseId.trim() : ''
+    const runId = typeof entry.runId === 'string' ? entry.runId.trim() : ''
+    const coveredCriterionIds = Array.isArray(entry.coveredCriterionIds)
+      ? entry.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim())
+      : []
+    if (caseId === '' || runId === '' || coveredCriterionIds.length === 0) continue
+    const key = `${caseId}|${runId}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push({ caseId, runId, coveredCriterionIds })
+    if (out.length >= 20) break
+  }
+  return out
+}
+
 /** A result object from the fields the tools accept. */
 function resultOf(input, existing = undefined) {
   const result = existing !== null && typeof existing === 'object' ? { ...existing } : {}
@@ -410,6 +493,11 @@ function resultOf(input, existing = undefined) {
     const list = strings(input[key], 50)
     if (list.length > 0) result[key] = list
     else delete result[key]
+  }
+  if (input !== null && typeof input === 'object' && Object.hasOwn(input, 'runs')) {
+    const runs = runsOf(input.runs)
+    if (runs.length > 0) result.runs = runs
+    else delete result.runs
   }
   return Object.keys(result).length > 0 ? result : undefined
 }
@@ -481,6 +569,9 @@ function fillResult(existing, incoming) {
     const current = Array.isArray(base[key]) ? base[key] : []
     if (current.length === 0 && Array.isArray(provided[key]) && provided[key].length > 0) base[key] = provided[key]
   }
+  // A retry after an interrupted trace write needs the run references it accepted. Fill-only,
+  // like every other field: a recorded result is never rewritten by a later close.
+  if (!Array.isArray(base.runs) && Array.isArray(provided.runs) && provided.runs.length > 0) base.runs = provided.runs
   return base
 }
 
@@ -679,7 +770,7 @@ export const INITIAL_STATUSES = ['open', 'blocked']
  * the record of work that finished, and counting them against a cap on WORK IN FLIGHT is
  * what made a 198-row board with almost nothing active refuse a new task.
  */
-const ACTIVE_STATUSES = ['open', 'active', 'paused', 'review', 'blocked']
+const ACTIVE_STATUSES = ['open', 'active', 'paused', 'review', 'blocked', 'needs-rebrief']
 
 /**
  * The roots the runtime writes on its own (the project ledger and the session scratch directory).
@@ -697,13 +788,6 @@ const RUNTIME_ROOTS = ['state/', '.dsh/']
  * `maxRows` explicitly.
  */
 const NO_ROW_LIMIT = Number.POSITIVE_INFINITY
-
-/**
- * The export size under which an operation still rewrites it, byte as before. A board this small
- * costs a few milliseconds to write, and the panel reads the file directly, so today's behaviour
- * is kept; the journal path exists for the 13 MB board that made a close cost 453 ms.
- */
-const EXPORT_LIVE_LIMIT = 512 * 1024
 
 /** The most ids one batch lifecycle call may carry. A cleanup batch is tens of rows, not thousands. */
 const MAX_BATCH = 100
@@ -767,29 +851,38 @@ function readBoard(path) {
   }
 }
 
-/**
- * Write a board atomically. A crash leaves the previous document, never half of one.
- *
- * NOT LOCKED ON ITS OWN: the read-modify-write in `mutate` holds the file lock around the
- * read AND this write. A direct caller that skips the lock can still lose a concurrent
- * writer's rows, so the exported `writeBoard` takes the lock itself.
- *
- * @param path - Absolute ledger path.
- * @param board - Complete board.
- */
-function writeBoardNow(path, board) {
-  mkdirSync(dirname(path), { recursive: true })
-  const temp = `${path}.${process.pid}.${Date.now()}.tmp`
-  writeFileSync(temp, `${JSON.stringify(board, null, 2)}\n`, 'utf8')
-  renameSync(temp, path)
-}
-
 /** How long a writer waits for another process's lock before it refuses by name. */
 const LOCK_WAIT_MS = 10000
 /** A lock older than this was left by a process that died holding it; it is taken over. */
 const LOCK_STALE_MS = 30000
 /** The pause between two lock attempts. Short: a board write is milliseconds, not seconds. */
 const LOCK_POLL_MS = 10
+/** The owner record inside the lock directory: who holds it, on which host, since when. */
+const LOCK_OWNER_FILE = 'owner.json'
+/** A lock directory without an owner record may be a creator killed mid-creation; this grace is far below any wait. */
+const LOCK_OWNER_GRACE_MS = 500
+
+/** The owner record of a lock, or null when it is absent or unreadable. */
+function lockOwnerOf(lock) {
+  try {
+    const owner = JSON.parse(readFileSync(join(lock, LOCK_OWNER_FILE), 'utf8'))
+    return owner !== null && typeof owner === 'object' && !Array.isArray(owner) ? owner : null
+  } catch {
+    return null
+  }
+}
+
+/** Whether a pid on THIS host still exists: 'alive', 'dead', or 'unknown' when it cannot be told. */
+function pidState(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return 'unknown'
+  try {
+    process.kill(pid, 0)
+    return 'alive'
+  } catch (error) {
+    // EPERM means the process exists but belongs to another user; that is still alive.
+    return error?.code === 'EPERM' ? 'alive' : 'dead'
+  }
+}
 
 /** Sleep without a timer: every ledger operation is synchronous by design. */
 function sleepSync(ms) {
@@ -800,14 +893,15 @@ function sleepSync(ms) {
  * Run `operation` while holding the cross-process lock of one ledger file.
  *
  * WHY A DIRECTORY. `mkdir` is atomic and fails with EEXIST on every filesystem this kit
- * runs on, which is the O_EXCL primitive Node does not expose for files; the lock is
- * released by `rmdir` in a `finally`, so a thrown operation cannot keep the board locked.
- * A second process WAITS (see LOCK_POLL_MS) instead of writing a board it read before the
- * first process wrote its rows - that lost update is why two servers on one workspace
- * dropped tasks.
+ * runs on, which is the O_EXCL primitive Node does not expose for files; a second process
+ * WAITS (see LOCK_POLL_MS) instead of writing a board it read before the first process wrote
+ * its rows - that lost update is why two servers on one workspace dropped tasks.
  *
- * A lock whose directory is older than `staleMs` is treated as a dead process's leftover
- * and taken over once; the age is the directory's own mtime, so it needs no content.
+ * THE OWNER IS RECORDED INSIDE THE LOCK. A directory alone cannot tell a slow writer from a
+ * dead one: the holder writes `{pid, host, at}` to `<lock>/owner.json`. A waiter that can prove
+ * the owner is gone (same host, pid no longer exists) takes the lock over AT ONCE instead of
+ * waiting out `staleMs`; the age stays as the fallback for an ownerless lock (an older version,
+ * a creator killed between mkdir and the owner write) and for a host whose pids cannot be asked.
  *
  * @param path - Absolute ledger path; the lock lives next to it as `<path>.lock`.
  * @param operation - Synchronous work.
@@ -824,7 +918,6 @@ function withBoardLock(path, operation, options = {}) {
   while (!held) {
     try {
       mkdirSync(lock)
-      held = true
     } catch (error) {
       // WINDOWS: mkdir can fail with EPERM instead of EEXIST when the other writer is creating or
       // removing the same directory at that instant (measured: a parallel suite run died with
@@ -837,11 +930,19 @@ function withBoardLock(path, operation, options = {}) {
       } catch {
         continue
       }
-      if (age > staleMs) {
-        // The holder is gone: a write does not take this long. Taking the lock over beats
-        // refusing every write until someone deletes the directory by hand.
+      const owner = lockOwnerOf(lock)
+      const ownerState = owner === null ? 'unknown' : (owner.host === hostname() ? pidState(owner.pid) : 'unknown')
+      const deadOwner = ownerState === 'dead'
+      const ownerless = owner === null && age > LOCK_OWNER_GRACE_MS
+      if (deadOwner || ownerless || age > staleMs) {
+        // Take over only the lock that was just judged: a new owner may have replaced it
+        // between the read and the removal.
+        if (deadOwner) {
+          const confirm = lockOwnerOf(lock)
+          if (confirm === null || confirm.pid !== owner.pid || confirm.host !== owner.host || pidState(confirm.pid) !== 'dead') continue
+        }
         try {
-          rmdirSync(lock)
+          rmSync(lock, { recursive: true, force: true })
         } catch {
           // Somebody else took it over first; the next attempt sees their lock.
         }
@@ -851,13 +952,27 @@ function withBoardLock(path, operation, options = {}) {
         throw new Error(`taskboard: timed out after ${waitMs} ms waiting for the lock ${lock}; another process is writing this board`)
       }
       sleepSync(LOCK_POLL_MS)
+      continue
     }
+    // The directory exists but is not a lock until its owner is named. A failed owner write
+    // removes it again instead of leaving a directory nobody can attribute.
+    try {
+      writeFileSync(join(lock, LOCK_OWNER_FILE), JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() }), 'utf8')
+    } catch (error) {
+      try {
+        rmSync(lock, { recursive: true, force: true })
+      } catch {
+        // Nothing else to release.
+      }
+      throw error
+    }
+    held = true
   }
   try {
     return operation()
   } finally {
     try {
-      rmdirSync(lock)
+      rmSync(lock, { recursive: true, force: true })
     } catch {
       // The operation may have removed it (a stale-takeover race); nothing to release.
     }
@@ -896,10 +1011,14 @@ function writeBoard(path, board, options = {}) {
       removed: known.filter((id) => !ids.has(id)),
       agents: Array.isArray(board?.agents) ? board.agents : [],
     })
-    writeBoardNow(path, board)
+    store.writeExport(board)
     store.writeSnapshot(board)
     store.adopt({ version: BOARD_VERSION, revision: Number.isSafeInteger(board?.revision) ? board.revision : 0, tasks: rows, agents: Array.isArray(board?.agents) ? board.agents : [] })
-    scheduleRows(path, board)
+    try {
+      writeRowsNow(path, board)
+    } catch (error) {
+      logger?.warn?.(`taskboard: could not write the panel projection beside ${path}: ${error instanceof Error ? error.message : String(error)}`)
+    }
   }, options)
 }
 
@@ -1206,14 +1325,12 @@ function annotateAgents(board, staleAfterMs = STALE_AFTER_MS) {
  * WHY. The panel reads a workspace file, and a 13 MB board is written whole only on the
  * snapshot threshold, so the file it read lagged behind the journal. This projection carries
  * only the fields the panel renders - no timeline, no scope prose - so it costs a fraction of
- * the board and can be refreshed often without a 13 MB write.
+ * the board. It is DERIVED: written after every confirmed board write and rebuilt from the
+ * journal on load, so a timer window (and a kill inside it) can no longer leave it behind.
  */
 const ROWS_FILE = 'taskboard.rows.json'
-/** The panel's poll interval is 2.5 s; the projection is never written more often than this. */
-const ROWS_WINDOW_MS = 2000
 /** The fields the panel renders: the card, the list row and the filter all read only these. */
-const ROW_FIELDS = ['id', 'chatId', 'title', 'status', 'role', 'preset', 'inline', 'priority', 'owner', 'reason', 'childSessionIds', 'revision', 'updatedAt']
-const rowWrites = new Map()
+const ROW_FIELDS = ['id', 'chatId', 'title', 'status', 'role', 'preset', 'inline', 'priority', 'class', 'severity', 'classBy', 'owner', 'reason', 'childSessionIds', 'revision', 'updatedAt']
 
 /** The panel's projection of one board: a valid JSON document, one row per line. */
 function rowsText(board) {
@@ -1235,34 +1352,6 @@ function writeRowsNow(path, board) {
   writeFileSync(temp, text, 'utf8')
   renameSync(temp, target)
   return Buffer.byteLength(text, 'utf8')
-}
-
-/**
- * Refresh the projection at most once per ROWS_WINDOW_MS, leading edge: the first operation
- * after an idle window writes at once, a burst costs one more write when it ends. Same shape
- * as scheduleViews, with its own window because the panel polls faster than the views rebuild.
- */
-function scheduleRows(path, board) {
-  let entry = rowWrites.get(path)
-  if (entry === undefined) {
-    entry = { board, lastAt: 0, timer: null }
-    rowWrites.set(path, entry)
-  }
-  entry.board = board
-  if (entry.timer !== null) return
-  const wait = Math.max(0, entry.lastAt + ROWS_WINDOW_MS - Date.now())
-  if (wait === 0) {
-    entry.lastAt = Date.now()
-    try { writeRowsNow(path, board) } catch { /* the board itself is already durable */ }
-    return
-  }
-  const timer = setTimeout(() => {
-    entry.timer = null
-    entry.lastAt = Date.now()
-    try { writeRowsNow(path, entry.board) } catch { /* as above */ }
-  }, wait)
-  if (typeof timer.unref === 'function') timer.unref()
-  entry.timer = timer
 }
 
 /** The array methods that write in place; a nested call through one marks its row. */
@@ -1538,21 +1627,26 @@ function createService(config, logger, hooks = {}) {
           ...(delta.agents === undefined ? {} : { agents: delta.agents }),
           ...(delta.order === undefined ? {} : { order: delta.order }),
         })
-        // The export is DERIVED. A board that still fits one screen's worth of JSON is written
-        // on every operation exactly as before, so the panel and outside readers never see it
-        // lag. Past EXPORT_LIVE_LIMIT the export is written only when the tail passed the
-        // threshold, or on the first write of a workspace: that is the 13 MB write an operation
-        // must not pay (measured: 295 ms against 9.9 ms for one event).
+        // THE DERIVED FILES ARE WRITTEN AFTER EVERY CONFIRMED RECORD. Skipping the export past a
+        // size threshold (C1 F1) let a row be confirmed in the journal and absent from
+        // `.dsh/taskboard.json`, which the case gate reads. The snapshot keeps its event
+        // threshold (it is the journal's own base, not a reader's file); the export and the
+        // panel projection are rebuilt here on every write.
         const due = store.tailLength() >= SNAPSHOT_EVERY
         // A lost journal starts a new one with this write; the old snapshot covered records that
         // no longer exist, so it must be replaced or the next cold load would find its offset
         // beyond the new journal.
         if (due || fresh || !store.hasSnapshot()) store.writeSnapshot(board)
-        if (due || !store.hasSnapshot() || store.exportSize() <= EXPORT_LIVE_LIMIT) store.writeExport(board)
+        store.writeExport(board)
         store.adopt(board)
-        // The panel's small projection, refreshed at most once per window. A small board also
-        // gets its export written above, so the projection is a no-op improvement there.
-        scheduleRows(path, board)
+        // The panel's projection, synchronously: a kill after this write cannot leave a row the
+        // journal holds outside the file the panel draws (C1 F2). A projection write that fails
+        // is reported, never turned into a refused write the journal already accepted.
+        try {
+          writeRowsNow(path, board)
+        } catch (error) {
+          logger?.warn?.(`taskboard: could not write the panel projection beside ${path}: ${error instanceof Error ? error.message : String(error)}`)
+        }
       }
       return result?.value ?? result
     }, { waitMs: lockWaitMs, staleMs: lockStaleMs })
@@ -1778,7 +1872,7 @@ function createService(config, logger, hooks = {}) {
    * until the result gate and the child stop both pass, so a batch can persist other rows
    * without persisting a half-accepted one.
    */
-  const closeOne = (board, task, input, incoming) => {
+  const closeOne = (cwd, board, task, input, incoming) => {
     const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
     if (!writable(task, chatId, input?.actor, input?.scope)) return { ok: false, code: 'other_chat', chatId: chatOf(task) }
     const from = displayStatus(task.status)
@@ -1787,8 +1881,25 @@ function createService(config, logger, hooks = {}) {
     const next = fillResult(task.result, incoming)
     const refusal = closeRefusal({ status: from, result: next })
     if (refusal !== null) return { ok: false, code: refusal, task }
+    // THE EVIDENCE IS THE RUNS, NOT THE TEXT. The analysis record owns the trace write; the
+    // board only carries the references and asks first whether they would be refused, so a
+    // refused close changes neither the record nor the row.
+    const runs = Array.isArray(next.runs) ? next.runs : []
+    const analysis = typeof hooks.recordEvidence === 'function' ? hooks.recordEvidence : undefined
+    if (analysis !== undefined && runs.length > 0) {
+      const admission = analysis(cwd, { taskId: task.id, runs, dryRun: true })
+      if (admission !== undefined && admission.ok === false) return { ...admission, task }
+    }
     const { interrupted, errors, skipped, gone } = interruptChildren(task, input?.parentSessionId, board)
     if (errors.length > 0) return { ok: false, code: 'interrupt_failed', task, interrupted, errors }
+    // WRITE THE TRACE BEFORE THE ROW SAYS DONE. A crash between the two leaves the task open
+    // with its evidence already recorded, and the retry applies the same closure (idempotent by
+    // requirement, task, caseId and runId) instead of losing the proof.
+    let evidence
+    if (analysis !== undefined && runs.length > 0) {
+      evidence = analysis(cwd, { taskId: task.id, runs })
+      if (evidence !== undefined && evidence.ok === false) return { ...evidence, task }
+    }
     const recorded = JSON.stringify(next) !== JSON.stringify(task.result ?? {})
     task.result = Object.keys(next).length > 0 ? next : undefined
     markChildren(board, task, 'sleeping', 'sleeping')
@@ -1800,7 +1911,7 @@ function createService(config, logger, hooks = {}) {
     // possible without a force flag.
     const settledNote = gone.length > 0 ? `; child ${gone.map((entry) => entry.childId).join(', ')} had disappeared (${gone[0].state})` : ''
     timeline(task, 'closed', input?.actor === 'human' ? 'human' : 'orchestrator', 'Closed as done' + (recorded ? '; result recorded at acceptance' : '') + settledNote, { sessionIds: interrupted }, timelineLimit)
-    return { ok: true, task, interrupted, errors, skipped, gone, changed: true, resultRecorded: recorded }
+    return { ok: true, task, interrupted, errors, skipped, gone, changed: true, resultRecorded: recorded, ...(evidence === undefined ? {} : { evidence }) }
   }
 
   /**
@@ -1847,6 +1958,9 @@ function createService(config, logger, hooks = {}) {
       preset: assignment.preset,
       inline: assignment.inline,
       priority: task.priority,
+      class: task.class,
+      ...(task.severity === undefined ? {} : { severity: task.severity }),
+      ...(task.classBy === undefined ? {} : { classBy: task.classBy }),
       owner: task.owner?.label ?? null,
       reason: typeof task.reason === 'string' && task.reason !== '' ? task.reason : null,
       childSessionIds: task.childSessionIds ?? [],
@@ -1976,6 +2090,22 @@ function createService(config, logger, hooks = {}) {
     }
     if (swept.has(path)) return
     swept.add(path)
+    // THE DERIVED FILES ARE REBUILT FROM THE JOURNAL ON LOAD (C1 F1/F2). A process killed in the
+    // old timer window, or an export skipped past the size threshold, leaves the export and the
+    // panel projection behind the journal; the next reader must not inherit that. The rebuild
+    // runs under the board lock, and a damaged/unchained journal is left alone so the last
+    // readable board is never overwritten by a short one.
+    try {
+      withBoardLock(path, () => {
+        const store = storeFor(path)
+        const state = store.load()
+        if (state.board === null || state.source === 'empty' || state.damaged || state.chainOk === false) return
+        store.writeExport(state.board)
+        writeRowsNow(path, state.board)
+      }, { waitMs: lockWaitMs, staleMs: lockStaleMs })
+    } catch (error) {
+      logger?.warn?.('taskboard: the load-time rebuild of the derived files for ' + path + ' failed: ' + (error instanceof Error ? error.message : String(error)))
+    }
     try {
       reconcileBoard(cwd)
       // The restore and the register check ride the same once-per-process load: together they
@@ -2233,17 +2363,27 @@ function createService(config, logger, hooks = {}) {
         //   401st. maxRows has NO default: the row guard below fires only when the workspace
         //   named a positive limit, because the shipped 1000-row default refused new work the
         //   owner had asked for.
-        const active = board.tasks.filter((task) => ACTIVE_STATUSES.includes(displayStatus(task?.status))).length
-        if (Number.isFinite(maxTasks) && active >= maxTasks) {
+        // INCIDENTS ARE NOT WORK IN FLIGHT (ARCH-INCIDENT-1): the reserved lane bypasses the
+        // work-in-flight cap, but the lane itself is capped below.
+        const active = board.tasks.filter((task) => ACTIVE_STATUSES.includes(displayStatus(task?.status)) && classOf(task?.class, 'committed') !== 'incident').length
+        if (Number.isFinite(maxTasks) && active >= maxTasks && input?.class !== 'incident') {
           return { value: { ok: false, code: 'board_full', active, cap: maxTasks, message: `${active} of ${maxTasks} tasks can still be acted on; close or cancel what is finished, or raise maxTasks` } }
         }
         if (Number.isFinite(maxRows) && board.tasks.length >= maxRows) {
           return { value: { ok: false, code: 'board_rows_full', rows: board.tasks.length, cap: maxRows, message: `the ledger holds ${board.tasks.length} rows (limit ${maxRows}); the file, not the work, is full - nothing is deleted automatically, so raise maxRows or remove it` } }
         }
+        const className = classOf(input?.class)
+        const severity = severityOf(input?.severity)
+        const classBy = classByOf(input?.classBy)
+        const lane = incidentRefusal(board, { className, severity, classBy })
+        if (lane !== null) return { value: lane }
         const task = {
           id: taskId(),
           revision: 1,
           title: title.slice(0, 200),
+          class: className,
+          ...(severity === undefined ? {} : { severity }),
+          ...(classBy === null ? {} : { classBy }),
           objective: typeof input?.objective === 'string' ? input.objective.slice(0, 4000) : '',
           scope: strings(input?.scope),
           nonScope: strings(input?.nonScope),
@@ -2331,6 +2471,22 @@ function createService(config, logger, hooks = {}) {
         if (Array.isArray(patch.acceptance)) task.acceptance = acceptance(patch.acceptance, task.acceptance)
         if (target !== undefined && target !== current) task.status = target
         if (patch.priority !== undefined) task.priority = priorityOf(patch.priority)
+        // THE INCIDENT LANE IS THE OWNER'S (ARCH-INCIDENT-1). Only the owner, or an agent
+        // carrying the owner's verbatim words, may set class incident or severity; the lane
+        // stays at two unclosed incidents and one blocker.
+        if (patch.class !== undefined || patch.severity !== undefined || patch.classBy !== undefined) {
+          const nextClass = patch.class !== undefined ? classOf(patch.class) : classOf(task.class)
+          const nextSeverity = patch.severity !== undefined ? severityOf(patch.severity) : severityOf(task.severity)
+          const nextClassBy = patch.classBy !== undefined ? classByOf(patch.classBy) : (classByOf(task.classBy) ?? null)
+          const lane = incidentRefusal(board, { className: nextClass, severity: nextSeverity, classBy: nextClassBy }, task.id)
+          if (lane !== null) return { value: { ...lane, task } }
+          task.class = nextClass
+          if (nextSeverity === undefined) delete task.severity
+          else task.severity = nextSeverity
+          if (nextClassBy === null) delete task.classBy
+          else task.classBy = nextClassBy
+          if (nextClass !== 'incident') delete task.severity
+        }
         // Attaching a delegation to an existing task sets its role: the task was created
         // inline (or without one), and the specialist that takes it defines the specialty.
         // A task carries a role OR is inline, never both.
@@ -2811,7 +2967,7 @@ function createService(config, logger, hooks = {}) {
             return { value: { ok: false, code: 'review_results_missing', missing, task } }
           }
         }
-        const outcome = closeOne(board, task, input, input?.result)
+        const outcome = closeOne(cwd, board, task, input, input?.result)
         if (outcome.ok === false) return { value: outcome }
         return {
           changed: outcome.changed === true,
@@ -2945,7 +3101,7 @@ function createService(config, logger, hooks = {}) {
             items.push({ id, ok: false, code: gate.code ?? 'cases_not_green', message: gate.message, ...(Array.isArray(gate.blockers) ? { blockers: gate.blockers } : {}) })
             continue
           }
-          const outcome = closeOne(board, task, input, perTask.has(id) ? perTask.get(id) : input?.result)
+          const outcome = closeOne(cwd, board, task, input, perTask.has(id) ? perTask.get(id) : input?.result)
           if (outcome.ok === false) {
             items.push({ id, ok: false, code: outcome.code, status: outcome.task?.status, revision: outcome.task?.revision, interrupted: outcome.interrupted, errors: outcome.errors })
             continue
@@ -3259,7 +3415,7 @@ function createService(config, logger, hooks = {}) {
        */
       const resultFields = (op) => {
         const result = {}
-        for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks']) {
+        for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks', 'runs']) {
           const source = 'result' + key.slice(0, 1).toUpperCase() + key.slice(1)
           if (op[source] !== undefined) result[key] = op[source]
         }
@@ -3753,9 +3909,52 @@ export function apply(ctx, config = {}) {
         evidence: Array.isArray(gate.evidence) ? gate.evidence : [],
       }
     },
+    /**
+     * The accepted run references travel to the Analysis Record, the ONE writer of
+     * `trace[].tasks[].evidence` (ARCH-EVIDENCE-1). The board never writes that field itself
+     * and never turns text into evidence. Without the analysis row this is a no-op, so a
+     * composition that keeps board-only tasks behaves exactly as before.
+     */
+    recordEvidence(cwd, { taskId, runs, dryRun } = {}) {
+      let analysis
+      try {
+        analysis = ctx.get('analysis')
+      } catch {
+        analysis = undefined
+      }
+      if (analysis === undefined || analysis === null || typeof analysis.recordEvidence !== 'function') return undefined
+      try {
+        return analysis.recordEvidence(cwd, { taskId, runs, ...(dryRun === true ? { dryRun: true } : {}) })
+      } catch (error) {
+        return { ok: false, code: 'evidence_unreadable', message: `the Analysis Record could not be read: ${error instanceof Error ? error.message : String(error)}` }
+      }
+    },
   })
+  /**
+   * The analysis side of the same drain: a close that PROVED a requirement schedules the REQ
+   * mirror (state/req + views) right after the trace write. Awaiting it here is what lets the
+   * close tool answer only when the register row matches the record.
+   */
+  const flushAnalysis = async (cwd) => {
+    let analysis
+    try {
+      analysis = ctx.get('analysis')
+    } catch {
+      analysis = undefined
+    }
+    if (analysis === undefined || analysis === null || typeof analysis.whenMirrored !== 'function') return undefined
+    return analysis.whenMirrored(cwd)
+  }
   service.flushMirror = async (cwd, options = {}) => {
     await (mirrorQueue.get(cwd) ?? Promise.resolve())
+    // THE REGISTER ROW IS PART OF THE CLOSE. The analysis mirror runs after the trace write;
+    // draining it here means a caller that awaits flushMirror sees the REQ status the record
+    // just proved, not the one from before the close.
+    try {
+      await flushAnalysis(cwd)
+    } catch (error) {
+      ctx.logger?.warn?.(`taskboard: the analysis mirror drain failed: ${error instanceof Error ? error.message : String(error)}`)
+    }
     // The default keeps the old contract: a caller that drained the mirror sees the projections
     // of its own write. The model tools pass `views: false` and let the coalescer decide.
     if (options.views !== false) await flushViews(cwd)
@@ -3806,6 +4005,9 @@ export function apply(ctx, config = {}) {
       inline: { type: 'boolean', description: 'true when the caller does this work itself, with no specialist role. Required unless role is given.' },
       parentId: { type: 'string', description: 'Optional parent task id.' },
       priority: { type: 'string', enum: PRIORITIES, description: 'low | normal | high.' },
+      class: { type: 'string', enum: TASK_CLASSES, description: 'incident | committed | improvement. incident bypasses board_limit and holds the reserved lane; only the owner (classBy.by owner) or an agent with the owner\'s verbatim quote may set it.' },
+      severity: { type: 'string', enum: TASK_SEVERITIES, description: 'blocker | major | minor; only with class incident, and only one unclosed blocker may hold the lane.' },
+      classBy: { type: 'object', additionalProperties: false, description: 'Who set the class: {by: "owner"} or {by: "agent", quote: <the owner\'s verbatim words>}.', properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } } },
       reqId: { type: 'string', description: 'The REQ this task implements (REQ-001). Required with the project-state core, unless reqIds or chore+choreReason is given.' },
       reqIds: { type: 'array', items: { type: 'string' }, description: 'Several REQs this one task covers (a batch). The requirement gate accepts a non-empty reqIds.' },
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver of a lifecycle gate: {reason, by: "human"}. Both fields are required; the waiver is written to the state journal.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
@@ -3886,7 +4088,7 @@ export function apply(ctx, config = {}) {
     parameters: {
       id: { type: 'string', required: true, description: 'Task id.' },
       expectedRevision: { type: 'integer', required: true, description: 'Task revision you read.' },
-      status: { type: 'string', enum: EDITABLE_STATUSES, description: 'New status: open | active | review | blocked | cancelled. Use task_pause/task_resume/task_close for paused/done. open->active needs a role+owner or an inline task; ->review needs a result summary and evidence; blocked needs a reason; done and cancelled are terminal.' },
+      status: { type: 'string', enum: EDITABLE_STATUSES, description: 'New status: open | active | review | blocked | cancelled | needs-rebrief. Use task_pause/task_resume/task_close for paused/done. open->active needs a role+owner or an inline task; ->review needs a result summary and evidence; blocked needs a reason; needs-rebrief parks OPEN work until a new brief; done and cancelled are terminal.' },
       reason: { type: 'string', description: 'Why the task is blocked. Required when moving it to blocked, and a BLANK reason on a blocked task is refused (needs_reason) - omit the field to keep the current one.' },
       title: { type: 'string', description: 'New title.' },
       objective: { type: 'string', description: 'New objective.' },
@@ -3906,6 +4108,9 @@ export function apply(ctx, config = {}) {
       resultDecisions: { type: 'array', items: { type: 'string' }, description: 'Decisions worth carrying forward.' },
       resultRisks: { type: 'array', items: { type: 'string' }, description: 'Known risks or unknowns.' },
       priority: { type: 'string', enum: PRIORITIES, description: 'low | normal | high.' },
+      class: { type: 'string', enum: TASK_CLASSES, description: 'incident | committed | improvement. Changing class is an owner decision; class incident needs the owner or an agent quoting the owner.' },
+      severity: { type: 'string', enum: TASK_SEVERITIES, description: 'blocker | major | minor; only with class incident.' },
+      classBy: { type: 'object', additionalProperties: false, description: 'Who set the class: {by: "owner"} or {by: "agent", quote: <the owner\'s verbatim words>}.', properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } } },
       reqIds: { type: 'array', items: { type: 'string' }, description: 'Several REQs this task covers; a batch edits the list in place instead of creating another task.' },
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver: {reason, by: "human"} for a lifecycle refusal (steps_incomplete, req_required).', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
       steps: { type: 'array', items: { type: 'string' }, description: 'The steps of the batch, in order.' },
@@ -4087,6 +4292,19 @@ export function apply(ctx, config = {}) {
       ids: { type: 'array', items: { type: 'string' }, description: 'Task ids for a batch close: one ledger write, per-task results, partial by design.' },
       resultSummary: { type: 'string', description: 'What was achieved. Used only where the task has no summary yet; an existing summary is never rewritten.' },
       resultEvidence: { type: 'array', items: { type: 'string' }, description: 'At least one command, output, file or observation proving the result. Used only where the task has no evidence yet.' },
+      resultRuns: {
+        type: 'array',
+        description: 'The accepted case runs this close hands to the Analysis Record, as references (not text): each names the case, the run the case library measured, and the requirement criteria that run covered. The Analysis Record writes trace[].tasks[].evidence from them; a run it cannot admit is not written and proves nothing.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            caseId: { type: 'string', required: true, description: 'The case the run belongs to.' },
+            runId: { type: 'string', required: true, description: 'The measured run in that case.' },
+            coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'The requirement criterion ids the run covered.' },
+          },
+        },
+      },
       resultArtifacts: { type: 'array', items: { type: 'string' }, description: 'Handoff or artifact paths.' },
       resultDecisions: { type: 'array', items: { type: 'string' }, description: 'Decisions worth carrying forward.' },
       resultRisks: { type: 'array', items: { type: 'string' }, description: 'Known risks or unknowns.' },
@@ -4103,6 +4321,19 @@ export function apply(ctx, config = {}) {
             artifacts: { type: 'array', items: { type: 'string' }, description: 'Artifact paths for this task.' },
             decisions: { type: 'array', items: { type: 'string' }, description: 'Decisions for this task.' },
             risks: { type: 'array', items: { type: 'string' }, description: 'Risks for this task.' },
+            runs: {
+              type: 'array',
+              description: 'The accepted case runs for this task, as {caseId, runId, coveredCriterionIds} references.',
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                  caseId: { type: 'string', required: true },
+                  runId: { type: 'string', required: true },
+                  coveredCriterionIds: { type: 'array', items: { type: 'string' } },
+                },
+              },
+            },
           },
         },
       },
@@ -4113,7 +4344,7 @@ export function apply(ctx, config = {}) {
       const widened = workspaceScope(args, exec)
       if (widened.refused !== undefined) return Promise.resolve(widened.refused)
       const result = {}
-      for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks']) {
+      for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks', 'runs']) {
         const source = 'result' + key.slice(0, 1).toUpperCase() + key.slice(1)
         if (args[source] !== undefined) result[key] = args[source]
       }
@@ -4125,11 +4356,25 @@ export function apply(ctx, config = {}) {
         ...(Object.keys(result).length === 0 ? {} : { result }),
         ...(Array.isArray(args.results) ? { results: args.results } : {}),
       }
-      if (Array.isArray(args.ids)) return Promise.resolve(service.closeMany(workingDir(exec.agent), { ...input, ids: args.ids }))
+      const cwd = workingDir(exec.agent)
+      if (Array.isArray(args.ids)) {
+        return Promise.resolve(service.closeMany(cwd, { ...input, ids: args.ids })).then(async (outcome) => {
+          if (outcome?.ok !== true) return outcome
+          const taskMirror = await service.flushMirror(cwd, { views: false })
+          return { ...outcome, ...(taskMirror === null ? {} : { taskMirror }) }
+        })
+      }
       if (typeof args.id !== 'string' || args.id === '') return Promise.resolve({ ok: false, code: 'invalid', message: 'pass id or ids' })
       const single = Array.isArray(args.results) ? args.results.find((entry) => entry?.id === args.id) : undefined
       const singleResult = single === undefined ? (Object.keys(result).length === 0 ? undefined : result) : single
-      return Promise.resolve(service.close(workingDir(exec.agent), { ...input, id: args.id, ...(singleResult === undefined ? {} : { result: singleResult }) }))
+      // THE ANSWER WAITS FOR THE REGISTER. The trace write is synchronous; the REQ row it proves
+      // is a projection written right after. Draining it here means a close that returns an
+      // accepted result already has the matching state/req row, without a second analysis_upsert.
+      return Promise.resolve(service.close(cwd, { ...input, id: args.id, ...(singleResult === undefined ? {} : { result: singleResult }) })).then(async (outcome) => {
+        if (outcome?.ok !== true) return outcome
+        const taskMirror = await service.flushMirror(cwd, { views: false })
+        return { ...outcome, ...(taskMirror === null ? {} : { taskMirror }) }
+      })
     },
   }))
 
@@ -4176,6 +4421,10 @@ export function apply(ctx, config = {}) {
         // `owner-status` mirrors the row and writes the state journal before it answers, so
         // this one op is awaited; the others keep their synchronous result.
         const result = await service.applyOp(cwd, op, 'human', invocation.agent?.id)
+        // A CLOSE THAT PROVED A REQUIREMENT HAS A REGISTER ROW TO CATCH UP. The trace write is
+        // synchronous and the REQ mirror is scheduled right after it; the panel reads
+        // state/req/<REQ>.md for its card, so this door waits for the same drain the tool does.
+        if (op?.op === 'close' || op?.op === 'batch') await service.flushMirror(cwd, { views: false })
         if (result?.ok === false) {
           const details = []
           if (result.code) details.push(result.code)

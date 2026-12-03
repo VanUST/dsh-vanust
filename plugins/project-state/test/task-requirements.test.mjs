@@ -52,19 +52,21 @@ function loadPanel() {
   return exported
 }
 
-test('the stage marks every requirement of an open task in work, and none for a task without one', () => {
+test('a task names every requirement of an open task in work, and none for a task without one', () => {
   const api = loadPanel()?.__test ?? null
-  assert.ok(api !== null && typeof api.buildHierarchy === 'function', 'the panel exports buildHierarchy')
+  assert.ok(api !== null && typeof api.requirementIdsOf === 'function', 'the panel exports requirementIdsOf')
   const index = JSON.parse(renderIndex(model))
-  const tree = api.buildHierarchy(null, index, [])
-  const stage = (id) => tree.reqById.get(id).stage
+  // B3: the plan has no invented stage; a working task is an attribute of the requirement row,
+  // and the canonical id list is requirementIdsOf (reqId AND reqIds).
+  const inWork = (id) => index.tasks.some((task) => (task.status === 'open' || task.status === 'active') && api.requirementIdsOf(task).includes(id))
   if (control !== undefined) {
     // The pre-fix shape: only the single `reqId` task marks a requirement in work.
-    assert.notEqual(stage('REQ-B'), 'in-work', `negative control "${control}": a batch requirement must not be in work`)
+    const singleOnly = index.tasks.some((task) => (task.status === 'open' || task.status === 'active') && task.reqId === 'REQ-B')
+    assert.notEqual(singleOnly, true, `negative control "${control}": a batch requirement must not be in work`)
     return
   }
-  assert.equal(stage('REQ-A'), 'in-work', 'the single-requirement task puts its requirement in work')
-  assert.equal(stage('REQ-B'), 'in-work', 'the batch task puts its FIRST requirement in work')
-  assert.equal(stage('REQ-C'), 'in-work', 'the batch task puts its SECOND requirement in work')
-  assert.notEqual(stage('REQ-D'), 'in-work', 'a requirement no open task names is not in work')
+  assert.equal(inWork('REQ-A'), true, 'the single-requirement task puts its requirement in work')
+  assert.equal(inWork('REQ-B'), true, 'the batch task puts its FIRST requirement in work')
+  assert.equal(inWork('REQ-C'), true, 'the batch task puts its SECOND requirement in work')
+  assert.equal(inWork('REQ-D'), false, 'a requirement no open task names is not in work')
 })

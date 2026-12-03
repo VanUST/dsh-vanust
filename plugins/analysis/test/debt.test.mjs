@@ -40,7 +40,7 @@ test('debt counts planned requirements with their initiative and stored date, ol
       requirements: [
         { id: 'FR1', kind: 'FR', text: 'still planned', acceptance: ['a'], capability: 'The owner can still plan this capability.', status: 'planned' },
         { id: 'FR2', kind: 'FR', text: 'proven', acceptance: ['b'], capability: 'The owner can rely on this proven capability.', status: 'proven' },
-        { id: 'FR3', kind: 'FR', text: 'deferred', acceptance: ['c'], capability: 'The owner can park this capability for later.', status: 'deferred', reason: 'later' },
+        { id: 'FR3', kind: 'FR', text: 'deferred with a live deadline', acceptance: ['c'], capability: 'The owner can park this capability for later.', status: 'deferred', reason: 'later', expiresAt: '2027-01-01T00:00:00.000Z', ownerQuote: 'Owner: park it until the next revision' },
       ],
     } })
     assert.equal(alpha.ok, true, alpha.message)

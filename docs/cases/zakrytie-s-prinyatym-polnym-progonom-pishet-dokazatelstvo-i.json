@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i",
+  "title": "Закрытие с принятым полным прогоном пишет доказательство и подтверждает требование",
+  "requirement": "Закрытие задачи с принятым полным прогоном пишет в trace[].tasks[].evidence объект {runId, build:{kind,hash}, finishedAt, exitCode, caseId, coveredCriterionIds} и только тогда переводит требование в proven; отказанное закрытие ничего не пишет.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b1/ac1-evidence-on-close.test.mjs",
+  "runCommand": "node --test tests/b1/ac1-evidence-on-close.test.mjs",
+  "steps": [],
+  "expected": "После закрытия задачи в review с result.runs = [{caseId:'case-a', runId:'run-a', coveredCriterionIds:['AC-1']}] требование FR1 становится proven, а задача task-1 в трассировке несёт ровно один объект доказательства с шестью полями контракта и значениями самого прогона (finishedAt = время прогона, exitCode = 0, caseId = case-a, runId = run-a). Ссылки на прогоны остаются в result закрытой задачи; повторное закрытие не дублирует доказательство. Закрытие задачи не в review отклонено (needs_review) и запись анализа остаётся байт-в-байт прежней.",
+  "tags": [
+    "b1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b1/ac1-evidence-on-close.test.mjs",
+      "sha256": "277b872975f0f858accba9cc523da4dd44a010f4d2f9248b992032d45bd52b35"
+    },
+    {
+      "path": "tests/b1/harness.mjs",
+      "sha256": "c5592720160ed95402d36429d380dbe65dd8a15184c6d05ee1aae7bb43cf6ed0"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    }
+  ],
+  "linkedTaskId": "task-mx6bimt5-xhj0zy",
+  "criterionId": "AC-1",
+  "reqId": "REQ-001",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "277b872975f0f858accba9cc523da4dd44a010f4d2f9248b992032d45bd52b35",
+  "failsWhen": "Закрытие задачи с принятым прогоном не пишет объект доказательства в трассировку и не переводит требование в proven, либо отказанное закрытие всё-таки меняет запись.",
+  "trigger": "task_close (service.close) задачи в review с result.runs = [{caseId, runId, coveredCriterionIds}]; отказная дверь — закрытие задачи не в review.",
+  "oracle": "Подтверждённое решение ARCH-EVIDENCE-1 и критерий AC-1 задачи B1; поля и значения объекта заданы контрактом, время и код возврата берутся из прогона.",
+  "realism": "Подтверждённый контракт ARCH-EVIDENCE-1/ARCH-STATUS-1, путь закрытия задачи и путь долга; кейс воспроизводит публичное закрытие задачи с прогоном, который библиотека кейсов уже приняла.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:20:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T16:16:04.299Z",
+  "updatedAt": "2026-12-02T19:17:15.993Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:16:24.490Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T16:47:10.381Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:15.993Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6bvt5j-pdyqi-1",
+      "at": "2026-12-02T16:16:24.487Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 278,
+      "commandSha256": "5bcffa9e89371ff9176dd1ddf28fbb2c884fc1a187271a554a2ff9a41aa24456",
+      "cwd": "/tmp/b1-wrong-product",
+      "cwdRelative": "../../../../tmp/b1-wrong-product",
+      "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6bvt5j-pdyqi-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6bvt5j-pdyqi-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6bvt5j-pdyqi-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6czdfk-vgfxs-1",
+      "at": "2026-12-02T16:47:10.379Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 296,
+      "commandSha256": "5bcffa9e89371ff9176dd1ddf28fbb2c884fc1a187271a554a2ff9a41aa24456",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6czdfk-vgfxs-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6czdfk-vgfxs-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6czdfk-vgfxs-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ice9g-nrw5x-1",
+      "at": "2026-12-02T19:17:15.991Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 240,
+      "commandSha256": "5bcffa9e89371ff9176dd1ddf28fbb2c884fc1a187271a554a2ff9a41aa24456",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6ice9g-nrw5x-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6ice9g-nrw5x-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-s-prinyatym-polnym-progonom-pishet-dokazatelstvo-i/mx6ice9g-nrw5x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:16:24.490Z",
+    "runId": "mx6bvt5j-pdyqi-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b1/ac1-evidence-on-close.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b1-wrong-product",
+    "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:15.993Z",
+    "command": "node --test tests/b1/ac1-evidence-on-close.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6ice9g-nrw5x-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

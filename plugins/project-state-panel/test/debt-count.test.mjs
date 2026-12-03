@@ -1,15 +1,15 @@
 /*
-PROOF: the State header and the State badge show the evidence debt as their first number
-Behavior: the panel reads index.json.debt.count (absent when the workspace has no analysis row)
-  and draws DEBT as the FIRST counter of the panel header and as the FIRST number of the State
-  badge. A click opens the debt list, which draws initiative, requirementId, text and the age
-  computed from the stored createdAt. The number and the threshold come from the projection;
-  the panel holds no literal threshold of its own.
-Fails when: a projection count (REQ/TASK/TEST) is ahead of DEBT, the badge loses the debt number,
-  the list has no initiative or no age, the click does not open the list, or the panel hardcodes
-  the debt threshold.
-Production path: plugins/project-state-panel/client.js (ProjectStatePage header, DebtList,
-  PanelTrigger badge) over state/views/index.json produced by the project-state core.
+PROOF: the panel corner shows the build and the brief queue, and the debt window is gone
+Behavior: the panel header draws the build state from index.drift as one non-clickable line
+  (buildLineOf: "Build: in sync", "Build: behind (30)", "Build: not measured") and the number of
+  tasks waiting for a new brief; the evidence debt has no header counter and no dialog - it is
+  the "Only debt" filter on the requirements screen; the State badge keeps its debt number but
+  no longer promises or opens a debt list.
+Fails when: a debt counter or a DebtList/dialog comes back, the corner loses the build line or
+  the brief number, the build line is computed from anything but the drift projection, or the
+  badge text points at a list that does not exist.
+Production path: plugins/project-state-panel/client.js (ProjectStatePage header and navfoot,
+  buildLineOf, PanelTrigger) over state/views/index.json produced by the project-state core.
 */
 
 import { test } from 'node:test'
@@ -18,35 +18,58 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = process.env.PANEL_ROOT ?? process.cwd()
-const source = readFileSync(join(ROOT, 'plugins/project-state-panel/client.js'), 'utf8')
+const SOURCE = readFileSync(join(ROOT, 'plugins/project-state-panel/client.js'), 'utf8')
 
-test('DEBT is the first header counter and the first number of the State badge', () => {
-  assert.equal(source.includes("debt: index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count) ? index.debt.count : null"), true)
-  const debtButton = source.indexOf("counts.debt === null ? null : h('button'")
-  assert.ok(debtButton >= 0, 'the header has no DEBT counter')
-  assert.ok(debtButton < source.indexOf("h('b', null, String(counts.req)), 'REQ'"), 'DEBT is not the first header counter')
-  const badgeDebt = source.indexOf('debt === null ? [] : [')
-  assert.ok(badgeDebt >= 0, 'the badge has no debt number')
-  assert.ok(badgeDebt < source.lastIndexOf('Active subagents:'), 'the badge debt number is not first')
+function loadPanel() {
+  const react = {
+    createElement: () => null,
+    Component: class { constructor(props) { this.props = props } },
+    Fragment: Symbol.for('react.fragment'),
+    useState: () => [null, () => {}],
+    useEffect: () => {},
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+    useRef: () => ({ current: null }),
+  }
+  let exported = null
+  const window = { __ModuleLoader__: { load: ({ factory }) => { exported = factory((name) => (name === 'react' ? react : null)) } } }
+  new Function('window', 'document', 'sessionStorage', SOURCE)(
+    window,
+    { addEventListener: () => {}, removeEventListener: () => {}, getElementById: () => null, activeElement: null },
+    { getItem: () => null, setItem: () => {} },
+  )
+  return exported
+}
+
+const api = loadPanel().__test
+
+test('the corner says the build and the brief queue, and draws no debt counter', () => {
+  assert.equal(SOURCE.includes('function DebtList'), false, 'the debt dialog came back')
+  assert.equal(SOURCE.includes('DEBT_OPEN_KEY'), false, 'the debt-window opener came back')
+  assert.equal(SOURCE.includes('DEBT_OPEN_EVENT'), false, 'the debt-window event came back')
+  assert.equal(/ps-count debt/.test(SOURCE), false, 'the corner still draws a DEBT counter')
+  const corner = SOURCE.slice(SOURCE.indexOf("'aria-label': 'What needs attention'"), SOURCE.indexOf("index.json v${index.schemaVersion}"))
+  assert.match(corner, /buildLineOf\(counts\.drift\)/, 'the corner does not draw the build line')
+  assert.match(corner, /Needs a new brief/, 'the corner does not name the brief queue')
+  assert.doesNotMatch(corner, /counts\.req/, 'REQ still occupies the corner')
+  assert.doesNotMatch(corner, /counts\.task/, 'TASK still occupies the corner')
+  assert.doesNotMatch(corner, /counts\.test/, 'TEST still occupies the corner')
 })
 
-test('the debt list draws the projection fields and computes the age only on screen', () => {
-  const start = source.indexOf('function DebtList')
-  const end = source.indexOf('function ProjectStatePage')
-  assert.ok(start > 0 && end > start, 'the panel has no DebtList')
-  const body = source.slice(start, end)
-  assert.equal(body.includes('item.initiative'), true)
-  assert.equal(body.includes('item.requirementId'), true)
-  assert.equal(body.includes('item.text'), true)
-  assert.equal(body.includes('relativeLabel(item.createdAt)'), true, 'the list does not turn the stored date into an age for display')
-  assert.equal(body.includes("role: 'dialog'"), true)
+test('the build line is one sentence from the drift projection', () => {
+  assert.equal(api.buildLineOf({ status: 'in-sync', count: 0 }), 'Build: in sync')
+  assert.equal(api.buildLineOf({ status: 'behind', count: 30 }), 'Build: behind (30)')
+  assert.equal(api.buildLineOf({ status: 'unknown', count: null }), 'Build: not measured')
+  assert.equal(api.buildLineOf(null), 'Build: not measured')
+  // The left column draws it as a line, not as a mode.
+  assert.match(SOURCE, /ps-buildline/, 'the left column has no build line')
+  assert.equal(SOURCE.includes("modeButton('drift'"), false, 'drift is still a navigation mode')
+  assert.equal(SOURCE.includes('function DriftMode'), false, 'the drift page component came back')
 })
 
-test('clicking the number opens the list; the panel carries no literal debt threshold', () => {
-  assert.equal(source.includes("DEBT_OPEN_KEY, '1'"), true)
-  assert.equal(source.includes('DEBT_OPEN_EVENT'), true)
-  assert.equal(source.includes('setDebtOpen(true)'), true)
-  assert.equal(source.includes('index.debt.threshold'), true, 'the panel must read the threshold from the projection')
-  assert.equal(source.includes('threshold: 10'), false, 'the panel must not hardcode the debt threshold')
-  assert.equal(source.includes('threshold = 10'), false, 'the panel must not hardcode the debt threshold')
+test('the debt lives on the requirements filter, and the badge keeps only its number', () => {
+  assert.match(SOURCE, /Only debt/, 'the requirements filter lost the debt option')
+  const badge = SOURCE.slice(SOURCE.indexOf('function PanelTrigger'), SOURCE.indexOf("apply(ctx)"))
+  assert.match(badge, /Evidence debt: \$\{debt\}/, 'the State badge lost its debt number')
+  assert.doesNotMatch(badge, /debt list|debt-list|evidence-debt list/, 'the badge still points at a removed debt list')
 })

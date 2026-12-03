@@ -172,8 +172,8 @@ export const name = 'analysis'
  * @param name - Tool name.
  * @returns false only when the policy positively excludes the name.
  */
-/** The tool and prompt registries are required; the store needs nothing else. */
-export const inject = ['tools', 'systemPrompt']
+/** The tool, prompt and command registries are required; the store needs nothing else. */
+export const inject = ['tools', 'systemPrompt', 'commands']
 
 /**
  * Whether this agent is the ROOT of its session tree.
@@ -242,6 +242,81 @@ export function apply(ctx, config = {}) {
       return undefined
     }
   }
+
+  // THE REQ REGISTER IS A PROJECTION OF THE RECORD, AND A CLOSE MUST NOT LEAVE IT BEHIND.
+  // A task close writes the proof synchronously through the store (the board's lifecycle is
+  // synchronous), so the derived REQ row and the views are refreshed immediately after, one
+  // chain per workspace. A caller that needs the projection settled (the task_close tool does)
+  // awaits `whenMirrored`; a caller that does not keeps the synchronous answer.
+  const mirrorChains = new Map()
+  const mirrorOne = async (cwd, initiative) => {
+    const core = coreOf()
+    if (core === undefined || core === null) return { ok: true, skipped: 'no-core' }
+    let read
+    try {
+      read = service.read(cwd, { initiative })
+    } catch (error) {
+      return { ok: false, code: error?.code ?? 'invalid_initiative', message: error instanceof Error ? error.message : String(error) }
+    }
+    if (read?.ok !== true || read.exists !== true) {
+      return { ok: false, code: read?.code ?? 'analysis_required', message: read?.message ?? `no Analysis Record "${initiative}" to mirror` }
+    }
+    return mirror(core, { cwd, initiative, record: read.record })
+  }
+  /**
+   * Refresh the REQ rows (and the views) of the named initiatives, serialized per workspace.
+   * The chain is what keeps an older read from overwriting a newer proof: a second call runs
+   * only after the first has finished.
+   */
+  const refreshMirror = (cwd, initiatives) => {
+    const list = [...new Set((Array.isArray(initiatives) ? initiatives : [initiatives])
+      .map((value) => String(value ?? '').trim())
+      .filter((value) => value !== ''))]
+    if (list.length === 0) return Promise.resolve({ ok: true, results: [] })
+    const previous = mirrorChains.get(cwd) ?? Promise.resolve()
+    const run = previous.catch(() => undefined).then(async () => {
+      const results = []
+      for (const initiative of list) results.push({ initiative, ...(await mirrorOne(cwd, initiative)) })
+      return { ok: results.every((entry) => entry.ok !== false), results }
+    })
+    mirrorChains.set(cwd, run)
+    run.catch(() => undefined).finally(() => {
+      if (mirrorChains.get(cwd) === run) mirrorChains.delete(cwd)
+    })
+    return run
+  }
+  /** Wait until every scheduled mirror write for this workspace has finished. */
+  const whenMirrored = async (cwd) => {
+    for (;;) {
+      const pending = mirrorChains.get(cwd)
+      if (pending === undefined) return { ok: true }
+      const result = await pending.catch((error) => ({ ok: false, message: error instanceof Error ? error.message : String(error) }))
+      if (mirrorChains.get(cwd) === pending) return result
+    }
+  }
+  // The store keeps the ONE writer of trace[].tasks[].evidence. This wrapper adds only the
+  // projection refresh the close used to skip: a write that PROVED a requirement schedules the
+  // same mirror an analysis_upsert runs, so state/req/<REQ>.md and index.json stop lagging.
+  const storeRecordEvidence = service.recordEvidence
+  service.recordEvidence = (cwd, input = {}) => {
+    const result = storeRecordEvidence(cwd, input)
+    if (result?.ok === true && input?.dryRun !== true && Array.isArray(result.proven) && result.proven.length > 0) {
+      const initiatives = [...new Set(result.proven
+        .map((id) => String(id).slice(0, String(id).lastIndexOf('/')))
+        .filter((id) => id !== ''))]
+      refreshMirror(cwd, initiatives).then((mirrored) => {
+        if (mirrored.ok === false) {
+          const failed = mirrored.results.filter((entry) => entry.ok === false).map((entry) => `${entry.initiative}: ${entry.code ?? 'mirror_failed'}`)
+          ctx.logger?.warn?.(`analysis: the REQ mirror after a close failed (${failed.join('; ')}); the record is written and the projection can be regenerated`)
+        }
+      }).catch((error) => {
+        ctx.logger?.warn?.(`analysis: the REQ mirror after a close threw: ${error instanceof Error ? error.message : String(error)}`)
+      })
+    }
+    return result
+  }
+  service.refreshMirror = refreshMirror
+  service.whenMirrored = whenMirrored
 
   const out = () => ({
     schema: { type: 'json' },
@@ -354,7 +429,7 @@ export function apply(ctx, config = {}) {
     description: 'Run the completeness checker over one Analysis Record: readiness (missing business outcome, solution, process, acceptance, ownership, contract impact, trace) apart from completion (requirements without tasks or evidence). Read-only; returns findings with paths.',
     parameters: {
       initiative: { type: 'string', required: true, description: 'Initiative id to check.' },
-      forCompletion: { type: 'boolean', description: 'Also enforce the completion gate: every requirement proven with evidence or explicitly deferred/rejected.' },
+      forCompletion: { type: 'boolean', description: 'Also enforce the completion gate: every requirement proven with evidence or closed by a recorded decision (deferred/withdrawn/superseded/rejected).' },
     },
     output: out(),
     execute(args, exec) {
@@ -419,10 +494,16 @@ export function apply(ctx, config = {}) {
             const status = statusOf(taskId)
             return status !== 'done' && status !== 'cancelled'
           }
+          // THE RUNS THE CLOSE CARRIES. The guard runs before the tool, so the requirement is
+          // still unproven here; an admissible full run would prove it in the same close and
+          // must not be refused as "the last task of an unproven requirement".
+          const runs = Array.isArray(args.resultRuns)
+            ? args.resultRuns
+            : (Array.isArray(args.result?.runs) ? args.result.runs : [])
           for (const id of ids) {
             const status = statusOf(id)
             if (status === 'done' || status === 'cancelled') continue
-            const refusal = service.taskCloseRefusal(cwd, id, { isOpenTask, closingIds: ids })
+            const refusal = service.taskCloseRefusal(cwd, id, { isOpenTask, closingIds: ids, ...(runs.length === 0 ? {} : { runs }) })
             if (refusal.ok !== true) return `analysis: ${refusal.message}`
           }
         }
@@ -459,6 +540,77 @@ export function apply(ctx, config = {}) {
     })
   } catch {
     // A root without the session feed still re-syncs at pre-step.
+  }
+
+  // THE PANEL'S WRITE, THROUGH THE SERVICE THAT OWNS THE RECORD. The browser cannot call the
+  // `analysis_upsert` tool, and it must not edit the REQ mirror by hand (DEC-PANEL-1): the
+  // command parses one JSON operation, applies the same `service.upsert` the tool uses and
+  // mirrors the record into REQ, so the record stays the only writer of a requirement.
+  if (typeof ctx.commands?.register === 'function') {
+    ctx.commands.register({
+      name: 'analysis',
+      description: 'The Project state panel\'s requirement write. {"op":"upsert","initiative":"init-panel","expectedRev":3,"patch":{...}} edits one Analysis Record by hand with compare-and-set; the service writes it and the REQ mirror follows. `proven` and `violated` are refused as hand-set statuses: only an accepted run writes them.',
+      recordInput: false,
+      handler: async (invocation) => {
+        let op
+        try {
+          op = JSON.parse(invocation.rawInput)
+        } catch {
+          return { kind: 'error', text: 'analysis: expected a JSON operation' }
+        }
+        if (op?.op !== 'upsert') return { kind: 'error', text: 'analysis: unknown op "' + String(op?.op ?? '') + '"; the panel sends "upsert"' }
+        const initiative = typeof op.initiative === 'string' ? op.initiative.trim() : ''
+        if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) return { kind: 'error', text: 'analysis: initiative is required and is the record file name' }
+        if (!Number.isInteger(op.expectedRev) || op.expectedRev < 0) return { kind: 'error', text: 'analysis: expectedRev is required (0 creates); re-read the record and retry' }
+        if (op.patch === null || typeof op.patch !== 'object' || Array.isArray(op.patch)) return { kind: 'error', text: 'analysis: patch must be an object' }
+        const cwd = workingDir(invocation.agent)
+        // THE RUN OWNS `proven` AND `violated`. The owner edits text, criteria, tier, a
+        // deferral, a withdrawal or a replacement; a status the panel sends that the record did
+        // not already carry is refused here, before the store sees it.
+        let current
+        try {
+          current = service.read(cwd, { initiative })
+        } catch (error) {
+          return { kind: 'error', text: 'analysis: ' + (error?.code ?? 'invalid_initiative') + '; ' + (error instanceof Error ? error.message : String(error)) }
+        }
+        if (current?.ok === false) return { kind: 'error', text: 'analysis: ' + String(current.code ?? 'analysis_required') + '; ' + String(current.message ?? 'the record could not be read') }
+        const stored = new Map((Array.isArray(current?.record?.requirements) ? current.record.requirements : []).map((row) => [String(row.id), row]))
+        for (const row of Array.isArray(op.patch.requirements) ? op.patch.requirements : []) {
+          const id = String(row?.id ?? '')
+          const before = stored.get(id)
+          if (before === undefined) continue
+          if ((row?.status === 'proven' || row?.status === 'violated') && before.status !== row.status) {
+            return { kind: 'error', text: 'analysis: owner_status_forbidden; ' + row.status + ' is set by an accepted run, not by the owner' }
+          }
+          // A DEFERRAL NEEDS A DATE AND THE OWNER'S WORDS, also when it only moves an existing
+          // deferral: the store's own rule fires on the transition, and the owner's second
+          // deferral must not silently drop the quote CT-DEBT requires.
+          if (row?.status === 'deferred') {
+            const quote = String(row.ownerQuote ?? row.source?.quote ?? '').trim()
+            if (String(row.expiresAt ?? '').trim() === '') return { kind: 'error', text: 'analysis: deferral_expires_required; a deferral is a UTC date, not an open park' }
+            if (quote === '') return { kind: 'error', text: 'analysis: deferral_owner_quote_required; record the owner\'s own words' }
+          }
+        }
+        let result
+        try {
+          result = service.upsert(cwd, {
+            initiative,
+            expectedRev: op.expectedRev,
+            patch: op.patch,
+            acceptHandEdit: op.acceptHandEdit === true,
+            by: 'human',
+          })
+        } catch (error) {
+          return { kind: 'error', text: 'analysis: ' + (error?.code ?? 'write_failed') + '; ' + (error instanceof Error ? error.message : String(error)) }
+        }
+        if (result?.ok === false) return { kind: 'error', text: 'analysis: ' + String(result.code ?? 'refused') + '; ' + String(result.message ?? 'the record refused the change') }
+        // THE MIRROR FOLLOWS THE RECORD, exactly as the tool does; a mirror failure is named,
+        // never turned into a lost write.
+        const core = coreOf()
+        const mirrored = core === undefined || core === null ? { ok: true, skipped: 'no-core' } : await mirror(core, { cwd, initiative, record: result.record })
+        return { kind: 'success', text: JSON.stringify({ ok: true, initiative, rev: result.rev, reqMirror: mirrored }) }
+      },
+    })
   }
 }
 

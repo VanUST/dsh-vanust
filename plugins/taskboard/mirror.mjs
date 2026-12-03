@@ -20,6 +20,9 @@ const STATUS = {
   done: 'done',
   cancelled: 'cancelled',
   paused: 'blocked',
+  // A row waiting for a new brief is still OPEN work: the register keeps it as open so the
+  // restore after a lost board brings it back (CT-RESTORE); cancelled stays closed.
+  'needs-rebrief': 'open',
 }
 
 /** What the register calls one board status. Exported: the startup check compares with it. */

@@ -20,13 +20,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a0",
       "roundness": {
         "type": 3
       },
       "seed": 70638592,
-      "version": 1,
-      "versionNonce": 1593932299,
+      "version": 2,
+      "versionNonce": 1931906404,
       "isDeleted": false,
       "boundElements": [
         {
@@ -42,7 +42,7 @@
           "id": "e2"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305865,
       "link": null,
       "locked": false
     },
@@ -63,14 +63,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a1",
       "roundness": null,
       "seed": 191648996,
-      "version": 1,
-      "versionNonce": 1011614860,
+      "version": 2,
+      "versionNonce": 576613084,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "Оркестратор: delegate_task",
@@ -100,13 +100,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a2",
       "roundness": {
         "type": 3
       },
       "seed": 120971449,
-      "version": 1,
-      "versionNonce": 1610709918,
+      "version": 2,
+      "versionNonce": 154616036,
       "isDeleted": false,
       "boundElements": [
         {
@@ -126,7 +126,7 @@
           "id": "e4"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false
     },
@@ -147,14 +147,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a3",
       "roundness": null,
       "seed": 835057970,
-      "version": 1,
-      "versionNonce": 642635419,
+      "version": 2,
+      "versionNonce": 964996956,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "Запись анализа: требование-возможность",
@@ -184,13 +184,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a4",
       "roundness": {
         "type": 3
       },
       "seed": 104193830,
-      "version": 1,
-      "versionNonce": 1627487537,
+      "version": 2,
+      "versionNonce": 300254308,
       "isDeleted": false,
       "boundElements": [
         {
@@ -202,7 +202,7 @@
           "id": "e3"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false
     },
@@ -223,14 +223,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a5",
       "roundness": null,
       "seed": 1845871250,
-      "version": 1,
-      "versionNonce": 143346489,
+      "version": 2,
+      "versionNonce": 208561116,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "Задача: шаг",
@@ -260,13 +260,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a6",
       "roundness": {
         "type": 3
       },
       "seed": 154526687,
-      "version": 1,
-      "versionNonce": 1644265156,
+      "version": 2,
+      "versionNonce": 50288612,
       "isDeleted": false,
       "boundElements": [
         {
@@ -278,7 +278,7 @@
           "id": "e2"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false
     },
@@ -299,14 +299,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a7",
       "roundness": null,
       "seed": 1798703015,
-      "version": 1,
-      "versionNonce": 245343456,
+      "version": 2,
+      "versionNonce": 825067612,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "Побочная работа: chore + причина",
@@ -336,13 +336,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a8",
       "roundness": {
         "type": 3
       },
       "seed": 137749068,
-      "version": 1,
-      "versionNonce": 1661042775,
+      "version": 2,
+      "versionNonce": 1754446692,
       "isDeleted": false,
       "boundElements": [
         {
@@ -354,7 +354,7 @@
           "id": "e4"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false
     },
@@ -375,14 +375,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a9",
       "roundness": null,
       "seed": 1145638776,
-      "version": 1,
-      "versionNonce": 1243675887,
+      "version": 2,
+      "versionNonce": 731127004,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "План: proven возможности",
@@ -412,11 +412,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aA",
       "roundness": null,
       "seed": 68865796,
-      "version": 1,
-      "versionNonce": 1593093656,
+      "version": 2,
+      "versionNonce": 485338852,
       "isDeleted": false,
       "boundElements": [
         {
@@ -424,7 +424,7 @@
           "id": "e1:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "points": [
@@ -469,14 +469,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aB",
       "roundness": null,
       "seed": 1495195955,
-      "version": 1,
-      "versionNonce": 361684237,
+      "version": 2,
+      "versionNonce": 892608860,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "пишет требование",
@@ -506,11 +506,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aC",
       "roundness": null,
       "seed": 85643415,
-      "version": 1,
-      "versionNonce": 1643426513,
+      "version": 2,
+      "versionNonce": 10367588,
       "isDeleted": false,
       "boundElements": [
         {
@@ -518,7 +518,7 @@
           "id": "e2:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "points": [
@@ -563,14 +563,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aD",
       "roundness": null,
       "seed": 1753348515,
-      "version": 1,
-      "versionNonce": 1380572762,
+      "version": 2,
+      "versionNonce": 90150364,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "нет требования",
@@ -600,11 +600,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aE",
       "roundness": null,
       "seed": 102421034,
-      "version": 1,
-      "versionNonce": 1626648894,
+      "version": 2,
+      "versionNonce": 846349796,
       "isDeleted": false,
       "boundElements": [
         {
@@ -612,7 +612,7 @@
           "id": "e3:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "points": [
@@ -657,14 +657,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aF",
       "roundness": null,
       "seed": 266158465,
-      "version": 1,
-      "versionNonce": 734143802,
+      "version": 2,
+      "versionNonce": 422083164,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "reqIds",
@@ -694,11 +694,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aG",
       "roundness": null,
       "seed": 119198653,
-      "version": 1,
-      "versionNonce": 1676981751,
+      "version": 2,
+      "versionNonce": 1199040868,
       "isDeleted": false,
       "boundElements": [
         {
@@ -706,7 +706,7 @@
           "id": "e4:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "points": [
@@ -751,14 +751,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aH",
       "roundness": null,
       "seed": 224995592,
-      "version": 1,
-      "versionNonce": 1759641744,
+      "version": 2,
+      "versionNonce": 2069941980,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "proven +\ncapability",
@@ -788,14 +788,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aI",
       "roundness": null,
       "seed": 138734806,
-      "version": 1,
-      "versionNonce": 1528447526,
+      "version": 2,
+      "versionNonce": 50142436,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "CT-REQUIREMENT. Требование — возможность: что пользователь или вызывающий получает\nи что остаётся верным после переработки кода. Действие с концом — задача или\nпобочная работа, а не требование. Формулировка «кто может что», без имён файлов,\nкоманд и инструментов.",
@@ -825,14 +825,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aJ",
       "roundness": null,
       "seed": 121957187,
-      "version": 1,
-      "versionNonce": 1478114669,
+      "version": 2,
+      "versionNonce": 211456860,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "capability обязательна на записи: добавление требования и смена его текста без\nвозможности — отказ capability_required; имя файла, команды или инструмента в\nтексте — отказ capability_action. Новое требование несёт newRequirementWhy:\nкаким существующим требованием записи возможность не покрыта. Иначе работа\nпривязывается к существующему требованию (reqIds) или идёт побочной работой с\nпричиной; отказ называет оба выхода.",
@@ -862,14 +862,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aK",
       "roundness": null,
       "seed": 105179568,
-      "version": 1,
-      "versionNonce": 1494892288,
+      "version": 2,
+      "versionNonce": 244310116,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796238305866,
       "link": null,
       "locked": false,
       "text": "Готовность записи даёт требованию без возможности предупреждение\ncapability_missing: старая запись читается и делегируется, её ревизия — отдельная\nзадача; ручную правку ловит отпечаток. Пункт плана — требование с возможностью и\nстатусом proven; инициатива — область продукта, а не изменение; закрытая задача и\nпобочная работа чисел плана не меняют.",
@@ -884,8 +884,14 @@
     }
   ],
   "appState": {
+    "viewBackgroundColor": "#ffffff",
     "gridSize": null,
-    "viewBackgroundColor": "#ffffff"
+    "theme": "light",
+    "scrollX": 42.89900186160213,
+    "scrollY": 67.79099913915883,
+    "zoom": {
+      "value": 0.713482
+    }
   },
   "files": {}
 }

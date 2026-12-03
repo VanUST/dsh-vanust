@@ -96,11 +96,15 @@ test('the debt projection carries the Analysis Record answer and no computed age
   const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
   assert.equal(index.debt.count, 11)
   assert.equal(index.debt.threshold, 10)
+  // The CT-DEBT projection now carries WHY a requirement is in debt and the next deferral
+  // (B3): status, tier, expiresAt on an item and nextExpiry on the answer. The age is still
+  // never computed: createdAt travels as stored.
   assert.deepEqual(index.debt.items, [
-    { initiative: 'alpha', requirementId: 'FR1', text: 'oldest one', createdAt: '2026-01-01T00:00:00.000Z' },
-    { initiative: 'beta', requirementId: 'FR2', text: 'second one', createdAt: '2026-01-02T00:00:00.000Z' },
+    { initiative: 'alpha', requirementId: 'FR1', text: 'oldest one', createdAt: '2026-01-01T00:00:00.000Z', status: '', tier: '' },
+    { initiative: 'beta', requirementId: 'FR2', text: 'second one', createdAt: '2026-01-02T00:00:00.000Z', status: '', tier: '' },
   ])
-  assert.deepEqual(Object.keys(index.debt.items[0]).sort(), ['createdAt', 'initiative', 'requirementId', 'text'], 'the projection stores the date, never a computed age')
+  assert.equal(index.debt.nextExpiry, null)
+  assert.deepEqual(Object.keys(index.debt.items[0]).sort(), ['createdAt', 'initiative', 'requirementId', 'status', 'text', 'tier'], 'the projection stores the date, never a computed age')
   const snapshot = await readFile(join(cwd, 'state', 'views', 'snapshot.md'), 'utf8')
   assert.match(snapshot, /^- DEBT: 11 \(oldest alpha\/FR1 since 2026-01-01T00:00:00\.000Z\)$/m)
 

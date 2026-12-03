@@ -18,8 +18,9 @@
  */
 
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
-import { createHash } from 'node:crypto'
-import { dirname, join, relative, sep } from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { homedir, hostname } from 'node:os'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parse, serialize } from './format.mjs'
 import { buildModel, renderPlanYaml, renderViews, VIEW_DIR } from './views.mjs'
 
@@ -198,12 +199,142 @@ export function createStateService(options = {}) {
   // The Analysis Record's debt(cwd), asked through the service that owns it. A composition
   // without the analysis row has no source, and its projections carry no debt at all.
   const debtSource = options.debtSource
+  // THE HARNESS HOME the installer writes its state into. The launcher exports DSH_HOME so the
+  // process agrees with the home it converged; a caller (a test) can pass it explicitly.
+  const home = resolve(options.home ?? process.env.DSH_HOME ?? join(homedir(), '.dsh'))
+  // THE RUN THIS PROCESS ACTUALLY IS. Only the start event this core wrote can be "current";
+  // the last event of another process or machine is never adopted as this run.
+  let currentStart = null
   // A unique temp name per counter write: the creation-time regenerateViews and a consumer's
   // first journal() can write the same counter concurrently, and a shared temp name made one
   // rename lose with ENOENT (observed in the waiver path).
   let seqTemp = 0
+  // The one timer a projection keeps: it fires at the NEXT deferral deadline and nowhere else.
+  // Between deadlines, unchanged input keeps byte-identical views; the debt number moves only
+  // when a record is written or a deadline passes.
+  let debtBoundaryTimer = null
 
   const abs = (rel) => join(cwd, rel)
+
+  /**
+   * Schedule one forced regeneration at the nearest deferral deadline.
+   *
+   * `debt.nextExpiry` is the Analysis Record's own answer; a composition without that row
+   * passes nothing and no timer is kept. The timer is unref'd, so it never keeps a process
+   * alive, and a later regeneration replaces it: exactly one write per boundary.
+   */
+  const scheduleDebtBoundary = (debt) => {
+    if (debtBoundaryTimer !== null) {
+      clearTimeout(debtBoundaryTimer)
+      debtBoundaryTimer = null
+    }
+    const at = typeof debt?.nextExpiry === 'string' ? Date.parse(debt.nextExpiry) : Number.NaN
+    if (Number.isNaN(at)) return
+    const delay = at - Date.now()
+    // Only a future deadline inside the platform's timer range is scheduled; a past one is
+    // already reflected by the regeneration that computed it.
+    if (delay < 0 || delay > 2147483647) return
+    debtBoundaryTimer = setTimeout(() => {
+      debtBoundaryTimer = null
+      Promise.resolve(service.regenerateViews({})).catch((error) => {
+        logger.warn?.(`project-state: the debt-boundary refresh failed: ${error instanceof Error ? error.message : String(error)}`)
+      })
+    }, delay)
+    if (typeof debtBoundaryTimer.unref === 'function') debtBoundaryTimer.unref()
+  }
+  /** A {name: version} map of non-empty strings, sorted; null when the value is not one. */
+  function normaliseVersions(value) {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+    const out = {}
+    for (const name of Object.keys(value).sort()) {
+      const version = value[name]
+      if (typeof version === 'string' && version.trim() !== '') out[name] = version.trim()
+    }
+    return out
+  }
+
+  /**
+   * The installed side of the comparison: what kit-update --apply last wrote.
+   *
+   * Returns null when there is no record at all, and profileHash/plugins are null when that
+   * version of the installer did not write them. A missing field is NOT an empty one: the
+   * comparison must answer unknown rather than 'nothing changed'.
+   */
+  async function readInstalled() {
+    let raw
+    try {
+      raw = JSON.parse(await readFile(join(home, '.dsh-kit-state.json'), 'utf8'))
+    } catch {
+      return null
+    }
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
+    return {
+      appliedAt: typeof raw.appliedAt === 'string' ? raw.appliedAt : null,
+      profileHash: /^[0-9a-f]{64}$/.test(String(raw.profileHash ?? '')) ? raw.profileHash : null,
+      plugins: normaliseVersions(raw.pluginVersions),
+    }
+  }
+
+  /**
+   * Compare the run this process started with the last installation, ARCH-DRIFT-1.
+   *
+   * count is one per differing profile plus one per added, removed or version-changed plugin;
+   * time is never compared. When either side is missing a comparable value the answer is
+   * unknown with count null - a zero would claim the server was measured and matched.
+   */
+  async function computeDrift() {
+    const installed = await readInstalled()
+    const running = currentStart === null
+      ? null
+      : {
+          runId: currentStart.runId,
+          startedAt: currentStart.startedAt,
+          pid: currentStart.pid,
+          profileHash: currentStart.profileHash,
+          plugins: currentStart.plugins,
+          pluginsSource: currentStart.pluginsSource,
+        }
+    // MEASURED CHANGES ONLY, AND UNMEASURED IS NAMED (ARCH-DRIFT-2). A run not started
+    // through the launcher has no composition, and an event written before this decision
+    // carries {} without a source; neither may be read as "zero plugins". The profile hash
+    // covers four profile files, not node_modules, so each side is comparable on its own.
+    const unmeasured = []
+    const profileKnown = running !== null && installed !== null
+      && running.profileHash !== null && installed.profileHash !== null
+    const pluginsKnown = running !== null && installed !== null
+      && running.plugins !== null && installed.plugins !== null
+    if (!profileKnown) unmeasured.push('profile')
+    if (!pluginsKnown) unmeasured.push('plugins')
+    const changes = []
+    if (profileKnown && running.profileHash !== installed.profileHash) {
+      changes.push({ kind: 'profile', change: 'changed', installed: installed.profileHash, running: running.profileHash })
+    }
+    if (pluginsKnown) {
+      const names = [...new Set([...Object.keys(running.plugins), ...Object.keys(installed.plugins)])].sort()
+      for (const name of names) {
+        const live = running.plugins[name]
+        const disk = installed.plugins[name]
+        if (disk === undefined) {
+          changes.push({ kind: 'plugin', name, change: 'removed', running: live })
+        } else if (live === undefined) {
+          changes.push({ kind: 'plugin', name, change: 'added', installed: disk })
+        } else if (live !== disk) {
+          changes.push({ kind: 'plugin', name, change: 'changed', installed: disk, running: live })
+        }
+      }
+    }
+    const sortedUnmeasured = unmeasured.sort()
+    // BEHIND WINS over an incomplete comparison: one measured change is real even when the
+    // other side was not measured. In-sync needs both sides measured and no change; anything
+    // else is unknown with count null, never zero.
+    if (changes.length > 0) {
+      return { status: 'behind', count: changes.length, changes, unmeasured: sortedUnmeasured, running, installed }
+    }
+    if (sortedUnmeasured.length === 0) {
+      return { status: 'in-sync', count: 0, changes: [], unmeasured: [], running, installed }
+    }
+    return { status: 'unknown', count: null, changes: [], unmeasured: sortedUnmeasured, running, installed }
+  }
 
   /** Run `fn` while holding `state/.lock`; finally removes the lock. */
   async function withLock(fn) {
@@ -567,6 +698,54 @@ export function createStateService(options = {}) {
     async journal(event) {
       if (event === null || typeof event !== 'object') return fail('journal_invalid', 'event must be an object')
       return appendJournal({ kind: 'waiver', ...event })
+    },
+
+
+    /**
+     * Record THIS process's server start: the profile hash and plugin composition the launcher
+     * measured before exec, and the launch time in UTC (ARCH-DRIFT-2).
+     *
+     * The event is appended through the journal (the core is its only writer) with a run id
+     * unique to this process; the projection accepts only this run as current. A launch
+     * outside the wrapper sends no source and records null on both fields; an old event with
+     * an empty map and no source stays unmeasured, and the projection says unknown.
+     *
+     * @param {{profileHash?: string|null, plugins?: object|null, pluginsSource?: string|null, startedAt?: string}} [input]
+     * @returns {{ok: boolean, runId?: string, profileHash?: string|null, plugins?: number|null, pluginsSource?: string|null, startedAt?: string, seq?: number}}
+     */
+    async recordStart(input = {}) {
+      const startedAt = typeof input.startedAt === 'string' && !Number.isNaN(Date.parse(input.startedAt))
+        ? new Date(input.startedAt).toISOString()
+        : now()
+      const profileHash = /^[0-9a-f]{64}$/.test(String(input.profileHash ?? '')) ? input.profileHash : null
+      // THE LAUNCHER SAYS WHO MEASURED. A composition without a source, or an empty map,
+      // is unknown: old events carry {} and must not become "zero plugins". A server started
+      // outside the wrapper sends no source and records null on both fields.
+      const measured = normaliseVersions(input.plugins)
+      const pluginsSource = input.pluginsSource === 'launcher' && measured !== null && Object.keys(measured).length > 0 ? 'launcher' : null
+      const plugins = pluginsSource === null ? null : measured
+      const host = hostname()
+      const runId = sha256([host, process.pid, startedAt, randomUUID()].join('|')).slice(0, 24)
+      try {
+        const event = await withLock(async () => appendJournal({
+          op: 'start',
+          kind: 'start',
+          id: runId,
+          profileHash,
+          plugins,
+          pluginsSource,
+          startedAt,
+          pid: process.pid,
+          host,
+        }))
+        currentStart = { runId, profileHash, plugins, pluginsSource, startedAt, pid: process.pid }
+        // The projections are the reader's view of this fact; regenerate them now so the
+        // index carries the drift of the run that just started, not the previous one.
+        await service.regenerateViews().catch(() => undefined)
+        return { ok: true, runId, profileHash, pluginsSource, pluginCount: plugins === null ? null : Object.keys(plugins).length, startedAt, seq: event.seq }
+      } catch (error) {
+        return fail('write_failed', error.message)
+      }
     },
 
     /** Create one entity and append its event to the journal. */
@@ -935,7 +1114,14 @@ export function createStateService(options = {}) {
             debt = undefined
           }
         }
-        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt, debt })
+        // THE RUN vs THE INSTALLATION. The comparison is derived here, once, from this
+        // process's own start event and the installer's record; the panel reads the answer
+        // and never recomputes it.
+        const drift = await computeDrift()
+        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt, debt, drift })
+        // The number is current as of this write; the next change without a write is the
+        // nearest deadline, and only that instant schedules another pass.
+        scheduleDebtBoundary(debt)
         const viewsDir = join(root, VIEW_DIR)
         await mkdir(viewsDir, { recursive: true })
         // Remove a map subgraph whose REQ is gone, so a rename never leaves an orphan projection.

@@ -122,7 +122,11 @@ export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [] }
 /**
  * The debt projection: the Analysis Record's answer, reduced to the deterministic fields a
  * reader draws. `createdAt` travels, never a computed age; the list keeps the owner's oldest
- * first order. A composition without the analysis row passes `undefined` and the key is absent.
+ * first order. `status`, `tier` and `expiresAt` travel too: the panel must say WHY a
+ * requirement is in debt and when a deferral returns it (CT-DEBT), without recounting. `nextExpiry`
+ * is the nearest future deadline the Analysis Record named, or null when there is none; a missing
+ * value is never rendered as zero. A composition without the analysis row passes `undefined`
+ * and the key is absent.
  */
 function debtProjection(debt) {
   if (debt === null || typeof debt !== 'object' || !Number.isInteger(debt.count)) return undefined
@@ -133,16 +137,61 @@ function debtProjection(debt) {
       requirementId: String(item.requirementId ?? ''),
       text: String(item.text ?? ''),
       createdAt: String(item.createdAt ?? ''),
+      status: String(item.status ?? ''),
+      tier: String(item.tier ?? ''),
+      ...(typeof item.expiresAt === 'string' && item.expiresAt !== '' ? { expiresAt: item.expiresAt } : {}),
     }))
   return {
     count: debt.count,
     threshold: Number.isInteger(debt.threshold) ? debt.threshold : null,
+    nextExpiry: typeof debt.nextExpiry === 'string' && debt.nextExpiry !== '' ? debt.nextExpiry : null,
     items,
   }
 }
 
-export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined } = {}) {
+/**
+ * The drift projection: the core's comparison of the running server with the installation,
+ * reduced to the stable fields a reader draws. `unknown` and `count: null` travel as they
+ * are: a missing measurement is not zero. The maps are sorted so unchanged input keeps
+ * byte-identical views.
+ */
+function driftProjection(drift) {
+  if (drift === null || typeof drift !== 'object') return undefined
+  const status = ['in-sync', 'behind', 'unknown'].includes(drift.status) ? drift.status : 'unknown'
+  const running = drift.running === null || typeof drift.running !== 'object' ? null : {
+    runId: String(drift.running.runId ?? ''),
+    startedAt: String(drift.running.startedAt ?? ''),
+    pid: Number.isInteger(drift.running.pid) ? drift.running.pid : null,
+    profileHash: typeof drift.running.profileHash === 'string' ? drift.running.profileHash : null,
+    plugins: drift.running.plugins === null || typeof drift.running.plugins !== 'object' ? null : Object.fromEntries(Object.keys(drift.running.plugins).sort().map((name) => [name, String(drift.running.plugins[name])])),
+    pluginsSource: drift.running.pluginsSource === 'launcher' ? 'launcher' : null,
+  }
+  const installed = drift.installed === null || typeof drift.installed !== 'object' ? null : {
+    appliedAt: typeof drift.installed.appliedAt === 'string' ? drift.installed.appliedAt : null,
+    profileHash: typeof drift.installed.profileHash === 'string' ? drift.installed.profileHash : null,
+    plugins: drift.installed.plugins === null || typeof drift.installed.plugins !== 'object' ? null : Object.fromEntries(Object.keys(drift.installed.plugins).sort().map((name) => [name, String(drift.installed.plugins[name])])),
+  }
+  const changes = (Array.isArray(drift.changes) ? drift.changes : [])
+    .filter((change) => change !== null && typeof change === 'object')
+    .map((change) => ({
+      kind: String(change.kind ?? ''),
+      ...(typeof change.name === 'string' ? { name: change.name } : {}),
+      change: String(change.change ?? ''),
+      ...(typeof change.installed === 'string' ? { installed: change.installed } : {}),
+      ...(typeof change.running === 'string' ? { running: change.running } : {}),
+    }))
+  return {
+    status,
+    count: Number.isInteger(drift.count) ? drift.count : null,
+    changes,
+    unmeasured: (Array.isArray(drift.unmeasured) ? drift.unmeasured : []).filter((part) => part === 'profile' || part === 'plugins').sort(),
+    running,
+    installed,
+  }
+}
+export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined } = {}) {
   const debtView = debtProjection(debt)
+  const driftView = driftProjection(drift)
   const index = {
     schemaVersion: INDEX_SCHEMA_VERSION,
     // The journal revision these views were built from; the panel compares it with the journal
@@ -161,6 +210,9 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
     // The evidence debt is derived once, by the Analysis Record; this file carries its answer
     // so the panel and any other reader never re-count "unproven". Absent without that plugin.
     ...(debtView === undefined ? {} : { debt: debtView }),
+    // THE RUN'S DRIFT. The core compared the running server with the installation; this file
+    // carries the answer so the panel (and any reader) never recomputes it.
+    ...(driftView === undefined ? {} : { drift: driftView }),
     // THE PANEL'S FIRST PAINT READS THIS ONE FILE. It used to follow the index with one read
     // per entity (hundreds of round trips, several seconds); the rows below carry every field
     // a list or a card draws, and the entity file is fetched only when a body is opened.
@@ -374,15 +426,24 @@ export function testFigure(model) {
 }
 
 /** `snapshot.md`: counts and the last journal sequence (never a wall clock). */
-export function renderSnapshot(model, { lastSeq = 0, debt = undefined } = {}) {
+export function renderSnapshot(model, { lastSeq = 0, debt = undefined, drift = undefined } = {}) {
   const debtView = debtProjection(debt)
+  const driftView = driftProjection(drift)
   const oldest = debtView?.items?.[0]
   // The debt line carries the stored createdAt of the oldest unproven requirement, never an
   // age: unchanged analysis records produce identical bytes on every regeneration.
   const debtLine = debtView === undefined
     ? undefined
     : (oldest === undefined ? `- DEBT: ${debtView.count}` : `- DEBT: ${debtView.count} (oldest ${oldest.initiative}/${oldest.requirementId} since ${oldest.createdAt})`)
-  const lines = ['# State snapshot', '', 'GENERATED — DO NOT EDIT.', '', `- last journal event: ${lastSeq}`, `- REQ: ${model.reqs.length}`, `- DECISION: ${model.decisions.length}`, `- TASK: ${model.tasks.length}`, `- TEST: ${testFigure(model)}`, ...(debtLine === undefined ? [] : [debtLine]), `- active agents: ${activeAgentCount(model)}`, '', '## Tasks by status', '']
+  // The line names what was not measured: a reader must not take an incomplete comparison
+  // for equality. `unknown` already says the answer is unknown; `behind` may still be partial.
+  const unmeasuredNote = driftView !== undefined && driftView.unmeasured.length > 0
+    ? `; unmeasured: ${driftView.unmeasured.join(', ')}`
+    : ''
+  const driftLine = driftView === undefined
+    ? undefined
+    : `- DRIFT: ${driftView.status}${driftView.count === null ? '' : ` (${driftView.count} change${driftView.count === 1 ? '' : 's'})`}${unmeasuredNote}`
+  const lines = ['# State snapshot', '', 'GENERATED — DO NOT EDIT.', '', `- last journal event: ${lastSeq}`, `- REQ: ${model.reqs.length}`, `- DECISION: ${model.decisions.length}`, `- TASK: ${model.tasks.length}`, `- TEST: ${testFigure(model)}`, ...(debtLine === undefined ? [] : [debtLine]), ...(driftLine === undefined ? [] : [driftLine]), `- active agents: ${activeAgentCount(model)}`, '', '## Tasks by status', '']
   const counts = new Map()
   for (const task of model.tasks) counts.set(task.status, (counts.get(task.status) ?? 0) + 1)
   for (const status of [...counts.keys()].sort()) lines.push(`- ${status}: ${counts.get(status)}`)
@@ -811,12 +872,12 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = 
 export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
   return {
-    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt }),
+    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift }),
     'cases.json': renderCasesIndex(options.cases ?? [], model),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),
     'board.md': renderBoard(model),
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),
-    'snapshot.md': renderSnapshot(model, { lastSeq, debt: options.debt }),
+    'snapshot.md': renderSnapshot(model, { lastSeq, debt: options.debt, drift: options.drift }),
     'plan.md': renderPlan(options.plan ?? [], model, options.cases ?? []),
     ...renderMaps(model),
   }

@@ -5,7 +5,8 @@ Behavior: the taskboard client registers only the Tasks panel in main; the desig
   built client.js export PageEditor and a deliberate no-op apply and register no main-slot panel;
   and the state panel renders Back to chat, the left-sidebar toggle and a right-column toggle (no
   third "Close right sidebar" button) whose aria-pressed and
-  label ("Скрыть правую колонку" / "Показать правую колонку") reflect the ps-rail's presence.
+  label ("Hide right column" / "Show right column", the owner's English interface) reflect the
+  ps-rail's presence.
   The header toggle names #ps-rail with aria-controls, and #ps-rail EXISTS while the drawer is
   closed - present but hidden - because an IDREF to an element that is absent is an axe critical
   (aria-valid-attr-value); the shell drops the third column with .ps-no-rail so the panel looks
@@ -78,7 +79,7 @@ function violations() {
   if (!/selectPanel\(null\)/.test(panel)) found.push('Back to chat does not call layout.selectPanel(null)')
   if (!/const \[railOpen, setRailOpen\] = useState\(false\)/.test(panel)) found.push('the panel does not keep the evidence-rail state (railOpen) hidden by default')
   if (!/aria-pressed': !railOpen/.test(panel)) found.push('the right-column toggle does not reflect the rail state in aria-pressed')
-  if (!/Скрыть правую колонку/.test(panel) || !/Показать правую колонку/.test(panel)) found.push('the right-column toggle label does not switch between "Скрыть правую колонку" and "Показать правую колонку"')
+  if (!/Hide right column/.test(panel) || !/Show right column/.test(panel)) found.push('the right-column toggle label does not switch between "Hide right column" and "Show right column"')
   // The rail is PRESENT while closed and hidden, not unmounted: the header toggle names it with
   // aria-controls, and an IDREF to an element that is absent is axe aria-valid-attr-value
   // (critical). This is the shape REQ-306 protects; the panel only changed the render, not the

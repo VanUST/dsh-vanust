@@ -5,9 +5,10 @@
  *   PROVEN from a closed traced task whose trace already carries evidence, left PLANNED while a
  *   traced task is still open, or DEFERRED with a factual reason. The write goes through
  *   createService().upsert (compare-and-set + fingerprint), never through a text replacement.
- *   `--archive` applies the owner's decision of 2026-12-02 to the debt left from the past: every
- *   `planned` and `deferred` requirement outside the active record becomes `rejected`, with the
- *   decision quoted verbatim as its reason.
+ *   `--archive` LISTS the requirements still waiting for the owner's decision, outside the
+ *   active record, WITH NO WRITE. The mass move of `planned`/`deferred` to `rejected` was removed
+ *   on 2026-12-02 (ARCH-STATUS-1): a bulk reclassification hides what was never checked instead of
+ *   deciding it, so each requirement is decided through the record's own write path.
  *
  * WHY IT EXISTS
  *   The evidence-debt gate refuses new work above DEBT_THRESHOLD while requirements with no task
@@ -18,10 +19,13 @@
  * USAGE
  *   node scripts/debt-revision.mjs                 dry run: counts and every proposed change
  *   node scripts/debt-revision.mjs --apply         write the changes, then print debt().count
- *   node scripts/debt-revision.mjs --archive       dry run: every requirement the archive rejects
- *   node scripts/debt-revision.mjs --archive --apply  write them, then print the status counts
+ *   node scripts/debt-revision.mjs --archive       list the requirements awaiting the owner's decision (never writes)
  *   node scripts/debt-revision.mjs --apply --json  the same, machine-readable
  *   node scripts/debt-revision.mjs --cwd <dir>     another workspace
+ *   node scripts/debt-revision.mjs --migrate-deferrals [--apply] [--at <iso>]
+ *       D1 migration: give every existing deferral expiresAt = deployment time + 14 days and
+ *       flag a must for the owner's review. Dry run by default; a no-op on a slice with no
+ *       deferral.
  *
  * WHAT IT MAY CHANGE
  *   Only a requirement's status and, for a deferred one, its reason. Requirement text,
@@ -52,9 +56,8 @@ const CLOSED_TASK_STATUSES = new Set(['done', 'cancelled'])
 const REASON_LIMIT = 1000
 
 const OWNER_DECISION_STAMP = '2026-12-02'
-// The owner's decision of 2026-12-02, quoted verbatim: the debt left from the past is closed
-// retroactively instead of being examined requirement by requirement. It is the reason the
-// archive stores on every requirement it rejects.
+// The owner's decision of 2026-12-02, quoted verbatim. The archive LISTS each requirement it
+// names with this quote; it writes no status (the mass move to rejected was removed).
 const OWNER_DECISION = 'касательно 322 требований — разрешаю задним числом закрыть их все или удалить\\архивировать — нет смысла разбираться с тех долгом прошлого'
 const ARCHIVE_REASON = `архив долга прошлого (решение владельца ${OWNER_DECISION_STAMP}): «${OWNER_DECISION}»`
 const ARCHIVE_FROM = new Set(['planned', 'deferred'])
@@ -72,6 +75,7 @@ const cwd = resolve(value('--cwd') !== '' ? value('--cwd') : process.cwd())
 const apply = flag('--apply')
 const json = flag('--json')
 const archive = flag('--archive')
+const migrate = flag('--migrate-deferrals')
 
 const service = createService({}, { warn() {}, info() {} })
 
@@ -176,7 +180,9 @@ function decide(record, requirement, tasks) {
       }
     }
   }
-  return { action: 'deferred', reason: reasonFor(requirement.id, traceTasks, tasks) }
+  // A DEFERRAL IS THE OWNER'S DECISION. The revision does not invent a quote or a deadline;
+  // it names what stopped proof and leaves the decision to the owner (ARCH-STATUS-1).
+  return { action: 'review', reason: reasonFor(requirement.id, traceTasks, tasks) }
 }
 
 function report(entry, line) {
@@ -202,10 +208,10 @@ const statusLine = (counts) =>
   `${counts.planned} planned, ${counts.proven} proven, ${counts.deferred} deferred, ${counts.rejected} rejected in ${counts.records} record(s)`
 
 /**
- * The owner's decision of 2026-12-02 applied to the debt left from the past: every `planned` and
- * `deferred` requirement of every record outside ARCHIVE_KEPT becomes `rejected` with the decision
- * quoted as its reason. `proven` is never touched; the record's own status is carried through, so
- * a completed record stays completed and a ready record stays ready.
+ * The requirements of the past debt the owner has not decided yet: every `planned` and
+ * `deferred` requirement of every record outside ARCHIVE_KEPT, listed with the owner's words.
+ * NOTHING IS WRITTEN: the mass move to `rejected` was removed (ARCH-STATUS-1) because it hid
+ * unverified work instead of deciding it; each requirement goes through analysis_upsert.
  */
 function archiveRun() {
   const listed = service.list(cwd)
@@ -250,8 +256,8 @@ function archiveRun() {
     for (const requirement of loaded.record.requirements) {
       if (!ARCHIVE_FROM.has(requirement.status)) continue
       counts[requirement.status] += 1
-      changes.push({ requirementId: requirement.id, from: requirement.status, to: 'rejected', reason: ARCHIVE_REASON })
-      report({ initiative: row.id, requirementId: requirement.id }, `${requirement.status} -> rejected: ${ARCHIVE_REASON}`)
+      changes.push({ requirementId: requirement.id, from: requirement.status, to: 'review', reason: ARCHIVE_REASON })
+      report({ initiative: row.id, requirementId: requirement.id }, `${requirement.status} -> needs the owner's decision: ${ARCHIVE_REASON}`)
     }
     if (changes.length > 0) {
       counts.records += 1
@@ -259,9 +265,11 @@ function archiveRun() {
     }
   }
 
+    // A REVIEW LIST, NOT A WRITE. Every requirement named here still needs the owner's decision;
+  // moving it to `rejected` in bulk would hide the debt instead of deciding it (ARCH-STATUS-1).
   const summary = {
-    mode: 'archive',
-    dryRun: !apply,
+    mode: 'review',
+    dryRun: true,
     reason: ARCHIVE_REASON,
     counts,
     kept,
@@ -271,45 +279,14 @@ function archiveRun() {
     records: entries.map((entry) => ({ initiative: entry.initiative, rev: entry.rev, status: entry.status, changes: entry.changes })),
   }
 
-  if (apply) {
-    for (const entry of entries) {
-      const changeById = new Map(entry.changes.map((change) => [change.requirementId, change]))
-      const requirements = entry.record.requirements.map((requirement) => {
-        const change = changeById.get(requirement.id)
-        if (change === undefined) return requirement
-        return { ...requirement, status: 'rejected', reason: change.reason }
-      })
-      const result = service.upsert(cwd, {
-        initiative: entry.initiative,
-        expectedRev: entry.rev,
-        // Archiving a requirement is the scope change, and the same deliberate write acknowledges
-        // it; the record's own status is carried through so a ready or completed record never
-        // falls back to draft.
-        resolveImpacts: 'all',
-        patch: { status: entry.status, requirements },
-      })
-      if (result?.ok !== true) {
-        process.stderr.write(`debt-revision: ${entry.initiative} refused: ${result?.code ?? 'unknown'} ${result?.message ?? ''}; stopped after ${summary.written.length} record(s)\n`)
-        return 1
-      }
-      summary.written.push({ initiative: entry.initiative, rev: result.rev })
-      if (!json) process.stdout.write(`applied ${entry.initiative} rev ${entry.rev} -> ${result.rev}\n`)
-    }
-    const after = statusCounts()
-    if (after.ok === true) summary.after = after.counts
-  }
-
   if (json) {
     process.stdout.write(`${JSON.stringify(summary)}\n`)
   } else {
     for (const record of kept) process.stdout.write(`${record.initiative} kept: ${record.open} requirement(s) of the active work are not archived\n`)
-    const moved = counts.planned + counts.deferred
-    const verb = summary.dryRun ? 'would move' : 'moved'
-    process.stdout.write(`archive: ${moved} requirement(s) in ${counts.records} record(s) ${verb} to rejected (${counts.planned} planned, ${counts.deferred} deferred)\n`)
-    process.stdout.write(summary.dryRun
-      ? `statuses before: ${statusLine(summary.before)}\n`
-      : `statuses before -> after: ${statusLine(summary.before)} -> ${statusLine(summary.after)}\n`)
-    if (summary.dryRun) process.stdout.write('dry run: nothing was written; repeat with --archive --apply to write these changes\n')
+    const listed = counts.planned + counts.deferred
+    process.stdout.write(`review: ${listed} requirement(s) in ${counts.records} record(s) wait for the owner's decision (${counts.planned} planned, ${counts.deferred} deferred); nothing was written\n`)
+    process.stdout.write(`statuses now: ${statusLine(summary.before)}\n`)
+    if (apply) process.stdout.write('--apply is ignored: the mass move to rejected was removed; decide each requirement through analysis_upsert\n')
   }
   return 0
 }
@@ -318,6 +295,22 @@ function main() {
   if (!existsSync(join(cwd, 'docs', 'analysis'))) {
     process.stderr.write(`debt-revision: no docs/analysis under ${cwd}\n`)
     return 1
+  }
+  if (migrate) {
+    const result = service.migrateDeferrals(cwd, { at: value('--at'), dryRun: !apply })
+    if (result?.ok !== true) {
+      process.stderr.write(`debt-revision: deferral migration refused: ${result?.code ?? 'unknown'} ${result?.message ?? ''}; nothing was written\n`)
+      return 1
+    }
+    if (json) {
+      process.stdout.write(`${JSON.stringify({ mode: 'migrate-deferrals', ...result })}\n`)
+      return 0
+    }
+    for (const change of result.changed) {
+      process.stdout.write(`${change.initiative} ${change.requirementId} deferred -> expiresAt ${change.expiresAt}${change.ownerReview ? '; owner review' : ''}${change.quoteMissing ? '; the owner quote is still missing' : ''}\n`)
+    }
+    process.stdout.write(`deferral migration ${result.dryRun ? 'dry run' : 'applied'}: ${result.changed.length} requirement(s); expiresAt = ${result.at} + 14 days = ${result.expiresAt}${result.dryRun ? '; nothing was written' : ''}\n`)
+    return 0
   }
   if (archive) return archiveRun()
   const tasks = taskIndex()
@@ -329,7 +322,8 @@ function main() {
   }
 
   const entries = []
-  const counts = { proven: 0, deferred: 0 }
+  const reviews = []
+  const counts = { proven: 0, review: 0 }
   for (const initiative of [...byInitiative.keys()].sort()) {
     const loaded = service.read(cwd, { initiative })
     if (loaded?.ok !== true || loaded.exists !== true) {
@@ -343,17 +337,17 @@ function main() {
     const changes = []
     for (const item of byInitiative.get(initiative)) {
       const requirement = loaded.record.requirements.find((row) => row.id === item.requirementId)
-      if (requirement === undefined || requirement.status !== 'planned') continue
+      if (requirement === undefined || !['planned', 'unverified', 'violated'].includes(requirement.status)) continue
       const decision = decide(loaded.record, requirement, tasks)
       if (decision.action === 'proven') {
         counts.proven += 1
         changes.push({ requirementId: requirement.id, from: requirement.status, to: 'proven', evidence: decision.evidence })
-        report(item, `planned -> proven: ${decision.evidence}`)
+        report(item, `${requirement.status} -> proven: ${decision.evidence}`)
         continue
       }
-      counts.deferred += 1
-      changes.push({ requirementId: requirement.id, from: requirement.status, to: 'deferred', reason: decision.reason })
-      report(item, `planned -> deferred: ${decision.reason}`)
+      counts.review += 1
+      reviews.push({ initiative, requirementId: requirement.id, status: requirement.status, reason: decision.reason })
+      report(item, `${requirement.status} -> needs the owner's decision: ${decision.reason}`)
     }
     if (changes.length > 0) entries.push({ initiative, rev: loaded.rev, record: loaded.record, changes })
   }
@@ -362,8 +356,9 @@ function main() {
     dryRun: !apply,
     before: debt.count,
     threshold: debt.threshold,
-    planned: debt.items.length,
+    debt: debt.items.length,
     counts,
+    reviews,
     records: entries.map((entry) => ({ initiative: entry.initiative, rev: entry.rev, changes: entry.changes })),
   }
 
@@ -373,9 +368,8 @@ function main() {
       const changeById = new Map(entry.changes.map((change) => [change.requirementId, change]))
       const requirements = entry.record.requirements.map((requirement) => {
         const change = changeById.get(requirement.id)
-        if (change === undefined) return requirement
-        if (change.to === 'proven') return { ...requirement, status: 'proven' }
-        return { ...requirement, status: 'deferred', reason: change.reason }
+        if (change === undefined || change.to !== 'proven') return requirement
+        return { ...requirement, status: 'proven' }
       })
       const result = service.upsert(cwd, {
         initiative: entry.initiative,
@@ -403,8 +397,8 @@ function main() {
   if (json) {
     process.stdout.write(`${JSON.stringify(summary)}\n`)
   } else {
-    process.stdout.write(`debt ${summary.dryRun ? 'before' : 'before/after'}: ${summary.before}${apply ? ` -> ${summary.after}` : ''}; threshold ${summary.threshold}; ${counts.proven} proven, ${counts.deferred} deferred\n`)
-    if (summary.dryRun) process.stdout.write('dry run: nothing was written; repeat with --apply to write these changes\n')
+    process.stdout.write(`debt ${summary.dryRun ? 'before' : 'before/after'}: ${summary.before}${apply ? ` -> ${summary.after}` : ''}; threshold ${summary.threshold}; ${counts.proven} proven, ${counts.review} waiting for the owner's decision\n`)
+    if (summary.dryRun) process.stdout.write('dry run: nothing was written; repeat with --apply to write the proven requirements\n')
   }
   return 0
 }

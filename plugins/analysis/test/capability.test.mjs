@@ -138,7 +138,9 @@ test('a text change needs a capability; a status-only change does not', async ()
     const statusOnly = await service().upsert(cwd, {
       initiative: 'capability',
       expectedRev: first.rev,
-      patch: { requirements: [{ ...requirement(), status: 'deferred', reason: 'parked for the next revision' }] },
+      // A deferral is a dated owner decision (ARCH-STATUS-1); the capability rule is what this
+      // test asks about, so the fixture supplies the deadline and the owner's words.
+      patch: { requirements: [{ ...requirement(), status: 'deferred', reason: 'parked for the next revision', expiresAt: '2027-01-01T00:00:00.000Z', ownerQuote: 'Owner: park it for the next revision' }] },
     })
     assert.equal(statusOnly.ok, true, statusOnly.message)
   } finally {

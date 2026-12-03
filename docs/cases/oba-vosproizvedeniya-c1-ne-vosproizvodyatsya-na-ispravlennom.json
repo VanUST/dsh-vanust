@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom",
+  "title": "Оба воспроизведения C1 не воспроизводятся на исправленном дереве",
+  "requirement": "Оба воспроизведения C1 на одноразовой копии перестают воспроизводиться: victimInExport:true при journalRows больше exportRows до фикса, и rowsFileRows равно journalRows после перезапуска.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b4/ac4-both-c1-repros.test.mjs",
+  "runCommand": "node --test tests/b4/ac4-both-c1-repros.test.mjs",
+  "steps": [],
+  "expected": "Оба воспроизведения C1 на одной одноразовой копии печатают NOT REPRODUCED: в экспорте victimInExport:true при exportRows, равном journalRows, и гейт exit 0; в проекции rowsFileRows равно journalRows и в момент kill, и после перезапуска.",
+  "tags": [
+    "b4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b4/ac4-both-c1-repros.test.mjs",
+      "sha256": "73cab572a2ec1d9f54d396d4a1f8651a9533344e0760df46b0ee2270fc3f5c8f"
+    },
+    {
+      "path": "tests/b4/harness.mjs",
+      "sha256": "5469be4c56eebe6a2a65dafee5e43e36feb9777fc0c115e9d29c47895124b470"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    },
+    {
+      "path": "plugins/taskboard/lib/store.mjs",
+      "sha256": "1fe011fcc76064a5e4a1c70893a6829bc42083e549c37568aed76c3a2833b40b"
+    },
+    {
+      "path": "reports/c1/repro-export-loss.mjs",
+      "sha256": "76900de9c1b87816883ea333a55f07d02072805a47f0958cd19b1cf29e7f2979"
+    },
+    {
+      "path": "reports/c1/repro-panel-projection.mjs",
+      "sha256": "e0d916697ba67fa9b841b9646ff6c2b43045a1bd690e658146e349b8e8cacf13"
+    }
+  ],
+  "linkedTaskId": "task-mx6c55yv-xahiw6",
+  "criterionId": "AC-4",
+  "reqId": "REQ-004",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "73cab572a2ec1d9f54d396d4a1f8651a9533344e0760df46b0ee2270fc3f5c8f",
+  "failsWhen": "Оба воспроизведения C1 (потеря строки в экспорте и короткая проекция после перезапуска) продолжают воспроизводиться на одноразовой копии.",
+  "trigger": "reports/c1/repro-export-loss.mjs и reports/c1/repro-panel-projection.mjs на одной одноразовой копии дерева.",
+  "oracle": "Подтверждённое ARCH-STATUS-1/CT-RESTORE и воспроизведение C1: оба сценария C1 перестают воспроизводиться на исправленном дереве.",
+  "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: оба скрипта C1 запускаются на одной копии продукта.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:55:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T16:53:27.837Z",
+  "updatedAt": "2026-12-02T19:17:42.048Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:53:57.071Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T17:25:24.505Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:42.048Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6d837w-gioel-1",
+      "at": "2026-12-02T16:53:57.070Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 338,
+      "commandSha256": "b9537ea97aa5e5b91c36488ad3c8442feb88efb8beb35e4728dd711000c7d939",
+      "cwd": "/tmp/b4-wrong-product",
+      "cwdRelative": "../../../../tmp/b4-wrong-product",
+      "head": "f14de16e08f021585779067207abf1fa32276e4e",
+      "dirty": false,
+      "stdout": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6d837w-gioel-1/stdout.log",
+      "stderr": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6d837w-gioel-1/stderr.log",
+      "summary": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6d837w-gioel-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ech06-cq4wm-1",
+      "at": "2026-12-02T17:25:24.504Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3643,
+      "commandSha256": "b9537ea97aa5e5b91c36488ad3c8442feb88efb8beb35e4728dd711000c7d939",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6ech06-cq4wm-1/stdout.log",
+      "stderr": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6ech06-cq4wm-1/stderr.log",
+      "summary": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6ech06-cq4wm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6icvrl-p04de-1",
+      "at": "2026-12-02T19:17:42.047Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3607,
+      "commandSha256": "b9537ea97aa5e5b91c36488ad3c8442feb88efb8beb35e4728dd711000c7d939",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6icvrl-p04de-1/stdout.log",
+      "stderr": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6icvrl-p04de-1/stderr.log",
+      "summary": "docs/cases/runs/oba-vosproizvedeniya-c1-ne-vosproizvodyatsya-na-ispravlennom/mx6icvrl-p04de-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:53:57.071Z",
+    "runId": "mx6d837w-gioel-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b4/ac4-both-c1-repros.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b4-wrong-product",
+    "head": "f14de16e08f021585779067207abf1fa32276e4e",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:42.048Z",
+    "command": "node --test tests/b4/ac4-both-c1-repros.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6icvrl-p04de-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

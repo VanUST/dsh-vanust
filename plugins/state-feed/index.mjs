@@ -52,11 +52,77 @@ export function isRootAgent(agent) {
 }
 
 /** The workspace a session runs in. */
+/**
+ * The profile hash the launcher measured immediately before exec (the wrapper exports it).
+ * Nothing else is a substitute: a hash read from disk now describes later bytes, not this run.
+ */
+function loadedProfileHash() {
+  const value = String(process.env.DSH_LOADED_PROFILE_HASH ?? '')
+  return /^[0-9a-f]{64}$/.test(value) ? value : null
+}
+
+/**
+ * The plugin composition the LAUNCHER measured before exec (ARCH-DRIFT-2). The wrapper exports
+ * DSH_LOADED_PLUGINS as {name: version} from the same kit-update call that produced the profile
+ * hash, so the launcher and the installer cannot disagree about what they measure. The process
+ * never asks the loader: at application readiness it does not expose the composition.
+ *
+ * A missing or malformed value is unknown, not an empty list: {plugins: null, pluginsSource:
+ * null}. A non-empty object is measured and names its source; an empty object is not written.
+ */
+function loadedPlugins() {
+  const raw = String(process.env.DSH_LOADED_PLUGINS ?? '').trim()
+  if (raw === '') return { plugins: null, pluginsSource: null }
+  try {
+    const value = JSON.parse(raw)
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return { plugins: null, pluginsSource: null }
+    const plugins = {}
+    for (const name of Object.keys(value).sort()) {
+      const version = value[name]
+      if (typeof version === 'string' && version.trim() !== '') plugins[name] = version.trim()
+    }
+    if (Object.keys(plugins).length === 0) return { plugins: null, pluginsSource: null }
+    return { plugins, pluginsSource: 'launcher' }
+  } catch {
+    return { plugins: null, pluginsSource: null }
+  }
+}
+
 function cwdOf(agent) {
   const cwd = agent?.session?.header?.cwd
   return typeof cwd === 'string' && cwd !== '' ? cwd : undefined
 }
 
+/**
+ * THE SURFACE THIS PROCESS IS. The harness rewrites `dsh web --port 3080` into
+ * `--profile web --port 3080` before the profile composes (bin-CwxESKe-.js:128), so the
+ * `cmdlineArgs` service the application sees carries only `['--port','3080']`; selecting on
+ * its first token skipped every real server start (D1: PID 129334, profile 45bc3652..., no
+ * start event). The surface is read where the harness cannot rewrite it: the profile it
+ * booted (`profileContext.name`), then the process argv the shell handed to the binary
+ * (`web` is the first positional, or the value after `--profile`). Only the web surface
+ * records a run; an unknown surface records nothing.
+ */
+export function launchedSurface(ctx) {
+  const declared = String(process.env.DSH_LAUNCH_SURFACE ?? '').trim()
+  if (declared !== '') return declared
+  try {
+    const name = ctx.get?.('profileContext')?.name
+    if (typeof name === 'string' && name.trim() !== '') return name.trim()
+  } catch {
+    // No profile context: the argv below is the remaining signal.
+  }
+  const argv = Array.isArray(process.argv) ? process.argv.slice(2) : []
+  for (let at = 0; at < argv.length; at += 1) {
+    const token = String(argv[at] ?? '')
+    if (token === '--profile') {
+      at += 1
+      continue
+    }
+    if (token !== '' && !token.startsWith('-')) return token
+  }
+  return ''
+}
 /**
  * Bind the feed for the lifetime of one workspace session.
  *
@@ -65,6 +131,43 @@ function cwdOf(agent) {
  */
 export function apply(ctx, config = {}) {
   if (config.disabled === true) return
+  // THE RUN THE SERVER IS. At readiness (never at plugin apply: the tree must be settled) this
+  // process records what the LAUNCHER measured before exec into the project journal, through
+  // the state core, which stays the journal's only writer: the profile hash and the plugin
+  // composition from the same kit-update call. A launch outside the wrapper has neither; the
+  // core records null on both fields and the drift answers unknown, never an empty list.
+  const recordServerStart = () => {
+    try {
+      // THE WEB SURFACE IS THE SERVER. A one-shot CLI invocation boots the same profile but
+      // does not serve the workspace; recording it would claim a run that never answered.
+      // The surface is NOT the rewritten cmdlineArgs: the harness consumed the `web` token
+      // into `--profile web`, so that service sees only the flags (D1 VERIFY).
+      const surface = launchedSurface(ctx)
+      if (surface !== 'web') return
+      const core = ctx.get?.('ccProjectState')
+      if (core === undefined || core === null || typeof core.open !== 'function') return
+      // The launch workspace the launcher recorded; the process directory is the fallback.
+      const launchCwd = String(process.env.DSH_LAUNCH_CWD ?? '').trim()
+      const state = core.open(launchCwd !== '' ? launchCwd : process.cwd())
+      if (state === null || state === undefined || typeof state.recordStart !== 'function') return
+      Promise.resolve(state.recordStart({
+        profileHash: loadedProfileHash(),
+        ...loadedPlugins(),
+        startedAt: process.env.DSH_LAUNCH_STARTED_AT,
+      })).catch((error) => {
+        ctx.logger?.warn?.(`state-feed: could not record the server start: ${error instanceof Error ? error.message : String(error)}`)
+      })
+    } catch (error) {
+      ctx.logger?.warn?.(`state-feed: could not record the server start: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+  try {
+    const ready = ctx.get?.('appReady')
+    if (ready !== undefined && ready !== null && typeof ready.onReady === 'function') ready.onReady(recordServerStart)
+  } catch {
+    // A composition without the readiness service is not a server run; drift stays unknown.
+  }
+
   /** session id -> { l1: boolean, hash: string|null, lastTurn: number|null } */
   const seen = new Map()
   const stateOf = (agent) => {

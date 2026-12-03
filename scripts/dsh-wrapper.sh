@@ -298,4 +298,35 @@ if [ -f "$EGRESS_ENV_FILE" ]; then
   fi
 fi
 
+# THE LAUNCH FACTS THE STATE CORE RECORDS (ARCH-DRIFT-1). The profile fingerprint is measured
+# HERE, before exec, from the files this launch is about to load: an install that lands later
+# changes the disk, not this process's record. kit-update owns that fingerprint so the installer
+# and the launcher cannot disagree about what it covers. The same DSH_HOME the wrapper converged
+# is exported, because the harness's own default home is not this file's default.
+DSH_HOME="$HOME_DIR"
+DSH_LAUNCH_CWD="${DSH_LAUNCH_CWD:-$PWD}"
+DSH_LAUNCH_STARTED_AT="${DSH_LAUNCH_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+# THE SURFACE IS DECLARED HERE, NOT RE-PARSED. The harness rewrites `web` into `--profile web`
+# before the profile composes, so the application's command line no longer carries it (D1).
+# This block runs only on the `web` path above, so the launcher states what it started.
+DSH_LAUNCH_SURFACE="${DSH_LAUNCH_SURFACE:-web}"
+# One measurement, two exports: the same kit-update call yields the profile fingerprint and the
+# versions of the plugin rows the profile mounts. The process never asks the loader (it does not
+# expose the composition at readiness); a launch outside this wrapper leaves both unset and the
+# start event records null on both fields.
+if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ] || [ -z "${DSH_LOADED_PLUGINS:-}" ]; then
+  LAUNCH_STATE=$("$NODE" "$KIT/scripts/kit-update.mjs" --profile-hash --json --home "$HOME_DIR" --profile "${DSH_PROFILE:-web}" 2>/dev/null || true)
+  if [ -n "$LAUNCH_STATE" ]; then
+    if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ]; then
+      DSH_LOADED_PROFILE_HASH=$(printf '%s' "$LAUNCH_STATE" | "$NODE" -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const v=JSON.parse(s).profileHash;if(typeof v==="string"&&v!=="")process.stdout.write(v)}catch{}})')
+    fi
+    if [ -z "${DSH_LOADED_PLUGINS:-}" ]; then
+      DSH_LOADED_PLUGINS=$(printf '%s' "$LAUNCH_STATE" | "$NODE" -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const v=JSON.parse(s).pluginVersions;if(v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length>0)process.stdout.write(JSON.stringify(v))}catch{}})')
+    fi
+  fi
+fi
+export DSH_HOME DSH_LAUNCH_CWD DSH_LAUNCH_STARTED_AT DSH_LAUNCH_SURFACE
+if [ -n "${DSH_LOADED_PROFILE_HASH:-}" ]; then export DSH_LOADED_PROFILE_HASH; fi
+if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
+
 exec "$NODE" "$ENTRY" "$@"
