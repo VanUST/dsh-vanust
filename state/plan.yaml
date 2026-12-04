@@ -1,14 +1,8 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 1
-initiativesListed: 1
+initiativesWithOpenWork: 0
+initiativesListed: 0
 provenWithoutCapability: 0
 provenWithoutCapabilityListed: 0
-work:
-  - id: "init-location"
-    title: "INIT-LOCATION: журнал проекта не зависит от каталога запуска"
-    stage: "ready"
-    confirmed: 0
-    requirements: 1
-    openTasks: []
+work: []

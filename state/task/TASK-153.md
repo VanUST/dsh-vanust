@@ -2,10 +2,10 @@
 id: TASK-153
 kind: task
 title: "Запуск из любого каталога: корень проекта вместо cwd"
-status: review
-revision: 4
+status: done
+revision: 6
 createdAt: 2026-12-04T18:47:43.519Z
-updatedAt: 2026-12-04T18:54:06.407Z
+updatedAt: 2026-12-04T19:37:17.245Z
 acceptance:
   - text: "Корень проекта определяется по трём источникам в объявленном порядке (DSH_PROJECT_ROOT → ближайший предок cwd с признаками проекта → projectRoot из .dsh-kit-state.json); при отсутствии всех трёх — явное сообщение, а не запись в случайный каталог."
     done: false
@@ -20,6 +20,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [REQ-022]
+resultEvidence: ["Кейс r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy (TEST-074) rev 3: verified, lastVerified mx9dx966-x3074-1, exit 0, 2/2, покрытие R-1-C01…C03", "Красный mx9dx6r7-iwrmk-1 на дереве до правки (d83fa9be): 6 тестов корня падают, start.sh берёт $HOME/.npm/dsh и не имеет DSH_BIN — exit 1", "project-state 0.1.50 публикует projectRoot; start.sh DSH_HOME=$HOME/.dsh, DSH_BIN=${DSH_HOME}/bin/dsh, exec \"${DSH_BIN}\"", "make test 143/143, make verify 22/22 на текущем дереве; коммиты 8bac98d и bb78046", "case_gate по TASK-153: blockers [], errors [], кейс в evidence"]
+resultSummary: "Запуск из любого каталога закрыт измеренным кейсом: журнал, проекции и событие старта принадлежат проекту (три источника корня, отказ без корня, два проекта не смешиваются), а start.sh запускает установленный запускатор с DSH_HOME=~/.dsh. Красный снят на дереве до правки, зелёный на текущем — 2/2, три критерия."
 role: BACKEND
 scope: [plugins/project-state/lib/core.mjs, plugins/project-state/package.json, plugins/state-feed/index.mjs, plugins/state-feed/package.json, scripts/kit-update.mjs, scripts/dsh-wrapper.sh, tests/b22/, plugins/cc-dsh-project-state-0.1.47.tgz, plugins/cc-dsh-state-feed-0.1.24.tgz]
 ---

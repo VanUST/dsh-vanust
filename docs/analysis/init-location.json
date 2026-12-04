@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-location",
-  "rev": 15,
+  "rev": 18,
   "status": "ready",
   "createdAt": "2026-12-04T18:47:30.664Z",
-  "updatedAt": "2026-12-04T19:34:10.828Z",
+  "updatedAt": "2026-12-04T19:37:34.430Z",
   "updatedBy": "agent",
   "title": "INIT-LOCATION: журнал проекта не зависит от каталога запуска",
   "human": {
@@ -63,12 +63,18 @@
         "корень определяется по трём источникам в названном порядке; при отсутствии всех трёх запуск сообщает, что журнал недоступен, вместо записи в случайный каталог",
         "два проекта не смешиваются: журнал каждого берётся из своего корня, проверка — два временных корня"
       ],
-      "status": "planned",
+      "status": "proven",
       "capability": "владелец запускает сервер из любого каталога и видит то же состояние и тот же отчёт о расхождении, что и запустив из проекта",
       "source": {
         "by": "owner",
         "quote": "я могу запускать dsh web откуда угодно и хочу что бы все работало в любой директории"
       },
+      "build": {
+        "kind": "tree",
+        "hash": "178f83c7704b3860908a9b6a5617c982853e799afe30aaa45d8c50785906448b"
+      },
+      "provenAt": "2026-12-04T19:36:49.772Z",
+      "criteriaHash": "c5bd44e55e8e8f606dfc562c1726150067054d4a054a8c3d5488238958e95825",
       "criteria": [
         {
           "id": "R-1-C01",
@@ -168,13 +174,29 @@
       "dataIds": [
         "D-PROJECT-ROOT"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mx9c61n5-chddhv",
           "role": "BACKEND",
           "at": "2026-12-04T18:47:40.930Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mx9dx966-x3074-1",
+              "build": {
+                "kind": "tree",
+                "hash": "178f83c7704b3860908a9b6a5617c982853e799afe30aaa45d8c50785906448b"
+              },
+              "finishedAt": "2026-12-04T19:36:49.772Z",
+              "exitCode": 0,
+              "caseId": "r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy",
+              "coveredCriterionIds": [
+                "R-1-C01",
+                "R-1-C02",
+                "R-1-C03"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mx9ce8sa-zcph3h",
@@ -247,12 +269,24 @@
           "role": "BACKEND",
           "at": "2026-12-04T19:34:10.828Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mx9dvd5c-dlpn5g",
+          "role": "TESTER",
+          "at": "2026-12-04T19:35:21.871Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dy7fb-byxmya",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:37:34.430Z",
+          "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "498f90e153b8d29214ce1aab1afead153264408b18f1ef6c0a2ffce6ed042210",
+  "fingerprint": "ae47b723f7351b02d31eef7ad1b770310af0744193ab6e3ac2545a64cd616c32",
   "history": [
     {
       "revision": 1,
@@ -373,6 +407,30 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx9dtud0-f90ygq -> R-1"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-04T19:35:21.871Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dvd5c-dlpn5g -> R-1"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-04T19:37:16.592Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx966-x3074-1 -> R-1 (failed); proven: init-location/R-1"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-04T19:37:34.430Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dy7fb-byxmya -> R-1"
     }
   ]
 }

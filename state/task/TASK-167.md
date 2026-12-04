@@ -2,10 +2,10 @@
 id: TASK-167
 kind: task
 title: "Второй коммит: сверка документа, словарь, долг"
-status: active
-revision: 2
+status: done
+revision: 5
 createdAt: 2026-12-04T19:34:13.236Z
-updatedAt: 2026-12-04T19:34:13.852Z
+updatedAt: 2026-12-04T19:37:37.664Z
 acceptance:
   - text: "Второй коммит содержит: правку словаря, debt() и тест, analysis 0.1.42, обновлённые архитектурный документ и реестр, записи анализа и журнал."
     done: false
@@ -20,15 +20,11 @@ nonScope: ["Не менять содержимое файлов", "Не пере
 owner:
   kind: agent
   label: BACKEND
-  sessionId: c4504691-04b2-4f02-a101-c4646636e20c
 preset: backend
 reqIds: [REQ-022]
+resultEvidence: ["Коммит bb78046085ee910bc7f6e8253fd5da1d81a88560: 17 файлов, +299 / −47", "В коммит вошли: docs/ARCHITECTURE.md (сверка + дата), docs/TERMINOLOGY.md (приём требования), plugins/analysis/store.mjs (debt без черновиков), тест долга, analysis 0.1.42, записи анализа, журнал, строки задач", "git status после коммита пуст; секретов, ключей, .dsh, node_modules в индексе нет", "make verify 22/22 exit 0; git log -2 показывает 8bac98d и bb78046"]
+resultSummary: "Второй коммит завершает ветку: сверка архитектурного документа и дата, словарь приёма требования, долг без черновиков, analysis 0.1.42. Дерево чистое, make verify 22/22."
 role: BACKEND
-sessions:
-  - sessionId: c4504691-04b2-4f02-a101-c4646636e20c
-    label: BACKEND
-    role: BACKEND
-    status: active
 ---
 
 Закоммитить правки после 8bac98d, чтобы ветка снова была полной.
