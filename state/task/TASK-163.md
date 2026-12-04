@@ -2,10 +2,10 @@
 id: TASK-163
 kind: task
 title: "Коммит зелёного состояния"
-status: active
-revision: 2
+status: done
+revision: 6
 createdAt: 2026-12-04T19:21:42.888Z
-updatedAt: 2026-12-04T19:21:42.949Z
+updatedAt: 2026-12-04T19:30:43.526Z
 acceptance:
   - text: "Один коммит содержит всё текущее состояние: код плагинов, тесты, скрипты, профиль, документы, записи анализа и кейсов, журнал и проекции state/."
     done: false
@@ -20,15 +20,11 @@ nonScope: ["Не править файлы и не форматировать и
 owner:
   kind: agent
   label: BACKEND
-  sessionId: c4504691-04b2-4f02-a101-c4646636e20c
 preset: backend
 reqIds: [REQ-022]
+resultEvidence: ["Коммит 8bac98d37b226c4c2494082ad9f238c2d66bef3d: 441 файл, +34656 / −4113; git status после пуст", "В индекс не попали .env, credentials, ключи, node_modules, .dsh, .cache, reports/, state/views/", "make test после коммита: 143/143 exit 0", "make verify после коммита: exit 2 — document_stale docs/ARCHITECTURE.md (дата проверки 2026-12-03 старше изменённых тестов 2026-12-04)"]
+resultSummary: "Зелёное состояние закоммичено: 441 файл, +34656/−4113, секретов и мусора в индексе нет, git status чист, make test 143/143. После коммита вскрылся долг даты ARCHITECTURE.md — правится владельцем документа."
 role: BACKEND
-sessions:
-  - sessionId: c4504691-04b2-4f02-a101-c4646636e20c
-    label: BACKEND
-    role: BACKEND
-    status: active
 ---
 
 Закоммитить зелёное состояние программы одним понятным коммитом.

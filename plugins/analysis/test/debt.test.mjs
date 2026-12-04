@@ -67,6 +67,26 @@ test('debt counts planned requirements with their initiative and stored date, ol
   }
 })
 
+test('a draft requirement is not debt until the owner confirms it', async () => {
+  const { cwd, service } = await workspace()
+  try {
+    const made = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', patch: {
+      title: 'Alpha',
+      requirements: [{ id: 'FR1', kind: 'FR', text: 'planned', acceptance: ['a'], capability: 'The owner can plan the first capability.', status: 'planned' }],
+    } })
+    assert.equal(made.ok, true, made.message)
+    const draft = await service.draftRequirement(cwd, { initiative: 'alpha', quote: 'владелец просит это', text: 'draft from the owner', human: HUMAN_FIXTURE })
+    assert.equal(draft.ok, true, JSON.stringify(draft))
+    assert.equal(service.debt(cwd).count, 1, 'the draft waits for confirmation and is not owed')
+    assert.equal(service.debt(cwd).items.some((item) => item.requirementId === 'REQ-002'), false)
+    const confirmed = await service.confirmRequirement(cwd, { initiative: 'alpha', id: 'REQ-002', human: HUMAN_FIXTURE })
+    assert.equal(confirmed.ok, true, JSON.stringify(confirmed))
+    assert.equal(service.debt(cwd).count, 2, 'once confirmed it is an open requirement')
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
 test('lastTracedClosure is the newest closed task the trace names, with whether it proved the requirement', async () => {
   const { cwd, service } = await workspace()
   try {

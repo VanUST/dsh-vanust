@@ -3,9 +3,9 @@ id: TASK-114
 kind: task
 title: "A4: решения о языке записи и реестре документов"
 status: done
-revision: 5
+revision: 6
 createdAt: 2026-12-04T16:54:37.680Z
-updatedAt: 2026-12-04T17:05:10.396Z
+updatedAt: 2026-12-04T19:24:09.727Z
 acceptance:
   - text: "В записи init-language есть решения ARCH-LANGUAGE-1 и ARCH-DOCS-1 с обоснованием, отвергнутыми альтернативами, контрактами и проверками; analysis_check проходит."
     done: false
@@ -18,18 +18,12 @@ nonScope: ["Не реализовывать B14/B15/B20/B21 — это след�
 owner:
   kind: agent
   label: ARCHITECT
-  sessionId: be0d67d6-d59c-4aa6-8d5f-3f3615fb9294
 preset: architect
 reqIds: [REQ-017, REQ-018]
 resultEvidence: ["docs/analysis/init-language.json rev 5: decisions ARCH-LANGUAGE-1 и ARCH-DOCS-1 с rationale и alternatives; openQuestions пуст; analysis_check — 0 ошибок, 0 предупреждений; readiness ok", "ARCH-LANGUAGE-1: human {what, why, status, fromYou} до 500 символов в самой записи; панель и план показывают её первой; линт из двухрегистрового словаря; сводка в отчёте ребёнка проверяется до закрытия", "ARCH-DOCS-1: один реестр docs/INDEX.md; пять типов; гейт записи отклоняет эфемерное без создания файла; stale считается по битой ссылке, дате и зависимости; архивирование — после подтверждения владельцем", "Порядок внедрения: B15 → B14 (язык), B20 → B21 (документы); откат описан в каждом решении"]
 resultSummary: "Решения A4 записаны в init-language: ARCH-LANGUAGE-1 (человеческая формулировка в самой записи полем human, два регистра словаря, линт из словаря, сводка отчёта ребёнка) и ARCH-DOCS-1 (один реестр, пять типов, гейт записи без создания файла, stale считается). Каждое с обоснованием, отвергнутыми альтернативами и проверками; порядок внедрения B15→B14 и B20→B21 назван, откат описан. Код не менялся; Q-1 отвечен — жаргон определяется словарём, не эвристикой."
 role: ARCHITECT
 scope: [docs/analysis/init-language.json, designmap/pages/, docs/TERMINOLOGY.md]
-sessions:
-  - sessionId: be0d67d6-d59c-4aa6-8d5f-3f3615fb9294
-    label: ARCHITECT
-    role: ARCHITECT
-    status: sleeping
 ---
 
 Решить архитектуру языка записи и документации (A4) и записать два решения в `docs/analysis/init-language.json`.

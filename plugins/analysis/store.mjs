@@ -2286,6 +2286,10 @@ export function createService(config = {}, logger = undefined) {
     let nextExpiryMs = null
     for (const { initiative, record } of records) {
       for (const [rank, requirement] of record.requirements.entries()) {
+        // A DRAFT IS NOT OWED YET: the intake writes it for the owner to confirm, and the
+        // projections promise it is not in the plan, the debt or the gates. Counting its
+        // unverified status as debt made a fresh intake look like a regression.
+        if (requirement.draft === true) continue
         if (tierOf(requirement) === 'backlog') continue
         const status = requirement.status
         let owed = false
