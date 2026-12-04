@@ -44,7 +44,7 @@ if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
   exit 1
 fi
 KIT="${DSH_KIT_DIR:-@KIT_DIR@}"
-HOME_DIR="${DSH_HOME:-$HOME/.npm/dsh}"
+HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
 # The harness ENTRY is the JavaScript file behind the npm shim named dsh. Never call that name
 # here: this file is installed as dsh and would recurse. The shim sits next to node when node
 # belongs to the npm prefix; otherwise take the first dsh on PATH that is not this file.

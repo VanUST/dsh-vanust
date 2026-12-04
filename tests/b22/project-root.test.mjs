@@ -106,6 +106,15 @@ test('state-feed uses the published projectRoot and writes the start event into 
   }
 })
 
+test('the launcher defaults to the live home ~/.dsh, not the old ~/.npm/dsh', () => {
+  const home = mkdtempSync(join(tmpdir(), 'b22-launcher-home-'))
+  const run = spawnSync('bash', ['-x', join(process.cwd(), 'scripts/dsh-wrapper.sh'), '--version'], {
+    encoding: 'utf8',
+    env: { HOME: home, PATH: process.env.PATH, DSH_KIT_BOOT: '0' },
+  })
+  assert.match(run.stderr, new RegExp('HOME_DIR=' + home.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '/\\.dsh'), run.stderr)
+})
+
 test('start.sh runs the installed launcher, not dsh from PATH', () => {
   const home = mkdtempSync(join(tmpdir(), 'b22-start-home-'))
   mkdirSync(join(home, 'profiles', 'web'), { recursive: true })

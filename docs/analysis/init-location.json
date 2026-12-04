@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-location",
-  "rev": 18,
+  "rev": 22,
   "status": "ready",
   "createdAt": "2026-12-04T18:47:30.664Z",
-  "updatedAt": "2026-12-04T19:37:34.430Z",
+  "updatedAt": "2026-12-04T19:42:41.355Z",
   "updatedBy": "agent",
   "title": "INIT-LOCATION: журнал проекта не зависит от каталога запуска",
   "human": {
@@ -281,6 +281,30 @@
           "role": "BACKEND",
           "at": "2026-12-04T19:37:34.430Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mx9dz23i-irtcf4",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:38:14.199Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e2b9q-cyb5mn",
+          "role": "DEVOPS",
+          "at": "2026-12-04T19:40:46.034Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e3fiy-2flrjh",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:41:38.143Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e4s74-gw4pfj",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:42:41.355Z",
+          "evidence": []
         }
       ]
     }
@@ -431,6 +455,38 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx9dy7fb-byxmya -> R-1"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-04T19:38:14.199Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dz23i-irtcf4 -> R-1"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-04T19:40:46.034Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e2b9q-cyb5mn -> R-1"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-04T19:41:38.143Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e3fiy-2flrjh -> R-1"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-04T19:42:41.355Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e4s74-gw4pfj -> R-1"
     }
   ]
 }

@@ -2,10 +2,10 @@
 id: TASK-169
 kind: task
 title: "Третий коммит: кейс R-1 и запись"
-status: active
-revision: 2
+status: done
+revision: 5
 createdAt: 2026-12-04T19:37:36.892Z
-updatedAt: 2026-12-04T19:37:36.967Z
+updatedAt: 2026-12-04T19:38:17.626Z
 acceptance:
   - text: "Третий коммит содержит кейс R-1, его драйвер, запись init-location и журнал; git status чист."
     done: false
@@ -18,15 +18,11 @@ nonScope: ["Не менять содержимое", "Не перезапуск�
 owner:
   kind: agent
   label: BACKEND
-  sessionId: c4504691-04b2-4f02-a101-c4646636e20c
 preset: backend
 reqIds: [REQ-022]
+resultEvidence: ["Коммит 543f5bb50c4b9006cfed46b96fad0d3d64770663: 14 файлов, +493 / −39", "Вошли: docs/cases/r-1-…json, docs/cases/drivers/t-live-project-root.mjs, docs/analysis/init-location.json, журнал, строки состояния, state/test/TEST-074.md", "git status пуст; git log -3 показывает 543f5bb, bb78046, 8bac98d", "make verify 22/22 exit 0; секретов и мусора в индексе нет"]
+resultSummary: "Третий коммит закрывает ветку: кейс R-1, его драйвер и завершённая запись init-location в истории. Дерево чистое, make verify 22/22, долг доказательств — ноль."
 role: BACKEND
-sessions:
-  - sessionId: c4504691-04b2-4f02-a101-c4646636e20c
-    label: BACKEND
-    role: BACKEND
-    status: active
 ---
 
 Закоммитить кейс R-1 и его запись, чтобы ветка была полной.
