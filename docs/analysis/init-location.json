@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-location",
-  "rev": 22,
+  "rev": 23,
   "status": "ready",
   "createdAt": "2026-12-04T18:47:30.664Z",
-  "updatedAt": "2026-12-04T19:42:41.355Z",
+  "updatedAt": "2026-12-04T19:45:10.273Z",
   "updatedBy": "agent",
   "title": "INIT-LOCATION: журнал проекта не зависит от каталога запуска",
   "human": {
@@ -305,6 +305,12 @@
           "role": "BACKEND",
           "at": "2026-12-04T19:42:41.355Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mx9e7z47-iszvyw",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:45:10.273Z",
+          "evidence": []
         }
       ]
     }
@@ -487,6 +493,14 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx9e4s74-gw4pfj -> R-1"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-04T19:45:10.273Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e7z47-iszvyw -> R-1"
     }
   ]
 }

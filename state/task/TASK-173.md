@@ -2,10 +2,10 @@
 id: TASK-173
 kind: task
 title: "Четвёртый коммит: запускатор и тест"
-status: active
-revision: 2
+status: done
+revision: 5
 createdAt: 2026-12-04T19:42:44.136Z
-updatedAt: 2026-12-04T19:42:44.237Z
+updatedAt: 2026-12-04T19:45:13.817Z
 acceptance:
   - text: "Четвёртый коммит содержит правку запускатора, тест B22 и записи; git status чист."
     done: false
@@ -18,15 +18,11 @@ nonScope: ["Не менять содержимое файлов", "Не пере
 owner:
   kind: agent
   label: BACKEND
-  sessionId: c4504691-04b2-4f02-a101-c4646636e20c
 preset: backend
 reqIds: [REQ-022]
+resultEvidence: ["Коммит fe98a93: 11 файлов, +253 / −21 — scripts/dsh-wrapper.sh (умолчание ~/.dsh), tests/b22/project-root.test.mjs, docs/analysis/init-location.json, журнал и строки состояния", "git status пуст; git log -4 показывает fe98a93, 543f5bb, bb78046, 8bac98d", "make verify 22/22 exit 0; секретов и мусора в индексе нет"]
+resultSummary: "Четвёртый коммит фиксирует правку запускатора и её тест: дерево чистое, четыре коммита в истории, make verify 22/22."
 role: BACKEND
-sessions:
-  - sessionId: c4504691-04b2-4f02-a101-c4646636e20c
-    label: BACKEND
-    role: BACKEND
-    status: active
 ---
 
 Закоммитить правку запускатора и её тест.
