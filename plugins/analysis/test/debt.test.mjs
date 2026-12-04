@@ -15,6 +15,8 @@ Production path: plugins/analysis/store.mjs (DEBT_THRESHOLD, createService().deb
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -35,7 +37,7 @@ async function workspace() {
 test('debt counts planned requirements with their initiative and stored date, oldest first', async () => {
   const { cwd, service } = await workspace()
   try {
-    const alpha = await service.upsert(cwd, { initiative: 'alpha', patch: {
+    const alpha = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', patch: {
       title: 'Alpha',
       requirements: [
         { id: 'FR1', kind: 'FR', text: 'still planned', acceptance: ['a'], capability: 'The owner can still plan this capability.', status: 'planned' },
@@ -44,7 +46,7 @@ test('debt counts planned requirements with their initiative and stored date, ol
       ],
     } })
     assert.equal(alpha.ok, true, alpha.message)
-    const beta = await service.upsert(cwd, { initiative: 'beta', patch: {
+    const beta = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'beta', patch: {
       title: 'Beta',
       requirements: [{ id: 'FR1', kind: 'FR', text: 'second planned', acceptance: ['d'], capability: 'The owner can plan a second capability.', status: 'planned' }],
     } })
@@ -68,7 +70,7 @@ test('debt counts planned requirements with their initiative and stored date, ol
 test('lastTracedClosure is the newest closed task the trace names, with whether it proved the requirement', async () => {
   const { cwd, service } = await workspace()
   try {
-    const made = await service.upsert(cwd, { initiative: 'alpha', patch: {
+    const made = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', patch: {
       ...definition,
       title: 'Alpha',
       requirements: [

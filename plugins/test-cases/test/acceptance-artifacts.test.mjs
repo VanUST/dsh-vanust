@@ -16,6 +16,8 @@ Production path: plugins/test-cases/lib/acceptance.mjs (acceptanceOf, isAcceptan
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -67,6 +69,7 @@ function workspace() {
 const exec = (cwd, preset, sessionId = `sess-${preset}`) => ({ agent: { session: { id: sessionId, header: { cwd, agentPreset: preset } } } })
 const anonymous = (cwd) => ({ agent: { session: { id: 'sess-anonymous', header: { cwd } } } })
 const caseRecord = (overrides = {}) => ({
+  human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
   title: 'The probe passes',
   requirement: 'The probe reports the expected outcome',
   expected: 'the probe exits 0',
@@ -208,7 +211,7 @@ test('a degraded acceptance case keeps blocking after its test file disappears',
   // condemn. The author re-pins automation, then an independent preset measures a new red+green.
   writeFileSync(join(cwd, 'probe.mjs'), DRIVER, 'utf8')
   writeFileSync(join(cwd, 'run-probe.mjs'), RUN_PROBE, 'utf8')
-  const restored = await tools.case_update.execute({ id: stored.id, expectedRevision: after.revision, automated: true }, exec(cwd, 'orchestrator'))
+  const restored = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: after.revision, automated: true }, exec(cwd, 'orchestrator'))
   assert.equal(restored.ok, true, JSON.stringify(restored))
   await measure(tools, cwd, stored.id, 'reviewer')
   const accepted = await tools.case_gate.execute({ taskId: 'task-degraded' }, exec(cwd, 'orchestrator'))

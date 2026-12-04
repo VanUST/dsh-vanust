@@ -2,10 +2,10 @@
 id: TASK-036
 kind: task
 title: "B5 Авария и тяжесть: класс строки и обход очереди владельцем"
-status: review
-revision: 9
+status: done
+revision: 10
 createdAt: 2026-12-02T21:00:35.160Z
-updatedAt: 2026-12-03T18:29:20.373Z
+updatedAt: 2026-12-03T18:48:38.947Z
 acceptance:
   - text: "incident-задача стартует при 11 незакрытых строках доски, improvement при тех же условиях получает board_limit"
     done: false
@@ -23,6 +23,8 @@ owner:
 preset: backend
 reqId: W-1
 reqIds: [W-1]
+resultEvidence: ["case_gate B5 → ok=true, blockers=[], покрытие AC-1..AC-3; прогоны mx7wqvwj-4ynt0-1, mx7wqxqp-ave2f-1, mx7wr091-sljin-1 (9/9 каждый), красные mx7w2p2o-wcir4-1, mx7w2sv9-51vd4-1, mx7w2wta-84nsr-1 на f994167 (1/9)", "tests/b5/incident.test.mjs 4/4; make test ONLY=taskboard 20/20; make verify 0 (11/11, 73 PASS)", "plugins/cc-dsh-taskboard-0.1.110.tgz и orchestrator 0.1.103, panel 0.1.79"]
+resultSummary: "B5 закрыта на измерении: строка задачи несёт класс, тяжесть и автора класса; incident и severity принимаются только от владельца или агента с дословной цитатой; incident проходит мимо потолка доски в пределах полосы (два incident, один blocker); проекция и панель показывают класс. Драйвер 9/9 на текущем дереве, 1/9 на версии до правки; три кейса verified, case_gate ok."
 role: BACKEND
 scope: [plugins/taskboard/, plugins/orchestrator/, tests/b5/]
 steps: ["Поля class/severity/classBy в строке задачи и в журнале", "Отказ агенту без цитаты владельца на incident и severity", "incident обходит board_limit, но не потолок: зарезервированная полоса ≤2", "Проекция доски и панель показывают класс и тяжесть", "Кейсы: incident при 11 незакрытых стартует, improvement — нет; без цитаты — отказ"]

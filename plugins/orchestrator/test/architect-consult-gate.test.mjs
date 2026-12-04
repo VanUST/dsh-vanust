@@ -118,6 +118,7 @@ function harness({ decisions = [] } = {}) {
 }
 
 const base = (overrides = {}) => ({
+  acceptance: ['the result is measured by a command'],
   title: 'architectural change',
   role: 'BACKEND',
   objective: 'change the contract',

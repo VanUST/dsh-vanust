@@ -493,8 +493,29 @@ function findingsOf(elements) {
   const list = drawn(elements);
   const shapes = list.filter(isShape);
   const arrows = list.filter(isArrow);
+  const notes = list.filter(isFreeText);
   const shapeById = new Map(shapes.map((shape) => [shape.id, shape]));
   const out = [];
+  const noteObstacles = [
+    ...shapes.map((shape) => ({ id: shape.id, box: boxOf(shape), kind: "box" })),
+    ...arrows.map((arrow) => ({ id: arrow.id, box: labelBox(list, arrow), kind: "arrow label" }))
+  ];
+  for (const note of notes) {
+    const box = boxOf(note);
+    for (const obstacle of noteObstacles) {
+      const overlap = overlaps(box, obstacle.box);
+      if (overlap === null) continue;
+      const { width, height, area } = overlap;
+      out.push(finding(
+        "note_overlap",
+        "high",
+        [note.id, obstacle.id],
+        { overlapWidth: Math.round(width), overlapHeight: Math.round(height), area: Math.round(area) },
+        `Note ${note.id} overlaps ${obstacle.kind} ${obstacle.id}. Move the note away from the diagram or split its lines.`
+      ));
+    }
+    noteObstacles.push({ id: note.id, box, kind: "note" });
+  }
   for (const shape of shapes) {
     const box = boxOf(shape);
     const label = labelOf(list, shape.id);
@@ -1766,7 +1787,7 @@ var PAGE_TOOL_SPECS = [
   },
   {
     name: "map_lint",
-    description: "Check how readable one page is, before and after drawing it. Returns a score (100 clean; below 60 broken), a verdict, and every finding with the ids it measured, the measured value and a `repair` you can send to map_edit unchanged: node_overlap, label_overflow (the text does not fit the shape's inscribed area), edge_label_on_node, edge_crosses_node, edge_crossing, node_too_close, edge_unbound, edge_without_label, node_without_label, isolated_node, duplicate_label, page_too_tall, off_canvas. A low score is a report, never a refusal: a crowded page still opens and still saves.",
+    description: "Check how readable one page is, before and after drawing it. Returns a score (100 clean; below 60 broken), a verdict, and findings for overlapping elements, labels that do not fit, crossing arrows and other readability problems. A finding names the affected ids, a measurement and a repair hint. Send its `repair` to map_edit unchanged if it is not null. A low score is a report, never a refusal: a crowded page still opens and still saves.",
     parameters: {
       page: string("Page name to check.", true),
       severity: enums(["high", "medium", "low"], "Only findings of this severity or worse.")

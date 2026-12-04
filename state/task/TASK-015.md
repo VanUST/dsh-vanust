@@ -3,9 +3,9 @@ id: TASK-015
 kind: task
 title: "A1c Документ архитектуры: вернуть в бюджет ленты без потери контрактов"
 status: done
-revision: 8
+revision: 9
 createdAt: 2026-12-02T17:16:58.738Z
-updatedAt: 2026-12-02T17:22:57.206Z
+updatedAt: 2026-12-03T18:43:09.347Z
 boardId: task-mx6e1ph6-2vi7aq
 chore: true
 choreReason: "Документ вырос за бюджет ленты состояния: проверка state-feed краснеет, хотя бюджет — часть контракта первой выдачи состояния. Урезать текст, не потеряв контракты, может только владелец документа."
@@ -13,17 +13,11 @@ nonScope: ["Код и тесты не менять", "Ни одного конт
 owner:
   kind: agent
   label: DOCS
-  sessionId: 2ffdb1be-9578-450e-88ef-57dc33ed49a7
 preset: docs
 resultEvidence: ["wc -c docs/ARCHITECTURE.md → 22887 (бюджет ленты 23040, ARCHITECTURE_LIMIT_BYTES в plugins/state-feed/lib/feed.mjs:36)", "node --test plugins/state-feed/test/feed.test.mjs → 26 pass, 0 fail, exit 0 (до правки падал на размере 28526)", "node scripts/check-documentation.mjs → documentation ok, exit 0; lychee --offline → 3 ссылки, 3 OK, exit 0", "node --test tests/b2/drift.test.mjs → 4 pass, exit 0 — проверка, которую теперь называет CT-DRIFT", "grep -c 'Сегодня события и проекции нет' docs/ARCHITECTURE.md → 0", "git diff --stat docs/ARCHITECTURE.md → 18 вставок, 15 удалений в первой итерации; вторая — одна строка CT-DRIFT и слово в CT-REQUIREMENT"]
 resultSummary: "Документ архитектуры вернулся в бюджет ленты без потери контрактов: 22 887 Б при 23 040, state-feed 26/26, check-documentation зелёный, ссылки резолвятся. Сжаты пересказы реализации в CT-RESTORE, CT-DEBT, CT-REQUIREMENT, CT-DRIFT — правила, поля и переходы сохранены, обоснования и повторения ушли в README плагинов ссылками. Убрано ложное после B2 утверждение, что события старта и проекции расхождения нет; CT-DRIFT теперь называет свою проверку `tests/b2/drift.test.mjs` и источник отпечатка профиля. Слово «пока» из CT-REQUIREMENT убрано — документ не описывает состояние."
 role: DOCS
 scope: [docs/ARCHITECTURE.md]
-sessions:
-  - sessionId: 2ffdb1be-9578-450e-88ef-57dc33ed49a7
-    label: DOCS
-    role: DOCS
-    status: sleeping
 steps: ["Измерить файл и найти дублирование с README и записями", "Сжать контракты до полей и переходов, детали — ссылками", "Проверить ссылки и check-documentation", "Подтвердить размер не больше 23040 Б и тест ленты"]
 stepsDone: 0
 ---

@@ -42,7 +42,7 @@ function harness({ debt = BASE_DEBT, withAnalysis = true, withState = true, rows
     agents: () => [],
     findAgent: () => undefined,
     list: () => rows,
-    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'BACKEND', preset: 'backend', status: 'open', scope: [], nonScope: [], acceptance: [] }),
+    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'BACKEND', preset: 'backend', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
     update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'BACKEND', preset: 'backend', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
     note: () => ({ ok: true }),
     registerAgent: () => ({ ok: true }),
@@ -97,6 +97,7 @@ function harness({ debt = BASE_DEBT, withAnalysis = true, withState = true, rows
 }
 
 const base = (overrides = {}) => ({
+  acceptance: ['the result is measured by a command'],
   title: 'next change',
   role: 'BACKEND',
   objective: 'make the next change and prove it with the product',

@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "id": "init-board",
+  "rev": 8,
+  "status": "ready",
+  "createdAt": "2026-12-04T16:33:18.534Z",
+  "updatedAt": "2026-12-04T16:52:33.648Z",
+  "updatedBy": "agent",
+  "title": "INIT-BOARD: закрытие задачи по объявленным правилам доски",
+  "requestedSolution": "Владелец согласился с планом: (1) применять changeClass в task_update и требовать пресет в shellResolution без пропуска; (2) классификатор при закрытии мерит изменения задачи, а не всего дерева; (3) гейт критериев читает то же поле покрытия, что запись анализа (coveredCriterionIds); (4) разрешение shell-записи достижимо владельцу зоны, и accept-task умеет его записывать. Слова владельца: «Согласен с планом» (после перечня этих четырёх пунктов).",
+  "businessOutcome": {
+    "problem": "Закрытие задачи блокируется правилами, которые расходятся с их же объявлением: объявленный класс нельзя исправить, классификатор считает чужую работу в общем дереве, гейт критериев не читает объявленное покрытие кейса, а механизм разрешения shell-записи недостижим ни одной роли. Семь готовых строк висят в review, и каждая следующая приёмка упрётся в то же.",
+    "outcome": "Задача закрывается по объявленным правилам: класс считается по её изменениям и исправляется штатно, критерий засчитывается кейсу, который его называет или объявляет, shell-запись разрешает владелец зоны тем инструментом, который у него есть. Готовые строки закрываются без подгонки доказательств.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-BOARD-P",
+        "name": "Закрытие по расходящимся правилам",
+        "actors": [
+          "оркестратор",
+          "плагин taskboard",
+          "плагин test-cases"
+        ],
+        "steps": [
+          "класс считается по диффу всего дерева от базового коммита",
+          "объявленный класс нельзя исправить: task_update поле не применяет",
+          "критерий засчитывается только по criterionId, coveredCriterionIds игнорируется",
+          "shellResolution требует пресет, которого нет у владельца зоны, а оркестратор подписывает через пропуск проверки"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-BOARD-T",
+        "name": "Закрытие по объявленным правилам",
+        "actors": [
+          "оркестратор",
+          "плагин taskboard",
+          "плагин test-cases",
+          "владелец зоны"
+        ],
+        "steps": [
+          "класс считается по изменениям задачи и исправляется через task_update",
+          "критерий засчитывается кейсу, который назвал его в criterionId или coveredCriterionIds",
+          "shellResolution проверяется всегда и доступен владельцу зоны; accept-task умеет его передать"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "B-1",
+      "kind": "FR",
+      "text": "Доска закрывает задачу по объявленным правилам: объявленный класс изменения исправляется штатно и считается по изменениям самой задачи, разрешение shell-записи даёт владелец зоны доступным ему инструментом, а критерий приёмки засчитывается кейсу, который его называет или объявляет в покрытии.",
+      "acceptance": [
+        "task_update применяет changeClass: после правки закрытие видит новый класс и не отказывает class_mismatch, если он не легче фактического",
+        "классификатор при закрытии мерит изменения задачи (её scope и записанный аудит), а не чужую работу в дереве: строка с L1 и чужим L2 в дереве закрывается",
+        "гейт критериев засчитывает критерий, названный в criterionId или в coveredCriterionIds, и по-прежнему отказывает, если кейс не назвал критерий и не acceptability",
+        "shellResolution проверяется всегда: вызов без совпадающего пресета получает shell_resolution_role_required",
+        "владелец зоны (BACKEND для plugins/) может разрешить запись своим инструментом, и accept-task передаёт резолюцию"
+      ],
+      "status": "proven",
+      "capability": "владелец видит, что задача закрывается по тем правилам, которые доска о себе объявляет, и что готовая работа не висит из-за чужой работы в дереве",
+      "criteria": [
+        {
+          "id": "REQ-016-C01",
+          "text": "task_update применяет changeClass: после правки закрытие видит новый класс и не отказывает class_mismatch, если он не легче фактического"
+        },
+        {
+          "id": "REQ-016-C02",
+          "text": "классификатор при закрытии мерит изменения задачи (её scope и записанный аудит), а не чужую работу в дереве: строка с L1 и чужим L2 в дереве закрывается"
+        },
+        {
+          "id": "REQ-016-C03",
+          "text": "гейт критериев засчитывает критерий, названный в criterionId или в coveredCriterionIds, и по-прежнему отказывает, если кейс не назвал критерий и не acceptability"
+        },
+        {
+          "id": "REQ-016-C04",
+          "text": "shellResolution проверяется всегда: вызов без совпадающего пресета получает shell_resolution_role_required"
+        },
+        {
+          "id": "REQ-016-C05",
+          "text": "владелец зоны (BACKEND для plugins/) может разрешить запись своим инструментом, и accept-task передаёт резолюцию"
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "1bc01b8962e44323c18554a5aeeea09d5905204befa333614ece82b740c36663"
+      },
+      "provenAt": "2026-12-04T16:51:29.039Z",
+      "criteriaHash": "8eedc96c4c04a5d672e6a72d848b1352ada0353a5d5a1ea42c800138adb97991"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "breaking",
+    "components": [
+      {
+        "id": "C-TASKBOARD",
+        "name": "Плагин taskboard",
+        "responsibility": "строка задачи, закрытие, класс при закрытии, разрешение shell-записи",
+        "owner": "плагин taskboard (кит)",
+        "owns": [
+          "D-BOARD"
+        ],
+        "dependsOn": [
+          "C-CASES"
+        ]
+      },
+      {
+        "id": "C-CASES",
+        "name": "Библиотека кейсов",
+        "responsibility": "кейс, прогон, гейт критериев при закрытии",
+        "owner": "плагин test-cases (кит)",
+        "owns": [
+          "D-CASES"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ORCH",
+        "name": "Оркестратор",
+        "responsibility": "состав инструментов роли, точка входа приёмки установленной сборкой",
+        "owner": "плагин orchestrator (кит)",
+        "owns": [
+          "D-PRESET"
+        ],
+        "dependsOn": [
+          "C-TASKBOARD"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-BOARD",
+      "name": "Журнал доски",
+      "owner": "плагин taskboard",
+      "ownerComponentId": "C-TASKBOARD",
+      "description": "state/taskboard.json и state/task/: строки задач, ревизии, shellResolution, класс"
+    },
+    {
+      "id": "D-CASES",
+      "name": "Библиотека кейсов",
+      "owner": "плагин test-cases",
+      "ownerComponentId": "C-CASES",
+      "description": "docs/cases/: кейс, покрытие критериев, прогоны"
+    },
+    {
+      "id": "D-PRESET",
+      "name": "Состав инструментов роли",
+      "owner": "плагин orchestrator",
+      "ownerComponentId": "C-ORCH",
+      "description": "role-tools.mjs: какие инструменты получает пресет"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-CLOSE",
+      "name": "Контракт закрытия задачи",
+      "between": [
+        "C-TASKBOARD",
+        "C-CASES"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "task_close: объявленный changeClass исправляем и сверяем с изменениями задачи; критерий покрыт кейсом, назвавшим его в criterionId или coveredCriterionIds; shellResolution проверяется по пресету всегда и записывается владельцем зоны"
+    },
+    {
+      "id": "CT-PRESET",
+      "name": "Контракт пресета",
+      "between": [
+        "C-ORCH",
+        "C-TASKBOARD"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "владелец зоны получает инструмент, которым может разрешить shell-запись; состав роли — данные, а не проза"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-BOARD-1",
+      "text": "Правило доски живёт в одном месте: гейт закрытия и запись анализа читают одно и то же объявление покрытия и один и тот же класс.",
+      "scope": "taskboard, test-cases"
+    },
+    {
+      "id": "INV-BOARD-2",
+      "text": "Резолюцию shell-записи даёт только владелец зоны; отсутствие пресета у вызывающего не освобождает от проверки.",
+      "scope": "taskboard"
+    },
+    {
+      "id": "INV-BOARD-3",
+      "text": "Класс при закрытии описывает изменения самой задачи, а не состояние общего дерева.",
+      "scope": "taskboard"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ARCH-BOARD-1",
+      "decision": "Починить четыре расхождения на источнике: task_update применяет changeClass; классификатор при закрытии мерит файлы задачи (её scope и записанный аудит), а не всё дерево; гейт критериев читает criterionId И coveredCriterionIds, как это уже делает admitCloseRuns; shellResolution проверяется по пресету всегда, владельцу зоны даётся инструмент закрытия (task_close в пресете BACKEND), и accept-task передаёт резолюцию флагом.",
+      "rationale": "Каждое расхождение — код, противоречащий собственному объявлению: описание task_update говорит, что поле изменяемо; описание закрытия — что класс считается по scope задачи; поле coveredCriterionIds объявлено и читается записью анализа; shellResolution объявляет владельца зоны, но у него нет инструмента. Чинить в источнике дешевле, чем обходить гейты дублирующими кейсами и подписями.",
+      "alternatives": [
+        "Плодить по кейсу на критерий для каждой строки — отклонено: одна и та же проверка множится, кейсы расходятся, а гейт остаётся согласованным только с половиной системы",
+        "Разрешать shell-запись оркестратором через нынешний пропуск проверки — отклонено: роль владельца зоны подделывается, аудит врёт",
+        "Оставить классификатор по всему дереву и объявлять L2 всем строкам — отклонено: честная L1-работа получает чужой вес, а исправить класс нельзя"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняет контракт закрытия и состав инструментов роли",
+      "трогает три плагина и точку входа приёмки",
+      "меняет правила, по которым закрываются все задачи"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "B-1",
+      "processId": "P-BOARD-T",
+      "componentId": "C-TASKBOARD",
+      "contractIds": [
+        "CT-CLOSE",
+        "CT-PRESET"
+      ],
+      "dataIds": [
+        "D-BOARD",
+        "D-CASES",
+        "D-PRESET"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx97dojm-iackwc",
+          "role": "BACKEND",
+          "at": "2026-12-04T16:33:38.899Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx97px9d-fhmhu8",
+          "role": "TESTER",
+          "at": "2026-12-04T16:43:10.055Z",
+          "evidence": [
+            {
+              "runId": "mx980kk2-7ej18-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1bc01b8962e44323c18554a5aeeea09d5905204befa333614ece82b740c36663"
+              },
+              "finishedAt": "2026-12-04T16:51:29.039Z",
+              "exitCode": 0,
+              "caseId": "b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre",
+              "coveredCriterionIds": [
+                "REQ-016-C01",
+                "REQ-016-C02",
+                "REQ-016-C03",
+                "REQ-016-C04",
+                "REQ-016-C05"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx98074y-7ofzla",
+          "role": "TESTER",
+          "at": "2026-12-04T16:51:09.506Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9808ve-mg4n72",
+          "role": "BACKEND",
+          "at": "2026-12-04T16:51:11.686Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "8a4d47eba678ae9c058837b0ad616b6287b5401eea1ac3f224e5c7d7fab9d5fe",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T16:33:18.534Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T16:33:23.672Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T16:33:38.899Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx97dojm-iackwc -> B-1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T16:43:10.055Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx97px9d-fhmhu8 -> B-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T16:51:09.506Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx98074y-7ofzla -> B-1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T16:51:11.686Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9808ve-mg4n72 -> B-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-04T16:52:30.081Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-04T16:52:33.648Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980kk2-7ej18-1 -> B-1 (failed); proven: init-board/B-1"
+    }
+  ]
+}

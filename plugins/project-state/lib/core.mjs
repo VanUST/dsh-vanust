@@ -17,12 +17,51 @@
  *   `lockStaleMs` is removed with a warning instead of blocking the workspace forever.
  */
 
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { createHash, randomUUID } from 'node:crypto'
 import { homedir, hostname } from 'node:os'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parse, serialize } from './format.mjs'
 import { buildModel, renderPlanYaml, renderViews, VIEW_DIR } from './views.mjs'
+import { collectCoverage, coverageProjection } from './coverage.mjs'
+
+
+/** A project root carries both the ledger and the profile the launcher mounts. */
+function isProjectRoot(dir) {
+  return existsSync(join(dir, 'state')) && existsSync(join(dir, 'profile'))
+}
+
+/**
+ * The one definition of the project root (ARCH-LOCATION-1), in this order:
+ *   1. DSH_PROJECT_ROOT (the launcher exports it);
+ *   2. the nearest ancestor of the start directory with state/ AND profile/;
+ *   3. projectRoot in <home>/.dsh-kit-state.json, written by the installer.
+ * Returns null when no source names a real project: the caller must say the journal is
+ * unavailable instead of writing into the start directory.
+ */
+export function resolveProjectRoot(startCwd = process.cwd(), options = {}) {
+  const explicit = String(options.env?.DSH_PROJECT_ROOT ?? process.env.DSH_PROJECT_ROOT ?? '').trim()
+  if (explicit !== '') return isProjectRoot(resolve(explicit)) ? resolve(explicit) : null
+  let dir = resolve(startCwd)
+  while (true) {
+    if (isProjectRoot(dir)) return dir
+    if (options.walkAncestors === false) break
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+  if (options.useInstallation === false) return null
+  const home = resolve(options.home ?? process.env.DSH_HOME ?? join(homedir(), '.dsh'))
+  try {
+    const record = JSON.parse(readFileSync(join(home, '.dsh-kit-state.json'), 'utf8'))
+    const root = typeof record?.projectRoot === 'string' ? record.projectRoot.trim() : ''
+    if (root !== '' && isProjectRoot(resolve(root))) return resolve(root)
+  } catch {
+    // no installation record: not a source
+  }
+  return null
+}
 
 const KINDS = {
   req: { prefix: 'REQ', status: ['proposed', 'open', 'accepted', 'done', 'rejected', 'dropped'] },
@@ -190,7 +229,19 @@ async function loadCases(cwd) {
 }
 
 export function createStateService(options = {}) {
-  const cwd = options.cwd ?? process.cwd()
+  const requestedCwd = options.cwd ?? process.cwd()
+  // THE HARNESS HOME the installer writes its state into. The launcher exports DSH_HOME so the
+  // process agrees with the home it converged; a caller (a test) can pass it explicitly.
+  const home = resolve(options.home ?? process.env.DSH_HOME ?? join(homedir(), '.dsh'))
+  // THE LEDGER BELONGS TO THE PROJECT, NOT THE DIRECTORY THE PROCESS STARTED IN. A launch from
+  // /home writes into the project's state when one of the three sources names it; a caller that
+  // passes no recognised root keeps the old cwd behaviour, so the core stays usable in fixtures.
+  // An explicit cwd is the caller's workspace; the installer's projectRoot is only right for a
+  // LAUNCH (state-feed resolves it before opening), not for a test or a panel fixture in /tmp.
+  // A cwd handed to the core is already the workspace: do not walk up into a parent kit just
+  // because a fixture lives under its .cache; the launcher resolves the root before opening.
+  const projectRoot = resolveProjectRoot(requestedCwd, { home, useInstallation: false, walkAncestors: false })
+  const cwd = projectRoot ?? requestedCwd
   const root = join(cwd, typeof options.stateDir === 'string' && options.stateDir !== '' ? options.stateDir : 'state')
   const now = options.now ?? nowIso
   const lockTimeoutMs = options.lockTimeoutMs ?? 3000
@@ -199,9 +250,6 @@ export function createStateService(options = {}) {
   // The Analysis Record's debt(cwd), asked through the service that owns it. A composition
   // without the analysis row has no source, and its projections carry no debt at all.
   const debtSource = options.debtSource
-  // THE HARNESS HOME the installer writes its state into. The launcher exports DSH_HOME so the
-  // process agrees with the home it converged; a caller (a test) can pass it explicitly.
-  const home = resolve(options.home ?? process.env.DSH_HOME ?? join(homedir(), '.dsh'))
   // THE RUN THIS PROCESS ACTUALLY IS. Only the start event this core wrote can be "current";
   // the last event of another process or machine is never adopted as this run.
   let currentStart = null
@@ -659,6 +707,34 @@ export function createStateService(options = {}) {
     }
   }
 
+  /**
+   * True when coverage.json is structurally complete and its three input digests still match
+   * the files on disk. A missing, corrupt or incomplete projection is never fresh; an input
+   * addition, a same-size replacement, a removal or a recovery changes the digest, so Refresh
+   * regenerates the matrix without needing a new journal event.
+   */
+  async function coverageFresh() {
+    try {
+      // THE MANIFEST BINDS THE BYTES. A valid-looking shell with no rows or requirements is
+      // not the projection a previous regenerate wrote, even when its input fields agree.
+      const manifest = JSON.parse(await readFile(join(root, VIEW_DIR, '.hashes.json'), 'utf8'))
+      const expected = manifest?.files?.['coverage.json']
+      if (typeof expected !== 'string' || expected === '') return false
+      const raw = await readFile(join(root, VIEW_DIR, 'coverage.json'))
+      if (createHash('sha256').update(raw).digest('hex') !== expected) return false
+      const parsed = JSON.parse(raw.toString('utf8'))
+      if (parsed?.schemaVersion !== 1 || parsed.complete !== true) return false
+      if (!Array.isArray(parsed.requirements) || !Array.isArray(parsed.rows) || !Array.isArray(parsed.unresolved)) return false
+      const inputs = await collectCoverage(cwd)
+      if (inputs.complete !== true) return false
+      return parsed.inputs?.analysis === inputs.inputs.analysis
+        && parsed.inputs?.cases === inputs.inputs.cases
+        && parsed.inputs?.mirrors === inputs.inputs.mirrors
+    } catch {
+      return false
+    }
+  }
+
   /** A missing journal is a named state, not an empty one: the panel shows it by name. */
   async function journalAbsent() {
     try {
@@ -1069,7 +1145,7 @@ export function createStateService(options = {}) {
         const previousSeq = Number.isInteger(previous?.lastSeq) ? previous.lastSeq : null
         // A legacy index without `generatedAt` is not fresh for this feature: the first refresh
         // backfills the timestamp instead of reporting a view it cannot date.
-        if (options.skipIfFresh === true && previousSeq === lastSeq && typeof previous?.generatedAt === 'string' && await viewsComplete()) {
+        if (options.skipIfFresh === true && previousSeq === lastSeq && typeof previous?.generatedAt === 'string' && await viewsComplete() && await coverageFresh()) {
           return {
             ok: true,
             fresh: true,
@@ -1085,7 +1161,31 @@ export function createStateService(options = {}) {
         const generatedAt = previousSeq === lastSeq && typeof previous?.generatedAt === 'string' ? previous.generatedAt : now()
         const { entities } = await scanEntities()
         const pick = (kind) => entities.filter((entity) => entity.fileKind === kind).map((entity) => entity.frontmatter)
-        const model = buildModel({ reqs: pick('req'), tasks: pick('task'), tests: pick('test'), decisions: pick('decision') })
+        // THE ANALYSIS RECORD OWNS THE REQUIREMENT STATUS (ARCH-STATUS-1). The REQ mirror carries
+        // a workflow status written at intake; reading that beside the record made the panel show
+        // `deferred`/`proposed` for a requirement the record has proven. The index rows take the
+        // record's status and deferral when the mirror names an analysisRef.
+        const plan = await loadInitiatives(cwd)
+        const analysisStatus = new Map()
+        for (const record of Array.isArray(plan) ? plan : []) {
+          for (const requirement of Array.isArray(record?.requirements) ? record.requirements : []) {
+            if (requirement?.id === undefined) continue
+            analysisStatus.set(String(record.id) + '#' + String(requirement.id), requirement)
+          }
+        }
+        const reqs = pick('req').map((req) => {
+          const ref = req?.analysisRef
+          const owned = ref === null || typeof ref !== 'object' ? undefined : analysisStatus.get(String(ref.initiative ?? '') + '#' + String(ref.requirementId ?? ''))
+          if (owned === undefined) return req
+          return {
+            ...req,
+            status: String(owned.status ?? req.status),
+            ...(owned.reason === undefined ? {} : { reason: owned.reason }),
+            ...(owned.expiresAt === undefined ? {} : { expiresAt: owned.expiresAt }),
+            ...(owned.ownerQuote === undefined ? {} : { ownerQuote: owned.ownerQuote }),
+          }
+        })
+        const model = buildModel({ reqs, tasks: pick('task'), tests: pick('test'), decisions: pick('decision') })
         // Stale links: a REQ whose incoming link hash no longer matches the target bytes.
         const staleIds = new Set()
         for (const entity of entities) {
@@ -1098,10 +1198,13 @@ export function createStateService(options = {}) {
         }
         // The plan view reads the analysis records beside the journal: same renderer, same
         // manifest, one owner of state/views/.
-        const plan = await loadInitiatives(cwd)
         // The case library is the panel's third level: it lives in docs/cases/, so the caller
         // reads it once here (the renderer stays pure) and the index carries it in one file.
         const cases = await loadCases(cwd)
+        // THE COVERAGE MATRIX is a fourth projection with its own inputs. collectCoverage reads
+        // the same files again so it can date each byte (a same-size replacement must be a
+        // different digest) and tell an incomplete input from a valid empty workspace.
+        const coverage = coverageProjection(await collectCoverage(cwd), { generatedAt })
         // ONE OWNER, ONE NUMBER. The debt is asked live from the Analysis Record; an absent
         // source (a composition without that plugin) leaves the key out of every projection,
         // and a failing source never blocks the state views.
@@ -1118,7 +1221,7 @@ export function createStateService(options = {}) {
         // process's own start event and the installer's record; the panel reads the answer
         // and never recomputes it.
         const drift = await computeDrift()
-        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt, debt, drift })
+        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt, debt, drift, coverage, docsRoot: cwd })
         // The number is current as of this write; the next change without a write is the
         // nearest deadline, and only that instant schedules another pass.
         scheduleDebtBoundary(debt)
@@ -1320,6 +1423,9 @@ export function createStateService(options = {}) {
   // the service is created; `skipIfFresh` keeps a warm workspace read-only (same journal revision
   // and every manifest file present writes nothing). `ready` is the promise a caller or a test
   // awaits, and it resolves to the same answer the command returns.
+  /** The same three-source answer, for callers that must decide before opening the ledger. */
+  service.projectRoot = (start) => resolveProjectRoot(start, { home })
+
   service.ready = Promise.resolve()
     .then(() => service.regenerateViews({ skipIfFresh: true }))
     .catch((error) => fail('views_failed', error instanceof Error ? error.message : String(error)))

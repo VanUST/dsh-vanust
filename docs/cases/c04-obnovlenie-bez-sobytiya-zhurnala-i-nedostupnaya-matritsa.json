@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa",
+  "title": "C04: обновление без события журнала и недоступная матрица вместо нуля",
+  "requirement": "REQ-015-C04: обновление подхватывает изменившиеся входные файлы без события журнала; при отсутствии или неполноте проекции панель сообщает, что матрица недоступна, а не что кейсов нет.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b11.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b11.mjs",
+  "steps": [],
+  "expected": "На панели State → Tests & trace: добавленный кейс без события журнала появляется в строке пары после Refresh views, журнал не меняется; при отсутствующей, обрезанной и синтаксически верной неполной проекции область матрицы сообщает, что матрица недоступна, а не что кейсов нет. На прежней сборке exit 1 по отсутствию матрицы, не ошибка запуска.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/package.json",
+      "sha256": "99f2a6f7adaceede436f2db7bc605938a3ca18ae15b3bd244f3ac00bd62fdd58"
+    },
+    {
+      "path": "plugins/analysis/package.json",
+      "sha256": "526767c53dc4a1c32b302f655b63b03b16cca1ccc025e0808d7ed6c2074aa367"
+    }
+  ],
+  "linkedTaskId": "task-mx8umwpl-gcqwpz",
+  "criterionId": "REQ-015-C04",
+  "coveredCriterionIds": [
+    "REQ-015-C01",
+    "REQ-015-C02",
+    "REQ-015-C03",
+    "REQ-015-C04"
+  ],
+  "reqId": "REQ-015",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+  "failsWhen": "Панель не подхватывает изменившийся вход без события журнала либо при отсутствующей или неполной проекции показывает ноль кейсов вместо недоступной матрицы.",
+  "trigger": "Открыть State → Tests & trace, добавить кейс без события журнала и нажать Refresh views; затем убрать или обрезать state/views/coverage.json и перезагрузить панель.",
+  "oracle": "state/req/REQ-015.md, критерий REQ-015-C04; docs/ARCHITECTURE.md:46–48, решение ARCH-COVERAGE-1",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T10:47:35.253Z: обновление без события журнала и недоступная матрица — реальные состояния панели; сборка d83fa9be его воспроизводит.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T10:47:35.253Z",
+  "negativeControl": "b11-matrix-missing",
+  "revision": 3,
+  "createdAt": "2026-12-04T16:25:24.876Z",
+  "updatedAt": "2026-12-04T16:26:16.076Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T16:26:10.022Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"b11-matrix-missing\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T16:26:16.076Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx9735ka-jmy7e-1",
+      "at": "2026-12-04T16:26:10.021Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx8umwpl-gcqwpz"
+      },
+      "control": "b11-matrix-missing",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42642,
+      "commandSha256": "04334b34ac9fcd63b94945afdca3341524a42b46af76a0eac7767204161c856d",
+      "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        }
+      ],
+      "cwd": "/tmp/b11-wrong-product",
+      "cwdRelative": "../../../../tmp/b11-wrong-product",
+      "head": "bfecaf4702456e8c0bf117a4f802bc8a536eeb84",
+      "dirty": true,
+      "stdout": "docs/cases/runs/c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9735ka-jmy7e-1/stdout.log",
+      "stderr": "docs/cases/runs/c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9735ka-jmy7e-1/stderr.log",
+      "summary": "docs/cases/runs/c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9735ka-jmy7e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 39,
+        "pass": 16,
+        "fail": 23
+      },
+      "coveredCriterionIds": [
+        "REQ-015-C01",
+        "REQ-015-C02",
+        "REQ-015-C03",
+        "REQ-015-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9744o2-4i7rt-1",
+      "at": "2026-12-04T16:26:16.075Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx8umwpl-gcqwpz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3236,
+      "commandSha256": "04334b34ac9fcd63b94945afdca3341524a42b46af76a0eac7767204161c856d",
+      "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "99f2a6f7adaceede436f2db7bc605938a3ca18ae15b3bd244f3ac00bd62fdd58"
+        },
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "526767c53dc4a1c32b302f655b63b03b16cca1ccc025e0808d7ed6c2074aa367"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9744o2-4i7rt-1/stdout.log",
+      "stderr": "docs/cases/runs/c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9744o2-4i7rt-1/stderr.log",
+      "summary": "docs/cases/runs/c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9744o2-4i7rt-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 38,
+        "pass": 38,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-015-C01",
+        "REQ-015-C02",
+        "REQ-015-C03",
+        "REQ-015-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T16:26:10.022Z",
+    "runId": "mx9735ka-jmy7e-1",
+    "exitCode": 1,
+    "control": "b11-matrix-missing",
+    "command": "node docs/cases/drivers/t-live-b11.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b11-wrong-product",
+    "head": "bfecaf4702456e8c0bf117a4f802bc8a536eeb84",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx8umwpl-gcqwpz"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T16:26:16.076Z",
+    "command": "node docs/cases/drivers/t-live-b11.mjs",
+    "exitCode": 0,
+    "runId": "mx9744o2-4i7rt-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx8umwpl-gcqwpz"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

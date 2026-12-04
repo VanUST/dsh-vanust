@@ -176,7 +176,7 @@ try {
   const a = harness()
   const { agent: agentA, definition: toolA } = a.toolFor(CHAT_A)
   const { agent: agentB, definition: toolB } = a.toolFor(CHAT_B)
-  const fromB = await delegate(toolB, agentB, { title: 'B first task', role: 'BACKEND', objective: 'do B work', cwd: dir })
+  const fromB = await delegate(toolB, agentB, { title: 'B first task', role: 'BACKEND', objective: 'do B work', acceptance: ['the result is measured'], cwd: dir })
   const toChildA = a.calls.sendMessage.filter((call) => call.to === CHILD_A)
   check('chat B never messages chat A\'s child', toChildA.length === 0, toChildA)
   check('chat B creates its own child', fromB?.ok !== false && fromB?.childId !== undefined && fromB.childId !== CHILD_A, { childId: fromB?.childId, reused: fromB?.reused })
@@ -189,14 +189,14 @@ try {
   // ── 2. A second delegation in B reuses B's child, not A's ───────────────────
   settle(a.service, fromB.childId)
   const startsBeforeB2 = a.calls.startActivation.length
-  const fromB2 = await delegate(toolB, agentB, { title: 'B second task', role: 'BACKEND', objective: 'more B work', cwd: dir })
+  const fromB2 = await delegate(toolB, agentB, { title: 'B second task', role: 'BACKEND', objective: 'more B work', acceptance: ['the result is measured'], cwd: dir })
   check('a repeat delegation in B reuses B\'s child', fromB2?.reused === true && a.calls.sendMessage.some((call) => call.from === CHAT_B && call.to === fromB.childId), { reused: fromB2?.reused, to: fromB.childId })
   check('B\'s second delegation starts no child', a.calls.startActivation.length === startsBeforeB2, { started: a.calls.startActivation.length - startsBeforeB2 })
 
   // ── 3. Chat A still reuses its own child AFTER B registered ─────────────────
   settle(a.service, fromB2.childId)
   const startsBeforeA = a.calls.startActivation.length
-  const fromA = await delegate(toolA, agentA, { title: 'A task', role: 'BACKEND', objective: 'A work', cwd: dir })
+  const fromA = await delegate(toolA, agentA, { title: 'A task', role: 'BACKEND', objective: 'A work', acceptance: ['the result is measured'], cwd: dir })
   check('chat A reuses chat A\'s child after B delegated', fromA?.reused === true && fromA?.childId === CHILD_A, { childId: fromA?.childId, reused: fromA?.reused })
   check('chat A\'s reuse delivers to its own session', a.calls.sendMessage.some((call) => call.from === CHAT_A && call.to === CHILD_A))
   check('A\'s reuse starts no child', a.calls.startActivation.length === startsBeforeA, { started: a.calls.startActivation.length - startsBeforeA })
@@ -204,7 +204,7 @@ try {
 
   // ── 4. A DIFFERENT preset in a new chat does not collide with A's row ───────
   const { agent: agentD, definition: toolD } = a.toolFor(CHAT_D)
-  const fromD = await delegate(toolD, agentD, { title: 'D review', role: 'BACKEND', preset: 'reviewer', objective: 'review A', cwd: dir })
+  const fromD = await delegate(toolD, agentD, { title: 'D review', role: 'BACKEND', preset: 'reviewer', objective: 'review A', acceptance: ['the result is measured'], cwd: dir })
   settle(a.service, fromD.childId)
   check('a new chat may use the same role with another preset', fromD?.ok !== false && fromD?.preset === 'reviewer', { ok: fromD?.ok, code: fromD?.code, message: fromD?.message })
   check('the old chat\'s role history is preserved', a.service.findAgent(dir, 'BACKEND', CHAT_A)?.sessionId === CHILD_A && a.service.findAgent(dir, 'BACKEND', CHAT_A)?.preset === 'backend')
@@ -235,9 +235,9 @@ try {
   const restarted = harness(a.owners)
   const { agent: agentA2, definition: toolA2 } = restarted.toolFor(CHAT_A)
   const { agent: agentB2, definition: toolB2 } = restarted.toolFor(CHAT_B)
-  const afterRestartA = await delegate(toolA2, agentA2, { title: 'A after restart', role: 'BACKEND', objective: 'A again', cwd: dir })
+  const afterRestartA = await delegate(toolA2, agentA2, { title: 'A after restart', role: 'BACKEND', objective: 'A again', acceptance: ['the result is measured'], cwd: dir })
   check('after a restart chat A still reuses its sleeping child', afterRestartA?.reused === true && afterRestartA?.childId === CHILD_A, { childId: afterRestartA?.childId, reused: afterRestartA?.reused })
-  const afterRestartB = await delegate(toolB2, agentB2, { title: 'B after restart', role: 'BACKEND', objective: 'B again', cwd: dir })
+  const afterRestartB = await delegate(toolB2, agentB2, { title: 'B after restart', role: 'BACKEND', objective: 'B again', acceptance: ['the result is measured'], cwd: dir })
   check('after a restart chat B still reuses its own child', afterRestartB?.reused === true && afterRestartB?.childId === fromB.childId, { childId: afterRestartB?.childId, reused: afterRestartB?.reused })
   check('a restart starts no extra child', restarted.calls.startActivation.length === 0)
   check('the restart read the ledger instead of rewriting identities', JSON.parse(readFileSync(boardPath, 'utf8')).agents.filter((agent) => agent.role === 'BACKEND').map((agent) => agent.sessionId).sort().join(',') === beforeRestart.agents.filter((agent) => agent.role === 'BACKEND').map((agent) => agent.sessionId).sort().join(','))

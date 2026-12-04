@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk",
+  "title": "Один прогон W-3 покрывает отпечаток, красный прогон и поверхность",
+  "requirement": "W-3: доказательство привязано к измеренным байтам и работающей сборке, а красный живой прогон честно переводит требование в violated и сообщает владельцу; внутренняя поверхность кейса отклоняется.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/v1-run.mjs",
+  "runCommand": "node docs/cases/drivers/v1-run.mjs W-3",
+  "steps": [
+    "node docs/cases/drivers/v1-run.mjs W-3 в одном процессе",
+    "t-live-b10: отпечаток байтов и сборки, чужой отпечаток, violated + дельта",
+    "t-live-w3: surface_internal, публичные поверхности, write path, линт"
+  ],
+  "expected": "Один прогон node docs/cases/drivers/v1-run.mjs W-3: 21 проверка, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — отпечаток байтов и сборки, чужой отпечаток не меняет статус; красный живой прогон ставит violated и даёт одну дельту; кейс с внутренней поверхностью отклоняется линтом. На названной неверной реализации 7c12a35 — exit 1, fail > 0.",
+  "tags": [
+    "v1",
+    "one-run",
+    "w-3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+    },
+    {
+      "path": "plugins/test-cases/lib/surface.mjs",
+      "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+    },
+    {
+      "path": "scripts/lint-case-surfaces.mjs",
+      "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+    }
+  ],
+  "linkedTaskId": "task-mx80ihq0-l3ageo",
+  "criterionId": "AC-1",
+  "reqId": "REQ-010",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+  "failsWhen": "Хотя бы один из трёх критериев W-3 не измерен или не выполнен: нет отпечатка байтов и сборки, чужой отпечаток меняет статус, красный прогон не даёт violated и дельту, внутренняя поверхность не отклоняется линтом.",
+  "trigger": "node docs/cases/drivers/v1-run.mjs W-3 — один прогон, покрывающий все три критерия W-3.",
+  "oracle": "W-3 (три критерия acceptance): прогон называет отпечаток байтов и сборки, чужой отпечаток не меняет статус; красный живой прогон на текущем отпечатке ставит violated и даёт одну дельту корню; кейс с внутренней поверхностью отклоняется линтом.",
+  "realism": "Один прогон вместо прогонов по критериям: под-драйверы t-live-b10 (B10) и t-live-w3 (W3) в одном процессе. Ограничение: 94 исторических имени названы, но не переписаны; живой сервер не трогали. tests/w3 4/4, B10-кейсы зелёные.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:42:00.000Z",
+  "checks": [
+    {
+      "name": "no sub-check fails",
+      "metric": "fail",
+      "op": "<=",
+      "threshold": 0
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-03T20:37:51.077Z",
+  "updatedAt": "2026-12-04T10:28:24.001Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:38:09.173Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:38:16.032Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T08:50:26.642Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T08:50:26.642Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон W-3 покрывает отпечаток, красный прогон и поверхность",
+        "requirement": "W-3: доказательство привязано к измеренным байтам и работающей сборке, а красный живой прогон честно переводит требование в violated и сообщает владельцу; внутренняя поверхность кейса отклоняется.",
+        "expected": "Один прогон node docs/cases/drivers/v1-run.mjs W-3: 21 проверка, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — отпечаток байтов и сборки, чужой отпечаток не меняет статус; красный живой прогон ставит violated и даёт одну дельту; кейс с внутренней поверхностью отклоняется линтом. На названной неверной реализации 7c12a35 — exit 1, fail > 0.",
+        "steps": [
+          "node docs/cases/drivers/v1-run.mjs W-3 в одном процессе",
+          "t-live-b10: отпечаток байтов и сборки, чужой отпечаток, violated + дельта",
+          "t-live-w3: surface_internal, публичные поверхности, write path, линт"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/v1-run.mjs",
+        "runCommand": "node docs/cases/drivers/v1-run.mjs W-3",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx80ihq-l3ageo"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T08:52:51.826Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T08:52:51.826Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон W-3 покрывает отпечаток, красный прогон и поверхность",
+        "requirement": "W-3: доказательство привязано к измеренным байтам и работающей сборке, а красный живой прогон честно переводит требование в violated и сообщает владельцу; внутренняя поверхность кейса отклоняется.",
+        "expected": "Один прогон node docs/cases/drivers/v1-run.mjs W-3: 21 проверка, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — отпечаток байтов и сборки, чужой отпечаток не меняет статус; красный живой прогон ставит violated и даёт одну дельту; кейс с внутренней поверхностью отклоняется линтом. На названной неверной реализации 7c12a35 — exit 1, fail > 0.",
+        "steps": [
+          "node docs/cases/drivers/v1-run.mjs W-3 в одном процессе",
+          "t-live-b10: отпечаток байтов и сборки, чужой отпечаток, violated + дельта",
+          "t-live-w3: surface_internal, публичные поверхности, write path, линт"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/v1-run.mjs",
+        "runCommand": "node docs/cases/drivers/v1-run.mjs W-3",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx80ihq0-l3ageo"
+      }
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx80o9k8-m08gk-1",
+      "at": "2026-12-03T20:38:09.170Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 348,
+      "commandSha256": "528b92873bb08e3fdfb4f5acf937c4caff0bc8aaa1b1c074a299c60c5783c6a2",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "cfa282a23ce467969feadafd32105cb2c09d4ab9e28a9f73440f5066669111a0"
+        },
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "6a3684acec10e3b6f937faf55e306e8971c37112f458401490b7770a213810b4"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/tmp/w3-wrong-product",
+      "cwdRelative": "../../../../tmp/w3-wrong-product",
+      "head": "7c12a35fdf2b36978cbabf978187e8978757db36",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx80o9k8-m08gk-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx80o9k8-m08gk-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx80o9k8-m08gk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 21,
+        "pass": 13,
+        "fail": 8
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 8,
+          "threshold": 0,
+          "pass": false,
+          "reason": "8 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx80oeus-22e3v-1",
+      "at": "2026-12-03T20:38:16.031Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 348,
+      "commandSha256": "528b92873bb08e3fdfb4f5acf937c4caff0bc8aaa1b1c074a299c60c5783c6a2",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+        },
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx80oeus-22e3v-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx80oeus-22e3v-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx80oeus-22e3v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 21,
+        "pass": 21,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qtzy2-mcdi5-1",
+      "at": "2026-12-04T08:50:26.639Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 370,
+      "commandSha256": "528b92873bb08e3fdfb4f5acf937c4caff0bc8aaa1b1c074a299c60c5783c6a2",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+        },
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qtzy2-mcdi5-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qtzy2-mcdi5-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qtzy2-mcdi5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 21,
+        "pass": 21,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qx40h-c9ekj-1",
+      "at": "2026-12-04T08:52:51.824Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "accept-task-p1c",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 335,
+      "commandSha256": "528b92873bb08e3fdfb4f5acf937c4caff0bc8aaa1b1c074a299c60c5783c6a2",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+        },
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 21,
+        "pass": 21,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:38:09.173Z",
+    "runId": "mx80o9k8-m08gk-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/v1-run.mjs W-3",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w3-wrong-product",
+    "head": "7c12a35fdf2b36978cbabf978187e8978757db36",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx80ihq-l3ageo"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T08:52:51.826Z",
+    "command": "node docs/cases/drivers/v1-run.mjs W-3",
+    "exitCode": 0,
+    "runId": "mx8qx40h-c9ekj-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "accept-task-p1c",
+      "taskId": "task-mx80ihq0-l3ageo"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ]
+}

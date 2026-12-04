@@ -16,6 +16,8 @@ Production path: plugins/taskboard/lib/store.mjs (the event and its check), lib/
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -61,14 +63,14 @@ const closeArgs = (cwd, id) => ({ id, chatId: 'chat-1', parentSessionId: 'root',
 
 test('each write appends one chained event to the change journal', () => {
   const { cwd, service } = harness()
-  const created = service.create(cwd, { title: 'The row', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'The row', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
   assert.equal(typeof created.id, 'string', JSON.stringify(created))
   const events = journal(cwd)
   assert.equal(events.length, 1)
   assert.equal(events[0].op, 'genesis')
   assert.equal(events[0].check.prev, 'genesis')
   assert.equal(typeof events[0].check.rows[created.id], 'string')
-  const second = service.create(cwd, { title: 'The second row', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const second = service.create(cwd, { human: HUMAN_FIXTURE, title: 'The second row', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
   assert.equal(typeof second.id, 'string', JSON.stringify(second))
   const after = journal(cwd)
   assert.equal(after.length, 2)
@@ -80,7 +82,7 @@ test('each write appends one chained event to the change journal', () => {
 
 test('a row edited after its last event is refused by the close', () => {
   const { cwd, service, editRow } = harness()
-  const created = service.create(cwd, { title: 'The row', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'The row', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
   editRow(created.id, { title: 'The row, quietly edited' })
   const refused = service.close(cwd, closeArgs(cwd, created.id))
   assert.equal(refused.ok, false, 'an edited row was closed')

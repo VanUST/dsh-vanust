@@ -12,6 +12,8 @@ Production path: plugins/project-state/index.mjs (the /state command) calling th
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -80,7 +82,7 @@ test('the state command cannot close a TASK the board would refuse', async () =>
 
 test('the board close with a result and evidence still works', async () => {
   const { cwd, board } = await harness()
-  const created = board.create(cwd, { title: 'Legal close', role: 'BACKEND', reqId: 'REQ-1', chatId: 'chat-1' })
+  const created = board.create(cwd, { human: HUMAN_FIXTURE, title: 'Legal close', role: 'BACKEND', reqId: 'REQ-1', chatId: 'chat-1' })
   await board.flushMirror(cwd, { views: false })
   const reviewed = board.update(cwd, {
     id: created.id,

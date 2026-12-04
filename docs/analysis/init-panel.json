@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-panel",
-  "rev": 16,
+  "rev": 17,
   "status": "ready",
   "createdAt": "2026-12-02T17:40:46.899Z",
-  "updatedAt": "2026-12-03T18:30:19.086Z",
+  "updatedAt": "2026-12-03T18:47:40.499Z",
   "updatedBy": "agent",
   "title": "INIT-PANEL: панель состояния показывает требования, долг, план и расхождение по новой модели",
   "requestedSolution": "Переделать панель состояния по проекту reports/panel-review-2026-12-02.md и решениям владельца: экран требований по записи анализа с четырьмя ответами; правка через сервис записи анализа; долг с причиной и сроком; план по статусу и долгу; отдельный раздел расхождения; неизвестное как неизвестное; подписи английские, содержание на языке автора.",
@@ -60,8 +60,14 @@
         "правка текста, критериев и веса сохраняется в записи анализа и видна после перезагрузки",
         "попытка выставить proven или violated руками недоступна или отклоняется"
       ],
-      "status": "planned",
-      "capability": "владелец управляет требованиями из панели, и панель с записью анализа говорят одно и то же"
+      "status": "proven",
+      "capability": "владелец управляет требованиями из панели, и панель с записью анализа говорят одно и то же",
+      "build": {
+        "kind": "tree",
+        "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+      },
+      "provenAt": "2026-12-03T18:34:29.743Z",
+      "criteriaHash": "ec8bcb4733ecbd3b9e4b4f4394ac2ecd6fd584ad6f8c8ca5faa143c000f347ee"
     },
     {
       "id": "P-2",
@@ -72,8 +78,14 @@
         "план группирует по «требует решения», «отсрочено», «доказано», «снято и заменено», «задел»; работа — атрибут строки",
         "отсроченное и снятое не показываются как неначатые"
       ],
-      "status": "planned",
-      "capability": "владелец понимает, что делать дальше, не читая код и файлы записей"
+      "status": "proven",
+      "capability": "владелец понимает, что делать дальше, не читая код и файлы записей",
+      "build": {
+        "kind": "tree",
+        "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+      },
+      "provenAt": "2026-12-03T18:34:29.743Z",
+      "criteriaHash": "54a1f02c4fb379e9947355bb629e8e091c0193e51851c79496321f0f4698a9ed"
     },
     {
       "id": "P-3",
@@ -84,8 +96,14 @@
         "в шапке слово «совпадает», «отстаёт» или «не измерено» совпадает с разделом",
         "при отсутствии данных — «не измерено» и null, а не 0"
       ],
-      "status": "planned",
-      "capability": "владелец видит, на какой сборке работает сервер, до того как поверит доказательству"
+      "status": "proven",
+      "capability": "владелец видит, на какой сборке работает сервер, до того как поверит доказательству",
+      "build": {
+        "kind": "tree",
+        "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+      },
+      "provenAt": "2026-12-03T18:34:29.743Z",
+      "criteriaHash": "27c97c40e9a6aa14016f774caf52459916221db32afbca624be5010b7b8e09aa"
     }
   ],
   "architecture": {
@@ -214,7 +232,7 @@
         "D-ANALYSIS",
         "D-VIEWS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mx6ewmq4-crx1r7",
@@ -290,7 +308,23 @@
           "taskId": "task-mx7vqnqw-k272zw",
           "role": "TESTER",
           "at": "2026-12-03T18:20:08.565Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mx7w7gqw-e277z-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-03T18:34:29.743Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -304,7 +338,7 @@
       "dataIds": [
         "D-VIEWS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mx6ewmq4-crx1r7",
@@ -380,7 +414,23 @@
           "taskId": "task-mx7vqnqw-k272zw",
           "role": "TESTER",
           "at": "2026-12-03T18:20:08.565Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mx7w7gqw-e277z-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-03T18:34:29.743Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -392,7 +442,7 @@
       "dataIds": [
         "D-VIEWS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mx6ewmq4-crx1r7",
@@ -456,13 +506,29 @@
           "taskId": "task-mx7vqnqw-k272zw",
           "role": "TESTER",
           "at": "2026-12-03T18:20:08.565Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mx7w7gqw-e277z-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-03T18:34:29.743Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "349a4bafdf12ec594383d8abd73cb4a25bbe9c9881baed867356d8963a04cbd7",
+  "fingerprint": "27c59e8c99906becfb929d933e1be929e35c05554ac74eef132cc7b0f197d389",
   "history": [
     {
       "revision": 1,
@@ -591,6 +657,14 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx7vqnqw-k272zw -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-03T18:47:40.499Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-1, odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-2, odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-3; proven: init-panel/P-1, init-panel/P-2, init-panel/P-3"
     }
   ]
 }

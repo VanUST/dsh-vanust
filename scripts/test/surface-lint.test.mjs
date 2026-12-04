@@ -19,6 +19,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { deriveRoleTools } from '../../plugins/orchestrator/role-tools.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 // The mode under test is one script; SURFACE_LINT_SCRIPT points the test at a variant, which
@@ -43,7 +44,9 @@ function fixture({ allow = {}, personas = {}, plugins = {}, retired = [], extraP
   if (profile !== null) writeFileSync(profilePath, profile)
   else {
     const rows = PRESETS.map((preset) => {
-      const names = allow[preset] ?? ['read']
+      // The surface lint also enforces the role work (class C): a clean fixture grants the
+      // tools the role derives, plus whatever the test adds to exercise class A/B.
+      const names = [...new Set([...(allow[preset] ?? []), ...deriveRoleTools(preset).tools])]
       return `          ${preset}:\n            allow:\n` + names.map((name) => `              - ${name}`).join('\n')
     })
     if (extraPreset !== null) rows.push(`          ${extraPreset}:\n            allow:\n              - read`)
@@ -60,6 +63,10 @@ function fixture({ allow = {}, personas = {}, plugins = {}, retired = [], extraP
 ` + text.split('\n').map((line) => '                ' + line).join('\n')).join('\n')
     const retiredLine = retired.length === 0 ? '' : `        # retired tools: ${retired.join(' ')}\n`
     writeFileSync(profilePath, `- insert:
+    - id: taskboard-fixture
+      name: '@cc/dsh-taskboard'
+    - id: cases-fixture
+      name: '@cc/dsh-test-cases'
     - id: tool-families
       name: '@cc/dsh-tool-families'
       config:

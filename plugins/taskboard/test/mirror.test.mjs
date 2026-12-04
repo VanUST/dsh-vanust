@@ -15,6 +15,8 @@ Production path: plugins/taskboard/taskboard.mjs (create/update) with mirror.mjs
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -53,7 +55,7 @@ async function board() {
 
 test('a task without reqId and without chore+reason is refused before anything is written', async () => {
   const { cwd, service, flush } = await board()
-  const refused = service.create(cwd, { title: 'No requirement', role: 'BACKEND', chatId: 'chat-1' })
+  const refused = service.create(cwd, { human: HUMAN_FIXTURE, title: 'No requirement', role: 'BACKEND', chatId: 'chat-1' })
   assert.equal(refused.ok, false)
   assert.equal(refused.code, 'req_required')
   assert.match(refused.message, /existing requirement/)
@@ -65,7 +67,7 @@ test('a task without reqId and without chore+reason is refused before anything i
 
 test('a task with reqId becomes one TASK and the board projection lists it', async () => {
   const { cwd, service, flush } = await board()
-  const created = service.create(cwd, { title: 'Mirror me', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Mirror me', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
   await flush()
   assert.equal(created.ok, undefined)
   assert.equal(created.reqId, 'REQ-007')
@@ -85,10 +87,10 @@ test('a task with reqId becomes one TASK and the board projection lists it', asy
 
 test('a chore needs a non-empty reason, and then becomes a TASK without reqId', async () => {
   const { cwd, service, flush } = await board()
-  const refused = service.create(cwd, { title: 'Chore', role: 'BACKEND', chore: true, chatId: 'chat-1' })
+  const refused = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Chore', role: 'BACKEND', chore: true, chatId: 'chat-1' })
   assert.equal(refused.ok, false)
   assert.equal(refused.code, 'req_required')
-  const created = service.create(cwd, { title: 'Chore', role: 'BACKEND', chore: true, choreReason: 'doc rot', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Chore', role: 'BACKEND', chore: true, choreReason: 'doc rot', chatId: 'chat-1' })
   await flush()
   assert.equal(created.chore, true)
   const text = await readFile(join(cwd, 'state', 'task', 'TASK-001.md'), 'utf8')
@@ -99,7 +101,7 @@ test('a chore needs a non-empty reason, and then becomes a TASK without reqId', 
 
 test('an update of the board task updates the SAME TASK file', async () => {
   const { cwd, service, flush } = await board()
-  const created = service.create(cwd, { title: 'Move me', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Move me', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
   await flush()
   const updated = service.update(cwd, { id: created.id, expectedRevision: 1, patch: { status: 'active' }, chatId: 'chat-1' })
   await flush()
@@ -116,7 +118,7 @@ test('an update of the board task updates the SAME TASK file', async () => {
 test('without the core the old taskboard behaviour is unchanged', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'taskboard-no-core-'))
   const service = createService({ file: '.dsh/taskboard.json' }, logger, { rootOf: () => 'chat-1' })
-  const created = service.create(cwd, { title: 'Old behaviour', role: 'BACKEND', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Old behaviour', role: 'BACKEND', chatId: 'chat-1' })
   assert.equal(created.ok, undefined)
   assert.equal(typeof created.id, 'string')
   const tasks = await readdir(join(cwd, 'state', 'task')).catch(() => [])
@@ -130,7 +132,7 @@ test('one task covers a batch of requirements and steps, and a micro-edit stays 
   // Fails when: the gate still insists on a single reqId, a step update needs a new task, or the
   // board has no progress column.
   const { cwd, service, flush } = await board()
-  const created = service.create(cwd, { title: 'Batch two requirements', role: 'BACKEND', reqIds: ['REQ-007', 'REQ-008'], steps: ['edit', 'test', 'scan', 'report'], chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Batch two requirements', role: 'BACKEND', reqIds: ['REQ-007', 'REQ-008'], steps: ['edit', 'test', 'scan', 'report'], chatId: 'chat-1' })
   await flush()
   assert.equal(created.ok, undefined, JSON.stringify(created))
   assert.deepEqual(created.reqIds, ['REQ-007', 'REQ-008'])
@@ -155,7 +157,7 @@ test('the concrete task and the linked child session reach the TASK, and clearin
   // Fails when: the mirror drops a field, the link is not mirrored (so Open has no id), or a
   // cleared line survives in the register.
   const { cwd, service, flush } = await board()
-  const created = service.create(cwd, {
+  const created = service.create(cwd, { human: HUMAN_FIXTURE,
     title: 'Concrete mirror',
     role: 'BACKEND',
     reqId: 'REQ-007',
@@ -201,7 +203,7 @@ test('the task list says which subagents are running NOW, not just the task stat
   // Fails when: the list keeps only the ledger's stale `active` child status, or reports an
   // idle child as running just because the task is active.
   const { cwd, service, flush } = await board()
-  const created = service.create(cwd, { title: 'Delegated', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Delegated', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
   await flush()
   const first = service.linkChild(cwd, { id: created.id, sessionId: 'sess-live', label: 'BACKEND', role: 'BACKEND', chatId: 'chat-1' })
   assert.equal(first.ok, true, JSON.stringify(first))
@@ -230,7 +232,7 @@ test('a lifecycle write mirrors: cancel and close reach the SAME TASK', async ()
   // Behavior: cancel writes status cancelled to the TASK; close writes status done and the
   // result; no second TASK is created.
   const { cwd, service, flush } = await board()
-  const cancelledTask = service.create(cwd, { title: 'Cancel me', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
+  const cancelledTask = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Cancel me', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
   await flush()
   const cancelled = service.cancel(cwd, { id: cancelledTask.id, chatId: 'chat-1', actor: 'orchestrator' })
   assert.equal(cancelled.ok, true, JSON.stringify(cancelled))
@@ -238,7 +240,7 @@ test('a lifecycle write mirrors: cancel and close reach the SAME TASK', async ()
   const cancelledText = await readFile(join(cwd, 'state', 'task', 'TASK-001.md'), 'utf8')
   assert.match(cancelledText, /status: cancelled/)
 
-  const closedTask = service.create(cwd, { title: 'Close me', role: 'BACKEND', reqId: 'REQ-008', chatId: 'chat-1' })
+  const closedTask = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Close me', role: 'BACKEND', reqId: 'REQ-008', chatId: 'chat-1' })
   await flush()
   const reviewed = service.update(cwd, {
     id: closedTask.id, expectedRevision: 1, chatId: 'chat-1',
@@ -259,9 +261,9 @@ test('a lease transfer clears the session from the donor TASK', async () => {
   // on a session another task owned. Behavior: after moving sess-1 from A to B, A's TASK has
   // no sessions and no owner.sessionId, B's TASK names it.
   const { cwd, service, flush } = await board()
-  const a = service.create(cwd, { title: 'Task A', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
+  const a = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Task A', role: 'BACKEND', reqId: 'REQ-007', chatId: 'chat-1' })
   await flush()
-  const b = service.create(cwd, { title: 'Task B', role: 'CRITIC', reqId: 'REQ-008', chatId: 'chat-1' })
+  const b = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Task B', role: 'CRITIC', reqId: 'REQ-008', chatId: 'chat-1' })
   await flush()
   service.linkChild(cwd, { id: a.id, sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', chatId: 'chat-1' })
   await flush()

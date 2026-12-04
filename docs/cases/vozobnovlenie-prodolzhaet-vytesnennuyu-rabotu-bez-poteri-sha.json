@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha",
+  "title": "Возобновление продолжает вытесненную работу без потери шагов и результата",
+  "requirement": "B6 AC-2: возобновление вытесненной задачи продолжает её с сохранённого чекпоинта, без потери шагов и результата.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b6.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b6.mjs",
+  "steps": [
+    "Вытеснить активную строку через preemptActiveWork (чекпоинт на шаге 2 из 3)",
+    "service.resume и прочитать строку",
+    "Проверить steps, stepsDone, result и checkpoint; повторить чтение проекции"
+  ],
+  "expected": "Драйвер B6: 16 из 16, exit 0; resume после вытеснения возвращает строку active, steps one/two/three, stepsDone 2, result {summary, evidence} и checkpoint.step 2; на версии до B6 (b462f00) — exit 1.",
+  "tags": [
+    "b6",
+    "preemption",
+    "checkpoint"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "48433d263648305054cb55eb483ca0e82947feb2b9d8af4f865cfdf1a1cdeaa2"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "73d9c9e911402323b48bd9d72d0ee861499da5a88237a213f0f2e7bf9eda9546"
+    },
+    {
+      "path": "plugins/orchestrator/harness-seam.mjs",
+      "sha256": "072b15862cb8a5075a3fad2fb256c2e22d4e07473f779d81fc78e67470bd1cf4"
+    }
+  ],
+  "linkedTaskId": "task-mx7wsp3c-9qiawf",
+  "criterionId": "AC-2",
+  "reqId": "W-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "52ee3ffd82ff110c554dc5173a716b2039d99e91b79234dd677d768019848cd9",
+  "failsWhen": "Возобновление теряет шаги, stepsDone или результат вытесненной задачи, либо чекпоинт исчезает после resume.",
+  "trigger": "service.resume после preemptActiveWork по активной строке с чекпоинтом.",
+  "oracle": "Критерий B6 AC-2: resume продолжает с сохранённого чекпоинта, не очищая steps, stepsDone, result и checkpoint.",
+  "realism": "B6 реализована: taskboard.pause пишет чекпоинт, resume не теряет шаги и результат; tests/b6/preemption.test.mjs 3/3.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:02:00.000Z",
+  "checks": [
+    {
+      "name": "all 16 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 16
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-03T19:02:13.575Z",
+  "updatedAt": "2026-12-03T19:02:20.906Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:02:18.090Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:02:20.906Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7x905s-vm178-1",
+      "at": "2026-12-03T19:02:18.087Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7wsp3c-9qiawf"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 125,
+      "commandSha256": "3d342366837f72f5b962ddddd46ce2933b40da3938f5106df457ec33bb9d73f8",
+      "cwd": "/tmp/b6-wrong-product",
+      "cwdRelative": "../../../../tmp/b6-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x905s-vm178-1/stdout.log",
+      "stderr": "docs/cases/runs/vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x905s-vm178-1/stderr.log",
+      "summary": "docs/cases/runs/vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x905s-vm178-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 16 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 16,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7x92a6-yrem2-1",
+      "at": "2026-12-03T19:02:20.905Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7wsp3c-9qiawf"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 187,
+      "commandSha256": "3d342366837f72f5b962ddddd46ce2933b40da3938f5106df457ec33bb9d73f8",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x92a6-yrem2-1/stdout.log",
+      "stderr": "docs/cases/runs/vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x92a6-yrem2-1/stderr.log",
+      "summary": "docs/cases/runs/vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x92a6-yrem2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 16,
+        "pass": 16,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 16 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 16,
+          "threshold": 16,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:02:18.090Z",
+    "runId": "mx7x905s-vm178-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b6.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b6-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7wsp3c-9qiawf"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:02:20.906Z",
+    "command": "node docs/cases/drivers/t-live-b6.mjs",
+    "exitCode": 0,
+    "runId": "mx7x92a6-yrem2-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7wsp3c-9qiawf"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

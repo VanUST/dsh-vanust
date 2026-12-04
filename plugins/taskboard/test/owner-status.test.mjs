@@ -17,6 +17,8 @@ Production path: plugins/taskboard/taskboard.mjs (applyOp, setStatusOwner, creat
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -70,7 +72,7 @@ test('a create past 1000 rows is accepted when maxRows is not configured', async
     updatedAt: clock(),
   }))
   writeBoard(join(cwd, '.dsh', 'taskboard.json'), { version: 1, revision: 0, tasks: rows, agents: [] })
-  const created = service.create(cwd, { title: 'row 1001', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'row 1001', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(accepted(created), true, JSON.stringify(created))
   const stored = JSON.parse(await readFile(join(cwd, '.dsh', 'taskboard.json'), 'utf8'))
   assert.equal(stored.tasks.length, 1001)
@@ -78,9 +80,9 @@ test('a create past 1000 rows is accepted when maxRows is not configured', async
 
 test('an explicit maxRows still refuses, and 0 means no limit', async () => {
   const { cwd, service } = await board({ maxRows: 2 })
-  assert.equal(accepted(service.create(cwd, { title: 'one', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })), true)
-  assert.equal(accepted(service.create(cwd, { title: 'two', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })), true)
-  const refused = service.create(cwd, { title: 'three', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  assert.equal(accepted(service.create(cwd, { human: HUMAN_FIXTURE, title: 'one', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })), true)
+  assert.equal(accepted(service.create(cwd, { human: HUMAN_FIXTURE, title: 'two', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })), true)
+  const refused = service.create(cwd, { human: HUMAN_FIXTURE, title: 'three', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(refused.ok, false)
   assert.equal(refused.code, 'board_rows_full')
 
@@ -92,12 +94,12 @@ test('an explicit maxRows still refuses, and 0 means no limit', async () => {
     tasks: Array.from({ length: 1000 }, (_, index) => ({ id: `row-${index + 1}`, revision: 1, title: `row ${index + 1}`, status: 'done' })),
     agents: [],
   })
-  assert.equal(accepted(unlimited.service.create(unlimited.cwd, { title: 'row 1001', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })), true)
+  assert.equal(accepted(unlimited.service.create(unlimited.cwd, { human: HUMAN_FIXTURE, title: 'row 1001', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })), true)
 })
 
 test('the owner sets a status the lifecycle gates refuse the agent, and the trail is written', async () => {
   const { cwd, service, flush } = await board()
-  const created = service.create(cwd, { title: 'Owner decides', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'Owner decides', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(accepted(created), true, JSON.stringify(created))
   const task = service.get(cwd, created.id)
   // The agent path refuses this exact move: done must come from review (use_close).
@@ -138,7 +140,7 @@ test('the owner sets a status the lifecycle gates refuse the agent, and the trai
 
 test('a terminal status stops the linked children', async () => {
   const { cwd, service, flush, interrupts } = await board()
-  const created = service.create(cwd, { title: 'With a child', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'With a child', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(accepted(created), true, JSON.stringify(created))
   const linked = service.linkChild(cwd, { id: created.id, sessionId: 'sess-live', chatId: 'chat-1' })
   assert.equal(linked.ok, true, JSON.stringify(linked))
@@ -150,7 +152,7 @@ test('a terminal status stops the linked children', async () => {
 
 test('a missing or stale revision writes nothing and names the refusal', async () => {
   const { cwd, service } = await board()
-  const created = service.create(cwd, { title: 'CAS', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'CAS', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(accepted(created), true, JSON.stringify(created))
   const task = service.get(cwd, created.id)
   const before = await readFile(join(cwd, '.dsh', 'taskboard.json'), 'utf8')
@@ -174,7 +176,7 @@ test('a missing or stale revision writes nothing and names the refusal', async (
 
 test('the same status is a no-op, not a new revision', async () => {
   const { cwd, service } = await board()
-  const created = service.create(cwd, { title: 'No-op', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'No-op', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(accepted(created), true, JSON.stringify(created))
   const task = service.get(cwd, created.id)
   const applied = await service.applyOp(cwd, { op: 'owner-status', id: task.id, expectedRevision: task.revision, status: 'open' }, 'human', 'session-owner')
@@ -188,7 +190,7 @@ test('the same status is a no-op, not a new revision', async () => {
 test('an owner status change on an existing row WITHOUT a requirement reaches the register', async () => {
   const { cwd, core, service, flush } = await board()
   // A row created with a requirement is mirrored, so a TASK exists for it.
-  const created = service.create(cwd, { title: 'A legacy row', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
+  const created = service.create(cwd, { human: HUMAN_FIXTURE, title: 'A legacy row', role: 'BACKEND', reqId: 'REQ-001', chatId: 'chat-1' })
   assert.equal(accepted(created), true, JSON.stringify(created))
   await flush()
   const rows = (await core.list('task')).rows

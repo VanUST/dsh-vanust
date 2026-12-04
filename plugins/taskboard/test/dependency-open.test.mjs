@@ -15,6 +15,8 @@ Production path: plugins/taskboard/taskboard.mjs (openDependencies, dependencyRe
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,7 +25,7 @@ import { apply as applyTaskboard } from '../taskboard.mjs'
 import { apply as applyOrchestrator } from '../../orchestrator/orchestrator.mjs'
 
 const now = '2026-01-05T00:00:00.000Z'
-const row = (id, overrides = {}) => ({ id, revision: 1, title: id, status: 'open', priority: 'normal', chatId: 'chat-1', createdAt: now, updatedAt: now, caseIds: [], childSessionIds: [], ...overrides })
+const row = (id, overrides = {}) => ({ id, revision: 1, title: id, status: 'open', priority: 'normal', chatId: 'chat-1', createdAt: now, updatedAt: now, caseIds: [], childSessionIds: [], acceptance: ['the result is measured'], ...overrides })
 
 function board(tasks) {
   const dir = mkdtempSync(join(tmpdir(), 'taskboard-dependency-open-'))
@@ -105,17 +107,17 @@ test('the tools carry dependsOn: created and patched through task_create and tas
   assert.ok(Object.keys(tools.get('task_create').parameters.properties ?? {}).includes('dependsOn'), 'task_create must declare dependsOn, or no caller can express an order')
   assert.ok(Object.keys(tools.get('task_update').parameters.properties ?? {}).includes('dependsOn'), 'task_update must declare dependsOn, or a chain cannot be repaired')
 
-  const deploy = await call('task_create', { title: 'deploy the build', role: 'DEVOPS', reqIds: ['REQ-1'] })
+  const deploy = await call('task_create', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, title: 'deploy the build', role: 'DEVOPS', reqIds: ['REQ-1'] })
   assert.equal(typeof deploy.id, 'string', 'task_create returns the row: ' + JSON.stringify(deploy).slice(0, 300))
-  const late = await call('task_create', { title: 'measure the deployed build', role: 'BACKEND', reqIds: ['REQ-1'], dependsOn: [deploy.id] })
+  const late = await call('task_create', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, title: 'measure the deployed build', role: 'BACKEND', reqIds: ['REQ-1'], dependsOn: [deploy.id] })
   assert.equal(typeof late.id, 'string', 'task_create returns the row: ' + JSON.stringify(late).slice(0, 300))
   assert.deepEqual(late.dependsOn, [deploy.id], 'task_create stores the dependency it was given: ' + JSON.stringify(late))
 
-  const patched = await call('task_update', { id: late.id, expectedRevision: late.revision, dependsOn: [deploy.id] })
+  const patched = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: late.id, expectedRevision: late.revision, dependsOn: [deploy.id] })
   assert.equal(patched.ok, true, JSON.stringify(patched))
   assert.deepEqual(patched.task.dependsOn, [deploy.id], 'task_update writes the dependency instead of returning ok with nothing written: ' + JSON.stringify(patched))
 
-  const start = await call('task_update', { id: late.id, expectedRevision: patched.task.revision, status: 'active' })
+  const start = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: late.id, expectedRevision: patched.task.revision, status: 'active' })
   assert.equal(start.ok, false, 'a chain set through the tools must block the start: ' + JSON.stringify(start))
   assert.equal(start.code, 'dependency_open')
   assert.match(String(start.message), new RegExp(deploy.id))
@@ -164,7 +166,7 @@ function orchestrator(taskboard) {
 const refusal = { ok: false, code: 'dependency_open', waitingOn: ['task-deploy'], message: 'dependency_open: "task-late" waits for "task-deploy" (still open)' }
 
 test('delegate_task propagates dependency_open and the task it waits for (attach path)', async () => {
-  const task = row('task-late', { dependsOn: ['task-deploy'], role: 'BACKEND', scope: [], nonScope: [], acceptance: [], chatId: 'root-proof' })
+  const task = row('task-late', { dependsOn: ['task-deploy'], role: 'BACKEND', scope: [], nonScope: [], acceptance: ['the result is measured'], chatId: 'root-proof' })
   const taskboard = {
     get: () => task,
     list: () => [],
@@ -176,7 +178,7 @@ test('delegate_task propagates dependency_open and the task it waits for (attach
     agents: () => [],
   }
   const { calls, delegate } = orchestrator(taskboard)
-  const result = await delegate({ title: 'measure the deployed build', role: 'BACKEND', objective: 'prove it', scope: [], nonScope: [], acceptance: [], taskId: 'task-late' })
+  const result = await delegate({ title: 'measure the deployed build', role: 'BACKEND', objective: 'prove it', scope: [], nonScope: [], acceptance: ['the result is measured'], taskId: 'task-late' })
   assert.notEqual(result?.ok, true, 'the delegation must be refused: ' + JSON.stringify(result))
   assert.equal(result.code, 'dependency_open')
   assert.match(String(result.message), /task-deploy/, 'the delegation names the task it waits for: ' + result.message)
@@ -197,7 +199,7 @@ test('delegate_task propagates dependency_open from the link that starts a new t
     agents: () => [],
   }
   const { calls, delegate } = orchestrator(taskboard)
-  const result = await delegate({ title: 'measure the deployed build', role: 'BACKEND', objective: 'prove it', scope: [], nonScope: [], acceptance: [], reqIds: ['REQ-1'] })
+  const result = await delegate({ title: 'measure the deployed build', role: 'BACKEND', objective: 'prove it', scope: [], nonScope: [], acceptance: ['the result is measured'], reqIds: ['REQ-1'] })
   assert.notEqual(result?.ok, true, 'the delegation must be refused: ' + JSON.stringify(result))
   assert.equal(result.code, 'dependency_open')
   assert.match(String(result.message), /task-deploy/, 'the delegation names the task it waits for: ' + result.message)

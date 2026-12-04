@@ -21,7 +21,7 @@ deleted in P3; there is no compatibility reader.
 |---|---|
 | `map_list` | list the pages under `designmap/pages/` with node/edge counts and mtime |
 | `map_read` | read one page: outline, geometry table (`id x,y w x h`), page bounds and the readability verdict; `format: 'json'` for the exact scene |
-| `map_lint` | the readability check: a score, a verdict and every finding with the ids it measured and a `repair` op |
+| `map_lint` | the readability check: a score, a verdict and findings with the ids measured and a `repair` op when available |
 | `map_edit` | one op per call: `diagram`, `layout`, `tidy`, `align`, `note.add`, `node.add/move/resize/label/style`, `edge.add/label`, `element.delete`, `page.create/rename/delete` |
 | `map_render` | render one page to PNG and SVG with Excalidraw in a headless browser, framed to the page bounds, without the editor chrome |
 
@@ -40,11 +40,10 @@ the gaps:
  "edges":[{"from":"CLI","to":"Orchestrator","label":"asks"},{"from":"Orchestrator","to":"Taskboard","label":"writes"}]}
 ```
 
-`map_lint` then names what hurts: overlapping boxes, a label that does not fit the shape's
-inscribed text area, an edge label sitting on a box, an arrow crossing a third box, crossing
-arrows, boxes too close, an unbound or unlabeled arrow, an isolated node, a duplicate label, a
-vertical page. Each finding carries the repair op, e.g. `{"op":"node.move","id":"n3","x":400,"y":40}`
-or `{"op":"layout","direction":"LR"}`. A low score is a report; it never refuses a save.
+`map_lint` then names what hurts: elements that overlap, labels that do not fit, crossing
+arrows and other readability problems. For example, a note may overlap a node, an edge label
+or another note. Use the `repair` op when provided, e.g. `{"op":"layout","direction":"LR"}`;
+otherwise follow the hint and move or reflow the note. A low score never refuses a save.
 
 The layout is deterministic: rank by edge direction, size every box for its text (a rectangle
 offers `width - 10`, an ellipse `width/2·√2 - 10`, a diamond `width/2 - 10` — Excalidraw grows a

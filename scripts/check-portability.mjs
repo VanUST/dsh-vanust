@@ -62,6 +62,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, posix, relative, resolve } from 'node:path'
+import { fingerprintCopyProblems } from './run-fingerprint-copies.mjs'
+import { languageRulesCopyProblems } from './run-language-rules-copies.mjs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { inspectInstallerSteps } from './lib/installer-steps.mjs'
@@ -1021,6 +1023,32 @@ for (const spec of CHECKS) {
     versionProblems.length === 0
       ? `${versionCompared} repacked tarball(s) carry a new version${versionSkipped === 0 ? '' : `; ${versionSkipped} not committed at HEAD`}`
       : versionProblems.join(' | '),
+  )
+}
+
+// ── generated language rules ───────────────────────────────────────────────
+// The glossary is the only editable source; the analysis package carries the canonical generated
+// bytes and the two lint owners carry copies. A drifted copy would lint by a different dictionary.
+{
+  const problems = languageRulesCopyProblems(KIT)
+  check(
+    'language-rules:copies-identical',
+    problems.length === 0,
+    problems.length === 0 ? 'analysis canonical rules and its copies agree' : problems.join(' | '),
+  )
+}
+
+// ── shared run fingerprint copies ─────────────────────────────────────────
+// One source in the case library, two byte-equal copies the analysis record and the state core
+// import. A drifted copy would ship a matrix that disagrees with the run measurement.
+{
+  const problems = fingerprintCopyProblems(KIT)
+  check(
+    'fingerprint:copies-identical',
+    problems.length === 0,
+    problems.length === 0
+      ? 'analysis and project-state copies match the case library source'
+      : problems.join(' | '),
   )
 }
 

@@ -148,13 +148,25 @@ export function apply(ctx, config = {}) {
       if (core === undefined || core === null || typeof core.open !== 'function') return
       // The launch workspace the launcher recorded; the process directory is the fallback.
       const launchCwd = String(process.env.DSH_LAUNCH_CWD ?? '').trim()
-      const state = core.open(launchCwd !== '' ? launchCwd : process.cwd())
+      const requested = launchCwd !== '' ? launchCwd : process.cwd()
+      // THE JOURNAL BELONGS TO THE PROJECT. The core owns the three-source answer; a start from
+      // /home must not create /home/state/events.jsonl. No source is a named refusal, not a guess.
+      const projectRoot = typeof core.projectRoot === 'function' ? core.projectRoot(requested) : requested
+      if (projectRoot === null || projectRoot === undefined) {
+        ctx.logger?.warn?.('state-feed: journal unavailable: DSH_PROJECT_ROOT, a project ancestor (state/ + profile/) and .dsh-kit-state.json projectRoot all failed; the start event was not recorded')
+        return
+      }
+      const state = core.open(projectRoot)
       if (state === null || state === undefined || typeof state.recordStart !== 'function') return
       Promise.resolve(state.recordStart({
         profileHash: loadedProfileHash(),
         ...loadedPlugins(),
         startedAt: process.env.DSH_LAUNCH_STARTED_AT,
-      })).catch((error) => {
+      })).then((result) => {
+        if (result !== null && typeof result === 'object' && result.ok === false) {
+          ctx.logger?.warn?.('state-feed: could not record the server start: ' + (result.message ?? result.code ?? 'journal_unavailable'))
+        }
+      }).catch((error) => {
         ctx.logger?.warn?.(`state-feed: could not record the server start: ${error instanceof Error ? error.message : String(error)}`)
       })
     } catch (error) {

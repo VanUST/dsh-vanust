@@ -40,6 +40,9 @@ window.__ModuleLoader__.load({
     // without a reload).
     const STATE_CHANGED_EVENT = 'dsh:project-state-changed'
     const INDEX_PATH = 'state/views/index.json'
+    // The coverage matrix is its own projection: it is read on its own, never folded into
+    // index.json or cases.json (their formats stay as they are).
+    const COVERAGE_PATH = 'state/views/coverage.json'
     const ANALYSIS_DIR = 'docs/analysis'
     const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision' }
     const KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' }
@@ -153,6 +156,7 @@ window.__ModuleLoader__.load({
         id: task.id,
         status: task.status,
         title: titleOf(entity, typeof task.title === 'string' && task.title !== '' ? task.title : task.id),
+        human: task.human ?? fm.human,
         reqIds,
         chore: task.chore === true || fm.chore === true,
         steps,
@@ -836,6 +840,17 @@ window.__ModuleLoader__.load({
 .ps-table th:nth-child(3), .ps-table td:nth-child(3) { width: 16%; }
 .ps-table th:nth-child(4), .ps-table td:nth-child(4) { width: 22%; }
 .ps-tablewrap { overflow-x: auto; max-width: 100%; width: 100%; overscroll-behavior-x: contain; }
+.ps-tablewrap:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 2px; }
+/* The coverage matrix is wide by nature: the scroll is on its own wrapper and the table keeps
+   eight readable columns. The fingerprint is a full 64-hex string, wrapped rather than cut. */
+.ps-table.ps-coverage-table { table-layout: auto; min-width: 1040px; }
+.ps-table.ps-coverage-table th:nth-child(n), .ps-table.ps-coverage-table td:nth-child(n) { width: auto; }
+.ps-table.ps-coverage-table td[data-field="fingerprint"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; overflow-wrap: anywhere; }
+.ps-table.ps-coverage-table tbody tr, .ps-table.ps-unresolved-table tbody tr { cursor: default; }
+.ps-table.ps-unresolved-table { table-layout: auto; min-width: 360px; }
+.ps-table.ps-unresolved-table th:nth-child(n), .ps-table.ps-unresolved-table td:nth-child(n) { width: auto; }
+.ps-coverage-region + .ps-coverage-region { margin-top: 18px; }
+.ps-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .ps-planh { margin: 2px 0 6px; font-size: 16px; line-height: 1.3; }
 .ps-plansec { margin: 16px 0 0; }
 .ps-plansec h3 { margin: 0 0 6px; }
@@ -1436,6 +1451,53 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       return null
     }
 
+    /**
+     * The coverage projection the panel is willing to draw. A missing, syntactically broken or
+     * structurally incomplete document is UNAVAILABLE, never an empty matrix: the caller shows
+     * that word instead of "no cases". The optional analysis records let the panel check that
+     * every (initiative, requirementId) pair of the current records has its row.
+     *
+     * @returns {string|null} the first problem, or null when the projection is complete.
+     */
+    function validateCoverage(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return 'coverage.json is not an object'
+      if (value.schemaVersion !== 1) return `unsupported coverage schemaVersion ${String(value.schemaVersion)}`
+      if (value.complete !== true) return 'coverage.json is marked incomplete'
+      if (value.inputs === null || typeof value.inputs !== 'object' || Array.isArray(value.inputs)) return 'coverage.json has no input digests'
+      for (const key of ['analysis', 'cases', 'mirrors']) {
+        if (typeof value.inputs[key] !== 'string' || value.inputs[key] === '') return `coverage.json input ${key} is empty`
+      }
+      for (const key of ['requirements', 'rows', 'unresolved']) {
+        if (!Array.isArray(value[key])) return `coverage.json has no ${key} array`
+      }
+      const pairKey = (initiative, requirementId) => String(initiative) + '#' + String(requirementId)
+      const declared = new Set()
+      for (const row of value.requirements) {
+        if (row === null || typeof row !== 'object' || typeof row.initiative !== 'string' || typeof row.requirementId !== 'string') return 'coverage.json has a requirement row without a pair'
+        declared.add(pairKey(row.initiative, row.requirementId))
+      }
+      const covered = new Set()
+      for (const row of value.rows) {
+        if (row === null || typeof row !== 'object') return 'coverage.json has a row that is not an object'
+        for (const field of ['initiative', 'requirementId', 'state']) {
+          if (typeof row[field] !== 'string' || row[field] === '') return `coverage.json has a row without ${field}`
+        }
+        for (const field of ['case', 'run', 'runState', 'fingerprint', 'reason']) {
+          if (typeof row[field] !== 'string') return `coverage.json has a row without ${field}`
+        }
+        covered.add(pairKey(row.initiative, row.requirementId))
+      }
+      for (const key of declared) if (!covered.has(key)) return `coverage.json is incomplete: no row for ${key}`
+      for (const row of value.unresolved) {
+        if (row === null || typeof row !== 'object' || typeof row.case !== 'string' || row.case === '' || typeof row.reason !== 'string' || row.reason === '') return 'coverage.json has an unresolved row without a case and a reason'
+      }
+      // Completeness is decided from the projection alone: every requirement the projection
+      // declares must have its row. The panel does not reconstruct links or re-read the
+      // analysis records here, so a concurrent analysis write cannot pin an old pair list and
+      // turn a good matrix into a false "unavailable".
+      return null
+    }
+
     async function loadAnalysis(remote, sessionId, signal) {
       if (remote?.workspaceFiles === undefined || typeof remote.workspaceFiles.list !== 'function') {
         return { records: [], error: 'The workspaceFiles listing API is unavailable.' }
@@ -1724,6 +1786,9 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
             raw,
             reqId: mirrorByKey.get(initiative + '#' + id) ?? null,
             status,
+            draft: raw.draft === true,
+            archivedAt: raw.archivedAt === undefined ? '' : String(raw.archivedAt),
+            archiveReason: String(raw.archiveReason ?? ''),
             tier: String(raw.tier ?? '') === '' ? 'normal' : String(raw.tier),
             ownerQuote: String(raw.ownerQuote ?? ''),
             source,
@@ -1966,6 +2031,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
           onClick: () => onOpen(row.key),
           title: 'Open the requirement card',
         },
+        row.human === undefined ? null : h('span', { className: 'ps-reqhuman' }, [row.human.what, row.human.why, row.human.status, row.human.fromYou].join(' · ')),
         h('span', { className: 'ps-reqline1' },
           h('span', { className: 'ps-reqtitle' }, row.title),
           h('code', { className: 'ps-reqid' }, row.reqId === null ? row.id : row.reqId),
@@ -2307,6 +2373,8 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
           h('div', { className: 't' }, title),
           h('div', { className: 'm' }, h(TypeChip, { kind: 'task', id: task.id, static: true })),
           h('div', { className: 'm' },
+            task.break !== undefined && task.break !== null ? h('span', { className: 'ps-chip static', title: 'Options: ' + (task.break.options ?? []).join(' | ') + '; recommendation: ' + (task.break.recommendation ?? '') }, h('span', { className: 'mark' }), h('code', null, 'waits for the owner')) : null,
+            task.checkpoint !== undefined && task.checkpoint !== null ? h('span', { className: 'ps-count', title: 'Checkpoint before preemption' }, h('b', null, String(task.checkpoint.step ?? 0) + '/' + String(task.checkpoint.total ?? 0)), ' steps') : null,
             task.class !== undefined && task.class !== 'committed' ? h('span', { className: 'ps-chip static', style: { '--ps-type': task.class === 'incident' ? '#EF4444' : '#38BDF8' } }, h('span', { className: 'mark' }), h('code', null, task.class + (task.severity === undefined ? '' : ' · ' + task.severity))) : null,
             reqIds.length > 0
               ? reqIds.map((id) => h(TypeChip, { key: id, kind: 'req', id, static: true }))
@@ -2355,7 +2423,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
           h('td', null, h(StatusSelect, { taskId: row.id, status: row.status, onChange: onChangeStatus, busy: statusBusy === row.id })),
           h('td', null,
             h('div', { className: 'ps-cellchips' }, h(TypeChip, { kind: 'task', id: row.id, static: true })),
-            h('div', { style: { marginTop: 3, fontWeight: 600 } }, row.title, row.class !== undefined && row.class !== 'committed' ? h('span', { className: 'ps-meta', style: { marginLeft: 6, fontWeight: 400 } }, row.class + (row.severity === undefined ? '' : ' · ' + row.severity)) : null),
+            h('div', { style: { marginTop: 3, fontWeight: 600 } }, row.title, row.break !== undefined && row.break !== null ? h('span', { className: 'ps-meta', style: { marginLeft: 6, fontWeight: 400 } }, 'waits for the owner') : null, row.class !== undefined && row.class !== 'committed' ? h('span', { className: 'ps-meta', style: { marginLeft: 6, fontWeight: 400 } }, row.class + (row.severity === undefined ? '' : ' · ' + row.severity)) : null),
           ),
           h('td', null, row.inline
             ? h('span', { className: 'ps-meta' }, 'inline')
@@ -2517,20 +2585,96 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       )
     }
 
-    function TestsMode({ data, filter, subview, setSubview, onOpenTest, onSelectReq, onOpenMode }) {
-      if (data.index.tests.length === 0 && data.index.reqs.length === 0) return h(Empty, { title: 'No test and no trace' }, h('p', null, 'The projections carry no TEST and no REQ row.'))
+    const COVERAGE_COLUMNS = [
+      { field: 'initiative', label: 'Initiative' },
+      { field: 'requirement', label: 'Requirement' },
+      { field: 'case', label: 'Case' },
+      { field: 'state', label: 'State' },
+      { field: 'run', label: 'Last run' },
+      { field: 'runState', label: 'Run state' },
+      { field: 'fingerprint', label: 'Fingerprint' },
+      { field: 'reason', label: 'Reason' },
+    ]
+
+    /** One matrix cell: the projection calls the pair field requirementId. */
+    function coverageText(row, field) {
+      if (field === 'requirement') return String(row.requirementId ?? '')
+      return String(row[field] ?? '')
+    }
+
+    /**
+     * The coverage matrix and the unresolved case links, both fed by state/views/coverage.json.
+     * The DOM shape is the contract: [data-region="coverage-matrix"] and
+     * [data-region="unresolved-links"], [role="row"] rows with [role="cell"][data-field=…]
+     * cells. A missing or incomplete projection is one unavailable sentence, never zero rows
+     * that would read as "no cases".
+     */
+    function CoverageMatrix({ coverage }) {
+      const ready = coverage.phase === 'ready' || coverage.phase === 'refreshing'
+      const value = ready ? coverage.value : null
+      const rows = value === null ? [] : value.rows
+      const unresolved = value === null ? [] : value.unresolved
+      const unavailable = coverage.phase === 'unavailable'
+      const empty = value !== null && rows.length === 0
+      return h('div', null,
+        h('section', { 'data-region': 'coverage-matrix', 'aria-labelledby': 'ps-coverage-heading', className: 'ps-coverage-region' },
+          h('h3', { id: 'ps-coverage-heading', className: 'ps-kicker' }, 'Coverage matrix'),
+          unavailable
+            ? h('p', { className: 'ps-empty', role: 'status' }, 'Coverage matrix unavailable: ' + (coverage.message ?? coverage.code ?? 'the projection cannot be read'))
+            : empty
+              ? h('p', { className: 'ps-empty' }, 'No requirement is recorded in the analysis records; the matrix is empty.')
+              : h('div', { className: 'ps-tablewrap', tabIndex: 0, role: 'region', 'aria-label': 'Coverage matrix, scrollable table' },
+                h('table', { className: 'ps-table ps-coverage-table' },
+                  h('caption', { className: 'ps-sr-only' }, 'Requirement coverage by case. Uncovered requirements and retired cases are separate states.'),
+                  h('thead', null, h('tr', null, COVERAGE_COLUMNS.map((column) => h('th', { key: column.field, scope: 'col' }, column.label)))),
+                  h('tbody', null, rows.map((row, index) => h('tr', { key: [row.initiative, row.requirementId, row.case, index].join('|'), role: 'row' },
+                    COVERAGE_COLUMNS.map((column) => h('td', {
+                      key: column.field,
+                      role: 'cell',
+                      'data-field': column.field,
+                    }, coverageText(row, column.field))))))
+                )),
+        ),
+        h('section', { 'data-region': 'unresolved-links', 'aria-labelledby': 'ps-unresolved-heading', className: 'ps-coverage-region' },
+          h('h3', { id: 'ps-unresolved-heading', className: 'ps-kicker' }, 'Unresolved case links'),
+          unavailable
+            ? h('p', { className: 'ps-empty' }, 'Unresolved links are unavailable with the coverage projection.')
+            : unresolved.length === 0
+              ? h('p', { className: 'ps-empty' }, 'Every case record has a resolvable requirement link.')
+              : h('div', { className: 'ps-tablewrap', tabIndex: 0, role: 'region', 'aria-label': 'Unresolved case links, scrollable table' },
+                h('table', { className: 'ps-table ps-unresolved-table' },
+                  h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Case'), h('th', { scope: 'col' }, 'Reason'))),
+                  h('tbody', null, unresolved.map((row) => h('tr', { key: row.case, role: 'row' },
+                    h('td', { role: 'cell', 'data-field': 'case' }, row.case),
+                    h('td', { role: 'cell', 'data-field': 'reason' }, row.reason))))))
+        ),
+      )
+    }
+
+    function TestsMode({ data, filter, subview, setSubview, coverage, onOpenTest, onSelectReq, onOpenMode }) {
+      // The coverage read decides when this mode may draw its heading. Until the projection is
+      // read (or named unavailable) the line below deliberately avoids the words the section
+      // is found by, so a reader never sees a matrix frame with no data behind it.
+      const settled = coverage.phase === 'ready' || coverage.phase === 'refreshing' || coverage.phase === 'unavailable'
+      if (!settled) return h('p', { className: 'ps-empty' }, 'Reading the matrix…')
+      const legacy = data.index.tests.length > 0 || data.index.reqs.length > 0
       return h('div', null,
         h('div', { className: 'ps-subbar' },
           h('p', { className: 'ps-kicker', style: { margin: 0 } }, 'Tests and traceability'),
           h('span', { className: 'ps-spacer' }),
-          h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Tests or trace matrix' },
+          h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Coverage, tests or trace matrix' },
+            h('button', { type: 'button', className: subview === 'coverage' ? 'on' : '', 'aria-pressed': subview === 'coverage', onClick: () => setSubview('coverage') }, 'Coverage matrix'),
             h('button', { type: 'button', className: subview === 'tests' ? 'on' : '', 'aria-pressed': subview === 'tests', onClick: () => setSubview('tests') }, 'Tests'),
             h('button', { type: 'button', className: subview === 'trace' ? 'on' : '', 'aria-pressed': subview === 'trace', onClick: () => setSubview('trace') }, 'Trace matrix'),
           ),
         ),
-        subview === 'trace'
-          ? h(TraceMatrix, { data, filter, onSelectReq, onOpenMode })
-          : h(TestsTable, { data, filter, onOpenTest, onSelectReq }),
+        subview === 'coverage'
+          ? h(CoverageMatrix, { coverage })
+          : !legacy
+            ? h(Empty, { title: 'No test and no trace' }, h('p', null, 'The projections carry no TEST and no REQ row.'))
+            : subview === 'trace'
+              ? h(TraceMatrix, { data, filter, onSelectReq, onOpenMode })
+              : h(TestsTable, { data, filter, onOpenTest, onSelectReq }),
       )
     }
 
@@ -2613,6 +2757,9 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
     }
 
     function PlanMode({ rows, debt, data, onOpen }) {
+      const drafts = rows.filter((row) => row.draft === true)
+      const archived = rows.filter((row) => row.archivedAt !== '')
+      rows = rows.filter((row) => row.draft !== true && row.archivedAt === '')
       const [openInitiative, setOpenInitiative] = useState(null)
       const [sort, setSort] = useState('stage')
       const [groupFilter, setGroupFilter] = useState(null)
@@ -2667,6 +2814,8 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       const sortModes = [['stage', 'by stage'], ['progress', 'by progress'], ['activity', 'by activity'], ['title', 'by title']]
       return h('div', { className: 'ps-plan' },
         h('p', { className: 'ps-kicker' }, 'Plan'),
+        drafts.length === 0 ? null : h('p', { className: 'muted' }, 'Черновики: ' + drafts.map((row) => row.id + ' — ' + row.text).join('; ')),
+        archived.length === 0 ? null : h('p', { className: 'muted' }, 'Автоархив: ' + archived.map((row) => row.id + ' — ' + (row.archiveReason || row.archivedAt)).join('; ')),
         h('h2', { className: 'ps-planh' }, 'Long-term plan'),
         h('div', { className: 'ps-stages' },
           allGroups.map((group) => h('button', {
@@ -3407,7 +3556,10 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       const sessionId = useMemo(() => pickSession(workspaces, sessionsById), [workspaces, sessionsById])
       const [mode, setModeState] = useState('req')
       const [filter, setFilter] = useState(null)
-      const [subview, setSubview] = useState('tests')
+      const [subview, setSubview] = useState('coverage')
+      // The derived matrix: idle/loading before the first read, ready (or refreshing with the
+      // previous rows kept) when complete, unavailable when missing or incomplete.
+      const [coverage, setCoverage] = useState({ phase: 'idle' })
       const [reloadToken, setReloadToken] = useState(0)
       const [data, setData] = useState({ phase: 'loading' })
       // The previous status a refused write must restore; a ref because the callback cannot
@@ -3506,6 +3658,40 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
         })
         return () => { cancelled = true; controller.abort() }
       }, [mode, sessionId, remote, data.phase, data.analysisLoaded])
+
+      // THE COVERAGE MATRIX IS ITS OWN READ, on demand when Tests & trace opens and again
+      // after Refresh views. A missing or incomplete projection becomes an explicit
+      // unavailable state; it is never drawn as an empty matrix.
+      useEffect(() => {
+        if (mode !== 'trace') return undefined
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setCoverage({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        // Keep the ROWS we already have while a re-read runs: a refresh must not flash the
+        // matrix away, and the driver waits for a new row, not for a loading line.
+        setCoverage((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
+          ? { ...previous, phase: 'refreshing' }
+          : { phase: 'loading' }))
+        readJson(remote, sessionId, COVERAGE_PATH, controller.signal).then((result) => {
+          if (cancelled) return
+          if (result.ok !== true) {
+            setCoverage({ phase: 'unavailable', code: result.code ?? 'coverage_unreadable', message: result.message ?? COVERAGE_PATH + ' could not be read' })
+            return
+          }
+          const invalid = validateCoverage(result.value)
+          if (invalid !== null) {
+            setCoverage({ phase: 'unavailable', code: 'coverage_incomplete', message: invalid })
+            return
+          }
+          setCoverage({ phase: 'ready', value: result.value })
+        }, (error) => {
+          if (!cancelled) setCoverage({ phase: 'unavailable', code: 'coverage_unreadable', message: errorText(error) })
+        })
+        return () => { cancelled = true; controller.abort() }
+      }, [mode, sessionId, remote, reloadToken])
 
       const analysisLinks = useMemo(() => (data.phase === 'ready' ? buildAnalysisLinks(data.analysis ?? [], data.entities) : null), [data])
 
@@ -3951,6 +4137,8 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
               h('p', { className: 'ps-kicker', style: { marginTop: 8 } }, 'Projection'),
               index === null ? null : h('p', null, `index.json v${index.schemaVersion}`, h('br'), `event ${String(index.lastSeq ?? 0)}`),
               counts === null ? null : h('p', { className: 'ps-navcounts' }, `${counts.req} REQ · ${counts.task} TASK · ${counts.test} TEST`),
+              h('p', { className: 'ps-navcounts', title: (index.quarantine?.items ?? []).map((entry) => entry.file + ': ' + entry.reason).join('\n') }, 'Quarantined tests: ' + (index.quarantine === undefined || index.quarantine === null ? 'not measured' : String(index.quarantine.count))),
+              h('p', { className: index.mutation?.missed > 0 ? 'ps-navcounts attention' : 'ps-navcounts', title: 'Cases measured against a break (case_mutate) and cases that stayed green on it' }, 'Mutation: ' + (index.mutation === undefined ? 'not measured' : String(index.mutation.measured) + ' measured, ' + String(index.mutation.missed) + ' not catching')),
               h('p', { style: { marginTop: 6 } }, 'Lens over state/views; you can change a task status here (recorded in the journal).'),
             ),
           ),
@@ -3991,7 +4179,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
                 ? h(BoardMode, { data, filter, onOpenTask: openEntity, onClearFilter: clearFilter, view: taskView, sort: taskSort, onView: setTaskView, onSort: setTaskSort, sessionsById, onChangeStatus: changeStatus, statusBusy, hideChores, onHideChores: setHideChores })
                 : mode === 'map'
                   ? h(MapMode, { remote, sessionId })
-                  : h(TestsMode, { data, filter, subview, setSubview, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
+                  : h(TestsMode, { data, filter, subview, setSubview, coverage, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
           ),
           // THE COLUMN EXISTS EVEN WHEN IT IS CLOSED. The header's right-column toggle names it
           // with aria-controls; an IDREF to an element that is absent while the drawer is closed is

@@ -17,6 +17,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_ROLE_TOOLS } from '../../plugins/test-cases/test-cases.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SCRIPT = join(KIT, 'scripts', 'check-role-table.mjs')
@@ -67,7 +68,7 @@ test('the real profile gives every role the case verbs the map promises', () => 
   const result = run(PROFILE)
   assert.equal(result.code, 0, result.stderr)
   assert.match(result.stdout, /role table ok/)
-  assert.match(result.stdout, /profile row backend — 7 case verb\(s\) agree/)
+  assert.match(result.stdout, new RegExp('profile row backend — ' + DEFAULT_ROLE_TOOLS.backend.length + ' case verb\\(s\\) agree'))
 })
 
 test('a profile row that loses a promised case verb is refused, by role and verb', () => {

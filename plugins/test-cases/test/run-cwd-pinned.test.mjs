@@ -12,6 +12,8 @@ Production path: plugins/test-cases/test-cases.mjs (case_run cwd, resolveCwd, pi
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -77,7 +79,7 @@ test('negative control expect-pre-fix: a pinned command used to be accepted', as
   if (control !== 'expect-pre-fix') return
   const { cwd } = library()
   const tools = createTools({ dir: 'docs/cases' })
-  const verdict = await tools.case_record.execute({
+  const verdict = await tools.case_record.execute({ human: HUMAN_FIXTURE,
     title: 'Pinned to one tree', requirement: 'r', expected: 'e', automated: true,
     testPath: 'test/anything.test.mjs', runCommand: 'cd /home/iustimov/tasks/autolabel_pipeline && node --test t.mjs',
     reqId: 'REQ-180', authorRole: 'BACKEND',
@@ -153,7 +155,7 @@ test('a command pinned to one checkout is refused with a named reason and a hint
     'cd C:\\work\\repo && node --test test\\x.test.mjs',
   ]
   for (const runCommand of pinned) {
-    const verdict = await tools.case_record.execute({
+    const verdict = await tools.case_record.execute({ human: HUMAN_FIXTURE,
       title: 'Pinned ' + pinned.indexOf(runCommand), requirement: 'r', expected: 'e', automated: true,
       testPath: 'test/anything.test.mjs', runCommand, reqId: 'REQ-180', authorRole: 'BACKEND',
     }, exec(cwd))
@@ -166,7 +168,7 @@ test('a command pinned to one checkout is refused with a named reason and a hint
 test('a relative command, including a relative cd, is still accepted', async () => {
   const { cwd } = library()
   const tools = createTools({ dir: 'docs/cases' })
-  const verdict = await tools.case_record.execute({
+  const verdict = await tools.case_record.execute({ human: HUMAN_FIXTURE,
     title: 'Relative command stays valid', requirement: 'r', expected: 'e', automated: true,
     testPath: 'test/anything.test.mjs', runCommand: 'cd plugins/designmap && node --test test/x.test.mjs',
     reqId: 'REQ-180', authorRole: 'BACKEND', surfaceFiles: ['test/anything.test.mjs'],
@@ -186,10 +188,10 @@ test('an already recorded pinned case stays readable but cannot be saved through
   const tools = createTools({ dir: 'docs/cases' })
   const seen = await tools.case_get.execute({ id: 'prints-its-directory' }, exec(cwd))
   assert.equal(seen.ok, true, 'a pinned legacy case must stay readable')
-  const edit = await tools.case_update.execute({ id: 'prints-its-directory', expectedRevision: 1, title: 'Retitled' }, exec(cwd))
+  const edit = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: 'prints-its-directory', expectedRevision: 1, title: 'Retitled' }, exec(cwd))
   assert.equal(edit.ok, false, 'case_update saved a case whose command is pinned to one tree')
   assert.equal(edit.code, 'PINNED_COMMAND')
-  const repaired = await tools.case_update.execute({ id: 'prints-its-directory', expectedRevision: 1, title: 'Retitled', runCommand: PRINT_CWD }, exec(cwd))
+  const repaired = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: 'prints-its-directory', expectedRevision: 1, title: 'Retitled', runCommand: PRINT_CWD }, exec(cwd))
   assert.equal(repaired.ok, true, 'a repaired command must be saved: ' + JSON.stringify(repaired))
   assert.equal(repaired.case.revision, 2)
 })

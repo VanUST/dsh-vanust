@@ -5,13 +5,14 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-12-02
+Дата проверки: 2026-12-04
 
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
 `docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
-`docs/TERMINOLOGY.md` (the words a report must use). Those three pages are the whole of `docs/`
-(see §2.3).
+`docs/TERMINOLOGY.md` (the words a report must use). `docs/` holds this GUIDE, ARCHITECTURE and
+TERMINOLOGY, plus `docs/INDEX.md`, the registry that lists every live document with its type,
+owner and review date; registered domain documents are allowed and listed there (see §2.3).
 
 Where the work stands: the panel's **Plan** tab groups the requirements of the analysis records by
 the owner's next action — needs a decision, deferred, proven, withdrawn or replaced, backlog — and
@@ -120,20 +121,32 @@ to the owner, not to a new page.**
 |---|---|---|
 | `README.md` | what the kit is, install, the per-plugin catalog, the doc map | procedures, proofs, dates |
 | `docs/GUIDE.md` (this) | how to work here: layout, commands, tools, presets, deployment/verification principles, traps | per-plugin specs, dated results |
+| `docs/INDEX.md` | the registry: every live document's path, type, owner, purpose, next review and links; stale is computed, not stored | prose, specs, procedures |
+| `PLAN.md` | the owner's consolidated plan for the "Честное состояние" programme: waves, tasks and the owner quotes that authorise them | live state (it belongs to `state/views/`), general rules |
 | `rules/DEPLOYMENT.md` | the normative operating procedure: fresh machine, update, rollback, the isolated checks of a candidate harness version, the command set, the rules of operating | per-plugin catalog |
 | `docs/TERMINOLOGY.md` | the words a report uses (Russian/English) | technical specs |
 | `docs/ARCHITECTURE.md` | the subsystem boundaries and invariants, the order of the long-term results, the design map as a drawing, the presentation toolchain, the preset playbooks, the harness seam contract, the case library contract, the board journal decision and its proof boundary | layout, commands, procedures |
 | `docs/analysis/<initiative>.json` | the design record and evidence trail per initiative | general rules |
 | `docs/cases/<id>.json` | the observed acceptance cases | general rules |
 
+### Документы: реестр и язык
+
+The old "three documents" rule is retired. `docs/INDEX.md` is the one registry: every live document has a path, type, owner, purpose, next-review date, last review and links. The registry is written by the orchestrator; the owner confirms the purpose and term when a document is added, moved or reviewed. A registered domain document is allowed; an unregistered author `.md` in the root or under `docs/` is refused, and an ephemeral name (`plan-*`, `report-*`, `measure-*`, `snapshot-*`, a date or a task id) is redirected to `docs/cases/`, the journal or `state/views/` — a registry row does not legalise it. Stale is computed, never stored: a broken local link, a missed review date or a dependency changed after the review is one reason in the registry and in `state/views/docs.json`; a projection under `state/views/` is not a source and cannot make a document stale. Do not move or delete an existing document without the owner's confirmation (B21).
+
+**One-day documents are not documents.** Versions, counters, task lists, per-stage plans and diaries live in the journal, the analysis records and the projections; a historical report stays a record. When a change makes a document false — a boundary, an owner, a contract, an invariant, a term or a command — correct it in the same task or name it in the report; a stale copy beside the real one is the failure.
+
+**Words and the human layer.** The vocabulary is `docs/TERMINOLOGY.md`; one concept, one name. Every analysis record, case and task row carries `human {what, why, status, fromYou}` (at most 500 characters together): it is written on create and updated on close, shown before the identifier in the panel and plan, and it never changes the machine status or replaces evidence. Old records without it read with a `human_missing` warning. The language rules are generated from the glossary by `node scripts/check-glossary.mjs --emit-language-rules`; the packages carry byte-equal copies and do not keep a second list.
+
 **Versions in force:** harness pin `@deepseek-ai/dsh@0.2.2-rc.5` · Node ≥ 24 · pnpm 11.7
 (corepack). The installers and `rules/DEPLOYMENT.md` carry the same pin; `make verify` fails when
 they disagree.
 
-**Runtime records are not documentation.** Dated audits, handoffs, proofs, plans, measurement
-reports and session reviews are deleted from the tree: their evidence lives in the case library
+**Runtime records are not documentation.** Dated audits, handoffs, proofs, measurement reports
+and session reviews are not live documents: their evidence lives in the case library
 (`docs/cases/`), the analysis records (`docs/analysis/`), `reports/` (gitignored) and git history.
-A page whose truth expires in a week does not belong in `docs/`.
+A page whose truth expires in a week does not belong in `docs/`. A plan the owner keeps as the
+programme's source — `PLAN.md` — is a registered domain document, not a runtime record; the
+current state of the work lives in `state/views/`, not in the page.
 
 ## 3. Tools the harness gives an agent
 
@@ -452,6 +465,21 @@ the next one — they are the reason §8 points at the rules instead of restatin
     every row, keep the task links, and prove per milestone.
 15. **`task_update` to `review` is refused `steps_incomplete`** unless `stepsDone` equals the
     number of `steps`. Rule: set `stepsDone` to the full count, then close.
+16. **A normalization change broke the record's own fingerprint.** The raw file matched, the
+    normalized one did not, and every `task_close` refused `analysis_stale`. Rule: recognise
+    legacy forms by form version, and re-measure after touching normalization.
+17. **The task class at close counted a sibling workstream's edits.** Rule: write the baseline of
+    dirty files when the row is created, and count only the files this row changed.
+18. **A refused delegation wrote the row before the service check.** A half-written row broke board
+    reads. Rule: a gate refusal writes nothing; if it wrote, that is the defect, not a detail.
+19. **A running session cannot accept a change in its own tree.** The process runs the build loaded
+    at start; acceptance is a separate process: `node scripts/accept-task.mjs --id <taskId> --run
+    <caseId>:<runId>` (or `--require <req>=<case>:<run>[:AC-1]`), with no server restart.
+20. **The map readability lint does not count notes.** A page scored 100/100 while two notes
+    overlapped and one was clipped. Rule: read the page by eye; the score counts nodes and arrows.
+21. **An open `review` row cannot be closed by a separate process on its own.** It needs its own
+    run, the area owner's `shellResolution`, or the child's stop; do not fake the class or borrow
+    someone else's run. Rule: name the blocker and resolve it through the owner.
 
 ## 10. Orchestrator proposals for this class of defect
 

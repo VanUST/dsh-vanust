@@ -27,6 +27,7 @@ function workspace() {
 }
 
 const record = (overrides = {}) => ({
+  human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
   title: 'The journal case',
   requirement: 'the door opens',
   expected: 'it opens',

@@ -305,6 +305,8 @@ fi
 # is exported, because the harness's own default home is not this file's default.
 DSH_HOME="$HOME_DIR"
 DSH_LAUNCH_CWD="${DSH_LAUNCH_CWD:-$PWD}"
+# The state ledger belongs to the kit, not to the directory the human happened to stand in.
+DSH_PROJECT_ROOT="${DSH_PROJECT_ROOT:-$KIT}"
 DSH_LAUNCH_STARTED_AT="${DSH_LAUNCH_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 # THE SURFACE IS DECLARED HERE, NOT RE-PARSED. The harness rewrites `web` into `--profile web`
 # before the profile composes, so the application's command line no longer carries it (D1).
@@ -325,7 +327,7 @@ if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ] || [ -z "${DSH_LOADED_PLUGINS:-}" ]; th
     fi
   fi
 fi
-export DSH_HOME DSH_LAUNCH_CWD DSH_LAUNCH_STARTED_AT DSH_LAUNCH_SURFACE
+export DSH_HOME DSH_PROJECT_ROOT DSH_LAUNCH_CWD DSH_LAUNCH_STARTED_AT DSH_LAUNCH_SURFACE
 if [ -n "${DSH_LOADED_PROFILE_HASH:-}" ]; then export DSH_LOADED_PROFILE_HASH; fi
 if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
 

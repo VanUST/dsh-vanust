@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "id": "klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy",
+  "title": "Ключевой инструмент без сервиса или ключа не монтируется",
+  "requirement": "E1 AC-2: ключевой инструмент без сервиса/ключа не монтируется (omitted) и даёт tool_key_required.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-e1.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-e1.mjs",
+  "steps": [
+    "deriveRoleTools('orchestrator', {}) — task_create в omitted с taskboard",
+    "deriveRoleTools('tester', {}) — case_run в omitted с test-cases",
+    "deriveRoleTools('research', {}) — web_search в omitted с DSH_WEB_KEY"
+  ],
+  "expected": "Драйвер E1: 11 из 11, exit 0; task_create без taskboard, case_run без test-cases, web_search без DSH_WEB_KEY — в omitted с ключом и не в mounted. На названной неверной реализации f4f2251 (E1-инструменты: omit пуст, валидаторы молчат) — exit 1, 6 из 11.",
+  "tags": [
+    "e1",
+    "role-tools",
+    "surface-lint"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/role-tools.mjs",
+      "sha256": "738b9dc6f048b9d46cf36997dd9027711b8b9adf15a2e8311c4cde25c6544e34"
+    },
+    {
+      "path": "scripts/audit-preset-composition.mjs",
+      "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "a136adc7bac0334225485f60926cfa4ea2993e23e1b871f48ddc1c324ff0b94c"
+    }
+  ],
+  "linkedTaskId": "task-mx7ypl5f-ru1ihq",
+  "criterionId": "AC-2",
+  "reqId": "REQ-011",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "60f30fc9c70e4ec969afcbb3e26f7f922c611af2d0b9084e3b25005ec647354b",
+  "failsWhen": "Ключевой инструмент без сервиса/ключа монтируется (mounted), а не omitted, и не даёт tool_key_required.",
+  "trigger": "deriveRoleTools(role, {}) для ролей с task_create/case_run/web_search.",
+  "oracle": "E1 AC-2: инструмент с ключом монтируется только при наличии сервиса/ключа; иначе — в omitted с именем ключа (task_create→taskboard, case_run→test-cases, web_search→DSH_WEB_KEY).",
+  "realism": "Ограничения: аудит обеспечивает обязательный набор и ключи, но не удаляет лишние preset-строки; живой ростер не наблюдался. Кейс проверяет обещанное и называет это. E1 реализована; tests/e1 4/4.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:54:00.000Z",
+  "checks": [
+    {
+      "name": "all 11 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 11
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T19:51:12.385Z",
+  "updatedAt": "2026-12-03T19:51:59.844Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:51:12.385Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Ключевой инструмент без сервиса или ключа не монтируется",
+        "requirement": "E1 AC-2: ключевой инструмент без сервиса/ключа не монтируется (omitted) и даёт tool_key_required.",
+        "expected": "Драйвер E1: 11 из 11, exit 0; task_create без taskboard, case_run без test-cases, web_search без DSH_WEB_KEY — в omitted с ключом и не в mounted. На версии до E1 (b462f00) — exit 1.",
+        "steps": [
+          "deriveRoleTools('orchestrator', {}) — task_create в omitted с taskboard",
+          "deriveRoleTools('tester', {}) — case_run в omitted с test-cases",
+          "deriveRoleTools('research', {}) — web_search в omitted с DSH_WEB_KEY"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-e1.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-e1.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "all 11 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 11
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7ypl5f-ru1ihq"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:51:57.374Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T19:51:59.844Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "lastVerified": {
+    "at": "2026-12-03T19:51:59.844Z",
+    "command": "node docs/cases/drivers/t-live-e1.mjs",
+    "exitCode": 0,
+    "runId": "mx7z0wt7-sg183-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7ypl5f-ru1ihq"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mx7z0uww-vt8dw-1",
+      "at": "2026-12-03T19:51:57.373Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7ypl5f-ru1ihq"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 218,
+      "commandSha256": "956378c378ae41b61927a04c0aa2e054eff69392f11e4d62042a743ad5b17a4e",
+      "cwd": "/tmp/e1-wrong-product",
+      "cwdRelative": "../../../../tmp/e1-wrong-product",
+      "head": "f4f2251405ba0ed493c66e7dc4980c1c5c4df4e6",
+      "dirty": false,
+      "stdout": "docs/cases/runs/klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0uww-vt8dw-1/stdout.log",
+      "stderr": "docs/cases/runs/klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0uww-vt8dw-1/stderr.log",
+      "summary": "docs/cases/runs/klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0uww-vt8dw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 6,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 11 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 11,
+          "pass": false,
+          "reason": "6 is not >= 11"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7z0wt7-sg183-1",
+      "at": "2026-12-03T19:51:59.844Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7ypl5f-ru1ihq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 231,
+      "commandSha256": "956378c378ae41b61927a04c0aa2e054eff69392f11e4d62042a743ad5b17a4e",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0wt7-sg183-1/stdout.log",
+      "stderr": "docs/cases/runs/klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0wt7-sg183-1/stderr.log",
+      "summary": "docs/cases/runs/klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0wt7-sg183-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 11 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:51:57.374Z",
+    "runId": "mx7z0uww-vt8dw-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-e1.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e1-wrong-product",
+    "head": "f4f2251405ba0ed493c66e7dc4980c1c5c4df4e6",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7ypl5f-ru1ihq"
+    }
+  }
+}

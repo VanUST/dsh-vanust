@@ -23,7 +23,7 @@
   "surfaceFiles": [
     {
       "path": "plugins/taskboard/taskboard.mjs",
-      "sha256": "e50ffdec67779789a8f9f89e7c99b078cca6b39e1c7509b87210b3fd0389940c"
+      "sha256": "b8ed9c1a88a93759abbfa78d779d05617e1c2f87dc5a156bcddfac0a0d99ba25"
     },
     {
       "path": "plugins/orchestrator/orchestrator.mjs",
@@ -32,7 +32,7 @@
   ],
   "linkedTaskId": "task-mx6m19np-m73yna",
   "criterionId": "AC-1",
-  "reqId": "W-1",
+  "reqId": "REQ-008",
   "authorRole": "tester",
   "authorPreset": "tester",
   "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
@@ -52,9 +52,9 @@
       "threshold": 9
     }
   ],
-  "revision": 3,
+  "revision": 5,
   "createdAt": "2026-12-03T18:29:19.540Z",
-  "updatedAt": "2026-12-03T18:29:26.309Z",
+  "updatedAt": "2026-12-04T10:28:21.709Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -71,6 +71,42 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T18:48:12.774Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-03T18:48:12.774Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Строка задачи несёт класс, тяжесть и classBy в проекции",
+        "requirement": "B5 AC-1: строка задачи несёт class (incident|committed|improvement), severity только у incident и classBy {by, quote?}; поля видны в проекции.",
+        "expected": "Драйвер taskboard: 9 из 9 проверок, exit 0; строка и проекция несут class/severity/classBy; на предыдущей версии f994167 — 1 из 9, exit 1.",
+        "steps": [
+          "Создать временную доску taskboard и применить плагин",
+          "service.create() с class incident, severity blocker и classBy {by:agent, quote:...}; прочитать service.list()",
+          "Проверить строку и проекцию: class/severity/classBy"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b5.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b5.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 9 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 9
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6m19np-m73yna"
+      }
     }
   ],
   "evidence": {},
@@ -174,6 +210,54 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mx7wqvwj-4ynt0-1",
+      "at": "2026-12-03T18:48:12.771Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6m19np-m73yna"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 159,
+      "commandSha256": "969c106ed1e33bf2fb62b83842f732f4d65608461e7b726bc152b965cca3a6bf",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stroka-zadachi-neset-klass-tyazhest-i-classby-v-proektsii/mx7wqvwj-4ynt0-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-zadachi-neset-klass-tyazhest-i-classby-v-proektsii/mx7wqvwj-4ynt0-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-zadachi-neset-klass-tyazhest-i-classby-v-proektsii/mx7wqvwj-4ynt0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 9,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -194,10 +278,10 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-03T18:29:26.309Z",
+    "at": "2026-12-03T18:48:12.774Z",
     "command": "node docs/cases/drivers/t-live-b5.mjs",
     "exitCode": 0,
-    "runId": "mx7w2qp8-mx06n-1",
+    "runId": "mx7wqvwj-4ynt0-1",
     "source": "runner",
     "commit": null,
     "runBy": {

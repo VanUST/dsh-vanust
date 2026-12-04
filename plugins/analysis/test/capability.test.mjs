@@ -15,6 +15,8 @@ Production path: plugins/analysis/store.mjs (normalizeRequirements, requirementS
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'запись проверяет поведение', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -40,12 +42,12 @@ async function workspace() {
 }
 
 async function createRecord(cwd, requirements = [requirement()]) {
-  return service().upsert(cwd, { initiative: 'capability', patch: { title: 'Capability', requirements } })
+  return service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'capability', patch: { title: 'Capability', requirements } })
 }
 
 /** A complete ready record with one requirement, then the capability removed as an old write left it. */
 async function oldRecord(cwd) {
-  const made = await service().upsert(cwd, {
+  const made = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE,
     initiative: 'old-capability',
     patch: {
       title: 'Old capability',
@@ -72,19 +74,19 @@ async function oldRecord(cwd) {
 test('a new requirement needs a capability; a file, command or tool is capability_action', async () => {
   const cwd = await workspace()
   try {
-    const missing = await service().upsert(cwd, { initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: '' })] } })
+    const missing = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: '' })] } })
     assert.equal(missing.ok, false)
     assert.equal(missing.code, 'capability_required')
-    const file = await service().upsert(cwd, { initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: 'The owner can run make verify.' })] } })
+    const file = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: 'The owner can run make verify.' })] } })
     assert.equal(file.ok, false)
     assert.equal(file.code, 'capability_action')
-    const path = await service().upsert(cwd, { initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: 'The owner can edit plugins/analysis/store.mjs.' })] } })
+    const path = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: 'The owner can edit plugins/analysis/store.mjs.' })] } })
     assert.equal(path.ok, false)
     assert.equal(path.code, 'capability_action')
-    const tool = await service().upsert(cwd, { initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: 'The owner can call analysis_upsert.' })] } })
+    const tool = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ capability: 'The owner can call analysis_upsert.' })] } })
     assert.equal(tool.ok, false)
     assert.equal(tool.code, 'capability_action')
-    const text = await service().upsert(cwd, { initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ text: 'Add a flag to store.mjs.' })] } })
+    const text = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'capability', patch: { title: 'Capability', requirements: [requirement({ text: 'Add a flag to store.mjs.' })] } })
     assert.equal(text.ok, false)
     assert.equal(text.code, 'capability_action')
     assert.equal((await service().read(cwd, { initiative: 'capability' })).exists, false, 'a refused write creates nothing')
@@ -98,21 +100,21 @@ test('a new requirement on an existing record needs newRequirementWhy naming an 
   try {
     const first = await createRecord(cwd)
     assert.equal(first.ok, true, first.message)
-    const missing = await service().upsert(cwd, {
+    const missing = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE,
       initiative: 'capability',
       expectedRev: first.rev,
       patch: { requirements: [requirement(), requirement({ id: 'FR2', text: 'The owner can also see the history.' })] },
     })
     assert.equal(missing.ok, false)
     assert.equal(missing.code, 'new_requirement_why_required')
-    const invalid = await service().upsert(cwd, {
+    const invalid = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE,
       initiative: 'capability',
       expectedRev: first.rev,
       patch: { requirements: [requirement(), requirement({ id: 'FR2', text: 'The owner can also see the history.', newRequirementWhy: 'nothing covers it' })] },
     })
     assert.equal(invalid.ok, false)
     assert.equal(invalid.code, 'new_requirement_why_invalid')
-    const accepted = await service().upsert(cwd, {
+    const accepted = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE,
       initiative: 'capability',
       expectedRev: first.rev,
       patch: { requirements: [requirement(), requirement({ id: 'FR2', text: 'The owner can also see the history.', newRequirementWhy: 'FR1 covers the current budget; FR2 adds the history.' })] },
@@ -128,14 +130,14 @@ test('a text change needs a capability; a status-only change does not', async ()
   const cwd = await workspace()
   try {
     const first = await createRecord(cwd)
-    const changed = await service().upsert(cwd, {
+    const changed = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE,
       initiative: 'capability',
       expectedRev: first.rev,
       patch: { requirements: [{ ...requirement(), text: 'The owner can see the budget and the history.', capability: '' }] },
     })
     assert.equal(changed.ok, false)
     assert.equal(changed.code, 'capability_required')
-    const statusOnly = await service().upsert(cwd, {
+    const statusOnly = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE,
       initiative: 'capability',
       expectedRev: first.rev,
       // A deferral is a dated owner decision (ARCH-STATUS-1); the capability rule is what this
@@ -156,7 +158,7 @@ test('an old record without capability still reads, warns capability_missing and
     assert.equal(read.readiness.ok, true, 'a warning must not make the record unready')
     assert.ok(read.readiness.findings.some((finding) => finding.code === 'capability_missing' && finding.severity === 'warning'))
     assert.equal(read.record.requirements.every((row) => row.capability === undefined), true)
-    const written = await service().upsert(cwd, { initiative: 'old-capability', expectedRev: read.rev, patch: { title: 'Capability read compatibility' } })
+    const written = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'old-capability', expectedRev: read.rev, patch: { title: 'Capability read compatibility' } })
     assert.equal(written.ok, true, written.message)
     const after = service().read(cwd, { initiative: 'old-capability' })
     assert.equal(after.record.requirements.every((row) => row.capability === undefined), true, 'the write did not invent a capability')
@@ -178,7 +180,7 @@ test('an old requirement stays untouched while a new one on the same record is j
       newRequirementWhy: 'FR1 covers the old view, not this new capability.',
       status: 'planned',
     }]
-    const written = await service().upsert(cwd, { initiative: 'old-capability', expectedRev: before.rev, patch: { requirements } })
+    const written = await service().upsert(cwd, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, initiative: 'old-capability', expectedRev: before.rev, patch: { requirements } })
     assert.equal(written.ok, true, written.message)
     const after = service().read(cwd, { initiative: 'old-capability' })
     assert.equal(after.record.requirements.find((row) => row.id === 'FR-99').capability, 'The owner can see the new capability.')

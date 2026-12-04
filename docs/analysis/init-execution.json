@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-execution",
-  "rev": 1,
+  "rev": 44,
   "status": "ready",
   "createdAt": "2026-12-02T18:23:32.832Z",
-  "updatedAt": "2026-12-02T18:23:32.832Z",
+  "updatedAt": "2026-12-04T18:31:34.080Z",
   "updatedBy": "agent",
   "title": "INIT-EXECUTION: инструментарий ролей и вычислимый оракул",
   "requestedSolution": "Часть III дополнения PLAN.md: четыре задачи E1–E4 (реестр MCP и allow-list; рендер контракта задачи и oracle-first; gap protocol и метрики; библиотека навыков и реестр инструментов) — без новых сущностей, поверх существующих B6, B12, B18, B20.",
@@ -64,8 +64,14 @@
         "без ключа доступа инструмент не монтируется и роль работает запасным путём",
         "бюджет промпта не превышен"
       ],
-      "status": "planned",
-      "capability": "исполнитель работает детерминированным инструментом своей области, а не общими знаниями модели"
+      "status": "proven",
+      "capability": "исполнитель работает детерминированным инструментом своей области, а не общими знаниями модели",
+      "build": {
+        "kind": "tree",
+        "hash": "accba8744d47bb8ba206e68d50de6471c69c7715dfa8a46df7424688979a87d0"
+      },
+      "provenAt": "2026-12-04T08:52:44.256Z",
+      "criteriaHash": "386eba7fd4e5b5b93ae5dacc75b731f8001a57596a0abed5068edf6075d16554"
     },
     {
       "id": "EX-2",
@@ -76,8 +82,14 @@
         "делегирование без оракула отклоняется",
         "исполнитель кодит против известной зелёной цели"
       ],
-      "status": "planned",
-      "capability": "исполнитель делает правильную вещь с первого раза, потому что цель измерима до кода"
+      "status": "proven",
+      "capability": "исполнитель делает правильную вещь с первого раза, потому что цель измерима до кода",
+      "build": {
+        "kind": "tree",
+        "hash": "b24e967981de628999b7b1dba6958a5c816ea9e0a4ba93d8b6e91aa3dff087c6"
+      },
+      "provenAt": "2026-12-04T08:52:51.202Z",
+      "criteriaHash": "cab1ef15da5717546f024e9fea1c7066520a40074ab71ce154b5b149d00c083e"
     },
     {
       "id": "EX-3",
@@ -88,8 +100,14 @@
         "сигнал разрыва пишется в журнал",
         "контракт обновляется и задача пере-делегируется"
       ],
-      "status": "planned",
-      "capability": "владелец видит, чего не хватило для решения, вместо догадки исполнителя"
+      "status": "proven",
+      "capability": "владелец видит, чего не хватило для решения, вместо догадки исполнителя",
+      "build": {
+        "kind": "tree",
+        "hash": "d61c984d9043c810275384ccf4d7b67e8a3a2a714c7898ae2fa8d12b3dd43eba"
+      },
+      "provenAt": "2026-12-04T08:52:51.467Z",
+      "criteriaHash": "536c52758ba3b0dd92e67a6205405b6e4af8492c6fb6c48a7782d8f294723591"
     },
     {
       "id": "EX-4",
@@ -100,8 +118,14 @@
         "кейс без силы отмечается, а не принимается молча",
         "рецепты навыков выдаются по требованию и зарегистрированы"
       ],
-      "status": "planned",
-      "capability": "сила кейса и сходимость видны числами, а не обещанием"
+      "status": "proven",
+      "capability": "сила кейса и сходимость видны числами, а не обещанием",
+      "build": {
+        "kind": "tree",
+        "hash": "65c159216197bd34aba2223e1c24d061f488ed037c2610f5a5f814d1565d472a"
+      },
+      "provenAt": "2026-12-04T08:59:31.302Z",
+      "criteriaHash": "ff772e0755ab0f9fc505e8232f89f5f4f847f8ba069f6e6c2b47cbe66171e950"
     }
   ],
   "architecture": {
@@ -178,6 +202,7 @@
         "C-CASES"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "бриф задачи несёт исполняемый оракул до кода (id кейса, команда, ожидаемый зелёный, что измеряется) и gap-блок; без оракула делегирование отказывает"
     },
     {
@@ -187,6 +212,7 @@
         "C-PROFILE"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "allow-list инструментов по ролям, credential-проба (нет ключа — инструмент не монтируется, роль живёт с запасным путём), бюджет промпта не растёт"
     }
   ],
@@ -204,35 +230,12 @@
   ],
   "decisions": [
     {
-      "id": "DEC-EXEC-1",
-      "decision": "Сквозной слой детерминированных инструментов для всех исполнителей: Context7, LSP, ast-grep, ESLint MCP, skills; экспертиза живёт в инструментах, а не в весах модели.",
-      "rationale": "критерии отбора: детерминированное важнее вероятностного, верификационное важнее знание-только, стандарт экосистемы важнее самописного.",
+      "id": "ARCH-TOOLS-1",
+      "decision": "Источник работы роли — ROLE_WORK в plugins/orchestrator/role-tools.mjs. Из него генерируются preset-строки инструментов и families.*.allow в profile/cordis.patch.yml; ручной список не остаётся вторым источником, расхождение ловит audit-preset-composition в make verify (зелёный на дереве, красный на копии, где роль лишена своего инструмента). Откат — cordis.patch.yml из git d83fa9b.",
+      "rationale": "Сегодня состав инструментов роли держат два владельца: preset-строки (что монтируется) и families.*.allow (что маскируется), а role-tools.mjs — третий список, который никто не вызывает. В лоб подключить нельзя: оркестратор не управляет монтированием пресета. Генератор делает один источник и оставляет одного писателя профиля.",
       "alternatives": [
-        "докачивать знания в промпт — отвергнуто: ожирение промпта и бюрократия, лечит бюджет B12"
-      ]
-    },
-    {
-      "id": "DEC-EXEC-2",
-      "decision": "Stryker как метрика силы кейса; порог калибруется, а не догма; оракул поведенческий, независимый, мутационно проверенный.",
-      "rationale": "функция полезности ровно настолько хороша, насколько хорош её оракул; защита от Goodhart — измерять прокси против намерения владельца.",
-      "alternatives": [
-        "доверять автору кейса в оценке его силы — отвергнуто: агент не оценивает свою работу сам"
-      ]
-    },
-    {
-      "id": "DEC-EXEC-3",
-      "decision": "Allow-list инструментов по ролям + бюджет промпта + credential-проба + реестр навыков ведёт docs; нет ключа — инструмент не монтируется, роль живёт с запасным путём.",
-      "rationale": "минимально достаточный контекст; регистрировать, но маскировать по ролям.",
-      "alternatives": [
-        "включить все инструменты всем ролям — отвергнуто: каждый MCP-сервер добавляет вес в промпт, раздел MCP уже 5 234 Б"
-      ]
-    },
-    {
-      "id": "DEC-EXEC-4",
-      "decision": "Oracle-first и gap protocol в рендере брифа: 7 полей контракта задачи, два режима (исполнение и спецификация), метрики сходимости в проекции и на панели.",
-      "rationale": "исполнитель оптимизирует то, что может измерить; неоднозначность — повод для STOP и точного вопроса, а не для догадки.",
-      "alternatives": [
-        "притворяться, что спека полна заранее — отвергнуто: линейный исполнитель в режиме открытия даёт корневой отказ"
+        "Вывод внутри плагина tool-families: плагин получает работу роли и считает allow на agent/created. Отклонено: оставляет preset-строки и families.allow в двух местах и делает владельцем чужой плагин.",
+        "Ручной список остаётся источником, role-tools.mjs удаляется. Отклонено: требование EX-1 тогда не выполняется."
       ]
     }
   ],
@@ -259,8 +262,134 @@
       "dataIds": [
         "D-VIEWS"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx7ypl5f-ru1ihq",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:43:26.942Z",
+          "evidence": [
+            {
+              "runId": "mx7z0r3k-2anwb-1",
+              "build": {
+                "kind": "tree",
+                "hash": "733ed24043b6de0e1cb6840ab224e3f19801308d94696b50597241bf3f8293e1"
+              },
+              "finishedAt": "2026-12-03T19:51:52.445Z",
+              "exitCode": 0,
+              "caseId": "nabor-instrumentov-roli-vyvoditsya-iz-raboty-profil-bez-inst",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7z0wt7-sg183-1",
+              "build": {
+                "kind": "tree",
+                "hash": "733ed24043b6de0e1cb6840ab224e3f19801308d94696b50597241bf3f8293e1"
+              },
+              "finishedAt": "2026-12-03T19:51:59.844Z",
+              "exitCode": 0,
+              "caseId": "klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7z11g0-w9rcr-1",
+              "build": {
+                "kind": "tree",
+                "hash": "733ed24043b6de0e1cb6840ab224e3f19801308d94696b50597241bf3f8293e1"
+              },
+              "finishedAt": "2026-12-03T19:52:05.898Z",
+              "exitCode": 0,
+              "caseId": "proverka-lovit-rol-s-instrumentom-bez-klyucha",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7yyixg-tnv9wc",
+          "role": "TESTER",
+          "at": "2026-12-03T19:50:12.790Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx80ihq0-l3ageo",
+          "role": "TESTER",
+          "at": "2026-12-03T20:33:44.019Z",
+          "evidence": [
+            {
+              "runId": "mx8qwy90-8h215-1",
+              "build": {
+                "kind": "tree",
+                "hash": "accba8744d47bb8ba206e68d50de6471c69c7715dfa8a46df7424688979a87d0"
+              },
+              "finishedAt": "2026-12-04T08:52:44.256Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx8qx3od-si3k3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b24e967981de628999b7b1dba6958a5c816ea9e0a4ba93d8b6e91aa3dff087c6"
+              },
+              "finishedAt": "2026-12-04T08:52:51.202Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx8qx3t8-0u1px-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d61c984d9043c810275384ccf4d7b67e8a3a2a714c7898ae2fa8d12b3dd43eba"
+              },
+              "finishedAt": "2026-12-04T08:52:51.467Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx8qx40h-c9ekj-1",
+              "build": {
+                "kind": "tree",
+                "hash": "19d5bbf910babfcdc2189dab563b592de7c823590d6739a67657eef900e8fb42"
+              },
+              "finishedAt": "2026-12-04T08:52:51.824Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx99zvkw-3dphqg",
+          "role": "BACKEND",
+          "at": "2026-12-04T17:46:53.788Z",
+          "evidence": []
+        }
+      ]
     },
     {
       "requirementId": "EX-2",
@@ -273,8 +402,113 @@
         "D-CASES",
         "D-EVENTS"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx7z1nra-kacp4b",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:52:38.250Z",
+          "evidence": [
+            {
+              "runId": "mx7z5q4z-udlpl-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1324a922cd8a8ba3818448deb05115663a74a84ebd86d6722da3fcf53cb5c70c"
+              },
+              "finishedAt": "2026-12-03T19:55:44.553Z",
+              "exitCode": 0,
+              "caseId": "brif-neset-ispolnyaemyy-orakul",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7z5v7p-pdz36-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1324a922cd8a8ba3818448deb05115663a74a84ebd86d6722da3fcf53cb5c70c"
+              },
+              "finishedAt": "2026-12-03T19:55:51.004Z",
+              "exitCode": 0,
+              "caseId": "novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7z611o-wk4ry-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1324a922cd8a8ba3818448deb05115663a74a84ebd86d6722da3fcf53cb5c70c"
+              },
+              "finishedAt": "2026-12-03T19:55:58.577Z",
+              "exitCode": 0,
+              "caseId": "brif-bez-tseli-pechataet-missing",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7z4hco-7dty06",
+          "role": "TESTER",
+          "at": "2026-12-03T19:54:49.972Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx80ihq0-l3ageo",
+          "role": "",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mx8qx3od-si3k3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b24e967981de628999b7b1dba6958a5c816ea9e0a4ba93d8b6e91aa3dff087c6"
+              },
+              "finishedAt": "2026-12-04T08:52:51.202Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx8qx3t8-0u1px-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d61c984d9043c810275384ccf4d7b67e8a3a2a714c7898ae2fa8d12b3dd43eba"
+              },
+              "finishedAt": "2026-12-04T08:52:51.467Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx8qx40h-c9ekj-1",
+              "build": {
+                "kind": "tree",
+                "hash": "19d5bbf910babfcdc2189dab563b592de7c823590d6739a67657eef900e8fb42"
+              },
+              "finishedAt": "2026-12-04T08:52:51.824Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "requirementId": "EX-3",
@@ -287,8 +521,98 @@
         "D-EVENTS",
         "D-VIEWS"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx7z6kjm-uhye07",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:56:27.183Z",
+          "evidence": [
+            {
+              "runId": "mx7zaqie-c2ri2-1",
+              "build": {
+                "kind": "tree",
+                "hash": "c6c815c90096773c55c38ba2ab38c53e137da69324931ab7134f02cbdbca50af"
+              },
+              "finishedAt": "2026-12-03T19:59:38.234Z",
+              "exitCode": 0,
+              "caseId": "neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7zav45-lxl0v-1",
+              "build": {
+                "kind": "tree",
+                "hash": "c6c815c90096773c55c38ba2ab38c53e137da69324931ab7134f02cbdbca50af"
+              },
+              "finishedAt": "2026-12-03T19:59:44.164Z",
+              "exitCode": 0,
+              "caseId": "nepolnyy-razryv-otkazyvaet-break-incomplete-i-nichego-ne-pis",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7zazg0-5rx54-1",
+              "build": {
+                "kind": "tree",
+                "hash": "c6c815c90096773c55c38ba2ab38c53e137da69324931ab7134f02cbdbca50af"
+              },
+              "finishedAt": "2026-12-03T19:59:49.785Z",
+              "exitCode": 0,
+              "caseId": "signal-razryva-viden-vladeltsu-v-proektsii-i-paneli",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7z9g4l-5lixqq",
+          "role": "TESTER",
+          "at": "2026-12-03T19:58:42.374Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx80ihq0-l3ageo",
+          "role": "",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mx8qx3t8-0u1px-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d61c984d9043c810275384ccf4d7b67e8a3a2a714c7898ae2fa8d12b3dd43eba"
+              },
+              "finishedAt": "2026-12-04T08:52:51.467Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx8qx40h-c9ekj-1",
+              "build": {
+                "kind": "tree",
+                "hash": "19d5bbf910babfcdc2189dab563b592de7c823590d6739a67657eef900e8fb42"
+              },
+              "finishedAt": "2026-12-04T08:52:51.824Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "requirementId": "EX-4",
@@ -299,12 +623,180 @@
         "D-CASES",
         "D-VIEWS"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx7zbl7o-23ob3k",
+          "role": "BACKEND",
+          "at": "2026-12-03T20:00:21.488Z",
+          "evidence": [
+            {
+              "runId": "mx7zippy-wyi9p-1",
+              "build": {
+                "kind": "tree",
+                "hash": "ee78dcf93aca397a7cb6bb73127a619e8969699b18b537b469b27c0945348613"
+              },
+              "finishedAt": "2026-12-03T20:05:50.465Z",
+              "exitCode": 0,
+              "caseId": "polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7zivi2-1ckev-1",
+              "build": {
+                "kind": "tree",
+                "hash": "ee78dcf93aca397a7cb6bb73127a619e8969699b18b537b469b27c0945348613"
+              },
+              "finishedAt": "2026-12-03T20:05:58.007Z",
+              "exitCode": 0,
+              "caseId": "metriki-skhodimosti-vidny-v-index-json-i-paneli",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7zj9s5-h22vc-1",
+              "build": {
+                "kind": "tree",
+                "hash": "ee78dcf93aca397a7cb6bb73127a619e8969699b18b537b469b27c0945348613"
+              },
+              "finishedAt": "2026-12-03T20:06:16.457Z",
+              "exitCode": 0,
+              "caseId": "izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7zghhj-cznygi",
+          "role": "TESTER",
+          "at": "2026-12-03T20:04:10.074Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8qo34t-adgn6s",
+          "role": "BACKEND",
+          "at": "2026-12-04T08:55:59.753Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8r2k7r-uicu28",
+          "role": "TESTER",
+          "at": "2026-12-04T08:57:11.795Z",
+          "evidence": [
+            {
+              "runId": "mx8r5o45-ep43m-1",
+              "build": {
+                "kind": "tree",
+                "hash": "65c159216197bd34aba2223e1c24d061f488ed037c2610f5a5f814d1565d472a"
+              },
+              "finishedAt": "2026-12-04T08:59:31.302Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-4-pokryvaet-mutatsiyu-metriki-i-retsept-navyk",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx9b03mi-cl14y-1",
+              "build": {
+                "kind": "tree",
+                "hash": "781f84d3460b669a4ff0bedf518cdbac31fe8293f4d7970bbcff97705cef318d"
+              },
+              "finishedAt": "2026-12-04T18:15:03.805Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-ex-4-pokryvaet-mutatsiyu-metriki-i-retsept-navyk",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx80w2yn-jm3c3p",
+          "role": "BACKEND",
+          "at": "2026-12-04T08:59:50.062Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9ahn8x-m3mxcy",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:00:42.853Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9ajm2f-jgm93m",
+          "role": "DEVOPS",
+          "at": "2026-12-04T18:02:14.699Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9asxja-i4i1hf",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:09:29.368Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9aung9-2nqkl5",
+          "role": "TESTER",
+          "at": "2026-12-04T18:10:49.641Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9avzd7-vl0b40",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:11:51.652Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9ax1u5-o1e79b",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:12:41.499Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9b0oe8-30r2e6",
+          "role": "DEVOPS",
+          "at": "2026-12-04T18:15:30.720Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9b4dku-b9h4mu",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:18:23.381Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9b58mm-k6ru0w",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:19:03.644Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9b71et-eg3srw",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:20:27.606Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9blbp6-ol69ni",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:31:34.080Z",
+          "evidence": []
+        }
+      ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "d5f0b48f38ea89b9309dbcafd0b06aa326f7cfdc227eb65adf86e7ab160b5d0f",
+  "fingerprint": "b6e662ba4dc534aec24756b7c185b009140e5cf02ac73f4a9d741108eefa26d0",
   "history": [
     {
       "revision": 1,
@@ -313,6 +805,350 @@
       "action": "create",
       "status": "ready",
       "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:43:26.942Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7ypl5f-ru1ihq -> EX-1"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T19:45:55.638Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7ypl5f-ru1ihq -> EX-1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-03T19:46:35.744Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-03T19:46:37.859Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-03T19:46:45.066Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-03T19:46:49.024Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7ypl5f-ru1ihq -> EX-1"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-03T19:47:19.317Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7ypl5f-ru1ihq -> EX-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-03T19:50:12.790Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7yyixg-tnv9wc -> EX-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-03T19:52:22.715Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: nabor-instrumentov-roli-vyvoditsya-iz-raboty-profil-bez-inst/mx7z0r3k-2anwb-1 -> EX-1, klyuchevoy-instrument-bez-servisa-ili-klyucha-ne-montiruetsy/mx7z0wt7-sg183-1 -> EX-1, proverka-lovit-rol-s-instrumentom-bez-klyucha/mx7z11g0-w9rcr-1 -> EX-1"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-03T19:52:38.250Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7z1nra-kacp4b -> EX-2"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-03T19:53:54.081Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7z1nra-kacp4b -> EX-2"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-03T19:54:49.972Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7z4hco-7dty06 -> EX-2"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-03T19:56:14.926Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: brif-neset-ispolnyaemyy-orakul/mx7z5q4z-udlpl-1 -> EX-2, novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5v7p-pdz36-1 -> EX-2, brif-bez-tseli-pechataet-missing/mx7z611o-wk4ry-1 -> EX-2"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-03T19:56:27.183Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7z6kjm-uhye07 -> EX-3"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-03T19:58:42.374Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7z9g4l-5lixqq -> EX-3"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-03T20:00:05.527Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaqie-c2ri2-1 -> EX-3, nepolnyy-razryv-otkazyvaet-break-incomplete-i-nichego-ne-pis/mx7zav45-lxl0v-1 -> EX-3, signal-razryva-viden-vladeltsu-v-proektsii-i-paneli/mx7zazg0-5rx54-1 -> EX-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-03T20:00:21.488Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7zbl7o-23ob3k -> EX-4"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-03T20:04:10.074Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7zghhj-cznygi -> EX-4"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-03T20:06:31.805Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zippy-wyi9p-1 -> EX-4, metriki-skhodimosti-vidny-v-index-json-i-paneli/mx7zivi2-1ckev-1 -> EX-4, izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj9s5-h22vc-1 -> EX-4"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-03T20:33:44.019Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80ihq0-l3ageo -> EX-1"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-04T08:52:55.344Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qwy90-8h215-1 -> EX-1 (failed), odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qx3od-si3k3-1 -> EX-1 (failed), odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qx3t8-0u1px-1 -> EX-1 (failed), odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1 -> EX-1 (failed); proven: init-execution/EX-1"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-04T08:54:20.725Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-04T08:54:20.740Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qx3od-si3k3-1 -> EX-2 (failed); proven: init-execution/EX-2"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-04T08:54:20.747Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-04T08:54:20.772Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qx3t8-0u1px-1 -> EX-2 (failed), odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qx3t8-0u1px-1 -> EX-3 (failed); proven: init-execution/EX-3"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-04T08:54:20.794Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1 -> EX-2 (failed), odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1 -> EX-3 (failed)"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-04T08:55:59.753Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8qo34t-adgn6s -> EX-4"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-04T08:57:11.795Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8r2k7r-uicu28 -> EX-4"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-04T08:59:50.062Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> EX-4"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-04T08:59:58.055Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-ex-4-pokryvaet-mutatsiyu-metriki-i-retsept-navyk/mx8r5o45-ep43m-1 -> EX-4 (failed); proven: init-execution/EX-4"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-04T17:46:53.788Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx99zvkw-3dphqg -> EX-1"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-04T18:00:42.853Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9ahn8x-m3mxcy -> EX-4"
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-04T18:02:14.699Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9ajm2f-jgm93m -> EX-4"
+    },
+    {
+      "revision": 35,
+      "at": "2026-12-04T18:09:29.368Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9asxja-i4i1hf -> EX-4"
+    },
+    {
+      "revision": 36,
+      "at": "2026-12-04T18:10:49.641Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9aung9-2nqkl5 -> EX-4"
+    },
+    {
+      "revision": 37,
+      "at": "2026-12-04T18:11:51.652Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9avzd7-vl0b40 -> EX-4"
+    },
+    {
+      "revision": 38,
+      "at": "2026-12-04T18:12:41.499Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9ax1u5-o1e79b -> EX-4"
+    },
+    {
+      "revision": 39,
+      "at": "2026-12-04T18:15:30.720Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9b0oe8-30r2e6 -> EX-4"
+    },
+    {
+      "revision": 40,
+      "at": "2026-12-04T18:18:23.381Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9b4dku-b9h4mu -> EX-4"
+    },
+    {
+      "revision": 41,
+      "at": "2026-12-04T18:19:03.644Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9b58mm-k6ru0w -> EX-4"
+    },
+    {
+      "revision": 42,
+      "at": "2026-12-04T18:20:27.606Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9b71et-eg3srw -> EX-4"
+    },
+    {
+      "revision": 43,
+      "at": "2026-12-04T18:21:46.180Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-ex-4-pokryvaet-mutatsiyu-metriki-i-retsept-navyk/mx9b03mi-cl14y-1 -> EX-4 (failed)"
+    },
+    {
+      "revision": 44,
+      "at": "2026-12-04T18:31:34.080Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9blbp6-ol69ni -> EX-4"
     }
   ]
 }

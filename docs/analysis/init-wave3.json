@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-wave3",
-  "rev": 2,
+  "rev": 55,
   "status": "ready",
   "createdAt": "2026-12-02T18:19:32.447Z",
-  "updatedAt": "2026-12-02T21:00:48.292Z",
+  "updatedAt": "2026-12-04T16:26:56.679Z",
   "updatedBy": "agent",
   "title": "INIT-WAVE3: приоритет, полосы, смена требования, миграции и живой оракул",
   "requestedSolution": "Пять подтверждённых решений волны 3–4 (ARCH-INCIDENT-1, ARCH-LANE-1, ARCH-CHANGE-1, ARCH-MIGRATION-1, ARCH-CASE-1) и их реализация задачами B5–B19, B10–B11.",
@@ -65,8 +65,14 @@
         "агент без цитаты владельца получает отказ на incident и severity",
         "после вытеснения чекпоинт есть, файл свободен, hotfix стартовал, resume называет чекпоинт"
       ],
-      "status": "planned",
-      "capability": "владелец проводит аварию вперёд работы, и работа уступает место с сохранённым состоянием, а не теряется"
+      "status": "proven",
+      "capability": "владелец проводит аварию вперёд работы, и работа уступает место с сохранением состояния, а не теряется",
+      "build": {
+        "kind": "tree",
+        "hash": "472af17d8bde01962930d1915a0199afee66269f9d4715f663174b891570d65b"
+      },
+      "provenAt": "2026-12-03T18:48:12.771Z",
+      "criteriaHash": "6bcaed656089427f81b60331d6f6f650393be23c08de04e8d115397f8008c95b"
     },
     {
       "id": "W-2",
@@ -78,8 +84,14 @@
         "правка docs/cases в invariant-диффе эскалирует; на пустой библиотеке invariant отказывает",
         "класс, объявленный легче фактического диффа, отклоняется при закрытии"
       ],
-      "status": "planned",
-      "capability": "владелец меняет требования и рефакторит, не теряя следов и не оставляя кейсов против исчезнувших критериев"
+      "status": "proven",
+      "capability": "владелец меняет требования и рефакторит, не теряя следов и не оставляя кейсы против исчезнувших критериев",
+      "build": {
+        "kind": "tree",
+        "hash": "2f7e1b63df45c8af0b0744d8ef81625beea8f851ff603ae4ecaa85ccc5cea6f3"
+      },
+      "provenAt": "2026-12-04T08:50:31.547Z",
+      "criteriaHash": "2aefc063ab255c8b878b75d55b51cb40cc33cecc440e1d9f14e549de4f358b0d"
     },
     {
       "id": "W-3",
@@ -90,8 +102,52 @@
         "красный живой прогон на текущем отпечатке ставит violated и даёт одну дельту корню",
         "кейс с внутренней поверхностью отклоняется линтом"
       ],
-      "status": "planned",
-      "capability": "владелец видит, на каких байтах и на какой сборке получено доказательство, и узнаёт о нарушении с живой сборки"
+      "status": "proven",
+      "capability": "владелец видит, на каких байтах и на какой сборке получено доказательство, и узнаёт о нарушении с живой сборки",
+      "build": {
+        "kind": "tree",
+        "hash": "19d5bbf910babfcdc2189dab563b592de7c823590d6739a67657eef900e8fb42"
+      },
+      "provenAt": "2026-12-04T08:52:51.824Z",
+      "criteriaHash": "33bfdef979b884b288e9f7082a4f17b5176bf88fa8b4cb405facba82dbb1ffba"
+    },
+    {
+      "id": "W-4",
+      "kind": "FR",
+      "text": "матрица покрытия `требование × кейс × последний прогон × сборка` как проекция + секция панели; требования с нулём кейсов и сироты видимы",
+      "acceptance": [
+        "При полном чтении панель показывает каждое требование, в том числе без зеркала; без действующего кейса оно показано как непокрытое, а выведенные и заменённые кейсы остаются видимой историей.",
+        "Прямая старая ссылка связывается только при единственном совпадении; кейсы без ссылки, с неизвестной и с неоднозначной ссылкой видны отдельно и не засчитываются в покрытие.",
+        "Панель показывает именно последний измеренный прогон и его отпечаток: сохранённую измеренную сборку, иначе отпечаток измеренных файлов при полном наборе хэшей, иначе неизвестность. Контрольный красный отличим от отказа продукта; отказ до запуска не заменяет прогон, а принятые доказательства и статус требования не меняются.",
+        "Обновление подхватывает изменившиеся входные файлы без события журнала. При отсутствии или неполноте проекции панель сообщает, что матрица недоступна, а не что кейсов нет."
+      ],
+      "status": "proven",
+      "capability": "владелец видит, у каких требований нет действующих кейсов, какие кейсы не удалось связать с требованиями и на какой сборке был последний измеренный прогон каждого кейса",
+      "newRequirementWhy": "W-3 относится к принятому доказательству и нарушению на работающей сборке; он не показывает требования без кейсов, неразрешимые связи и последний прогон независимо от принятого доказательства.",
+      "criteria": [
+        {
+          "id": "REQ-015-C01",
+          "text": "При полном чтении панель показывает каждое требование, в том числе без зеркала; без действующего кейса оно показано как непокрытое, а выведенные и заменённые кейсы остаются видимой историей."
+        },
+        {
+          "id": "REQ-015-C02",
+          "text": "Прямая старая ссылка связывается только при единственном совпадении; кейсы без ссылки, с неизвестной и с неоднозначной ссылкой видны отдельно и не засчитываются в покрытие."
+        },
+        {
+          "id": "REQ-015-C03",
+          "text": "Панель показывает именно последний измеренный прогон и его отпечаток: сохранённую измеренную сборку, иначе отпечаток измеренных файлов при полном наборе хэшей, иначе неизвестность. Контрольный красный отличим от отказа продукта; отказ до запуска не заменяет прогон, а принятые доказательства и статус требования не меняются."
+        },
+        {
+          "id": "REQ-015-C04",
+          "text": "Обновление подхватывает изменившиеся входные файлы без события журнала. При отсутствии или неполноте проекции панель сообщает, что матрица недоступна, а не что кейсов нет."
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
+      },
+      "provenAt": "2026-12-04T16:21:18.698Z",
+      "criteriaHash": "c2aabf33a3ef137f49f88f2d8f97348843a01afa73eb59d61a8f8cfdced65478"
     }
   ],
   "architecture": {
@@ -185,6 +241,7 @@
         "C-TASKBOARD"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "у строки задачи появляются class (incident|committed|improvement), severity только у incident и classBy {by, quote?}; incident обходит board_limit и получает зарезервированную полосу"
     },
     {
@@ -195,6 +252,7 @@
         "C-ANALYSIS"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "класс изменения L0/L1/L2 считается механически и перепроверяется по фактическому диффу при закрытии (class_mismatch); четвёртый класс invariant требует зелёных кейсов и запрещает правку docs/cases в диффе"
     },
     {
@@ -204,6 +262,7 @@
         "C-ANALYSIS"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "операция change (withdraw|amend|supersede|re-architect) с цитатой владельца, обход графа и один отчёт о влиянии, одно событие журнала"
     },
     {
@@ -214,6 +273,7 @@
         "C-ANALYSIS"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "прогон несёт build{kind,hash,at}; surface разрешается в существующего владельца; criterionId обязателен; живой красный прогон на текущем отпечатке ставит violated"
     },
     {
@@ -223,6 +283,7 @@
         "C-CASES"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "у контракта два регистра: behaviour (обещание владельцу, меняется только change) и implementation (внутренний, версионируется в миграции)"
     }
   ],
@@ -245,47 +306,26 @@
   ],
   "decisions": [
     {
-      "id": "ARCH-INCIDENT-1",
-      "decision": "ARCH-INCIDENT-1: у строки задачи class (incident|committed|improvement), severity только у incident, classBy {by: owner|agent, quote?}; класс и тяжесть ставит или подтверждает только владелец; incident не считается работой в полёте, получает зарезервированную полосу (≤2 incident, из них один blocker); вытеснение = чекпоинт в строку жертвы → кооперативный yield (сообщение ребенку + пауза строки) → освобождение файла (пауза снимает active) → hotfix → resume через существующий шов.",
-      "rationale": "сегодня у задачи только priority, board_limit отказывает любой новой задаче, паузы сессии харнесс не даёт; авария не входит и не вытесняет (orchestrator.mjs:465, 1227-1238, 352).",
-      "alternatives": [
-        "пауза сессии через новое поле шва — отвергнуто: харнесс такого вызова не имеет",
-        "incident просто повышает priority — отвергнуто: приоритет не освобождает ни ресурс, ни очередь"
-      ]
+      "id": "ARCH-CASE-2",
+      "decision": "ARCH-CASE-1 дополняется: кейс может называть несколько критериев — в записи кейса появляется coveredCriterionIds, заполняемый из CASE_SUMMARY драйвера (где он уже есть), и admitCloseRuns берёт покрытие оттуда. criterionId остаётся первым/главным для обратной совместимости.",
+      "rationale": "Правило доказательства требует один прогон, покрывающий ВСЕ критерии требования, а схема кейса позволяла назвать только один criterionId: доказательство было невыполнимо для любого требования с двумя и более критериями (W-2 — 4, W-3 — 3, EX-1…EX-4 — по 3). Драйверы уже отдают coveredCriterionIds в CASE_SUMMARY — поле некуда было записать.",
+      "alternatives": []
     },
     {
-      "id": "ARCH-LANE-1",
-      "decision": "ARCH-LANE-1: класс изменения L0/L1/L2 выводит механический классификатор из заявленных фактов при делегировании и перепроверяет по диффу при закрытии (тяжелее заявленного — отказ class_mismatch); тяжёлый — контракт, схема, миграция, безопасность, деньги, форма журнала, ARCH-*, профиль; лёгкая полоса L0 — одна задача и proof без записи анализа, инициативы, ARCH- и независимого тестера; глубина записи масштабируется классом; корень сам только читает, исполняющие проверки делегирует.",
-      "rationale": "класс сегодня объявляет сам вызывающий, и проверка видит только объявленное (orchestrator.mjs:524, 1163).",
-      "alternatives": [
-        "классификатор — архитектор на каждую задачу — дорого и не механически",
-        "тяжесть по размеру диффа — отвергнуто: одна строка схемы тяжелее десяти строк копирайта"
-      ]
+      "id": "ARCH-CASE-2-ALT",
+      "decision": "Отклонено: складывать покрытие из нескольких кейсов. Это снимает требование «один прогон на все критерии» и ослабляет доказательство до суммы частичных прогонов — ровно то, что ARCH-EVIDENCE-1 запрещает.",
+      "rationale": "Сумма частичных прогонов не доказывает связного поведения: каждая половина может быть истинна на своей версии кода.",
+      "alternatives": []
     },
     {
-      "id": "ARCH-CHANGE-1",
-      "decision": "ARCH-CHANGE-1: операция change (withdraw|amend|supersede|re-architect) на поверхности записи анализа с обязательной дословной цитатой владельца и expectedRev; одна ревизия и одно событие журнала kind=change; граф требование→инициатива→задачи→кейсы→контракты обходит сервис и выдаёт сгенерированный отчёт о влиянии; открытые трассированные задачи → needs-rebrief с чекпоинтом, кейсы с исчезнувшим критерием → superseded и вне живой регрессии; продолжение блокирует существующий analysis_stale.",
-      "rationale": "сегодня смена требования — upsert с новым текстом плюс ручные task_update, граф не обходится, кейсы остаются verified против исчезнувшего критерия, следов изменения нет (analysis.mjs:328, 347, 429, 445).",
+      "id": "ARCH-COVERAGE-1",
+      "decision": "Целевой контракт в docs/ARCHITECTURE.md:46–48 и на странице карты case-coverage. Ядро состояния владеет отдельной производной матрицей state/views/coverage.json; панель загружает её по запросу. Запись анализа владеет статусом, долгом и принятым доказательством; библиотека кейсов владеет последним сохранённым измерением и единственным исходником расчёта отпечатка его файлов. Пакеты анализа и ядра используют автоматически сверяемые копии исходника без загрузки другого плагина.",
+      "rationale": "Строки выводятся по всем требованиям, а не по кейсам; связь через analysisRef сохраняет требования без зеркала, однозначность старых ссылок не приписывает чужой кейс. Инвариант: показываем только отпечаток того же прогона и не принимаем его за доказательство. Проверка: независимый кейс панели и штатной генерации на прежнем и новом продукте; сверка копий перед упаковкой и при make verify, проверка разрешения импортов из отдельных архивов. Откат: убрать чтение новой проекции из панели, затем её генерацию и копию общего расчёта; входы, принятые прогоны, журнал и форматы прежних проекций не мигрируют.",
       "alternatives": [
-        "оставить ручной набор вызовов — отвергнуто: не гарантирует полноты графа и одного события, первым забывается кейс"
-      ]
-    },
-    {
-      "id": "ARCH-MIGRATION-1",
-      "decision": "ARCH-MIGRATION-1: четвёртый класс invariant допускается только при измеренно зелёных кейсах затронутых требований до начала, без правки docs/cases в диффе и без смены criteriaHash; на пустой библиотеке отказ invariant_unproven; у контрактов два регистра behaviour|implementation, поведенческий меняется только операцией change; strangler по умолчанию, big-bang только решением владельца с откатом и зелёной библиотекой до cutover; одна инициатива и один ARCH- на миграцию; cutover сериализуется контрактом (contract_busy).",
-      "rationale": "рефакторинг и переспецификация сегодня неразличимы, docs/cases можно править в том же диффе (orchestrator.mjs:1163; baseline: 0 кейсов, EMPTY_SUITE).",
-      "alternatives": [
-        "invariant без предусловия, библиотеку прогоним после — отвергнуто: пустая или красная библиотека доказывает ничего",
-        "big-bang по умолчанию — цена отката выше выигрыша"
-      ]
-    },
-    {
-      "id": "ARCH-CASE-1",
-      "decision": "ARCH-CASE-1: прогон пишет build{kind: tree|build, hash, at} — sha256 по отсортированным путь+содержимое с нормализацией и записанным алгоритмом; surface разрешается в существующего владельца (allow-лист пресета, компонент §2 или команда GUIDE), реестр не создаётся, линт в make verify; criterionId обязателен при записи и называет существующий критерий; case_run --live исполняет против работающего развёртывания и пишет отпечаток запуска; обязательный прогон после apply и перезапуска; красный живой прогон на текущем отпечатке ставит violated и даёт одну дельту корню, proven из живого прогона не ставится; выведенные кейсы вне регрессии.",
-      "rationale": "прогон не доказывает, какие байты проверены (head и dirty, runner.mjs:242-243), публичность поверхности никто не проверяет, живой регрессии нет.",
-      "alternatives": [
-        "хэш из git rev-parse HEAD — не видит рабочее дерево",
-        "помечать violated прямо из зеркала кейса — второй писатель статуса требования"
+        "Встраивать матрицу в index.json или cases.json — отклонено: меняет прежние форматы и заставляет каждое открытие панели читать матрицу.",
+        "Собирать матрицу в панели или из принятых доказательств — отклонено: панель повторяет разрешение связей, а поздний неуспешный прогон исчезает за прежним доказательством.",
+        "Загружать чужое хранилище или необязательную службу для отпечатка — отклонено: нарушает границу пакетов или теряет расчёт при штатной генерации вне харнесса.",
+        "Поддерживать две ручные реализации расчёта — отклонено: одинаковые данные со временем могут дать разные отпечатки."
       ]
     }
   ],
@@ -313,12 +353,110 @@
       "dataIds": [
         "D-EVENTS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mx6m19np-m73yna",
           "role": "BACKEND",
           "at": "2026-12-02T21:00:48.292Z",
+          "evidence": [
+            {
+              "runId": "mx7wqvwj-4ynt0-1",
+              "build": {
+                "kind": "tree",
+                "hash": "472af17d8bde01962930d1915a0199afee66269f9d4715f663174b891570d65b"
+              },
+              "finishedAt": "2026-12-03T18:48:12.771Z",
+              "exitCode": 0,
+              "caseId": "stroka-zadachi-neset-klass-tyazhest-i-classby-v-proektsii",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7wqixu-ztcz8a",
+          "role": "TESTER",
+          "at": "2026-12-03T18:48:00.122Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7wsp3c-9qiawf",
+          "role": "BACKEND",
+          "at": "2026-12-03T18:49:47.456Z",
+          "evidence": [
+            {
+              "runId": "mx7wxqn4-n8yyd-1",
+              "build": {
+                "kind": "tree",
+                "hash": "472af17d8bde01962930d1915a0199afee66269f9d4715f663174b891570d65b"
+              },
+              "finishedAt": "2026-12-03T18:52:30.000Z",
+              "exitCode": 0,
+              "caseId": "avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            },
+            {
+              "runId": "mx7x92a6-yrem2-1",
+              "build": {
+                "kind": "tree",
+                "hash": "c334bfdc64199d4747f166179f433e50c75c2eb0391bfbdbe69d57d674e17e1d"
+              },
+              "finishedAt": "2026-12-03T19:02:20.905Z",
+              "exitCode": 0,
+              "caseId": "vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7x96bo-xe0oj-1",
+              "build": {
+                "kind": "tree",
+                "hash": "c334bfdc64199d4747f166179f433e50c75c2eb0391bfbdbe69d57d674e17e1d"
+              },
+              "finishedAt": "2026-12-03T19:02:26.112Z",
+              "exitCode": 0,
+              "caseId": "kooperativnyy-put-vytesneniya-idet-cherez-sushchestvuyushchi",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7wv6ez-hni6f2",
+          "role": "TESTER",
+          "at": "2026-12-03T18:51:40.176Z",
+          "evidence": [
+            {
+              "runId": "mx7wxqn4-n8yyd-1",
+              "build": {
+                "kind": "tree",
+                "hash": "472af17d8bde01962930d1915a0199afee66269f9d4715f663174b891570d65b"
+              },
+              "finishedAt": "2026-12-03T18:52:30.000Z",
+              "exitCode": 0,
+              "caseId": "avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx8uaxo4-e3kr90",
+          "role": "TESTER",
+          "at": "2026-12-04T10:27:51.127Z",
           "evidence": []
         }
       ]
@@ -336,8 +474,258 @@
         "D-ANALYSIS",
         "D-CASES"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx7x9t6u-4tuw5f",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:03:05.125Z",
+          "evidence": [
+            {
+              "runId": "mx7xeqfc-xh5z8-1",
+              "build": {
+                "kind": "tree",
+                "hash": "e376c17ddc2c3e3d2fa063753b52040fc3dcd42d6d58ad6a6c9c581573fbe51b"
+              },
+              "finishedAt": "2026-12-03T19:06:45.463Z",
+              "exitCode": 0,
+              "caseId": "klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7xeuuz-88u0t-1",
+              "build": {
+                "kind": "tree",
+                "hash": "e376c17ddc2c3e3d2fa063753b52040fc3dcd42d6d58ad6a6c9c581573fbe51b"
+              },
+              "finishedAt": "2026-12-03T19:06:51.217Z",
+              "exitCode": 0,
+              "caseId": "l0-idet-legkoy-polosoy-bez-zapisi-analiza-i-keysa",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7xezes-qakkd-1",
+              "build": {
+                "kind": "tree",
+                "hash": "e376c17ddc2c3e3d2fa063753b52040fc3dcd42d6d58ad6a6c9c581573fbe51b"
+              },
+              "finishedAt": "2026-12-03T19:06:57.084Z",
+              "exitCode": 0,
+              "caseId": "put-iz-kontrakta-arkhitektury-dannykh-l2-i-bez-zapisi-analiz",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7xbndx-fbvds7",
+          "role": "TESTER",
+          "at": "2026-12-03T19:04:26.896Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7y4gxy-likmrs",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:26:56.846Z",
+          "evidence": [
+            {
+              "runId": "mx7ya73r-2m43d-1",
+              "build": {
+                "kind": "tree",
+                "hash": "fc4c290a6f1f39b05d0b803f484af08b572fac3e1c208d784da5821caae30e71"
+              },
+              "finishedAt": "2026-12-03T19:31:13.459Z",
+              "exitCode": 0,
+              "caseId": "smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7yabg7-b4eks-1",
+              "build": {
+                "kind": "tree",
+                "hash": "fc4c290a6f1f39b05d0b803f484af08b572fac3e1c208d784da5821caae30e71"
+              },
+              "finishedAt": "2026-12-03T19:31:19.110Z",
+              "exitCode": 0,
+              "caseId": "smena-trebovaniya-vozvrashchaet-otchet-o-vliyanii",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7yafz1-s4mzh-1",
+              "build": {
+                "kind": "tree",
+                "hash": "fc4c290a6f1f39b05d0b803f484af08b572fac3e1c208d784da5821caae30e71"
+              },
+              "finishedAt": "2026-12-03T19:31:25.002Z",
+              "exitCode": 0,
+              "caseId": "keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7y84ax-43dyoi",
+          "role": "TESTER",
+          "at": "2026-12-03T19:29:41.252Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7yl0tz-8tr2oj",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:39:42.195Z",
+          "evidence": [
+            {
+              "runId": "mx7yon6k-fr2hg-1",
+              "build": {
+                "kind": "tree",
+                "hash": "70284c5574c5e47b44131facec28bb4967d55386ff5d0a66c3fdf156ad047504"
+              },
+              "finishedAt": "2026-12-03T19:42:27.403Z",
+              "exitCode": 0,
+              "caseId": "refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7yor6n-p5o23-1",
+              "build": {
+                "kind": "tree",
+                "hash": "70284c5574c5e47b44131facec28bb4967d55386ff5d0a66c3fdf156ad047504"
+              },
+              "finishedAt": "2026-12-03T19:42:32.682Z",
+              "exitCode": 0,
+              "caseId": "perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7yowca-dxpqo-1",
+              "build": {
+                "kind": "tree",
+                "hash": "70284c5574c5e47b44131facec28bb4967d55386ff5d0a66c3fdf156ad047504"
+              },
+              "finishedAt": "2026-12-03T19:42:39.305Z",
+              "exitCode": 0,
+              "caseId": "izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7ymokz-ylqdyl",
+          "role": "TESTER",
+          "at": "2026-12-03T19:40:59.773Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7ztkal-tvn7zx",
+          "role": "BACKEND",
+          "at": "2026-12-03T20:14:20.445Z",
+          "evidence": [
+            {
+              "runId": "mx7zysw6-9uane-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1b6e87456bb4e86f5b39b98950210c2abeeae144bb311e0634f9dc97b32e516e"
+              },
+              "finishedAt": "2026-12-03T20:18:21.006Z",
+              "exitCode": 0,
+              "caseId": "invariantnaya-migratsiya-trebuet-zelenogo-keysa-i-tekh-zhe-k",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7zyzkr-cmmqi-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1b6e87456bb4e86f5b39b98950210c2abeeae144bb311e0634f9dc97b32e516e"
+              },
+              "finishedAt": "2026-12-03T20:18:29.725Z",
+              "exitCode": 0,
+              "caseId": "registry-kontraktov-menyayutsya-tolko-svoimi-operatsiyami",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7zz3an-w25j2-1",
+              "build": {
+                "kind": "tree",
+                "hash": "1b6e87456bb4e86f5b39b98950210c2abeeae144bb311e0634f9dc97b32e516e"
+              },
+              "finishedAt": "2026-12-03T20:18:34.439Z",
+              "exitCode": 0,
+              "caseId": "invariant-delegatsiya-ne-pravit-docs-cases",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7zxoxy-k6ma2c",
+          "role": "TESTER",
+          "at": "2026-12-03T20:17:33.705Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx80w2yn-jm3c3p",
+          "role": "BACKEND",
+          "at": "2026-12-03T20:44:18.429Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx812vzw-rybevx",
+          "role": "TESTER",
+          "at": "2026-12-03T20:49:31.189Z",
+          "evidence": [
+            {
+              "runId": "mx8qu3hi-3b9o7-1",
+              "build": {
+                "kind": "tree",
+                "hash": "2f7e1b63df45c8af0b0744d8ef81625beea8f851ff603ae4ecaa85ccc5cea6f3"
+              },
+              "finishedAt": "2026-12-04T08:50:31.547Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3",
+                "AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx8qo34t-adgn6s",
+          "role": "BACKEND",
+          "at": "2026-12-04T08:51:06.006Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8uaxo4-e3kr90",
+          "role": "TESTER",
+          "at": "2026-12-04T10:27:51.127Z",
+          "evidence": []
+        }
+      ]
     },
     {
       "requirementId": "W-3",
@@ -350,28 +738,674 @@
         "D-CASES",
         "D-VIEWS"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx7yb3ot-o2w19q",
+          "role": "BACKEND",
+          "at": "2026-12-03T19:32:04.503Z",
+          "evidence": [
+            {
+              "runId": "mx7yk7cm-yyjho-1",
+              "build": {
+                "kind": "tree",
+                "hash": "50d2f6f361e9d7ccb05ff2236dda9fcaad663a60c9f9dcc4d34571b3d5189179"
+              },
+              "finishedAt": "2026-12-03T19:39:00.245Z",
+              "exitCode": 0,
+              "caseId": "dokazatelstvo-neset-otpechatok-izmerennykh-baytov",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx7ykc6b-260tz-1",
+              "build": {
+                "kind": "tree",
+                "hash": "50d2f6f361e9d7ccb05ff2236dda9fcaad663a60c9f9dcc4d34571b3d5189179"
+              },
+              "finishedAt": "2026-12-03T19:39:06.550Z",
+              "exitCode": 0,
+              "caseId": "izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx7ykgde-38mdw-1",
+              "build": {
+                "kind": "tree",
+                "hash": "50d2f6f361e9d7ccb05ff2236dda9fcaad663a60c9f9dcc4d34571b3d5189179"
+              },
+              "finishedAt": "2026-12-03T19:39:11.975Z",
+              "exitCode": 0,
+              "caseId": "krasnyy-zhivoy-progon-perevodit-trebovanie-v-violated",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx7yhqql-cabw3i",
+          "role": "TESTER",
+          "at": "2026-12-03T19:37:27.130Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx803jbh-d34ehu",
+          "role": "BACKEND",
+          "at": "2026-12-03T20:22:05.751Z",
+          "evidence": [
+            {
+              "runId": "mx808sex-t7cq8-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d72d70c536be6aca46583b323f60b6c57f775f07f4d494a58a7926d796ec144d"
+              },
+              "finishedAt": "2026-12-03T20:26:06.969Z",
+              "exitCode": 0,
+              "caseId": "vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx808wcg-bpkho-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d72d70c536be6aca46583b323f60b6c57f775f07f4d494a58a7926d796ec144d"
+              },
+              "finishedAt": "2026-12-03T20:26:12.251Z",
+              "exitCode": 0,
+              "caseId": "publichnye-poverkhnosti-prinimayutsya-lint-nazyvaet-vinovnyk",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx8091rg-v2hy4-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d72d70c536be6aca46583b323f60b6c57f775f07f4d494a58a7926d796ec144d"
+              },
+              "finishedAt": "2026-12-03T20:26:19.277Z",
+              "exitCode": 0,
+              "caseId": "novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx8070tm-hh0vik",
+          "role": "TESTER",
+          "at": "2026-12-03T20:24:48.457Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx80f70q-w455z3",
+          "role": "BACKEND",
+          "at": "2026-12-03T20:31:10.247Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8p3639-flopc0",
+          "role": "BACKEND",
+          "at": "2026-12-04T08:01:35.136Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8qo34t-adgn6s",
+          "role": "BACKEND",
+          "at": "2026-12-04T08:45:50.694Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8qti3q-v2pgx6",
+          "role": "TESTER",
+          "at": "2026-12-04T08:50:03.395Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx80ihq0-l3ageo",
+          "role": "",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mx8qx40h-c9ekj-1",
+              "build": {
+                "kind": "tree",
+                "hash": "19d5bbf910babfcdc2189dab563b592de7c823590d6739a67657eef900e8fb42"
+              },
+              "finishedAt": "2026-12-04T08:52:51.824Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx8uaxo4-e3kr90",
+          "role": "TESTER",
+          "at": "2026-12-04T10:27:51.127Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "W-4",
+      "processId": "P-W3-T",
+      "componentId": "C-STATE",
+      "contractIds": [
+        "CT-CASE"
+      ],
+      "dataIds": [
+        "D-ANALYSIS",
+        "D-CASES",
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx8umwpl-gcqwpz",
+          "role": "BACKEND",
+          "at": "2026-12-04T15:51:13.528Z",
+          "evidence": [
+            {
+              "runId": "mx96xr3p-ptpjt-1",
+              "build": {
+                "kind": "tree",
+                "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
+              },
+              "finishedAt": "2026-12-04T16:21:18.698Z",
+              "exitCode": 0,
+              "caseId": "matritsa-pokrytiya-trebovanie-bez-keysa-nerazreshimye-ssylki",
+              "coveredCriterionIds": [
+                "REQ-015-C01",
+                "REQ-015-C02",
+                "REQ-015-C03",
+                "REQ-015-C04"
+              ]
+            },
+            {
+              "runId": "mx971rb2-09mq3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
+              },
+              "finishedAt": "2026-12-04T16:24:25.466Z",
+              "exitCode": 0,
+              "caseId": "c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre",
+              "coveredCriterionIds": [
+                "REQ-015-C01",
+                "REQ-015-C02",
+                "REQ-015-C03",
+                "REQ-015-C04"
+              ]
+            },
+            {
+              "runId": "mx972ydl-8a0sr-1",
+              "build": {
+                "kind": "tree",
+                "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
+              },
+              "finishedAt": "2026-12-04T16:25:21.404Z",
+              "exitCode": 0,
+              "caseId": "c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi",
+              "coveredCriterionIds": [
+                "REQ-015-C01",
+                "REQ-015-C02",
+                "REQ-015-C03",
+                "REQ-015-C04"
+              ]
+            },
+            {
+              "runId": "mx9744o2-4i7rt-1",
+              "build": {
+                "kind": "tree",
+                "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
+              },
+              "finishedAt": "2026-12-04T16:26:16.075Z",
+              "exitCode": 0,
+              "caseId": "c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa",
+              "coveredCriterionIds": [
+                "REQ-015-C01",
+                "REQ-015-C02",
+                "REQ-015-C03",
+                "REQ-015-C04"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx96ire7-leci0m",
+          "role": "TESTER",
+          "at": "2026-12-04T16:09:36.233Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx96vuh9-iefri8",
+          "role": "TESTER",
+          "at": "2026-12-04T16:19:46.756Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx970ffs-8vwpsm",
+          "role": "TESTER",
+          "at": "2026-12-04T16:23:20.565Z",
+          "evidence": []
+        }
+      ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "16df3652b3f6593eb59bac3610076b44731a6a73d892e57127ff8e2e29fff7fb",
+  "fingerprint": "91bb677f15e03c800f91c59210677af2209ceebb4501e57a9a69d338f5b43195",
   "history": [
     {
-      "revision": 1,
-      "at": "2026-12-02T18:19:32.447Z",
+      "revision": 6,
+      "at": "2026-12-03T18:51:40.176Z",
       "editedBy": "agent",
-      "action": "create",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7wv6ez-hni6f2 -> W-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-03T19:01:49.205Z",
+      "editedBy": "agent",
+      "action": "upsert",
       "status": "ready",
       "summary": ""
     },
     {
-      "revision": 2,
-      "at": "2026-12-02T21:00:48.292Z",
+      "revision": 8,
+      "at": "2026-12-03T19:02:00.139Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mx6m19np-m73yna -> W-1"
+      "summary": "task-mx7wv6ez-hni6f2 -> W-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-03T19:02:47.958Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x92a6-yrem2-1 -> W-1, kooperativnyy-put-vytesneniya-idet-cherez-sushchestvuyushchi/mx7x96bo-xe0oj-1 -> W-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-03T19:03:05.125Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7x9t6u-4tuw5f -> W-2"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-03T19:04:26.896Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7xbndx-fbvds7 -> W-2"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-03T19:07:17.117Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeqfc-xh5z8-1 -> W-2, l0-idet-legkoy-polosoy-bez-zapisi-analiza-i-keysa/mx7xeuuz-88u0t-1 -> W-2, put-iz-kontrakta-arkhitektury-dannykh-l2-i-bez-zapisi-analiz/mx7xezes-qakkd-1 -> W-2"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-03T19:26:56.846Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7y4gxy-likmrs -> W-2"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-03T19:29:41.252Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7y84ax-43dyoi -> W-2"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-03T19:31:44.422Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mx7ya73r-2m43d-1 -> W-2, smena-trebovaniya-vozvrashchaet-otchet-o-vliyanii/mx7yabg7-b4eks-1 -> W-2, keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yafz1-s4mzh-1 -> W-2"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-03T19:32:04.503Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7yb3ot-o2w19q -> W-3"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-03T19:37:27.130Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7yhqql-cabw3i -> W-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-03T19:39:27.819Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mx7yk7cm-yyjho-1 -> W-3, izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7ykc6b-260tz-1 -> W-3, krasnyy-zhivoy-progon-perevodit-trebovanie-v-violated/mx7ykgde-38mdw-1 -> W-3"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-03T19:39:42.195Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7yl0tz-8tr2oj -> W-2"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-03T19:40:59.773Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7ymokz-ylqdyl -> W-2"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-03T19:42:58.960Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mx7yon6k-fr2hg-1 -> W-2, perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mx7yor6n-p5o23-1 -> W-2, izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7yowca-dxpqo-1 -> W-2"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-03T20:14:20.445Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7ztkal-tvn7zx -> W-2"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-03T20:17:33.705Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7zxoxy-k6ma2c -> W-2"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-03T20:18:53.407Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: invariantnaya-migratsiya-trebuet-zelenogo-keysa-i-tekh-zhe-k/mx7zysw6-9uane-1 -> W-2 (failed), registry-kontraktov-menyayutsya-tolko-svoimi-operatsiyami/mx7zyzkr-cmmqi-1 -> W-2 (failed), invariant-delegatsiya-ne-pravit-docs-cases/mx7zz3an-w25j2-1 -> W-2 (failed)"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-03T20:22:05.751Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx803jbh-d34ehu -> W-3"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-03T20:24:48.457Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8070tm-hh0vik -> W-3"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-03T20:26:39.913Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808sex-t7cq8-1 -> W-3 (failed), publichnye-poverkhnosti-prinimayutsya-lint-nazyvaet-vinovnyk/mx808wcg-bpkho-1 -> W-3 (failed), novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mx8091rg-v2hy4-1 -> W-3 (failed)"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-03T20:31:10.247Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80f70q-w455z3 -> W-3"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-03T20:44:18.429Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> W-2"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-03T20:47:00.699Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> W-2"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-03T20:49:31.189Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx812vzw-rybevx -> W-2"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-04T08:01:16.470Z",
+      "editedBy": "agent",
+      "action": "migrate",
+      "status": "draft",
+      "summary": "migrated the 0.1.29 semantic fingerprint to the current schema; impacts: 1"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-04T08:01:18.654Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-04T08:01:35.136Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8p3639-flopc0 -> W-3"
+    },
+    {
+      "revision": 35,
+      "at": "2026-12-04T08:05:02.306Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> W-2"
+    },
+    {
+      "revision": 36,
+      "at": "2026-12-04T08:45:50.694Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8qo34t-adgn6s -> W-3"
+    },
+    {
+      "revision": 37,
+      "at": "2026-12-04T08:50:03.395Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8qti3q-v2pgx6 -> W-3"
+    },
+    {
+      "revision": 38,
+      "at": "2026-12-04T08:51:06.006Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8qo34t-adgn6s -> W-2"
+    },
+    {
+      "revision": 39,
+      "at": "2026-12-04T08:51:25.071Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8qu3hi-3b9o7-1 -> W-2 (failed); proven: init-wave3/W-2"
+    },
+    {
+      "revision": 40,
+      "at": "2026-12-04T08:53:49.642Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8qo34t-adgn6s -> W-3"
+    },
+    {
+      "revision": 41,
+      "at": "2026-12-04T08:54:20.782Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 42,
+      "at": "2026-12-04T08:54:20.795Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1 -> EX-2 (failed), odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1 -> EX-3 (failed), odin-progon-w-3-pokryvaet-otpechatok-krasnyy-progon-i-poverk/mx8qx40h-c9ekj-1 -> W-3 (failed); proven: init-wave3/W-3"
+    },
+    {
+      "revision": 43,
+      "at": "2026-12-04T09:23:25.379Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> W-2"
+    },
+    {
+      "revision": 44,
+      "at": "2026-12-04T09:24:38.513Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> W-2"
+    },
+    {
+      "revision": 45,
+      "at": "2026-12-04T09:30:57.862Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx80w2yn-jm3c3p -> W-2"
+    },
+    {
+      "revision": 46,
+      "at": "2026-12-04T10:27:51.127Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8uaxo4-e3kr90 -> W-1, W-2, W-3"
+    },
+    {
+      "revision": 47,
+      "at": "2026-12-04T10:32:37.854Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: W-4 added; impacts: 2"
+    },
+    {
+      "revision": 48,
+      "at": "2026-12-04T10:42:17.498Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: W-2 changed; impacts: 1"
+    },
+    {
+      "revision": 49,
+      "at": "2026-12-04T10:44:11.832Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: W-1 changed, W-2 changed"
+    },
+    {
+      "revision": 50,
+      "at": "2026-12-04T15:51:13.528Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8umwpl-gcqwpz -> W-4"
+    },
+    {
+      "revision": 51,
+      "at": "2026-12-04T16:02:56.394Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8umwpl-gcqwpz -> W-4"
+    },
+    {
+      "revision": 52,
+      "at": "2026-12-04T16:09:36.233Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx96ire7-leci0m -> W-4"
+    },
+    {
+      "revision": 53,
+      "at": "2026-12-04T16:19:46.756Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx96vuh9-iefri8 -> W-4"
+    },
+    {
+      "revision": 54,
+      "at": "2026-12-04T16:23:20.565Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx970ffs-8vwpsm -> W-4"
+    },
+    {
+      "revision": 55,
+      "at": "2026-12-04T16:26:56.679Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: matritsa-pokrytiya-trebovanie-bez-keysa-nerazreshimye-ssylki/mx96xr3p-ptpjt-1 -> W-4 (failed), c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx971rb2-09mq3-1 -> W-4 (failed), c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx972ydl-8a0sr-1 -> W-4 (failed), c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9744o2-4i7rt-1 -> W-4 (failed); proven: init-wave3/W-4"
     }
   ]
 }

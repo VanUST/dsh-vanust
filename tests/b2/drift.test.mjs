@@ -83,6 +83,9 @@ async function waitForEvent(file) {
 test('AC-1: readiness records one start event with the loaded profile hash, plugin versions and UTC time', async (t) => {
   const home = temp(t, 'b2-home-')
   const cwd = temp(t, 'b2-ws-')
+  // The start event now resolves the ledger from the project root (ARCH-LOCATION-1), so the
+  // fixture names the two project signs; only the fixture changes, the assertion does not.
+  mkdirSync(join(cwd, 'profile'), { recursive: true })
   const profileHash = sha('profile-at-launch')
   installed(t, home, { profileHash, pluginVersions: { '@cc/a': '1.0.0', '@cc/b': '2.0.0' } })
   env(t, {

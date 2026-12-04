@@ -10,6 +10,8 @@ Production path: plugins/analysis/analysis.mjs (ANALYSIS_POLICY) and plugins/ana
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'запись проверяет поведение', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

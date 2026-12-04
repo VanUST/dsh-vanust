@@ -464,6 +464,63 @@ Never print a credential: do not read or echo \`$DSH_HOME/.credentials.yaml\`, \
  */
 export const BOARD_WIP_LIMIT = 10
 
+/**
+ * THE CHANGE CLASS IS COUNTED, NOT TAKEN ON THE CALLER'S WORD (ARCH-CHANGE-1).
+ * A change is L2 when its diff touches a contract, the architecture, or data; L0 when it is a
+ * single local file with none of those; L1 otherwise. The scope names the planned diff, and an
+ * architectureImpact declaration is itself an L2 signal. A declared class that disagrees with
+ * this answer is refused (change_class_mismatch) - it is never silently raised or lowered.
+ */
+const CONTRACT_OR_DATA_PATH = [
+  /^docs\/ARCHITECTURE\.md$/,
+  /^docs\/TERMINOLOGY\.md$/,
+  /^docs\/GUIDE\.md$/,
+  /^docs\/analysis\//,
+  /^state\//,
+  /(^|\/)package\.json$/,
+  /(^|\/)(schema|schemas|migrations?|contracts?)(\/|\.|$)/i,
+  /\.d\.ts$/,
+  /openapi/i,
+]
+
+export function computeChangeClass({ scope, files, architectureImpact } = {}) {
+  if (architectureImpact === true) return 'L2'
+  const list = (Array.isArray(files) ? files : (Array.isArray(scope) ? scope : []))
+    .filter((entry) => typeof entry === 'string')
+    .map((entry) => entry.trim().replace(/^\/+/, ''))
+    .filter((entry) => entry !== '' && !entry.includes(' '))
+  // A path-less scope says nothing about a local edit; the safe answer is L1, never L0.
+  if (list.some((entry) => CONTRACT_OR_DATA_PATH.some((pattern) => pattern.test(entry)))) return 'L2'
+  // A directory is not a one-file paint: only a single FILE is L0.
+  if (list.length === 1 && !list[0].endsWith('/')) return 'L0'
+  return 'L1'
+}
+
+
+
+/**
+ * PREEMPTION WITHOUT LOSS (ARCH-LANE-1). An incident takes the lane from the work that is
+ * running: every other active task in the chat is paused through the taskboard, which
+ * interrupts its linked child (the harness has no session pause) and writes a checkpoint:
+ * the step reached, the done and remaining steps and the result so far. Resume continues from
+ * that row; the steps and result are never cleared. Returns the pause outcomes for the caller.
+ */
+export function preemptActiveWork(taskboard, cwd, { chatId, parentSessionId, incidentId }) {
+  const rows = (typeof taskboard.list === 'function' ? taskboard.list(cwd, { chatId }) : []) ?? []
+  const outcomes = []
+  for (const row of rows) {
+    if (row === null || typeof row !== 'object') continue
+    if (row.id === incidentId) continue
+    if (String(row.class ?? 'committed') === 'incident') continue
+    if (String(row.status ?? '') !== 'active') continue
+    const outcome = taskboard.pause(cwd, { id: row.id, parentSessionId, chatId, actor: 'orchestrator' })
+    outcomes.push({ id: row.id, outcome })
+  }
+  return outcomes
+}
+
+
+
 /** The orchestrator-specific part: roles, delegation and the task ledger claim. */
 export const ROOT_POLICY = `## Orchestration policy (deployment)
 
@@ -651,6 +708,42 @@ function requiredOutputSection(preset) {
   throw new Error('delegate_task: the required-output map (plugins/delegation-brief/lib/required-output.mjs) is not installed; @cc/dsh-delegation-brief must be installed next to @cc/dsh-orchestrator')
 }
 
+/**
+ * THE EXECUTABLE ORACLE (REQ-012 / EX-2). A brief says how the result is measured BEFORE the
+ * code exists: the caller's `oracle` (a command or a check), or, when it gave none, the
+ * acceptance criteria as the checks the executor must run and quote. An empty oracle is named
+ * as missing, never silently omitted.
+ */
+export function oracleSection(task, input = {}) {
+  const explicit = typeof input.oracle === 'string' ? input.oracle.trim() : (typeof task?.oracle === 'string' ? task.oracle.trim() : '')
+  if (explicit !== '') return 'Oracle (run this and quote command, output and exit code):\n- ' + explicit + '\n'
+  const acceptance = Array.isArray(task?.acceptance) ? task.acceptance.map((entry) => typeof entry === 'string' ? entry : entry?.text).filter((entry) => typeof entry === 'string' && entry.trim() !== '') : []
+  return 'Oracle (run this and quote command, output and exit code):\n' +
+    (acceptance.length === 0 ? '- MISSING: no command and no acceptance criterion; the task has no measurable goal\n' : acceptance.map((entry) => '- measure: ' + entry).join('\n') + '\n')
+}
+
+/** The measurable-goal gate: no oracle and no acceptance criterion means no delegation. */
+/**
+ * The invariant class may not edit the oracle it is measured against (ARCH-MIGRATION-1 / B19):
+ * a scope under docs/cases is refused before a task row exists.
+ */
+export function invariantScopeRefusal(scope) {
+  const paths = (Array.isArray(scope) ? scope : [])
+    .filter((entry) => typeof entry === 'string')
+    .map((entry) => entry.trim().replace(/^\/+/, ''))
+    .filter((entry) => entry === 'docs/cases' || entry.startsWith('docs/cases/'))
+  if (paths.length === 0) return null
+  return { ok: false, code: 'invariant_cases_edit', message: 'delegate_task: an invariant migration may not edit docs/cases (' + paths.join(', ') + '); the cases are the oracle it is measured against, not part of the migration' }
+}
+
+export function oracleRefusal(input, task = {}) {
+  const explicit = typeof input?.oracle === 'string' ? input.oracle.trim() : ''
+  const acceptance = Array.isArray(task?.acceptance) ? task.acceptance : (Array.isArray(input?.acceptance) ? input.acceptance : [])
+  const criteria = Array.isArray(task?.criteria) ? task.criteria : (Array.isArray(input?.criteria) ? input.criteria : [])
+  if (explicit !== '' || acceptance.length > 0 || criteria.length > 0) return null
+  return { ok: false, code: 'oracle_required', message: 'delegate_task: this task has no measurable goal; pass oracle (the command or check that measures the result) or at least one acceptance criterion' }
+}
+
 export function renderBrief(task, input, limit = 20000, extra = {}) {
   const list = (label, values) => {
     const entries = Array.isArray(values) ? values.filter((value) => typeof value === 'string' && value.trim() !== '') : []
@@ -665,6 +758,7 @@ ${list('Scope (you may touch)', task.scope)}
 ${list('Non-scope (do not touch)', task.nonScope)}
 ${list('Inputs', input.inputs)}
 ${list('Acceptance (the orchestrator decides)', task.acceptance.map((entry) => entry.text))}
+${oracleSection(task, input)}
 ${contractBlock(task)}
 ${typeof extra.carryForward === 'string' && extra.carryForward.trim() !== '' ? `\n${extra.carryForward}\n` : ''}
 ${requiredOutputSection(preset)}
@@ -1126,6 +1220,13 @@ export function isRootAgent(agent) {
  * @param config - Raw plugin config.
  */
 export function apply(ctx, config = {}) {
+  // ONE CLASSIFIER FOR DELEGATION AND CLOSE (ARCH-LANE-1 / B20): the taskboard reads this
+  // service at close instead of keeping a second list of contract/data paths.
+  try {
+    ctx.provide('changeClass', { classify: (input) => computeChangeClass(input) })
+  } catch {
+    // A composition without provide (a proof harness) still gets the delegation gate below.
+  }
   const provider = typeof config.provider === 'string' && config.provider !== '' ? config.provider : 'spawn'
   const childProvider = typeof config.childProvider === 'string' && config.childProvider !== '' ? config.childProvider : 'deepseek-official'
   const childModel = typeof config.childModel === 'string' && config.childModel !== '' ? config.childModel : 'deepseek-flash'
@@ -1144,6 +1245,7 @@ export function apply(ctx, config = {}) {
       scope: { type: 'array', items: { type: 'string' }, description: 'What the child may touch. Entries are claimed as paths (a file with its extension, a directory with its trailing slash; prose after the path is ignored), and delegate_task refuses a scope that collides with an active task\'s file.' },
       nonScope: { type: 'array', items: { type: 'string' }, description: 'What the child must not touch, with the reason.' },
       acceptance: { type: 'array', items: { type: 'string' }, description: 'How you will judge the result.' },
+      oracle: { type: 'string', description: 'The executable oracle: the command or check that measures the result, quoted in the brief before any code is written. Required when no acceptance criterion is given (oracle_required).' },
       verification: { type: 'string', enum: ['proof', 'case', 'independent'], description: 'P2 verification level for the task the child owns. proof: the child runs the product and quotes it (L0). case: proof plus one case when the behaviour is worth pinning (L1). independent: another preset writes and runs the acceptance case against a wrong-product red, and every criterion must be covered (L2, or a risk trigger: contract, data, architecture, security, money, migration, concurrency). Default proof: the standard is proportional, not a full cycle for every task.' },
       criteria: { type: 'array', items: { type: 'object', properties: { id: { type: 'string', description: 'Stable id, for example AC-1.' }, text: { type: 'string', description: 'One checkable sentence.' } }, additionalProperties: false, description: 'Acceptance criteria with stable ids. A bare string gets AC-n. Required for level independent: without criteria there is nothing for a case to cover.' } },
       constraints: { type: 'array', items: { type: 'string' }, description: 'Standing rules the work must obey (no new dependency, no schema change, keep the public CLI). Rendered into the child brief with the rest of the contract.' },
@@ -1160,7 +1262,7 @@ export function apply(ctx, config = {}) {
       forceRole: { type: 'boolean', description: 'Allow a role name that resembles an existing one. Use only for a genuinely different specialty; naming the work with the existing role is almost always right.' },
       cwd: { type: 'string', description: 'Optional working directory; inherits the parent cwd.' },
       priority: { type: 'string', enum: ['low', 'normal', 'high'], description: 'Task priority.' },
-      class: { type: 'string', enum: ['incident', 'committed', 'improvement'], description: 'Incident bypasses board_limit and holds the reserved lane (two incidents, one blocker); only the owner or an agent carrying the owner\'s verbatim quote may set it. Omit for committed work.' },
+      class: { type: 'string', enum: ['incident', 'committed', 'improvement', 'invariant'], description: 'Incident bypasses board_limit and holds the reserved lane (two incidents, one blocker); only the owner or an agent carrying the owner\'s verbatim quote may set it. Omit for committed work.' },
       severity: { type: 'string', enum: ['blocker', 'major', 'minor'], description: 'Only with class incident; one blocker in the lane.' },
       classBy: { type: 'object', additionalProperties: false, properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } }, description: 'Who set the class: {by:"owner"} or {by:"agent", quote:<owner verbatim words>}.' },
       changeClass: { type: 'string', enum: ['L0', 'L1', 'L2'], description: 'Proportional analysis gate. L0 = a question or a local fix with no contract/architecture change and no Analysis Record; L1 = a contained feature inside the existing components; L2 = a cross-component, contract or data change. L1/L2 need analysisId + requirementIds and a ready record; L0 passes without one. When the analysis service is not mounted this is ignored (legacy behaviour).' },
@@ -1355,19 +1457,53 @@ export function apply(ctx, config = {}) {
         || args.requirementIds !== undefined
         || args.architectureImpact === true
       const legacyAttach = attachId !== '' && args.legacyAttach === true && !explicitAttach
-
       // ANALYSIS BEFORE DECOMPOSITION, AND ONLY WHEN THE SERVICE IS MOUNTED.
       // The analysis row is deliberately NOT in `inject`: a composition without it must keep
       // the legacy delegation behaviour, so the gate is looked up here and skipped when absent.
       // A refusal happens BEFORE any taskboard write: "no task row and no child" is the only
       // answer that cannot leave work in flight. L0 is answered by the gate without reading a
       // record, which is what keeps a local fix proportional.
+      // THE CLASS IS COUNTED BEFORE THE GATE READS A RECORD. A declared class is compared
+      // with the scope-derived answer; a mismatch is named and nothing is written.
+      const computedClass = computeChangeClass({ scope: args.scope, architectureImpact: args.architectureImpact === true })
+      const scopeNamesPaths = Array.isArray(args.scope) && args.scope.some((entry) => typeof entry === 'string' && entry.trim() !== '' && !entry.trim().includes(' '))
+      if (scopeNamesPaths && typeof args.changeClass === 'string' && args.changeClass !== computedClass) {
+        return {
+          ok: false,
+          code: 'change_class_mismatch',
+          message: `delegate_task: the declared changeClass ${args.changeClass} does not match the diff: ${computedClass}. ` +
+            (computedClass === 'L2'
+              ? 'The scope touches a contract, the architecture or data; declare L2 and carry an Analysis Record.'
+              : computedClass === 'L0'
+                ? 'A single local file with no contract or data change is L0: one task and a proof run, no record.'
+                : 'The scope is contained work: declare L1.'),
+          declared: args.changeClass,
+          computed: computedClass,
+        }
+      }
       let analysisGate
       let analysisService
       try {
         analysisService = ctx.get('analysis')
       } catch {
         analysisService = undefined
+      }
+      // INVARIANT MIGRATIONS (ARCH-MIGRATION-1 / B19): the class is admitted only with measured
+      // green cases for the affected requirements and with no docs/cases edit in the diff. Both
+      // refusals happen before a task row or a child exists.
+      if (args.class === 'invariant' && attachId === '' && legacyAttach === false) {
+        const caseEdit = invariantScopeRefusal(args.scope)
+        if (caseEdit !== null) return caseEdit
+        if (analysisService === undefined || typeof analysisService.invariant !== 'function') {
+          return { ok: false, code: 'invariant_unproven', message: 'delegate_task: an invariant migration needs measured green cases, but the analysis service is not mounted; no task was created' }
+        }
+        const measured = analysisService.invariant(taskCwd, {
+          initiative: typeof args.analysisId === 'string' ? args.analysisId.trim() : '',
+          requirementIds: Array.isArray(args.requirementIds) ? args.requirementIds : [],
+        })
+        if (measured?.ok !== true) {
+          return { ok: false, code: measured?.code === 'invariant_unproven' ? 'invariant_unproven' : 'invariant_unproven', message: typeof measured?.message === 'string' ? measured.message : 'delegate_task: the invariant migration has no measured green case; no task was created' }
+        }
       }
       if (analysisService !== undefined && typeof analysisService.gate === 'function') {
         const gated = analysisService.gate(taskCwd, {
@@ -1492,6 +1628,12 @@ export function apply(ctx, config = {}) {
       // Tasks belong to a chat now, so a task id from somebody else's board is refused
       // here, before a child is started against work this chat cannot see.
       let task
+      // The same oracle predicate (oracleRefusal) reads a NEW task from the call and an ATTACH
+      // from its row; the path only decides where the state comes from.
+      if (attachId === '' && legacyAttach === false) {
+        const newOracleGap = oracleRefusal(args, { acceptance: args.acceptance, criteria: args.criteria })
+        if (newOracleGap !== null) return newOracleGap
+      }
       if (attachId !== '') {
         const existing = taskboard.get(taskCwd, attachId)
         if (existing === undefined) throw new Error(`delegate_task: no task "${attachId}" in this workspace`)
@@ -1507,6 +1649,10 @@ export function apply(ctx, config = {}) {
           throw new Error(`delegate_task: task "${attachId}" already belongs to role "${existing.role}"; delegate it to that role or open a new task`)
         }
         refuseScopeCollision(existing.scope, existing.id)
+        // THE ORACLE GATE READS THE ROW, NOT THE CALL PATH (REQ-012 / EX-2). An attach to a
+        // row with no oracle, no acceptance and no criteria is refused exactly like a new task.
+        const attachedOracleGap = oracleRefusal(args, { acceptance: existing.acceptance, criteria: existing.criteria })
+        if (attachedOracleGap !== null) return attachedOracleGap
         const updated = taskboard.update(taskCwd, {
           id: existing.id,
           expectedRevision: existing.revision,
@@ -1556,6 +1702,7 @@ export function apply(ctx, config = {}) {
           chatId,
           priority: args.priority,
           ...(typeof args.class === 'string' ? { class: args.class } : {}),
+          ...(typeof args.changeClass === 'string' ? { changeClass: args.changeClass } : {}),
           ...(typeof args.severity === 'string' ? { severity: args.severity } : {}),
           ...(args.classBy !== null && typeof args.classBy === 'object' ? { classBy: args.classBy } : {}),
           // THE BASIS OF THE TASK. The board refuses a row that implements no requirement and
@@ -1610,6 +1757,13 @@ export function apply(ctx, config = {}) {
         })
         throw new Error(`delegate_task: subagent provider "${provider}" cannot select a preset, so the child would inherit the orchestrator tool set; use a provider that supports agentPreset`)
       }
+
+      // AN INCIDENT PREEMPTS THE ACTIVE WORK AFTER THE ROW EXISTS, and the pause writes the
+      // checkpoint the interrupted child resumes from. No new start path: pause interrupts the
+      // linked child through the same runtime, and resume is a new turn on the durable session.
+      const preempted = args.class === 'incident'
+        ? preemptActiveWork(taskboard, taskCwd, { chatId, parentSessionId: parent.id, incidentId: task.id })
+        : []
 
       // THE TASK IS TRACED BEFORE THE CHILD EXISTS. The Analysis Record is the only trace
       // store (the taskboard stays a lifecycle ledger), so the delegating path writes the

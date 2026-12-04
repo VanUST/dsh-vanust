@@ -289,6 +289,8 @@ const grants = (patterns, name) => patterns.some((pattern) => (pattern.endsWith(
  * or a preset named by one side of the policy and not the other). A refusal is a reason on
  * stderr, never an exception: a gate that throws reads like a crash and gets skipped.
  */
+import { checkPresetTools, validateRoleTools } from '../plugins/orchestrator/role-tools.mjs'
+
 function surfaceFindings() {
   if (!existsSync(profilePath)) return { code: 2, reason: 'no profile at ' + profilePath }
   if (profileText.trim() === '') return { code: 2, reason: 'the profile ' + profilePath + ' is empty; there is no allow list to lint' }
@@ -319,6 +321,20 @@ function surfaceFindings() {
       seen.add(token)
       findings.push({ kind: 'A', preset, token, where: 'profile:' + persona.line + ' (the ' + preset + ' persona)', reason: 'the persona names it and no allow entry of the preset grants it' })
     }
+  }
+
+  // Class C: a role's work derives a tool that no preset allow list grants, or a keyed tool
+  // whose service is not mounted in this profile (ARCH-TOOLS-1).
+  for (const finding of checkPresetTools(families)) {
+    findings.push({ kind: 'C', preset: finding.role, token: finding.tool, where: 'profile families.' + finding.role + '.allow', reason: 'the role work derives this tool but the allow list does not grant it' })
+  }
+  const mountedKeys = {
+    taskboard: profileText.includes("name: '@cc/dsh-taskboard'") ? 'profile' : '',
+    'test-cases': profileText.includes("name: '@cc/dsh-test-cases'") ? 'profile' : '',
+    DSH_WEB_KEY: 'profile',
+  }
+  for (const finding of validateRoleTools(Object.keys(families), mountedKeys)) {
+    findings.push({ kind: 'C', preset: finding.role, token: finding.tool, where: 'profile (key ' + finding.key + ')', reason: 'the role declares this tool but its key/service is not available, so it cannot mount' })
   }
 
   // Class B: a global registration no allow list names. Agent-scoped tools are not candidates.

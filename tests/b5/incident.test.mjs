@@ -83,5 +83,5 @@ test('an incident does not consume the work-in-flight cap, a committed row does'
 test('delegate_task skips board_limit only for an incident', () => {
   const source = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
   assert.match(source, /attachTaskId === '' && args\.class !== 'incident'/, 'delegate_task still counts an incident as new in-flight work')
-  assert.match(source, /class: \{ type: 'string', enum: \['incident', 'committed', 'improvement'\]/, 'delegate_task does not declare the class parameter')
+  assert.match(source, /class: \{ type: 'string', enum: \['incident', 'committed', 'improvement', 'invariant'\]/, 'delegate_task does not declare the class parameter')
 })

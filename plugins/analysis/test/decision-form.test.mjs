@@ -81,7 +81,7 @@ const decisionWarnings = (report) => (Array.isArray(report?.findings) ? report.f
 
 test('a decision without a rejected alternative is a warning, and the record stays ready', async () => {
   const { call } = await harness()
-  const created = await call('analysis_upsert', { initiative: 'decision-form', patch: readyRecord({ status: 'ready' }) })
+  const created = await call('analysis_upsert', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, initiative: 'decision-form', patch: readyRecord({ status: 'ready' }) })
   assert.equal(created.ok, true, JSON.stringify(created))
 
   // The warning is part of the CHECK REPORT, not a console line.
@@ -107,7 +107,7 @@ test('a decision without a rejected alternative is a warning, and the record sta
   assert.equal(decisionWarnings(created.readiness).length, 1, JSON.stringify(created.readiness?.findings))
 
   // ── a decision that names the rejected alternative is not warned about ─────────────────────
-  const named = await call('analysis_upsert', {
+  const named = await call('analysis_upsert', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     initiative: 'decision-form-named',
     patch: readyRecord({
       status: 'ready',

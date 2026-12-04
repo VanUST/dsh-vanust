@@ -159,11 +159,13 @@ verify:
 	node scripts/check-portability.mjs
 	node scripts/check-boundaries.mjs --check
 	node scripts/check-documentation.mjs
+	node scripts/check-prompt-budget.mjs
 	node scripts/check-glossary.mjs
 	node scripts/check-role-table.mjs
 	node scripts/check-prompt-playbooks.mjs
 	node scripts/schema-lint.mjs
 	node scripts/check-preset-configs.mjs
+	node scripts/lint-case-surfaces.mjs
 	node scripts/audit-preset-composition.mjs --surface-lint
 	node scripts/context-budget.mjs
 	node scripts/harness-identity-guard.mjs --check

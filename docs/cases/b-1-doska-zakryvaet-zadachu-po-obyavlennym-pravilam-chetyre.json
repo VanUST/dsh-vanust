@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "id": "b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre",
+  "title": "B-1: доска закрывает задачу по объявленным правилам — четыре гейта и портируемость",
+  "requirement": "B-1 (REQ-016): доска закрывает задачу по объявленным правилам — task_update применяет объявленный changeClass, класс при закрытии считается по изменениям самой задачи, гейт критериев засчитывает criterionId или coveredCriterionIds, shellResolution всегда требует совпадающий пресет, а владелец зоны разрешает запись своим инструментом и accept-task передаёт резолюцию.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-board-gates.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-board-gates.mjs",
+  "steps": [],
+  "expected": "Один прогон драйвера: тесты close-gates, batch-gate, accept-task-shell и check-portability проходят; CASE_SUMMARY называет все пять критериев B-1 (REQ-016-C01..C05); exit 0. На копии HEAD d83fa9be без правки тесты трёх гейтов падают, exit 1, а портируемость проходит.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/package.json",
+      "sha256": "bc00d8743c6fb20f0a197d2723f97dc373abbd8b1918dd9e4c02d2b6c1967b19"
+    },
+    {
+      "path": "plugins/test-cases/package.json",
+      "sha256": "e3a1691cc0a864b0466e8e788b552f789b275e11f78c2e5f79ce064566207931"
+    },
+    {
+      "path": "plugins/orchestrator/package.json",
+      "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+    }
+  ],
+  "linkedTaskId": "task-mx97px9d-fhmhu8",
+  "criterionId": "REQ-016-C01",
+  "coveredCriterionIds": [
+    "REQ-016-C01",
+    "REQ-016-C02",
+    "REQ-016-C03",
+    "REQ-016-C04",
+    "REQ-016-C05"
+  ],
+  "reqId": "REQ-016",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "87439aea5936faa81309a2fa0433621fc5e8e94e107c45c4a92beba02b8b2e1d",
+  "failsWhen": "Доска закрывает задачу не по объявленным правилам: task_update не применяет changeClass, класс считается по чужой работе в дереве, гейт критериев не засчитывает coveredCriterionIds, shellResolution проходит без совпадающего пресета, или accept-task не передаёт резолюцию владельца зоны.",
+  "trigger": "Закрыть задачу через task_close: с объявленным классом L1 при чужой L2-работе в дереве; с критерием, названным только в coveredCriterionIds; без совпадающего пресета; с резолюцией владельца зоны через accept-task.",
+  "oracle": "state/req/REQ-016.md, критерии B-1; plugins/taskboard/test/close-gates.test.mjs, plugins/test-cases/test/batch-gate.test.mjs, plugins/orchestrator/test/accept-task-shell.test.mjs, scripts/check-portability.mjs",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T16:44:00.000Z: закрытие задачи с объявленным классом, критерием в coveredCriterionIds, shell-резолюцией владельца зоны — реальные пути закрытия; копия HEAD d83fa9be воспроизводит отказ.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T16:44:00.000Z",
+  "revision": 6,
+  "createdAt": "2026-12-04T16:44:19.539Z",
+  "updatedAt": "2026-12-04T16:51:29.040Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T16:44:24.079Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T16:44:31.666Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T16:44:31.666Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "B-1: доска закрывает задачу по объявленным правилам — четыре гейта и портируемость",
+        "requirement": "B-1 (REQ-016): доска закрывает задачу по объявленным правилам — task_update применяет объявленный changeClass, класс при закрытии считается по изменениям самой задачи, гейт критериев засчитывает criterionId или coveredCriterionIds, shellResolution всегда требует совпадающий пресет, а владелец зоны разрешает запись своим инструментом и accept-task передаёт резолюцию.",
+        "expected": "Один прогон драйвера: тесты close-gates, batch-gate, accept-task-shell и check-portability проходят; CASE_SUMMARY называет все пять критериев B-1 (REQ-016-C01..C05); exit 0. На копии HEAD d83fa9be без правки тесты трёх гейтов падают, exit 1, а портируемость проходит.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-board-gates.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-board-gates.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx97dojm-iackwc"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T16:51:24.020Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T16:51:29.040Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx97rhp6-9chqw-1",
+      "at": "2026-12-04T16:44:24.077Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx97dojm-iackwc"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1265,
+      "commandSha256": "847a856709a0c8296760c979fe7904674cc9f58d73d488e00d5848a38ec8ccff",
+      "testHash": "87439aea5936faa81309a2fa0433621fc5e8e94e107c45c4a92beba02b8b2e1d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "3a6d7a2c38b147189185a65e189a7fb3b17bb93ef78dd1ab6fdb774fdae022da"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "0dbbe4ba8ae3dbb4908113ebf768558dfb6e50bf0a16c1f0bc84622d92d04a47"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/board-gates-old",
+      "cwdRelative": "../../../../tmp/board-gates-old",
+      "head": "ea1c4925e1d6172f304c9c60e5c7cfef8de74a10",
+      "dirty": false,
+      "stdout": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx97rhp6-9chqw-1/stdout.log",
+      "stderr": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx97rhp6-9chqw-1/stderr.log",
+      "summary": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx97rhp6-9chqw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 1,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "REQ-016-C01",
+        "REQ-016-C02",
+        "REQ-016-C03",
+        "REQ-016-C04",
+        "REQ-016-C05"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx97rn1c-u5mya-1",
+      "at": "2026-12-04T16:44:31.665Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx97dojm-iackwc"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1939,
+      "commandSha256": "847a856709a0c8296760c979fe7904674cc9f58d73d488e00d5848a38ec8ccff",
+      "testHash": "87439aea5936faa81309a2fa0433621fc5e8e94e107c45c4a92beba02b8b2e1d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "bc00d8743c6fb20f0a197d2723f97dc373abbd8b1918dd9e4c02d2b6c1967b19"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "e3a1691cc0a864b0466e8e788b552f789b275e11f78c2e5f79ce064566207931"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx97rn1c-u5mya-1/stdout.log",
+      "stderr": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx97rn1c-u5mya-1/stderr.log",
+      "summary": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx97rn1c-u5mya-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-016-C01",
+        "REQ-016-C02",
+        "REQ-016-C03",
+        "REQ-016-C04",
+        "REQ-016-C05"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx980hh8-i5joc-1",
+      "at": "2026-12-04T16:51:24.017Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx97px9d-fhmhu8"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1589,
+      "commandSha256": "847a856709a0c8296760c979fe7904674cc9f58d73d488e00d5848a38ec8ccff",
+      "testHash": "87439aea5936faa81309a2fa0433621fc5e8e94e107c45c4a92beba02b8b2e1d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "3a6d7a2c38b147189185a65e189a7fb3b17bb93ef78dd1ab6fdb774fdae022da"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "0dbbe4ba8ae3dbb4908113ebf768558dfb6e50bf0a16c1f0bc84622d92d04a47"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/board-gates-old",
+      "cwdRelative": "../../../../tmp/board-gates-old",
+      "head": "ea1c4925e1d6172f304c9c60e5c7cfef8de74a10",
+      "dirty": false,
+      "stdout": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980hh8-i5joc-1/stdout.log",
+      "stderr": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980hh8-i5joc-1/stderr.log",
+      "summary": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980hh8-i5joc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 1,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "REQ-016-C01",
+        "REQ-016-C02",
+        "REQ-016-C03",
+        "REQ-016-C04",
+        "REQ-016-C05"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx980kk2-7ej18-1",
+      "at": "2026-12-04T16:51:29.039Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx97px9d-fhmhu8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2621,
+      "commandSha256": "847a856709a0c8296760c979fe7904674cc9f58d73d488e00d5848a38ec8ccff",
+      "testHash": "87439aea5936faa81309a2fa0433621fc5e8e94e107c45c4a92beba02b8b2e1d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "bc00d8743c6fb20f0a197d2723f97dc373abbd8b1918dd9e4c02d2b6c1967b19"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "e3a1691cc0a864b0466e8e788b552f789b275e11f78c2e5f79ce064566207931"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980kk2-7ej18-1/stdout.log",
+      "stderr": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980kk2-7ej18-1/stderr.log",
+      "summary": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980kk2-7ej18-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-016-C01",
+        "REQ-016-C02",
+        "REQ-016-C03",
+        "REQ-016-C04",
+        "REQ-016-C05"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T16:51:24.020Z",
+    "runId": "mx980hh8-i5joc-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-board-gates.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/board-gates-old",
+    "head": "ea1c4925e1d6172f304c9c60e5c7cfef8de74a10",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx97px9d-fhmhu8"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T16:51:29.040Z",
+    "command": "node docs/cases/drivers/t-live-board-gates.mjs",
+    "exitCode": 0,
+    "runId": "mx980kk2-7ej18-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx97px9d-fhmhu8"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

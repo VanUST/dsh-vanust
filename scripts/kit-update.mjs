@@ -1138,6 +1138,9 @@ export function buildState({ items, kit, repo, harness, home, profile }) {
     version: 1,
     appliedAt: new Date().toISOString(),
     kit,
+    // The project root the launcher and the state core resolve when the server starts outside
+    // the project directory (ARCH-LOCATION-1 source 3).
+    projectRoot: kit,
     appliedHead: repo?.head ?? null,
     profile: Object.fromEntries(items.profile.filter((i) => i.hash).map((i) => [i.id, i.hash])),
     rules: Object.fromEntries(items.rules.filter((i) => i.hash).map((i) => [i.id, i.hash])),

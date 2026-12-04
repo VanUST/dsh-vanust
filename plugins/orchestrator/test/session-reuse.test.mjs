@@ -61,7 +61,7 @@ function harness({ agentRow } = {}) {
     status: 'active',
     scope: [],
     nonScope: [],
-    acceptance: [],
+    acceptance: ['the result is measured'],
   }
   const taskboard = {
     create: (cwd, input) => {

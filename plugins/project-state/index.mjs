@@ -29,7 +29,7 @@
  *   migration; `lockTimeoutMs`/`lockStaleMs` are passed through to the core.
  */
 
-import { createStateService } from './lib/core.mjs'
+import { createStateService, resolveProjectRoot } from './lib/core.mjs'
 
 export const name = '@cc/dsh-project-state'
 /** The row owns no MODEL tool; it needs the command Remote for the panel's one write. */
@@ -144,6 +144,10 @@ export function apply(ctx, config = {}) {
   }
   const service = {
     open,
+    // THE THREE-SOURCE ANSWER, published so a launch outside the project can ask before it
+    // opens a ledger. Without this delegate state-feed sees no projectRoot and writes the start
+    // event into the launch directory again.
+    projectRoot: (cwd) => resolveProjectRoot(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()),
     create: delegate('create'),
     get: delegate('get'),
     list: delegate('list'),

@@ -1,26 +1,14 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 3
-initiativesListed: 3
+initiativesWithOpenWork: 1
+initiativesListed: 1
 provenWithoutCapability: 0
 provenWithoutCapabilityListed: 0
 work:
-  - id: "init-execution"
-    title: "INIT-EXECUTION: инструментарий ролей и вычислимый оракул"
+  - id: "init-location"
+    title: "INIT-LOCATION: журнал проекта не зависит от каталога запуска"
     stage: "ready"
     confirmed: 0
-    requirements: 4
-    openTasks: []
-  - id: "init-panel"
-    title: "INIT-PANEL: панель состояния показывает требования, долг, п…"
-    stage: "ready"
-    confirmed: 0
-    requirements: 3
-    openTasks: []
-  - id: "init-wave3"
-    title: "INIT-WAVE3: приоритет, полосы, смена требования, миграции и…"
-    stage: "ready"
-    confirmed: 0
-    requirements: 3
+    requirements: 1
     openTasks: []

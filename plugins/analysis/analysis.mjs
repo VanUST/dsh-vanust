@@ -34,7 +34,7 @@
  */
 
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { createService } from './store.mjs'
+import { createService, humanFieldProblem } from './store.mjs'
 import { mirror, precheck, precheckEvidence } from './mirror.mjs'
 
 /**
@@ -351,6 +351,7 @@ export function apply(ctx, config = {}) {
       patch: { type: 'object', additionalProperties: true, description: 'Fields to create or replace. Arrays replace; businessOutcome/process/architecture/sizing/designRef merge one level.' },
       resolveImpacts: { type: 'json', description: "Optional: 'all' or an array of pending impact ids to resolve after updating the record." },
       acceptHandEdit: { type: 'boolean', description: 'Acknowledge a semantic fingerprint mismatch caused by editing the file outside analysis_upsert. Without this every write to a hand-edited record is refused.' },
+      human: { type: 'object', additionalProperties: false, description: 'Human layer required on a new record or a change of a record that has it: {what, why, status, fromYou}; at most 500 characters; linted against the generated language rules.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver of evidence_required: {reason, by: "human"}; written to the state journal.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
       allowDuplicate: { type: 'boolean', description: 'With project-state mounted, every requirement is mirrored into a REQ. A new requirement that looks like an existing REQ is refused with req_duplicate_candidates until this is true AND duplicateReview carries the reason for accepting the duplicate.' },
       duplicateReview: { type: 'string', description: 'The reason the duplicate candidates were reviewed and the new requirement is still distinct (required with allowDuplicate:true).' },
@@ -382,10 +383,13 @@ export function apply(ctx, config = {}) {
           const state = typeof core.open === 'function' ? core.open(cwd) : core
           if (typeof state.journal === 'function') await state.journal({ code: 'evidence_required', reason: String(args.waiver.reason).slice(0, 1000), by: 'human', initiative: args.initiative, requirementId: evidence.requirementId })
         }
+        const human = humanFieldProblem(args.human, cwd)
+        if (!human.ok) return human
         const result = service.upsert(cwd, {
           initiative: args.initiative,
           expectedRev: args.expectedRev,
           patch: args.patch,
+          human: args.human,
           resolveImpacts: args.resolveImpacts,
           acceptHandEdit: args.acceptHandEdit === true,
           by: args.by,
@@ -418,6 +422,61 @@ export function apply(ctx, config = {}) {
           reqMirror: mirrored,
           recordHint: 'call analysis_read for the full record',
         }
+      } catch (error) {
+        return refused(error)
+      }
+    },
+  })
+
+  const intakeTool = defineTool({
+    name: 'analysis_intake',
+    description: 'Intake from ONE owner message: action draft records a DRAFT requirement with the verbatim owner quote (no quote = refusal, no write); action confirm removes the draft flag in one operation, keeps the quote and mirrors the REQ; action archive runs the auto-archive over planned requirements older than REQUIREMENT_ARCHIVE_DAYS. A draft is a record flag, not a status.',
+    parameters: {
+      initiative: { type: 'string', required: true, description: 'Analysis Record initiative.' },
+      action: { type: 'string', enum: ['draft', 'confirm', 'archive'], required: true, description: 'draft | confirm | archive.' },
+      id: { type: 'string', description: 'Draft requirement id (confirm) or the id to give the new draft.' },
+      text: { type: 'string', description: 'The owner\'s message, in the owner\'s words (draft).' },
+      quote: { type: 'string', description: 'The verbatim owner quote (draft); required and stored as source.quote.' },
+      human: { type: 'object', additionalProperties: false, description: 'Human layer for the changed record: {what, why, status, fromYou}.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
+    },
+    output: out(),
+    async execute(args, exec) {
+      const cwd = workingDir(exec.agent)
+      try {
+        if (args.action === 'archive') return service.archiveStale(cwd)
+        if (args.action === 'draft') {
+          const human = humanFieldProblem(args.human, cwd)
+          if (!human.ok) return human
+          return service.draftRequirement(cwd, { initiative: args.initiative, id: args.id, text: args.text, quote: args.quote, human: args.human })
+        }
+        if (args.action === 'confirm') {
+          const human = humanFieldProblem(args.human, cwd)
+          if (!human.ok) return human
+          const result = service.confirmRequirement(cwd, { initiative: args.initiative, id: args.id, human: args.human })
+          if (result?.ok === true && core !== undefined && core !== null) {
+            await mirror(core, { cwd, initiative: args.initiative, record: result.record })
+          }
+          return result
+        }
+        return { ok: false, code: 'intake_action_invalid', message: 'action must be draft, confirm or archive' }
+      } catch (error) {
+        return refused(error)
+      }
+    },
+  })
+
+  const clarityTool = defineTool({
+    name: 'clarity_signal',
+    description: 'Record ONE owner clarity observation: mark a record address (a file path or a requirement id) as unclear with the owner\'s verbatim quote. Appends to state/clarity.ndjson; it changes no requirement status, task or proof. Use it when the owner says a record is unclear.',
+    parameters: {
+      address: { type: 'string', required: true, description: 'The record address: docs/analysis/<id>.json, an initiative/requirement id, a case id or a task id.' },
+      quote: { type: 'string', required: true, description: 'The owner\'s verbatim words; do not paraphrase.' },
+      by: { type: 'string', description: 'Who said it: owner (default) or the root session acting on the owner\'s words.' },
+    },
+    output: out(),
+    execute(args, exec) {
+      try {
+        return service.claritySignal(workingDir(exec.agent), { address: args.address, quote: args.quote, by: args.by })
       } catch (error) {
         return refused(error)
       }
@@ -469,7 +528,45 @@ export function apply(ctx, config = {}) {
     },
   })
 
-  const tools = [readTool, upsertTool, checkTool, impactTool]
+  const changeTool = defineTool({
+    name: 'analysis_change',
+    description: 'Change one requirement in ONE atomic operation: text, criteria and status together with the owner\'s verbatim quote. Returns the impact report (tasks, cases, runs, criteria that disappear, cases whose criterion vanished and will stop being evidence) and the revision; any refusal writes nothing. proven and violated cannot be set here.',
+    parameters: {
+      initiative: { type: 'string', required: true, description: 'Initiative id.' },
+      requirementId: { type: 'string', required: true, description: 'Requirement id in the record.' },
+      expectedRev: { type: 'integer', required: true, description: 'The revision the caller read.' },
+      ownerQuote: { type: 'string', required: true, description: 'The owner\'s verbatim words that justify the change.' },
+      mode: { type: 'string', enum: ['change', 'refactor'], description: 'change (default) is a respecification: criteria may change and the requirement returns to unverified. refactor keeps the criterion set and needs green runs before and after (afterRuns).' },
+      taskId: { type: 'string', description: 'Task whose trace carries the after run (refactor); defaults to the first task with evidence.' },
+      afterRuns: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { caseId: { type: 'string' }, runId: { type: 'string' }, coveredCriterionIds: { type: 'array', items: { type: 'string' } } } }, description: 'Refactor only: the green case runs measured after the change.' },
+      text: { type: 'string', description: 'New requirement text; omit to keep it.' },
+      criteria: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { id: { type: 'string' }, text: { type: 'string' } } }, description: 'The new criteria with ids; a changed set returns the requirement to unverified.' },
+      status: { type: 'string', description: 'New status other than proven/violated; a criteria change forces unverified.' },
+      reason: { type: 'string', description: 'Optional why, recorded in the change.' },
+    },
+    output: out(),
+    execute(args, exec) {
+      try {
+        return service.change(workingDir(exec.agent), {
+          initiative: args.initiative,
+          requirementId: args.requirementId,
+          expectedRev: args.expectedRev,
+          ownerQuote: args.ownerQuote,
+          text: args.text,
+          criteria: args.criteria,
+          status: args.status,
+          reason: args.reason,
+          mode: args.mode,
+          taskId: args.taskId,
+          afterRuns: args.afterRuns,
+        })
+      } catch (error) {
+        return refused(error)
+      }
+    },
+  })
+
+  const tools = [readTool, upsertTool, intakeTool, clarityTool, checkTool, impactTool, changeTool]
   const roleSurfaces = new WeakMap()
   const syncRoleSurface = syncRoleSurfaceFor(ctx, tools, config, roleSurfaces)
   ctx.on('agent/created', ({ agent }) => {

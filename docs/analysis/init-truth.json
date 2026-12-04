@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-truth",
-  "rev": 26,
+  "rev": 34,
   "status": "ready",
   "createdAt": "2026-12-02T15:49:46.789Z",
-  "updatedAt": "2026-12-02T20:55:40.181Z",
+  "updatedAt": "2026-12-04T09:35:41.000Z",
   "updatedBy": "agent",
   "title": "INIT-TRUTH: замкнуть требование → доказательство, честные статусы, расхождение сборки, устойчивость доски",
   "requestedSolution": "Волна 1 плана «Честное состояние» (2026-12-02): A1 — решения ARCH-EVIDENCE-1 / ARCH-STATUS-1 / ARCH-DRIFT-1 и чекпоинт A владельцу; B1 — закрытие задачи пишет доказательство в трассировку требования, статусная модель с TTL и цитатой, пересчёт долга, миграция отсрочек; B2 — событие старта сервера с отпечатком, проекция расхождения, дельта в ленте состояния; B3 — панель читает новые проекции и ничего не пересчитывает; C1 — воспроизводимая причина потери строк доски на одноразовой копии; B4 — исправление по воспроизведению. Два развёртывания: D1 после волны 1, D2 в конце программы.",
@@ -260,6 +260,7 @@
         "C-ANALYSIS"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "закрытие задачи пишет доказательство в трассировку требования; требование подтверждается только измеренным пройденным кейсом; добавляются статусы violated, withdrawn, superseded и срок отсрочки"
     },
     {
@@ -270,6 +271,7 @@
         "C-ORCH"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "долг считает истёкшие отсрочки, исключает withdrawn и superseded, обязательное требование владельца агентом не откладывается"
     },
     {
@@ -281,6 +283,7 @@
         "C-SETUP"
       ],
       "change": "breaking",
+      "register": "behaviour",
       "description": "состав запущенного измеряет запускатор (DSH_LOADED_PROFILE_HASH и DSH_LOADED_PLUGINS) и передаёт процессу; процесс пишет событие старта с plugins, pluginsSource, startedAt, pid и не опрашивает загрузчик; установщик пишет kit-state; проекция сравнивает и несёт drift {status, count, changes, unmeasured, running, installed}: count только по измеренному, in-sync только при полном измерении, иначе unknown с причиной"
     }
   ],
@@ -440,6 +443,12 @@
           "role": "TESTER",
           "at": "2026-12-02T19:25:52.387Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mx7werg7-vu3bw5",
+          "role": "BACKEND",
+          "at": "2026-12-03T18:38:47.050Z",
+          "evidence": []
         }
       ]
     },
@@ -550,6 +559,24 @@
           "taskId": "task-mx6j6sw4-j8coue",
           "role": "ARCHITECT",
           "at": "2026-12-02T20:53:37.803Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7wiimy-lqi31g",
+          "role": "ARCHITECT",
+          "at": "2026-12-03T18:41:42.249Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8pess7-nr6f38",
+          "role": "DEVOPS",
+          "at": "2026-12-04T08:10:37.813Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8s9g6t-wwypnw",
+          "role": "ARCHITECT",
+          "at": "2026-12-04T09:30:50.528Z",
           "evidence": []
         }
       ]
@@ -805,6 +832,70 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx6j6sw4-j8coue -> FR-3"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-03T18:38:47.050Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7werg7-vu3bw5 -> BR-1"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-03T18:41:42.249Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7wiimy-lqi31g -> FR-3"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-04T08:10:37.813Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8pess7-nr6f38 -> FR-3"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-04T09:23:35.444Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8pess7-nr6f38 -> FR-3"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-04T09:30:50.528Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8s9g6t-wwypnw -> FR-3"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-04T09:32:52.456Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8s9g6t-wwypnw -> FR-3"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-04T09:35:28.367Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8pess7-nr6f38 -> FR-3"
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-04T09:35:41.000Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8s9g6t-wwypnw -> FR-3"
     }
   ]
 }

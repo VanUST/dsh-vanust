@@ -161,7 +161,8 @@ A monotonic `tools.guard` on every agent (root and child) refuses:
 - `task_close` for the **last outstanding** task traced to a record whose requirement is
   still `unverified`/`planned`/`violated` (a non-last task may close, and so does a close that
   carries one admissible full run — see below); for a `proven` requirement whose traced task
-  carries no evidence (`analysis_evidence_required`); for a record that is stale, hand-edited,
+  carries no evidence (a proven requirement may be closed by an additional task; planned/unverified
+  requirements still refuse `analysis_incomplete`); for a record that is stale, hand-edited,
   malformed or not ready. A `completed` record or a deferred/withdrawn/superseded requirement
   allows the close. An untraced task (L0, read-only, legacy) passes. A batch is atomic: it runs
   only when every task in it is closable, otherwise the whole call is refused with both tasks

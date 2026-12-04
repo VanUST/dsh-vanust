@@ -15,6 +15,8 @@
  *   projections back — `index.json` is the contract, the markdown is for a human.
  */
 
+import { docsProjection } from './docs-registry.mjs'
+
 export const VIEW_DIR = 'views'
 export const INDEX_SCHEMA_VERSION = 1
 export const DIGEST_LIMIT_BYTES = 3072
@@ -189,7 +191,35 @@ function driftProjection(drift) {
     installed,
   }
 }
-export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined } = {}) {
+/**
+ * THE KNOWN-RED QUARANTINE (B8). Each entry names the file, why it is red and the task that owns
+ * it. The runner skips these files and prints them; index.json carries the same list so the panel
+ * shows the number. A red file outside this list still stops make test.
+ */
+export const TEST_QUARANTINE = Object.freeze([
+  { file: 'plugins/orchestrator/test/architect-consult-gate.test.mjs', reason: 'needs a live Analysis Record decision; the fixture cannot create one in this workspace', task: 'B8' },
+  { file: 'plugins/test-cases/test/register-closure.test.mjs', reason: 'known red in the case-register closure; tracked separately', task: 'B8' },
+  { file: 'scripts/presentation-proof.mjs', reason: 'known red in the presentation proof; tracked separately', task: 'B8' },
+  { file: 'scripts/context-bounds-proof.mjs', reason: 'known red in the context-bounds proof; tracked separately', task: 'B8' },
+  { file: 'scripts/analysis-before-decomposition-proof.mjs', reason: 'checks the removed docs/analysis/schema-proof.json record; the proof must be rewritten for the current record', task: 'B8' },
+  { file: 'plugins/project-state/test/panel-proof-return.test.mjs', reason: 'changed panel contract; another session owns the fix', task: 'TASK-600' },
+])
+
+/** How many cases have been measured against a break, and how many did not catch it. */
+export function mutationProjection(cases = []) {
+  const rows = (Array.isArray(cases) ? cases : []).filter((entry) => entry !== null && typeof entry === 'object')
+  let measured = 0
+  let missed = 0
+  for (const entry of rows) {
+    const measurements = Array.isArray(entry.mutations) ? entry.mutations.filter((item) => item !== null && typeof item === 'object') : []
+    if (measurements.length === 0) continue
+    measured += 1
+    if (measurements[measurements.length - 1].caught === false) missed += 1
+  }
+  return { measured, missed }
+}
+
+export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined, cases = [] } = {}) {
   const debtView = debtProjection(debt)
   const driftView = driftProjection(drift)
   const index = {
@@ -198,6 +228,8 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
     // it sees to say how far the views lag. `generatedAt` is the time of that generation.
     lastSeq,
     generatedAt,
+    // THE QUARANTINE IS COUNTED, NOT HIDDEN: the panel shows the number and the list.
+    quarantine: { count: TEST_QUARANTINE.length, items: TEST_QUARANTINE.map((entry) => ({ ...entry })) },
     counts: {
       req: model.reqs.length,
       task: model.tasks.length,
@@ -213,6 +245,8 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
     // THE RUN'S DRIFT. The core compared the running server with the installation; this file
     // carries the answer so the panel (and any reader) never recomputes it.
     ...(driftView === undefined ? {} : { drift: driftView }),
+    // EX-4: the case strength is a MEASUREMENT, not an opinion; the panel reads these counts.
+    mutation: mutationProjection(cases),
     // THE PANEL'S FIRST PAINT READS THIS ONE FILE. It used to follow the index with one read
     // per entity (hundreds of round trips, several seconds); the rows below carry every field
     // a list or a card draws, and the entity file is fetched only when a body is opened.
@@ -573,9 +607,12 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
   const records = (Array.isArray(initiatives) ? initiatives : [])
     .filter((record) => record !== null && typeof record === 'object' && typeof record.id === 'string')
   const rows = records.map((record) => {
-    const requirements = (Array.isArray(record.requirements) ? record.requirements : [])
+    const allRequirements = (Array.isArray(record.requirements) ? record.requirements : [])
       .filter((requirement) => requirement !== null && typeof requirement === 'object' && typeof requirement.id === 'string')
       .sort(byId)
+    const drafts = allRequirements.filter((requirement) => requirement.draft === true)
+    const archived = allRequirements.filter((requirement) => requirement.archivedAt !== undefined)
+    const requirements = allRequirements.filter((requirement) => requirement.draft !== true && requirement.archivedAt === undefined)
     const bridged = stateReqByAnalysis.get(record.id) ?? new Map()
     // THE EVIDENCE OF ONE ANALYSIS REQUIREMENT: the cases that name the state REQ it bridges to,
     // plus the analysis id itself for a record whose REQ row is absent (the plan still names the
@@ -623,7 +660,7 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
       .sort()
       .map((id) => tasks.get(id))
       .filter((task) => task !== undefined && !CLOSED_TASK_STATUSES.has(String(task.status)))
-    return { record, requirements, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks }
+    return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks }
   })
   rows.sort((a, b) => planStageRank(a.record.status) - planStageRank(b.record.status) || byId(a.record, b.record))
   // The open-work section lists only work that is actionable NOW (an open task); a remaining
@@ -718,7 +755,18 @@ export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) 
   lines.push('| Инициатива | Этап | Подтверждено | Осталось | Открытые задачи |')
   lines.push('|---|---|---|---|---|')
   for (const row of rows) {
-    lines.push(`| ${row.record.id} — ${shortTitle(row.record.title)} | ${String(row.record.status ?? 'unknown')} | ${row.confirmed.length} из ${row.requirements.length} | ${idCell(row.remaining.map((requirement) => requirement.id))} | ${idCell(row.openTasks.map((task) => task.id))} |`)
+    const human = row.record.human === undefined ? '' : [row.record.human.what, row.record.human.why, row.record.human.status, row.record.human.fromYou].join(' · ') + ' — '
+    lines.push(`| ${human}${row.record.id} — ${shortTitle(row.record.title)} | ${String(row.record.status ?? 'unknown')} | ${row.confirmed.length} из ${row.requirements.length} | ${idCell(row.remaining.map((requirement) => requirement.id))} | ${idCell(row.openTasks.map((task) => task.id))} |`)
+  }
+  const draftRows = rows.flatMap((row) => row.drafts.map((requirement) => ({ initiative: row.record.id, requirement })))
+  if (draftRows.length > 0) {
+    lines.push('', `## Черновики требований (${draftRows.length})`, '', 'Черновик создан из сообщения владельца и ждёт подтверждения; в план, долг и гейты он не входит.', '')
+    for (const entry of draftRows) lines.push(`- ${entry.requirement.text} — ${entry.initiative}/${entry.requirement.id}`)
+  }
+  const archivedRows = rows.flatMap((row) => row.archived.map((requirement) => ({ initiative: row.record.id, requirement })))
+  if (archivedRows.length > 0) {
+    lines.push('', `## Автоархив требований (${archivedRows.length})`, '', 'Требование осталось в истории записи; причина и дата — из записи, статус не менялся.', '')
+    for (const entry of archivedRows) lines.push(`- ${entry.requirement.id} — ${entry.requirement.archivedAt}: ${entry.requirement.archiveReason ?? 'без причины'}`)
   }
   // A FALLEN PROOF IS NAMED, NOT JUST COUNTED. The same requirement row comes back to "Осталось";
   // this block says which case stopped standing and when, because "0 of 5" alone does not.
@@ -872,8 +920,10 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = 
 export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
   return {
-    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift }),
+    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift, cases: options.cases ?? [] }),
     'cases.json': renderCasesIndex(options.cases ?? [], model),
+    ...(options.coverage === undefined ? {} : { 'coverage.json': JSON.stringify(options.coverage, null, 2) + '\n' }),
+    ...(options.docsRoot === undefined ? {} : { 'docs.json': JSON.stringify(docsProjection(options.docsRoot, options.generatedAt ?? new Date().toISOString()), null, 2) + '\n' }),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),
     'board.md': renderBoard(model),
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),

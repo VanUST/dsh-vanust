@@ -87,6 +87,8 @@ export const REQUIRED_OUTPUT = {
  * The general form: the shape every brief has when the preset is unknown or has no row.
  * It is the brief's fallback, not the acceptance rule — the rule lives in CHILD_POLICY.
  */
+export const OWNER_SUMMARY = 'OWNER SUMMARY (итог · что дальше · что нужно от владельца)'
+
 export const GENERAL_REQUIRED_OUTPUT = [
   'Summary — at most ten lines, the outcome first.',
   'Evidence — the commands you ran, their output and exit codes, and the files you changed. A claim without evidence is not a result.',
@@ -110,6 +112,15 @@ export function requiredOutputFor(preset) {
  */
 export function requiredOutputSection(preset) {
   const row = requiredOutputFor(preset)
+  if (row !== null) {
+    return `## Required output
+
+${[OWNER_SUMMARY, ...row.sections].map((section) => '- ' + section).join('\n')}
+
+${
+      row.note === undefined ? '' : 'Note: ' + row.note
+    }`.trimEnd()
+  }
   if (row === null) return `## Required output
 
 ${GENERAL_REQUIRED_OUTPUT.map((entry, index) => `${index + 1}. ${entry}`).join('\n')}`

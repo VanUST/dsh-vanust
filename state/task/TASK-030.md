@@ -3,9 +3,9 @@ id: TASK-030
 kind: task
 title: "ARCH-BUDGET Вернуть архитектуру в бюджет 23040 байт"
 status: done
-revision: 8
+revision: 9
 createdAt: 2026-12-02T19:40:54.506Z
-updatedAt: 2026-12-02T21:00:21.631Z
+updatedAt: 2026-12-03T18:41:43.140Z
 boardId: task-mx6j6sw4-j8coue
 chore: true
 choreReason: "После правки CT-DRIFT файл архитектуры вырос до 26435 байт при бюджете 23040, и проверка бюджета красная; резать должен владелец файла, а гейт долга пока не пускает новую задачу."
@@ -13,17 +13,11 @@ nonScope: ["Код плагинов не менять", "Контракты и �
 owner:
   kind: agent
   label: ARCHITECT
-  sessionId: 4f3d78d0-22b8-4c88-8300-27109102132f
 preset: architect
 resultEvidence: ["docs/ARCHITECTURE.md — 21 122 байта (было 26 435), sha256 8f730964…", "reports/d1/ARCH-CHECK.txt — wc -c, 29/29 в plugins/state-feed/test, documentation ok", "Все пять контрактов и 21 строка инвариантов §4 сохранены; последний абзац файла не менялся"]
 resultSummary: "Архитектура вернулась в бюджет: 21 122 байта при лимите 23 040. Сжата только форма — все пять контрактов (CT-RESTORE, CT-DEBT, CT-REQUIREMENT, CT-DRIFT по ARCH-DRIFT-2) и все строки инвариантов с командами проверки на месте; проверено командой: 29/29 в state-feed и documentation ok."
 role: ARCHITECT
 scope: [docs/ARCHITECTURE.md]
-sessions:
-  - sessionId: 4f3d78d0-22b8-4c88-8300-27109102132f
-    label: ARCHITECT
-    role: ARCHITECT
-    status: sleeping
 ---
 
 Вернуть docs/ARCHITECTURE.md в бюджет 23040 байт без потери решений.

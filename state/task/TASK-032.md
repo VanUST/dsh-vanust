@@ -3,9 +3,9 @@ id: TASK-032
 kind: task
 title: "CTX-PANEL-HISTORY Найти прежние экраны Requirements и Plan и механизм темы"
 status: done
-revision: 4
+revision: 5
 createdAt: 2026-12-02T20:03:30.613Z
-updatedAt: 2026-12-02T20:08:26.874Z
+updatedAt: 2026-12-03T20:27:00.088Z
 boardId: task-mx6jzurm-zsn3qa
 chore: true
 choreReason: "Дважды восстановлен не тот вид панели; нужно найти в истории git настоящие прежние экраны Requirements и Plan и то, как панель выбирает тему."
@@ -13,17 +13,11 @@ nonScope: ["Код не менять", "Ничего не перезапуска
 owner:
   kind: agent
   label: CONTEXT
-  sessionId: d5825485-25d1-4a06-81ad-5ddfd4bec829
 preset: gatherer
 resultEvidence: ["Отчёт агента: 28 коммитов client.js, самый ранний ad835d8 2026-11-17 (0.1.5); единственный сегодняшний — 768fc6a 2026-12-02 16:47 «checkpoint before the ledger reset»", "Requirements во всех версиях — список ps-reqrow (ad835d8:552-610; 768fc6a:1456-1510), с критериями, счётчиками «N tasks / N tests / N decisions» и пробелами «no task / no test / no decision»", "Plan появился 2026-11-28 (7b86a55:1766-1797) как таблица инициатив (Initiative / Stage / Confirmed), с 11-29 стал двухпанельным навигатором с 4 сортировками (768fc6a:2104-2141)", "Тема: панель не имеет своей палитры — только var(--dsw-alias-*), тёмный вариант через body[data-ds-dark-theme] (installed-0.1.77:653-695, 908); prefers-color-scheme панель не использует", "Данные: до сброса реестра было 331 REQ / 649 TASK / 65 записей анализа, сейчас 14 REQ / 32 TASK / 4 записи — тот же код на пустом реестре рисует пустой экран"]
 resultSummary: "Найдено, что «прежние экраны» — это не палитра и не список: Requirements всегда был списком строк с критериями и счётчиками задач/тестов/решений, а Plan до программы был либо таблицей инициатив, либо двухпанельным навигатором с четырьмя сортировками. Тема панели уже следует харнессу через токены --dsw-alias-*; своя палитра — это ошибка, а не стиль. Главная причина «выглядит иначе» — данные: до сброса реестра было 331 требование и 65 записей анализа, сейчас 14 и 4."
 role: CONTEXT
 scope: [reports/]
-sessions:
-  - sessionId: d5825485-25d1-4a06-81ad-5ddfd4bec829
-    label: CONTEXT
-    role: CONTEXT
-    status: sleeping
 ---
 
 Найти настоящий прежний вид экранов Requirements и Plan и механизм темы.
