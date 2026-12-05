@@ -16,3 +16,4 @@
 | README.md | доменный | orchestrator | вход в проект: состав набора и быстрый старт | 2027-03-04 | 2026-12-04 | docs/GUIDE.md, rules/DEPLOYMENT.md |
 | AGENTS.md | справочник | orchestrator | общие правила агентов рабочего пространства | 2027-03-04 | 2026-12-04 | docs/TERMINOLOGY.md, docs/ARCHITECTURE.md |
 | PLAN.md | доменный | владелец (человек); ведёт orchestrator | консолидированный план программы «Честное состояние»: волны, задачи и цитаты владельца | 2027-03-04 | 2026-12-04 | docs/GUIDE.md, docs/analysis/init-execution.json |
+| HARNESS-REVIEW.md | доменный | architect | оценка соответствия программы и согласованный порядок устранения разрывов | 2027-03-05 | 2026-12-05 | PLAN.md, docs/ARCHITECTURE.md |
