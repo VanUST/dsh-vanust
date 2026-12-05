@@ -2,10 +2,10 @@
 id: TASK-590
 kind: task
 title: "Аналог Filelight на Windows (портативно, без прав администратора)"
-status: open
-revision: 1
+status: done
+revision: 2
 createdAt: 2026-11-30T08:17:12.631Z
-updatedAt: 2026-11-30T08:17:12.631Z
+updatedAt: 2026-11-30T11:09:29.429Z
 acceptance:
   - text: "Программа скачана с официального адреса и распакована в C:\\Users\\1\\Apps, файл запуска существует"
     done: false

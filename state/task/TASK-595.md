@@ -2,10 +2,10 @@
 id: TASK-595
 kind: task
 title: "Английский интерфейс во всех режимах панели"
-status: review
-revision: 3
+status: done
+revision: 4
 createdAt: 2026-11-30T08:30:29.695Z
-updatedAt: 2026-11-30T08:36:40.612Z
+updatedAt: 2026-11-30T08:38:48.201Z
 boardId: task-mx30cx70-y3sxqg
 nonScope: ["Не менять генератор видов и правила стадий.", "Не трогать данные в docs/ и state/."]
 owner:
@@ -14,6 +14,8 @@ owner:
   sessionId: 7f24c213-e87a-495b-b738-78c72c201fe1
 preset: ux
 reqIds: [REQ-313]
+resultEvidence: ["Десять интерфейсных строк переведены: Refresh views / Refreshing views…, Hide/Show right column, views refreshed / views are fresh / views not refreshed, now / in 5 min / 2 h ago / 3 d ago, Updated … · created …, ↺ revert to source, edited by hand, счётчики сессии и их подсказки.", "Поиск по файлу: осталось 9 кириллических строк — 5 литералов разбора plan.md (Инициатив:, Решения, Открытые задачи, Решение, Инициатива, N из M) и 4 комментария; интерфейсных литералов нет.", "Драйвер: красный exit 1 с девятью именованными русскими строками, зелёный exit 0; регрессии plan-overflow и plan-lang зелёные; тесты панели 23/23 после правки ожиданий относительного времени.", "Скриншоты .tmp/plan-i18n/shots/i18n-i18n-plan.png и i18n-i18n-board.png."]
+resultSummary: "Интерфейс всей панели на английском: десять строк хрома переведены, кириллических интерфейсных литералов не осталось; тесты панели снова зелёные."
 role: UX/UI
 scope: [plugins/project-state-panel/client.js, .tmp/plan-i18n/]
 sessions:

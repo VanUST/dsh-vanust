@@ -3,8 +3,8 @@
 schemaVersion: 1
 initiativesWithOpenWork: 35
 initiativesListed: 10
-openTasksInJournal: 7
-openTasksListed: 6
+openTasksInJournal: 1
+openTasksListed: 1
 work:
   - id: "agent-surface-and-shell"
     title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
@@ -55,9 +55,9 @@ work:
     requirements: 8
     openTasks: []
   - id: "context-budget"
-    title: "Бюджет контекста по замеру недели: потолок 400К, хвостовая…"
+    title: "Бюджет контекста по замеру недели: потолок 420К, хвостовая…"
     stage: "ready"
-    confirmed: 0
+    confirmed: 2
     requirements: 5
     openTasks: []
   - id: "designmap-instruments"
@@ -73,22 +73,6 @@ decisions: 4
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
 next:
-  - id: "TASK-590"
-    status: "open"
-    title: "Аналог Filelight на Windows (портативно, без прав администр…"
-  - id: "TASK-595"
-    status: "review"
-    title: "Английский интерфейс во всех режимах панели"
-  - id: "TASK-596"
+  - id: "TASK-632"
     status: "active"
-    title: "Плагин read-once: повторное чтение отдаёт ссылку"
-  - id: "TASK-597"
-    status: "active"
-    title: "Свежие токены по причинам с ценой"
-  - id: "TASK-598"
-    status: "active"
-    title: "Харнесс на телефоне: туннель adb reverse к живому :3080"
-  - id: "TASK-599"
-    status: "active"
-    title: "Записать доступ к харнессу с телефона в GUIDE"
-  # +1 more open tasks: state/views/plan.md
+    title: "Подтянуть обновление кита и подготовить установку"

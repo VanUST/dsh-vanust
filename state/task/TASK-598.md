@@ -2,20 +2,20 @@
 id: TASK-598
 kind: task
 title: "Харнесс на телефоне: туннель adb reverse к живому :3080"
-status: active
-revision: 2
+status: done
+revision: 45
 createdAt: 2026-11-30T08:34:51.622Z
-updatedAt: 2026-11-30T08:34:52.077Z
+updatedAt: 2026-11-30T09:36:58.380Z
 acceptance:
-  - text: "AC-1: `adb devices` показывает телефон в состоянии `device` (серийный номер и модель в отчёте), либо названа точная причина (`unauthorized`, `offline`)"
+  - text: "AC-1: новый процесс `:3080` жив и слушает `127.0.0.1`; `$DSH_HOME\\web-url.txt` непустой (Length > 0) и его `LastWriteTime` не раньше старта процесса — либо назван запасной путь (история), которым скрипт взял ссылку"
     done: false
-  - text: "AC-2: `adb reverse --list` содержит строку `tcp:3080 tcp:3080`, и она осталась после открытия страницы"
+  - text: "AC-2: `curl -i` по ссылке из файла (значение не печатать) отдаёт `303` и в `Set-Cookie` видно `SameSite=Lax` — это доказательство, что патч вступил в силу"
     done: false
-  - text: "AC-3: с ПК `curl -sI http://127.0.0.1:3080` (или Invoke-WebRequest -Method Head) отдаёт HTTP-код 200 — сервер жив и слушает петлевой адрес"
+  - text: "AC-3: `node scripts/phone-connect.mjs` → exit 0, и на телефоне **без ручной перезагрузки** виден интерфейс панели (снимок `reports/phone/after-restart.png`)"
     done: false
-  - text: "AC-4: экран телефона, снятый `adb exec-out screencap -p > reports/phone/harness-phone.png`, показывает интерфейс харнесса (список чатов / панель задач), а не пустую страницу, `ERR_CONNECTION_REFUSED` или запрос пароля; путь к PNG — в evidence"
+  - text: "AC-4: иконка запущена (`adb shell pm list packages` → пакет с `webapk`, затем `monkey -p <пакет> 1`), снимок `reports/phone/icon-after.png` показывает панель и не показывает адресную строку"
     done: false
-  - text: "AC-5: в отчёте — точная последовательность команд, чтобы повторить туннель после переподключения кабеля (adb reverse живёт до отключения устройства), и одна фраза о том, как страница выглядит на экране телефона: читаемо или нужен зум"
+  - text: "AC-5: если иконка всё ещё 401 — назвать точное состояние экрана и остановиться, без подбора обходов; токен не печатать"
     done: false
 boardId: task-mx30ijfv-pp1sms
 chore: true
@@ -24,15 +24,11 @@ nonScope: ["не привязывать dsh web к 0.0.0.0 и не менять 
 owner:
   kind: agent
   label: DEVOPS
-  sessionId: f3cf6909-d813-4c66-bc9f-4b3f2056134c
 preset: devops
+resultEvidence: ["reports/phone/pwa-icon.png (12:16, до патча): установленная иконка в отдельном окне без адресной строки, внутри 401", "reports/phone/after-restart.png и reports/phone/icon-after.png (12:23, после перезапуска с SameSite=Lax): панель харнесса в отдельном окне, адресной строки нет", "установленный `dsh-client-connection/lib/index.js:348` → `... HttpOnly; SameSite=Lax`; `SameSite=Strict` — 0 вхождений", "commit de1ce54 запушен; dsh web перезапущен владельцем после патча"]
+resultSummary: "Цель достигнута: установленная на телефоне иконка открывает панель харнесса в отдельном окне без адресной строки. Сравнение до/после патча `SameSite=Lax`: в 12:16 та же иконка показывала 401, в 12:23 — панель. Туннель `adb reverse` работает, сервер перезапущен владельцем."
 role: DEVOPS
 scope: ["reports/phone/ — только сюда кладётся снимок экрана телефона и короткий отчёт", "прочее: команды adb (adb devices, adb reverse, adb shell am start, adb exec-out screencap), проверка ответа :3080 с ПК (curl / Invoke-WebRequest)"]
-sessions:
-  - sessionId: f3cf6909-d813-4c66-bc9f-4b3f2056134c
-    label: DEVOPS
-    role: DEVOPS
-    status: active
 ---
 
-Телефон, подключённый по ADB к этому ПК, открывает в своём браузере http://127.0.0.1:3080 и получает тот же работающий харнесс (тот же сервер, те же чаты, задачи, панель), без выхода порта в локальную сеть. Включить туннель `adb reverse tcp:3080 tcp:3080`, открыть страницу на телефоне, снять экран телефона в PNG и оставить туннель включённым. Сервер dsh web НЕ перезапускать и не трогать: в нём идёт эта сессия, его остановка убьёт работу.
+Сервер перезапущен с патчем `SameSite=Lax`. Проверить, что новый процесс ставит Lax (curl по ссылке из `web-url.txt`: 303 и `Set-Cookie … SameSite=Lax`), прогнать `node scripts/phone-connect.mjs` и убедиться, что панель на телефоне открывается **без ручной перезагрузки**, затем запустить установленную иконку (пакет с `webapk`) и снять экран: панель без адресной строки. Токен не печатать.
