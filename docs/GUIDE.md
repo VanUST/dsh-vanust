@@ -5,7 +5,7 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-12-04
+Дата проверки: 2026-12-05
 
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
