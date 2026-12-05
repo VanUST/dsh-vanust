@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere",
+  "title": "Писатель после обрыва владельца замка пишет сразу, а не через 10 секунд",
+  "requirement": "После обрыва процесса замок не блокирует нового писателя на 10 секунд: он освобождается или забирается сразу по признаку мёртвого владельца.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b4/ac3-lock-after-crash.test.mjs",
+  "runCommand": "node --test tests/b4/ac3-lock-after-crash.test.mjs",
+  "steps": [],
+  "expected": "После SIGKILL писателя, державшего .dsh/taskboard.json.lock, новый писатель с настройками замка по умолчанию завершается exit 0 быстрее 5000 мс, его строка подтверждена в журнале, а каталог замка после записи удалён.",
+  "tags": [
+    "b4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b4/ac3-lock-after-crash.test.mjs",
+      "sha256": "665ad095aa6eac8a3a679e3116dec237e57a502a38366f3804360dc9d84776e0"
+    },
+    {
+      "path": "tests/b4/harness.mjs",
+      "sha256": "5469be4c56eebe6a2a65dafee5e43e36feb9777fc0c115e9d29c47895124b470"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    },
+    {
+      "path": "reports/c1/flood-writer.mjs",
+      "sha256": "e2d737571ff2bdb85df8898ecc4a671b25591acf5f9f4f2800d142cc38065f86"
+    },
+    {
+      "path": "reports/c1/one-write.mjs",
+      "sha256": "c98d56c6ff995021d90012f66e627862f3e5f60fbf6b14d85d45b7b3057626cc"
+    }
+  ],
+  "linkedTaskId": "task-mx6c55yv-xahiw6",
+  "criterionId": "AC-3",
+  "reqId": "REQ-004",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "665ad095aa6eac8a3a679e3116dec237e57a502a38366f3804360dc9d84776e0",
+  "failsWhen": "После обрыва владельца замка новый писатель ждёт 10 секунд и падает вместо немедленного освобождения/захвата замка по признаку мёртвого владельца.",
+  "trigger": "create в процессе-писателе, SIGKILL, пока он держит .dsh/taskboard.json.lock, затем create новым процессом с настройками замка по умолчанию.",
+  "oracle": "Подтверждённое ARCH-STATUS-1/CT-RESTORE и воспроизведение C1 (F3): замок мёртвого владельца не блокирует нового писателя.",
+  "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: реальный писатель, SIGKILL при удерживаемом замке, затем обычная запись новым процессом.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:55:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T16:53:22.715Z",
+  "updatedAt": "2026-12-02T19:17:35.983Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:53:54.700Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T17:25:18.558Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:35.983Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6d7tnq-9gy9n-1",
+      "at": "2026-12-02T16:53:54.699Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10360,
+      "commandSha256": "1e82db7e990f3e94125fd45de63293d55b7ec1dad6fde779394528792bceaf83",
+      "cwd": "/tmp/b4-wrong-product",
+      "cwdRelative": "../../../../tmp/b4-wrong-product",
+      "head": "f14de16e08f021585779067207abf1fa32276e4e",
+      "dirty": false,
+      "stdout": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6d7tnq-9gy9n-1/stdout.log",
+      "stderr": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6d7tnq-9gy9n-1/stderr.log",
+      "summary": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6d7tnq-9gy9n-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ecexc-sb6b4-1",
+      "at": "2026-12-02T17:25:18.557Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 405,
+      "commandSha256": "1e82db7e990f3e94125fd45de63293d55b7ec1dad6fde779394528792bceaf83",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6ecexc-sb6b4-1/stdout.log",
+      "stderr": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6ecexc-sb6b4-1/stderr.log",
+      "summary": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6ecexc-sb6b4-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ictki-hzq4z-1",
+      "at": "2026-12-02T19:17:35.982Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 385,
+      "commandSha256": "1e82db7e990f3e94125fd45de63293d55b7ec1dad6fde779394528792bceaf83",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6ictki-hzq4z-1/stdout.log",
+      "stderr": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6ictki-hzq4z-1/stderr.log",
+      "summary": "docs/cases/runs/pisatel-posle-obryva-vladeltsa-zamka-pishet-srazu-a-ne-chere/mx6ictki-hzq4z-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:53:54.700Z",
+    "runId": "mx6d7tnq-9gy9n-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b4/ac3-lock-after-crash.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b4-wrong-product",
+    "head": "f14de16e08f021585779067207abf1fa32276e4e",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:35.983Z",
+    "command": "node --test tests/b4/ac3-lock-after-crash.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6ictki-hzq4z-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

@@ -23,10 +23,10 @@ import { createHash } from 'node:crypto'
 
 const STOP = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'when', 'must', 'have', 'has', 'are', 'was', 'were', 'will', 'shall', 'each', 'every', 'their', 'them', 'they', 'than', 'then', 'also', 'only', 'over', 'under', 'after', 'before', 'while', 'where', 'which', 'what', 'there', 'here', 'such', 'same', 'other', 'some', 'any', 'all', 'not', 'but', 'can', 'may', 'should', 'would', 'could'])
 
-/** planned -> proposed, proven -> done, deferred/rejected -> rejected (design §6). */
+/** unverified/planned -> proposed, proven -> done, every closed decision -> rejected (design §6). */
 export function reqStatusOf(analysisStatus) {
   if (analysisStatus === 'proven') return 'done'
-  if (analysisStatus === 'deferred' || analysisStatus === 'rejected') return 'rejected'
+  if (['deferred', 'rejected', 'withdrawn', 'superseded'].includes(analysisStatus)) return 'rejected'
   return 'proposed'
 }
 

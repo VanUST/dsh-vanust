@@ -195,9 +195,12 @@ async function applyState() {
   }
   const lines = events.map((event) => (event?.malformed === undefined ? JSON.stringify(event) : String(event.malformed)))
   writeFileSync(join(cwd, JOURNAL_PATH), lines.length === 0 ? '' : `${lines.join('\n')}\n`, 'utf8')
+  // ONE REGENERATION, AND ONLY WHEN THE PROJECTIONS ARE STALE. The service starts its own
+  // skip-if-fresh pass; calling regenerateViews again made a second merge rewrite views with a
+  // new generatedAt even though the ledger had not moved, so "a second run changes no byte" was
+  // a coin toss. Await the one pass and let the manifest decide.
   const service = createStateService({ cwd })
-  const views = await service.regenerateViews()
-  if (views?.ok === false) fail(`views: ${views.code}: ${views.message}`)
+  await service.ready
   return service
 }
 

@@ -199,3 +199,25 @@ test('P2: an independent task closes only when every criterion has an acceptable
   assert.equal(proof.ok, true)
   assert.equal(proof.coverage, undefined)
 })
+
+test('P2: coveredCriterionIds declares coverage alongside criterionId, and neither means uncovered', async () => {
+  const context = { implementerPreset: 'backend', verification: 'independent', criteria: [{ id: 'AC-1', text: 'first' }, { id: 'AC-2', text: 'second' }] }
+
+  const both = await library()
+  await writeCase(both.dir, baseCase(both.testHash, { criterionId: 'AC-1', coveredCriterionIds: ['AC-1', 'AC-2'] }))
+  const declared = gateForTask(both.cwd, 'task-batch', context)
+  assert.equal(declared.ok, true, JSON.stringify(declared))
+  assert.deepEqual(declared.coverage.map((entry) => entry.covered), [true, true])
+
+  const coveredOnly = await library()
+  await writeCase(coveredOnly.dir, baseCase(coveredOnly.testHash, { criterionId: 'AC-1', coveredCriterionIds: ['AC-2'] }))
+  const either = gateForTask(coveredOnly.cwd, 'task-batch', context)
+  assert.equal(either.ok, true, JSON.stringify(either))
+  assert.deepEqual(either.coverage.map((entry) => entry.covered), [true, true])
+
+  const neither = await library()
+  await writeCase(neither.dir, baseCase(neither.testHash, { criterionId: 'AC-9', coveredCriterionIds: ['AC-9'] }))
+  const uncovered = gateForTask(neither.cwd, 'task-batch', context)
+  assert.equal(uncovered.code, 'CRITERIA_UNCOVERED', JSON.stringify(uncovered))
+})
+

@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa",
+  "title": "Внутренняя поверхность отклоняется при записи кейса",
+  "requirement": "W3 AC-1: внутренняя поверхность (plugins/*/lib|test|bin/*, корневые schema/store/mirror/client.js, docs/cases/runs/*) — отказ surface_internal при записи, файл кейса не создаётся.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-w3.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-w3.mjs",
+  "steps": [
+    "resolveSurface внутренних путей — surface_internal",
+    "case_record с plugins/taskboard/lib/store.mjs — surface_internal, файл не создан",
+    "case_record с публичным plugins/taskboard/taskboard.mjs — ok"
+  ],
+  "expected": "Драйвер W3: 13 из 13, exit 0; resolveSurface отклоняет plugins/taskboard/lib/store.mjs, plugins/test-cases/lib/runner.mjs, docs/cases/runs/mx7z.json, schema/index.json с surface_internal; case_record с внутренним surfaceFiles — surface_internal и файл кейса не создаётся. На названной неверной реализации 7c12a35 (внутренние принимаются) — exit 1, 5 из 13.",
+  "tags": [
+    "w3",
+    "surface",
+    "case-library"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases/lib/surface.mjs",
+      "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+    },
+    {
+      "path": "plugins/test-cases/test-cases.mjs",
+      "sha256": "a2e9280a516c425d27bf76eaa3cdd83e8db30ab64c3d02219aba69addd854e21"
+    },
+    {
+      "path": "scripts/lint-case-surfaces.mjs",
+      "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+    }
+  ],
+  "linkedTaskId": "task-mx803jbh-d34ehu",
+  "criterionId": "AC-1",
+  "reqId": "W-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "24a02ebf928edfa868a19dddd3785dc8abdef9cff52b2977f263d5ea6f9a3d41",
+  "failsWhen": "Внутренняя поверхность (plugins/*/lib|test|bin/*, корневые schema/store/mirror/client.js, docs/cases/runs/*) принимается при записи, файл кейса создаётся.",
+  "trigger": "resolveSurface/assertPublicSurfaces внутренних путей; case_record с внутренним surfaceFiles.",
+  "oracle": "W3 AC-1: внутренняя поверхность — отказ surface_internal при записи, файл кейса не создаётся.",
+  "realism": "Ограничение: 94 исторических имени названы, но не переписаны; живой case_record через harness не прогонялся. W3 реализована; tests/w3/surface.test.mjs 4/4.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:27:00.000Z",
+  "checks": [
+    {
+      "name": "all 13 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 13
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-03T20:25:59.752Z",
+  "updatedAt": "2026-12-03T20:26:06.970Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:26:04.071Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:26:06.970Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx808q6b-iwfh7-1",
+      "at": "2026-12-03T20:26:04.069Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx803jbh-d34ehu"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 210,
+      "commandSha256": "2a6c6dae4402c58150f3ea1b7b13a554629872f0a260b63aeb03821c8a097ea6",
+      "testHash": "24a02ebf928edfa868a19dddd3785dc8abdef9cff52b2977f263d5ea6f9a3d41",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "6a3684acec10e3b6f937faf55e306e8971c37112f458401490b7770a213810b4"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "a2e9280a516c425d27bf76eaa3cdd83e8db30ab64c3d02219aba69addd854e21"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/tmp/w3-wrong-product",
+      "cwdRelative": "../../../../tmp/w3-wrong-product",
+      "head": "7c12a35fdf2b36978cbabf978187e8978757db36",
+      "dirty": false,
+      "stdout": "docs/cases/runs/vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808q6b-iwfh7-1/stdout.log",
+      "stderr": "docs/cases/runs/vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808q6b-iwfh7-1/stderr.log",
+      "summary": "docs/cases/runs/vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808q6b-iwfh7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 5,
+        "fail": 8
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 13,
+          "pass": false,
+          "reason": "5 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx808sex-t7cq8-1",
+      "at": "2026-12-03T20:26:06.969Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx803jbh-d34ehu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 203,
+      "commandSha256": "2a6c6dae4402c58150f3ea1b7b13a554629872f0a260b63aeb03821c8a097ea6",
+      "testHash": "24a02ebf928edfa868a19dddd3785dc8abdef9cff52b2977f263d5ea6f9a3d41",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "a2e9280a516c425d27bf76eaa3cdd83e8db30ab64c3d02219aba69addd854e21"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808sex-t7cq8-1/stdout.log",
+      "stderr": "docs/cases/runs/vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808sex-t7cq8-1/stderr.log",
+      "summary": "docs/cases/runs/vnutrennyaya-poverkhnost-otklonyaetsya-pri-zapisi-keysa/mx808sex-t7cq8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:26:04.071Z",
+    "runId": "mx808q6b-iwfh7-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-w3.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w3-wrong-product",
+    "head": "7c12a35fdf2b36978cbabf978187e8978757db36",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx803jbh-d34ehu"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T20:26:06.970Z",
+    "command": "node docs/cases/drivers/t-live-w3.mjs",
+    "exitCode": 0,
+    "runId": "mx808sex-t7cq8-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx803jbh-d34ehu"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

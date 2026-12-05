@@ -40,7 +40,11 @@ only when the child actually finished; a `stopReason` of `error`/`aborted`/`inte
 `cancelled`/`timeout`/`failed` parks it in `blocked` with that reason and a `child_failed`
 timeline entry. `reconcile(cwd)` (also `applyOp {op: "reconcile"}`) settles `active` rows the
 ledger can prove have no running child: every linked child has a settled `children[]` entry; a
-child with no entry, or one still `active`/`paused`, is left alone and counted.
+child with no entry, or one still `active`/`paused`, is left alone and counted. The same pass
+releases the ROLE row whose child the runtime proves it no longer holds (`status: sleeping`,
+`currentTaskId: null`, the `sessionId` kept): without it a child that died with its process
+keeps reading as a busy specialist to the next delegation. The answer names what it released in
+`released`.
 
 ## The project-state mirror
 
@@ -55,6 +59,22 @@ as an empty list, which the state core reads as a clear, not as "keep the old va
 the core the ledger behaves exactly as before; the requirement gate (`req_required`) exists
 only when the core is mounted.
 
+**The board restores a row the journal still holds open.** The journal is the durable owner of a
+task and the board is its view, so the first load of a workspace (the same once-per-process pass
+that reconciles `active` rows) reads the journal's open TASK rows — `open`, `active`, `review`,
+`blocked` — and adds the ones the board does not have, in one locked write with `revision: 1`, one
+`restored` timeline record per row and no write back to the journal. A row the board already has is
+never overwritten; a closed TASK (`done`, `cancelled`) and a TASK with no `boardId` are not
+restored; a load with nothing to restore writes nothing. `needs-rebrief` is OPEN here: the work is
+not accepted, it waits for a new brief, so the row is restored like `open`/`active`/`review`/`blocked`.
+The restored row has no chat (the journal
+does not store one): the root reaches it with `scope: "workspace"` on `task_update`, `task_note`,
+`task_close` and `task_cancel`, and the human through the panel, whose `/taskboard` command waits
+for a restore already started. `task_remove` writes the terminal status to the mirrored TASK first
+— `done` for an accepted row, `cancelled` otherwise — because the journal has no deletion and the
+next load would otherwise bring the row back; a TASK already terminal is left as it is, and a
+refused mirror refuses the removal.
+
 **Liveness is not the task status.** A task is `active` from the moment a child is linked until
 it is accepted, so `status` cannot say whether anybody is working right now. `task_list` and
 `task_get` therefore annotate every linked child with `running` from the runtime (`agents`
@@ -64,7 +84,7 @@ session snapshot; neither path infers activity from `active`.
 
 ## The lifecycle
 
-Seven states, and no two of them mean the same thing:
+Eight states, and no two of them mean the same thing:
 
 | state | means | reached by |
 | --- | --- | --- |
@@ -75,6 +95,7 @@ Seven states, and no two of them mean the same thing:
 | `done` | accepted | `task_close`, only from `review` |
 | `blocked` | cannot proceed, and says why | `task_update` with a `reason` |
 | `cancelled` | terminal, not reachable from `done` | `task_cancel` (interrupts the children), or `task_update` for a childless task that is not paused |
+| `needs-rebrief` | open work whose brief no longer fits; not continued until a new brief | `task_update` (the orchestrator); a new brief moves it back to `active`/`review` |
 
 `proposed` and `ready` were two names for "not started". They are not states any more: a row
 that still says them is **display-mapped to `open` on read** and its bytes are left alone, so
@@ -94,7 +115,7 @@ and the human's panel reach the same service. Every refusal is a value with a na
 | `use_resume` | any move out of `paused` through an ordinary update |
 | `needs_review` | `task_close` on a task that is not in review |
 | `needs_result` | also `task_close` on a task whose result has no summary — the child settling is not an acceptance |
-| `req_required` | `task_create` with the project-state core mounted and neither a `reqId` nor `chore: true` with a non-empty `choreReason`; the task is not written |
+| `req_required` | `task_create` with the project-state core mounted and no basis: no `reqId`/`reqIds`, no `chore: true` with a non-empty `choreReason`, and no new requirement with `capability`/`newRequirementWhy`; the refusal names the three exits and the task is not written |
 | `initial_status` | `task_create` with any status other than `open` (or `blocked` with its reason); a task is born open |
 | `needs_revision` | a command-path write without the `expectedRevision` it read |
 | `terminal` | any move out of `done` or `cancelled` |
@@ -119,6 +140,21 @@ fields may ride the close itself (`resultSummary`, `resultEvidence`, ...), and t
 what is missing**: an existing summary or evidence list is never rewritten. `task_close` and
 `task_cancel` accept `ids` and perform a batch in one ledger write, returning a per-task result;
 a batch is partial by design and is never reported as a whole-batch success when one row failed.
+
+**A close carries the RUNS it accepted, and the Analysis Record writes the evidence.** The
+public close surface has one additive field, `resultRuns` (per task: `results[].runs`): an array of
+`{caseId, runId, coveredCriterionIds}` references, never a text claim. The taskboard hands them to
+the analysis service, which is the only writer of `trace[].tasks[].evidence`; the board itself
+never writes that field. The service admits a run only when its case is active, belongs to the
+task, names a current criterion of the requirement, and the run it records is a passing green run
+whose artifact on disk agrees. A run it cannot admit is not written and proves nothing; a case with
+no link to a current criterion refuses the close. When one admissible run covers every current
+criterion and the case carries its wrong-product red, the requirement becomes `proven`; a partial
+run is recorded but does not prove. The references stay in the closed task's `result.runs`, and a
+repeated close is idempotent per (requirement, task, caseId, runId). A close that PROVES a
+requirement also refreshes its `state/req/<REQ>.md` row and the views right after the trace
+write: `task_close` (and a panel close) waits for that drain, so the register row says `done`
+when the accepted close returns, with no second `analysis_upsert`.
 
 **The command registry is the human/client path; agents use the tools.** `delegate_task` and
 the model tools carry `expectedRevision` in their schema. The `/taskboard` command has only what
@@ -165,6 +201,13 @@ The `agents[]` section is the persistent role registry: one child session per ro
 checkout's `.dsh/` directory (gitignored), and is the same document the browser
 displays. Child→task links are persisted in `$DSH_HOME/taskboard-child-links.json`,
 so a `subagent/end` after a Host or plugin reload still settles the task.
+
+**The journal owns the board; the files beside it are derived.** `.dsh/taskboard.events.ndjson`
+(plus its snapshot) is the durable record. `.dsh/taskboard.json` is the export the case gate and
+the panel read, and `.dsh/taskboard.rows.json` is the small panel projection; both are rebuilt
+from the journal after EVERY confirmed write and again at load, so a crash between the journal
+and a derived write cannot leave a confirmed row out of either file. There is no size threshold
+that stops the export and no timer window in front of the projection (C1 F1/F2).
 
 ## Model surface
 
@@ -219,7 +262,7 @@ cannot see.
   collapses the right pane and gives the board the full width. The selection is
   kept, and clicking or keyboard-selecting any card reopens the detail. There is
   no show/hide control in the top bar.
-- **Scaling**: a **Board / List** switch sits in the top bar. List is the dense scan view — one row per task with **Status, Role, Task, Owner, Updated** — and becomes the default when a board has more than 8 tasks. The Role cell is the role chip plus its preset id and the child count, so the old Subagents column has no column of its own; Owner shows the child's label, `inline`, or `unowned`. A filter row adds title/scope/owner search and a status filter over all seven states; both views use the same filtered set and keep the detail pane. The kanban stays available for workflow shaped work.
+- **Scaling**: a **Board / List** switch sits in the top bar. List is the dense scan view — one row per task with **Status, Role, Task, Owner, Updated** — and becomes the default when a board has more than 8 tasks. The Role cell is the role chip plus its preset id and the child count, so the old Subagents column has no column of its own; Owner shows the child's label, `inline`, or `unowned`. A filter row adds title/scope/owner search and a status filter over all eight states; both views use the same filtered set and keep the detail pane. The kanban stays available for workflow shaped work.
 - **Scope**: the filter row starts with **This chat / All chats**. This chat is the default
   and is the chat's board; All chats reads the whole workspace history in place, with
   foreign rows marked `other chat` (card chip and list column), and **Back** to This chat
@@ -307,10 +350,13 @@ live session and is left alone.
   cannot leave half a JSON document.
 - **One writer at a time, across processes.** The read-modify-write holds a directory
   lock next to the file (`<ledger>.lock`, created with `mkdir`, which is `O_EXCL` on the
-  filesystem). A second process WAITS for the lock (`lockWaitMs`, default 10 s) and then
-  writes, so it cannot replace a board it read before the first process wrote its rows; a
-  lock older than `lockStaleMs` (default 30 s) belongs to a process that died holding it
-  and is taken over. A wait that runs out is refused by name, never silently overwritten.
+  filesystem). The holder writes `{pid, host, at}` to `<ledger>.lock/owner.json`; a second
+  process WAITS for the lock (`lockWaitMs`, default 10 s) and then writes, so it cannot replace
+  a board it read before the first process wrote its rows. A waiter that can prove the owner is
+  gone (same host, pid no longer exists) takes the lock over AT ONCE; an ownerless directory is
+  taken over after a 500 ms creation grace, and `lockStaleMs` (default 30 s) remains the last
+  fallback for a lock whose host cannot be asked. A wait that runs out is refused by name,
+  never silently overwritten.
 - **A child that disappeared no longer blocks acceptance.** Whether a linked child is alive
   is asked of the RUNTIME (`agents.get`/`agents.list`), not inferred from `subagent/end`:
   that event only exists in the process that saw the child settle, so after a restart the

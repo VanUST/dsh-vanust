@@ -29,7 +29,7 @@
  *   migration; `lockTimeoutMs`/`lockStaleMs` are passed through to the core.
  */
 
-import { createStateService } from './lib/core.mjs'
+import { createStateService, resolveProjectRoot } from './lib/core.mjs'
 
 export const name = '@cc/dsh-project-state'
 /** The row owns no MODEL tool; it needs the command Remote for the panel's one write. */
@@ -117,6 +117,20 @@ export function apply(ctx, config = {}) {
         lockStaleMs: config.lockStaleMs,
         now: config.now,
         logger: ctx.logger,
+        // THE DEBT COMES FROM ITS OWNER. The Analysis Record counts the unproven requirements
+        // (debt(cwd)); the state core only projects that answer. Asking the service keeps the
+        // boundary: project-state never imports the analysis store, and a composition without
+        // the analysis row gets no debt in the projections.
+        debtSource: (cwd) => {
+          const analysis = (() => {
+            try {
+              return ctx.get('analysis')
+            } catch {
+              return undefined
+            }
+          })()
+          return typeof analysis?.debt === 'function' ? analysis.debt(cwd) : undefined
+        },
       }))
     }
     return cores.get(root)
@@ -130,6 +144,10 @@ export function apply(ctx, config = {}) {
   }
   const service = {
     open,
+    // THE THREE-SOURCE ANSWER, published so a launch outside the project can ask before it
+    // opens a ledger. Without this delegate state-feed sees no projectRoot and writes the start
+    // event into the launch directory again.
+    projectRoot: (cwd) => resolveProjectRoot(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()),
     create: delegate('create'),
     get: delegate('get'),
     list: delegate('list'),

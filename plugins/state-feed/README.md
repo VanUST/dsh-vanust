@@ -25,6 +25,20 @@ One host row that puts the project state into the CONVERSATION, not into the sys
   alone. Done and cancelled tasks are not listed.
 - **Nothing** — a delegated worker (depth > 0, a `parentSession`, or `origin: subagent`) and a
   workspace without `state/views/digest.md` get no injection at all.
+- **The server's own start** — at readiness (`appReady.onReady`, and only for the `web` surface)
+  the row asks the state core to record this run: `{profileHash, plugins, pluginsSource,
+  startedAt, runId, pid, host}`, where the hash and `plugins` are the launcher's measurements
+  (`DSH_LOADED_PROFILE_HASH` and `DSH_LOADED_PLUGINS` from one `kit-update --profile-hash
+  --json` call, the versions of the rows the profile mounts). The process does NOT ask the
+  loader: at readiness it does not expose the composition. A launch outside the wrapper sends
+  no source, and an old `{}` without a source is read as null, never zero plugins. The core is still the journal's only writer; the drift
+  projection and the `DRIFT` line in `snapshot.md` follow from that event, so the one L2 delta
+  above reports a changed comparison once. **The surface is declared, not guessed from the
+  rewritten command line**: the wrapper exports `DSH_LAUNCH_SURFACE=web` on its web path, the
+  booted `profileContext.name` is the next signal, and the process argv is the fallback. The
+  `cmdlineArgs` service the application sees carries only `--port …`, because the harness
+  consumed `web` into `--profile web` before the profile composed (D1: no start event on a live
+  server, 0.1.17); selecting on that service skipped every real start.
 
 L1 goes through `agent.inject()` at `agent/created` (not a step boundary). L2 does not: the
 harness claims a step's batch before it runs the `agent/pre-step` waterfall
@@ -37,8 +51,9 @@ to the journal as `user/message` with `source.kind: "state-feed"`
 (`dsh-agent-loop/lib/index.js:873-878`) — "model-visible means logged" still holds without a
 second mechanism.
 
-The plugin never writes state and never parses the projections back: `digest.md`, `board.md`
-and `snapshot.md` are produced by `@cc/dsh-project-state`.
+The plugin never writes state itself and never parses the projections back: the start event is
+written by `@cc/dsh-project-state` (the journal's one writer), and `digest.md`, `board.md` and
+`snapshot.md` are produced by the same row.
 
 ## Config
 

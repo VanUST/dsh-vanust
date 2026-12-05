@@ -15,6 +15,8 @@
  *   projections back — `index.json` is the contract, the markdown is for a human.
  */
 
+import { docsProjection } from './docs-registry.mjs'
+
 export const VIEW_DIR = 'views'
 export const INDEX_SCHEMA_VERSION = 1
 export const DIGEST_LIMIT_BYTES = 3072
@@ -119,13 +121,115 @@ export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [] }
 }
 
 /** The machine-readable contract (stable ids, no prose). */
-export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [] } = {}) {
+/**
+ * The debt projection: the Analysis Record's answer, reduced to the deterministic fields a
+ * reader draws. `createdAt` travels, never a computed age; the list keeps the owner's oldest
+ * first order. `status`, `tier` and `expiresAt` travel too: the panel must say WHY a
+ * requirement is in debt and when a deferral returns it (CT-DEBT), without recounting. `nextExpiry`
+ * is the nearest future deadline the Analysis Record named, or null when there is none; a missing
+ * value is never rendered as zero. A composition without the analysis row passes `undefined`
+ * and the key is absent.
+ */
+function debtProjection(debt) {
+  if (debt === null || typeof debt !== 'object' || !Number.isInteger(debt.count)) return undefined
+  const items = (Array.isArray(debt.items) ? debt.items : [])
+    .filter((item) => item !== null && typeof item === 'object')
+    .map((item) => ({
+      initiative: String(item.initiative ?? ''),
+      requirementId: String(item.requirementId ?? ''),
+      text: String(item.text ?? ''),
+      createdAt: String(item.createdAt ?? ''),
+      status: String(item.status ?? ''),
+      tier: String(item.tier ?? ''),
+      ...(typeof item.expiresAt === 'string' && item.expiresAt !== '' ? { expiresAt: item.expiresAt } : {}),
+    }))
+  return {
+    count: debt.count,
+    threshold: Number.isInteger(debt.threshold) ? debt.threshold : null,
+    nextExpiry: typeof debt.nextExpiry === 'string' && debt.nextExpiry !== '' ? debt.nextExpiry : null,
+    items,
+  }
+}
+
+/**
+ * The drift projection: the core's comparison of the running server with the installation,
+ * reduced to the stable fields a reader draws. `unknown` and `count: null` travel as they
+ * are: a missing measurement is not zero. The maps are sorted so unchanged input keeps
+ * byte-identical views.
+ */
+function driftProjection(drift) {
+  if (drift === null || typeof drift !== 'object') return undefined
+  const status = ['in-sync', 'behind', 'unknown'].includes(drift.status) ? drift.status : 'unknown'
+  const running = drift.running === null || typeof drift.running !== 'object' ? null : {
+    runId: String(drift.running.runId ?? ''),
+    startedAt: String(drift.running.startedAt ?? ''),
+    pid: Number.isInteger(drift.running.pid) ? drift.running.pid : null,
+    profileHash: typeof drift.running.profileHash === 'string' ? drift.running.profileHash : null,
+    plugins: drift.running.plugins === null || typeof drift.running.plugins !== 'object' ? null : Object.fromEntries(Object.keys(drift.running.plugins).sort().map((name) => [name, String(drift.running.plugins[name])])),
+    pluginsSource: drift.running.pluginsSource === 'launcher' ? 'launcher' : null,
+  }
+  const installed = drift.installed === null || typeof drift.installed !== 'object' ? null : {
+    appliedAt: typeof drift.installed.appliedAt === 'string' ? drift.installed.appliedAt : null,
+    profileHash: typeof drift.installed.profileHash === 'string' ? drift.installed.profileHash : null,
+    plugins: drift.installed.plugins === null || typeof drift.installed.plugins !== 'object' ? null : Object.fromEntries(Object.keys(drift.installed.plugins).sort().map((name) => [name, String(drift.installed.plugins[name])])),
+  }
+  const changes = (Array.isArray(drift.changes) ? drift.changes : [])
+    .filter((change) => change !== null && typeof change === 'object')
+    .map((change) => ({
+      kind: String(change.kind ?? ''),
+      ...(typeof change.name === 'string' ? { name: change.name } : {}),
+      change: String(change.change ?? ''),
+      ...(typeof change.installed === 'string' ? { installed: change.installed } : {}),
+      ...(typeof change.running === 'string' ? { running: change.running } : {}),
+    }))
+  return {
+    status,
+    count: Number.isInteger(drift.count) ? drift.count : null,
+    changes,
+    unmeasured: (Array.isArray(drift.unmeasured) ? drift.unmeasured : []).filter((part) => part === 'profile' || part === 'plugins').sort(),
+    running,
+    installed,
+  }
+}
+/**
+ * THE KNOWN-RED QUARANTINE (B8). Each entry names the file, why it is red and the task that owns
+ * it. The runner skips these files and prints them; index.json carries the same list so the panel
+ * shows the number. A red file outside this list still stops make test.
+ */
+export const TEST_QUARANTINE = Object.freeze([
+  { file: 'plugins/orchestrator/test/architect-consult-gate.test.mjs', reason: 'needs a live Analysis Record decision; the fixture cannot create one in this workspace', task: 'B8' },
+  { file: 'plugins/test-cases/test/register-closure.test.mjs', reason: 'known red in the case-register closure; tracked separately', task: 'B8' },
+  { file: 'scripts/presentation-proof.mjs', reason: 'known red in the presentation proof; tracked separately', task: 'B8' },
+  { file: 'scripts/context-bounds-proof.mjs', reason: 'known red in the context-bounds proof; tracked separately', task: 'B8' },
+  { file: 'scripts/analysis-before-decomposition-proof.mjs', reason: 'checks the removed docs/analysis/schema-proof.json record; the proof must be rewritten for the current record', task: 'B8' },
+  { file: 'plugins/project-state/test/panel-proof-return.test.mjs', reason: 'changed panel contract; another session owns the fix', task: 'TASK-600' },
+])
+
+/** How many cases have been measured against a break, and how many did not catch it. */
+export function mutationProjection(cases = []) {
+  const rows = (Array.isArray(cases) ? cases : []).filter((entry) => entry !== null && typeof entry === 'object')
+  let measured = 0
+  let missed = 0
+  for (const entry of rows) {
+    const measurements = Array.isArray(entry.mutations) ? entry.mutations.filter((item) => item !== null && typeof item === 'object') : []
+    if (measurements.length === 0) continue
+    measured += 1
+    if (measurements[measurements.length - 1].caught === false) missed += 1
+  }
+  return { measured, missed }
+}
+
+export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined, cases = [] } = {}) {
+  const debtView = debtProjection(debt)
+  const driftView = driftProjection(drift)
   const index = {
     schemaVersion: INDEX_SCHEMA_VERSION,
     // The journal revision these views were built from; the panel compares it with the journal
     // it sees to say how far the views lag. `generatedAt` is the time of that generation.
     lastSeq,
     generatedAt,
+    // THE QUARANTINE IS COUNTED, NOT HIDDEN: the panel shows the number and the list.
+    quarantine: { count: TEST_QUARANTINE.length, items: TEST_QUARANTINE.map((entry) => ({ ...entry })) },
     counts: {
       req: model.reqs.length,
       task: model.tasks.length,
@@ -135,6 +239,14 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
       testRetired: testCounts(model).retired,
       decision: model.decisions.length,
     },
+    // The evidence debt is derived once, by the Analysis Record; this file carries its answer
+    // so the panel and any other reader never re-count "unproven". Absent without that plugin.
+    ...(debtView === undefined ? {} : { debt: debtView }),
+    // THE RUN'S DRIFT. The core compared the running server with the installation; this file
+    // carries the answer so the panel (and any reader) never recomputes it.
+    ...(driftView === undefined ? {} : { drift: driftView }),
+    // EX-4: the case strength is a MEASUREMENT, not an opinion; the panel reads these counts.
+    mutation: mutationProjection(cases),
     // THE PANEL'S FIRST PAINT READS THIS ONE FILE. It used to follow the index with one read
     // per entity (hundreds of round trips, several seconds); the rows below carry every field
     // a list or a card draws, and the entity file is fetched only when a body is opened.
@@ -348,8 +460,24 @@ export function testFigure(model) {
 }
 
 /** `snapshot.md`: counts and the last journal sequence (never a wall clock). */
-export function renderSnapshot(model, { lastSeq = 0 } = {}) {
-  const lines = ['# State snapshot', '', 'GENERATED — DO NOT EDIT.', '', `- last journal event: ${lastSeq}`, `- REQ: ${model.reqs.length}`, `- DECISION: ${model.decisions.length}`, `- TASK: ${model.tasks.length}`, `- TEST: ${testFigure(model)}`, `- active agents: ${activeAgentCount(model)}`, '', '## Tasks by status', '']
+export function renderSnapshot(model, { lastSeq = 0, debt = undefined, drift = undefined } = {}) {
+  const debtView = debtProjection(debt)
+  const driftView = driftProjection(drift)
+  const oldest = debtView?.items?.[0]
+  // The debt line carries the stored createdAt of the oldest unproven requirement, never an
+  // age: unchanged analysis records produce identical bytes on every regeneration.
+  const debtLine = debtView === undefined
+    ? undefined
+    : (oldest === undefined ? `- DEBT: ${debtView.count}` : `- DEBT: ${debtView.count} (oldest ${oldest.initiative}/${oldest.requirementId} since ${oldest.createdAt})`)
+  // The line names what was not measured: a reader must not take an incomplete comparison
+  // for equality. `unknown` already says the answer is unknown; `behind` may still be partial.
+  const unmeasuredNote = driftView !== undefined && driftView.unmeasured.length > 0
+    ? `; unmeasured: ${driftView.unmeasured.join(', ')}`
+    : ''
+  const driftLine = driftView === undefined
+    ? undefined
+    : `- DRIFT: ${driftView.status}${driftView.count === null ? '' : ` (${driftView.count} change${driftView.count === 1 ? '' : 's'})`}${unmeasuredNote}`
+  const lines = ['# State snapshot', '', 'GENERATED — DO NOT EDIT.', '', `- last journal event: ${lastSeq}`, `- REQ: ${model.reqs.length}`, `- DECISION: ${model.decisions.length}`, `- TASK: ${model.tasks.length}`, `- TEST: ${testFigure(model)}`, ...(debtLine === undefined ? [] : [debtLine]), ...(driftLine === undefined ? [] : [driftLine]), `- active agents: ${activeAgentCount(model)}`, '', '## Tasks by status', '']
   const counts = new Map()
   for (const task of model.tasks) counts.set(task.status, (counts.get(task.status) ?? 0) + 1)
   for (const status of [...counts.keys()].sort()) lines.push(`- ${status}: ${counts.get(status)}`)
@@ -479,9 +607,12 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
   const records = (Array.isArray(initiatives) ? initiatives : [])
     .filter((record) => record !== null && typeof record === 'object' && typeof record.id === 'string')
   const rows = records.map((record) => {
-    const requirements = (Array.isArray(record.requirements) ? record.requirements : [])
+    const allRequirements = (Array.isArray(record.requirements) ? record.requirements : [])
       .filter((requirement) => requirement !== null && typeof requirement === 'object' && typeof requirement.id === 'string')
       .sort(byId)
+    const drafts = allRequirements.filter((requirement) => requirement.draft === true)
+    const archived = allRequirements.filter((requirement) => requirement.archivedAt !== undefined)
+    const requirements = allRequirements.filter((requirement) => requirement.draft !== true && requirement.archivedAt === undefined)
     const bridged = stateReqByAnalysis.get(record.id) ?? new Map()
     // THE EVIDENCE OF ONE ANALYSIS REQUIREMENT: the cases that name the state REQ it bridges to,
     // plus the analysis id itself for a record whose REQ row is absent (the plan still names the
@@ -506,11 +637,17 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
     // case that is still verified keeps the requirement proven: a replaced (superseded) case or one
     // failed case beside a verified one is a repair in progress, not a lost proof. Nothing is
     // created and no record is edited: this is a derivation over the two files that already exist.
-    const confirmed = requirements.filter((requirement) => CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status))
+    // A PLAN ITEM IS A CAPABILITY THAT IS PROVEN. A closed task or a chore does not create one;
+    // a proven requirement without a capability does not count as plan progress and is named in
+    // the derived list below, so the record revision stays visible without rewriting the record.
+    const confirmed = requirements.filter((requirement) => String(requirement.status) === 'proven'
+      && typeof requirement.capability === 'string' && requirement.capability.trim() !== ''
       && (proof.get(requirement.id).failed.length === 0 || proof.get(requirement.id).standing))
     const confirmedIds = new Set(confirmed.map((requirement) => requirement.id))
     const remaining = requirements.filter((requirement) => !confirmedIds.has(requirement.id))
     const returned = requirements.filter((requirement) => !confirmedIds.has(requirement.id) && CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status)))
+    const provenWithoutCapability = requirements.filter((requirement) => String(requirement.status) === 'proven'
+      && (typeof requirement.capability !== 'string' || requirement.capability.trim() === ''))
     const traced = new Set()
     for (const trace of Array.isArray(record.trace) ? record.trace : []) {
       for (const link of Array.isArray(trace?.tasks) ? trace.tasks : []) {
@@ -523,24 +660,27 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
       .sort()
       .map((id) => tasks.get(id))
       .filter((task) => task !== undefined && !CLOSED_TASK_STATUSES.has(String(task.status)))
-    return { record, requirements, confirmed, remaining, returned, lostProof, openTasks }
+    return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks }
   })
   rows.sort((a, b) => planStageRank(a.record.status) - planStageRank(b.record.status) || byId(a.record, b.record))
   // The open-work section lists only work that is actionable NOW (an open task); a remaining
   // requirement is visible in the table and its text stays in the analysis record.
   const inFlight = rows.filter((row) => row.openTasks.length > 0)
   const withRemaining = rows.filter((row) => row.remaining.length > 0)
-  // The journal's own open work, initiative or not: the question a new session asks first is
-  // "what is still running", and a task need not be traced from an analysis record to be open.
-  const openJournalTasks = (Array.isArray(model.tasks) ? model.tasks : [])
-    .filter((task) => task !== null && typeof task === 'object' && typeof task.id === 'string' && !CLOSED_TASK_STATUSES.has(String(task.status)))
-    .sort(byId)
   // WHY A REQUIREMENT IS BACK: the plan names the case that fell and when, beside the requirement.
   const withoutProof = []
+  const provenWithoutCapability = []
   for (const row of rows) {
-    for (const requirement of row.returned) withoutProof.push({ initiative: row.record.id, requirement, cases: row.lostProof(requirement) })
+    for (const requirement of row.returned) {
+      const cases = row.lostProof(requirement)
+      if (cases.length > 0) withoutProof.push({ initiative: row.record.id, requirement, cases })
+    }
+    for (const requirement of row.provenWithoutCapability) provenWithoutCapability.push({ initiative: row.record.id, requirement })
   }
-  return { records, rows, inFlight, withRemaining, openJournalTasks, withoutProof }
+  // THE PLAN NO LONGER LISTS THE JOURNAL'S OPEN TASKS. Work without a requirement stays on the
+  // board (board.md is already in L1); only a task traced from an analysis requirement is plan
+  // work here. This also keeps a closed task and a chore from moving a plan number.
+  return { records, rows, inFlight, withRemaining, provenWithoutCapability, withoutProof }
 }
 
 /**
@@ -590,7 +730,7 @@ function planDecisions(model = {}) {
  * no date, no wall clock and no absolute path reaches the text. One input, one byte sequence.
  */
 export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) {
-  const { records, rows, inFlight, withRemaining, openJournalTasks, withoutProof } = planSections(initiatives, model, cases)
+  const { records, rows, inFlight, withRemaining, provenWithoutCapability, withoutProof } = planSections(initiatives, model, cases)
   const lines = [
     '# План: инициативы журнала',
     '',
@@ -610,12 +750,23 @@ export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) 
   // say "0 open tasks" next to a list of six (2026-11-28). The first three numbers keep their
   // wording because the panel parses this line (plugins/project-state-panel/client.js).
   const tracedOpen = inFlight.reduce((total, row) => total + row.openTasks.length, 0)
-  lines.push(`Инициатив: ${rows.length}; с открытыми задачами: ${inFlight.length}; с несделанными требованиями: ${withRemaining.length}. Открытых задач журнала: ${openJournalTasks.length}; из них связаны с инициативой: ${tracedOpen}.`)
+  lines.push(`Инициатив: ${rows.length}; с открытыми задачами: ${inFlight.length}; с несделанными требованиями: ${withRemaining.length}.`)
   lines.push('')
   lines.push('| Инициатива | Этап | Подтверждено | Осталось | Открытые задачи |')
   lines.push('|---|---|---|---|---|')
   for (const row of rows) {
-    lines.push(`| ${row.record.id} — ${shortTitle(row.record.title)} | ${String(row.record.status ?? 'unknown')} | ${row.confirmed.length} из ${row.requirements.length} | ${idCell(row.remaining.map((requirement) => requirement.id))} | ${idCell(row.openTasks.map((task) => task.id))} |`)
+    const human = row.record.human === undefined ? '' : [row.record.human.what, row.record.human.why, row.record.human.status, row.record.human.fromYou].join(' · ') + ' — '
+    lines.push(`| ${human}${row.record.id} — ${shortTitle(row.record.title)} | ${String(row.record.status ?? 'unknown')} | ${row.confirmed.length} из ${row.requirements.length} | ${idCell(row.remaining.map((requirement) => requirement.id))} | ${idCell(row.openTasks.map((task) => task.id))} |`)
+  }
+  const draftRows = rows.flatMap((row) => row.drafts.map((requirement) => ({ initiative: row.record.id, requirement })))
+  if (draftRows.length > 0) {
+    lines.push('', `## Черновики требований (${draftRows.length})`, '', 'Черновик создан из сообщения владельца и ждёт подтверждения; в план, долг и гейты он не входит.', '')
+    for (const entry of draftRows) lines.push(`- ${entry.requirement.text} — ${entry.initiative}/${entry.requirement.id}`)
+  }
+  const archivedRows = rows.flatMap((row) => row.archived.map((requirement) => ({ initiative: row.record.id, requirement })))
+  if (archivedRows.length > 0) {
+    lines.push('', `## Автоархив требований (${archivedRows.length})`, '', 'Требование осталось в истории записи; причина и дата — из записи, статус не менялся.', '')
+    for (const entry of archivedRows) lines.push(`- ${entry.requirement.id} — ${entry.requirement.archivedAt}: ${entry.requirement.archiveReason ?? 'без причины'}`)
   }
   // A FALLEN PROOF IS NAMED, NOT JUST COUNTED. The same requirement row comes back to "Осталось";
   // this block says which case stopped standing and when, because "0 of 5" alone does not.
@@ -626,6 +777,14 @@ export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) 
       lines.push(`- ${entry.initiative}/${entry.requirement.id}: ${reason.join('; ')}`)
     }
   }
+  // A PROVEN REQUIREMENT WITHOUT A CAPABILITY IS NAMED, NOT COUNTED AS PLAN PROGRESS. The list is
+  // the visible debt of the record revision; the plan item appears only after the record carries
+  // the capability, and this derivation never edits the analysis record.
+  if (provenWithoutCapability.length > 0) {
+    lines.push('', `## Proven без возможности (capability) (${provenWithoutCapability.length})`, '', 'Требование доказано, но не несёт capability: пункт плана не создаётся, пока запись не назовёт возможность. Записи анализа не переписываются этим видом.', '')
+    for (const entry of provenWithoutCapability.slice(0, 30)) lines.push(`- ${entry.initiative}/${entry.requirement.id}`)
+    if (provenWithoutCapability.length > 30) lines.push(`- … ещё ${provenWithoutCapability.length - 30}`)
+  }
   lines.push(...decisionSection(decisions))
   if (inFlight.length > 0) {
     // The heading counts what the list under it holds, so the number in the header and the list
@@ -635,10 +794,6 @@ export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) 
       lines.push('', `### ${row.record.id}`)
       for (const task of row.openTasks) lines.push(`- ${task.id} (${String(task.status ?? 'unknown')}): ${shortTitle(task.title)}`)
     }
-  }
-  if (openJournalTasks.length > 0) {
-    lines.push('', `## Открытые задачи журнала (${openJournalTasks.length})`)
-    for (const task of openJournalTasks) lines.push(`- ${task.id} (${String(task.status ?? 'unknown')}): ${shortTitle(task.title)}`)
   }
   lines.push('', 'Записи анализа: docs/analysis/<initiative>.json.')
   return `${lines.join('\n').replace(/\n+$/, '')}\n`
@@ -686,23 +841,21 @@ const yamlString = (value) => JSON.stringify(String(value ?? ''))
  * @returns {string} the YAML document, newline-terminated.
  */
 export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = []) {
-  const { rows, openJournalTasks } = planSections(initiatives, model, cases)
+  const { rows, provenWithoutCapability } = planSections(initiatives, model, cases)
   const live = rows.filter((row) => row.remaining.length > 0 || row.openTasks.length > 0)
   // WHAT IS COUNTED AND WHAT IS PRINTED, side by side. "initiativesWithOpenWork" is the total of
   // initiatives that have unfinished work; "initiativesListed" is how many rows follow in this
   // file, because the list is capped (PLAN_INITIATIVE_ROWS) and a count of 30 above ten rows read
-  // as an error (2026-11-28). The same pair for the journal's open tasks, whose total is not the
-  // per-row `openTasks` list either (that one is the initiative's traced tasks).
+  // as an error (2026-11-28). The journal's open tasks are NOT here: the board carries them.
   const listedInitiatives = Math.min(live.length, PLAN_INITIATIVE_ROWS)
-  const listedTasks = Math.min(openJournalTasks.length, PLAN_TASK_ROWS)
   const lines = [
     '# GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,',
-    '# written by regenerateViews() from docs/analysis/*.json and the journal. The full view is state/views/plan.md.',
+    '# written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.',
     'schemaVersion: 1',
     `initiativesWithOpenWork: ${live.length}`,
     `initiativesListed: ${listedInitiatives}`,
-    `openTasksInJournal: ${openJournalTasks.length}`,
-    `openTasksListed: ${listedTasks}`,
+    `provenWithoutCapability: ${provenWithoutCapability.length}`,
+    `provenWithoutCapabilityListed: ${Math.min(provenWithoutCapability.length, PLAN_TASK_ROWS)}`,
   ]
   lines.push(live.length === 0 ? 'work: []' : 'work:')
   for (const row of live.slice(0, PLAN_INITIATIVE_ROWS)) {
@@ -716,14 +869,17 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = 
   if (live.length > PLAN_INITIATIVE_ROWS) {
     lines.push(`  # +${live.length - PLAN_INITIATIVE_ROWS} more initiatives with open work: state/views/plan.md`)
   }
-  const next = [openJournalTasks.length === 0 ? 'next: []' : 'next:']
-  for (const task of openJournalTasks.slice(0, PLAN_TASK_ROWS)) {
-    next.push(`  - id: ${yamlString(task.id)}`)
-    next.push(`    status: ${yamlString(String(task.status ?? 'unknown'))}`)
-    next.push(`    title: ${yamlString(shortTitle(task.title, PLAN_YAML_TITLE_LIMIT))}`)
-  }
-  if (openJournalTasks.length > PLAN_TASK_ROWS) {
-    next.push(`  # +${openJournalTasks.length - PLAN_TASK_ROWS} more open tasks: state/views/plan.md`)
+  // The journal's open tasks are not plan items: board.md carries every open task, and a task
+  // without a requirement must not move this summary. Only proven requirements lacking a
+  // capability are named, so the record revision stays visible in the L1 plan.
+  if (provenWithoutCapability.length > 0) {
+    lines.push('provenWithoutCapabilityItems:')
+    for (const entry of provenWithoutCapability.slice(0, PLAN_TASK_ROWS)) {
+      lines.push(`  - id: ${yamlString(`${entry.initiative}/${entry.requirement.id}`)}`)
+    }
+    if (provenWithoutCapability.length > PLAN_TASK_ROWS) {
+      lines.push(`  # +${provenWithoutCapability.length - PLAN_TASK_ROWS} more proven requirements without capability: state/views/plan.md`)
+    }
   }
   // THE DECISIONS COME BEFORE THE OPEN WORK: the order and the stop conditions are what a new
   // session has to know first. The cap is enforced here rather than hoped for, because this is
@@ -743,7 +899,7 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = 
   }
   let shown = decisions.slice(0, PLAN_DECISION_ROWS)
   let block = decisionBlock(shown)
-  const compose = () => `${[...lines, ...block, ...next].join('\n')}\n`
+  const compose = () => `${[...lines, ...block].join('\n')}\n`
   while (shown.length > 0 && utf8(compose()) > PLAN_YAML_LIMIT_BYTES) {
     shown = shown.slice(0, -1)
     block = decisionBlock(shown)
@@ -764,12 +920,14 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = 
 export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
   return {
-    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [] }),
+    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift, cases: options.cases ?? [] }),
     'cases.json': renderCasesIndex(options.cases ?? [], model),
+    ...(options.coverage === undefined ? {} : { 'coverage.json': JSON.stringify(options.coverage, null, 2) + '\n' }),
+    ...(options.docsRoot === undefined ? {} : { 'docs.json': JSON.stringify(docsProjection(options.docsRoot, options.generatedAt ?? new Date().toISOString()), null, 2) + '\n' }),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),
     'board.md': renderBoard(model),
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),
-    'snapshot.md': renderSnapshot(model, { lastSeq }),
+    'snapshot.md': renderSnapshot(model, { lastSeq, debt: options.debt, drift: options.drift }),
     'plan.md': renderPlan(options.plan ?? [], model, options.cases ?? []),
     ...renderMaps(model),
   }

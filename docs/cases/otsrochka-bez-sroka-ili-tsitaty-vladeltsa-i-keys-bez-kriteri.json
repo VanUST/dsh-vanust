@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri",
+  "title": "Отсрочка без срока или цитаты владельца и кейс без критерия отклоняются при записи",
+  "requirement": "Запись отсрочки без expiresAt или без цитаты владельца отклоняется, а кейс без связи с действующим критерием требования (criterionId/criteriaHash) отклоняется при записи доказательства.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b1/ac4-deferral-and-criterion-link.test.mjs",
+  "runCommand": "node --test tests/b1/ac4-deferral-and-criterion-link.test.mjs",
+  "steps": [],
+  "expected": "Запись отсрочки без expiresAt отклонена, статус требования остаётся planned; запись без цитаты владельца отклонена; та же запись с expiresAt и цитатой владельца принимается (контроль). Закрытие задачи с кейсом, у которого нет criterionId — связи с действующим критерием требования, — отклонено при записи доказательства, требование остаётся planned, в трассировке нет объекта доказательства.",
+  "tags": [
+    "b1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b1/ac4-deferral-and-criterion-link.test.mjs",
+      "sha256": "0b8c3689c751c84cab98ba531db5c03aa25775d2af61885ad6b821952aeb9f16"
+    },
+    {
+      "path": "tests/b1/harness.mjs",
+      "sha256": "c5592720160ed95402d36429d380dbe65dd8a15184c6d05ee1aae7bb43cf6ed0"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    }
+  ],
+  "linkedTaskId": "task-mx6bimt5-xhj0zy",
+  "criterionId": "AC-4",
+  "reqId": "REQ-002",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "0b8c3689c751c84cab98ba531db5c03aa25775d2af61885ad6b821952aeb9f16",
+  "failsWhen": "Отсрочка без срока или без цитаты владельца принимается, либо кейс без связи с действующим критерием требования всё равно пишет доказательство.",
+  "trigger": "analysis_upsert (service.upsert) отсрочки без expiresAt и без ownerQuote; task_close (service.close) с кейсом, у которого нет criterionId, при наличии принятого прогона.",
+  "oracle": "Подтверждённое решение ARCH-STATUS-1/ARCH-EVIDENCE-1 и критерий AC-4 задачи B1: отсрочка без expiresAt или ownerQuote отклоняется; кейс без связи с действующим критерием (criterionId/criteriaHash) отклоняется при записи.",
+  "realism": "Подтверждённый контракт ARCH-STATUS-1/ARCH-EVIDENCE-1, путь закрытия задачи и путь долга; неполная отсрочка и кейс без критерия — реальные отказы на записи.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:20:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T16:16:20.724Z",
+  "updatedAt": "2026-12-02T19:17:25.381Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:16:33.770Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T16:47:18.159Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:25.381Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6bw0cc-52zwx-1",
+      "at": "2026-12-02T16:16:33.769Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 242,
+      "commandSha256": "dc509e9a3ec5d034d3a4bb1e9c2c37c746f323a128dd807a5afa0249216d44f0",
+      "cwd": "/tmp/b1-wrong-product",
+      "cwdRelative": "../../../../tmp/b1-wrong-product",
+      "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6bw0cc-52zwx-1/stdout.log",
+      "stderr": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6bw0cc-52zwx-1/stderr.log",
+      "summary": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6bw0cc-52zwx-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6czjgm-mir52-1",
+      "at": "2026-12-02T16:47:18.158Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 270,
+      "commandSha256": "dc509e9a3ec5d034d3a4bb1e9c2c37c746f323a128dd807a5afa0249216d44f0",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6czjgm-mir52-1/stdout.log",
+      "stderr": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6czjgm-mir52-1/stderr.log",
+      "summary": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6czjgm-mir52-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6iclhn-13od2-1",
+      "at": "2026-12-02T19:17:25.380Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 266,
+      "commandSha256": "dc509e9a3ec5d034d3a4bb1e9c2c37c746f323a128dd807a5afa0249216d44f0",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6iclhn-13od2-1/stdout.log",
+      "stderr": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6iclhn-13od2-1/stderr.log",
+      "summary": "docs/cases/runs/otsrochka-bez-sroka-ili-tsitaty-vladeltsa-i-keys-bez-kriteri/mx6iclhn-13od2-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:16:33.770Z",
+    "runId": "mx6bw0cc-52zwx-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b1/ac4-deferral-and-criterion-link.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b1-wrong-product",
+    "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:25.381Z",
+    "command": "node --test tests/b1/ac4-deferral-and-criterion-link.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6iclhn-13od2-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

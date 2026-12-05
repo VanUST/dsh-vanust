@@ -126,8 +126,9 @@ fi
 #    boot; editing the patch under a live server disposes live plugins). The
 #    machine's agent-default-model row is preserved; opt out with DSH_KIT_BOOT=0.
 mkdir -p "${DSH_HOME}/bin"
-sed "s|@KIT_DIR@|${KIT_DIR}|g" "${KIT_DIR}/scripts/dsh-wrapper.sh" > "${DSH_HOME}/bin/dsh"
-chmod +x "${DSH_HOME}/bin/dsh"
+# The copy is a derivative of the kit wrapper and is written by the same function --apply
+# uses, so a later convergence cannot leave it behind.
+node "${KIT_DIR}/scripts/kit-update.mjs" --install-launcher --home "${DSH_HOME}"
 echo "   wrapper: ${DSH_HOME}/bin/dsh (converges the kit on every boot)"
 case ":$PATH:" in
   *":${DSH_HOME}/bin:"*) ;;

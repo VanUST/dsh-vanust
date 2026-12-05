@@ -13,6 +13,8 @@ Production path: plugins/taskboard/taskboard.mjs (VERIFICATION_LEVELS, criteriaO
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -111,7 +113,7 @@ test('a row with no level keeps the pre-P2 answer and passes no level to the gat
 
 test('criteria ids are stable and de-duplicated', () => {
   const { service, dir } = harness({ role: 'BACKEND', preset: 'backend' })
-  const created = service.create(dir, {
+  const created = service.create(dir, { human: HUMAN_FIXTURE,
     title: 'Contract',
     role: 'BACKEND',
     preset: 'backend',

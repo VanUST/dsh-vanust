@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "id": "brif-neset-ispolnyaemyy-orakul",
+  "title": "Бриф несёт исполняемый оракул",
+  "requirement": "E2 AC-1: бриф несёт исполняемый оракул (явная команда или критерии как measure).",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-e2.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-e2.mjs",
+  "steps": [
+    "renderBrief с acceptance: секция Oracle и measure: the button is blue",
+    "renderBrief с delegate_task {oracle: 'node --test ...'}: команда цитируется",
+    "oracleSection предпочитает явную команду"
+  ],
+  "expected": "Драйвер E2: 13 из 13, exit 0; renderBrief несёт секцию Oracle; acceptance-критерий даёт measure: the button is blue; явная команда delegate_task {oracle} цитируется и предпочитается. На версии до E2 (b462f00) — exit 1, oracleRefusal/oracleSection отсутствуют.",
+  "tags": [
+    "e2",
+    "oracle",
+    "brief"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "9841b95f2d43e5aadbea733d1162e8f0a70a2ef5d460ace2c3976d98a03c3088"
+    }
+  ],
+  "linkedTaskId": "task-mx7z1nra-kacp4b",
+  "criterionId": "AC-1",
+  "reqId": "REQ-012",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "979df87fa8feebf66beb8ecadc8540e8599c5486c2bec3b6d26547f39d0eff09",
+  "failsWhen": "Бриф не несёт исполняемого оракула: нет секции Oracle, явная команда не цитируется, критерии не становятся measure:.",
+  "trigger": "renderBrief/oracleSection на задаче с acceptance-критерием и с delegate_task {oracle}.",
+  "oracle": "E2 AC-1: renderBrief всегда несёт Oracle (run this and quote command, output and exit code): явная команда из delegate_task {oracle}, иначе критерии как measure: <criterion>, иначе MISSING.",
+  "realism": "Ограничение: живой delegate_task на сервере не прогонялся (сервер не перезапускается); кейс проверяет renderBrief/oracleSection и шов delegate_task по исходнику. E2 реализована; tests/e2/oracle.test.mjs 3/3.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:57:00.000Z",
+  "checks": [
+    {
+      "name": "all 13 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 13
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-03T19:55:36.079Z",
+  "updatedAt": "2026-12-03T19:55:44.555Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:55:41.460Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:55:44.555Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7z5nqv-oquym-1",
+      "at": "2026-12-03T19:55:41.456Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7z1nra-kacp4b"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 246,
+      "commandSha256": "eadf7c1f74a3408a7aa40bcddedae1ac4b71057e885be2e7995165b96d3fc1bc",
+      "cwd": "/tmp/e2-wrong-product",
+      "cwdRelative": "../../../../tmp/e2-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-ispolnyaemyy-orakul/mx7z5nqv-oquym-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-ispolnyaemyy-orakul/mx7z5nqv-oquym-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-ispolnyaemyy-orakul/mx7z5nqv-oquym-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 13,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7z5q4z-udlpl-1",
+      "at": "2026-12-03T19:55:44.553Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7z1nra-kacp4b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 240,
+      "commandSha256": "eadf7c1f74a3408a7aa40bcddedae1ac4b71057e885be2e7995165b96d3fc1bc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-ispolnyaemyy-orakul/mx7z5q4z-udlpl-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-ispolnyaemyy-orakul/mx7z5q4z-udlpl-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-ispolnyaemyy-orakul/mx7z5q4z-udlpl-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:55:41.460Z",
+    "runId": "mx7z5nqv-oquym-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-e2.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e2-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7z1nra-kacp4b"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:55:44.555Z",
+    "command": "node docs/cases/drivers/t-live-e2.mjs",
+    "exitCode": 0,
+    "runId": "mx7z5q4z-udlpl-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7z1nra-kacp4b"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

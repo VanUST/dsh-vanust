@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "id": "the-area-owner-resolves-a-product-shell-violation-for-one-ro",
+  "title": "the area owner resolves a product_shell_violation for one row with a reason",
+  "requirement": "The owner of the changed area can resolve a product_shell_violation for one row with a non-empty reason; without the resolution the close still refuses, and the resolution never frees another row.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/taskboard/test/shell-resolution.test.mjs",
+  "runCommand": "node --test plugins/taskboard/test/shell-resolution.test.mjs",
+  "steps": [
+    "Write a board with one review row whose parent session has a proof-guard violation for plugins/x.mjs, hashed to the current content.",
+    "Close without shellResolution: product_shell_violation.",
+    "Close with an empty reason: shell_resolution_reason_required; with by docs: shell_resolution_role_required; with actorPreset tester and by backend: shell_resolution_role_required.",
+    "Close with by backend and a reason as the backend preset: the row closes done and carries shellResolution {by, files, reason} plus a shell_resolution timeline event.",
+    "Add a second row for the same session: its close without a resolution still gets product_shell_violation."
+  ],
+  "expected": "task_close refuses a surviving product-shell violation without shellResolution, refuses a wrong area owner or a missing reason by name, and closes the row only when the owner of the area (backend for plugins/, docs for docs/) provides a reason; the resolution is recorded on that row and does not free another row.",
+  "tags": [
+    "b6",
+    "taskboard",
+    "close"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "b8ed9c1a88a93759abbfa78d779d05617e1c2f87dc5a156bcddfac0a0d99ba25"
+    }
+  ],
+  "linkedTaskId": "task-mx7werg7-vu3bw5",
+  "reqId": "REQ-003",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+  "purpose": "implementation",
+  "testHash": "ff2767071fceb89e9470633857d761ae70b9574d7009ec67d9af4fd7d842016a",
+  "revision": 4,
+  "createdAt": "2026-12-03T18:40:47.038Z",
+  "updatedAt": "2026-12-03T18:40:56.751Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T18:40:47.038Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "the area owner resolves a product_shell_violation for one row with a reason",
+        "requirement": "The owner of the changed area can resolve a product_shell_violation for one row with a non-empty reason; without the resolution the close still refuses, and the resolution never frees another row.",
+        "expected": "task_close refuses a surviving product-shell violation without shellResolution, refuses a wrong area owner or a missing reason by name, and closes the row only when the owner of the area (backend for plugins/, docs for docs/) provides a reason; the resolution is recorded on that row and does not free another row.",
+        "steps": [
+          "Write a board with one review row whose parent session has a proof-guard violation for plugins/x.mjs, hashed to the current content.",
+          "Close without shellResolution: product_shell_violation.",
+          "Close with an empty reason: shell_resolution_reason_required; with by docs: shell_resolution_role_required; with actorPreset tester and by backend: shell_resolution_role_required.",
+          "Close with by backend and a reason as the backend preset: the row closes done and carries shellResolution {by, files, reason} plus a shell_resolution timeline event.",
+          "Add a second row for the same session: its close without a resolution still gets product_shell_violation."
+        ],
+        "automated": true,
+        "testPath": "plugins/taskboard/test/shell-resolution.test.mjs",
+        "runCommand": "node --test plugins/taskboard/test/shell-resolution.test.mjs",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7werg7-vu3bw5"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T18:40:53.523Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T18:40:56.751Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "lastVerified": {
+    "at": "2026-12-03T18:40:56.751Z",
+    "command": "node --test plugins/taskboard/test/shell-resolution.test.mjs",
+    "exitCode": 0,
+    "runId": "mx7whje2-f4hmo-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+      "taskId": "task-mx7werg7-vu3bw5"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mx7whgx2-3ijeo-1",
+      "at": "2026-12-03T18:40:53.522Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx7werg7-vu3bw5"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 219,
+      "commandSha256": "0d3702b684f78952c0b708f47fd15e2eb7f04c9b3d39f9d4fa1cc2b963efa404",
+      "cwd": "/tmp/b6-shell-bug",
+      "cwdRelative": "../../../../tmp/b6-shell-bug",
+      "head": "98a821f75f341d2dbba93fe7cfc79eb27a936247",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-area-owner-resolves-a-product-shell-violation-for-one-ro/mx7whgx2-3ijeo-1/stdout.log",
+      "stderr": "docs/cases/runs/the-area-owner-resolves-a-product-shell-violation-for-one-ro/mx7whgx2-3ijeo-1/stderr.log",
+      "summary": "docs/cases/runs/the-area-owner-resolves-a-product-shell-violation-for-one-ro/mx7whgx2-3ijeo-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7whje2-f4hmo-1",
+      "at": "2026-12-03T18:40:56.750Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx7werg7-vu3bw5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 260,
+      "commandSha256": "0d3702b684f78952c0b708f47fd15e2eb7f04c9b3d39f9d4fa1cc2b963efa404",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-area-owner-resolves-a-product-shell-violation-for-one-ro/mx7whje2-f4hmo-1/stdout.log",
+      "stderr": "docs/cases/runs/the-area-owner-resolves-a-product-shell-violation-for-one-ro/mx7whje2-f4hmo-1/stderr.log",
+      "summary": "docs/cases/runs/the-area-owner-resolves-a-product-shell-violation-for-one-ro/mx7whje2-f4hmo-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T18:40:53.523Z",
+    "runId": "mx7whgx2-3ijeo-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/taskboard/test/shell-resolution.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b6-shell-bug",
+    "head": "98a821f75f341d2dbba93fe7cfc79eb27a936247",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+      "taskId": "task-mx7werg7-vu3bw5"
+    }
+  }
+}

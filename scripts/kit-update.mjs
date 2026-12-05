@@ -12,6 +12,9 @@
  *   --kit <dir>       kit root (default: the parent of this script's directory)
  *   --home <dir>      DSH_HOME (default: env DSH_HOME, else <userhome>/.npm/dsh)
  *   --profile <name>  profile to converge (default: "web")
+ *   --profile-hash    print the profile fingerprint the launcher exports as
+ *                     DSH_LOADED_PROFILE_HASH and exit; --json adds the installed
+ *                     plugin versions (the comparable side of ARCH-DRIFT-1)
  *   --port <n>        the profile's TCP port for the live-server watchdog
  *                     (default: env PORT, else 3080)
  *   --check           report drift only; write nothing (default when no flag)
@@ -43,6 +46,8 @@
  *               home is not reported here, and it still blocks a harness
  *               replacement (see `convergeHarness`).
  *               `backup` is the stamped directory `--apply` kept, or null.
+ *               The state record also carries `profileHash` and `pluginVersions`: the
+ *               installed side the running server's drift is compared with.
  *
  * KEYWORDS
  *   dsh-kit, drift, convergence, idempotent, profile, plugin tarball, pnpm
@@ -78,7 +83,7 @@
 
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { request as httpRequest } from 'node:http'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -110,6 +115,12 @@ const USAGE = `kit-update — converge an installed machine onto this kit
   --kit <dir>   kit checkout (default: the parent of this script's directory)
   --home <dir>  harness home (default: $DSH_HOME, else <userhome>/.npm/dsh)
   --profile     profile to converge (default: web)
+  --profile-hash
+                print the profile fingerprint the launcher exports as
+                DSH_LOADED_PROFILE_HASH, then exit; reads nothing else
+  --install-launcher
+                write <home>/bin/dsh from the kit wrapper (the same copy --apply
+                installs) with @KIT_DIR@ baked in, then exit; install.sh calls it
   --port <n>    the profile's port for the live-server watchdog (default: $PORT,
                 else 3080). A server that answers HTTP there, or a "dsh web --port <n>"
                 process, is reported as server.running in --json and blocks a
@@ -146,6 +157,8 @@ function parseArgs(argv) {
     keepModelConfig: false,
     port: Number(process.env.PORT) || 3080,
     restore: null,
+    profileHash: false,
+    installLauncher: false,
     help: false,
   }
   for (let i = 0; i < argv.length; i += 1) {
@@ -173,6 +186,8 @@ function parseArgs(argv) {
         break
       }
       case '--restore': opts.restore = next(); opts.mode = 'restore'; break
+      case '--profile-hash': opts.profileHash = true; break
+      case '--install-launcher': opts.installLauncher = true; break
       case '--help': case '-h': opts.help = true; break
       default: throw new Error(`unknown argument: ${arg}`)
     }
@@ -327,6 +342,92 @@ function runToolVisible(name, args, options = {}) {
 function hashFile(path) {
   if (!existsSync(path)) return null
   return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+/**
+ * THE PROFILE FILES THE LAUNCH LOADS, and their fingerprint.
+ *
+ * The same list and the same canonical JSON are used by the launcher (dsh-wrapper.sh calls
+ * this file with --profile-hash before exec) and by the state record written after --apply.
+ * A missing file is hashed as null, never skipped: absent is part of the composition.
+ */
+const profileFileList = (profile) => [
+  join('profiles', profile, 'cordis.patch.yml'),
+  join('profiles', profile, 'package.json'),
+  join('profiles', profile, 'pnpm-workspace.yaml'),
+  'mcp-servers.json',
+]
+
+function profileFingerprint(home, profile) {
+  const rows = profileFileList(profile).map((relative) => ({
+    path: relative.split('\\').join('/'),
+    sha256: hashFile(join(home, relative)),
+  }))
+  rows.sort((left, right) => left.path.localeCompare(right.path))
+  return createHash('sha256').update(JSON.stringify(rows)).digest('hex')
+}
+
+/**
+ * The versions of the plugins installed in this profile, by package name. Only a package
+ * whose own manifest can be read counts: a declared dependency that was never installed is
+ * not a loaded plugin, and the running side will not name it either.
+ */
+/**
+ * The plugin versions the installation actually MOUNTS. A dependency is not a plugin: the
+ * profile may keep a library that no loader row names (`@cc/dsh-work-modes` was one: the row
+ * is deliberately absent), and counting it made every restart report one phantom removed
+ * plugin after the running side started listing its loaded plugins honestly. A package is a
+ * plugin when the profile's patch names it in a row; without a readable patch every installed
+ * dependency is kept, because dropping them silently would be the worse answer.
+ */
+/**
+ * Install the launcher copy into the machine's bin. The kit's scripts/dsh-wrapper.sh is the
+ * source; the installed copy is a DERIVATIVE with @KIT_DIR@ baked in. Both install.sh (first
+ * install) and --apply (every convergence) call this one function, so the copy cannot lag the
+ * source: an apply that rewrites the profile but not the wrapper boots an old launcher that does
+ * not export DSH_LOADED_PLUGINS, and drift stays unknown forever.
+ *
+ * Windows uses scripts/dsh-wrapper.ps1 and writes UTF-8 WITH a BOM (PowerShell 5.1 reads a
+ * BOM-less file with the ANSI code page); POSIX uses dsh and mode 755.
+ *
+ * @returns {string|null} the installed path, or null when the kit has no wrapper.
+ */
+export function installLauncher(home, kit) {
+  const windows = process.platform === 'win32'
+  const source = join(kit, 'scripts', windows ? 'dsh-wrapper.ps1' : 'dsh-wrapper.sh')
+  if (!existsSync(source)) return null
+  const destination = join(home, 'bin', windows ? 'dsh.ps1' : 'dsh')
+  mkdirSync(dirname(destination), { recursive: true })
+  const text = readFileSync(source, 'utf8').replaceAll('@KIT_DIR@', kit)
+  writeFileSync(destination, windows ? '\uFEFF' + text : text)
+  if (!windows) chmodSync(destination, 0o755)
+  return destination
+}
+
+function installedPluginVersions(home, profile) {
+  const profileDir = join(home, 'profiles', profile)
+  const manifest = readJson(join(profileDir, 'package.json'))
+  const dependencies = manifest !== null && typeof manifest.dependencies === 'object' && manifest.dependencies !== null ? manifest.dependencies : {}
+  const mounted = rowNamesOf(join(profileDir, 'cordis.patch.yml'))
+  const versions = {}
+  for (const name of Object.keys(dependencies).sort()) {
+    if (mounted !== null && mounted.size > 0 && !mounted.has(name)) continue
+    const installed = readJson(join(profileDir, 'node_modules', name, 'package.json'))
+    if (installed !== null && typeof installed.version === 'string' && installed.version.trim() !== '') versions[name] = installed.version.trim()
+  }
+  return versions
+}
+
+/** The `name:` values of the profile patch rows, or null when the patch cannot be read. */
+function rowNamesOf(path) {
+  try {
+    const text = readFileSync(path, 'utf8')
+    const names = new Set()
+    for (const match of text.matchAll(/^\s*name:\s*['"]?([^'"\s]+)['"]?\s*$/gm)) names.add(match[1])
+    return names
+  } catch {
+    return null
+  }
 }
 
 /** Filenames (sorted) directly inside a directory, or [] when it is absent. */
@@ -1031,16 +1132,27 @@ function inspectIdentityGuard(kit, mode = '--check') {
 }
 
 /** Build the state record written after a successful apply. */
-function buildState({ items, kit, repo, harness }) {
+export function buildState({ items, kit, repo, harness, home, profile }) {
   return {
     unit: 'dsh-kit-state',
     version: 1,
     appliedAt: new Date().toISOString(),
     kit,
+    // The project root the launcher and the state core resolve when the server starts outside
+    // the project directory (ARCH-LOCATION-1 source 3).
+    projectRoot: kit,
     appliedHead: repo?.head ?? null,
     profile: Object.fromEntries(items.profile.filter((i) => i.hash).map((i) => [i.id, i.hash])),
     rules: Object.fromEntries(items.rules.filter((i) => i.hash).map((i) => [i.id, i.hash])),
     plugins: Object.fromEntries(items.plugins.map((p) => [p.id, p.hash])),
+    // THE COMPARABLE SIDE OF ARCH-DRIFT-1, next to the kit-vs-state hashes above. The
+    // fingerprint is of the installed destination files the launch actually loads; the
+    // versions are those of the packages installed in the profile. Both are additive fields:
+    // an older reader ignores them, and their absence means "not measured", never "equal".
+    ...(home === undefined || profile === undefined ? {} : {
+      profileHash: profileFingerprint(home, profile),
+      pluginVersions: installedPluginVersions(home, profile),
+    }),
     harness,
   }
 }
@@ -1059,6 +1171,31 @@ async function main(argv) {
   JSON_MODE = opts.json
   const kit = resolve(opts.kit)
   const home = resolve(opts.home)
+  // THE LAUNCHER'S MEASUREMENT. `dsh-wrapper.sh` asks for this immediately before exec and
+  // exports the answer, so the running server records the bytes that launch is about to load,
+  // not whatever an install writes later. Nothing else is read or written here; --json also
+  // names the installed plugin versions, the other half of the comparison.
+  if (opts.profileHash) {
+    const profileHash = profileFingerprint(home, opts.profile)
+    if (JSON_MODE) emit({ ok: true, home, profile: opts.profile, profileHash, pluginVersions: installedPluginVersions(home, opts.profile) })
+    else process.stdout.write(`${profileHash}\n`)
+    return 0
+  }
+  // THE LAUNCHER COPY IS A DERIVATIVE OF THE KIT. install.sh and --apply both write it
+  // through installLauncher, so an apply cannot converge the profile while leaving an old
+  // launcher that does not export DSH_LOADED_PLUGINS.
+  if (opts.installLauncher) {
+    const launcher = installLauncher(home, kit)
+    if (launcher === null) {
+      const message = `the kit has no launcher source at ${join(kit, 'scripts')}`
+      if (JSON_MODE) emit({ ok: false, error: message })
+      else process.stderr.write(`error: ${message}\n`)
+      return 1
+    }
+    if (JSON_MODE) emit({ ok: true, home, launcher })
+    else process.stdout.write(`${launcher}\n`)
+    return 0
+  }
 
   // Node >= 24 is a hard prerequisite. Checked before anything is read or written,
   // because the failure it prevents is a silent one: pnpm 11's Corepack and the
@@ -1172,7 +1309,10 @@ async function main(argv) {
     // `--check` promises to write nothing, and a check that mutated the state would be
     // the one thing a caller runs it to avoid.
     if (opts.mode === 'apply') {
-      const settled = buildState({ items, kit, repo, harness: harnessPin })
+      // Even an apply with no profile drift rewrites the launcher: the kit wrapper is the
+      // source and the installed copy is a derivative, so they are converged together.
+      installLauncher(home, kit)
+      const settled = buildState({ items, kit, repo, harness: harnessPin, home, profile: opts.profile })
       writeFileSync(statePath(home), `${JSON.stringify(settled, null, 2)}\n`)
       log('kit.state-written', { path: statePath(home), actions: [] })
     }
@@ -1201,6 +1341,11 @@ async function main(argv) {
   const patchPath = join(home, 'profiles', opts.profile, 'cordis.patch.yml')
   const modelRow = opts.keepModelConfig ? readModelConfigRow(patchPath) : null
   const writtenFiles = installFiles({ items, home, profile: opts.profile })
+  const launcherCopy = installLauncher(home, kit)
+  if (launcherCopy !== null) {
+    applied.push('write-launcher')
+    log('launcher.installed', { path: launcherCopy })
+  }
   if (modelRow && keepModelConfigRow(patchPath, modelRow)) {
     applied.push('keep-model-config')
     log('files.model-config-kept', { row: 'agent-default-model' })
@@ -1326,7 +1471,7 @@ async function main(argv) {
     log('mcp.synced', { report: sync.split('\n').filter(Boolean).slice(-6) })
   }
 
-  const next = buildState({ items, kit, repo, harness: harnessPin })
+  const next = buildState({ items, kit, repo, harness: harnessPin, home, profile: opts.profile })
   writeFileSync(statePath(home), `${JSON.stringify(next, null, 2)}\n`)
   log('kit.state-written', { path: statePath(home) })
   log('kit.applied', { actions: applied, restart: 'required — the profile is composed at boot' })

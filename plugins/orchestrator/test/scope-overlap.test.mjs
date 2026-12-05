@@ -30,7 +30,7 @@ function harness(rows = []) {
       calls.list.push(options)
       return rows.map((row) => ({ ...row, children: [], runningChildSessionIds: [] }))
     },
-    get: (cwd, id) => byId.get(id),
+    get: (cwd, id) => { const row = byId.get(id); return row === undefined ? undefined : { ...row, acceptance: Array.isArray(row.acceptance) && row.acceptance.length > 0 ? row.acceptance : ['the result is measured'] } },
     update: (cwd, input) => {
       const row = byId.get(input.id)
       if (row === undefined) return { ok: false, code: 'not_found' }
@@ -77,7 +77,7 @@ function harness(rows = []) {
   return { calls, delegate }
 }
 
-const base = (overrides = {}) => ({ title: 'prove the scope guard', role: 'BACKEND', objective: 'change one file and prove it with the product', ...overrides })
+const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'prove the scope guard', role: 'BACKEND', objective: 'change one file and prove it with the product', ...overrides })
 const activeRow = {
   id: 'task-holder',
   revision: 3,

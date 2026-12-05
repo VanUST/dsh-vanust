@@ -118,11 +118,16 @@ let seq = 0
  * restart" case.
  */
 function harness(options = {}) {
-  const calls = { startActivation: [], sendMessage: [], interrupt: [] }
+  const calls = { startActivation: [], sendMessage: [], interrupt: [], waivers: [] }
   const services = new Map()
   const created = []
   const taskboard = createTaskboard({ file: boardPath, linksFile: linksPath, maxTasks: 0, maxRows: 1000 }, logger, { interrupt: () => {} })
   services.set('taskboard', taskboard)
+  // The evidence-debt gate is newer than this proof and its fixtures deliberately keep many
+  // requirements planned; the proof measures the analysis gate, not that debt. The owner's
+  // explicit waiver is the product's own way to start this run, and this journal is visible to
+  // delegate_task ONLY (see delegate below), so the analysis mirror keeps its no-core path.
+  let debtJournal = null
   const provider = { capabilities: { agentPreset: true, agentOptions: true } }
   const subagents = {
     getProvider: () => provider,
@@ -151,6 +156,7 @@ function harness(options = {}) {
       if (event === 'agent/created') created.push(handler)
     },
     get(name) {
+      if (name === 'ccProjectState' && debtJournal !== null) return debtJournal
       return services.get(name)
     },
     systemPrompt: { getSectionOrder: () => undefined, section: () => {} },
@@ -205,7 +211,25 @@ function harness(options = {}) {
     }
     return call(tools, name, args, agent)
   }
-  const delegate = (tools, agent, args) => call(tools, 'delegate_task', args, agent)
+  // THE EVIDENCE-DEBT WAIVER BELONGS TO THE OWNER. This proof is about analysis-before-
+  // decomposition, and its fixtures keep more planned requirements than the debt threshold;
+  // the human's waiver is passed explicitly so the measured gate is the analysis one.
+  const delegate = async (tools, agent, args) => {
+    debtJournal = {
+      journal: async (_cwd, event) => {
+        calls.waivers.push(event)
+        return { ok: true, seq: ++seq }
+      },
+    }
+    try {
+      return await call(tools, 'delegate_task', {
+        ...args,
+        debtWaiver: args.debtWaiver ?? { reason: 'proof fixture: this run measures the analysis gate, not the evidence debt', by: 'human' },
+      }, agent)
+    } finally {
+      debtJournal = null
+    }
+  }
   return { ctx, taskboard, calls, agentFor, call, guarded, delegate, analysis: services.get('analysis') }
 }
 

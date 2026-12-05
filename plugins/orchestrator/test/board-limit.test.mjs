@@ -22,7 +22,7 @@ import { apply, presetForRole, ROOT_POLICY } from '../orchestrator.mjs'
 
 const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
 
-function harness(rows = []) {
+function harness(rows = [], options = {}) {
   const calls = { create: [], startActivation: [], activation: [], list: [] }
   const taskboard = {
     create: (cwd, input) => {
@@ -35,7 +35,7 @@ function harness(rows = []) {
       calls.list.push(options)
       return rows
     },
-    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'BACKEND', preset: 'backend', status: 'open', scope: [], nonScope: [], acceptance: [] }),
+    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'BACKEND', preset: 'backend', status: 'open', scope: [], nonScope: [], acceptance: options.attachAcceptance ?? ['the result is measured'] }),
     update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'BACKEND', preset: 'backend', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
     note: () => ({ ok: true }),
     registerAgent: () => ({ ok: true }),
@@ -79,9 +79,9 @@ function harness(rows = []) {
   return { calls, delegate }
 }
 
-const base = (overrides = {}) => ({ title: 'change the client timeout', role: 'BACKEND', objective: 'change the client timeout and prove it with the product', ...overrides })
+const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'change the client timeout', role: 'BACKEND', objective: 'change the client timeout and prove it with the product', ...overrides })
 const openRows = (count, extra = []) => [
-  ...Array.from({ length: count }, (_, index) => ({ id: 'task-open-' + index, revision: 1, title: 'open work ' + index, role: 'BACKEND', preset: 'backend', status: 'open' })),
+  ...Array.from({ length: count }, (_, index) => ({ id: 'task-open-' + index, revision: 1, title: 'open work ' + index, role: 'BACKEND', preset: 'backend', status: 'open', acceptance: ['the result is measured'] })),
   ...extra,
 ]
 
@@ -113,7 +113,7 @@ test('every executor role is refused, not just BACKEND', async () => {
 test('TESTER and CRITIC are allowed while the board is over the limit', async () => {
   for (const role of ['TESTER', 'CRITIC']) {
     const { calls, delegate } = harness(openRows(11))
-    const result = await delegate({ title: 'accept the change', role, objective: 'measure the change the board is carrying and record the case' })
+    const result = await delegate({ title: 'accept the change', role, objective: 'measure the change the board is carrying and record the case' , acceptance: ['the result is measured'] })
     assert.notEqual(result?.ok, false, role + ' must be allowed above the limit')
     assert.equal(calls.startActivation.length, 1, role + ' starts its child')
   }
@@ -166,4 +166,12 @@ test('the limit is one constant and the policy text interpolates it', () => {
   assert.match(ROOT_POLICY, /verification debt/i, 'the policy names the reason')
   assert.match(ROOT_POLICY, /minimal viable change/i, 'the policy names the principle')
   assert.match(ROOT_POLICY, /waiting for acceptance/i, 'the policy says the count is shown separately')
+})
+
+test('an attach to a row with no goal is refused oracle_required like a new task', async () => {
+  const { calls, delegate } = harness(openRows(0), { attachAcceptance: [] })
+  const result = await delegate(base({ taskId: 'task-empty', title: 'finish the empty row' }))
+  assert.equal(result?.code, 'oracle_required', JSON.stringify(result))
+  assert.equal(calls.create.length, 0, 'no new row is created')
+  assert.equal(calls.startActivation.length, 0, 'no child is started')
 })

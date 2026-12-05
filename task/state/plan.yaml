@@ -1,0 +1,9 @@
+# GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
+# written by regenerateViews() from docs/analysis/*.json and the journal. The full view is state/views/plan.md.
+schemaVersion: 1
+initiativesWithOpenWork: 0
+initiativesListed: 0
+openTasksInJournal: 0
+openTasksListed: 0
+work: []
+next: []

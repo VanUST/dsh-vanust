@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu",
+  "title": "Строка после 512 КиБ попадает в экспорт доски и видна гейту кейсов",
+  "requirement": "Экспорт `.dsh/taskboard.json` содержит каждую подтверждённую строку независимо от размера: после записи он пересобирается, а не пропускается по порогу 512 КиБ, и гейт кейсов видит полную доску.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b4/ac1-export-after-size.test.mjs",
+  "runCommand": "node --test tests/b4/ac1-export-after-size.test.mjs",
+  "steps": [],
+  "expected": "После пяти строк максимальной формы (экспорт 567 044 Б > 512 КиБ) шестая подтверждённая строка есть в .dsh/taskboard.json, exportRows равно journalRows, exportRevision равно journalRevision, а `cases gate --task <id>` отвечает exit 0 без TASKBOARD_UNREADABLE.",
+  "tags": [
+    "b4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b4/ac1-export-after-size.test.mjs",
+      "sha256": "70898aee9d91f9afdb272a9c47880af66600cba6aac93f18530284e7345d4100"
+    },
+    {
+      "path": "tests/b4/harness.mjs",
+      "sha256": "5469be4c56eebe6a2a65dafee5e43e36feb9777fc0c115e9d29c47895124b470"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    },
+    {
+      "path": "plugins/taskboard/lib/store.mjs",
+      "sha256": "1fe011fcc76064a5e4a1c70893a6829bc42083e549c37568aed76c3a2833b40b"
+    },
+    {
+      "path": "plugins/test-cases/bin/cases.mjs",
+      "sha256": "ee1599dffa9196a35494b620fd80dd52c6a81eaff43372fc74c5c91380e4f6c0"
+    },
+    {
+      "path": "reports/c1/repro-export-loss.mjs",
+      "sha256": "76900de9c1b87816883ea333a55f07d02072805a47f0958cd19b1cf29e7f2979"
+    }
+  ],
+  "linkedTaskId": "task-mx6c55yv-xahiw6",
+  "criterionId": "AC-1",
+  "reqId": "REQ-004",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "70898aee9d91f9afdb272a9c47880af66600cba6aac93f18530284e7345d4100",
+  "failsWhen": "Подтверждённая строка, созданная после того как экспорт превысил 512 КиБ, отсутствует в .dsh/taskboard.json, и гейт кейсов отказывает TASKBOARD_UNREADABLE.",
+  "trigger": "create доски (service.create) после пяти строк максимальной формы: экспорт превысил 512 КиБ, шестая подтверждённая строка должна попасть в .dsh/taskboard.json; затем гейт кейсов `cases gate --task <id>`.",
+  "oracle": "Подтверждённое ARCH-STATUS-1/CT-RESTORE и воспроизведение C1: экспорт доски обязан содержать каждую подтверждённую строку, гейт кейсов читает именно его.",
+  "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: пять строк-заполнителей и шестая подтверждённая строка, затем гейт кейсов.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:55:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T16:53:10.571Z",
+  "updatedAt": "2026-12-02T19:17:27.936Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:53:35.106Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T17:25:09.709Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:27.936Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6d7m7n-fubor-1",
+      "at": "2026-12-02T16:53:35.101Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 401,
+      "commandSha256": "a9a71943f850f77e790c989d80721c4240ca1b1709132b78f694c6263ce06e5c",
+      "cwd": "/tmp/b4-wrong-product",
+      "cwdRelative": "../../../../tmp/b4-wrong-product",
+      "head": "f14de16e08f021585779067207abf1fa32276e4e",
+      "dirty": false,
+      "stdout": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6d7m7n-fubor-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6d7m7n-fubor-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6d7m7n-fubor-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ec82x-hl5qx-1",
+      "at": "2026-12-02T17:25:09.707Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 403,
+      "commandSha256": "a9a71943f850f77e790c989d80721c4240ca1b1709132b78f694c6263ce06e5c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6ec82x-hl5qx-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6ec82x-hl5qx-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6ec82x-hl5qx-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6icnd4-56j84-1",
+      "at": "2026-12-02T19:17:27.935Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 371,
+      "commandSha256": "a9a71943f850f77e790c989d80721c4240ca1b1709132b78f694c6263ce06e5c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6icnd4-56j84-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6icnd4-56j84-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-posle-512-kib-popadaet-v-eksport-doski-i-vidna-geytu/mx6icnd4-56j84-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:53:35.106Z",
+    "runId": "mx6d7m7n-fubor-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b4/ac1-export-after-size.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b4-wrong-product",
+    "head": "f14de16e08f021585779067207abf1fa32276e4e",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:27.936Z",
+    "command": "node --test tests/b4/ac1-export-after-size.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6icnd4-56j84-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

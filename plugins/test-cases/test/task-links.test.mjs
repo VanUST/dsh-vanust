@@ -68,6 +68,7 @@ const exec = (cwd, preset, sessionId = `sess-${preset}`) => ({ agent: { session:
 
 function caseRecord(overrides = {}) {
   return {
+    human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     title: 'The probe passes',
     requirement: 'The probe reports the expected outcome',
     expected: 'the probe exits 0',

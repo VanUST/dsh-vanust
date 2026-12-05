@@ -201,7 +201,9 @@ export function acceptanceOf(record, options = {}) {
   const found = new Set()
   if (record.automated !== true || record.degraded === true) found.add('DEGRADED')
   if (artifact?.code === 'RUN_ARTIFACT_MISSING') found.add('RUN_ARTIFACT_MISSING')
-  if (artifact?.code === 'RUN_MISMATCH') found.add('RUN_MISMATCH')
+  // A case-author task's run is the measurement OF THE CASE; it need not name the task it is
+  // later used for. Product tasks keep RUN_MISMATCH: a run of another task is not their evidence.
+  if (artifact?.code === 'RUN_MISMATCH' && options.caseAuthorOnly !== true) found.add('RUN_MISMATCH')
   if (hashes.recorded !== null && !hashes.ok) found.add('TEST_CHANGED')
   if (record.status === 'stale' || drift.status === 'stale') found.add('STALE')
   // FR6: THE RED THAT COUNTS. A negative-control red proves the CHECK can fail; only a failure
@@ -232,7 +234,10 @@ export function acceptanceOf(record, options = {}) {
   const signedBy = text(record.realismReviewedBy)
   const signedAt = text(record.realismReviewedAt)
   if (options.requireRealismSignoff === true && (signedBy === null || signedAt === null || (authorPreset !== null && signedBy.toLowerCase() === authorPreset.toLowerCase()))) found.add('REALISM_UNSIGNED')
-  if (authorPreset !== null && implementerPreset !== null && authorPreset === implementerPreset) found.add('SELF_AUTHORED')
+  // A CASE-AUTHOR TASK is the one narrow exception: its whole product is docs/cases/, so its own
+  // measured case is the work, not a self-signature over product code. The flag is set by the
+  // taskboard ONLY when every scope path is under docs/cases/; product tasks keep the rule.
+  if (authorPreset !== null && implementerPreset !== null && authorPreset === implementerPreset && options.caseAuthorOnly !== true) found.add('SELF_AUTHORED')
   if (runPreset !== null && implementerPreset !== null && runPreset === implementerPreset) found.add('SELF_RUN')
   if (lastVerified === null || lastVerified.source !== 'runner') found.add('NOT_MEASURED')
   if ((authorPreset !== null && !known.has(authorPreset)) || (runPreset !== null && !known.has(runPreset))) found.add('UNKNOWN_PRESET')
@@ -292,7 +297,7 @@ export function gateRows(rows, options = {}) {
   const taskId = text(options.taskId) ?? undefined
   const id = text(options.id) ?? undefined
   const implementerPreset = text(options.implementerPreset)
-  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
+  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, caseAuthorOnly: options.caseAuthorOnly === true, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
   const rowsById = new Map()
   for (const row of rows) {
     const rowId = row.record === undefined ? row.id : row.record.id
@@ -335,10 +340,15 @@ export function gateRows(rows, options = {}) {
       if (taskId !== undefined) {
         const own = typeof record.linkedTaskId === 'string' && record.linkedTaskId !== '' ? record.linkedTaskId : null
         if (own === null) {
-          blockers.push({ id: caseId, status: record.status, reason: 'CASE_UNLINKED', reasons: ['CASE_UNLINKED'], linkedTaskId: null, questionTaskId: taskId })
-          continue
+          if (options.caseAuthorOnly === true) {
+            // A case-author task may name its own case even when the library row has no task link:
+            // the case is the deliverable, and the measured run + covered criteria still decide.
+          } else {
+            blockers.push({ id: caseId, status: record.status, reason: 'CASE_UNLINKED', reasons: ['CASE_UNLINKED'], linkedTaskId: null, questionTaskId: taskId })
+            continue
+          }
         }
-        if (own !== taskId) {
+        if (own !== null && own !== taskId) {
           blockers.push({ id: caseId, status: record.status, reason: 'CASE_FOREIGN', reasons: ['CASE_FOREIGN'], linkedTaskId: own, questionTaskId: taskId })
           continue
         }

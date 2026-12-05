@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "id": "element-dolga-neset-status-ves-srok-i-nextexpiry",
+  "title": "Элемент долга несёт статус, вес, срок и nextExpiry",
+  "requirement": "Элемент долга несёт статус, вес и срок отсрочки, nextExpiry в проекции, подписи по CT-DEBT.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-panel-0178.mjs",
+  "steps": [
+    "Открыть панель 0.1.78 на 3082, отсрочить W-2 (2026-11-25) и W-3 (2026-12-09) через карточку.",
+    "Открыть карточку W-2 и проверить Date + passed.",
+    "Открыть план и проверить Deferred · 1, Needs a decision · 2 и строку W-3 с датой.",
+    "Проверить проекцию state/views/index.json: debt.items status/tier/expiresAt и nextExpiry.",
+    "Красный — named wrong implementation e2429e5: драйвер падает на фильтрах, 7/40; зелёный — 40/40."
+  ],
+  "expected": "0.1.78: W-2 — deferred, In debt, Deferred until 25 Nov 2026, passed; W-3 — deferred, Deferred until 10 Dec 2026; проекция долга несёт status, tier, expiresAt и nextExpiry.",
+  "tags": [
+    "b3",
+    "panel",
+    "0178",
+    "ac3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "104f9fd48937a21529a6e4bf4668e8f2ba25e80d4bd2a78d474e33c8f2b0a544"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "378fdac5323ba698c693d53594e34526633304df2eea8e2d8bd6cdda70754255"
+    }
+  ],
+  "linkedTaskId": "task-mx6ewmq4-crx1r7",
+  "criterionId": "AC-3",
+  "reqId": "REQ-006",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "4dbc12450b70f2492367e3dcf5721787a2e6caa5457e600a0da8ebac9b06f7e0",
+  "failsWhen": "Элемент долга не несёт статус, вес, срок или nextExpiry, либо подписи не по CT-DEBT.",
+  "trigger": "Отсрочить W-2/W-3 через карточку, открыть W-2 и план, прочитать проекцию долга.",
+  "oracle": "Критерий B3 AC-3; CT-DEBT (docs/ARCHITECTURE.md): долг — unverified/violated и просроченные отсрочки, backlog не входит; элемент несёт status/tier/expiresAt, проекция — nextExpiry.",
+  "realism": "0.1.78 — копия живого дерева и данных; отсрочки W-2/W-3 через карточку; путь владельца к долгу.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T21:10:00.000Z",
+  "checks": [
+    {
+      "name": "all 40 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 40
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-02T21:07:51.325Z",
+  "updatedAt": "2026-12-02T21:27:57.535Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T21:11:07.339Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T21:22:58.588Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T21:27:57.535Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6md3x7-qwlfj-1",
+      "at": "2026-12-02T21:11:07.338Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79841,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6md3x7-qwlfj-1/stdout.log",
+      "stderr": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6md3x7-qwlfj-1/stderr.log",
+      "summary": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6md3x7-qwlfj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6mt5mt-240fu-1",
+      "at": "2026-12-02T21:22:58.587Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42381,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6mt5mt-240fu-1/stdout.log",
+      "stderr": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6mt5mt-240fu-1/stderr.log",
+      "summary": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6mt5mt-240fu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 7,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 40,
+          "pass": false,
+          "reason": "7 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6myrkd-s6riq-1",
+      "at": "2026-12-02T21:27:57.534Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79634,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6myrkd-s6riq-1/stdout.log",
+      "stderr": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6myrkd-s6riq-1/stderr.log",
+      "summary": "docs/cases/runs/element-dolga-neset-status-ves-srok-i-nextexpiry/mx6myrkd-s6riq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-02T21:27:57.535Z",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "exitCode": 0,
+    "runId": "mx6myrkd-s6riq-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    },
+    "cwd": "/tmp/dsh-panel-p",
+    "cwdRelative": "../../../../tmp/dsh-panel-p"
+  },
+  "redFirst": {
+    "at": "2026-12-02T21:22:58.588Z",
+    "runId": "mx6mt5mt-240fu-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-panel-red",
+    "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    }
+  }
+}

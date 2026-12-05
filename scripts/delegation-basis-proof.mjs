@@ -182,6 +182,7 @@ try {
     objective: 'Judge whether the delegation fix carries the task basis.',
     reqIds: ['REQ-148', 'REQ-150'],
     cwd: base.workspace,
+    acceptance: ['the result is measured'],
   }, root.agent)
   const requirementRow = base.rows().at(-1)
   check(
@@ -203,6 +204,7 @@ try {
     chore: true,
     choreReason: 'a review of existing code implements no requirement of its own',
     cwd: base.workspace,
+    acceptance: ['the result is measured'],
   }, root.agent)
   const choreRow = base.rows().at(-1)
   check(
@@ -224,6 +226,7 @@ try {
     role: 'DOCS',
     objective: 'Try to start a child without a requirement or a chore reason.',
     cwd: base.workspace,
+    acceptance: ['the result is measured'],
   }, root.agent)
   check(
     'a call with no basis is refused req_required',
@@ -256,7 +259,9 @@ try {
     role: 'REVIEWER',
     objective: 'Show the board_full advice survives the fix.',
     reqIds: ['REQ-149'],
+    acceptance: ['the result is measured'],
     cwd: crowded.workspace,
+    acceptance: ['the result is measured'],
   }, crowdedRoot.agent)
   const fullMessage = String(full?.message ?? '')
   check(
@@ -275,13 +280,14 @@ try {
   const attachedRoot = attached.agentFor('root-attached')
   // The row is opened the way `task_create` opens one: on this chat's board, so the attach is
   // allowed to write it (a row with no chat belongs to nobody and the attach is refused).
-  const existing = attached.taskboard.create(attached.workspace, { title: 'a row opened before the delegation', role: 'REVIEWER', reqIds: ['REQ-149'], chatId: 'root-attached' }, 'orchestrator')
+  const existing = attached.taskboard.create(attached.workspace, { title: 'a row opened before the delegation', role: 'REVIEWER', reqIds: ['REQ-149'], acceptance: ['the result is measured'], chatId: 'root-attached' }, 'orchestrator')
   const attachResult = await attached.call(attachedRoot.tools, 'delegate_task', {
     title: 'a row opened before the delegation',
     role: 'REVIEWER',
     objective: 'Attach the child to the row that already exists.',
     taskId: existing.id,
     cwd: attached.workspace,
+    acceptance: ['the result is measured'],
   }, attachedRoot.agent)
   check(
     'an attach with taskId needs no basis and starts one child',

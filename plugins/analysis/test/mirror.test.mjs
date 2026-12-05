@@ -14,6 +14,8 @@ Production path: plugins/analysis/analysis.mjs (analysis_upsert) with plugins/an
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'запись проверяет поведение', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -53,12 +55,15 @@ const requirement = (overrides = {}) => ({
   kind: 'FR',
   text: 'The context budget gate fails above 1.5x the declared allowance',
   acceptance: ['a budget above 1.5x exits 1', 'a budget above the table warns with exit 0'],
+  capability: 'The owner can see a budget above 1.5x fail the gate instead of passing silently.',
   status: 'planned',
   ...overrides,
 })
 
 async function upsert(tool, cwd, args) {
-  return tool.execute(args, { agent: { session: { header: { cwd } } } })
+  // THE TOOL IS THE WRITE BOUNDARY: a record written through analysis_upsert carries its human
+  // layer (ARCH-LANGUAGE-1). The fixture supplies one; a test may override it.
+  return tool.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, ...args }, { agent: { session: { header: { cwd } } } })
 }
 
 test('a requirement becomes one REQ with analysisRef and criteria, and views are regenerated', async () => {
@@ -151,7 +156,7 @@ test('without the project-state core the old analysis behaviour is unchanged', a
     ctx: { tools: { register: (tool) => tools.set(tool.name, tool), guard() {} }, systemPrompt: { section() {} } },
   }
   for (const handler of handlers) handler({ agent })
-  const result = await tools.get('analysis_upsert').execute({ initiative: 'no-core', patch: { requirements: [requirement({ acceptance: [] })] } }, { agent: { session: { header: { cwd } } } })
+  const result = await tools.get('analysis_upsert').execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, initiative: 'no-core', patch: { requirements: [requirement({ acceptance: [] })] } }, { agent: { session: { header: { cwd } } } })
   assert.equal(result.ok, true, JSON.stringify(result))
   assert.equal(result.reqMirror, undefined)
 })

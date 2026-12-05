@@ -82,7 +82,7 @@ async function taskboardHarness() {
   const core = createStateService({ cwd, now: clock })
   const tools = createTools({ dir: 'docs/cases' }, { waive: (_agent, code, waiver) => core.journal({ code, reason: waiver.reason, by: 'human' }) })
   const exec = { agent: { session: { header: { cwd } } } }
-  const baseCase = { title: 'Case without a requirement', requirement: 'r', expected: 'e', automated: false, reason: 'documented' }
+  const baseCase = { human: { what: 'проверка waiver', why: 'кейс должен быть записан', status: 'проверено', fromYou: 'ничего' }, title: 'Case without a requirement', requirement: 'r', expected: 'e', automated: false, reason: 'documented' }
   const refused = await tools.case_record.execute(baseCase, exec)
   record('test_req_required refused', refused.ok === false ? refused.code : 'ok', 'TEST_REQ_REQUIRED')
   const malformed = await tools.case_record.execute({ ...baseCase, waiver: bad }, exec)

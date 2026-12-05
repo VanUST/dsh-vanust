@@ -76,7 +76,7 @@ export function normalizeChecks(input) {
 
 /** Read a driver summary; a missing or invalid summary is a recorded reason, never a throw. */
 export function parseSummary(path) {
-  const empty = { metrics: {}, hashes: {}, artifacts: [], notes: '', error: null }
+  const empty = { metrics: {}, hashes: {}, artifacts: [], coveredCriterionIds: [], notes: '', error: null }
   if (!existsSync(path)) return { ...empty, error: 'no summary written (CASE_SUMMARY was not used)' }
   let value
   try {
@@ -94,7 +94,12 @@ export function parseSummary(path) {
     if (typeof digest === 'string' && digest !== '') hashes[key] = digest
   }
   const artifacts = Array.isArray(value.artifacts) ? value.artifacts.filter((entry) => typeof entry === 'string' && entry !== '').slice(0, 50) : []
-  return { metrics, hashes, artifacts, notes: typeof value.notes === 'string' ? value.notes.slice(0, 2000) : '', error: null }
+  // WHAT THE DRIVER MEASURED (ARCH-CASE-2 / B21): a run may cover several criteria; the case
+  // stores this set and the close reads it instead of trusting the caller's run reference.
+  const coveredCriterionIds = Array.isArray(value.coveredCriterionIds)
+    ? [...new Set(value.coveredCriterionIds.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim()))]
+    : []
+  return { metrics, hashes, artifacts, coveredCriterionIds, notes: typeof value.notes === 'string' ? value.notes.slice(0, 2000) : '', error: null }
 }
 
 /** Compare two values with one of the check operators; non-numeric comparisons are equality only. */

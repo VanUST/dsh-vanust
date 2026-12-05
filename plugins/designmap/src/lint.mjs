@@ -199,8 +199,26 @@ export function findingsOf(elements) {
   const list = drawn(elements)
   const shapes = list.filter(isShape)
   const arrows = list.filter(isArrow)
+  const notes = list.filter(isFreeText)
   const shapeById = new Map(shapes.map((shape) => [shape.id, shape]))
   const out = []
+
+  const noteObstacles = [
+    ...shapes.map((shape) => ({ id: shape.id, box: boxOf(shape), kind: 'box' })),
+    ...arrows.map((arrow) => ({ id: arrow.id, box: labelBox(list, arrow), kind: 'arrow label' })),
+  ]
+  for (const note of notes) {
+    const box = boxOf(note)
+    for (const obstacle of noteObstacles) {
+      const overlap = overlaps(box, obstacle.box)
+      if (overlap === null) continue
+      const { width, height, area } = overlap
+      // Existing edit operations cannot move a note in one step; don't offer a repair that moves the box instead.
+      out.push(finding('note_overlap', 'high', [note.id, obstacle.id], { overlapWidth: Math.round(width), overlapHeight: Math.round(height), area: Math.round(area) },
+        `Note ${note.id} overlaps ${obstacle.kind} ${obstacle.id}. Move the note away from the diagram or split its lines.`))
+    }
+    noteObstacles.push({ id: note.id, box, kind: 'note' })
+  }
 
   for (const shape of shapes) {
     const box = boxOf(shape)

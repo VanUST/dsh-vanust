@@ -33,10 +33,40 @@
 #     profile after a failed apply is a silent stale start, not a rescue.
 #   - Every decision is appended to <DSH_HOME>/kit-boot.log, so a refused or
 #     skipped boot leaves a record instead of a mystery.
+# The kit's node and npm prefix when the machine has them, else the node and the npm global
+# bin this shell resolves. A hardcoded ~/.npm/node made this file unrunnable on a machine whose
+# node comes from nvm: the path the installer wrote never existed, so every launch died at the
+# exec below with "not found" before any convergence could happen.
 NODE="$HOME/.npm/node/bin/node"
-ENTRY="$(readlink -f "$HOME/.npm/node/bin/dsh")"
+[ -x "$NODE" ] || NODE="$(command -v node 2>/dev/null || true)"
+if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
+  echo "dsh: Node.js not found - install Node >= 24.9.0 first." >&2
+  exit 1
+fi
 KIT="${DSH_KIT_DIR:-@KIT_DIR@}"
-HOME_DIR="${DSH_HOME:-$HOME/.npm/dsh}"
+HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
+# The harness ENTRY is the JavaScript file behind the npm shim named dsh. Never call that name
+# here: this file is installed as dsh and would recurse. The shim sits next to node when node
+# belongs to the npm prefix; otherwise take the first dsh on PATH that is not this file.
+ENTRY="$(readlink -f "$(dirname "$NODE")/dsh" 2>/dev/null || true)"
+if [ -z "$ENTRY" ] || [ ! -f "$ENTRY" ]; then
+  SELF="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+  OLD_IFS="$IFS"
+  IFS=:
+  for dir in $PATH; do
+    [ -n "$dir" ] || continue
+    candidate="$dir/dsh"
+    [ -f "$candidate" ] || continue
+    [ "$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")" = "$SELF" ] && continue
+    ENTRY="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
+    break
+  done
+  IFS="$OLD_IFS"
+fi
+if [ -z "$ENTRY" ] || [ ! -f "$ENTRY" ]; then
+  echo "dsh: cannot find the installed harness - run install.sh first." >&2
+  exit 1
+fi
 LOG="$HOME_DIR/kit-boot.log"
 
 log_line() {
@@ -267,5 +297,38 @@ if [ -f "$EGRESS_ENV_FILE" ]; then
     set +a
   fi
 fi
+
+# THE LAUNCH FACTS THE STATE CORE RECORDS (ARCH-DRIFT-1). The profile fingerprint is measured
+# HERE, before exec, from the files this launch is about to load: an install that lands later
+# changes the disk, not this process's record. kit-update owns that fingerprint so the installer
+# and the launcher cannot disagree about what it covers. The same DSH_HOME the wrapper converged
+# is exported, because the harness's own default home is not this file's default.
+DSH_HOME="$HOME_DIR"
+DSH_LAUNCH_CWD="${DSH_LAUNCH_CWD:-$PWD}"
+# The state ledger belongs to the kit, not to the directory the human happened to stand in.
+DSH_PROJECT_ROOT="${DSH_PROJECT_ROOT:-$KIT}"
+DSH_LAUNCH_STARTED_AT="${DSH_LAUNCH_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+# THE SURFACE IS DECLARED HERE, NOT RE-PARSED. The harness rewrites `web` into `--profile web`
+# before the profile composes, so the application's command line no longer carries it (D1).
+# This block runs only on the `web` path above, so the launcher states what it started.
+DSH_LAUNCH_SURFACE="${DSH_LAUNCH_SURFACE:-web}"
+# One measurement, two exports: the same kit-update call yields the profile fingerprint and the
+# versions of the plugin rows the profile mounts. The process never asks the loader (it does not
+# expose the composition at readiness); a launch outside this wrapper leaves both unset and the
+# start event records null on both fields.
+if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ] || [ -z "${DSH_LOADED_PLUGINS:-}" ]; then
+  LAUNCH_STATE=$("$NODE" "$KIT/scripts/kit-update.mjs" --profile-hash --json --home "$HOME_DIR" --profile "${DSH_PROFILE:-web}" 2>/dev/null || true)
+  if [ -n "$LAUNCH_STATE" ]; then
+    if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ]; then
+      DSH_LOADED_PROFILE_HASH=$(printf '%s' "$LAUNCH_STATE" | "$NODE" -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const v=JSON.parse(s).profileHash;if(typeof v==="string"&&v!=="")process.stdout.write(v)}catch{}})')
+    fi
+    if [ -z "${DSH_LOADED_PLUGINS:-}" ]; then
+      DSH_LOADED_PLUGINS=$(printf '%s' "$LAUNCH_STATE" | "$NODE" -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const v=JSON.parse(s).pluginVersions;if(v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length>0)process.stdout.write(JSON.stringify(v))}catch{}})')
+    fi
+  fi
+fi
+export DSH_HOME DSH_PROJECT_ROOT DSH_LAUNCH_CWD DSH_LAUNCH_STARTED_AT DSH_LAUNCH_SURFACE
+if [ -n "${DSH_LOADED_PROFILE_HASH:-}" ]; then export DSH_LOADED_PROFILE_HASH; fi
+if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
 
 exec "$NODE" "$ENTRY" "$@"

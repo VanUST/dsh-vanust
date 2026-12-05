@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta",
+  "title": "Изменение критерия в рефакторинге видно в отчёте и не остаётся доказанным",
+  "requirement": "B18 AC-3: изменение критерия в рефакторинге видно в отчёте и не оставляет требование доказанным.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b18.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b18.mjs",
+  "steps": [
+    "mode change с новым критерием: status unverified, impact.criteriaChanged true, changedCriteria ['AC-1']",
+    "refactor без записанного зелёного до: refactor_green_before_required",
+    "refactor без afterRuns: refactor_green_after_required"
+  ],
+  "expected": "Драйвер B18: 13 из 13, exit 0; mode change с изменённым критерием даёт status unverified, impact.criteriaChanged true, changedCriteria ['AC-1']; refactor без зелёного до — refactor_green_before_required, без afterRuns — refactor_green_after_required; при изменённом критерии refactor отказывает (requirement не остаётся доказанным по новому критерию). На версии до B18 (1dd736f) — exit 1.",
+  "tags": [
+    "b18",
+    "refactor",
+    "analysis"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "eaecdd33ad56130360396da1a67b7c9ae3b0db8d198de0ccaa7cf231c6cc52b0"
+    },
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "64bac3d70abbc6c2bc0365a0299a47a45dc1557e6a717d50893ba5568c4ccfd9"
+    }
+  ],
+  "linkedTaskId": "task-mx7yl0tz-8tr2oj",
+  "criterionId": "AC-3",
+  "reqId": "W-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "bdd5e64ee010041a4687bf71d575aa7c1680fcbed1a39fc998a400f147de71a7",
+  "failsWhen": "Изменение критерия в рефакторинге не видно в отчёте и/или оставляет требование доказанным: нет отказа refactor_criteria_changed, либо mode change не даёт changedCriteria/unverified.",
+  "trigger": "change mode change с новым критерием; refactor без зелёного до/после.",
+  "oracle": "B18 AC-3: изменение критерия в рефакторинге не остаётся доказанным — refactor отказывает refactor_criteria_changed; отчёт об изменённом критерии и unverified даёт путь mode change.",
+  "realism": "Ограничение реализатора: рефакторинг не запускает кейсы сам — прогоны делает вызывающий; AC-3 покрыт отказом refactor_criteria_changed, отчёт об изменённом критерии выдаёт путь mode change. B18 реализована; tests/b18 3/3.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:45:00.000Z",
+  "checks": [
+    {
+      "name": "all 13 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 13
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-03T19:42:19.945Z",
+  "updatedAt": "2026-12-03T19:42:39.306Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:42:37.156Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:42:39.306Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7youol-94j9m-1",
+      "at": "2026-12-03T19:42:37.155Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 167,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "cwd": "/tmp/b18-wrong-product",
+      "cwdRelative": "../../../../tmp/b18-wrong-product",
+      "head": "1dd736fa2c9a8c0c559d3a626d88e23519f58332",
+      "dirty": false,
+      "stdout": "docs/cases/runs/izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7youol-94j9m-1/stdout.log",
+      "stderr": "docs/cases/runs/izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7youol-94j9m-1/stderr.log",
+      "summary": "docs/cases/runs/izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7youol-94j9m-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 6,
+        "fail": 7
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 13,
+          "pass": false,
+          "reason": "6 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7yowca-dxpqo-1",
+      "at": "2026-12-03T19:42:39.305Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 152,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7yowca-dxpqo-1/stdout.log",
+      "stderr": "docs/cases/runs/izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7yowca-dxpqo-1/stderr.log",
+      "summary": "docs/cases/runs/izmenenie-kriteriya-v-refaktoringe-vidno-v-otchete-i-ne-osta/mx7yowca-dxpqo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:42:37.156Z",
+    "runId": "mx7youol-94j9m-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b18.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b18-wrong-product",
+    "head": "1dd736fa2c9a8c0c559d3a626d88e23519f58332",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7yl0tz-8tr2oj"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:42:39.306Z",
+    "command": "node docs/cases/drivers/t-live-b18.mjs",
+    "exitCode": 0,
+    "runId": "mx7yowca-dxpqo-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7yl0tz-8tr2oj"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

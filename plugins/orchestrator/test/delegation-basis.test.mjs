@@ -48,7 +48,7 @@ function harness(boardReply) {
     agents: () => [],
     list: () => [],
     // The attach path reads the row and claims it before a child exists.
-    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'REVIEWER', status: 'open', scope: [], nonScope: [], acceptance: [] }),
+    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'REVIEWER', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
     update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'REVIEWER', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
     note: () => ({ ok: true }),
     registerAgent: () => ({ ok: true }),
@@ -98,7 +98,7 @@ function harness(boardReply) {
   return { calls, delegate, tools }
 }
 
-const base = (overrides = {}) => ({ title: 'proof task', role: 'REVIEWER', objective: 'prove the basis reaches the board', ...overrides })
+const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'proof task', role: 'REVIEWER', objective: 'prove the basis reaches the board', ...overrides })
 
 test('delegate_task declares reqIds, reqId, chore and choreReason', () => {
   const { tools } = harness()

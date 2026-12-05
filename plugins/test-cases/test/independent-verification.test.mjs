@@ -19,6 +19,8 @@ Production path: plugins/test-cases/test-cases.mjs (case_record, case_update, ca
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -75,6 +77,7 @@ const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('he
 
 function caseRecord(overrides = {}) {
   return {
+    human: HUMAN_FIXTURE,
     title: 'The probe passes',
     requirement: 'The probe reports the expected outcome',
     expected: 'the probe exits 0 and writes its summary',
@@ -185,15 +188,15 @@ test('case_update is the author\'s: another agent is refused, the author\'s orac
   const measured = await tools.case_get.execute({ id: stored.id }, exec(cwd, 'reviewer'))
   assert.equal(measured.case.status, 'verified')
 
-  const other = await tools.case_update.execute({ id: stored.id, expectedRevision: measured.case.revision, expected: 'something else' }, exec(cwd, 'backend'))
+  const other = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: measured.case.revision, expected: 'something else' }, exec(cwd, 'backend'))
   assert.equal(other.ok, false)
   assert.equal(other.code, 'AUTHOR_ONLY', JSON.stringify(other))
 
-  const reattributed = await tools.case_update.execute({ id: stored.id, expectedRevision: measured.case.revision, authorRole: 'BACKEND' }, exec(cwd, 'orchestrator'))
+  const reattributed = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: measured.case.revision, authorRole: 'BACKEND' }, exec(cwd, 'orchestrator'))
   assert.equal(reattributed.ok, false)
   assert.equal(reattributed.code, 'AUTHOR_IMMUTABLE', JSON.stringify(reattributed))
 
-  const edited = await tools.case_update.execute({ id: stored.id, expectedRevision: measured.case.revision, expected: 'a different outcome' }, exec(cwd, 'orchestrator'))
+  const edited = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: measured.case.revision, expected: 'a different outcome' }, exec(cwd, 'orchestrator'))
   assert.equal(edited.ok, true, JSON.stringify(edited))
   assert.equal(edited.case.status, 'stale', 'a changed expected outcome kept the verification')
   assert.equal(edited.case.lastVerified, null)
@@ -205,10 +208,10 @@ test('switching automation off, or an acceptance case to implementation, is refu
   const { cwd } = workspace()
   const tools = createTools({ dir: 'docs/cases' })
   const stored = await record(tools, cwd, 'orchestrator')
-  const off = await tools.case_update.execute({ id: stored.id, expectedRevision: stored.revision, automated: false, reason: 'documented now' }, exec(cwd, 'orchestrator'))
+  const off = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: stored.revision, automated: false, reason: 'documented now' }, exec(cwd, 'orchestrator'))
   assert.equal(off.ok, false)
   assert.equal(off.code, 'AUTOMATED_IMMUTABLE', JSON.stringify(off))
-  const downgrade = await tools.case_update.execute({ id: stored.id, expectedRevision: stored.revision, purpose: 'implementation' }, exec(cwd, 'orchestrator'))
+  const downgrade = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: stored.revision, purpose: 'implementation' }, exec(cwd, 'orchestrator'))
   assert.equal(downgrade.ok, false)
   assert.equal(downgrade.code, 'PURPOSE_IMMUTABLE', JSON.stringify(downgrade))
 })
@@ -220,7 +223,7 @@ test('a changed test path re-pins the test hash and drops the verification', asy
   const stored = await record(tools, cwd, 'orchestrator')
   await measure(tools, cwd, stored.id, 'reviewer')
   const measured = await tools.case_get.execute({ id: stored.id }, exec(cwd, 'reviewer'))
-  const repinned = await tools.case_update.execute({ id: stored.id, expectedRevision: measured.case.revision, testPath: 'probe2.mjs', runCommand: 'node probe2.mjs' }, exec(cwd, 'orchestrator'))
+  const repinned = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: stored.id, expectedRevision: measured.case.revision, testPath: 'probe2.mjs', runCommand: 'node probe2.mjs' }, exec(cwd, 'orchestrator'))
   assert.equal(repinned.ok, true, JSON.stringify(repinned))
   const after = JSON.parse(readFileSync(join(cwd, 'docs', 'cases', `${stored.id}.json`), 'utf8'))
   assert.equal(after.testHash, sha(join(cwd, 'probe2.mjs')), 'the new test was not pinned')

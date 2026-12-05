@@ -4,7 +4,7 @@ Behavior: scripts/check-documentation.mjs --documents-only --root <fixture> pass
   (docs/GUIDE.md, docs/ARCHITECTURE.md, docs/TERMINOLOGY.md with a review date; docs/cases and
   docs/analysis ignored) and refuses a fourth markdown file, a
   version, a task number, a counter, a missing review date, a date older than DOCUMENT_MAX_AGE_DAYS
-  and a date older than a file the document references.
+  and a date older than a file the document references; a loopback address is not a version.
 Fails when: a fourth document passes, state passes, a dateless or stale document passes, or the
   legal set is refused.
 Production path: scripts/check-documentation.mjs (checkDocuments, the --documents-only fixture mode).
@@ -67,6 +67,12 @@ test('a version in a document is refused', () => {
   const result = run(fixture(withGuide(documentText('Работает на версии 0.2.2-rc.3.'))))
   assert.equal(result.code, 1)
   assert.match(result.stderr, /state_version docs\/GUIDE\.md/)
+})
+
+test('a loopback address is not a version', () => {
+  const result = run(fixture(withGuide(documentText('Смотреть на http://127.0.0.1:3080 в браузере.'))))
+  assert.equal(result.code, 0, result.stderr)
+  assert.match(result.stdout, /documentation ok/)
 })
 
 test('a task number in a document is refused', () => {

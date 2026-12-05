@@ -68,6 +68,7 @@ help:
 	@echo "make verify                   - run every check the kit ships (they READ the tree)"
 	@echo "  check-role-table            - the README role table must name exactly DEFAULT_ROLE_TOOLS"
 	@echo "  check-prompt-playbooks      - every preset keeps its two-direction playbook and CHILD_POLICY stays current"
+	@echo "  surface-lint                - a persona promise with no allow entry fails; a global tool no allow names is dead"
 	@echo "make test                     - run the tests that RUN the kit: plugin tests, then proof scripts"
 	@echo "  ONLY=<substring>            - run only the test and proof paths containing it"
 	@echo "make cases                    - execute the automated cases in docs/cases; exit 1 when one is not verified"
@@ -158,11 +159,14 @@ verify:
 	node scripts/check-portability.mjs
 	node scripts/check-boundaries.mjs --check
 	node scripts/check-documentation.mjs
+	node scripts/check-prompt-budget.mjs
 	node scripts/check-glossary.mjs
 	node scripts/check-role-table.mjs
 	node scripts/check-prompt-playbooks.mjs
 	node scripts/schema-lint.mjs
 	node scripts/check-preset-configs.mjs
+	node scripts/lint-case-surfaces.mjs
+	node scripts/audit-preset-composition.mjs --surface-lint
 	node scripts/context-budget.mjs
 	node scripts/harness-identity-guard.mjs --check
 

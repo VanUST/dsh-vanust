@@ -125,14 +125,33 @@ the source of truth: the files are.
 
 | file | content |
 |---|---|
-| `index.json` | the MACHINE contract for the panel and its FIRST-PAINT read model: `schemaVersion`, `lastSeq`, counts; every REQ with `title`, `updatedAt` and its `tasks`/`tests`/`decisions`; every TASK with `title`, `reqId`/`reqIds`, status, `steps`/`stepsDone`, `role`/`preset`/`inline`/`owner`, `sessions` and `updatedAt`; every TEST with `title`, `reqId`, `authorRole`, `command`, `updatedAt` and `evidenceRefs` — stable ids and list fields only, never the body. The file is COMPACT JSON (one line), because the gateway caps a read at 5000 lines and the panel's first paint must stay one read; human projections are `board.md`/`digest.md`. The drawer's details (criteria, scope, acceptance, result, body) come from the entity file on open. A row without `title` is treated as a legacy index and its file is read for the title |
+| `index.json` | the MACHINE contract for the panel and its FIRST-PAINT read model: `schemaVersion`, `lastSeq`, counts; every REQ with `title`, `updatedAt` and its `tasks`/`tests`/`decisions`; every TASK with `title`, `reqId`/`reqIds`, status, `steps`/`stepsDone`, `role`/`preset`/`inline`/`owner`, `sessions` and `updatedAt`; every TEST with `title`, `reqId`, `authorRole`, `command`, `updatedAt` and `evidenceRefs` — stable ids and list fields only, never the body. `debt` is the Analysis Record's own count/list (B1), and `drift` is the run-vs-installation comparison (below); neither is recomputed by a reader. The file is COMPACT JSON (one line), because the gateway caps a read at 5000 lines and the panel's first paint must stay one read; human projections are `board.md`/`digest.md`. The drawer's details (criteria, scope, acceptance, result, body) come from the entity file on open. A row without `title` is treated as a legacy index and its file is read for the title |
 | `digest.md` | the small L1 block, hard-capped at 3072 bytes; truncated deterministically with a marker |
 | `board.md` | TASK grouped by status in a fixed order |
 | `traceability.md` | REQ → tasks/tests/decisions, and each TEST with its evidence |
 | `map/REQ-*.mmd` | one mermaid subgraph per REQ |
-| `snapshot.md` | counts, the agents the ledger records as working (`active agents`), tasks by status and the last journal sequence; the `TEST` figure counts live TEST rows and names the retired ones beside it (`- TEST: 86 (2 retired)`) |
+| `snapshot.md` | counts, the agents the ledger records as working (`active agents`), tasks by status and the last journal sequence; the `TEST` figure counts live TEST rows and names the retired ones beside it (`- TEST: 86 (2 retired)`). The `DEBT` and `DRIFT` lines carry the two derived results; the state feed watches this file, so a changed result is reported once per session |
 | `.hashes.json` | sha256 of every file above; `verify()` compares it and reports `view_modified` |
 
+### Drift: the running build against the installation
+
+`index.json` carries `drift {status, count, changes, running, installed}`; the panel reads it and
+never recomputes it. `status` is one of:
+
+- `in-sync` — the run this process started matches the installation, `count: 0`;
+- `behind` — `count` is one per differing profile plus one per added, removed or
+  version-changed plugin, with a named entry in `changes` for each;
+- `unknown` — either side has no comparable measurement; `count` is `null`, never `0`.
+
+`running` is the start event THIS process wrote through `recordStart`: the profile fingerprint
+AND plugin composition the launcher (`scripts/dsh-wrapper.sh`) measured immediately before exec
+(`DSH_LOADED_PROFILE_HASH`, `DSH_LOADED_PLUGINS`), `pluginsSource: 'launcher'`, the UTC launch
+time and a run id. `installed` is `$DSH_HOME/.dsh-kit-state.json`: `profileHash` and
+`pluginVersions` written by `kit-update --apply`. A previous process's event is never adopted
+as current, and an installer record written by an older version has no comparable fields until
+the next apply. `unmeasured` names the sides (`plugins`, `profile`) that have nothing to compare
+with; a measured change is `behind` even when the other side is unmeasured, and no measured
+change on an incomplete comparison is `unknown` with `count: null`, never `0`. Time is not compared.
 Every list is sorted by id, the section order is fixed and no wall clock appears, so a second
 run on unchanged state is byte-identical. The projections carry `GENERATED — DO NOT EDIT`; a
 hand edit is not accepted — `verify()` names it (`view_modified`, path `views/<file>`) and

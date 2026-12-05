@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli",
+  "title": "Один прогон EX-2 покрывает оракул в брифе и отказ без цели",
+  "requirement": "EX-2: бриф задачи выдаёт исполняемый оракул до кода, и исполнитель не получает задачу без измеримой цели.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/v1-run.mjs",
+  "runCommand": "node docs/cases/drivers/v1-run.mjs EX-2",
+  "steps": [
+    "node docs/cases/drivers/v1-run.mjs EX-2",
+    "t-live-e2: Oracle-секция/measure/команда, oracleRefusal, newOracleGap до taskboard.create, attachedOracleGap, MISSING"
+  ],
+  "expected": "Один прогон node docs/cases/drivers/v1-run.mjs EX-2: 13 проверок, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — бриф несёт Oracle с командой/measure и id задачи; делегирование без оракула отклоняется до создания строки (newOracleGap), attach проходит по контракту существующей задачи; без цели бриф печатает MISSING. На версии до E2 (b462f00) — exit 1.",
+  "tags": [
+    "v1",
+    "one-run",
+    "ex-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+    }
+  ],
+  "linkedTaskId": "task-mx80ihq0-l3ageo",
+  "criterionId": "AC-1",
+  "reqId": "EX-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+  "failsWhen": "Хотя бы один из трёх критериев EX-2 не измерен или не выполнен: бриф без исполняемого оракула, делегирование без цели проходит, attach ломается, отсутствие цели не видно.",
+  "trigger": "node docs/cases/drivers/v1-run.mjs EX-2 — один прогон, покрывающий все три критерия EX-2.",
+  "oracle": "EX-2 (три критерия acceptance): бриф несёт id кейса, команду, ожидаемый зелёный и что измеряется; делегирование без оракула отклоняется; исполнитель кодит против известной зелёной цели.",
+  "realism": "Один прогон вместо прогонов по критериям: под-драйвер t-live-e2 (E2) в одном процессе; его исходные проверки обновлены под текущие имена newOracleGap/attachedOracleGap после рефакторинга B19. Ограничение: живой delegate_task не прогонялся; живой сервер не трогали. tests/e2 2/3 — реализационный тест 3 устарел после B19 (см. DEFECT).",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:42:00.000Z",
+  "checks": [
+    {
+      "name": "no sub-check fails",
+      "metric": "fail",
+      "op": "<=",
+      "threshold": 0
+    }
+  ],
+  "revision": 6,
+  "createdAt": "2026-12-03T20:37:51.636Z",
+  "updatedAt": "2026-12-04T08:52:51.207Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:38:10.430Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:38:17.050Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T08:50:27.320Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T08:50:27.320Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон EX-2 покрывает оракул в брифе и отказ без цели",
+        "requirement": "EX-2: бриф задачи выдаёт исполняемый оракул до кода, и исполнитель не получает задачу без измеримой цели.",
+        "expected": "Один прогон node docs/cases/drivers/v1-run.mjs EX-2: 13 проверок, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — бриф несёт Oracle с командой/measure и id задачи; делегирование без оракула отклоняется до создания строки (newOracleGap), attach проходит по контракту существующей задачи; без цели бриф печатает MISSING. На версии до E2 (b462f00) — exit 1.",
+        "steps": [
+          "node docs/cases/drivers/v1-run.mjs EX-2",
+          "t-live-e2: Oracle-секция/measure/команда, oracleRefusal, newOracleGap до taskboard.create, attachedOracleGap, MISSING"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/v1-run.mjs",
+        "runCommand": "node docs/cases/drivers/v1-run.mjs EX-2",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx80ihq-l3ageo"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T08:52:51.207Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx80oapa-7ihks-1",
+      "at": "2026-12-03T20:38:10.428Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 149,
+      "commandSha256": "8a858c1333105cc44d8def4d9bb9c1240af902464157df866655d1ad467f0e04",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "7a252ce0188f25821acefc7dfb210ec7a0bf9b7b8ef18ba4aa5c51d8878cd1fb"
+        }
+      ],
+      "cwd": "/tmp/e2-wrong-product",
+      "cwdRelative": "../../../../tmp/e2-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx80oapa-7ihks-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx80oapa-7ihks-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx80oapa-7ihks-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 1,
+        "pass": 0,
+        "fail": 1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx80ofs0-c148l-1",
+      "at": "2026-12-03T20:38:17.049Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 168,
+      "commandSha256": "8a858c1333105cc44d8def4d9bb9c1240af902464157df866655d1ad467f0e04",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "dbf58317d87ad825f6c236c153bac7aa67e23e587875f6887b22559fb3b8f8cf"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx80ofs0-c148l-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx80ofs0-c148l-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx80ofs0-c148l-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qu0nc-sgxws-1",
+      "at": "2026-12-04T08:50:27.319Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 135,
+      "commandSha256": "8a858c1333105cc44d8def4d9bb9c1240af902464157df866655d1ad467f0e04",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qu0nc-sgxws-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qu0nc-sgxws-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qu0nc-sgxws-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qx3od-si3k3-1",
+      "at": "2026-12-04T08:52:51.202Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "accept-task-p1c",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 145,
+      "commandSha256": "8a858c1333105cc44d8def4d9bb9c1240af902464157df866655d1ad467f0e04",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qx3od-si3k3-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qx3od-si3k3-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mx8qx3od-si3k3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:38:10.430Z",
+    "runId": "mx80oapa-7ihks-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/v1-run.mjs EX-2",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e2-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx80ihq-l3ageo"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T08:52:51.207Z",
+    "command": "node docs/cases/drivers/v1-run.mjs EX-2",
+    "exitCode": 0,
+    "runId": "mx8qx3od-si3k3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "accept-task-p1c",
+      "taskId": "task-mx80ihq0-l3ageo"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ]
+}

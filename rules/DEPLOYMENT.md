@@ -955,6 +955,39 @@ keeps the environment it was started with, so a change needs a restart.
 `$KIT` is the clone's directory. If you do not know it, read it from
 `$DSH_HOME/.dsh-kit-state.json` (`kit`), or ask: `node <kit>/scripts/kit-update.mjs --help`.
 
+### 3.1 Who may push: one repository-scoped token in the profile's secret store
+
+The remote is HTTPS (`https://github.com/VanUST/dsh-vanust`), and this machine writes to it
+with a **fine-grained token limited to that one repository**, permission `Contents: Read and
+write`. The token lives OUTSIDE every working tree, in `$HOME/.dsh/secrets/git-credentials`
+(mode 600), as one line `https://x-access-token:<token>@github.com`; git reaches it through one
+**profile-wide** helper, so every repository of this profile uses it and no project carries a
+credential of its own:
+
+```bash
+mkdir -p ~/.dsh/secrets && chmod 700 ~/.dsh/secrets
+read -rs -p 'GitHub token: ' T && printf 'https://x-access-token:%s@github.com\n' "$T" \
+  > ~/.dsh/secrets/git-credentials && unset T
+chmod 600 ~/.dsh/secrets/git-credentials
+git config --global credential.helper 'store --file=/home/<you>/.dsh/secrets/git-credentials'
+```
+
+- **Check it before blaming rights:** `printf 'protocol=https\nhost=github.com\n\n' | git
+  credential fill | cut -d= -f1` must list `protocol host username password`. A pasted command,
+  stray spaces or a pasted multi-line block leave the file in a shape the helper silently does
+  not answer, and git then asks a terminal that is not there: `fatal: could not read Username`.
+- **A local helper overrides the global one**, and a per-repository setting is exactly what this
+  arrangement avoids; `git config --local --get credential.helper` must be empty.
+- **Rotation:** the token expires; re-running the two write lines replaces the file and nothing
+  else changes. Deleting the file revokes this machine's write access.
+- **One credential, shared.** Several people work in one OS profile here, so the token is one
+  credential for all of them — a deliberate choice, not an oversight. Commits therefore carry the
+  shared `user.name`/`user.email` unless a caller passes `-c user.name=… -c user.email=…`.
+  Separate OS accounts would need `--system` on the helper plus a file owned by a shared group,
+  or one token per person; the profile-wide form above is correct only while the profile is shared.
+- **Never commit it and never print it.** The file sits outside the tree, and a value pasted into
+  a chat, a task note or a report is persisted in the session journal for good.
+
 ## 4. Rollback the installation («Откат»)
 
 Rollback means: put the kit back on the commit this machine was running, converge again, and

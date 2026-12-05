@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "id": "init-truth",
+  "rev": 34,
+  "status": "ready",
+  "createdAt": "2026-12-02T15:49:46.789Z",
+  "updatedAt": "2026-12-04T09:35:41.000Z",
+  "updatedBy": "agent",
+  "title": "INIT-TRUTH: замкнуть требование → доказательство, честные статусы, расхождение сборки, устойчивость доски",
+  "requestedSolution": "Волна 1 плана «Честное состояние» (2026-12-02): A1 — решения ARCH-EVIDENCE-1 / ARCH-STATUS-1 / ARCH-DRIFT-1 и чекпоинт A владельцу; B1 — закрытие задачи пишет доказательство в трассировку требования, статусная модель с TTL и цитатой, пересчёт долга, миграция отсрочек; B2 — событие старта сервера с отпечатком, проекция расхождения, дельта в ленте состояния; B3 — панель читает новые проекции и ничего не пересчитывает; C1 — воспроизводимая причина потери строк доски на одноразовой копии; B4 — исправление по воспроизведению. Два развёртывания: D1 после волны 1, D2 в конце программы.",
+  "businessOutcome": {
+    "problem": "Панель и план показывают состояние, которого нет: требование считается доказанным без измеренного прогона, отсрочка не имеет срока и цитаты, сервер не сообщает, на какой сборке он работает, а подтверждённая строка доски может исчезнуть. Владелец не может отличить «работает» от «не проверено» и не видит, когда его обязательное требование отложили за его спиной.",
+    "outcome": "Владелец по каждому требованию видит, доказано ли оно, на какой сборке и когда, каким прогоном и какими критериями; отсрочка несёт причину, срок и цитату владельца, а обязательное требование агент отложить не может; сервер сообщает, отстал ли он от дерева, и «доказано» не приписывается другой сборке; подтверждённая строка доски переживает обрыв записи.",
+    "successMetrics": [
+      "число требований со статусом proven без измеренного прогона и хэша сборки (цель 0)",
+      "число требований с отсрочкой без срока или цитаты (цель 0)",
+      "число потерянных подтверждённых строк доски (цель 0)",
+      "шаг от закрытия задачи до видимого доказательства в требовании на панели"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CLOSE",
+        "name": "Закрытие задачи без доказательства",
+        "actors": [
+          "оркестратор",
+          "плагин taskboard",
+          "плагин analysis"
+        ],
+        "steps": [
+          "задача закрывается с текстом результата и списком доказательств",
+          "требование в записи анализа не меняет статус",
+          "долг считается по статусу planned, срок отсрочки не учитывается"
+        ]
+      },
+      {
+        "id": "P-BOARD",
+        "name": "Запись строки доски",
+        "actors": [
+          "плагин taskboard",
+          "ядро состояния"
+        ],
+        "steps": [
+          "строка доски пишется в файл доски",
+          "журнал получает событие",
+          "восстановление читает открытые TASK и добавляет отсутствующие строки"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-CLOSE-T",
+        "name": "Закрытие задачи с доказательством",
+        "actors": [
+          "оркестратор",
+          "плагин taskboard",
+          "плагин test-cases",
+          "плагин analysis"
+        ],
+        "steps": [
+          "прогон кейса даёт id прогона, код возврата, хэш дерева и время",
+          "закрытие задачи пишет доказательство в трассировку требования",
+          "статус требования меняется только по пройденному кейсу, покрывающему критерии",
+          "проекция показывает proven, deferred с TTL, violated, unverified, withdrawn и superseded"
+        ]
+      },
+      {
+        "id": "P-START-T",
+        "name": "Запуск сервера с отпечатком",
+        "actors": [
+          "харнесс",
+          "ядро состояния"
+        ],
+        "steps": [
+          "сервер при старте пишет событие с отпечатком: хэш профиля, версии плагинов, время",
+          "проекция сравнивает отпечаток с kit-state",
+          "панель и лента состояния показывают число изменений, ждущих перезапуска"
+        ]
+      },
+      {
+        "id": "P-BOARD-T",
+        "name": "Запись и восстановление строки доски",
+        "actors": [
+          "плагин taskboard",
+          "ядро состояния"
+        ],
+        "steps": [
+          "запись строки атомарна вместе с записью журнала",
+          "обрыв процесса не теряет подтверждённую строку",
+          "восстановление добавляет только отсутствующие открытые строки и не воскрешает закрытые"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "BR-1",
+      "kind": "BR",
+      "text": "Владелец видит по каждому требованию, доказано ли оно, на какой сборке и когда, и какое доказательство это подтвердило; закрытая задача без измеренного прогона требование не подтверждает.",
+      "acceptance": [
+        "закрытие задачи с непройденным кейсом не переводит требование в proven",
+        "закрытие задачи с пройденным кейсом, покрывающим критерии, пишет в трассировку id прогона, хэш дерева или сборки, время, код возврата, id кейса и покрытые критерии",
+        "требование без такой записи остаётся planned и попадает в долг",
+        "выдуманная или ручная запись доказательства отклоняется"
+      ],
+      "status": "proven",
+      "capability": "владелец отличает доказанное требование от непроверенного по записи, а не по обещанию, и видит сборку, на которой доказательство получено",
+      "build": {
+        "kind": "tree",
+        "hash": "55b49c34107be5d5f4bd32fb33c12207087b860065e17dc29e722bde5837b4f1"
+      },
+      "provenAt": "2026-12-02T19:29:46.213Z",
+      "criteriaHash": "3b81f65a8b9b6aabe81f6669a54d33ef13ffa276220f01ada884796f1ef0452a"
+    },
+    {
+      "id": "BR-2",
+      "kind": "BR",
+      "text": "Отложенное или снятое требование остаётся видимым с причиной, сроком и цитатой владельца, а обязательное требование владельца агент отложить не может.",
+      "acceptance": [
+        "отсрочка без цитаты владельца и без срока возврата отклоняется",
+        "отсрочка обязательного требования владельца агентом отклоняется",
+        "истёкшая отсрочка возвращается в долг, а не исчезает",
+        "снятое и заменённое требование видно как withdrawn или superseded с ссылкой на замену и не считается долгом"
+      ],
+      "status": "proven",
+      "capability": "владелец видит, что и на какой срок отложено, и его обязательные требования не исчезают из долга по решению агента",
+      "build": {
+        "kind": "tree",
+        "hash": "55b49c34107be5d5f4bd32fb33c12207087b860065e17dc29e722bde5837b4f1"
+      },
+      "provenAt": "2026-12-02T19:29:46.213Z",
+      "criteriaHash": "d772d78c66b950956ee7a97d2be7832f3480941aa57507c06985cdc654832308"
+    },
+    {
+      "id": "FR-3",
+      "kind": "FR",
+      "text": "Человек видит, на какой сборке работает сервер и насколько он отстал от дерева, поэтому «доказано» не приписывается другой сборке.",
+      "acceptance": [
+        "изменение состояния kit-state без перезапуска даёт ненулевое расхождение в проекции",
+        "перезапуск с тем же отпечатком даёт ноль",
+        "проекция показывает число изменений, ждущих перезапуска"
+      ],
+      "status": "proven",
+      "capability": "владелец видит расхождение между работающим сервером и деревом до того, как поверит показанному состоянию",
+      "build": {
+        "kind": "tree",
+        "hash": "02721c452ded8b3cd8ffc0f853671f4d95247b47c53c648fc7b8c33eb43fa9c9"
+      },
+      "provenAt": "2026-12-02T20:34:15.215Z",
+      "criteriaHash": "980ce450595e293a19aa21e0632675c78c0445f466184e083df05e0cb925dd59"
+    },
+    {
+      "id": "NFR-4",
+      "kind": "NFR",
+      "text": "Подтверждённая строка доски переживает обрыв записи, а восстановление не воскрешает закрытую строку.",
+      "acceptance": [
+        "обрыв процесса посреди записи не теряет подтверждённую строку (воспроизведение C1)",
+        "перезапуск восстанавливает открытые строки и не восстанавливает закрытые",
+        "одновременные писатели не теряют подтверждённую строку"
+      ],
+      "status": "proven",
+      "capability": "владелец не теряет подтверждённую работу из-за обрыва записи или одновременных писателей",
+      "build": {
+        "kind": "tree",
+        "hash": "0751232dbfa3f24c7d0d89c566294ff713673d8c8e47e4b5b64958b67309c322"
+      },
+      "provenAt": "2026-12-02T19:33:30.561Z",
+      "criteriaHash": "1029955d9437396eb1de9a61ce37a935ecf241294d7a4e7200e3970025d8ad70"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-TASKBOARD",
+        "name": "Плагин taskboard",
+        "responsibility": "строки задач, закрытие задачи, проверка доказательства при закрытии",
+        "owner": "плагин taskboard (кит)",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ANALYSIS",
+        "name": "Плагин analysis",
+        "responsibility": "запись анализа, требования, трассировка и долг доказательств",
+        "owner": "плагин analysis (кит)",
+        "owns": [
+          "D-ANALYSIS"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-STATE",
+        "name": "Ядро состояния",
+        "responsibility": "журнал событиями, проекции, восстановление строк",
+        "owner": "ядро состояния (кит)",
+        "owns": [
+          "D-EVENTS",
+          "D-VIEWS"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-CASES",
+        "name": "Плагин test-cases",
+        "responsibility": "запись кейсов, прогон, происхождение доказательства",
+        "owner": "плагин test-cases (кит)",
+        "owns": [
+          "D-CASES"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ORCH",
+        "name": "Оркестратор",
+        "responsibility": "делегирование, приёмка, чтение проекций",
+        "owner": "оркестратор (кит)",
+        "owns": [],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-ANALYSIS",
+      "name": "Записи анализа",
+      "owner": "плагин analysis",
+      "ownerComponentId": "C-ANALYSIS",
+      "description": "docs/analysis/<initiative>.json: требования, трассировка, долг"
+    },
+    {
+      "id": "D-EVENTS",
+      "name": "Журнал проекта",
+      "owner": "ядро состояния",
+      "ownerComponentId": "C-STATE",
+      "description": "state/events.jsonl: события задач, доказательств, старта сервера"
+    },
+    {
+      "id": "D-VIEWS",
+      "name": "Проекции состояния",
+      "owner": "ядро состояния",
+      "ownerComponentId": "C-STATE",
+      "description": "state/views/: план, доска, снимок; собираются из журнала"
+    },
+    {
+      "id": "D-CASES",
+      "name": "Библиотека кейсов",
+      "owner": "плагин test-cases",
+      "ownerComponentId": "C-CASES",
+      "description": "docs/cases/: кейс, прогоны, происхождение"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-REQUIREMENT",
+      "name": "Контракт требования и задачи",
+      "between": [
+        "C-TASKBOARD",
+        "C-ANALYSIS"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "закрытие задачи пишет доказательство в трассировку требования; требование подтверждается только измеренным пройденным кейсом; добавляются статусы violated, withdrawn, superseded и срок отсрочки"
+    },
+    {
+      "id": "CT-DEBT",
+      "name": "Контракт долга доказательств",
+      "between": [
+        "C-ANALYSIS",
+        "C-ORCH"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "долг считает истёкшие отсрочки, исключает withdrawn и superseded, обязательное требование владельца агентом не откладывается"
+    },
+    {
+      "id": "CT-DRIFT",
+      "name": "Контракт расхождения сборки",
+      "between": [
+        "C-STATE",
+        "C-ORCH",
+        "C-SETUP"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "состав запущенного измеряет запускатор (DSH_LOADED_PROFILE_HASH и DSH_LOADED_PLUGINS) и передаёт процессу; процесс пишет событие старта с plugins, pluginsSource, startedAt, pid и не опрашивает загрузчик; установщик пишет kit-state; проекция сравнивает и несёт drift {status, count, changes, unmeasured, running, installed}: count только по измеренному, in-sync только при полном измерении, иначе unknown с причиной"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-1",
+      "text": "Требование становится доказанным только по измеренному пройденному кейсу, покрывающему его критерии; закрытая задача этого не делает.",
+      "scope": "analysis, taskboard, test-cases"
+    },
+    {
+      "id": "INV-2",
+      "text": "Проекция собирается из журнала и записей анализа и руками не правится.",
+      "scope": "project-state"
+    },
+    {
+      "id": "INV-3",
+      "text": "Подтверждённая строка доски не теряется при обрыве записи и не воскрешается после закрытия.",
+      "scope": "taskboard, project-state"
+    },
+    {
+      "id": "INV-4",
+      "text": "Текст результата задачи не является доказательством требования: доказательство пишет только сервис записи анализа из ссылок на измеренные прогоны.",
+      "scope": "analysis, taskboard"
+    },
+    {
+      "id": "INV-5",
+      "text": "Событие старта не утверждает непроверенного состава: plugins — измеренный запускатором список или null, пустой объект без источника читается как неизвестность, а in-sync невозможен, пока хоть одна сторона не измерена.",
+      "scope": "state-feed, project-state, setup"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-TRUTH-1",
+      "decision": "Два развёртывания: D1 сразу после волны 1, когда P0 доходит до живого, и D2 после волн 3–4; внеплановые перезапуски запрещены.",
+      "rationale": "панель перестаёт врать раньше, а цена — разрыв кэш-префикса дважды, который оплачен осознанно.",
+      "alternatives": [
+        "один финальный перезапуск — отвергнут: панель врёт всю программу",
+        "перезапуск после каждой волны — отвергнут: лишний разрыв кэш-префикса и риск живому развёртыванию без нужды"
+      ]
+    },
+    {
+      "id": "DEC-TRUTH-2",
+      "decision": "Чекпоинт A (тексты ARCH-EVIDENCE-1, ARCH-STATUS-1, ARCH-DRIFT-1) предъявляется владельцу до старта implement-задач волны 1.",
+      "rationale": "решения о статусах и доказательстве меняют контракт, по которому пишут B1–B4; подтверждение до реализации дешевле переделки.",
+      "alternatives": [
+        "начать B1 параллельно с A1 — отвергнут: B1 писал бы против неутверждённой статусной модели"
+      ]
+    },
+    {
+      "id": "ARCH-EVIDENCE-1",
+      "decision": "Закрытие задачи передаёт сервису записи анализа ссылки на принятые прогоны кейсов, а не текст доказательства. Единственный писатель трассировки — сервис записи анализа: по успешному закрытию он пишет в trace[].tasks[].evidence объект {runId, build:{kind:'tree'|'build', hash}, finishedAt, exitCode, caseId, coveredCriterionIds}. Повтор после обрыва применяет запись без дублей по ключу (требование, задача, caseId, runId). Требование переходит в proven только по одному допустимому успешному прогону, покрывающему все действующие критерии (criteriaHash записи), плюс сохранённый контрольный отказ на прошлой версии; частичное покрытие записывается, но не подтверждает и не снимает долг. Отказанное закрытие ничего не пишет.",
+      "rationale": "сегодня результат живёт в задаче, а трассировка принимает только строки, поэтому подтверждение не отвечает, что проверили и на каких байтах (taskboard.mjs:1787-1793, store.mjs:801-806, analysis/mirror.mjs:153-182).",
+      "alternatives": [
+        "считать закрытую задачу или её текст доказательством — отвергнуто: не отвечает на вопросы «что проверили» и «на каких байтах»"
+      ]
+    },
+    {
+      "id": "ARCH-STATUS-1",
+      "decision": "Запись анализа владеет статусом требования и долгом; таскборд — статусами задач, библиотека — статусами кейсов. Требование: status unverified|proven(build,time)|violated|deferred(reason,expiresAt,ownerQuote)|withdrawn(ownerQuote)|superseded(by); tier must|normal|backlog; source {by: owner|agent, quote?}. Новое — unverified, прежнее planned читается так же. proven ставит сервис записи анализа по ARCH-EVIDENCE-1. violated — измеренный отказ действующего критерия на проверяемой сборке; контрольный отказ или сбой запуска — не нарушение. Отсрочка: expiresAt в UTC, по умолчанию 14 дней; must откладывает только владелец; истёкшая отсрочка видна и снова в долге. withdrawn и superseded — конечные по решению владельца. Задача: needs-rebrief до нового брифа, cancelled — конечный. Кейс: active|retired(supersededBy)|quarantined; вне active не даёт доказательства. Развёртывание: implemented → verified(tree) → deployed → live-verified в существующей задаче развёртывания. Долг = unverified + violated + просроченные deferred; исключены withdrawn, superseded, backlog и действующие отсрочки; порог не меняется. Миграция на D1: expiresAt = развёртывание + 14 дней, must помечаются ownerReview; на срезе T0.1 меняется 0 отсрочек. Массовый перевод planned/deferred→rejected в scripts/debt-revision.mjs убрать.",
+      "rationale": "сегодня отсрочке достаточно причины, долг считает только planned, проверить срок и право агента отложить обязательное требование нельзя (store.mjs:985-986, 1838-1857).",
+      "alternatives": [
+        "обнулять долг массовой переклассификацией — отвергнуто: скрывает непроверенное, а не решает его (PLAN.md:246)"
+      ]
+    },
+    {
+      "id": "ARCH-DRIFT-1",
+      "decision": "При готовности сервера ядро состояния пишет в state/events.jsonl событие старта {profileHash, plugins, startedAt}: хэш фактически загруженного профиля, версии фактически загруженных плагинов, время UTC; событие относится к конкретному запуску и не принимается за текущее от другого процесса или машины. Установщик пишет сопоставимое в .dsh-kit-state.json. Проекция сравнивает их: drift {status: in-sync|behind|unknown, count, changes, running, installed}; count = 1 за несовпадающий профиль + 1 за каждый добавленный, удалённый или изменивший версию плагин; время не сравнивается; без сопоставимых данных unknown и count:null, а не 0. Панель читает готовое, лента сообщает изменение один раз. Событие старта не означает live-verified.",
+      "rationale": "журнал загрузчика не хранит состав процесса, установщик описывает диск; baseline зафиксировал запись профиля после старта (dsh-wrapper.sh:223-245, kit-update.mjs:1034-1046, baseline:160-177).",
+      "alternatives": [
+        "брать отпечаток из файла на диске — отвергнуто: не говорит, что загрузил текущий процесс",
+        "считать коммиты или действия установщика — отвергнуто: не описывает состав процесса"
+      ]
+    },
+    {
+      "id": "ARCH-DRIFT-2",
+      "decision": "У факта «что загружено» три владельца и один писатель. Запускатор (scripts/dsh-wrapper.sh) владеет составом запущенного: перед exec он той же функцией установщика (kit-update --profile-hash --json) измеряет профиль и экспортирует DSH_LOADED_PROFILE_HASH и DSH_LOADED_PLUGINS ({name: version} как JSON) по строкам, названным патчем. Процесс владеет только своим запуском (runId, pid, startedAt) и через ядро состояния пишет событие {op:'start', kind:'start', id, profileHash, plugins, pluginsSource, startedAt, pid, host}; состав он не опрашивает, потому что на готовности приложения загрузчик его не отдаёт. Установщик владеет тем, что лежит на диске: .dsh-kit-state.json (profileHash, pluginVersions). Запуск не через запускатор оставляет обе величины null — неизвестность, а не пустой список; pluginsSource: 'launcher' говорит, кто измерил; пустой объект без источника читается как null, и новый пустой объект не пишется. Отпечаток профиля покрывает cordis.patch.yml, package.json, pnpm-workspace.yaml и mcp-servers.json, но не байты node_modules, поэтому равный отпечаток сам по себе о версиях ничего не говорит. Проекция несёт drift {status, count, changes, unmeasured, running, installed}: count — только измеренные изменения; unmeasured — отсортированный список profile и plugins, которым не с чем сравниться; behind — измеренных изменений больше нуля, даже если другая сторона не измерена; in-sync — только когда обе стороны измерены и изменений нет; иначе unknown и count: null, никогда не ноль. Человек видит «сервер отстал: N изменений ждут перезапуска», при неполном сравнении — добавку «состав плагинов не измерен», при неизвестности — «не измерено», не «отставания нет».",
+      "rationale": "живой прогон трижды показал, что процесс на готовности приложения не отдаёт состав (ctx.get('loader'), pluginPackages.resolution как массив, затем как Set/Map), а запускатор уже знает профиль и измеряет его перед стартом тем же кодом, что установщик, поэтому расхождение в том, что меряется, невозможно. Решение убирает 29 фантомных изменений и оставляет честную неизвестность, когда измерено не всё.",
+      "alternatives": [
+        "процесс опрашивает загрузчик — отвергнуто: на appReady состав пуст (живое событие seq 255 несёт plugins: {})",
+        "пустой список считать нулём плагинов — отвергнуто: проекция насчитывает 29 фантомных изменений при совпадающей установке",
+        "сравнивать только отпечаток профиля — недостаточно: он не покрывает байты node_modules"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "OQ-1",
+      "question": "Сколько требований реально отложено и сколько их в записях анализа: план предполагает 20 отложенных, а реестр проекта показывает 0 требований.",
+      "owner": "оркестратор",
+      "blocks": false,
+      "answer": "0 отложенных: реестр и записи анализа удалены сбросом db97d97 2026-12-02 16:51:47; «20» — это 20 proposed REQ до сброса, а deferred в тех записях было 5. Миграция TTL на D1 меняет 0 строк."
+    },
+    {
+      "id": "OQ-2",
+      "question": "Умеет ли харнесс ставить дочернюю сессию на паузу и возобновлять её: от этого зависит дизайн вытеснения в B6.",
+      "owner": "оркестратор",
+      "blocks": false,
+      "answer": "Нет. Харнесс даёт только startActivation и interrupt (dsh-subagent/lib/types/index.d.ts:136-215); возобновление — новое сообщение в durable-сессию (orchestrator.mjs:1656-1690). Вытеснение в B6 идёт кооперативным yield на границе инструмента, вторую форму запуска не вводим."
+    }
+  ],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняет контракты требования, долга и расхождения",
+      "трогает taskboard, analysis, project-state, test-cases и панель",
+      "меняет владение доказательством требования"
+    ]
+  },
+  "designRef": null,
+  "goalId": "goal-d1cf24fa-7578-45d5-aa56-569a5a167e3c",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "BR-1",
+      "processId": "P-CLOSE-T",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [
+        "D-ANALYSIS",
+        "D-CASES"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6ayl07-mlpjmt",
+          "role": "ARCHITECT",
+          "at": "2026-12-02T16:00:01.330Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6bimt5-xhj0zy",
+          "role": "BACKEND",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mx6isgb4-8ybbl-1",
+              "build": {
+                "kind": "tree",
+                "hash": "55b49c34107be5d5f4bd32fb33c12207087b860065e17dc29e722bde5837b4f1"
+              },
+              "finishedAt": "2026-12-02T19:29:46.213Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3",
+                "AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:25:52.387Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7werg7-vu3bw5",
+          "role": "BACKEND",
+          "at": "2026-12-03T18:38:47.050Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "BR-2",
+      "processId": "P-CLOSE-T",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-REQUIREMENT",
+        "CT-DEBT"
+      ],
+      "dataIds": [
+        "D-ANALYSIS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6ayl07-mlpjmt",
+          "role": "ARCHITECT",
+          "at": "2026-12-02T16:00:01.330Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6bimt5-xhj0zy",
+          "role": "BACKEND",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mx6isgb4-8ybbl-1",
+              "build": {
+                "kind": "tree",
+                "hash": "55b49c34107be5d5f4bd32fb33c12207087b860065e17dc29e722bde5837b4f1"
+              },
+              "finishedAt": "2026-12-02T19:29:46.213Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3",
+                "AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:25:52.387Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "FR-3",
+      "processId": "P-START-T",
+      "componentId": "C-STATE",
+      "contractIds": [
+        "CT-DRIFT"
+      ],
+      "dataIds": [
+        "D-EVENTS",
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6ayl07-mlpjmt",
+          "role": "ARCHITECT",
+          "at": "2026-12-02T16:00:01.330Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6bj828-katk9u",
+          "role": "BACKEND",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mx6l3el0-k6x0u-1",
+              "build": {
+                "kind": "tree",
+                "hash": "02721c452ded8b3cd8ffc0f853671f4d95247b47c53c648fc7b8c33eb43fa9c9"
+              },
+              "finishedAt": "2026-12-02T20:34:15.215Z",
+              "exitCode": 0,
+              "caseId": "zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:16:34.202Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6iwhiw-l4y588",
+          "role": "ARCHITECT",
+          "at": "2026-12-02T19:33:11.317Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6j6sw4-j8coue",
+          "role": "ARCHITECT",
+          "at": "2026-12-02T20:53:37.803Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7wiimy-lqi31g",
+          "role": "ARCHITECT",
+          "at": "2026-12-03T18:41:42.249Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8pess7-nr6f38",
+          "role": "DEVOPS",
+          "at": "2026-12-04T08:10:37.813Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx8s9g6t-wwypnw",
+          "role": "ARCHITECT",
+          "at": "2026-12-04T09:30:50.528Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "NFR-4",
+      "processId": "P-BOARD-T",
+      "componentId": "C-TASKBOARD",
+      "contractIds": [],
+      "dataIds": [
+        "D-EVENTS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6c55yv-xahiw6",
+          "role": "BACKEND",
+          "at": "2026-12-02T17:16:58.078Z",
+          "evidence": [
+            {
+              "runId": "mx6ix512-s3e36-1",
+              "build": {
+                "kind": "tree",
+                "hash": "0751232dbfa3f24c7d0d89c566294ff713673d8c8e47e4b5b64958b67309c322"
+              },
+              "finishedAt": "2026-12-02T19:33:30.561Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:25:52.387Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "63d583c36fc693e9161d8173ec9ffe8e94a0d54c93e4e059e618109dffe1840f",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T15:49:46.789Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T16:00:01.330Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6ayl07-mlpjmt -> BR-1, BR-2, FR-3"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T16:05:49.934Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T16:05:54.606Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T16:06:21.154Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T16:06:40.365Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T16:18:18.641Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bimt5-xhj0zy -> BR-1, BR-2"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-02T16:41:01.675Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bimt5-xhj0zy -> BR-1, BR-2"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-02T16:49:14.603Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bj828-katk9u -> FR-3"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-02T17:16:58.078Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6c55yv-xahiw6 -> NFR-4"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-02T18:36:27.048Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bj828-katk9u -> FR-3"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-02T19:04:10.052Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bj828-katk9u -> FR-3"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-02T19:16:34.202Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> FR-3"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-02T19:25:52.387Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> BR-1, BR-2, NFR-4"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-02T19:31:42.630Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isgb4-8ybbl-1 -> BR-1, odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isgb4-8ybbl-1 -> BR-2; proven: init-truth/BR-1, init-truth/BR-2"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-02T19:31:53.432Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> NFR-4"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-02T19:33:11.317Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6iwhiw-l4y588 -> FR-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-02T19:34:11.801Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix512-s3e36-1 -> NFR-4; proven: init-truth/NFR-4"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-02T19:35:30.406Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-02T19:35:35.266Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-02T19:35:50.750Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bj828-katk9u -> FR-3"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-02T19:58:55.408Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6bj828-katk9u -> FR-3"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-02T20:29:33.183Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> FR-3"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-02T20:36:28.432Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l3el0-k6x0u-1 -> FR-3; proven: init-truth/FR-3"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-02T20:53:37.803Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6j6sw4-j8coue -> FR-3"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-02T20:55:40.181Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6j6sw4-j8coue -> FR-3"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-03T18:38:47.050Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7werg7-vu3bw5 -> BR-1"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-03T18:41:42.249Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7wiimy-lqi31g -> FR-3"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-04T08:10:37.813Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8pess7-nr6f38 -> FR-3"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-04T09:23:35.444Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8pess7-nr6f38 -> FR-3"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-04T09:30:50.528Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8s9g6t-wwypnw -> FR-3"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-04T09:32:52.456Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8s9g6t-wwypnw -> FR-3"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-04T09:35:28.367Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8pess7-nr6f38 -> FR-3"
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-04T09:35:41.000Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx8s9g6t-wwypnw -> FR-3"
+    }
+  ]
+}

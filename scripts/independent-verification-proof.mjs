@@ -190,6 +190,7 @@ function task(h) {
 
 async function recordCase(h, taskId, preset, title) {
   const created = await h.tools.case_record.execute({
+    human: { what: 'проверка независимости', why: 'кейс должен быть записан', status: 'проверено', fromYou: 'ничего' },
     title,
     requirement: 'The probe reports the expected outcome',
     expected: 'the probe exits 0 and writes its summary',
@@ -307,6 +308,7 @@ async function authorRewritesExpected(tree) {
   const record = await recordCase(h, row.id, 'orchestrator', 'The probe passes')
   const green = await measure(h, record.id, 'reviewer')
   const edit = await h.tools.case_update.execute({
+    human: { what: 'проверка переписанного ожидания', why: 'кейс должен быть изменён', status: 'проверено', fromYou: 'ничего' },
     id: record.id,
     expectedRevision: green.case.revision,
     expected: 'the probe prints something else',
@@ -322,6 +324,7 @@ async function automationSwitchedOff(tree) {
   // The case has NOT been measured: switching automation off is how the implementer turns "nobody
   // ran this" into "there is nothing to run", after which a manual pass is all the library asks.
   const off = await h.tools.case_update.execute({
+    human: { what: 'проверка выключения автоматизации', why: 'кейс должен быть изменён', status: 'проверено', fromYou: 'ничего' },
     id: record.id,
     expectedRevision: record.revision,
     automated: false,
@@ -449,6 +452,7 @@ async function anonymousPreset(tree) {
   const row = task(h)
   // A session with no preset records `agent`; the run is a real one, by the same kind of session.
   const created = await h.tools.case_record.execute({
+    human: { what: 'проверка анонимного автора', why: 'кейс должен быть записан', status: 'проверено', fromYou: 'ничего' },
     title: 'The probe passes',
     requirement: 'The probe reports the expected outcome',
     expected: 'the probe exits 0 and writes its summary',

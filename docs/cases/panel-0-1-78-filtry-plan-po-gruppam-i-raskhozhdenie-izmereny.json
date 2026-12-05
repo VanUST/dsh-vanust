@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 1,
+  "id": "panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny",
+  "title": "Панель 0.1.78: фильтры, план по группам и расхождение измерены в браузере",
+  "requirement": "Панель состояния показывает требования, карточку, долг, план и расхождение по записи анализа: статус словом, вес, происхождение, критерии с id и покрытием, доказательство объектом, четыре ответа, фильтры статуса и веса, правку с сохранением, долг со сроком, план по группам, расхождение строкой и пустое состояние.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-panel-0178.mjs",
+  "steps": [
+    "Скопировать дерево в /tmp/dsh-panel-p и дом в /tmp/dsh-home-p (без sessions и .credentials.yaml), направить storages/workspace.json на копию, выполнить --apply --keep-model-config --no-harness --no-tools.",
+    "Запустить DSH_HOME=/tmp/dsh-home-p dsh web --no-open --port 3082; launch URL из stdout в файл.",
+    "Открыть сессию в рабочем пространстве dsh-panel-p и панель State.",
+    "Проверить экран требований: 14 строк, статус unverified/proven (не proposed), вес, происхождение, критерии с id, доказательство объектом и пустое.",
+    "Проверить фильтры Search/Status/Weight/Only debt/Order: поиск 1 из 14, Status=Proven 4 из 14, Weight=Must 1 из 14 после правки, пустое состояние.",
+    "Открыть карточку EX-1: четыре ответа, критерии, происхождение, пустое доказательство; BR-1: доказательство объектом с runId mx6isgb4-8ybbl-1.",
+    "Сохранить текст и вес EX-1, перезагрузить и проверить.",
+    "Отсрочить W-2 (2026-11-25) и W-3 (2026-12-09) через форму карточки; план: 9 needs a decision, 1 deferred, 4 proven, группы Deferred и Needs a decision, карточка W-2 с датой и passed.",
+    "Проверить расхождение строкой в левой колонке, отсутствие окна долга, список задач без обрезки, axe 0, клавиатуру, 390 px.",
+    "Записать CASE_SUMMARY с coveredCriterionIds AC-1..AC-5 и metrics pass/checks/fail."
+  ],
+  "expected": "0.1.78 на одноразовом экземпляре 3082 (копии дерева и дома): 40 из 40 проверок — экран требований, фильтры Search/Status/Weight/Only debt/Order, статус/вес/происхождение/критерии/доказательство объектом, карточка и правка с перезагрузкой, отсрочки W-2 (истёкшая) и W-3 (до 10 Dec 2026), план 9 needs a decision / 1 deferred / 4 proven с группами Deferred и Needs a decision, расхождение строкой, список задач без обрезки, axe 0, клавиатура, 390 px. Прошлый 0.1.74: 35 из 37, не было фильтров статуса и веса. Живой 3080 несёт 0.1.78, но закрыт launch-токеном.",
+  "tags": [
+    "b3",
+    "panel",
+    "0178",
+    "live-copy"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "104f9fd48937a21529a6e4bf4668e8f2ba25e80d4bd2a78d474e33c8f2b0a544"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "378fdac5323ba698c693d53594e34526633304df2eea8e2d8bd6cdda70754255"
+    }
+  ],
+  "linkedTaskId": "task-mx6ewmq4-crx1r7",
+  "criterionId": "AC-1",
+  "reqId": "REQ-005",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "4dbc12450b70f2492367e3dcf5721787a2e6caa5457e600a0da8ebac9b06f7e0",
+  "failsWhen": "Панель показывает статус зеркала proposed, дублирует план, открывает окно долга, выносит расхождение на отдельную страницу, обрезает список задач справа или не имеет фильтров статуса и веса; на 0.1.74 фильтров статуса и веса не было (35/37).",
+  "trigger": "Открыть сессию → State → Requirements/Board/Plan на одноразовом экземпляре 0.1.78 (port 3082) и пройти поиск, фильтры статуса/веса, карточку, правку, отсрочки, план, axe, клавиатуру, 390 px.",
+  "oracle": "Пять критериев B3 (AC-1..AC-5), требования P-1 (статус, вес, происхождение, критерии, доказательство, правка), P-2 (долг с причиной и сроком, план по группам), P-3 (расхождение строкой) и названные владельцем дефекты; вид 0.1.78 принят владельцем.",
+  "realism": "Прошлый 0.1.74 измерен в браузере (35/37, два FAIL — фильтры статуса и веса); текущий 0.1.78 — на копии живого дерева и дома, тот же вид, который владелец принял («нормально, сойдет»); живой 3080 несёт 0.1.78, но закрыт launch-токеном.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T20:50:00.000Z",
+  "revision": 8,
+  "createdAt": "2026-12-02T20:50:37.441Z",
+  "updatedAt": "2026-12-02T21:04:05.700Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T20:52:00.372Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T20:52:00.372Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Панель 0.1.78: фильтры, план по группам и расхождение измерены в браузере",
+        "requirement": "Панель состояния показывает требования, карточку, долг, план и расхождение по записи анализа: статус словом, вес, происхождение, критерии с id и покрытием, доказательство объектом, четыре ответа, фильтры статуса и веса, правку с сохранением, долг со сроком, план по группам, расхождение строкой и пустое состояние.",
+        "expected": "0.1.78 на одноразовом экземпляре 3082 (копии дерева и дома): 40 из 40 проверок — экран требований, фильтры Search/Status/Weight/Only debt/Order, статус/вес/происхождение/критерии/доказательство объектом, карточка и правка с перезагрузкой, отсрочки W-2 (истёкшая) и W-3 (до 10 Dec 2026), план 9 needs a decision / 1 deferred / 4 proven с группами Deferred и Needs a decision, расхождение строкой, список задач без обрезки, axe 0, клавиатура, 390 px. Прошлый 0.1.74: 35 из 37, не было фильтров статуса и веса. Живой 3080 несёт 0.1.78, но закрыт launch-токеном.",
+        "steps": [
+          "Скопировать дерево в /tmp/dsh-panel-p и дом в /tmp/dsh-home-p (без sessions и .credentials.yaml), направить storages/workspace.json на копию, выполнить --apply --keep-model-config --no-harness --no-tools.",
+          "Запустить DSH_HOME=/tmp/dsh-home-p dsh web --no-open --port 3082; launch URL из stdout в файл.",
+          "Открыть сессию в рабочем пространстве dsh-panel-p и панель State.",
+          "Проверить экран требований: 14 строк, статус unverified/proven (не proposed), вес, происхождение, критерии с id, доказательство объектом и пустое.",
+          "Проверить фильтры Search/Status/Weight/Only debt/Order: поиск 1 из 14, Status=Proven 4 из 14, Weight=Must 1 из 14 после правки, пустое состояние.",
+          "Открыть карточку EX-1: четыре ответа, критерии, происхождение, пустое доказательство; BR-1: доказательство объектом с runId mx6isgb4-8ybbl-1.",
+          "Сохранить текст и вес EX-1, перезагрузить и проверить.",
+          "Отсрочить W-2 (2026-11-25) и W-3 (2026-12-09) через форму карточки; план: 9 needs a decision, 1 deferred, 4 proven, группы Deferred и Needs a decision, карточка W-2 с датой и passed.",
+          "Проверить расхождение строкой в левой колонке, отсутствие окна долга, список задач без обрезки, axe 0, клавиатуру, 390 px."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-panel-0178.mjs",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6ewmq4-crx1r7"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T20:57:19.058Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T20:59:29.667Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T20:59:29.667Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Панель 0.1.78: фильтры, план по группам и расхождение измерены в браузере",
+        "requirement": "Панель состояния показывает требования, карточку, долг, план и расхождение по записи анализа: статус словом, вес, происхождение, критерии с id и покрытием, доказательство объектом, четыре ответа, фильтры статуса и веса, правку с сохранением, долг со сроком, план по группам, расхождение строкой и пустое состояние.",
+        "expected": "0.1.78 на одноразовом экземпляре 3082 (копии дерева и дома): 40 из 40 проверок — экран требований, фильтры Search/Status/Weight/Only debt/Order, статус/вес/происхождение/критерии/доказательство объектом, карточка и правка с перезагрузкой, отсрочки W-2 (истёкшая) и W-3 (до 10 Dec 2026), план 9 needs a decision / 1 deferred / 4 proven с группами Deferred и Needs a decision, расхождение строкой, список задач без обрезки, axe 0, клавиатура, 390 px. Прошлый 0.1.74: 35 из 37, не было фильтров статуса и веса. Живой 3080 несёт 0.1.78, но закрыт launch-токеном.",
+        "steps": [
+          "Скопировать дерево в /tmp/dsh-panel-p и дом в /tmp/dsh-home-p (без sessions и .credentials.yaml), направить storages/workspace.json на копию, выполнить --apply --keep-model-config --no-harness --no-tools.",
+          "Запустить DSH_HOME=/tmp/dsh-home-p dsh web --no-open --port 3082; launch URL из stdout в файл.",
+          "Открыть сессию в рабочем пространстве dsh-panel-p и панель State.",
+          "Проверить экран требований: 14 строк, статус unverified/proven (не proposed), вес, происхождение, критерии с id, доказательство объектом и пустое.",
+          "Проверить фильтры Search/Status/Weight/Only debt/Order: поиск 1 из 14, Status=Proven 4 из 14, Weight=Must 1 из 14 после правки, пустое состояние.",
+          "Открыть карточку EX-1: четыре ответа, критерии, происхождение, пустое доказательство; BR-1: доказательство объектом с runId mx6isgb4-8ybbl-1.",
+          "Сохранить текст и вес EX-1, перезагрузить и проверить.",
+          "Отсрочить W-2 (2026-11-25) и W-3 (2026-12-09) через форму карточки; план: 9 needs a decision, 1 deferred, 4 proven, группы Deferred и Needs a decision, карточка W-2 с датой и passed.",
+          "Проверить расхождение строкой в левой колонке, отсутствие окна долга, список задач без обрезки, axe 0, клавиатуру, 390 px.",
+          "Записать CASE_SUMMARY с coveredCriterionIds AC-1..AC-5 и metrics pass/checks/fail."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-panel-0178.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "40 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 40
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6ewmq4-crx1r7"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T21:01:59.954Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T21:04:05.700Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6loj96-0i9yj-1",
+      "at": "2026-12-02T20:52:00.370Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79426,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6loj96-0i9yj-1/stdout.log",
+      "stderr": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6loj96-0i9yj-1/stderr.log",
+      "summary": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6loj96-0i9yj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6lvcmd-563ok-1",
+      "at": "2026-12-02T20:57:19.054Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 80116,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6lvcmd-563ok-1/stdout.log",
+      "stderr": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6lvcmd-563ok-1/stderr.log",
+      "summary": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6lvcmd-563ok-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6lyzyv-6subw-1",
+      "at": "2026-12-02T20:59:29.666Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 40472,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": false,
+      "stdout": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6lyzyv-6subw-1/stdout.log",
+      "stderr": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6lyzyv-6subw-1/stderr.log",
+      "summary": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6lyzyv-6subw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 1,
+        "pass": 0,
+        "fail": 1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 40,
+          "pass": false,
+          "reason": "0 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6m1znr-nlpm6-1",
+      "at": "2026-12-02T21:01:59.951Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 51206,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m1znr-nlpm6-1/stdout.log",
+      "stderr": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m1znr-nlpm6-1/stderr.log",
+      "summary": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m1znr-nlpm6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 7,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 40,
+          "pass": false,
+          "reason": "7 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6m42lr-npgkc-1",
+      "at": "2026-12-02T21:04:05.699Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79823,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m42lr-npgkc-1/stdout.log",
+      "stderr": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m42lr-npgkc-1/stderr.log",
+      "summary": "docs/cases/runs/panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m42lr-npgkc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-02T21:04:05.700Z",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "exitCode": 0,
+    "runId": "mx6m42lr-npgkc-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    },
+    "cwd": "/tmp/dsh-panel-p",
+    "cwdRelative": "../../../../tmp/dsh-panel-p"
+  },
+  "checks": [
+    {
+      "name": "all 40 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 40
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-02T21:01:59.954Z",
+    "runId": "mx6m1znr-nlpm6-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-panel-red",
+    "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    }
+  }
+}

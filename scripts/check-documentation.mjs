@@ -47,6 +47,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { EPHEMERAL_NAME, REGISTRY_PATH, docsProjection, parseRegistry, projectRow } from '../plugins/project-state/lib/docs-registry.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const failures = []
@@ -81,6 +82,8 @@ function read(relative) {
  * check-documentation.test.mjs never depends on the live docs/ while they are being rewritten.
  */
 export const DOCUMENT_ALLOWLIST = Object.freeze(['docs/GUIDE.md', 'docs/ARCHITECTURE.md', 'docs/TERMINOLOGY.md'])
+/** Files that existed before the registry; audit only until B21 moves their facts to the journal. */
+const DOCUMENT_LEGACY_AUDIT = Object.freeze(['HANDOFF.md'])
 /** Data directories under docs/ that are not documentation. */
 export const DOCUMENT_EXEMPT_DIRS = Object.freeze(['docs/cases/', 'docs/analysis/'])
 /** The review date a document states. */
@@ -89,7 +92,9 @@ export const DOCUMENT_DATE = /^\s*Дата проверки:\s*(\d{4}-\d{2}-\d{2
 export const DOCUMENT_MAX_AGE_DAYS = 180
 /** State a document must not carry: its owner is the journal (versions, task numbers, counters). */
 const DOCUMENT_STATE = [
-  { code: 'state_version', pattern: /\b\d+\.\d+\.\d+\b/, what: 'версия' },
+  // A dotted quad is an address, not a version: without the lookarounds `127.0.0.1`
+  // matched as `127.0.0`, so the tailnet URL in GUIDE.md failed the state ban.
+  { code: 'state_version', pattern: /(?<![\d.])\b\d+\.\d+\.\d+\b(?!\.\d)/, what: 'версия' },
   { code: 'state_task_id', pattern: /\bTASK-\d+\b|\btask-[a-z0-9]{6,}-[a-z0-9]+\b/, what: 'номер задачи' },
   { code: 'state_counter', pattern: /\b\d+\s+из\s+\d+\b/, what: 'счётчик' },
 ]
@@ -138,7 +143,7 @@ export function checkDocuments(root, now = new Date()) {
     }
   }
   walk(join(root, 'docs'), 'docs')
-  const allowed = new Set(DOCUMENT_ALLOWLIST)
+  const allowed = new Set([...DOCUMENT_ALLOWLIST, REGISTRY_PATH])
   for (const rel of markdown.sort()) {
     if (allowed.has(rel)) continue
     findings.push({ code: 'undeclared_document', path: rel, detail: `документ вне списка docs/GUIDE.md, docs/ARCHITECTURE.md, docs/TERMINOLOGY.md: ${rel}` })
@@ -170,6 +175,10 @@ export function checkDocuments(root, now = new Date()) {
       findings.push({ code: 'document_stale', path: rel, detail: `дата проверки ${date} старше ${DOCUMENT_MAX_AGE_DAYS} дней` })
     }
     for (const ref of documentRefs(text)) {
+      // A projection under state/views is generated from the sources; it is not a source the
+      // document depends on. Comparing the document's review date with state/views/coverage.json
+      // made ARCHITECTURE stale every time the projection was regenerated.
+      if (ref.startsWith('state/views/')) continue
       const refDate = documentRefDate(root, ref)
       if (refDate === null || refDate <= date) continue
       findings.push({ code: 'document_stale', path: rel, detail: `дата проверки ${date} старше файла ${ref} (${refDate}): документ проверен до изменения, на которое ссылается` })
@@ -177,6 +186,75 @@ export function checkDocuments(root, now = new Date()) {
   }
   return findings
 }
+
+
+/** The redirect an ephemeral name gets: where the fact belongs instead of a new document. */
+function ephemeralFinding(rel) {
+  return { code: 'document_ephemeral', path: rel, detail: 'ephemeral name: write the fact to docs/cases/ (journal, case, run) or state/views/ (projection); a live document must be registered in docs/INDEX.md' }
+}
+
+/** Whether the file was already in HEAD, so an old unregistered document is an audit warning. */
+function inHead(root, rel) {
+  try {
+    const out = execFileSync('git', ['-C', root, 'ls-tree', '-r', '--name-only', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    return out.split(String.fromCharCode(10)).includes(rel)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The write gate and the registry rules. audit turns an unregistered document that already
+ * exists into an audit line (B21 cleans the tree); a new untracked file still fails. propose
+ * judges one path without writing it.
+ */
+export function checkRegistry(root, { audit = false, propose = '' } = {}) {
+  const findings = []
+  const registryText = existsSync(join(root, REGISTRY_PATH)) ? readFileSync(join(root, REGISTRY_PATH), 'utf8') : ''
+  const parsed = parseRegistry(registryText)
+  for (const problem of parsed.problems) findings.push({ code: 'document_registry_invalid', path: REGISTRY_PATH, detail: problem })
+  const rows = new Map(parsed.rows.map((row) => [row.path, row]))
+  if (propose !== '') {
+    const rel = propose.startsWith('./') ? propose.slice(2) : propose
+    if (EPHEMERAL_NAME.test(rel.split('/').pop())) return [ephemeralFinding(rel)]
+    if (!rows.has(rel)) return [{ code: 'document_unregistered', path: rel, detail: 'document is not registered in docs/INDEX.md; register it with type, owner and review date, or write the fact to docs/cases/ or state/views/' }]
+    return []
+  }
+  const markdown = []
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith('.md')) markdown.push(entry.name)
+  }
+  const walk = (dir, prefix) => {
+    let entries
+    try { entries = readdirSync(dir, { withFileTypes: true }) } catch { return }
+    for (const entry of entries) {
+      const rel = prefix + '/' + entry.name
+      if (entry.isDirectory()) {
+        if (DOCUMENT_EXEMPT_DIRS.some((exempt) => (rel + '/').startsWith(exempt))) continue
+        walk(join(dir, entry.name), rel)
+        continue
+      }
+      if (entry.name.endsWith('.md')) markdown.push(rel)
+    }
+  }
+  walk(join(root, 'docs'), 'docs')
+  for (const rel of markdown.sort()) {
+    if (rel === REGISTRY_PATH) continue
+    if (EPHEMERAL_NAME.test(rel.split('/').pop())) { findings.push(ephemeralFinding(rel)); continue }
+    if (rows.has(rel)) continue
+    if (audit && (inHead(root, rel) || DOCUMENT_LEGACY_AUDIT.includes(rel))) findings.push({ code: 'document_unregistered_audit', path: rel, audit: true, detail: 'old unregistered document; audit until B21, new writes are refused' })
+    else findings.push({ code: 'document_unregistered', path: rel, detail: 'document is not registered in docs/INDEX.md; register it with type, owner and review date, or write the fact to docs/cases/ or state/views/' })
+  }
+  for (const row of rows.values()) {
+    if (EPHEMERAL_NAME.test(row.path.split('/').pop())) { findings.push(ephemeralFinding(row.path)); continue }
+    const projected = projectRow(root, row)
+    if (projected.stale === null) continue
+    if (projected.stale.code === 'registry_invalid') findings.push({ code: 'document_registry_invalid', path: row.path, detail: projected.stale.detail })
+    else findings.push({ code: 'document_stale', path: row.path, detail: projected.stale.code + ': ' + projected.stale.detail })
+  }
+  return findings
+}
+
 
 // FIXTURE MODE: judge only the document rules, on the tree the caller names. The live run below
 // judges the kit itself; a test passes `--documents-only --root <temp>` so it never depends on
@@ -194,6 +272,12 @@ function finish() {
   }
   for (const failure of failures) process.stderr.write(failure + '\n')
   process.exit(1)
+}
+if (argv.includes('--registry-only')) {
+  const root = flagValue('--root') === '' ? KIT : resolve(flagValue('--root'))
+  const propose = flagValue('--propose')
+  for (const finding of checkRegistry(root, { propose })) claim(`${finding.code} ${finding.path}`, false, finding.detail)
+  finish()
 }
 if (argv.includes('--documents-only')) {
   const root = flagValue('--root') === '' ? KIT : resolve(flagValue('--root'))
@@ -578,6 +662,12 @@ if (policy.missing === true || guide.missing === true) {
 // The three-document rule, its state ban and its review dates, on the live tree.
 for (const finding of checkDocuments(KIT)) {
   claim(`${finding.code} ${finding.path}`, false, finding.detail)
+}
+// The registry and the write gate, on the live tree. Existing unregistered documents are audit
+// lines until B21; a new untracked .md is a failure, and so is an ephemeral name.
+for (const finding of checkRegistry(KIT, { audit: true })) {
+  if (finding.audit === true) process.stdout.write(`  [AUDIT] ${finding.code} ${finding.path} — ${finding.detail}\n`)
+  else claim(`${finding.code} ${finding.path}`, false, finding.detail)
 }
 
 if (failures.length > 0) {

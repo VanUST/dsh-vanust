@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki",
+  "title": "Долг считает unverified, violated и просроченные отсрочки и не даёт агенту отложить must",
+  "requirement": "Долг доказательств считает unverified, violated и просроченные deferred и исключает withdrawn, superseded, backlog и действующие отсрочки; на границе expiresAt число меняется ровно на одну отсрочку; must-требование агент отложить не может.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b1/ac3-debt-statuses.test.mjs",
+  "runCommand": "node --test tests/b1/ac3-debt-statuses.test.mjs",
+  "steps": [],
+  "expected": "На фиксированных часах 2026-12-10T00:00:00.000Z ровно одна отсрочка становится просроченной: за 1 мс до срока debt.count = 2 (unverified + violated), ровно в момент срока — 3 (добавляется FR3), на 2026-12-15 — по-прежнему 3. withdrawn, superseded, backlog и отсрочка с действующим сроком в долг не входят. Запись отсрочки must-требования агентом отклоняется и статус не меняется; та же отсрочка решением владельца принимается.",
+  "tags": [
+    "b1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b1/ac3-debt-statuses.test.mjs",
+      "sha256": "e8f75011eaa5850f4382b6ce3225df3b3f7c84562c6da4e555efcbe83f3426a8"
+    },
+    {
+      "path": "tests/b1/harness.mjs",
+      "sha256": "c5592720160ed95402d36429d380dbe65dd8a15184c6d05ee1aae7bb43cf6ed0"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    }
+  ],
+  "linkedTaskId": "task-mx6bimt5-xhj0zy",
+  "criterionId": "AC-3",
+  "reqId": "REQ-002",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "e8f75011eaa5850f4382b6ce3225df3b3f7c84562c6da4e555efcbe83f3426a8",
+  "failsWhen": "Долг считает исключённый статус или теряет violated/просроченную отсрочку, на границе expiresAt число меняется не на одну отсрочку, либо агент откладывает must-требование.",
+  "trigger": "debt(cwd) на фиксированных часах (node:test mock Date) для записи с семью статусами требования, и запись отсрочки must-требования через analysis_upsert (service.upsert) от агента и от владельца.",
+  "oracle": "Подтверждённое решение ARCH-STATUS-1 и критерий AC-3 задачи B1: долг = unverified + violated + просроченные deferred; на границе срока меняется ровно на одну отсрочку; must откладывает только владелец.",
+  "realism": "Подтверждённый контракт ARCH-STATUS-1 и путь долга; семь статусов требования и граница expiresAt — реальные входы debt(), а must-требование и отсрочка — реальные записи требования.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:20:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T16:16:15.224Z",
+  "updatedAt": "2026-12-02T19:17:22.320Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:16:30.790Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T16:47:15.658Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:22.320Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6bvy0n-y0240-1",
+      "at": "2026-12-02T16:16:30.789Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 285,
+      "commandSha256": "d31a714e65875705b8caed6f448056de6a56bbf482c48c80ea29e750da91847d",
+      "cwd": "/tmp/b1-wrong-product",
+      "cwdRelative": "../../../../tmp/b1-wrong-product",
+      "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6bvy0n-y0240-1/stdout.log",
+      "stderr": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6bvy0n-y0240-1/stderr.log",
+      "summary": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6bvy0n-y0240-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6czhjm-cgax9-1",
+      "at": "2026-12-02T16:47:15.657Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 253,
+      "commandSha256": "d31a714e65875705b8caed6f448056de6a56bbf482c48c80ea29e750da91847d",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6czhjm-cgax9-1/stdout.log",
+      "stderr": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6czhjm-cgax9-1/stderr.log",
+      "summary": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6czhjm-cgax9-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6icj4v-syxma-1",
+      "at": "2026-12-02T19:17:22.319Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 257,
+      "commandSha256": "d31a714e65875705b8caed6f448056de6a56bbf482c48c80ea29e750da91847d",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6icj4v-syxma-1/stdout.log",
+      "stderr": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6icj4v-syxma-1/stderr.log",
+      "summary": "docs/cases/runs/dolg-schitaet-unverified-violated-i-prosrochennye-otsrochki/mx6icj4v-syxma-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:16:30.790Z",
+    "runId": "mx6bvy0n-y0240-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b1/ac3-debt-statuses.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b1-wrong-product",
+    "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:22.320Z",
+    "command": "node --test tests/b1/ac3-debt-statuses.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6icj4v-syxma-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

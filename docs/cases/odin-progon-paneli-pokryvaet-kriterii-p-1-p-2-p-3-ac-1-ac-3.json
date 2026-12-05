@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+  "title": "Один прогон панели покрывает критерии P-1, P-2, P-3 (AC-1..AC-3)",
+  "requirement": "Требования панели P-1, P-2, P-3 (P-1: статус, вес, происхождение, критерии, доказательство, правка; P-2: долг с причиной и сроком, план по группам; P-3: расхождение строкой) доказываются ОДНИМ допустимым прогоном, чей coveredCriterionIds содержит все их действующие критерии AC-1..AC-3; кейс связан с закрываемой задачей P-PROOF.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-panel-p-proof.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-panel-p-proof.mjs",
+  "steps": [
+    "Запустить одноразовый экземпляр 0.1.78 на 3082 (копия дерева /tmp/dsh-panel-p и дома /tmp/dsh-home-p), launch URL в файл",
+    "node docs/cases/drivers/t-live-panel-p-proof.mjs в /tmp/dsh-panel-p → exit 0, 40/40, CASE_SUMMARY.coveredCriterionIds AC-1..AC-3",
+    "То же в /tmp/dsh-panel-red (неверная реализация e2429e5) → exit 1, 7/40, CASE_SUMMARY.coveredCriterionIds AC-1..AC-3"
+  ],
+  "expected": "Прогон драйвера панели на копии 0.1.78 (3082) — 40/40, exit 0; CASE_SUMMARY.coveredCriterionIds = AC-1, AC-2, AC-3; на неверной реализации e2429e5 — exit 1, 7 из 40 проверок, summary с теми же AC-1..AC-3.",
+  "tags": [
+    "p-proof",
+    "panel",
+    "0178",
+    "p1-p2-p3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "104f9fd48937a21529a6e4bf4668e8f2ba25e80d4bd2a78d474e33c8f2b0a544"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "378fdac5323ba698c693d53594e34526633304df2eea8e2d8bd6cdda70754255"
+    }
+  ],
+  "linkedTaskId": "task-mx7vqnqw-k272zw",
+  "criterionId": "AC-1",
+  "reqId": "REQ-005",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "27080aeddd16d76988d5e5ea0091440aea49bea579df144ed24f25550930705e",
+  "failsWhen": "Прогон панели не отдаёт в CASE_SUMMARY все три критерия P-1/P-2/P-3 одним прогоном (AC-1..AC-3), либо панель 0.1.78 не проходит 40 проверок, либо на неверной реализации e2429e5 нет красного.",
+  "trigger": "node docs/cases/drivers/t-live-panel-p-proof.mjs в копии дерева/дома 0.1.78 на 3082 и в копии неверной реализации e2429e5.",
+  "oracle": "Правило доказательства из brief: требование подтверждается ОДНИМ допустимым прогоном, чей coveredCriterionIds содержит все действующие критерии; criteriaOf(P-1/P-2/P-3) = AC-1..AC-3; драйвер панели даёт 40/40 на 0.1.78 и 7/40 на e2429e5.",
+  "realism": "Закрытие B3 записало пять прогонов по одному критерию — та же щель, что у B1, лечилась одним batch-прогоном; панель 0.1.78 измерена 40/40 на копии, 0.1.74 — 35/37, вид принят владельцем.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T18:35:00.000Z",
+  "checks": [
+    {
+      "name": "all 40 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 40
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-03T18:24:13.364Z",
+  "updatedAt": "2026-12-03T18:34:29.745Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T18:25:25.799Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T18:25:49.166Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T18:27:15.357Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-03T18:27:15.357Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон панели покрывает критерии P-1, P-2, P-3 (AC-1..AC-3)",
+        "requirement": "Требования панели P-1, P-2, P-3 (P-1: статус, вес, происхождение, критерии, доказательство, правка; P-2: долг с причиной и сроком, план по группам; P-3: расхождение строкой) доказываются ОДНИМ допустимым прогоном, чей coveredCriterionIds содержит все их действующие критерии AC-1..AC-3; кейс связан с закрываемой задачей B3.",
+        "expected": "Прогон драйвера панели на копии 0.1.78 (3082) — 40/40, exit 0; CASE_SUMMARY.coveredCriterionIds = AC-1, AC-2, AC-3; на неверной реализации e2429e5 — exit 1, 7 из 40 проверок, summary с теми же AC-1..AC-3.",
+        "steps": [
+          "Запустить одноразовый экземпляр 0.1.78 на 3082 (копия дерева /tmp/dsh-panel-p и дома /tmp/dsh-home-p), launch URL в файл",
+          "node docs/cases/drivers/t-live-panel-p-proof.mjs в /tmp/dsh-panel-p → exit 0, 40/40, CASE_SUMMARY.coveredCriterionIds AC-1..AC-3",
+          "То же в /tmp/dsh-panel-red (неверная реализация e2429e5) → exit 1, 7/40, CASE_SUMMARY.coveredCriterionIds AC-1..AC-3"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-panel-p-proof.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-panel-p-proof.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 40 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 40
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6ewmq4-crx1r7"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-03T18:31:36.578Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-03T18:34:29.745Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7vwoj8-pbvs6-1",
+      "at": "2026-12-03T18:25:25.798Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42419,
+      "commandSha256": "797e07cccae4165e4dd0758a0a229390505674c7292d8615dd4259b58fd50ec6",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vwoj8-pbvs6-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vwoj8-pbvs6-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vwoj8-pbvs6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 7,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 40,
+          "pass": false,
+          "reason": "7 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7vy37u-pt89z-1",
+      "at": "2026-12-03T18:25:49.164Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 81,
+      "commandSha256": "797e07cccae4165e4dd0758a0a229390505674c7292d8615dd4259b58fd50ec6",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vy37u-pt89z-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vy37u-pt89z-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vy37u-pt89z-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 40,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7vy8ip-tv8ua-1",
+      "at": "2026-12-03T18:27:15.356Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79406,
+      "commandSha256": "797e07cccae4165e4dd0758a0a229390505674c7292d8615dd4259b58fd50ec6",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vy8ip-tv8ua-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vy8ip-tv8ua-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7vy8ip-tv8ua-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7w4mne-sot2e-1",
+      "at": "2026-12-03T18:31:36.576Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7vqnqw-k272zw"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42357,
+      "commandSha256": "797e07cccae4165e4dd0758a0a229390505674c7292d8615dd4259b58fd50ec6",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w4mne-sot2e-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w4mne-sot2e-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w4mne-sot2e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 7,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 40,
+          "pass": false,
+          "reason": "7 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7w7gqw-e277z-1",
+      "at": "2026-12-03T18:34:29.743Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7vqnqw-k272zw"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 83217,
+      "commandSha256": "797e07cccae4165e4dd0758a0a229390505674c7292d8615dd4259b58fd50ec6",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T18:31:36.578Z",
+    "runId": "mx7w4mne-sot2e-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-panel-p-proof.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-panel-red",
+    "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7vqnqw-k272zw"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T18:34:29.745Z",
+    "command": "node docs/cases/drivers/t-live-panel-p-proof.mjs",
+    "exitCode": 0,
+    "runId": "mx7w7gqw-e277z-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7vqnqw-k272zw"
+    },
+    "cwd": "/tmp/dsh-panel-p",
+    "cwdRelative": "../../../../tmp/dsh-panel-p"
+  }
+}

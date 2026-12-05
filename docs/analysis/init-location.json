@@ -1,0 +1,506 @@
+{
+  "schemaVersion": 1,
+  "id": "init-location",
+  "rev": 23,
+  "status": "ready",
+  "createdAt": "2026-12-04T18:47:30.664Z",
+  "updatedAt": "2026-12-04T19:45:10.273Z",
+  "updatedBy": "agent",
+  "title": "INIT-LOCATION: журнал проекта не зависит от каталога запуска",
+  "human": {
+    "fromYou": "я могу запускать dsh web откуда угодно и хочу что бы все работало в любой директории",
+    "status": "в работе",
+    "what": "Журнал, проекции и отчёт о расхождении принадлежат проекту, а не каталогу, из которого запустили сервер",
+    "why": "Сейчас запуск из домашнего каталога пишет события в другой журнал, и проект не видит, на какой сборке работает его же сервер"
+  },
+  "requestedSolution": "Журнал, проекции и событие старта привязываются к проекту: источник корня — запускатор, дерево проекта или запись установки; запуск откуда угодно даёт тот же журнал и тот же drift.",
+  "businessOutcome": {
+    "problem": "Журнал события выбирается по рабочему каталогу процесса: запуск из домашнего каталога пишет события мимо проекта, состав не измерен, и панель честно говорит «неизвестно» там, где всё на самом деле работает.",
+    "outcome": "Владелец запускает `dsh web` из любого каталога; журнал, проекции и отчёт о расхождении остаются у проекта, а не у каталога запуска.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-LOCATION-P",
+        "name": "Журнал следует за каталогом запуска",
+        "actors": [
+          "владелец",
+          "сервер"
+        ],
+        "steps": [
+          "владелец запускает dsh web из домашнего каталога",
+          "событие старта ложится в домашний журнал",
+          "проект не видит состав и считает расхождение неизвестным"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-LOCATION-T",
+        "name": "Журнал следует за проектом",
+        "actors": [
+          "владелец",
+          "сервер",
+          "проект"
+        ],
+        "steps": [
+          "владелец запускает dsh web из любого каталога",
+          "корень проекта определён по источнику",
+          "журнал и проекции остаются у проекта",
+          "расхождение считается и видно владельцу"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "FR",
+      "text": "Запуск сервера из любого каталога работает: журнал, проекции и расхождение принадлежат проекту, а не каталогу запуска.",
+      "acceptance": [
+        "запуск из домашнего каталога пишет событие старта в журнал проекта, а не в домашний",
+        "корень определяется по трём источникам в названном порядке; при отсутствии всех трёх запуск сообщает, что журнал недоступен, вместо записи в случайный каталог",
+        "два проекта не смешиваются: журнал каждого берётся из своего корня, проверка — два временных корня"
+      ],
+      "status": "proven",
+      "capability": "владелец запускает сервер из любого каталога и видит то же состояние и тот же отчёт о расхождении, что и запустив из проекта",
+      "source": {
+        "by": "owner",
+        "quote": "я могу запускать dsh web откуда угодно и хочу что бы все работало в любой директории"
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "178f83c7704b3860908a9b6a5617c982853e799afe30aaa45d8c50785906448b"
+      },
+      "provenAt": "2026-12-04T19:36:49.772Z",
+      "criteriaHash": "c5bd44e55e8e8f606dfc562c1726150067054d4a054a8c3d5488238958e95825",
+      "criteria": [
+        {
+          "id": "R-1-C01",
+          "text": "запуск из домашнего каталога пишет событие старта в журнал проекта, а не в домашний"
+        },
+        {
+          "id": "R-1-C02",
+          "text": "корень определяется по трём источникам в объявленном порядке; без них запуск сообщает, что журнал недоступен"
+        },
+        {
+          "id": "R-1-C03",
+          "text": "два проекта не смешиваются — журнал каждого берётся из своего корня"
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-PROJECT-ROOT",
+        "name": "Корень проекта",
+        "responsibility": "определяет, какому проекту принадлежит запуск, и отдаёт этот корень журналу, проекциям и записи события старта",
+        "owner": "ядро состояния (project-state) и установщик (kit-update)",
+        "owns": [
+          "D-PROJECT-ROOT"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-PROJECT-ROOT",
+      "name": "Корень проекта",
+      "owner": "установщик",
+      "ownerComponentId": "C-PROJECT-ROOT",
+      "description": "корень проекта в .dsh-kit-state.json (поле projectRoot) и в переменной окружения DSH_PROJECT_ROOT, которую экспортирует запускатор"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-PROJECT-ROOT",
+      "name": "Контракт корня проекта",
+      "between": [
+        "C-PROJECT-ROOT",
+        "C-STATE"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "корень проекта — один адрес для журнала, проекций и события старта; источники по порядку: переменная окружения запускатора, ближайший предок рабочего каталога с признаками проекта, корень из записи установки"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-LOCATION-1",
+      "text": "Журнал и проекции принадлежат проекту: запуск из другого каталога не создаёт второго журнала и не теряет события; проверка — кейс запуска из чужого каталога.",
+      "scope": "location"
+    },
+    {
+      "id": "INV-LOCATION-2",
+      "text": "Если корень не найден, запуск не пишет события в случайный каталог, а сообщает, что журнал недоступен; проверка — кейс запуска вне проекта.",
+      "scope": "location"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ARCH-LOCATION-1",
+      "decision": "Корень проекта определяется явно: (1) `DSH_PROJECT_ROOT` из окружения (его выставляет запускатор `./start.sh`); (2) ближайший предок рабочего каталога с признаками проекта (каталог `state/` вместе с `profile/`); (3) корень из `.dsh-kit-state.json`, записанный установщиком. Журнал, проекции и событие старта используют этот корень, а не `process.cwd()`. Если ни один источник не дал корня — запуск работает в режиме без журнала и говорит об этом, а не пишет в случайный каталог.",
+      "rationale": "Три источника дают одно адресное правило без угадывания: запускатор знает проект точно, дерево знает себя, запись установки помнит последний установленный проект. Отказ от угадывания важен потому, что два проекта не должны смешаться в одном журнале.",
+      "alternatives": [
+        "Оставить привязку к рабочему каталогу и попросить владельца всегда запускать из проекта — отклонено: владелец прямо сказал, что запускает откуда угодно",
+        "Искать проект только вверх от рабочего каталога — отклонено: из домашнего каталога признаков проекта нет, проблема остаётся",
+        "Хранить журнал в домашнем каталоге для всех проектов — отклонено: два проекта смешались бы в одном журнале"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняет место записи состояния",
+      "трогает ядро состояния и установщик"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-1",
+      "processId": "P-LOCATION-T",
+      "componentId": "C-PROJECT-ROOT",
+      "contractIds": [
+        "CT-PROJECT-ROOT"
+      ],
+      "dataIds": [
+        "D-PROJECT-ROOT"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx9c61n5-chddhv",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:47:40.930Z",
+          "evidence": [
+            {
+              "runId": "mx9dx966-x3074-1",
+              "build": {
+                "kind": "tree",
+                "hash": "178f83c7704b3860908a9b6a5617c982853e799afe30aaa45d8c50785906448b"
+              },
+              "finishedAt": "2026-12-04T19:36:49.772Z",
+              "exitCode": 0,
+              "caseId": "r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy",
+              "coveredCriterionIds": [
+                "R-1-C01",
+                "R-1-C02",
+                "R-1-C03"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx9ce8sa-zcph3h",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:54:03.381Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9cklab-8b5776",
+          "role": "DEVOPS",
+          "at": "2026-12-04T18:58:59.504Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9cm5av-uasfe7",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:00:12.163Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9cn2s8-ziqkyc",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:00:55.503Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9d5r5z-i4xka0",
+          "role": "DEVOPS",
+          "at": "2026-12-04T19:15:26.966Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9d8rnn-u38t7a",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:17:47.564Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dci12-vcfbae",
+          "role": "DEVOPS",
+          "at": "2026-12-04T19:20:41.775Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9ddrgx-6svmd3",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:21:40.567Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dgwkk-xtq4pq",
+          "role": "ARCHITECT",
+          "at": "2026-12-04T19:24:07.204Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dpbwu-3pna71",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:30:40.315Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dst7s-icef9c",
+          "role": "DEVOPS",
+          "at": "2026-12-04T19:33:22.733Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dtud0-f90ygq",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:34:10.828Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dvd5c-dlpn5g",
+          "role": "TESTER",
+          "at": "2026-12-04T19:35:21.871Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dy7fb-byxmya",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:37:34.430Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9dz23i-irtcf4",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:38:14.199Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e2b9q-cyb5mn",
+          "role": "DEVOPS",
+          "at": "2026-12-04T19:40:46.034Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e3fiy-2flrjh",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:41:38.143Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e4s74-gw4pfj",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:42:41.355Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9e7z47-iszvyw",
+          "role": "BACKEND",
+          "at": "2026-12-04T19:45:10.273Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "ae47b723f7351b02d31eef7ad1b770310af0744193ab6e3ac2545a64cd616c32",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T18:47:30.664Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T18:47:38.209Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T18:47:40.930Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9c61n5-chddhv -> R-1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T18:54:03.381Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9ce8sa-zcph3h -> R-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T18:58:59.504Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9cklab-8b5776 -> R-1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T19:00:12.163Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9cm5av-uasfe7 -> R-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-04T19:00:55.503Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9cn2s8-ziqkyc -> R-1"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-04T19:15:26.966Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9d5r5z-i4xka0 -> R-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-04T19:17:47.564Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9d8rnn-u38t7a -> R-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-04T19:20:41.775Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dci12-vcfbae -> R-1"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-04T19:21:40.567Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9ddrgx-6svmd3 -> R-1"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-04T19:24:07.204Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dgwkk-xtq4pq -> R-1"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-04T19:30:40.315Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dpbwu-3pna71 -> R-1"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-04T19:33:22.733Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dst7s-icef9c -> R-1"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-04T19:34:10.828Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dtud0-f90ygq -> R-1"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-04T19:35:21.871Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dvd5c-dlpn5g -> R-1"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-04T19:37:16.592Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx966-x3074-1 -> R-1 (failed); proven: init-location/R-1"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-04T19:37:34.430Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dy7fb-byxmya -> R-1"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-04T19:38:14.199Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9dz23i-irtcf4 -> R-1"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-04T19:40:46.034Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e2b9q-cyb5mn -> R-1"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-04T19:41:38.143Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e3fiy-2flrjh -> R-1"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-04T19:42:41.355Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e4s74-gw4pfj -> R-1"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-04T19:45:10.273Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9e7z47-iszvyw -> R-1"
+    }
+  ]
+}

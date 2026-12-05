@@ -39,7 +39,7 @@ function harness(rows = []) {
       calls.list.push(options)
       return rows
     },
-    get: (cwd, id) => ({ id, revision: 1, title: 'attached deployment row', role: 'DEVOPS', preset: 'devops', status: 'open', scope: [], nonScope: [], acceptance: [] }),
+    get: (cwd, id) => ({ id, revision: 1, title: 'attached deployment row', role: 'DEVOPS', preset: 'devops', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
     update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached deployment row', role: 'DEVOPS', preset: 'devops', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
     note: () => ({ ok: true }),
     registerAgent: () => ({ ok: true }),
@@ -90,7 +90,7 @@ function harness(rows = []) {
   return { calls, delegate, tools }
 }
 
-const base = (overrides = {}) => ({ title: 'deploy 1.2.3 to the stand', role: 'DEVOPS', objective: 'replace the running deployment with 1.2.3 and prove the version from outside', ...overrides })
+const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'deploy 1.2.3 to the stand', role: 'DEVOPS', objective: 'replace the running deployment with 1.2.3 and prove the version from outside', ...overrides })
 const liveRow = { id: 'task-live', revision: 3, title: 'deploy 1.2.2 to the stand', role: 'DEVOPS', preset: 'devops', status: 'active' }
 
 test('every spelling a person writes for the deployment role resolves to devops', () => {
@@ -133,7 +133,7 @@ test('attaching to the live deployment task is allowed', async () => {
 
 test('a delegation to another preset is unchanged by the lane', async () => {
   const { calls, delegate } = harness([liveRow])
-  const result = await delegate({ title: 'fix the deployment timeout', role: 'BACKEND', objective: 'change the client timeout and prove it with the product' })
+  const result = await delegate({ title: 'fix the deployment timeout', role: 'BACKEND', objective: 'change the client timeout and prove it with the product' , acceptance: ['the result is measured'] })
   assert.notEqual(result?.ok, false)
   assert.equal(calls.create.length, 1)
   assert.equal(calls.startActivation.length, 1)

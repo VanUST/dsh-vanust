@@ -1,78 +1,31 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
-# written by regenerateViews() from docs/analysis/*.json and the journal. The full view is state/views/plan.md.
+# written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 35
-initiativesListed: 10
-openTasksInJournal: 1
-openTasksListed: 1
+initiativesWithOpenWork: 2
+initiativesListed: 2
+provenWithoutCapability: 5
+provenWithoutCapabilityListed: 5
 work:
-  - id: "agent-surface-and-shell"
-    title: "Открытая поверхность: модель Codex в харнессе, вход внешнег…"
-    stage: "ready"
-    confirmed: 7
-    requirements: 8
-    openTasks: []
-  - id: "architect-role-and-context-economy"
-    title: "Роль ARCHITECT: минималистичный пресет системного дизайнера…"
+  - id: "panel-hierarchy"
+    title: "Иерархия в панели и правило различения требования и решения"
     stage: "ready"
     confirmed: 0
-    requirements: 7
+    requirements: 5
     openTasks: []
-  - id: "architecture-in-context"
-    title: "Архитектура в контексте оркестратора"
-    stage: "ready"
-    confirmed: 1
-    requirements: 2
-    openTasks: []
-  - id: "batch-execution"
-    title: "Пакетная работа: две seats на спайк вместо ребёнка на строку"
-    stage: "ready"
-    confirmed: 0
-    requirements: 2
-    openTasks: []
-  - id: "batch-review"
-    title: "Пакетное ревью: один REVIEWER на несколько задач"
+  - id: "state-link-correction"
+    title: "Исправление связи в журнале: снятие связи"
     stage: "ready"
     confirmed: 0
     requirements: 1
     openTasks: []
-  - id: "behaviour-only-cases"
-    title: "Кейсы приёмки проверяют поведение через публичную поверхнос…"
-    stage: "ready"
-    confirmed: 0
-    requirements: 12
-    openTasks: []
-  - id: "client-load-performance"
-    title: "Клиент быстрее: измеренное открытие, интерактивность и бюдж…"
-    stage: "ready"
-    confirmed: 0
-    requirements: 6
-    openTasks: []
-  - id: "codex-context-bounds"
-    title: "Границы контекста и видимость квоты на маршруте Codex"
-    stage: "ready"
-    confirmed: 4
-    requirements: 8
-    openTasks: []
-  - id: "context-budget"
-    title: "Бюджет контекста по замеру недели: потолок 420К, хвостовая…"
-    stage: "ready"
-    confirmed: 2
-    requirements: 5
-    openTasks: []
-  - id: "designmap-instruments"
-    title: "Design map: the whole panel as canvas, always-on editing, i…"
-    stage: "ready"
-    confirmed: 3
-    requirements: 5
-    openTasks: []
-  # +25 more initiatives with open work: state/views/plan.md
+provenWithoutCapabilityItems:
+  - id: "panel-hierarchy/R1"
+  - id: "panel-hierarchy/R2"
+  - id: "panel-hierarchy/R3"
+  - id: "panel-hierarchy/R4"
+  - id: "panel-hierarchy/R5"
 decisions: 4
   - { id: "DEC-004", initiative: "request-cache", title: "Резерв под ответ на маршруте Codex — 32 768" }
   - { id: "DEC-003", initiative: "request-cache", title: "Правила контекста меняются только по замеру; оценка замер н…" }
   - { id: "DEC-002", initiative: "architecture-boundaries", title: "Архитектурная консультация при смене контракта, владельца д…" }
   - { id: "DEC-001", initiative: "documentation-owners", title: "Порядок трёх проблем и правила документации" }
-next:
-  - id: "TASK-632"
-    status: "active"
-    title: "Подтянуть обновление кита и подготовить установку"

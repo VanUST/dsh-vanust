@@ -28,8 +28,14 @@ export const ARCHITECTURE_PATH = 'docs/ARCHITECTURE.md'
  * Hard cap of the architecture section. The page travels inside L1, so it must stay a few
  * kilobytes; over the cap the section keeps whole lines within the budget and ends with a
  * marker that names the file, the budget and the real size — a visible cut, not a silent one.
+ *
+ * Raised three times: 19456 (19 KiB) cut the page at 21295 bytes, 22528 (22 KiB) carried it,
+ * then 23040 (22.5 KiB) carried 22674. The page is now 24318 bytes because the five contracts
+ * CT-RESTORE, CT-DEBT, CT-REQUIREMENT, CT-DRIFT and the coverage matrix were added after the
+ * last review without a budget review; 24576 (24 KiB) carries it with 258 bytes to spare. A page
+ * past this is still cut and marked, never silently truncated.
  */
-export const ARCHITECTURE_LIMIT_BYTES = 12288
+export const ARCHITECTURE_LIMIT_BYTES = 24576
 
 const utf8 = (text) => Buffer.byteLength(text ?? '', 'utf8')
 
@@ -252,7 +258,7 @@ function openWork(digest) {
 
 /** The counts block of the snapshot (`- REQ: …` …), for a compact delta. */
 function counts(snapshot) {
-  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|last journal event):/.test(line.trim())).map((line) => line.trim())
+  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|DEBT|DRIFT|last journal event):/.test(line.trim())).map((line) => line.trim())
 }
 
 /**
@@ -307,12 +313,21 @@ function cap(text, limit) {
  * @param {string} previousHash - the hash the session already saw.
  */
 export function composeL2(state, previousHash) {
-  const parts = [L2_HEADER, '', `state hash: ${String(previousHash).slice(0, 8)} -> ${state.hash.slice(0, 8)}`]
-  const countsLines = counts(state.snapshot)
-  if (countsLines.length > 0) parts.push('', '## Counts', '', ...countsLines)
-  const bullets = openWork(state.digest)
-  if (bullets.length > 0) parts.push('', '## Open work', '', ...bullets)
-  if (typeof state.board === 'string' && state.board.trim() !== '') parts.push('', ...openTaskLines(state.board, state.snapshot))
+  const parts = [L2_HEADER]
+  const hasBoard = typeof state.board === 'string' && state.board.trim() !== ''
+  // With a board, the delta carries only the counters a reader acts on; the full status table
+  // lives in the snapshot and the open list needs the byte budget. Without a board there is no
+  // open list, so the full counts table is kept.
+  const countLines = counts(state.snapshot).filter((line) => !hasBoard || /^- (TASK|DEBT|DRIFT):/.test(line))
+  if (countLines.length > 0) parts.push('', '## Counts', '', ...countLines)
+  // THE BOARD IS THE OPEN-WORK LIST WHEN IT EXISTS. The digest's bullets are the same tasks;
+  // carrying both duplicated every title and pushed the second copy past the byte cap, cutting
+  // the tail of the real open list. Keep the digest bullets only when there is no board.
+  if (!hasBoard) {
+    const bullets = openWork(state.digest)
+    if (bullets.length > 0) parts.push('', '## Open work', '', ...bullets)
+  }
+  if (hasBoard) parts.push('', ...openTaskLines(state.board, state.snapshot))
   if (parts.length <= 4) parts.push('', 'state/views changed; read state/views/digest.md for the current summary.')
   const delta = cap(parts.join('\n'), L2_LIMIT_BYTES)
   // A hash without a tag came from somewhere else than `readState` (a test fixture, an older

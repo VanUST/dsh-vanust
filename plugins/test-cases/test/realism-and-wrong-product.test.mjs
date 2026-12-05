@@ -13,6 +13,8 @@ Production path: plugins/test-cases/test-cases.mjs (case_record, case_update, ca
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -62,6 +64,7 @@ const toolsFor = () => createTools({ dir: 'docs/cases' }, { taskPresetFor: () =>
 
 function caseRecord(overrides = {}) {
   return {
+    human: HUMAN_FIXTURE,
     title: 'The probe passes',
     requirement: 'The probe reports the expected outcome',
     expected: 'the probe exits 0',
@@ -114,7 +117,7 @@ test('a rewritten trigger or oracle drops the verification', async () => {
   const second = await tools.case_get.execute({ id: stored.id }, exec(cwd, 'tester'))
   const green = await tools.case_run.execute({ id: stored.id, expectedRevision: second.case.revision }, exec(cwd, 'tester'))
   assert.equal(green.case.status, 'verified', JSON.stringify(green.verdict))
-  const edited = await tools.case_update.execute({ id: stored.id, expectedRevision: green.case.revision, trigger: 'a completely different input' }, exec(cwd, 'tester'))
+  const edited = await tools.case_update.execute({ human: HUMAN_FIXTURE, id: stored.id, expectedRevision: green.case.revision, trigger: 'a completely different input' }, exec(cwd, 'tester'))
   assert.equal(edited.ok, true, JSON.stringify(edited))
   assert.equal(edited.case.status, 'stale', 'a rewritten trigger kept the verification')
   const after = JSON.parse(readFileSync(join(cwd, 'docs', 'cases', `${stored.id}.json`), 'utf8'))
@@ -232,15 +235,15 @@ test('case_update refuses a field it does not write, and names status', async ()
   const cwd = workspace()
   const tools = toolsFor()
   const stored = await record(tools, cwd, 'tester')
-  const status = await tools.case_update.execute({ id: stored.id, expectedRevision: stored.revision, status: 'verified' }, exec(cwd, 'tester'))
+  const status = await tools.case_update.execute({ human: HUMAN_FIXTURE, id: stored.id, expectedRevision: stored.revision, status: 'verified' }, exec(cwd, 'tester'))
   assert.equal(status.ok, false, 'a typed-in status was accepted')
   assert.equal(status.code, 'CASE_FIELD_UNKNOWN', JSON.stringify(status))
   assert.match(status.message, /status/)
-  const unknown = await tools.case_update.execute({ id: stored.id, expectedRevision: stored.revision, verdict: 'pass' }, exec(cwd, 'tester'))
+  const unknown = await tools.case_update.execute({ human: HUMAN_FIXTURE, id: stored.id, expectedRevision: stored.revision, verdict: 'pass' }, exec(cwd, 'tester'))
   assert.equal(unknown.code, 'CASE_FIELD_UNKNOWN', JSON.stringify(unknown))
   assert.match(unknown.message, /verdict/)
   const after = JSON.parse(readFileSync(join(cwd, 'docs', 'cases', `${stored.id}.json`), 'utf8'))
   assert.equal(after.status, 'unverified', 'a refused edit changed the record')
-  const real = await tools.case_update.execute({ id: stored.id, expectedRevision: stored.revision, title: 'Renamed' }, exec(cwd, 'tester'))
+  const real = await tools.case_update.execute({ human: HUMAN_FIXTURE, id: stored.id, expectedRevision: stored.revision, title: 'Renamed' }, exec(cwd, 'tester'))
   assert.equal(real.ok, true, JSON.stringify(real))
 })

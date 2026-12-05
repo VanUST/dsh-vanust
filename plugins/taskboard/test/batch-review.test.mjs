@@ -12,6 +12,8 @@ Production path: plugins/taskboard/taskboard.mjs (reviewedTaskIdsOf, batchRefusa
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -49,11 +51,11 @@ test('a batch is 2-8 tasks, de-duplicated, and every id must exist', () => {
   const two = service.update(dir, { id: 'task-1', expectedRevision: 1, patch: { reviewedTaskIds: ['task-2', 'task-2', 'task-3'] } })
   assert.equal(two.ok, true, JSON.stringify(two))
   assert.deepEqual(two.task.reviewedTaskIds, ['task-2', 'task-3'])
-  const three = service.create(dir, { title: 'Review', role: 'REVIEWER', preset: 'reviewer', chatId: 'chat-1', reviewedTaskIds: ['task-1'] })
+  const three = service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'Review', role: 'REVIEWER', preset: 'reviewer', chatId: 'chat-1', reviewedTaskIds: ['task-1'] })
   assert.equal(three.code, 'review_batch_too_small', JSON.stringify(three))
-  const tooMany = service.create(dir, { title: 'Review', role: 'REVIEWER', preset: 'reviewer', chatId: 'chat-1', reviewedTaskIds: Array.from({ length: 9 }, (_, index) => `task-${index + 1}`) })
+  const tooMany = service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'Review', role: 'REVIEWER', preset: 'reviewer', chatId: 'chat-1', reviewedTaskIds: Array.from({ length: 9 }, (_, index) => `task-${index + 1}`) })
   assert.ok(tooMany.code === 'review_batch_too_large' || tooMany.code === 'review_batch_unknown', JSON.stringify(tooMany))
-  const unknown = service.create(dir, { title: 'Review', role: 'REVIEWER', preset: 'reviewer', chatId: 'chat-1', reviewedTaskIds: ['task-1', 'nope'] })
+  const unknown = service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'Review', role: 'REVIEWER', preset: 'reviewer', chatId: 'chat-1', reviewedTaskIds: ['task-1', 'nope'] })
   assert.equal(unknown.code, 'review_batch_unknown', JSON.stringify(unknown))
 })
 
@@ -106,11 +108,11 @@ test('the task_update TOOL writes the batch and the verdicts (the whitelist defe
   // declare but the write whitelist drops answers {ok:true} and changes nothing, and the close then
   // fails with review_results_missing.
   const { dir, service, call } = board([row('task-review', { role: 'REVIEWER', preset: 'reviewer' }), ...batch(2)])
-  const attached = await call('task_update', { id: 'task-review', expectedRevision: 1, reviewedTaskIds: ['task-1', 'task-2'] })
+  const attached = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: 'task-review', expectedRevision: 1, reviewedTaskIds: ['task-1', 'task-2'] })
   assert.equal(attached.ok, true, JSON.stringify(attached))
   assert.deepEqual(attached.task.reviewedTaskIds, ['task-1', 'task-2'])
 
-  const incomplete = await call('task_update', {
+  const incomplete = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     id: 'task-review',
     expectedRevision: attached.task.revision,
     reviewResults: [{ taskId: 'task-1', verdict: 'pass' }],
@@ -118,7 +120,7 @@ test('the task_update TOOL writes the batch and the verdicts (the whitelist defe
   assert.equal(incomplete.ok, false, 'an incomplete verdict set was accepted by the tool')
   assert.equal(incomplete.code, 'review_results_incomplete', JSON.stringify(incomplete))
 
-  const unknown = await call('task_update', {
+  const unknown = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     id: 'task-review',
     expectedRevision: attached.task.revision,
     reviewResults: [{ taskId: 'task-1', verdict: 'pass' }, { taskId: 'task-9', verdict: 'pass' }],
@@ -126,7 +128,7 @@ test('the task_update TOOL writes the batch and the verdicts (the whitelist defe
   assert.equal(unknown.ok, false, 'a verdict for a task outside the batch was accepted')
   assert.equal(unknown.code, 'review_results_incomplete', JSON.stringify(unknown))
 
-  const reported = await call('task_update', {
+  const reported = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     id: 'task-review',
     expectedRevision: attached.task.revision,
     reviewResults: [
@@ -158,7 +160,7 @@ test('every task_update parameter reaches the row: the declared keys and the wri
 
 test('a verdict without a batch is refused by name', async () => {
   const { service, call } = board([row('task-plain', { role: 'REVIEWER', preset: 'reviewer' }), ...batch(2)])
-  const verdict = await call('task_update', { id: 'task-plain', expectedRevision: 1, reviewResults: [{ taskId: 'task-1', verdict: 'pass' }, { taskId: 'task-2', verdict: 'pass' }] })
+  const verdict = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: 'task-plain', expectedRevision: 1, reviewResults: [{ taskId: 'task-1', verdict: 'pass' }, { taskId: 'task-2', verdict: 'pass' }] })
   assert.equal(verdict.ok, false, 'verdicts were accepted for a task that reviews nothing')
   assert.equal(verdict.code, 'review_results_incomplete', JSON.stringify(verdict))
   assert.deepEqual(verdict.unknown, ['task-1', 'task-2'])

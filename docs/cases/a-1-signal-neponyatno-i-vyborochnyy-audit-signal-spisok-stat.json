@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat",
+  "title": "A-1: сигнал «непонятно» и выборочный аудит — сигнал, список, статус",
+  "requirement": "A-1 (REQ-021): сигнал владельца «непонятно» попадает в журнал с адресом записи и дословной цитатой, выборочный аудит возвращает список записей без человеческой формулировки или с непонятным текстом с адресами, а сигнал не меняет статус требования и не закрывает задачу.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-clarity.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-clarity.mjs",
+  "human": {
+    "what": "Сигнал «непонятно» от владельца попадает в журнал с адресом записи и его цитатой, а выборочный аудит показывает записи без человеческой формулировки.",
+    "why": "Владелец должен видеть, что его «непонятно» не теряется и не меняет решение доски.",
+    "status": "измерено на рабочем дереве и на копии без правки",
+    "fromYou": "требование A-1: сигнал «непонятно» и аудит"
+  },
+  "steps": [],
+  "expected": "Один прогон драйвера: tests/b16/clarity.test.mjs проходит (сигнал с адресом и цитатой при неизменных байтах записи, отказ без цитаты, список аудита, allow-list), scripts/audit-clarity.mjs --limit 2 печатает список с адресами и не меняет байты записей анализа; CASE_SUMMARY называет A-1-C01..C03; exit 0. На копии HEAD d83fa9be без clarity_signal тесты падают, скрипта аудита нет, exit 1.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/package.json",
+      "sha256": "33d39dd59043b076b174fded95ce50aea47880cf3d19367763517caf141f6004"
+    },
+    {
+      "path": "plugins/orchestrator/package.json",
+      "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+    }
+  ],
+  "linkedTaskId": "task-mx9adr23-eya51a",
+  "criterionId": "A-1-C01",
+  "coveredCriterionIds": [
+    "A-1-C01",
+    "A-1-C02",
+    "A-1-C03"
+  ],
+  "reqId": "REQ-021",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "2d158bc0e8578348d5dae5e19dc5d8a40b41ccc2a5205eff33da5098e93603a9",
+  "failsWhen": "Сигнал «непонятно» не пишется в журнал с адресом записи и дословной цитатой; выборочный аудит не возвращает список записей без человеческой формулировки или с непонятным текстом; сигнал меняет статус требования или закрывает задачу.",
+  "trigger": "Владелец говорит «непонятно» про запись; запустить выборочный аудит; проверить журнал, список с адресами и что статус требования и задачи не изменились.",
+  "oracle": "docs/analysis/init-audit.json (A-1), зеркало REQ-021; tests/b16/clarity.test.mjs; scripts/audit-clarity.mjs --limit 2",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T18:00:00.000Z: владелец говорит «непонятно» про запись, аудит показывает такие записи — реальный путь владельца; копия HEAD d83fa9be воспроизводит отказ.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T18:00:00.000Z",
+  "revision": 3,
+  "createdAt": "2026-12-04T17:59:45.448Z",
+  "updatedAt": "2026-12-04T17:59:52.717Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T17:59:49.856Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T17:59:52.717Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx9agiju-ho46x-1",
+      "at": "2026-12-04T17:59:49.851Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9adr23-eya51a"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 293,
+      "commandSha256": "30b7196fd738d47211feb2e7c84a6e45a434b90181a3147edc9d52bac2d74f0e",
+      "testHash": "2d158bc0e8578348d5dae5e19dc5d8a40b41ccc2a5205eff33da5098e93603a9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/clarity-old",
+      "cwdRelative": "../../../../tmp/clarity-old",
+      "head": "c0a503a6e42039d5e14857c3017fd4fd914bc6c4",
+      "dirty": false,
+      "stdout": "docs/cases/runs/a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agiju-ho46x-1/stdout.log",
+      "stderr": "docs/cases/runs/a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agiju-ho46x-1/stderr.log",
+      "summary": "docs/cases/runs/a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agiju-ho46x-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 0,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "A-1-C01",
+        "A-1-C02",
+        "A-1-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9agkq7-5fbu0-1",
+      "at": "2026-12-04T17:59:52.716Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9adr23-eya51a"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 340,
+      "commandSha256": "30b7196fd738d47211feb2e7c84a6e45a434b90181a3147edc9d52bac2d74f0e",
+      "testHash": "2d158bc0e8578348d5dae5e19dc5d8a40b41ccc2a5205eff33da5098e93603a9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "33d39dd59043b076b174fded95ce50aea47880cf3d19367763517caf141f6004"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agkq7-5fbu0-1/stdout.log",
+      "stderr": "docs/cases/runs/a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agkq7-5fbu0-1/stderr.log",
+      "summary": "docs/cases/runs/a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agkq7-5fbu0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "A-1-C01",
+        "A-1-C02",
+        "A-1-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T17:59:49.856Z",
+    "runId": "mx9agiju-ho46x-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-clarity.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/clarity-old",
+    "head": "c0a503a6e42039d5e14857c3017fd4fd914bc6c4",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx9adr23-eya51a"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T17:59:52.717Z",
+    "command": "node docs/cases/drivers/t-live-clarity.mjs",
+    "exitCode": 0,
+    "runId": "mx9agkq7-5fbu0-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx9adr23-eya51a"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

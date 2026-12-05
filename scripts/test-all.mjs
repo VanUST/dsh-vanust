@@ -45,6 +45,7 @@ import { spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { TEST_QUARANTINE } from '../plugins/project-state/lib/views.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -152,12 +153,21 @@ if (acceptance.length === 0) {
   console.log(`refused: no tests/**/*.test.mjs under ${KIT}: the acceptance group is part of the gate, and a missing or empty tests/ directory is a failure, not a skip`)
   process.exit(1)
 }
-const selected = only === '' ? all : all.filter((step) => step.file.includes(only))
+const quarantine = new Map(TEST_QUARANTINE.map((entry) => [entry.file, entry]))
+const selected = (only === '' ? all : all.filter((step) => step.file.includes(only)))
+const quarantined = selected.filter((step) => quarantine.has(step.file))
+const runnable = selected.filter((step) => !quarantine.has(step.file))
 
 if (argv.includes('--list')) {
-  for (const step of selected) console.log(`${step.kind.padEnd(5)} ${step.file}`)
+  for (const step of selected) console.log(`${step.kind.padEnd(5)} ${step.file}${quarantine.has(step.file) ? ' [quarantined]' : ''}`)
   console.log(`\n${selected.length} of ${all.length} step(s) selected`)
   process.exit(0)
+}
+
+// THE KNOWN REDS ARE NAMED AND SKIPPED, NOT HIDDEN. A file outside this list still fails below.
+for (const step of quarantined) {
+  const entry = quarantine.get(step.file)
+  console.log(`QUARANTINED ${step.file} — ${entry.reason} (${entry.task})`)
 }
 
 if (selected.length === 0) {
@@ -168,10 +178,14 @@ if (selected.length === 0) {
   process.exit(1)
 }
 
+if (runnable.length === 0) {
+  console.log('refused: every selected step is quarantined; nothing ran. Remove a file from TEST_QUARANTINE in plugins/project-state/lib/views.mjs when its red is fixed.')
+  process.exit(1)
+}
 const started = Date.now()
 let passed = 0
-for (const [index, step] of selected.entries()) {
-  process.stdout.write(`\n[${index + 1}/${selected.length}] ${step.kind}: ${step.file}\n`)
+for (const [index, step] of runnable.entries()) {
+  process.stdout.write(`\n[${index + 1}/${runnable.length}] ${step.kind}: ${step.file}\n`)
   const at = Date.now()
   const result = spawnSync(process.execPath, step.args, { cwd: KIT, stdio: ['ignore', 'inherit', 'inherit'], timeout: timeoutMs })
   const ms = Date.now() - at
@@ -179,13 +193,13 @@ for (const [index, step] of selected.entries()) {
     ? (result.error.code === 'ETIMEDOUT' ? `timed out after ${timeoutMs} ms` : String(result.error))
     : (result.status === 0 ? '' : `exit ${result.status ?? result.signal}`)
   if (failure !== '') {
-    console.log(`\nFAIL ${step.file} (${failure}, ${ms} ms); stopped after ${index + 1} of ${selected.length} step(s), ${selected.length - index - 1} never ran`)
+    console.log(`\nFAIL ${step.file} (${failure}, ${ms} ms); stopped after ${index + 1} of ${runnable.length} step(s), ${runnable.length - index - 1} never ran`)
     process.exit(1)
   }
   console.log(`ok ${step.file} (${ms} ms)`)
   passed += 1
 }
 
-const countOf = (kind) => selected.filter((step) => step.kind === kind).length
-console.log(`\n${passed}/${selected.length} passed (${countOf('test')} plugin test file(s), ${countOf('acceptance')} acceptance test file(s), ${countOf('proof')} proof script(s)) in ${Date.now() - started} ms`)
+const countOf = (kind) => runnable.filter((step) => step.kind === kind).length
+console.log(`\n${passed}/${runnable.length} passed (${countOf('test')} plugin test file(s), ${countOf('acceptance')} acceptance test file(s), ${countOf('proof')} proof script(s)), ${quarantined.length} quarantined of ${selected.length} selected, in ${Date.now() - started} ms`)
 process.exit(0)

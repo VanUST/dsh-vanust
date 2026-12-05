@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "id": "izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif",
+  "title": "Изменение поверхности до закрытия отказывает evidence_drift",
+  "requirement": "B10 AC-2: изменение поверхности между прогоном и закрытием делает доказательство недопустимым (evidence_drift), ничего не пишется.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b10.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b10.mjs",
+  "steps": [
+    "Закрыть зелёный прогон и записать доказательство",
+    "Изменить src/a.js после прогона",
+    "Повторить recordEvidence: evidence_drift и запись до/после не меняется"
+  ],
+  "expected": "Драйвер B10: 8 из 8, exit 0; после изменения src/a.js повторный recordEvidence отказывает evidence_drift; trace и requirements записи не меняются. На версии до B10 (b462f00) — exit 1.",
+  "tags": [
+    "b10",
+    "evidence",
+    "bytes"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "5ca77a5d7247413e3f5fd1b8303c3cd8277c7e9d8f5b91054a02f3672668c70d"
+    },
+    {
+      "path": "plugins/test-cases/lib/runner.mjs",
+      "sha256": "9fb09a102ba693d5890bd9be3b4bb6c5d54a942b816a332a99b4d0d28df6bea2"
+    }
+  ],
+  "linkedTaskId": "task-mx7yb3ot-o2w19q",
+  "criterionId": "AC-2",
+  "reqId": "W-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "57a5e9c08aa484f1f92ba07455b5d2d12320054c011ff07bf17ad69131fa77c8",
+  "failsWhen": "Изменение поверхности между прогоном и закрытием принимается (нет evidence_drift), либо отказ всё равно пишет запись.",
+  "trigger": "recordEvidence после изменения surface-файла, измеренного в run.json.",
+  "oracle": "B10 AC-2: admitCloseRuns при закрытии заново хэширует каждый файл и отказывает evidence_drift, ничего не записывая.",
+  "realism": "Ограничения: прогоны до B10 не несут testHash/surfaceFiles; violated — только упавший green-режимный прогон, не wrong-product red. Кейс проверяет обещанное и называет это. B10 реализована; tests/b10 2/2.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:41:00.000Z",
+  "checks": [
+    {
+      "name": "all 8 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 8
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-03T19:38:53.424Z",
+  "updatedAt": "2026-12-03T19:39:06.551Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:39:03.213Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:39:06.551Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7yk9mr-92dvq-1",
+      "at": "2026-12-03T19:39:03.213Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7yb3ot-o2w19q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 126,
+      "commandSha256": "f21f5385b9de6006c6b3f5b06879deec1aee434bd445434900abd61274ebe90f",
+      "cwd": "/tmp/b10-wrong-product",
+      "cwdRelative": "../../../../tmp/b10-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7yk9mr-92dvq-1/stdout.log",
+      "stderr": "docs/cases/runs/izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7yk9mr-92dvq-1/stderr.log",
+      "summary": "docs/cases/runs/izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7yk9mr-92dvq-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 8,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7ykc6b-260tz-1",
+      "at": "2026-12-03T19:39:06.550Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7yb3ot-o2w19q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 154,
+      "commandSha256": "f21f5385b9de6006c6b3f5b06879deec1aee434bd445434900abd61274ebe90f",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7ykc6b-260tz-1/stdout.log",
+      "stderr": "docs/cases/runs/izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7ykc6b-260tz-1/stderr.log",
+      "summary": "docs/cases/runs/izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7ykc6b-260tz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:39:03.213Z",
+    "runId": "mx7yk9mr-92dvq-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b10.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b10-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7yb3ot-o2w19q"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:39:06.551Z",
+    "command": "node docs/cases/drivers/t-live-b10.mjs",
+    "exitCode": 0,
+    "runId": "mx7ykc6b-260tz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7yb3ot-o2w19q"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

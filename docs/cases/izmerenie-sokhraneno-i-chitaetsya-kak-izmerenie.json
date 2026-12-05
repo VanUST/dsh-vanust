@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie",
+  "title": "Измерение сохранено и читается как измерение",
+  "requirement": "E4 AC-3: измерение сохранено (at, by, mutation, exit, caught, output) и читается как измерение, а не мнение.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-e4.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-e4.mjs",
+  "steps": [
+    "runMutation возвращает applied/caught/exitCode/output; поломка не применилась — applied false",
+    "Исходник case_mutate: record.mutations с at/by/mutation/mutationExit/exitCode/caught/output",
+    "Исходник views: mutationProjection читает caught последнего измерения; renderIndex несёт mutation"
+  ],
+  "expected": "Драйвер E4: 10 из 10, exit 0; измерение несёт at, by, mutation, mutationExit, exitCode, caught, output; case_mutate пишет record.mutations и отказывает MUTATION_FAILED/NOT_AUTOMATED; проекция читает caught из последнего измерения. На названной неверной реализации 3c17276 — exit 1, 5 из 10.",
+  "tags": [
+    "e4",
+    "mutation",
+    "convergence"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases/lib/mutation.mjs",
+      "sha256": "c5f18d5fddd32ffd19f8741f3cace1331002c1f92eabc4b715ea8d5a801cc92b"
+    },
+    {
+      "path": "plugins/test-cases/test-cases.mjs",
+      "sha256": "e5667e80707676931f5410e2bd1e6308e6446556705b02b884e80417ef142cc6"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "65327f844b6ccd1c91618f5e9100c2280d93ab9a8f75d1582f3b7cd60e6f3ed0"
+    },
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+    }
+  ],
+  "linkedTaskId": "task-mx7zbl7o-23ob3k",
+  "criterionId": "AC-3",
+  "reqId": "REQ-014",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "553e051e569370bdd4fe0965736878ae89ec93a3fa0f8e449475110bcf7cff97",
+  "failsWhen": "Измерение не сохранено (at, by, mutation, exit, caught, output) или читается как мнение, а не как измерение.",
+  "trigger": "runMutation и case_mutate; чтение record.mutations проекцией.",
+  "oracle": "E4 AC-3: record.mutations {at, by, mutation, mutationExit, exitCode, caught, output}; неудачная мутация — MUTATION_FAILED, неавтоматический кейс — NOT_AUTOMATED; проекция читает сохранённое измерение.",
+  "realism": "Ограничение: живой case_mutate через harness не прогонялся; живая панель не наблюдалась; проверены runMutation/mutationProjection и исходник case_mutate. E4 реализована; tests/e4 2/2.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:07:00.000Z",
+  "checks": [
+    {
+      "name": "all 10 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-03T20:05:42.613Z",
+  "updatedAt": "2026-12-03T20:06:16.458Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:06:14.323Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:06:16.458Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7zj84k-x9rev-1",
+      "at": "2026-12-03T20:06:14.323Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7zbl7o-23ob3k"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 205,
+      "commandSha256": "bd5209bd17aa30fe70b0dbea7d3af9b4c2476c6d27b337353879eceeadd91014",
+      "cwd": "/tmp/e4-wrong-product",
+      "cwdRelative": "../../../../tmp/e4-wrong-product",
+      "head": "3c17276e859034405221299dc0ba98ff70136df3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj84k-x9rev-1/stdout.log",
+      "stderr": "docs/cases/runs/izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj84k-x9rev-1/stderr.log",
+      "summary": "docs/cases/runs/izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj84k-x9rev-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 5,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 10,
+          "pass": false,
+          "reason": "5 is not >= 10"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7zj9s5-h22vc-1",
+      "at": "2026-12-03T20:06:16.457Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7zbl7o-23ob3k"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 195,
+      "commandSha256": "bd5209bd17aa30fe70b0dbea7d3af9b4c2476c6d27b337353879eceeadd91014",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj9s5-h22vc-1/stdout.log",
+      "stderr": "docs/cases/runs/izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj9s5-h22vc-1/stderr.log",
+      "summary": "docs/cases/runs/izmerenie-sokhraneno-i-chitaetsya-kak-izmerenie/mx7zj9s5-h22vc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:06:14.323Z",
+    "runId": "mx7zj84k-x9rev-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-e4.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e4-wrong-product",
+    "head": "3c17276e859034405221299dc0ba98ff70136df3",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7zbl7o-23ob3k"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T20:06:16.458Z",
+    "command": "node docs/cases/drivers/t-live-e4.mjs",
+    "exitCode": 0,
+    "runId": "mx7zj9s5-h22vc-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7zbl7o-23ob3k"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

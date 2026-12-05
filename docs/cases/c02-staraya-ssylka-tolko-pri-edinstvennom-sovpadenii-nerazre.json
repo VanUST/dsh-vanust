@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre",
+  "title": "C02: старая ссылка только при единственном совпадении, неразрешимые видны отдельно",
+  "requirement": "REQ-015-C02: старая прямая ссылка связывается только при единственном совпадении; кейсы без ссылки, с неизвестной и неоднозначной ссылкой видны отдельно и не засчитываются ни одному требованию; второе зеркало того же требования не создаёт неоднозначности.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b11.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b11.mjs",
+  "steps": [],
+  "expected": "На панели State → Tests & trace: кейс с единственной старой прямой ссылкой связан с exact-парой; кейсы без ссылки, с неизвестной и неоднозначной ссылкой видны в отдельной области неразрешимых с отдельными причинами и не засчитаны ни одному требованию; второе зеркало того же требования не делает ссылку неоднозначной. На прежней сборке exit 1 по отсутствию матрицы, не ошибка запуска.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/package.json",
+      "sha256": "99f2a6f7adaceede436f2db7bc605938a3ca18ae15b3bd244f3ac00bd62fdd58"
+    },
+    {
+      "path": "plugins/analysis/package.json",
+      "sha256": "526767c53dc4a1c32b302f655b63b03b16cca1ccc025e0808d7ed6c2074aa367"
+    }
+  ],
+  "linkedTaskId": "task-mx8umwpl-gcqwpz",
+  "criterionId": "REQ-015-C02",
+  "coveredCriterionIds": [
+    "REQ-015-C01",
+    "REQ-015-C02",
+    "REQ-015-C03",
+    "REQ-015-C04"
+  ],
+  "reqId": "REQ-015",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+  "failsWhen": "Панель не разрешает старую ссылку по единственному совпадению: кейс без ссылки, с неизвестной или неоднозначной ссылкой не виден отдельно или засчитан требованию, либо второе зеркало того же требования ошибочно делает ссылку неоднозначной.",
+  "trigger": "Открыть State → Tests & trace на дереве с записью анализа, кейсом с единственной старой прямой ссылкой, кейсами без ссылки, с неизвестной и неоднозначной ссылкой, и вторым зеркалом того же требования.",
+  "oracle": "state/req/REQ-015.md, критерий REQ-015-C02; docs/ARCHITECTURE.md:46–48, решение ARCH-COVERAGE-1",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T10:47:35.253Z: старые прямые ссылки и неразрешимые связи — реальный разрыв, который владелец видит на панели; сборка d83fa9be его воспроизводит.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T10:47:35.253Z",
+  "negativeControl": "b11-matrix-missing",
+  "revision": 3,
+  "createdAt": "2026-12-04T16:23:34.275Z",
+  "updatedAt": "2026-12-04T16:24:25.467Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T16:24:20.099Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"b11-matrix-missing\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T16:24:25.467Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx970sns-6y7m3-1",
+      "at": "2026-12-04T16:24:20.098Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx8umwpl-gcqwpz"
+      },
+      "control": "b11-matrix-missing",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42764,
+      "commandSha256": "04334b34ac9fcd63b94945afdca3341524a42b46af76a0eac7767204161c856d",
+      "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        }
+      ],
+      "cwd": "/tmp/b11-wrong-product",
+      "cwdRelative": "../../../../tmp/b11-wrong-product",
+      "head": "bfecaf4702456e8c0bf117a4f802bc8a536eeb84",
+      "dirty": true,
+      "stdout": "docs/cases/runs/c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx970sns-6y7m3-1/stdout.log",
+      "stderr": "docs/cases/runs/c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx970sns-6y7m3-1/stderr.log",
+      "summary": "docs/cases/runs/c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx970sns-6y7m3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 39,
+        "pass": 16,
+        "fail": 23
+      },
+      "coveredCriterionIds": [
+        "REQ-015-C01",
+        "REQ-015-C02",
+        "REQ-015-C03",
+        "REQ-015-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx971rb2-09mq3-1",
+      "at": "2026-12-04T16:24:25.466Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx8umwpl-gcqwpz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3211,
+      "commandSha256": "04334b34ac9fcd63b94945afdca3341524a42b46af76a0eac7767204161c856d",
+      "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "99f2a6f7adaceede436f2db7bc605938a3ca18ae15b3bd244f3ac00bd62fdd58"
+        },
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "526767c53dc4a1c32b302f655b63b03b16cca1ccc025e0808d7ed6c2074aa367"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx971rb2-09mq3-1/stdout.log",
+      "stderr": "docs/cases/runs/c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx971rb2-09mq3-1/stderr.log",
+      "summary": "docs/cases/runs/c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx971rb2-09mq3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 38,
+        "pass": 38,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-015-C01",
+        "REQ-015-C02",
+        "REQ-015-C03",
+        "REQ-015-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T16:24:20.099Z",
+    "runId": "mx970sns-6y7m3-1",
+    "exitCode": 1,
+    "control": "b11-matrix-missing",
+    "command": "node docs/cases/drivers/t-live-b11.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b11-wrong-product",
+    "head": "bfecaf4702456e8c0bf117a4f802bc8a536eeb84",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx8umwpl-gcqwpz"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T16:24:25.467Z",
+    "command": "node docs/cases/drivers/t-live-b11.mjs",
+    "exitCode": 0,
+    "runId": "mx971rb2-09mq3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx8umwpl-gcqwpz"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  }
+}

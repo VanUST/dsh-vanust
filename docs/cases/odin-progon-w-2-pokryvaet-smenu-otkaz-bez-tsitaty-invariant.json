@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant",
+  "title": "Один прогон W-2 покрывает смену, отказ без цитаты, invariant-дифф и класс при закрытии",
+  "requirement": "W-2: смена требования одной операцией с отчётом о влиянии и цитатой владельца; invariant-дифф не правит docs/cases и требует зелёный кейс; объявленный класс не легче фактического диффа при закрытии.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-w2.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-w2.mjs",
+  "steps": [
+    "node docs/cases/drivers/t-live-w2.mjs — один прогон",
+    "t-live-b17/t-live-b18: change/refactor, отчёт о влиянии, отказ без цитаты",
+    "t-live-b19: invariant, регистры, invariant_cases_edit; tests/w2/class-close: class_mismatch при закрытии"
+  ],
+  "expected": "Один прогон node docs/cases/drivers/t-live-w2.mjs: 42 проверки, fail 0, exit 0; coveredCriterionIds AC-1..AC-4 — смена требования одной операцией с отчётом о влиянии; снятие/замена без цитаты владельца отклоняются; правка docs/cases в invariant-диффе эскалирует (invariant_cases_edit), пустая библиотека отказывает invariant_unproven; класс легче фактического диффа отклоняется при закрытии (class_mismatch, declared/actual/source). Правки из разных коммитов — два красных: b462f00 (до B17/B18/B19) — exit 1, fail 4; названная неверная реализация cf08226 (HEAD до B20 d83fa9b, в которой лёгкий класс закрывает тяжёлый дифф) — exit 1, fail 2 (AC-4).",
+  "tags": [
+    "w2",
+    "one-run",
+    "class-close"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "46477383afae26017b0ec734f6b33dd96c5e4482ba61c079ddf35d5c8c11f32f"
+    }
+  ],
+  "linkedTaskId": "task-mx812vzw-rybevx",
+  "criterionId": "AC-1",
+  "reqId": "REQ-009",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "5c75af461a0248a02f58e12d56377a8e6a47bf3b3a691e48805066126faab11b",
+  "failsWhen": "Хотя бы один из четырёх критериев W-2 не выполнен: смена требования без отчёта о влиянии, снятие или замена без цитаты владельца проходят, правка docs/cases в invariant-диффе не эскалирует или пустая библиотека проходит invariant, лёгкий объявленный класс закрывает тяжёлый фактический дифф.",
+  "trigger": "node docs/cases/drivers/t-live-w2.mjs — один прогон, покрывающий все четыре критерия W-2.",
+  "oracle": "W-2 (четыре критерия acceptance): AC-1 смена требования одной операцией с отчётом о влиянии; AC-2 без цитаты владельца снятие и замена отклоняются; AC-3 правка docs/cases в invariant-диффе эскалирует, на пустой библиотеке invariant отказывает; AC-4 класс, объявленный легче фактического диффа, отклоняется при закрытии.",
+  "realism": "Один прогон вместо прогонов по критериям: под-драйверы t-live-b17/t-live-b18/t-live-b19 плюс tests/w2/class-close.test.mjs в одном процессе. Правки из разных коммитов: B17/B18/B19 после b462f00, B20 после d83fa9b — сохранены оба красных. Ограничение: живой сервер не трогали; отдельные кейсы B17/B18/B19 остаются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:52:00.000Z",
+  "checks": [
+    {
+      "name": "no sub-check fails",
+      "metric": "fail",
+      "op": "<=",
+      "threshold": 0
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-03T20:50:32.618Z",
+  "updatedAt": "2026-12-04T10:28:23.785Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:50:36.322Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:51:01.266Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T20:51:01.266Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон W-2 покрывает смену, отказ без цитаты, invariant-дифф и класс при закрытии",
+        "requirement": "W-2: смена требования одной операцией с отчётом о влиянии и цитатой владельца; invariant-дифф не правит docs/cases и требует зелёный кейс; объявленный класс не легче фактического диффа при закрытии.",
+        "expected": "Один прогон node docs/cases/drivers/t-live-w2.mjs: 42 проверки, fail 0, exit 0; coveredCriterionIds AC-1..AC-4 — смена требования одной операцией с отчётом о влиянии; снятие/замена без цитаты владельца отклоняются; правка docs/cases в invariant-диффе эскалирует (invariant_cases_edit), пустая библиотека отказывает invariant_unproven; класс легче фактического диффа отклоняется при закрытии (class_mismatch, declared/actual/source). Два красных, потому что правки из разных коммитов: b462f00 (до B17/B18/B19) — exit 1, fail 4; d83fa9b (HEAD до B20) — exit 1, fail 18.",
+        "steps": [
+          "node docs/cases/drivers/t-live-w2.mjs — один прогон",
+          "t-live-b17/t-live-b18: change/refactor, отчёт о влиянии, отказ без цитаты",
+          "t-live-b19: invariant, регистры, invariant_cases_edit; tests/w2/class-close: class_mismatch при закрытии"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-w2.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-w2.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx812vzw-rybevx"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-03T20:51:08.138Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T08:50:31.550Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T08:50:31.550Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон W-2 покрывает смену, отказ без цитаты, invariant-дифф и класс при закрытии",
+        "requirement": "W-2: смена требования одной операцией с отчётом о влиянии и цитатой владельца; invariant-дифф не правит docs/cases и требует зелёный кейс; объявленный класс не легче фактического диффа при закрытии.",
+        "expected": "Один прогон node docs/cases/drivers/t-live-w2.mjs: 42 проверки, fail 0, exit 0; coveredCriterionIds AC-1..AC-4 — смена требования одной операцией с отчётом о влиянии; снятие/замена без цитаты владельца отклоняются; правка docs/cases в invariant-диффе эскалирует (invariant_cases_edit), пустая библиотека отказывает invariant_unproven; класс легче фактического диффа отклоняется при закрытии (class_mismatch, declared/actual/source). Правки из разных коммитов — два красных: b462f00 (до B17/B18/B19) — exit 1, fail 4; названная неверная реализация cf08226 (HEAD до B20 d83fa9b, в которой лёгкий класс закрывает тяжёлый дифф) — exit 1, fail 2 (AC-4).",
+        "steps": [
+          "node docs/cases/drivers/t-live-w2.mjs — один прогон",
+          "t-live-b17/t-live-b18: change/refactor, отчёт о влиянии, отказ без цитаты",
+          "t-live-b19: invariant, регистры, invariant_cases_edit; tests/w2/class-close: class_mismatch при закрытии"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-w2.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-w2.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx812vzw-rybevx"
+      }
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx8149zf-19c20-1",
+      "at": "2026-12-03T20:50:36.320Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx812vzw-rybevx"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 450,
+      "commandSha256": "b0ec34fb41de01b2959996ffb943d04e60b35b70f39d7cfd8c706f4ef4638e78",
+      "testHash": "5c75af461a0248a02f58e12d56377a8e6a47bf3b3a691e48805066126faab11b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "42a2b3f12f307e56d29d60306b91395a63c54dc1bfc8494627042906371249a3"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "7a252ce0188f25821acefc7dfb210ec7a0bf9b7b8ef18ba4aa5c51d8878cd1fb"
+        },
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "8e11529ea4b27ca3e57245dba1fccc2055a1711422c70c37bbdcb10bc1279f4c"
+        }
+      ],
+      "cwd": "/tmp/w2-before",
+      "cwdRelative": "../../../../tmp/w2-before",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8149zf-19c20-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8149zf-19c20-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8149zf-19c20-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 0,
+        "fail": 4
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx814t4t-6w1rk-1",
+      "at": "2026-12-03T20:51:01.264Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx812vzw-rybevx"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 591,
+      "commandSha256": "b0ec34fb41de01b2959996ffb943d04e60b35b70f39d7cfd8c706f4ef4638e78",
+      "testHash": "5c75af461a0248a02f58e12d56377a8e6a47bf3b3a691e48805066126faab11b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        },
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "4870cfa848673d29ee5f9c6fa1c21948cff3e841e1f30e0f76bb832a5a8586f9"
+        }
+      ],
+      "cwd": "/tmp/w2-wrong-product",
+      "cwdRelative": "../../../../tmp/w2-wrong-product",
+      "head": "cf082261c7f2095fb23f5001fa9b2b69e3b288ec",
+      "dirty": false,
+      "stdout": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx814t4t-6w1rk-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx814t4t-6w1rk-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx814t4t-6w1rk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 42,
+        "pass": 40,
+        "fail": 2
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx814yec-uk0wb-1",
+      "at": "2026-12-03T20:51:08.136Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx812vzw-rybevx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 619,
+      "commandSha256": "b0ec34fb41de01b2959996ffb943d04e60b35b70f39d7cfd8c706f4ef4638e78",
+      "testHash": "5c75af461a0248a02f58e12d56377a8e6a47bf3b3a691e48805066126faab11b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        },
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "61b3f7562cfb6f444d2ddc48509a6180f59ec18d23dc72b8a9723cde556b3a99"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx814yec-uk0wb-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx814yec-uk0wb-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx814yec-uk0wb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 42,
+        "pass": 42,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qu3hi-3b9o7-1",
+      "at": "2026-12-04T08:50:31.547Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx812vzw-rybevx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 684,
+      "commandSha256": "b0ec34fb41de01b2959996ffb943d04e60b35b70f39d7cfd8c706f4ef4638e78",
+      "testHash": "5c75af461a0248a02f58e12d56377a8e6a47bf3b3a691e48805066126faab11b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2063787f1aa0633174410785b353d35277243ea303783d9af0d481595804339d"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        },
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "46477383afae26017b0ec734f6b33dd96c5e4482ba61c079ddf35d5c8c11f32f"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8qu3hi-3b9o7-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8qu3hi-3b9o7-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-w-2-pokryvaet-smenu-otkaz-bez-tsitaty-invariant/mx8qu3hi-3b9o7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 43,
+        "pass": 43,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:51:01.266Z",
+    "runId": "mx814t4t-6w1rk-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-w2.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w2-wrong-product",
+    "head": "cf082261c7f2095fb23f5001fa9b2b69e3b288ec",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx812vzw-rybevx"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T08:50:31.550Z",
+    "command": "node docs/cases/drivers/t-live-w2.mjs",
+    "exitCode": 0,
+    "runId": "mx8qu3hi-3b9o7-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx812vzw-rybevx"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ]
+}
