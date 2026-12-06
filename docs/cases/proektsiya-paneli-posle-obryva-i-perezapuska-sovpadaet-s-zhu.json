@@ -4,7 +4,7 @@
   "title": "Проекция панели после обрыва и перезапуска совпадает с журналом",
   "requirement": "Проекция панели `.dsh/taskboard.rows.json` совпадает с журналом после перезапуска и после каждой подтверждённой записи; окна таймера, в котором строки нет, больше нет.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b4/ac2-panel-projection-after-restart.test.mjs",
@@ -54,9 +54,9 @@
   "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: пять create, SIGKILL внутри 2-секундного окна проекции, чтение проекции и перезапуск.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:55:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:53:17.195Z",
-  "updatedAt": "2026-12-02T19:17:33.317Z",
+  "updatedAt": "2026-12-06T16:05:46.958Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -80,6 +80,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.958Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/panel-writer.mjs"
     }
   ],
   "evidence": {},
@@ -227,5 +234,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.958Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "reports/c1/repro-panel-projection.mjs",
+      "reports/c1/panel-writer.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/panel-writer.mjs"
   }
 }

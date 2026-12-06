@@ -12,7 +12,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -33,13 +33,30 @@ function workspace() {
   return dir
 }
 
+// Windows refuses a directory symbolic link unless the process holds the symlink privilege
+// (Administrator or Developer Mode): EPERM. A junction needs no privilege, and copying the
+// directory needs even less, so the installed profile is built either way.
+function linkDir(target, path) {
+  try {
+    symlinkSync(target, path, 'dir')
+    return
+  } catch (error) {
+    if (!['EPERM', 'EACCES', 'ENOSYS', 'UNKNOWN'].includes(error.code)) throw error
+  }
+  try {
+    symlinkSync(target, path, 'junction')
+  } catch {
+    cpSync(target, path, { recursive: true })
+  }
+}
+
 function installedHome() {
   const home = mkdtempSync(join(tmpdir(), 'accept-task-home-'))
   const cc = join(home, 'profiles', 'web', 'node_modules', '@cc')
   mkdirSync(cc, { recursive: true })
-  symlinkSync(join(ROOT, 'plugins', 'taskboard'), join(cc, 'dsh-taskboard'), 'dir')
-  symlinkSync(join(ROOT, 'plugins', 'analysis'), join(cc, 'dsh-analysis'), 'dir')
-  symlinkSync(join(ROOT, 'plugins', 'orchestrator'), join(cc, 'dsh-orchestrator'), 'dir')
+  linkDir(join(ROOT, 'plugins', 'taskboard'), join(cc, 'dsh-taskboard'))
+  linkDir(join(ROOT, 'plugins', 'analysis'), join(cc, 'dsh-analysis'))
+  linkDir(join(ROOT, 'plugins', 'orchestrator'), join(cc, 'dsh-orchestrator'))
   return home
 }
 
@@ -62,9 +79,12 @@ test('the BACKEND role derives task_close and the profile allow list grants it',
   assert.match(block, /- task_close/, 'the BACKEND preset does not allow task_close')
 })
 
-test('accept-task --resolve-shell derives the area owner and closes the row', () => {
+test('accept-task --resolve-shell derives the area owner and closes the row', (t) => {
   const cwd = workspace()
   const home = installedHome()
+  t.after(() => {
+    for (const dir of [cwd, home]) rmSync(dir, { recursive: true, force: true })
+  })
   const before = run(['--home', home, '--profile', 'web', '--cwd', cwd, '--id', 'task-1'])
   assert.notEqual(before.code, 0, 'without a resolution the shell gate must refuse')
   assert.match(before.stderr, /product_shell_violation/)

@@ -2,10 +2,10 @@
 id: TASK-772
 kind: task
 title: "Финальный пуш ветки"
-status: active
-revision: 2
+status: done
+revision: 4
 createdAt: 2026-12-04T19:45:13.012Z
-updatedAt: 2026-12-04T19:45:13.135Z
+updatedAt: 2026-12-06T17:32:24.210Z
 acceptance:
   - text: "Назван remote и ветка; `git push` выполнен и его код выхода приведён."
     done: false
@@ -24,11 +24,6 @@ owner:
 preset: backend
 reqIds: [REQ-343]
 role: BACKEND
-sessions:
-  - sessionId: c4504691-04b2-4f02-a101-c4646636e20c
-    label: BACKEND
-    role: BACKEND
-    status: active
 ---
 
 Финализировать ветку в удалённом репозитории.

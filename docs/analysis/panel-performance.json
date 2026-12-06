@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "panel-performance",
+  "rev": 16,
+  "status": "ready",
+  "createdAt": "2026-12-06T10:26:13.137Z",
+  "updatedAt": "2026-12-06T19:06:56.242Z",
+  "updatedBy": "agent",
+  "title": "Панель состояния: первая отрисовка не растёт с длиной истории",
+  "human": {
+    "fromYou": "еще заметил - чаты грузятся долго - разберись почему",
+    "status": "отложено с причиной",
+    "what": "Снимок и счётчики измерены; критерий «панель рисует всё как раньше» отдельным кейсом не измерен.",
+    "why": "Нельзя подтверждать требование по частичному покрытию."
+  },
+  "requestedSolution": "Найти измерением горячий путь первой отрисовки клиента панели состояния на текущей длинной истории, устранить минимальной правкой внутри плагина панели и показать числа до и после. Не менять форму проекций и не вводить вторую модель данных; если без смены контракта проекции не обойтись — остановиться и вернуть решение владельцу.",
+  "businessOutcome": {
+    "problem": "Клиент панели состояния на длинной истории грузится заметно долго даже на мощной машине; задержка растёт вместе с числом задач и записей, поэтому со временем панель перестанет открываться за разумное время. Причина внутри клиента не установлена: измерять горячий путь до правки.",
+    "outcome": "Владелец открывает панель и чат с длинной историей без многосекундной задержки; новая задача не делает первую отрисовку дольше.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-PAINT-NOW",
+        "name": "Первая отрисовка читает всё",
+        "actors": [
+          "плагин project-state-panel"
+        ],
+        "steps": [
+          "клиент читает проекции и файлы сущностей",
+          "на длинной истории объём чтения растёт с числом задач и записей",
+          "чат и панель открываются заметно медленно"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-PAINT-T",
+        "name": "Первая отрисовка читает видимое",
+        "actors": [
+          "плагин project-state-panel"
+        ],
+        "steps": [
+          "клиент читает только то, что показывает первый экран",
+          "подробности подгружаются при открытии карточки",
+          "время первой отрисовки не растёт линейно с длиной истории"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "FR",
+      "text": "Владелец открывает панель состояния и чат с длинной историей без многосекундной задержки: клиент читает и рисует только то, что показывает, а время первой отрисовки не растёт линейно с числом задач и записей.",
+      "acceptance": [
+        "Первая отрисовка панели на текущем дереве (около 814 задач и 12 записей анализа) измерена до и после; после — заметно меньше, число названо.",
+        "Число чтений файлов сущностей и байт на первую отрисовку не растёт линейно с числом задач: клиент не читает то, что не показывает.",
+        "Панель по-прежнему показывает требования, доску, тесты и расхождение; счётчики и скрытие chore-задач не сломаны."
+      ],
+      "status": "deferred",
+      "capability": "Владелец открывает панель и чат с длинной историей быстро, и задержка не растёт с каждой новой задачей.",
+      "reason": "Измерено и принято кейсом: открывающий снимок истории ограничен байтами (15/15, 309 620 Б вместо 2 418 796 Б) и бейдж читает 236 Б вместо 460 КБ (тесты 59/59). Не измерено отдельным кейсом: критерий P-AC-3 — панель по-прежнему рисует требования, доску, тесты, расхождение, счётчики и скрытие chore-задач; его покрывают тесты панели 59/59 и ядра 76/76, но не независимый кейс. Следующая задача — кейс на P-AC-3 до 2027-01-15.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "И еще момент заметил - оптимизация клиента плагина state - сейчас даже на мощном пк чат может долго грузиться если история длинная. Это надо оптимизировать так как со временем совершенно не масштабируется"
+      },
+      "expiresAt": "2027-01-15T00:00:00.000Z",
+      "ownerQuote": "еще заметил - чаты грузятся долго - разберись почему",
+      "criteria": [
+        {
+          "id": "P-AC-1",
+          "text": "Первая отрисовка панели измерена до и после, и после она заметно быстрее."
+        },
+        {
+          "id": "P-AC-2",
+          "text": "Число чтений и байт на первую отрисовку не растёт линейно с числом задач."
+        },
+        {
+          "id": "P-AC-3",
+          "text": "Требования, доска, тесты, расхождение, счётчики и скрытие chore-задач работают как раньше."
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "C-PANEL",
+        "name": "Панель состояния",
+        "responsibility": "рисует требования, доску, тесты и расхождение из проекций; цена первой отрисовки — её ответственность",
+        "owner": "плагин project-state-panel (кит)",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-STATE",
+        "name": "Ядро состояния",
+        "responsibility": "собирает проекции state/views/ и владеет их формой",
+        "owner": "плагин project-state (кит)",
+        "owns": [
+          "D-VIEWS"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-VIEWS",
+      "name": "Проекции состояния",
+      "owner": "ядро состояния",
+      "ownerComponentId": "C-STATE",
+      "description": "state/views/index.json и другие проекции — единственный вход панели"
+    }
+  ],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "правка внутри клиента панели и её серверной части",
+      "форма проекций и контракт чтения не меняются"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-1",
+      "processId": "P-PAINT-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEWS"
+      ],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxbp57og-ulsp7q",
+          "role": "BACKEND",
+          "at": "2026-12-06T10:26:40.724Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxbqc5wt-h15yrd",
+          "role": "BACKEND",
+          "at": "2026-12-06T11:00:08.738Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxbqnlbw-uol4lu",
+          "role": "TESTER",
+          "at": "2026-12-06T11:09:01.587Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc75g12-y1n67g",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:50:41.700Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc78bm1-ai84q0",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:52:54.172Z",
+          "evidence": [
+            {
+              "runId": "mxc7p7vq-drnmh-1",
+              "build": {
+                "kind": "tree",
+                "hash": "4808262156de4cf46105fa934460bb681749c6fcd9462114d4651583b3ff90c6"
+              },
+              "finishedAt": "2026-12-06T19:05:55.487Z",
+              "exitCode": 0,
+              "caseId": "otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay",
+              "coveredCriterionIds": [
+                "P-AC-1",
+                "P-AC-2",
+                "P-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc7mp3f-lcieqk",
+          "role": "TESTER",
+          "at": "2026-12-06T19:04:05.337Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "ba9ac1c2a35fdad60376d2c5b0f4ffa60f38c3c6602bc47c9ddd89a4f0a59f07",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T10:26:13.137Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T10:26:40.724Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxbp57og-ulsp7q -> R-1"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T11:00:08.738Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxbqc5wt-h15yrd -> R-1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T11:09:01.587Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxbqnlbw-uol4lu -> R-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T11:13:49.822Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T14:41:16.749Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-1 changed; impacts: 1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T14:41:21.096Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T14:43:07.101Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T18:50:21.996Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-1 changed; impacts: 1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-06T18:50:26.713Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-06T18:50:41.700Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc75g12-y1n67g -> R-1"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-06T18:52:54.172Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc78bm1-ai84q0 -> R-1"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-06T19:04:05.337Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc7mp3f-lcieqk -> R-1"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-06T19:06:27.537Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p7vq-drnmh-1 -> R-1 (failed)"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-06T19:06:47.607Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-1 changed; impacts: 1"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-06T19:06:56.242Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    }
+  ]
+}

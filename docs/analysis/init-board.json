@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-board",
-  "rev": 8,
+  "rev": 10,
   "status": "ready",
   "createdAt": "2026-12-04T16:33:18.534Z",
-  "updatedAt": "2026-12-04T16:52:33.648Z",
+  "updatedAt": "2026-12-05T19:31:05.756Z",
   "updatedBy": "agent",
   "title": "INIT-BOARD: закрытие задачи по объявленным правилам доски",
   "requestedSolution": "Владелец согласился с планом: (1) применять changeClass в task_update и требовать пресет в shellResolution без пропуска; (2) классификатор при закрытии мерит изменения задачи, а не всего дерева; (3) гейт критериев читает то же поле покрытия, что запись анализа (coveredCriterionIds); (4) разрешение shell-записи достижимо владельцу зоны, и accept-task умеет его записывать. Слова владельца: «Согласен с планом» (после перечня этих четырёх пунктов).",
@@ -63,6 +63,12 @@
       ],
       "status": "proven",
       "capability": "владелец видит, что задача закрывается по тем правилам, которые доска о себе объявляет, и что готовая работа не висит из-за чужой работы в дереве",
+      "build": {
+        "kind": "tree",
+        "hash": "1bc01b8962e44323c18554a5aeeea09d5905204befa333614ece82b740c36663"
+      },
+      "provenAt": "2026-12-04T16:51:29.039Z",
+      "criteriaHash": "8eedc96c4c04a5d672e6a72d848b1352ada0353a5d5a1ea42c800138adb97991",
       "criteria": [
         {
           "id": "REQ-016-C01",
@@ -84,13 +90,7 @@
           "id": "REQ-016-C05",
           "text": "владелец зоны (BACKEND для plugins/) может разрешить запись своим инструментом, и accept-task передаёт резолюцию"
         }
-      ],
-      "build": {
-        "kind": "tree",
-        "hash": "1bc01b8962e44323c18554a5aeeea09d5905204befa333614ece82b740c36663"
-      },
-      "provenAt": "2026-12-04T16:51:29.039Z",
-      "criteriaHash": "8eedc96c4c04a5d672e6a72d848b1352ada0353a5d5a1ea42c800138adb97991"
+      ]
     }
   ],
   "architecture": {
@@ -277,6 +277,18 @@
           "role": "BACKEND",
           "at": "2026-12-04T16:51:11.686Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxara5g4-s4suy3",
+          "role": "BACKEND",
+          "at": "2026-12-05T18:38:38.783Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxasu7fh-giws7f",
+          "role": "TESTER",
+          "at": "2026-12-05T19:31:05.756Z",
+          "evidence": []
         }
       ]
     }
@@ -347,6 +359,22 @@
       "action": "evidence",
       "status": "ready",
       "summary": "evidence: b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mx980kk2-7ej18-1 -> B-1 (failed); proven: init-board/B-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-05T18:38:38.783Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxara5g4-s4suy3 -> B-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-05T19:31:05.756Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxasu7fh-giws7f -> B-1"
     }
   ]
 }

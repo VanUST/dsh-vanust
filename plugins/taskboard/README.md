@@ -237,8 +237,9 @@ success when one row failed. Closing five tasks with a note each is one call ins
 `task_list` takes `scope: chat` (default) or `scope: workspace`; `task_get` reads any task by
 id, because knowing the id is the reason to look. A write from another chat is refused with
 `other_chat` for an agent and allowed for the human, who owns the board, and a ROOT agent
-may widen a note or an edit with `scope: 'workspace'` (the ledger is one per workspace; the
-timeline records the originating chat) while a child session cannot widen at all. The refusal exists
+may widen a note, an edit or a close with `scope: 'workspace'` (the ledger is one per
+workspace; the timeline records the originating chat) while a child session cannot widen at
+all. The refusal exists
 so an id guessed or carried over from an earlier chat cannot silently rewrite work this chat
 cannot see.
 
@@ -262,11 +263,15 @@ cannot see.
   collapses the right pane and gives the board the full width. The selection is
   kept, and clicking or keyboard-selecting any card reopens the detail. There is
   no show/hide control in the top bar.
-- **Scaling**: a **Board / List** switch sits in the top bar. List is the dense scan view — one row per task with **Status, Role, Task, Owner, Updated** — and becomes the default when a board has more than 8 tasks. The Role cell is the role chip plus its preset id and the child count, so the old Subagents column has no column of its own; Owner shows the child's label, `inline`, or `unowned`. A filter row adds title/scope/owner search and a status filter over all eight states; both views use the same filtered set and keep the detail pane. The kanban stays available for workflow shaped work.
+- **Scaling**: a **Board / List** switch sits in the top bar. List is the dense scan view — one row per task with **Status, Role, Task, Owner, Updated** — and becomes the default when a board has more than 8 tasks. The Role cell is the role chip plus its preset id and the child count, so the old Subagents column has no column of its own; under the preset it also shows the route the child's last recorded `request/header` ran — `model · reasoning budget`, with the provider and the budget (or `the adapter default`) in the title — or `not measured` for a row whose child has recorded no request yet. The route is a measurement, not an edit: the orchestrator writes it from the child session, `task_update` does not copy it, and `.dsh/taskboard.rows.json` carries it so the panel's poll shows a route change without a reload. Owner shows the child's label, `inline`, or `unowned`. A filter row adds title/scope/owner search and a status filter over all eight states; both views use the same filtered set and keep the detail pane. The kanban stays available for workflow shaped work.
 - **Scope**: the filter row starts with **This chat / All chats**. This chat is the default
   and is the chat's board; All chats reads the whole workspace history in place, with
-  foreign rows marked `other chat` (card chip and list column), and **Back** to This chat
-  when the conversation changes. The header count, the top-bar count and the filter count
+  foreign rows marked `other chat: <chat name>` (card chip and list column), the chat's
+  display title from the session catalog, or a short chat id for a chat the catalog no
+  longer lists — the full id stays in the title. A foreign row opens and acts like any
+  other: the human edits it, and a ROOT agent widens an edit or a close with
+  `scope: 'workspace'`; a child is refused by name. **Back** returns to This chat when the
+  conversation changes. The header count, the top-bar count and the filter count
   all follow the active scope, and a chat with no tasks says how many exist elsewhere
   instead of looking broken. Switching scope drops a selection that is not in the new
   working set, so the detail pane never shows a task the visible board says is not there.

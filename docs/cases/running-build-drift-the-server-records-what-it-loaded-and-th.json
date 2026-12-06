@@ -4,7 +4,7 @@
   "title": "running build drift: the server records what it loaded and the projection reports the difference",
   "requirement": "The owner sees which build the running server loaded and how far the installation has drifted; the panel reads one ready value and an unmeasured comparison is unknown, not zero.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b2/drift.test.mjs",
@@ -62,9 +62,9 @@
   "authorSessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
   "purpose": "implementation",
   "testHash": "a901fc066d7c6b04614d25d3ab43a2acdb04bb50e386c18539ceb1c779813ece",
-  "revision": 26,
+  "revision": 27,
   "createdAt": "2026-12-02T17:03:05.415Z",
-  "updatedAt": "2026-12-02T20:00:56.568Z",
+  "updatedAt": "2026-12-06T16:05:47.036Z",
   "createdBy": "backend",
   "createdByKind": "agent",
   "history": [
@@ -419,6 +419,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-06T16:05:47.036Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/lib/core.mjs, plugins/project-state/lib/views.mjs, plugins/state-feed/index.mjs, plugins/state-feed/lib/feed.mjs, scripts/kit-update.mjs, scripts/dsh-wrapper.sh, tests/b2/drift.test.mjs"
     }
   ],
   "evidence": {},
@@ -1051,5 +1058,18 @@
       "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
       "taskId": "task-mx6bj828-katk9u"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.036Z",
+    "changedFiles": [
+      "plugins/project-state/lib/core.mjs",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/state-feed/index.mjs",
+      "plugins/state-feed/lib/feed.mjs",
+      "scripts/kit-update.mjs",
+      "scripts/dsh-wrapper.sh",
+      "tests/b2/drift.test.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/lib/core.mjs, plugins/project-state/lib/views.mjs, plugins/state-feed/index.mjs, plugins/state-feed/lib/feed.mjs, scripts/kit-update.mjs, scripts/dsh-wrapper.sh, tests/b2/drift.test.mjs"
   }
 }

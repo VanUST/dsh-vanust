@@ -4,7 +4,7 @@
   "title": "Один прогон покрывает все четыре критерия B1 и подтверждает BR-1/BR-2",
   "requirement": "Один допустимый зелёный прогон покрывает все действующие критерии BR-1 и BR-2 (AC-1..AC-4), чтобы закрытие B1 могло подтвердить требование по ARCH-EVIDENCE-1.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b1/acceptance-batch.test.mjs",
@@ -63,9 +63,9 @@
   "realism": "Живое закрытие B1 на сборке волны 1: BR-1 и BR-2 имеют по четыре acceptance-пункта, их ids AC-1..AC-4, и сервис записи анализа требует один прогон, покрывающий все.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T19:30:00.000Z",
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-02T19:29:23.937Z",
-  "updatedAt": "2026-12-02T19:29:46.214Z",
+  "updatedAt": "2026-12-06T16:05:46.846Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -82,6 +82,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.846Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/acceptance-batch.test.mjs, tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -211,5 +218,15 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.846Z",
+    "changedFiles": [
+      "tests/b1/acceptance-batch.test.mjs",
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/acceptance-batch.test.mjs, tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
   }
 }

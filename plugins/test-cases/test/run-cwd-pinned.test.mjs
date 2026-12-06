@@ -167,6 +167,10 @@ test('a command pinned to one checkout is refused with a named reason and a hint
 
 test('a relative command, including a relative cd, is still accepted', async () => {
   const { cwd } = library()
+  // The declared surface must be hashable (ARCH-SURFACE-1): create the file the case names. The
+  // scenario is the relative command, not the surface, so the fixture supplies a real one.
+  mkdirSync(join(cwd, 'test'), { recursive: true })
+  writeFileSync(join(cwd, 'test', 'anything.test.mjs'), '// fixture\n', 'utf8')
   const tools = createTools({ dir: 'docs/cases' })
   const verdict = await tools.case_record.execute({ human: HUMAN_FIXTURE,
     title: 'Relative command stays valid', requirement: 'r', expected: 'e', automated: true,

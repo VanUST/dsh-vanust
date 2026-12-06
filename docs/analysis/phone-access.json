@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "id": "phone-access",
+  "rev": 12,
+  "status": "ready",
+  "createdAt": "2026-12-06T14:54:27.397Z",
+  "updatedAt": "2026-12-06T19:28:39.809Z",
+  "updatedBy": "agent",
+  "title": "Телефон через Tailscale: постоянный доступ к ПК",
+  "human": {
+    "fromYou": "надо сделать подключение к телефону стабильным",
+    "status": "решение принято",
+    "what": "Влияние закрыто, запись в ready.",
+    "why": "Делегирование требует ready."
+  },
+  "requestedSolution": "Сделать путь свойством машины: сходимость кита после установки профиля вычисляет адрес tailnet из tailscale status --json и пишет строку connection с trustedHosts (идемпотентно), install.ps1 делает то же при первой установке; serve и cookie уже держатся. Проверить на временном доме без перезапуска живого сервера.",
+  "businessOutcome": {
+    "problem": "Сейчас адрес tailnet записан только в установленный cordis.patch.yml, а kit-update --apply перезаписывает его из кита (сохраняется только строка agent-default-model). После следующей сходимости предохранитель /api снова отдаст 403, и телефон перестанет работать. Автозапуска харнесса после перезагрузки ПК нет; serve и cookie уже держатся.",
+    "outcome": "Владелец с телефона через Tailscale работает на ПК всегда, когда харнесс запущен, и доступ не ломается перезапуском харнесса, перезагрузкой ПК или сходимостью кита.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-PHONE-NOW",
+        "name": "Путь вручную",
+        "actors": [
+          "кит",
+          "владелец"
+        ],
+        "steps": [
+          "строка trustedHosts добавлена руками в установленный профиль",
+          "сходимость kit-update --apply перезаписывает профиль из кита",
+          "телефон получает 403 после первой же сходимости"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-PHONE-T",
+        "name": "Путь как свойство машины",
+        "actors": [
+          "кит",
+          "Tailscale",
+          "телефон"
+        ],
+        "steps": [
+          "сходимость вычисляет адрес tailnet и пишет строку connection",
+          "сервер стартует с готовым профилем, перезапуск ничего не теряет",
+          "serve сам возобновляется после перезагрузки ПК",
+          "телефон работает без ручных шагов, пока жив cookie входа"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "FR",
+      "text": "Владелец с телефона через Tailscale работает на ПК всегда, когда харнесс запущен, и доступ не ломается перезапуском харнесса, перезагрузкой ПК или сходимостью кита.",
+      "acceptance": [
+        "После kit-update --apply строка connection с адресом tailnet остаётся в профиле читаемого дома.",
+        "Адрес берётся из состояния машины (tailscale status --json), а не вводится вручную; повторная сходимость не дублирует строку.",
+        "Без tailscale на машине сходимость не падает и профиль остаётся валидным.",
+        "tailscale serve остаётся настроенным и возобновляется после перезагрузки ПК; cookie входа действует."
+      ],
+      "status": "proven",
+      "capability": "Владелец с телефона через Tailscale работает на ПК всякий раз, когда харнесс запущен, и доступ переживает перезапуск харнесса, перезагрузку ПК и сходимость кита.",
+      "tier": "must",
+      "source": {
+        "by": "owner",
+        "quote": "надо сделать подключение к телефону стабильным - что бы переживало любые перезагрузки харнесса и перезагрузки пк - то есть всегда когда харнесс включен на пк - с телефона при подключении tailscale я мог работать на пк через телефон",
+        "kind": "document",
+        "specHash": "3ba121b77def783df106c5e933ec8c77bbf90aa423cc49a272c2eae96fb7ddfc",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Телефон через Tailscale"
+        }
+      },
+      "criteria": [
+        {
+          "id": "PA-AC-1",
+          "text": "После kit-update --apply строка connection с адресом tailnet остаётся в профиле, читаемом сервером."
+        },
+        {
+          "id": "PA-AC-2",
+          "text": "Адрес tailnet вычисляется из состояния машины, а не вводится вручную."
+        },
+        {
+          "id": "PA-AC-3",
+          "text": "Повторная сходимость не дублирует строку."
+        },
+        {
+          "id": "PA-AC-4",
+          "text": "tailscale serve возобновляется после перезагрузки ПК; cookie Lax действует."
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "a84d7f237accd949123fe1bda820132f272a7a09a557c67445e0c29a7a0721f9"
+      },
+      "provenAt": "2026-12-06T19:22:26.333Z",
+      "criteriaHash": "784aca1d63d36d5a398f16e5ea85176c5b6c4b85726833799ea5b1c177eb271b"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-PROFILE",
+        "name": "Сходимость кита",
+        "responsibility": "ставит профиль и плагины; сейчас перезаписывает установленный cordis.patch.yml из кита",
+        "owner": "кит (scripts/kit-update.mjs, install.ps1)",
+        "owns": [
+          "D-TRUSTED"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-SERVE",
+        "name": "Tailscale serve",
+        "responsibility": "публикует https://<машина>.<tailnet>.ts.net на 127.0.0.1:3080 внутри tailnet и сам возобновляет serve после перезагрузки",
+        "owner": "Tailscale (служба на ПК)",
+        "owns": [
+          "D-SERVE"
+        ],
+        "dependsOn": [
+          "C-PROFILE"
+        ]
+      },
+      {
+        "id": "C-PHONE",
+        "name": "Телефонный браузер",
+        "responsibility": "хранит cookie входа 30 дней и открывает панель по адресу tailnet",
+        "owner": "владелец",
+        "owns": [],
+        "dependsOn": [
+          "C-SERVE",
+          "C-PROFILE"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-TRUSTED",
+      "name": "Принятый адрес панели",
+      "owner": "installer",
+      "ownerComponentId": "C-PROFILE",
+      "description": "Адрес tailnet в trustedHosts строки connection — сейчас записан только в установленном профиле и теряется при сходимости"
+    },
+    {
+      "id": "D-SERVE",
+      "name": "Опубликованный адрес",
+      "owner": "Tailscale",
+      "ownerComponentId": "C-SERVE",
+      "description": "Конфигурация tailscale serve (https:443 → 127.0.0.1:3080) в состоянии tailscaled"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-PHONE",
+      "name": "Адрес панели в профиле",
+      "between": [
+        "C-PROFILE",
+        "C-SERVE"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "Адрес, который публикует serve, назван в trustedHosts строки connection профиля, который читает сервер; сходимость кита держит его в согласии с состоянием машины."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-PHONE-1",
+      "text": "Сходимость не стирает машинный адрес tailnet: после apply профиль читается сервером и в нём ровно одна строка connection с адресом.",
+      "scope": "kit-update"
+    },
+    {
+      "id": "INV-PHONE-2",
+      "text": "serve не открывает ничего вне tailnet: слушается только loopback харнесса, публикация — только через tailnet.",
+      "scope": "serve"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ARCH-PHONE-1",
+      "decision": "Tailscale владеет DNS-именем этой машины; сходимость кита (C-PROFILE) владеет его записью в trustedHosts. При первой установке и каждом --apply, даже если других расхождений нет, кит читает tailscale status --json, берёт точное имя из Self.DNSName без завершающей точки и записывает его один раз в connection установленного профиля web того дома, который читает харнесс. Остальные настройки строки сохраняются. Если проверенного имени нет, кит сообщает причину и оставляет валидный профиль без добавленного адреса. Настройки Serve и входа не меняются.",
+      "rationale": "Сходимость копирует профиль из кита, а из машинных строк отдельно возвращает только настройки модели. Windows-установщик сохраняет отличающийся профиль, но от следующей сходимости это не защищает.",
+      "alternatives": [
+        "Плейсхолдер в общем профиле: не знает имени машины; всё равно нужна подстановка при развёртывании.",
+        "Только --trusted-host в обёртке: перезапуск с панели не передаёт флаг (GUIDE §5.5).",
+        "Отдельный машинный слой: добавляет второй источник настроек connection; порядок загрузки обоими путями запуска не доказан, а переопределение заменяет конфигурацию строки целиком."
+      ],
+      "requirementIds": [
+        "R-1"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняется владелец машинного адреса: сходимость кита, а не установленный файл",
+      "новая внешняя зависимость у сходимости — состояние tailscale"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-1",
+      "processId": "P-PHONE-T",
+      "componentId": "C-PROFILE",
+      "contractIds": [
+        "CT-PHONE"
+      ],
+      "dataIds": [
+        "D-TRUSTED"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxbyrix3-zk4whj",
+          "role": "ARCHITECT",
+          "at": "2026-12-06T14:55:51.579Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxbyvyi9-ru9ksi",
+          "role": "BACKEND",
+          "at": "2026-12-06T14:59:43.266Z",
+          "evidence": [
+            {
+              "runId": "mxc8ag3m-pyl5b-1",
+              "build": {
+                "kind": "tree",
+                "hash": "a84d7f237accd949123fe1bda820132f272a7a09a557c67445e0c29a7a0721f9"
+              },
+              "finishedAt": "2026-12-06T19:22:26.333Z",
+              "exitCode": 0,
+              "caseId": "skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily",
+              "coveredCriterionIds": [
+                "PA-AC-1",
+                "PA-AC-2",
+                "PA-AC-3",
+                "PA-AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxbz4fnu-ao4aqy",
+          "role": "TESTER",
+          "at": "2026-12-06T15:05:53.974Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc1r1xf-ikchij",
+          "role": "TESTER",
+          "at": "2026-12-06T16:19:28.731Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc4cke5-bp5agi",
+          "role": "TESTER",
+          "at": "2026-12-06T17:32:15.796Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "8397689caf0bf619a77a81fd3d79a75334ce9688c34ca96276afda6449c0d92c",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T14:54:27.397Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T14:55:14.820Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T14:55:20.438Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T14:55:51.579Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxbyrix3-zk4whj -> R-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T14:59:29.409Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T14:59:34.516Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T14:59:43.266Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxbyvyi9-ru9ksi -> R-1"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T15:05:53.974Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxbz4fnu-ao4aqy -> R-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T16:19:28.731Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc1r1xf-ikchij -> R-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-06T17:32:15.796Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc4cke5-bp5agi -> R-1"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-06T19:28:39.807Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-06T19:28:39.809Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-1"
+    }
+  ]
+}

@@ -87,7 +87,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 // delegation and never names a spec field. Kept re-exported for scripts/dsh-migration-proof.mjs,
 // which exercises the two readers without a runtime.
 import { activationSpec } from './harness-seam.mjs'
-import { waitForTask, waitValue } from './lib/child-wait.mjs'
+import { deliverWaitMessage, waitForTask, waitValue } from './lib/child-wait.mjs'
 import { destructiveToolDenial } from './destructive-guard.mjs'
 export { activationSpec } from './harness-seam.mjs'
 
@@ -1114,6 +1114,45 @@ export async function delegationRoute(ctx, args, defaults, preset) {
 }
 
 /**
+ * The route a child's recorded REQUEST actually used, from its `request/header` event.
+ *
+ * THE HEADER IS THE MEASUREMENT. `delegationRoute` decides what to ASK for; what ran is what
+ * the harness logged: a provider without `agentOptions` keeps its own route, and
+ * `@cc/dsh-role-model` may move a session between requests. The loop logs the full canonical
+ * header on `initial`, `resume`, `change` and `series`, and `modelSelection.lastUsed` projects
+ * the same `config`; folding this event is the same fact without a second read. An effort the
+ * adapter defaulted is not a budget the machine chose, so it stays absent.
+ *
+ * @param header - `event.data.header` of a `request/header` session event.
+ * @returns `{ provider, model, reasoningEffort? }`, or null when the header names no route.
+ */
+export function measuredRouteOf(header) {
+  const config = header?.config
+  const defaulted = header?.adapterDefaults?.reasoningEffort === true
+  return routeOfSelection({
+    provider: config?.provider,
+    model: config?.model,
+    reasoningEffort: defaulted ? undefined : config?.reasoningEffort,
+  })
+}
+
+/**
+ * The same route shape from the `modelSelection.lastUsed` projection, which already omits an
+ * effort the adapter defaulted. Used once right after the link, for a child whose first request
+ * beat the link: the event listener cannot have seen a header that preceded it.
+ *
+ * @param selection - `{ provider, model, reasoningEffort? }` or null.
+ * @returns the route, or null when the value names none.
+ */
+export function routeOfSelection(selection) {
+  const provider = typeof selection?.provider === 'string' ? selection.provider.trim() : ''
+  const model = typeof selection?.model === 'string' ? selection.model.trim() : ''
+  if (provider === '' || model === '') return null
+  const effort = typeof selection?.reasoningEffort === 'string' ? selection.reasoningEffort.trim() : ''
+  return { provider, model, ...(effort === '' ? {} : { reasoningEffort: effort }) }
+}
+
+/**
  * The task a role row is busy with FOR THIS DELEGATION: '' when the recorded session can take the
  * brief, otherwise the task id the row is working.
  *
@@ -1711,10 +1750,29 @@ export function apply(ctx, config = {}) {
         if (typeof existing.role === 'string' && existing.role !== '' && !roleMatches(existing.role, role)) {
           throw new Error(`delegate_task: task "${attachId}" already belongs to role "${existing.role}"; delegate it to that role or open a new task`)
         }
-        refuseScopeCollision(existing.scope, existing.id)
-        // THE ORACLE GATE READS THE ROW, NOT THE CALL PATH (REQ-012 / EX-2). An attach to a
+        // THE CALL'S CONTRACT IS THE ROW'S CONTRACT. The brief is rendered from the row
+        // (briefParts), so an attach that wrote only status/role re-sent the previous brief:
+        // the specialist answered the previous work. A field the call states replaces the
+        // row's; an omitted or empty one leaves the row as it was.
+        const contract = {
+          ...(typeof args.title === 'string' && args.title.trim() !== '' ? { title: args.title } : {}),
+          ...(typeof args.objective === 'string' && args.objective.trim() !== '' ? { objective: args.objective } : {}),
+          ...(Array.isArray(args.acceptance) && args.acceptance.length > 0 ? { acceptance: args.acceptance } : {}),
+          ...(Array.isArray(args.scope) && args.scope.length > 0 ? { scope: args.scope } : {}),
+          ...(Array.isArray(args.nonScope) && args.nonScope.length > 0 ? { nonScope: args.nonScope } : {}),
+          ...(Array.isArray(args.constraints) && args.constraints.length > 0 ? { constraints: args.constraints } : {}),
+        }
+        // THE TWO GATES READ WHAT IS ABOUT TO BE WRITTEN, not the row it replaces: a call that
+        // states its own scope or acceptance is judged on that statement.
+        refuseScopeCollision(Array.isArray(contract.scope) ? contract.scope : existing.scope, existing.id)
+        // THE ORACLE GATE READS THE ROW OR THE CALL'S ACCEPTANCE (REQ-012 / EX-2). An attach to a
         // row with no oracle, no acceptance and no criteria is refused exactly like a new task.
-        const attachedOracleGap = oracleRefusal(args, { acceptance: existing.acceptance, criteria: existing.criteria })
+        // The attach patch writes no `criteria`; a list the call states there is not part of the
+        // contract that reaches the row, so the gate must not count it as the row's goal.
+        const attachedOracleGap = oracleRefusal(args, {
+          acceptance: Array.isArray(contract.acceptance) ? contract.acceptance : existing.acceptance,
+          criteria: Array.isArray(existing.criteria) ? existing.criteria : [],
+        })
         if (attachedOracleGap !== null) return attachedOracleGap
         const updated = taskboard.update(taskCwd, {
           id: existing.id,
@@ -1728,6 +1786,7 @@ export function apply(ctx, config = {}) {
             // open -> active is refused by the ledger without an owner; the role is the
             // owner until linkChild replaces it with the child session.
             owner: { kind: 'agent', label: role },
+            ...contract,
           },
         })
         // A REFUSED ATTACH IS NOT A TASK. The old code kept `existing` and started a child
@@ -1976,6 +2035,23 @@ export function apply(ctx, config = {}) {
           noteRefusal(taskboard, taskCwd, task.id, code)
           return { ok: false, code, message: `delegate_task: the taskboard refused to link child "${childId}" to task "${task.id}" (${code}); the child was interrupted and no work was started.${reason}` }
         }
+        // THE FIRST REQUEST CAN BEAT THE LINK. The listener below sees every header AFTER this
+        // point, but `startActivation` has already resumed a child that may have logged its first
+        // request before the link existed. The recorded selection is the same fact the header
+        // carries (`modelSelection.lastUsed`), so read it once here: a row is never left saying
+        // "not measured" about a child that has already asked a model.
+        try {
+          const childSession = ctx.get?.('agents')?.get?.(childId)?.session
+          const selection = ctx.get?.('sessionProjections')?.snapshot?.(childSession, ['modelSelection'])?.values?.modelSelection?.lastUsed
+          const measured = routeOfSelection(selection)
+          const current = measured === null ? undefined : taskboard.get(taskCwd, task.id)
+          if (current !== undefined && current?.route === undefined) {
+            taskboard.update(taskCwd, { id: task.id, expectedRevision: current.revision, measured: true, patch: { route: measured } })
+          }
+        } catch {
+          // A composition without the projection service keeps the event path; the next header
+          // writes the route, and this read is an optimisation of the first one.
+        }
         return {
           taskId: task.id,
           childId,
@@ -2164,6 +2240,54 @@ export function apply(ctx, config = {}) {
     },
   })
 
+  /**
+   * THE ROUTE OF THE CHILD THAT ACTUALLY RAN, WRITTEN WHERE THE PANEL DRAWS IT.
+   *
+   * `delegate_task` asks for a route; the child's recorded request is what ran. The taskboard row
+   * is the panel's source (its small projection is the rows file), so each `request/header` of a
+   * session linked to a task writes the MEASURED route onto that row. A later route change is
+   * another header, another confirmed row write - the panel's poll shows it without a reload.
+   * A row with no header (an old task, or a child that has not requested yet) keeps no route and
+   * reads "not measured" instead of repeating what `delegationRoute` asked for.
+   *
+   * BEST EFFORT, NEVER LOUD. The feed is shared with every session; a board that cannot write is
+   * retried by the next header and must not throw into the harness.
+   */
+  const sessionFeed = ctx.root ?? ctx
+  if (typeof sessionFeed?.on === 'function') {
+    sessionFeed.on('session/event', (session, event) => {
+      if (event?.type !== 'request/header') return
+      try {
+        const header = session?.header
+        const childId = typeof session?.id === 'string' ? session.id : ''
+        const parentId = typeof header?.parentSession === 'string' ? header.parentSession : ''
+        if (childId === '' || (parentId === '' && header?.origin !== 'subagent')) return
+        const route = measuredRouteOf(event?.data?.header)
+        if (route === null) return
+        let taskboard
+        try { taskboard = ctx.get('taskboard') } catch { return }
+        if (typeof taskboard?.list !== 'function' || typeof taskboard?.update !== 'function') return
+        // The task lives on the PARENT's board: a delegation may run the child in another
+        // directory, while `delegate_task` wrote the row in the chat's workspace.
+        let parentCwd
+        try { parentCwd = ctx.get?.('agents')?.get?.(parentId)?.session?.header?.cwd } catch { parentCwd = undefined }
+        const cwd = typeof parentCwd === 'string' && parentCwd !== '' ? parentCwd : (typeof header?.cwd === 'string' ? header.cwd : '')
+        if (cwd === '') return
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          const task = taskboard.list(cwd, { all: true }).find((entry) => Array.isArray(entry.childSessionIds) && entry.childSessionIds.includes(childId))
+          // A closed row has no executing child; every other row may still run one.
+          if (task === undefined || task.status === 'done' || task.status === 'cancelled') return
+          const stored = task.route
+          if (stored !== null && typeof stored === 'object' && stored.provider === route.provider && stored.model === route.model && stored.reasoningEffort === route.reasoningEffort) return
+          const written = taskboard.update(cwd, { id: task.id, expectedRevision: task.revision, measured: true, patch: { route } })
+          if (written?.ok === true || written?.code !== 'stale') return
+        }
+      } catch {
+        // See above: the next request header is the retry.
+      }
+    })
+  }
+
   ctx.on('agent/created', ({ agent }) => {
     // Every agent, root or child: a destructive call is refused by argument, not by role.
     agent.ctx.tools.guard(destructiveToolDenial)
@@ -2235,10 +2359,11 @@ export function apply(ctx, config = {}) {
       })
       const waitTool = defineTool({
         name: 'task_wait',
-        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; on timeout it returns the current state without an error. Ending the turn is the other correct move: the child report also arrives as an event.',
+        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; on timeout, or when this call is interrupted, it returns the current state without an error, and an interrupted wait does NOT stop the child (only task_stop and task_cancel do). Pass message to deliver one line of steering to the child that is working the task before the wait continues: an empty message is refused (message_required) and a task without a working child is refused (no_running_child), and a refusal sends nothing and starts nobody. Ending the turn is the other correct move: the child report also arrives as an event.',
         parameters: {
           taskId: { type: 'string', required: true, description: 'The task the child works on - the id delegate_task returned.' },
           timeoutSeconds: { type: 'number', description: 'Hard ceiling for this call in seconds (default 120, maximum 600).' },
+          message: { type: 'string', description: 'Optional message for the child that is working this task: delivered once, before the wait continues, to the same child - never a second specialist. An empty message is refused (message_required); a task with no working child is refused (no_running_child).' },
         },
         output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
         async execute(args, exec) {
@@ -2250,7 +2375,36 @@ export function apply(ctx, config = {}) {
           const cwd = workingDir(exec.agent)
           const seconds = Number(args?.timeoutSeconds)
           const timeoutMs = Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, 600000) : 120000
-          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), taskId, timeoutMs })
+          // A MESSAGE GOES TO THE CHILD THAT IS WORKING, BEFORE THE WAIT. The delivery is the same
+          // `sendMessage` the delegation uses, so it steers that child instead of starting another;
+          // the fact of the send is a taskboard `note` - the writer `task_note` uses - so the history
+          // has ONE path and the message is a timeline event, never the task's result.
+          if (args?.message !== undefined && args?.message !== null) {
+            const chatId = typeof exec.agent?.id === 'string' ? exec.agent.id : ''
+            const delivered = await deliverWaitMessage({
+              task: taskboard.get(cwd, taskId),
+              message: args.message,
+              send: (sessionId, text) => ctx.subagents.sendMessage(exec.agent, sessionId, [{ type: 'text', text }], { signal: exec.signal }),
+              note: (sessionId, text) => taskboard.note(cwd, { id: taskId, chatId, text: `task_wait: message to ${sessionId}: ${text}` }),
+            })
+            if (delivered.ok !== true) {
+              const reason = delivered.code === 'message_required'
+                ? 'the message is empty after trim'
+                : delivered.code === 'no_running_child'
+                  ? `task "${taskId}" has no child that is working right now`
+                  : delivered.delivered === true
+                    ? `the message reached ${delivered.sessionId}, but the taskboard refused the history note (${delivered.code})`
+                    : `the runtime refused the message to ${delivered.sessionId} (${delivered.code}${delivered.detail === undefined ? '' : ': ' + delivered.detail})`
+              return {
+                ok: false,
+                code: delivered.code,
+                message: delivered.delivered === true
+                  ? `task_wait: ${reason}; the wait did not continue.`
+                  : `task_wait: ${reason}; nothing was sent, no child was started and the wait did not continue.`,
+              }
+            }
+          }
+          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), taskId, timeoutMs, signal: exec.signal })
           // THE HARNESS TAKES THIS VALUE AS LOSSLESS JSON. waitValue leaves out every field that has
           // no value, so a finished task carries result and evidence and a timeout carries no
           // result property at all instead of `result: undefined` (which the harness rejected).

@@ -4,7 +4,7 @@
   "title": "Панель 0.1.78: фильтры, план по группам и расхождение измерены в браузере",
   "requirement": "Панель состояния показывает требования, карточку, долг, план и расхождение по записи анализа: статус словом, вес, происхождение, критерии с id и покрытием, доказательство объектом, четыре ответа, фильтры статуса и веса, правку с сохранением, долг со сроком, план по группам, расхождение строкой и пустое состояние.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
@@ -60,9 +60,9 @@
   "realism": "Прошлый 0.1.74 измерен в браузере (35/37, два FAIL — фильтры статуса и веса); текущий 0.1.78 — на копии живого дерева и дома, тот же вид, который владелец принял («нормально, сойдет»); живой 3080 несёт 0.1.78, но закрыт launch-токеном.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T20:50:00.000Z",
-  "revision": 8,
+  "revision": 9,
   "createdAt": "2026-12-02T20:50:37.441Z",
-  "updatedAt": "2026-12-02T21:04:05.700Z",
+  "updatedAt": "2026-12-06T16:05:46.886Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -164,6 +164,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T16:05:46.886Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/project-state/lib/views.mjs, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
     }
   ],
   "evidence": {},
@@ -445,5 +452,15 @@
       "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
       "taskId": "task-mx6ewmq4-crx1r7"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.886Z",
+    "changedFiles": [
+      "plugins/project-state-panel/client.js",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/project-state/lib/views.mjs, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

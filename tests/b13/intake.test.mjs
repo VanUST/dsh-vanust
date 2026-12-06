@@ -8,13 +8,28 @@ Production path: plugins/analysis/store.mjs (draftRequirement, confirmRequiremen
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createService, REQUIREMENT_ARCHIVE_DAYS } from '../../plugins/analysis/store.mjs'
+import { independentRun, independentService } from '../../plugins/analysis/test/proof-fixture.mjs'
 
 const service = () => createService()
+/** An owner message that named one section of a versioned document: the basis a confirm can check. */
+function ownerDocument(cwd) {
+  const path = 'docs/owner-decision.md'
+  const text = '# Owner decision\n\n## Scope\n\nThe owner asked for the intake behaviour.\n'
+  mkdirSync(join(cwd, 'docs'), { recursive: true })
+  writeFileSync(join(cwd, path), text)
+  return {
+    by: 'owner',
+    kind: 'document',
+    message: { sessionId: 'session-owner', messageId: 'message-owner-1' },
+    document: { path, sha256: createHash('sha256').update(text).digest('hex'), section: '## Scope' },
+  }
+}
 function workspace() {
   const cwd = mkdtempSync(join(tmpdir(), 'b13-'))
   mkdirSync(join(cwd, 'docs', 'analysis'), { recursive: true })
@@ -30,10 +45,12 @@ test('a draft needs the owner quote and stores it verbatim', () => {
   assert.equal(refused.ok, false)
   assert.equal(refused.code, 'intake_quote_required')
   const quote = 'Продолжай по плану — пункт B13: авто-черновик требования из одного сообщения владельца'
-  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём требования', quote, human: HUMAN })
+  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём требования', quote, source: ownerDocument(cwd), human: HUMAN })
   assert.equal(made.ok, true, JSON.stringify(made))
   const draft = made.record.requirements.find((row) => row.draft === true)
   assert.equal(draft.source.quote, quote)
+  assert.equal(draft.source.kind, 'document', 'the basis is stored beside the quote, not inferred from it')
+  assert.equal(draft.source.document.section, '## Scope')
   assert.equal(draft.status, 'unverified')
 })
 
@@ -41,7 +58,7 @@ test('one confirmation removes the draft flag and keeps the quote', () => {
   const cwd = workspace()
   const s = service()
   s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13' }, human: HUMAN })
-  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', human: HUMAN })
+  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', source: ownerDocument(cwd), human: HUMAN })
   const id = made.record.requirements[0].id
   const confirmed = s.confirmRequirement(cwd, { initiative: 'b13', id, human: HUMAN })
   assert.equal(confirmed.ok, true, JSON.stringify(confirmed))
@@ -50,16 +67,38 @@ test('one confirmation removes the draft flag and keeps the quote', () => {
   assert.equal(row.source.quote, 'цитата владельца')
 })
 
-test('auto-archive takes only old planned rows, with a date and reason', () => {
+test('a proposal without an approval stays a draft; a legacy quote keeps its unknown authorship', () => {
   const cwd = workspace()
   const s = service()
+  s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13' }, human: HUMAN })
+  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', human: HUMAN })
+  const id = made.record.requirements[0].id
+  assert.equal(made.record.requirements[0].source.kind, 'proposal', 'no basis is a proposal, not an approval')
+  const refused = s.confirmRequirement(cwd, { initiative: 'b13', id, human: HUMAN })
+  assert.equal(refused.ok, false, JSON.stringify(refused))
+  assert.equal(refused.code, 'authority_required')
+  const stillDraft = s.read(cwd, { initiative: 'b13' }).record.requirements.find((row) => row.id === id)
+  assert.equal(stillDraft.draft, true, 'a refused confirm writes nothing')
+  // A record written before CT-AUTHORITY (no kind) reads exactly as it did: quote, no new fields.
+  const legacy = s.read(cwd, { initiative: 'b13' }).record
+  legacy.requirements[0].source = { by: 'owner', quote: 'старая цитата' }
+  assert.deepEqual(legacy.requirements[0].source, { by: 'owner', quote: 'старая цитата' })
+})
+
+test('auto-archive takes only old planned rows, with a date and reason', () => {
+  const cwd = workspace()
+  const s = independentService()
   const old = new Date(Date.now() - (REQUIREMENT_ARCHIVE_DAYS + 1) * 86400000).toISOString()
   const fresh = new Date().toISOString()
-  s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13', requirements: [
+  const seeded = s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13', requirements: [
     { id: 'REQ-900', kind: 'FR', text: 'старое', status: 'planned', capability: 'владелец видит старое', updatedAt: old },
     { id: 'REQ-901', kind: 'FR', text: 'свежее', status: 'planned', capability: 'владелец видит свежее', updatedAt: fresh },
-    { id: 'REQ-902', kind: 'FR', text: 'доказано', status: 'proven', capability: 'владелец видит доказанное', updatedAt: old },
-  ] }, human: HUMAN })
+    { id: 'REQ-902', kind: 'FR', text: 'доказано', acceptance: ['владелец видит доказанное'], status: 'unverified', source: ownerDocument(cwd), capability: 'владелец видит доказанное', updatedAt: old },
+  ], trace: [{ requirementId: 'REQ-902', status: 'planned', tasks: [{ taskId: 'TASK-902', evidence: [] }] }] }, human: HUMAN })
+  assert.equal(seeded.ok, true, seeded.message)
+  // A proven row cannot be typed: it is proved by one independent measured run, in one revision.
+  const proved = s.upsert(cwd, { initiative: 'b13', expectedRev: seeded.rev, proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-902' }), requirementId: 'REQ-902' }], patch: { requirements: seeded.record.requirements.map((row) => row.id === 'REQ-902' ? { ...row, status: 'proven' } : row) } })
+  assert.equal(proved.ok, true, proved.message)
   const result = s.archiveStale(cwd, new Date())
   assert.equal(result.ok, true)
   assert.deepEqual(result.archived.map((row) => row.id), ['REQ-900'])

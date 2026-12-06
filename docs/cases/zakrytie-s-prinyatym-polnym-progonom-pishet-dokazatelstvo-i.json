@@ -4,7 +4,7 @@
   "title": "Закрытие с принятым полным прогоном пишет доказательство и подтверждает требование",
   "requirement": "Закрытие задачи с принятым полным прогоном пишет в trace[].tasks[].evidence объект {runId, build:{kind,hash}, finishedAt, exitCode, caseId, coveredCriterionIds} и только тогда переводит требование в proven; отказанное закрытие ничего не пишет.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b1/ac1-evidence-on-close.test.mjs",
@@ -46,9 +46,9 @@
   "realism": "Подтверждённый контракт ARCH-EVIDENCE-1/ARCH-STATUS-1, путь закрытия задачи и путь долга; кейс воспроизводит публичное закрытие задачи с прогоном, который библиотека кейсов уже приняла.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:20:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:16:04.299Z",
-  "updatedAt": "2026-12-02T19:17:15.993Z",
+  "updatedAt": "2026-12-06T16:05:47.100Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -72,6 +72,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:47.100Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -219,5 +226,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.100Z",
+    "changedFiles": [
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
   }
 }

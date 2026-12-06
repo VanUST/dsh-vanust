@@ -324,6 +324,19 @@ function verificationOf(value) {
 }
 
 /**
+ * CT-INDEPENDENCE: the preset RECORDED on the task that changed the product. It is handed to the
+ * Analysis Record with the run references, so the record's provenance verdict compares the case
+ * author and runner against the session that did the work. A row with a role and no preset leaves
+ * it unknown, and the case library then refuses: an unknown implementer is not an independent one.
+ * Inline (and role-less) work is the owner's own, and the owner is the orchestrator.
+ */
+function implementerPresetOf(task) {
+  if (task === null || typeof task !== 'object') return ''
+  if (typeof task.preset === 'string' && task.preset.trim() !== '') return task.preset.trim()
+  return task.inline === true || typeof task.role !== 'string' || task.role.trim() === '' ? 'orchestrator' : ''
+}
+
+/**
  * Acceptance criteria with STABLE ids.
  *
  * The id is what a case names (`criterionId`) and what the close counts, so it must survive an
@@ -402,6 +415,24 @@ function assignmentOf(task) {
   return { role: null, preset: null, inline: task?.inline === true }
 }
 
+/**
+ * The measured route of the child that works a task: `{ provider, model, reasoningEffort? }`,
+ * or null when the value is not a route.
+ *
+ * THE ROUTE IS A MEASUREMENT, NOT AN EDITABLE FIELD. The orchestrator writes it from the child
+ * session's `request/header`; `task_update` deliberately does not copy it, so no model can type
+ * a route the machine never ran. The reasoning effort stays absent when the adapter defaulted
+ * it: that is the adapter's default, not a budget the machine chose, and the panel says so.
+ */
+function routeOf(value) {
+  if (value === null || typeof value !== 'object') return null
+  const provider = typeof value.provider === 'string' ? value.provider.trim().slice(0, 80) : ''
+  const model = typeof value.model === 'string' ? value.model.trim().slice(0, 120) : ''
+  if (provider === '' || model === '') return null
+  const effort = typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim().slice(0, 40) : ''
+  return { provider, model, ...(effort === '' ? {} : { reasoningEffort: effort }) }
+}
+
 /** A priority the schema accepts, or `normal`. */
 /** Paths changed from a commit to the working tree, including untracked non-ignored files. */
 function worktreePaths(cwd, base) {
@@ -471,12 +502,28 @@ function gitHead(cwd) {
   }
 }
 
+/**
+ * THE BASELINE IS BOUNDED. It exists to tell a row's own change from dirt that was already there,
+ * and the exact map costs one hash per dirty file. In a worktree with thousands of uncommitted
+ * files that is ~1.8 MB per row: 826 rows made `.dsh/taskboard.json` larger than V8's maximum
+ * string (~512 MB) and the board stopped loading (incident 2026-12-06). Above the cap the field is
+ * omitted and the close falls back to the coarse `git-base` measure, still filtered by the row's
+ * own scope - the same answer for every reasonable row, and a board that stays small.
+ */
+const MAX_BASELINE_ENTRIES = 200
+const MAX_BASELINE_BYTES = 64 * 1024
+
 /** Base commit and the content of already-dirty files, recorded at row creation. */
 function startBase(cwd) {
   const base = gitHead(cwd)
   if (base === null) return {}
   const baseline = dirtyBaseline(cwd, base)
-  return { baseCommit: base, ...(baseline === null ? {} : { baseline }) }
+  if (baseline === null) return { baseCommit: base }
+  const entries = Object.keys(baseline).length
+  if (entries > MAX_BASELINE_ENTRIES || Buffer.byteLength(JSON.stringify(baseline), 'utf8') > MAX_BASELINE_BYTES) {
+    return { baseCommit: base }
+  }
+  return { baseCommit: base, baseline }
 }
 
 function priorityOf(value) {
@@ -1540,7 +1587,7 @@ function annotateAgents(board, staleAfterMs = STALE_AFTER_MS) {
  */
 const ROWS_FILE = 'taskboard.rows.json'
 /** The fields the panel renders: the card, the list row and the filter all read only these. */
-const ROW_FIELDS = ['id', 'chatId', 'title', 'status', 'role', 'preset', 'inline', 'priority', 'class', 'changeClass', 'baseCommit', 'severity', 'classBy', 'checkpoint', 'break', 'owner', 'reason', 'childSessionIds', 'revision', 'updatedAt']
+const ROW_FIELDS = ['id', 'chatId', 'title', 'status', 'role', 'preset', 'route', 'inline', 'priority', 'class', 'changeClass', 'baseCommit', 'severity', 'classBy', 'checkpoint', 'break', 'owner', 'reason', 'childSessionIds', 'revision', 'updatedAt']
 
 /** The panel's projection of one board: a valid JSON document, one row per line. */
 function rowsText(board) {
@@ -2093,6 +2140,11 @@ function createService(config, logger, hooks = {}) {
     const declaredClass = CHANGE_CLASSES.includes(task.changeClass) ? task.changeClass : ''
     if (declaredClass !== '') {
       const measured = typeof hooks.classifyChange === 'function' ? hooks.classifyChange(task, cwd) : undefined
+      // A MEASUREMENT THAT REFUSES TO GUESS IS A REFUSAL, NOT A CLASS. An empty scope names
+      // itself here instead of being turned into a heavier class read off the whole tree.
+      if (measured?.refusal !== undefined) {
+        return { ...measured.refusal, declared: declaredClass, actual: measured.class, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [], task }
+      }
       const actualClass = measured?.class
       const rank = (value) => CHANGE_CLASSES.indexOf(value)
       if (CHANGE_CLASSES.includes(actualClass) && rank(actualClass) > rank(declaredClass)) {
@@ -2107,8 +2159,11 @@ function createService(config, logger, hooks = {}) {
     // refused close changes neither the record nor the row.
     const runs = Array.isArray(next.runs) ? next.runs : []
     const analysis = typeof hooks.recordEvidence === 'function' ? hooks.recordEvidence : undefined
+    // THE IMPLEMENTER TRAVELS WITH THE RUNS (CT-INDEPENDENCE): the record needs to know which
+    // preset did the work, and the row is the only place that fact is recorded.
+    const implementerPreset = implementerPresetOf(task)
     if (analysis !== undefined && runs.length > 0) {
-      const admission = analysis(cwd, { taskId: task.id, runs, dryRun: true })
+      const admission = analysis(cwd, { taskId: task.id, runs, implementerPreset, dryRun: true })
       if (admission !== undefined && admission.ok === false) return { ...admission, task }
     }
     const { interrupted, errors, skipped, gone } = interruptChildren(task, input?.parentSessionId, board)
@@ -2118,7 +2173,7 @@ function createService(config, logger, hooks = {}) {
     // requirement, task, caseId and runId) instead of losing the proof.
     let evidence
     if (analysis !== undefined && runs.length > 0) {
-      evidence = analysis(cwd, { taskId: task.id, runs })
+      evidence = analysis(cwd, { taskId: task.id, runs, implementerPreset })
       if (evidence !== undefined && evidence.ok === false) return { ...evidence, task }
     }
     const recorded = JSON.stringify(next) !== JSON.stringify(task.result ?? {})
@@ -2180,6 +2235,7 @@ function createService(config, logger, hooks = {}) {
   const summary = (task) => {
     const assignment = assignmentOf(task)
     const live = withLiveChildren(task)
+    const route = routeOf(task.route)
     return {
       id: task.id,
       chatId: chatOf(task),
@@ -2198,6 +2254,9 @@ function createService(config, logger, hooks = {}) {
       ...(task.classBy === undefined ? {} : { classBy: task.classBy }),
       ...(task.checkpoint === undefined ? {} : { checkpoint: task.checkpoint }),
       ...(task.break === undefined ? {} : { break: task.break }),
+      // The route last measured from the child's request header; absent on a row that never
+      // had one, which the panel draws as "not measured" rather than as a guess.
+      ...(route === null ? {} : { route }),
       owner: task.owner?.label ?? null,
       reason: typeof task.reason === 'string' && task.reason !== '' ? task.reason : null,
       childSessionIds: task.childSessionIds ?? [],
@@ -2747,6 +2806,16 @@ function createService(config, logger, hooks = {}) {
           delete task.inline
         }
         if (typeof patch.preset === 'string' && patch.preset.trim() !== '') task.preset = patch.preset.trim().slice(0, 80)
+        // THE ROUTE IS WRITTEN BY THE SESSION FEED, NOT BY A FORM. The caller must SAY it
+        // measured (`measured: true`, passed by the orchestrator's `request/header` listener):
+        // `task_update` does not copy the key, and the command/batch path forces the flag off,
+        // so a model or a hand-built command cannot claim a route the machine never ran. A value
+        // that is not a route clears the row back to "not measured" instead of half a route.
+        if (patch.route !== undefined && input?.measured === true) {
+          const route = routeOf(patch.route)
+          if (route === null) delete task.route
+          else task.route = route
+        }
         // The link between a row and its cases. An empty list is a real value: it says the task
         // owes no case, which is different from a row written before the field existed.
         if (patch.caseIds !== undefined) task.caseIds = caseIdsOf(patch.caseIds)
@@ -2866,7 +2935,12 @@ function createService(config, logger, hooks = {}) {
         task.updatedAt = now()
         const origin = input?.scope === 'workspace' && chatId !== '' && chatOf(task) !== chatId ? `[from chat ${chatId}] ` : ''
         timeline(task, 'note', input?.actor === 'human' ? 'human' : 'orchestrator', (origin + text).slice(0, 1000), {}, timelineLimit)
-        return { changed: true, value: { ok: true, task } }
+        // A NOTE CONFIRMS ITSELF, NOT THE WHOLE ROW. The full task (history, baseline, every field)
+        // is what task_get is for; answering with it made one note cost 1.8 MB on a long row.
+        return {
+          changed: true,
+          value: { ok: true, id: task.id, revision: task.revision, status: task.status, updatedAt: task.updatedAt, note: text },
+        }
       })
     },
     /** Link one child session and move the task active. */
@@ -2912,6 +2986,10 @@ function createService(config, logger, hooks = {}) {
           timeline(other, 'note', 'orchestrator', `Child session ${childId} was handed to task ${task.id}; this task no longer owns it and cannot stop it`, { sessionId: childId }, timelineLimit)
           movedFrom.push(other.id)
         }
+        // A ROUTE DESCRIBES ONE CHILD SESSION. A task that now runs a different child has
+        // measured nothing about the new one yet; keeping the old model on the row would claim
+        // a route nobody ran. Re-linking the SAME session keeps it: that route is still its own.
+        if (!task.childSessionIds.includes(childId) && task.route !== undefined) delete task.route
         if (!task.childSessionIds.includes(childId)) task.childSessionIds.push(childId)
         const agent = (board.agents ?? []).find((entry) => entry.sessionId === childId)
         if (agent !== undefined) {
@@ -3633,7 +3711,10 @@ function createService(config, logger, hooks = {}) {
         if (current === undefined) return { ok: false, code: 'not_found' }
         if (current.revision !== op.expectedRevision) return { ok: false, code: 'stale', task: current }
       }
-      if (kind === 'update') return this.update(cwd, { ...op, chatId, actor })
+      // THE ROUTE IS A MEASUREMENT, NOT AN OP FIELD. A batch/command op is caller-authored JSON,
+      // so the flag that unlocks a route write is forced off here: only the orchestrator's
+      // session listener (a direct service call) may claim one.
+      if (kind === 'update') return this.update(cwd, { ...op, chatId, actor, measured: false })
       if (kind === 'note') return this.note(cwd, { ...op, chatId, actor })
       if (kind === 'link') return this.linkChild(cwd, { ...op, chatId, actor })
       if (kind === 'pause') return this.pause(cwd, { ...op, chatId, parentSessionId: actorSessionId, actor })
@@ -4027,42 +4108,86 @@ export function apply(ctx, config = {}) {
       if (state === null || state === undefined || typeof state.journal !== 'function') return undefined
       return state.journal({ code: 'owner_status_override', by: 'human', ...event })
     },
-    // THE CLASS AT CLOSE comes from the same classifier the delegation used; the optional
-    // service keeps the board free of a second list of contract/data paths.
+    /**
+     * THE CLASS AT CLOSE comes from the same classifier the delegation used; the optional
+     * service keeps the board free of a second list of contract/data paths.
+     *
+     * WHAT IS MEASURED IS THIS ROW'S WORK, NOT THE WORKTREE. The diff against `baseCommit` is
+     * narrowed to files inside the declared scope; when the row recorded a baseline, the files
+     * whose bytes differ from it are the only ones the row changed, so an out-of-scope edit of
+     * this row still raises the class while a file that was already dirty when the row started
+     * (another task's work) is ignored. Without a baseline - a very dirty tree drops it past the
+     * cap - only the scope can attribute a file: in-scope changes set the class, anything outside
+     * cannot raise it, and the row still cannot claim L0 after changing something. An empty scope
+     * is a NAMED outcome (`scope_required`), never a silent L2 read off the whole tree.
+     */
     classifyChange(task, cwd) {
       try {
         const provider = ctx.get('changeClass')
         if (provider === undefined || provider === null || typeof provider.classify !== 'function') return undefined
-        // THE ACTUAL DIFF FIRST. A recorded baseCommit makes the close compare HEAD with the
-        // commit the row started from; the claimed scope is the fallback and its source is
-        // reported, so the refusal says how it was measured.
         const base = typeof task?.baseCommit === 'string' ? task.baseCommit : ''
-        if (base !== '') {
-          const paths = worktreePaths(cwd, base)
-          if (paths !== null) {
-            // ONLY WHAT THIS ROW CHANGED. The baseline hashes the files that were already dirty
-            // when the row was created; an untouched dirty file is someone else's work and must
-            // not turn this close into L2. A missing baseline is the old, coarse measure.
-            const baseline = task?.baseline !== null && typeof task?.baseline === 'object' ? task.baseline : null
-            const files = baseline === null
-              ? paths
-              : paths.filter((path) => !Object.prototype.hasOwnProperty.call(baseline, path) || hashOfFile(cwd, path) !== baseline[path])
-            // THE TASK'S OWN FILES, NOT THE WHOLE TREE. A foreign package.json (or state/doc
-            // path) changed in the same worktree turned every L1 row into a false L2. When the
-            // row names no concrete scope the old whole-worktree measure is kept, so an honest
-            // L2 is not lost.
-            const own = taskScopePaths(task?.scope)
-            const scoped = own.length === 0 ? files : files.filter((path) => own.some((entry) => pathInScope(path, entry)))
-            const source = baseline === null ? 'git-base' : 'git-baseline'
-            // THE FLOOR. The scope filter keeps a foreign L2 from turning a scoped L1 row into a
-            // false mismatch, but a row that changed a file OUTSIDE its declared scope cannot
-            // still claim L0: two changed files are at least L1, and the refusal names all of them.
-            const measured = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
-            const actual = measured === 'L0' && files.length > scoped.length ? 'L1' : measured
-            return { class: actual, source, baseCommit: base, files, ignored: paths.length - scoped.length }
+        // No recorded base, or git cannot answer: the claimed scope is the fallback and its
+        // source is reported, so the refusal says how it was measured.
+        const fromScope = () => ({ class: provider.classify({ scope: task?.scope, files: task?.scope }), source: 'scope', baseCommit: base || null, files: Array.isArray(task?.scope) ? task.scope : [] })
+        if (base === '') return fromScope()
+        const paths = worktreePaths(cwd, base)
+        if (paths === null) return fromScope()
+        const baseline = task?.baseline !== null && typeof task?.baseline === 'object' ? task.baseline : null
+        // THE FILES THIS ROW CHANGED. With a baseline that is every file whose bytes moved since
+        // the row started; without one no file can be attributed beyond the declared scope.
+        const changed = baseline === null
+          ? null
+          : paths.filter((path) => !Object.prototype.hasOwnProperty.call(baseline, path) || hashOfFile(cwd, path) !== baseline[path])
+        const own = taskScopePaths(task?.scope)
+        if (own.length === 0) {
+          // AN EMPTY SCOPE IS A NAMED RESULT, NEVER A WHOLE-TREE L2. A baseline attributes the
+          // work, so those files are measured and the missing scope is named; with no baseline
+          // nothing can be attributed, and a dirty tree is refused by name instead of being read
+          // as if every changed file were this row's (the false L2 this task exists to remove).
+          if (changed !== null) {
+            return {
+              class: changed.length > 0 ? provider.classify({ files: changed }) : 'L0',
+              source: 'scope-empty',
+              baseCommit: base,
+              files: changed,
+              ignored: paths.length - changed.length,
+            }
+          }
+          if (paths.length === 0) {
+            return { class: 'L0', source: 'scope-empty', baseCommit: base, files: [], ignored: 0 }
+          }
+          return {
+            class: 'L1',
+            source: 'scope-empty',
+            baseCommit: base,
+            files: [],
+            ignored: paths.length,
+            refusal: {
+              ok: false,
+              code: 'scope_required',
+              message: `task "${task.id}" names no path in its scope and the worktree differs from ${base.slice(0, 12)}; the board will not guess which changed files are the task's. Declare the scope (task_update scope) so the class is measured over the task's own files.`,
+            },
           }
         }
-        return { class: provider.classify({ scope: task?.scope, files: task?.scope }), source: 'scope', baseCommit: base || null, files: Array.isArray(task?.scope) ? task.scope : [] }
+        if (changed === null) {
+          // ONLY THE SCOPE CAN ATTRIBUTE FILES. The baseline was dropped (the dirty tree was
+          // past its cap), so files outside the scope are foreign: they cannot turn this row
+          // into L2, but a row that changed anything cannot claim L0 either.
+          const scoped = paths.filter((path) => own.some((entry) => pathInScope(path, entry)))
+          const measured = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
+          const actual = measured === 'L0' && paths.length > scoped.length ? 'L1' : measured
+          return { class: actual, source: 'git-base', baseCommit: base, files: scoped, ignored: paths.length - scoped.length }
+        }
+        // THE BASELINE ATTRIBUTES. In-scope files set the class; a file this row changed OUTSIDE
+        // its scope still raises it - writing outside the declared scope is not a lighter change
+        // - while files that were already dirty stay out of the measure.
+        const scoped = changed.filter((path) => own.some((entry) => pathInScope(path, entry)))
+        const outside = changed.filter((path) => !own.some((entry) => pathInScope(path, entry)))
+        const scopedClass = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
+        const outsideClass = outside.length > 0 ? provider.classify({ files: outside }) : 'L0'
+        const rank = (value) => CHANGE_CLASSES.indexOf(value)
+        const actual = rank(outsideClass) > rank(scopedClass) ? outsideClass : scopedClass
+        return { class: actual, source: 'git-baseline', baseCommit: base, files: changed, ignored: paths.length - changed.length, outside: outside.length }
       } catch {
         return undefined
       }
@@ -4176,8 +4301,7 @@ export function apply(ctx, config = {}) {
         verification = verificationOf(task.verification)
         criteria = Array.isArray(task.criteria) ? task.criteria : []
         if (verification === 'proof' || verification === 'case') return undefined
-        if (typeof task.preset === 'string' && task.preset.trim() !== '') implementerPreset = task.preset.trim()
-        else if (task.inline === true || typeof task.role !== 'string' || task.role.trim() === '') implementerPreset = 'orchestrator'
+        implementerPreset = implementerPresetOf(task) || undefined
         // THE ROW OWNS THE LINK. An array (even an empty one) is passed as the truth about which
         // cases this task owes; an absent field is a row written before the link existed, and the
         // case library falls back to its scan by linkedTaskId.
@@ -4245,7 +4369,7 @@ export function apply(ctx, config = {}) {
      * and never turns text into evidence. Without the analysis row this is a no-op, so a
      * composition that keeps board-only tasks behaves exactly as before.
      */
-    recordEvidence(cwd, { taskId, runs, dryRun } = {}) {
+    recordEvidence(cwd, { taskId, runs, dryRun, implementerPreset } = {}) {
       let analysis
       try {
         analysis = ctx.get('analysis')
@@ -4254,7 +4378,7 @@ export function apply(ctx, config = {}) {
       }
       if (analysis === undefined || analysis === null || typeof analysis.recordEvidence !== 'function') return undefined
       try {
-        return analysis.recordEvidence(cwd, { taskId, runs, ...(dryRun === true ? { dryRun: true } : {}) })
+        return analysis.recordEvidence(cwd, { taskId, runs, ...(typeof implementerPreset === 'string' && implementerPreset !== '' ? { implementerPreset } : {}), ...(dryRun === true ? { dryRun: true } : {}) })
       } catch (error) {
         return { ok: false, code: 'evidence_unreadable', message: `the Analysis Record could not be read: ${error instanceof Error ? error.message : String(error)}` }
       }
@@ -4494,7 +4618,7 @@ export function apply(ctx, config = {}) {
 
   ctx.tools.register(defineTool({
     name: 'task_note',
-    description: 'Append one note to a task timeline without changing its structured fields.',
+    description: 'Append one note to a task timeline without changing its structured fields. Answers with a compact confirmation (id, revision, status, updatedAt, the note), not the whole task: read the full row with task_get when you need it.',
     parameters: {
       id: { type: 'string', required: true, description: 'Task id.' },
       text: { type: 'string', required: true, description: 'The note.' },

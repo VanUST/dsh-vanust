@@ -4,7 +4,7 @@
   "title": "Один прогон покрывает NFR-4: потеря C1, перезапуск и два писателя",
   "requirement": "Один прогон покрывает NFR-4: обрыв процесса не теряет подтверждённую строку (сценарий C1), перезапуск восстанавливает открытые и не восстанавливает закрытые, одновременные писатели не теряют подтверждённую строку.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b4/nfr4-batch.test.mjs",
@@ -63,9 +63,9 @@
   "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: repro-export-loss.mjs, repro-panel-projection.mjs и held-crash-concurrency.mjs на одноразовой копии продукта.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T19:34:00.000Z",
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-02T19:33:15.017Z",
-  "updatedAt": "2026-12-02T19:33:30.563Z",
+  "updatedAt": "2026-12-06T16:05:46.839Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -82,6 +82,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.839Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: reports/c1/repro-export-loss.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/held-crash-concurrency.mjs, reports/c1/flood-writer.mjs, plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -202,5 +209,16 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.839Z",
+    "changedFiles": [
+      "reports/c1/repro-export-loss.mjs",
+      "reports/c1/repro-panel-projection.mjs",
+      "reports/c1/held-crash-concurrency.mjs",
+      "reports/c1/flood-writer.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: reports/c1/repro-export-loss.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/held-crash-concurrency.mjs, reports/c1/flood-writer.mjs, plugins/taskboard/taskboard.mjs"
   }
 }

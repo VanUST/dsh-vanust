@@ -190,17 +190,72 @@ function runStateOf(run) {
   return 'failed'
 }
 
-function rowOf(pair, record, state, reason) {
+/**
+ * The criteria of one analysis requirement: explicit ids when the record carries them, otherwise
+ * the acceptance list read by position (AC-1, AC-2, ...). The same rule as criteriaOf() in the
+ * analysis store; the matrix cannot import it (the plugins are installed as separate packages),
+ * so it lives here for the row it draws, and the record stays the only source.
+ *
+ * EXPORTED for the plan projection (views.mjs): plan.json counts the criteria and the coverage it
+ * reports beside them, so the two projections cannot disagree about what a requirement declares.
+ */
+export function criteriaOfRaw(requirement) {
+  const explicit = Array.isArray(requirement?.criteria)
+    ? requirement.criteria.filter((entry) => entry !== null && typeof entry === 'object' && !Array.isArray(entry))
+    : []
+  if (explicit.length > 0) {
+    return explicit.map((entry, at) => ({
+      id: typeof entry.id === 'string' && entry.id !== '' ? entry.id : 'AC-' + (at + 1),
+      text: typeof entry.text === 'string' ? entry.text : '',
+    }))
+  }
+  return (Array.isArray(requirement?.acceptance) ? requirement.acceptance : [])
+    .filter((text) => typeof text === 'string' && text.trim() !== '')
+    .map((text, at) => ({ id: 'AC-' + (at + 1), text: text.trim() }))
+}
+
+/**
+ * The criterion ids a case covers, from the case record or its last measured run. Exported with
+ * criteriaOfRaw so the plan's covered count is read by the same rule as the matrix.
+ */
+export function coveredIdsOf(record) {
+  const fromRecord = Array.isArray(record?.coveredCriterionIds) ? record.coveredCriterionIds : []
+  const legacy = typeof record?.criterionId === 'string' && record.criterionId !== '' ? [record.criterionId] : []
+  const fromRun = Array.isArray(lastRunOf(record)?.coveredCriterionIds) ? lastRunOf(record).coveredCriterionIds : []
+  const ids = [...fromRecord, ...legacy, ...fromRun].filter((id) => typeof id === 'string' && id !== '')
+  return [...new Set(ids)]
+}
+
+/**
+ * @param linkedOnly - For a 'criterion link' row: the ids this case may credit to THIS pair (the
+ *   unambiguous criteria the pair declares). A shared id such as AC-1 is not among them, so the
+ *   row cannot report it as covered. `null` means the case is bound to this pair itself.
+ */
+function rowOf(pair, record, state, reason, meta, linkedOnly = null) {
   const run = record === null ? null : lastRunOf(record)
+  const allCoveredIds = record === null ? [] : coveredIdsOf(record)
+  const coveredIds = linkedOnly === null ? allCoveredIds : allCoveredIds.filter((id) => linkedOnly.has(id))
+  const covered = new Set(coveredIds)
+  const caseId = record === null ? '' : String(record.id ?? '')
   return {
     initiative: pair.initiative,
     requirementId: pair.requirementId,
-    case: record === null ? '' : String(record.id ?? ''),
+    case: caseId,
     state,
     run: run === null ? '' : run.runId,
     runState: runStateOf(run),
     fingerprint: run === null ? 'unknown' : (runFingerprint(run)?.hash ?? 'unknown'),
     reason,
+    // CT-CRITERIA (ARCH-LINKS-1): every criterion of the requirement, whether this row's case
+    // covers it, and the decision ids of the record that named the requirement.
+    criteria: (meta?.criteria ?? []).map((criterion) => ({
+      id: criterion.id,
+      text: criterion.text,
+      covered: covered.has(criterion.id),
+      case: covered.has(criterion.id) ? caseId : '',
+    })),
+    coveredCriterionIds: coveredIds,
+    decisions: [...(meta?.decisions ?? [])],
   }
 }
 
@@ -233,6 +288,11 @@ function linkOf(record, pairs, mirrors) {
 export function coverageProjection(input, options = {}) {
   const requirements = []
   const pairs = new Map()
+  // Per pair: the requirement's criteria and the decisions of the record that name it.
+  const meta = new Map()
+  // Criterion id -> the pairs that declare it. A name declared by two pairs (a shared AC-1) is
+  // ambiguous and links nothing.
+  const criterionOwners = new Map()
   for (const record of Array.isArray(input?.analysis) ? input.analysis : []) {
     for (const raw of Array.isArray(record?.requirements) ? record.requirements : []) {
       const requirementId = raw !== null && typeof raw === 'object' && typeof raw.id === 'string' ? raw.id : ''
@@ -242,6 +302,17 @@ export function coverageProjection(input, options = {}) {
       const pair = { initiative: String(record.id), requirementId }
       pairs.set(key, pair)
       requirements.push(pair)
+      const criteria = criteriaOfRaw(raw)
+      meta.set(key, {
+        criteria,
+        decisions: (Array.isArray(record?.decisions) ? record.decisions : [])
+          .filter((decision) => Array.isArray(decision?.requirementIds) && decision.requirementIds.includes(requirementId))
+          .map((decision) => String(decision.id)),
+      })
+      for (const criterion of criteria) {
+        if (!criterionOwners.has(criterion.id)) criterionOwners.set(criterion.id, new Set())
+        criterionOwners.get(criterion.id).add(key)
+      }
     }
   }
   requirements.sort((left, right) => left.initiative.localeCompare(right.initiative) || left.requirementId.localeCompare(right.requirementId))
@@ -269,12 +340,42 @@ export function coverageProjection(input, options = {}) {
   const rows = []
   for (const pair of requirements) {
     const key = pairKey(pair.initiative, pair.requirementId)
+    const pairMeta = meta.get(key)
     const records = (bound.get(key) ?? []).slice().sort((left, right) => String(left.id).localeCompare(String(right.id)))
     const active = records.filter((record) => !CLOSED.has(String(record.status ?? 'unverified')))
     const history = records.filter((record) => CLOSED.has(String(record.status ?? '')))
-    if (active.length === 0) rows.push(rowOf(pair, null, 'uncovered', 'no active case'))
-    for (const record of active) rows.push(rowOf(pair, record, String(record.status ?? 'unverified'), ''))
-    for (const record of history) rows.push(rowOf(pair, record, 'history: ' + String(record.status), 'retired case'))
+    if (active.length === 0) rows.push(rowOf(pair, null, 'uncovered', 'no active case', pairMeta))
+    for (const record of active) rows.push(rowOf(pair, record, String(record.status ?? 'unverified'), '', pairMeta))
+    for (const record of history) rows.push(rowOf(pair, record, 'history: ' + String(record.status), 'retired case', pairMeta))
+  }
+
+  // CT-CRITERIA (ARCH-LINKS-1): a case may name criteria of the OTHER pair (a shared suite that
+  // measures another requirement). Each such criterion id gives that pair a row with the reason
+  // 'criterion link' - but only when the id is declared by exactly one pair. An id declared by
+  // two pairs (a shared AC-1) says nothing about which pair the case measured.
+  const linked = new Set()
+  for (const [key, records] of bound) {
+    for (const record of records) {
+      if (CLOSED.has(String(record.status ?? ''))) continue
+      // ONE ROW PER FOREIGN PAIR, CREDITING ONLY THE UNAMBIGUOUS IDS THAT PAIR DECLARES. The row's
+      // criteria come from the pair, so the set that links it must filter them too: a case naming
+      // AC-1 (shared by two pairs) and X-9 (R-3's own) links R-3 through X-9 alone.
+      const credits = new Map()
+      for (const criterionId of coveredIdsOf(record)) {
+        const owners = criterionOwners.get(criterionId)
+        if (owners === undefined || owners.size !== 1) continue
+        const [owner] = owners
+        if (owner === key) continue
+        if (!credits.has(owner)) credits.set(owner, new Set())
+        credits.get(owner).add(criterionId)
+      }
+      for (const [owner, ids] of credits) {
+        const linkKey = owner + '|' + String(record.id ?? '')
+        if (linked.has(linkKey)) continue
+        linked.add(linkKey)
+        rows.push(rowOf(pairs.get(owner), record, 'covered', 'criterion link', meta.get(owner), ids))
+      }
+    }
   }
 
   return {

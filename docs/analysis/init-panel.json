@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-panel",
-  "rev": 17,
+  "rev": 20,
   "status": "ready",
   "createdAt": "2026-12-02T17:40:46.899Z",
-  "updatedAt": "2026-12-03T18:47:40.499Z",
+  "updatedAt": "2026-12-05T20:25:37.059Z",
   "updatedBy": "agent",
   "title": "INIT-PANEL: панель состояния показывает требования, долг, план и расхождение по новой модели",
   "requestedSolution": "Переделать панель состояния по проекту reports/panel-review-2026-12-02.md и решениям владельца: экран требований по записи анализа с четырьмя ответами; правка через сервис записи анализа; долг с причиной и сроком; план по статусу и долгу; отдельный раздел расхождения; неизвестное как неизвестное; подписи английские, содержание на языке автора.",
@@ -164,6 +164,7 @@
         "C-PANEL"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "панель становится вызывающим сервиса записи анализа; писатель требования остаётся один — сервис записи анализа"
     },
     {
@@ -174,6 +175,7 @@
         "C-PANEL"
       ],
       "change": "additive",
+      "register": "behaviour",
       "description": "элемент долга в проекции несёт status, tier и expiresAt, а сама проекция — nextExpiry"
     }
   ],
@@ -325,6 +327,18 @@
               ]
             }
           ]
+        },
+        {
+          "taskId": "task-mxauemd5-jetqht",
+          "role": "TESTER",
+          "at": "2026-12-05T20:06:10.516Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxav3jor-iyb85g",
+          "role": "TESTER",
+          "at": "2026-12-05T20:25:37.059Z",
+          "evidence": []
         }
       ]
     },
@@ -431,6 +445,18 @@
               ]
             }
           ]
+        },
+        {
+          "taskId": "task-mxauemd5-jetqht",
+          "role": "TESTER",
+          "at": "2026-12-05T20:06:10.516Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxav3jor-iyb85g",
+          "role": "TESTER",
+          "at": "2026-12-05T20:25:37.059Z",
+          "evidence": []
         }
       ]
     },
@@ -523,6 +549,12 @@
               ]
             }
           ]
+        },
+        {
+          "taskId": "task-mxauemd5-jetqht",
+          "role": "TESTER",
+          "at": "2026-12-05T20:06:10.516Z",
+          "evidence": []
         }
       ]
     }
@@ -665,6 +697,30 @@
       "action": "evidence",
       "status": "ready",
       "summary": "evidence: odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-1, odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-2, odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-3; proven: init-panel/P-1, init-panel/P-2, init-panel/P-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-05T20:06:10.516Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxauemd5-jetqht -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-05T20:14:23.487Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxauemd5-jetqht -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-05T20:25:37.059Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxav3jor-iyb85g -> P-1, P-2"
     }
   ]
 }

@@ -129,8 +129,13 @@ const base = (overrides = {}) => ({
 
 test('architectConsultation is exported and finds an ARCH- decision', () => {
   assert.equal(typeof architectConsultation, 'function', 'architectConsultation is exported')
-  const service = { read: () => ({ ok: true, exists: true, record: { decisions: [{ id: 'D-1' }, { id: 'arch-2', decision: 'x' }] } }) }
-  assert.deepEqual(architectConsultation(service, '.', 'any'), { ok: true, decisionId: 'arch-2' })
+  const service = { read: () => ({ ok: true, exists: true, record: { decisions: [{ id: 'D-1' }, { id: 'arch-2', decision: 'x', requirementIds: ['R1'] }] } }) }
+  assert.deepEqual(architectConsultation(service, '.', 'any', ['R1']), { ok: true, decisionId: 'arch-2' })
+  // THE PREFIX IS NOT THE LINK: an ARCH- decision for another requirement settles other work.
+  const foreign = architectConsultation(service, '.', 'any', ['R2'])
+  assert.equal(foreign.ok, false)
+  assert.equal(foreign.code, 'architect_consult_required')
+  assert.match(String(foreign.message), /R2/)
 })
 
 test('an L2 change with architectureImpact and no ARCH- decision is refused before a task exists', async () => {
@@ -147,7 +152,7 @@ test('an L2 change with architectureImpact and no ARCH- decision is refused befo
 })
 
 test('the same L2 change passes when the record carries the architect decision', async () => {
-  const { calls, delegate } = harness({ decisions: [{ id: 'ARCH-1', decision: 'one seam, no second store', rationale: 'the ledger is the source', alternatives: ['a second store'] }] })
+  const { calls, delegate } = harness({ decisions: [{ id: 'ARCH-1', decision: 'one seam, no second store', rationale: 'the ledger is the source', alternatives: ['a second store'], requirementIds: ['R1'] }] })
   const result = await delegate(base({ changeClass: 'L2', architectureImpact: true }))
   assert.notEqual(result?.ok, false, JSON.stringify(result))
   assert.equal(calls.create.length, 1)
@@ -181,7 +186,7 @@ test('the flag decides, not the class: an omitted or low changeClass with archit
   assert.equal(l1?.code, 'architect_consult_required')
 
   // The same flag with the decision recorded passes, whatever the class says.
-  const consulted = harness({ decisions: [{ id: 'ARCH-7', decision: 'keep the seam', rationale: 'measured' }] })
+  const consulted = harness({ decisions: [{ id: 'ARCH-7', decision: 'keep the seam', rationale: 'measured', requirementIds: ['R1'] }] })
   const passed = await consulted.delegate(base({ architectureImpact: true }))
   assert.notEqual(passed?.ok, false, JSON.stringify(passed))
   assert.equal(consulted.calls.create.length, 1)
@@ -206,15 +211,23 @@ test('a real Analysis Record read by the real store refuses without an ARCH- dec
     mkdirSync(join(scratch, 'docs', 'analysis'), { recursive: true })
     const record = JSON.parse(readFileSync(join(cwd, 'docs', 'analysis', `${initiative}.json`), 'utf8'))
     const path = join(scratch, 'docs', 'analysis', `${initiative}.json`)
+    const requirementId = record.requirements[0].id
     record.decisions = [{ id: 'D-1', decision: 'a local choice', rationale: 'cheap' }]
     writeFileSync(path, JSON.stringify(record, null, 2))
-    const refused = architectConsultation(createService({}, { warn() {} }), scratch, initiative)
+    const refused = architectConsultation(createService({}, { warn() {} }), scratch, initiative, [requirementId])
     assert.equal(refused.ok, false)
     assert.equal(refused.code, 'architect_consult_required')
 
-    record.decisions = [{ id: 'ARCH-1', decision: 'the gate reads the record it already gates', rationale: 'one place, no new field', alternatives: ['a second config file'] }]
+    // An ARCH- decision that names ANOTHER requirement of the same record is not this delegation's.
+    const other = record.requirements[1]?.id ?? 'R-OTHER'
+    record.decisions = [{ id: 'ARCH-1', decision: 'another requirement', rationale: 'other work', requirementIds: [other] }]
     writeFileSync(path, JSON.stringify(record, null, 2))
-    const passed = architectConsultation(createService({}, { warn() {} }), scratch, initiative)
+    const foreign = architectConsultation(createService({}, { warn() {} }), scratch, initiative, [requirementId])
+    assert.equal(foreign.ok, false, 'an ARCH- decision for another requirement passed this delegation')
+
+    record.decisions = [{ id: 'ARCH-1', decision: 'the gate reads the record it already gates', rationale: 'one place, no new field', alternatives: ['a second config file'], requirementIds: [requirementId] }]
+    writeFileSync(path, JSON.stringify(record, null, 2))
+    const passed = architectConsultation(createService({}, { warn() {} }), scratch, initiative, [requirementId])
     assert.deepEqual(passed, { ok: true, decisionId: 'ARCH-1' })
   } finally {
     rmSync(scratch, { recursive: true, force: true })

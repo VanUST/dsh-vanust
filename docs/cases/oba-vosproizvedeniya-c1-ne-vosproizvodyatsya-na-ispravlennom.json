@@ -4,7 +4,7 @@
   "title": "Оба воспроизведения C1 не воспроизводятся на исправленном дереве",
   "requirement": "Оба воспроизведения C1 на одноразовой копии перестают воспроизводиться: victimInExport:true при journalRows больше exportRows до фикса, и rowsFileRows равно journalRows после перезапуска.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b4/ac4-both-c1-repros.test.mjs",
@@ -54,9 +54,9 @@
   "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: оба скрипта C1 запускаются на одной копии продукта.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:55:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:53:27.837Z",
-  "updatedAt": "2026-12-02T19:17:42.048Z",
+  "updatedAt": "2026-12-06T16:05:46.796Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -80,6 +80,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.796Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-export-loss.mjs, reports/c1/repro-panel-projection.mjs"
     }
   ],
   "evidence": {},
@@ -227,5 +234,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.796Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "reports/c1/repro-export-loss.mjs",
+      "reports/c1/repro-panel-projection.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-export-loss.mjs, reports/c1/repro-panel-projection.mjs"
   }
 }

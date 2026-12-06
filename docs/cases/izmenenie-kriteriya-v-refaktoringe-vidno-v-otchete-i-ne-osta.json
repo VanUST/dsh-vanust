@@ -4,7 +4,7 @@
   "title": "Изменение критерия в рефакторинге видно в отчёте и не остаётся доказанным",
   "requirement": "B18 AC-3: изменение критерия в рефакторинге видно в отчёте и не оставляет требование доказанным.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b18.mjs",
@@ -52,9 +52,9 @@
       "threshold": 13
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T19:42:19.945Z",
-  "updatedAt": "2026-12-03T19:42:39.306Z",
+  "updatedAt": "2026-12-06T16:05:46.659Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -71,6 +71,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.659Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
     }
   ],
   "evidence": {},
@@ -207,5 +214,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.659Z",
+    "changedFiles": [
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

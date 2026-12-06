@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 1,
+  "id": "prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk",
+  "title": "Прерванное ожидание задачи отвечает сразу, сообщение уходит работающему ребёнку",
+  "requirement": "REQ-355 (R-1) и REQ-356 (R-2) child-wait-control: владелец прерывает ожидание делегированной задачи, не останавливая ребёнка, и досылает работающему ребёнку сообщение, не запуская второго специалиста. Ожидание возвращает текущее состояние сразу после прерывания (state 'running', timedOut false, interrupted true, ответ без undefined), ребёнок продолжает работать и его результат читается, сообщение уходит работающему ребёнку и пишется в историю задания, а пустой текст и задание без работающего ребёнка получают названные отказы message_required и no_running_child, ничего не отправляя.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/cw-wait-control.mjs",
+  "runCommand": "node docs/cases/drivers/cw-wait-control.mjs",
+  "human": {
+    "what": "Ожидание делегированной задачи прерывается и доставляет сообщение работающему ребёнку.",
+    "why": "Сейчас task_wait висит до тайм-аута, а уточнение специалисту дослать нечем.",
+    "status": "измерено: 28 из 28 на текущем дереве; красный — на дереве HEAD без модуля",
+    "fromYou": "владелец: task_wait нельзя принудительно прервать или дослать сообщение — этот баг надо пофиксить"
+  },
+  "steps": [
+    "Драйвер импортирует waitForTask/waitValue/deliverWaitMessage из plugins/orchestrator/lib/child-wait.mjs; если модуля нет — одна проверка module-loads с причиной ERR_MODULE_NOT_FOUND и exit 1",
+    "CW-AC-1: AbortController прерывается через 100 мс, waitForTask вызван с timeoutMs 30000 и pollMs 1000; замеряется фактическое время ответа и поля state/timedOut/interrupted/waitedMs",
+    "CW-AC-2: после прерывания строка задания и ребёнок сверяются с исходными; затем ребёнок переводится в завершённые с результатом, повторное ожидание читает результат и evidence",
+    "Уже прерванный сигнал: waitForTask с signal.aborted = true и считающим sleep — 0 тиков сна, ответ быстрый, waitValue без undefined ни на одном уровне",
+    "CW-AC-3: задание с первым завершённым (c-done) и вторым работающим (c-live) ребёнком; deliverWaitMessage — send и note получают c-live и точный текст, ответ не содержит поле result",
+    "CW-AC-4: пустой и пробельный текст — message_required; задание без работающего ребёнка — no_running_child; в обоих случаях send и note не вызваны, новых детей не появилось",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 28 проверок, 0 провалов, exit 0: ожидание с сигналом, прерванным через 100 мс, отвечает за ~104 мс при потолке 30 с, state 'running', timedOut false, interrupted true, строка задания и ребёнок не изменены, а после завершения ребёнка его результат читается; уже прерванный сигнал отвечает за 0 тиков сна и без undefined в ответе; сообщение уходит второму, работающему ребёнку (c-live), а не завершённому (c-done), пишется заметкой в историю и не подменяет результат задания; пустой и пробельный текст дают message_required, задание без работающего ребёнка — no_running_child, и оба отказа ничего не отправляют. На дереве HEAD (8014bde) модуля plugins/orchestrator/lib/child-wait.mjs нет — драйвер падает с названной причиной `the wait control module is not there: ERR_MODULE_NOT_FOUND`.",
+  "fixture": "Подставные объекты драйвера: строка задания в памяти (get читает её на каждом тике), записывающий отправитель send(sessionId, text) и историограф note(sessionId, text). Живые сессии, сервер и дом не используются; временные каталоги драйвер не создаёт.",
+  "tags": [
+    "child-wait",
+    "task-wait",
+    "REQ-355",
+    "REQ-356"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "3ec52450fb69f1c6e9e1c01cee8c5e8cff3f0449f57eb3d5ea941bf2ec7cca58"
+    }
+  ],
+  "linkedTaskId": "task-mxc5ie00-tds5es",
+  "criterionId": "CW-AC-1",
+  "coveredCriterionIds": [
+    "CW-AC-1",
+    "CW-AC-2",
+    "CW-AC-3",
+    "CW-AC-4"
+  ],
+  "reqId": "REQ-355",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "c290d1c3df2df96c1325af2fb78aad2d0a2307012036ced9cc9fe72398676cc4",
+  "failsWhen": "Ожидание делегированной задачи висит до тайм-аута, не замечая прерывания (владелец может только остановить весь ход), или досланное сообщение уходит не работающему ребёнку, а завершённому либо теряется без названного отказа.",
+  "trigger": "waitForTask с AbortSignal, прерываемым через 100 мс, при работающем ребёнке и потолке 30 с; waitForTask с уже прерванным сигналом; deliverWaitMessage с непустым текстом при первом завершённом и втором работающем ребёнке; deliverWaitMessage с пустым текстом и с заданием без работающего ребёнка.",
+  "oracle": "docs/analysis/child-wait-control.json — R-1 (REQ-355) и R-2 (REQ-356), критерии CW-AC-1..4: прерванное ожидание отвечает сразу текущим состоянием (предел 1 с при потолке 30 с), ребёнок продолжает работу и результат читается, ответ без undefined, сообщение уходит работающему ребёнку и в историю задания, пустой текст и отсутствие работающего ребёнка — названные отказы без отправки.",
+  "realism": "Отчёт владельца в docs/analysis/child-wait-control.json (R-1.source, R-2.source): task_wait висит до 600 с и не видит прерывания, сообщение можно отправить только при старте; вызовы те же, что делает оркестратор из task_wait (plugins/orchestrator/orchestrator.mjs, exec.signal и ctx.subagents.sendMessage), а форма строки задания и детей взята из записи D-TASK/D-CHILD анализа.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T18:15:00.000Z",
+  "checks": [
+    {
+      "name": "все 28 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 28
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 5,
+  "createdAt": "2026-12-06T18:13:45.744Z",
+  "updatedAt": "2026-12-06T19:22:21.264Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T18:13:51.152Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T18:16:06.320Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T18:16:13.154Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T19:22:21.264Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc5u94l-45kqr-1",
+      "at": "2026-12-06T18:13:51.148Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc5ie00-tds5es"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 178,
+      "commandSha256": "7678f64f4516958f1d2121a8d2234dc7d1ebbf7415f9d159d9a5b8e674a33b4f",
+      "testHash": "c290d1c3df2df96c1325af2fb78aad2d0a2307012036ced9cc9fe72398676cc4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "0e684f871688e339395da1640486b6be2f2a2dd5ff165e3e0fefde4c6549e6ba"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5u94l-45kqr-1/stdout.log",
+      "stderr": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5u94l-45kqr-1/stderr.log",
+      "summary": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5u94l-45kqr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 29,
+        "pass": 28,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "CW-AC-1",
+        "CW-AC-2",
+        "CW-AC-3",
+        "CW-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 28 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 28,
+          "threshold": 28,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc5vv80-pb9o5-1",
+      "at": "2026-12-06T18:16:06.316Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc5ie00-tds5es"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 60066,
+      "commandSha256": "7678f64f4516958f1d2121a8d2234dc7d1ebbf7415f9d159d9a5b8e674a33b4f",
+      "testHash": "c290d1c3df2df96c1325af2fb78aad2d0a2307012036ced9cc9fe72398676cc4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "0e684f871688e339395da1640486b6be2f2a2dd5ff165e3e0fefde4c6549e6ba"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\cw-red-wrong",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/cw-red-wrong",
+      "head": "b4d549b38b7394b70d25dc7774d3106bc7a9b1b8",
+      "dirty": false,
+      "stdout": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5vv80-pb9o5-1/stdout.log",
+      "stderr": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5vv80-pb9o5-1/stderr.log",
+      "summary": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5vv80-pb9o5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 28,
+        "pass": 19,
+        "fail": 9
+      },
+      "coveredCriterionIds": [
+        "CW-AC-1",
+        "CW-AC-2",
+        "CW-AC-3",
+        "CW-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 28 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 19,
+          "threshold": 28,
+          "pass": false,
+          "reason": "19 is not >= 28"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 9,
+          "threshold": 0,
+          "pass": false,
+          "reason": "9 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc5xaq2-i65nq-1",
+      "at": "2026-12-06T18:16:13.151Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc5ie00-tds5es"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 156,
+      "commandSha256": "7678f64f4516958f1d2121a8d2234dc7d1ebbf7415f9d159d9a5b8e674a33b4f",
+      "testHash": "c290d1c3df2df96c1325af2fb78aad2d0a2307012036ced9cc9fe72398676cc4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "0e684f871688e339395da1640486b6be2f2a2dd5ff165e3e0fefde4c6549e6ba"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5xaq2-i65nq-1/stdout.log",
+      "stderr": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5xaq2-i65nq-1/stderr.log",
+      "summary": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5xaq2-i65nq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 28,
+        "pass": 28,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "CW-AC-1",
+        "CW-AC-2",
+        "CW-AC-3",
+        "CW-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 28 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 28,
+          "threshold": 28,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc8aciq-s79wm-1",
+      "at": "2026-12-06T19:22:21.260Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc5ie00-tds5es"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 173,
+      "commandSha256": "7678f64f4516958f1d2121a8d2234dc7d1ebbf7415f9d159d9a5b8e674a33b4f",
+      "testHash": "c290d1c3df2df96c1325af2fb78aad2d0a2307012036ced9cc9fe72398676cc4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3ec52450fb69f1c6e9e1c01cee8c5e8cff3f0449f57eb3d5ea941bf2ec7cca58"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc8aciq-s79wm-1/stdout.log",
+      "stderr": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc8aciq-s79wm-1/stderr.log",
+      "summary": "docs/cases/runs/prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc8aciq-s79wm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 28,
+        "pass": 28,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "CW-AC-1",
+        "CW-AC-2",
+        "CW-AC-3",
+        "CW-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 28 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 28,
+          "threshold": 28,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T18:16:06.320Z",
+    "runId": "mxc5vv80-pb9o5-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/cw-wait-control.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\cw-red-wrong",
+    "head": "b4d549b38b7394b70d25dc7774d3106bc7a9b1b8",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc5ie00-tds5es"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T19:22:21.264Z",
+    "command": "node docs/cases/drivers/cw-wait-control.mjs",
+    "exitCode": 0,
+    "runId": "mxc8aciq-s79wm-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc5ie00-tds5es"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

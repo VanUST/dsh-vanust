@@ -4,7 +4,7 @@
   "title": "B-1: доска закрывает задачу по объявленным правилам — четыре гейта и портируемость",
   "requirement": "B-1 (REQ-016): доска закрывает задачу по объявленным правилам — task_update применяет объявленный changeClass, класс при закрытии считается по изменениям самой задачи, гейт критериев засчитывает criterionId или coveredCriterionIds, shellResolution всегда требует совпадающий пресет, а владелец зоны разрешает запись своим инструментом и accept-task передаёт резолюцию.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-board-gates.mjs",
@@ -14,16 +14,28 @@
   "tags": [],
   "surfaceFiles": [
     {
-      "path": "plugins/taskboard/package.json",
-      "sha256": "bc00d8743c6fb20f0a197d2723f97dc373abbd8b1918dd9e4c02d2b6c1967b19"
+      "path": "plugins/taskboard/",
+      "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
     },
     {
-      "path": "plugins/test-cases/package.json",
-      "sha256": "e3a1691cc0a864b0466e8e788b552f789b275e11f78c2e5f79ce064566207931"
+      "path": "plugins/test-cases/",
+      "sha256": "1cdc744ac48046ad573d46346cea5a4b71c227115b2e2c3ac650501cf64055f8"
     },
     {
-      "path": "plugins/orchestrator/package.json",
-      "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+      "path": "plugins/orchestrator/",
+      "sha256": "51f058bdeb2a4a8e7068a3fe5927943629a0075ada5bb64299ca50eb78d62209"
+    },
+    {
+      "path": "plugins/analysis/",
+      "sha256": "83d86f03a8bba53664b110d0c2d758146e5cbbefe7d656f49dbeec9c04fa618d"
+    },
+    {
+      "path": "plugins/project-state/",
+      "sha256": "c035322cdab6ec01333c07dda327a6299fe7fb8eb42833f66e16796e344bdce8"
+    },
+    {
+      "path": "scripts/",
+      "sha256": "11c86fb69496fbcae0e052e26742ef499e55082b0560c3b353063994bd2eb8fc"
     }
   ],
   "linkedTaskId": "task-mx97px9d-fhmhu8",
@@ -47,9 +59,9 @@
   "realism": "Сценарий подтверждён оркестратором 2026-12-04T16:44:00.000Z: закрытие задачи с объявленным классом, критерием в coveredCriterionIds, shell-резолюцией владельца зоны — реальные пути закрытия; копия HEAD d83fa9be воспроизводит отказ.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-04T16:44:00.000Z",
-  "revision": 6,
+  "revision": 9,
   "createdAt": "2026-12-04T16:44:19.539Z",
-  "updatedAt": "2026-12-04T16:51:29.040Z",
+  "updatedAt": "2026-12-06T16:05:46.567Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -98,6 +110,38 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T16:51:29.040Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "B-1: доска закрывает задачу по объявленным правилам — четыре гейта и портируемость",
+        "requirement": "B-1 (REQ-016): доска закрывает задачу по объявленным правилам — task_update применяет объявленный changeClass, класс при закрытии считается по изменениям самой задачи, гейт критериев засчитывает criterionId или coveredCriterionIds, shellResolution всегда требует совпадающий пресет, а владелец зоны разрешает запись своим инструментом и accept-task передаёт резолюцию.",
+        "expected": "Один прогон драйвера: тесты close-gates, batch-gate, accept-task-shell и check-portability проходят; CASE_SUMMARY называет все пять критериев B-1 (REQ-016-C01..C05); exit 0. На копии HEAD d83fa9be без правки тесты трёх гейтов падают, exit 1, а портируемость проходит.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-board-gates.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-board-gates.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx97px9d-fhmhu8"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-05T19:31:32.263Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T16:05:46.567Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/, plugins/test-cases/, plugins/orchestrator/, plugins/analysis/, plugins/project-state/, scripts/"
     }
   ],
   "evidence": {},
@@ -355,6 +399,80 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxat68qe-9k3qw-1",
+      "at": "2026-12-05T19:31:32.205Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "e36c8926-806d-461b-a50c-ea8234b74989",
+        "taskId": "task-mx97px9d-fhmhu8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3052,
+      "commandSha256": "847a856709a0c8296760c979fe7904674cc9f58d73d488e00d5848a38ec8ccff",
+      "testHash": "87439aea5936faa81309a2fa0433621fc5e8e94e107c45c4a92beba02b8b2e1d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
+        },
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "1cdc744ac48046ad573d46346cea5a4b71c227115b2e2c3ac650501cf64055f8"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "51f058bdeb2a4a8e7068a3fe5927943629a0075ada5bb64299ca50eb78d62209"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "83d86f03a8bba53664b110d0c2d758146e5cbbefe7d656f49dbeec9c04fa618d"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "c035322cdab6ec01333c07dda327a6299fe7fb8eb42833f66e16796e344bdce8"
+        },
+        {
+          "path": "scripts/",
+          "sha256": "11c86fb69496fbcae0e052e26742ef499e55082b0560c3b353063994bd2eb8fc"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mxat68qe-9k3qw-1/stdout.log",
+      "stderr": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mxat68qe-9k3qw-1/stderr.log",
+      "summary": "docs/cases/runs/b-1-doska-zakryvaet-zadachu-po-obyavlennym-pravilam-chetyre/mxat68qe-9k3qw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-016-C01",
+        "REQ-016-C02",
+        "REQ-016-C03",
+        "REQ-016-C04",
+        "REQ-016-C05"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -375,18 +493,30 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-04T16:51:29.040Z",
+    "at": "2026-12-05T19:31:32.263Z",
     "command": "node docs/cases/drivers/t-live-board-gates.mjs",
     "exitCode": 0,
-    "runId": "mx980kk2-7ej18-1",
+    "runId": "mxat68qe-9k3qw-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "sessionId": "e36c8926-806d-461b-a50c-ea8234b74989",
       "taskId": "task-mx97px9d-fhmhu8"
     },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwd": "C:\\dsh-kit",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.567Z",
+    "changedFiles": [
+      "plugins/taskboard/",
+      "plugins/test-cases/",
+      "plugins/orchestrator/",
+      "plugins/analysis/",
+      "plugins/project-state/",
+      "scripts/"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/, plugins/test-cases/, plugins/orchestrator/, plugins/analysis/, plugins/project-state/, scripts/"
   }
 }

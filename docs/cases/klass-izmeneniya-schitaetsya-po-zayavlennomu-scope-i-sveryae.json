@@ -4,7 +4,7 @@
   "title": "Класс изменения считается по заявленному scope и сверяется с объявленным",
   "requirement": "B7 AC-1: класс изменения считается по составу работ (scope/файлы и architectureImpact) и сверяется с объявленным; расхождение — отказ change_class_mismatch с declared/computed.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b7.mjs",
@@ -55,9 +55,9 @@
       "threshold": 17
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T19:06:38.019Z",
-  "updatedAt": "2026-12-03T19:06:45.464Z",
+  "updatedAt": "2026-12-06T16:05:46.684Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -74,6 +74,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.684Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -206,5 +213,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.684Z",
+    "changedFiles": [
+      "plugins/orchestrator/orchestrator.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
   }
 }

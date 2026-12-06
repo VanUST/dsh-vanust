@@ -4,7 +4,7 @@
   "title": "Красный живой прогон переводит требование в violated",
   "requirement": "B10 AC-3: красный живой прогон переводит требование в violated.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b10.mjs",
@@ -52,9 +52,9 @@
       "threshold": 8
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T19:38:53.726Z",
-  "updatedAt": "2026-12-03T19:39:11.976Z",
+  "updatedAt": "2026-12-06T16:05:46.703Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -71,6 +71,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.703Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/test-cases/lib/runner.mjs"
     }
   ],
   "evidence": {},
@@ -203,5 +210,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.703Z",
+    "changedFiles": [
+      "plugins/analysis/store.mjs",
+      "plugins/test-cases/lib/runner.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/test-cases/lib/runner.mjs"
   }
 }

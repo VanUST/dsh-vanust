@@ -4,7 +4,7 @@
   "title": "L-1: запись говорит на языке владельца — human-слой и правила формулировок",
   "requirement": "L-1 (REQ-017): запись проекта говорит на языке владельца — запись без human-формулировки и с термином не из глоссы отвергается линтом, человеческая формулировка видна первой в панели и в плане, внутреннее имя идёт после факта, отчёт ребёнка содержит human-секцию и шаблон enforce-ится.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-language.mjs",
@@ -45,9 +45,9 @@
   "realism": "Сценарий подтверждён оркестратором 2026-12-04T17:28:00.000Z: запись требования/кейса без human, жаргон без глоссы, отчёт ребёнка и копии правил — реальные пути, которые видит владелец; копия HEAD d83fa9be воспроизводит отказ.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-04T17:28:00.000Z",
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-04T17:28:24.565Z",
-  "updatedAt": "2026-12-04T17:28:30.866Z",
+  "updatedAt": "2026-12-06T16:05:46.710Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -64,6 +64,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.710Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/test-cases/package.json, plugins/taskboard/package.json"
     }
   ],
   "evidence": {},
@@ -223,5 +230,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.710Z",
+    "changedFiles": [
+      "plugins/analysis/package.json",
+      "plugins/test-cases/package.json",
+      "plugins/taskboard/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/test-cases/package.json, plugins/taskboard/package.json"
   }
 }

@@ -170,7 +170,14 @@ test('the limit is one constant and the policy text interpolates it', () => {
 
 test('an attach to a row with no goal is refused oracle_required like a new task', async () => {
   const { calls, delegate } = harness(openRows(0), { attachAcceptance: [] })
-  const result = await delegate(base({ taskId: 'task-empty', title: 'finish the empty row' }))
+  // The call states no ACCEPTANCE, and the attach patch writes no `criteria`: an id list the
+  // call passes is not written to the row, so it cannot be the goal the gate reads.
+  const result = await delegate(base({
+    taskId: 'task-empty',
+    title: 'finish the empty row',
+    acceptance: [],
+    criteria: [{ id: 'AC-1', text: 'the result is measured' }],
+  }))
   assert.equal(result?.code, 'oracle_required', JSON.stringify(result))
   assert.equal(calls.create.length, 0, 'no new row is created')
   assert.equal(calls.startActivation.length, 0, 'no child is started')

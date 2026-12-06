@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": 1,
+  "id": "zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo",
+  "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+  "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+  "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+  "human": {
+    "what": "Кейс на закрытие задачи с двумя требованиями",
+    "why": "Доказать, что прогон соседнего требования не блокирует закрытие",
+    "status": "в работе",
+    "fromYou": "нужно закрывать задачу с несколькими требованиями"
+  },
+  "steps": [],
+  "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+  "tags": [
+    "evidence",
+    "sibling-criteria",
+    "close"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/",
+      "sha256": "8ad6a631b74d080efa96e838e783f67b7a2c58c8307c425d11221473655c6273"
+    }
+  ],
+  "linkedTaskId": "task-mxbp642f-wv7n9y",
+  "criterionId": "SIB-1",
+  "coveredCriterionIds": [
+    "SIB-1",
+    "SIB-2"
+  ],
+  "reqId": "REQ-347",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+  "purpose": "acceptance",
+  "testHash": "4236e191bbadf26af642894e675aff6e8056b639a4ccd8ba876a0f9e4f40c8f7",
+  "failsWhen": "Закрытие задачи с несколькими требованиями отклоняется case_criterion_required из-за прогона соседнего требования; либо исправленный исходник не подтверждает оба требования и не пишет каждому свой runId.",
+  "trigger": "recordEvidence({taskId, runs:[{caseId:'case-r1',runId:'run-r1'},{caseId:'case-r2',runId:'run-r2'}], implementerPreset:'backend'}) на задаче, traced в R-1 и R-2, где case-r1 покрывает R1-AC-1..2, case-r2 — R2-AC-1..2.",
+  "oracle": "Правило доказательства: каждое требование подтверждается своим измеренным прогоном; прогон о соседнем требовании той же задачи не доказывает и не отказывает текущему. Критерии задачи SIB-1/SIB-2 и отказ установленной 0.1.44 «case … names no current criterion of requirement …».",
+  "realism": "Реальный отказ закрытия task-mxbp642f (R-1 и R-2) с прогонами osnovanie и nezavisimyy: запись анализа увидела прогон nezavisimyy как сломанную связь с R-1 и вернула case_criterion_required.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T14:45:00.000Z",
+  "checks": [
+    {
+      "name": "failed checks",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "expect-fail",
+  "revision": 19,
+  "createdAt": "2026-12-06T14:27:04.549Z",
+  "updatedAt": "2026-12-06T16:18:04.411Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T14:27:11.207Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T14:27:16.021Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T14:27:20.404Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:47.110Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T16:10:33.032Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:10:33.032Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+        "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+        "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbp642f-wv7n9y"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T16:13:51.726Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+        "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+        "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbp642f-wv7n9y"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T16:14:23.347Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+        "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+        "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbp642f-wv7n9y"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T16:16:28.047Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-06T16:16:28.047Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+        "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+        "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbp642f-wv7n9y"
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-06T16:17:02.020Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-06T16:17:12.564Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-06T16:17:12.564Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+        "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+        "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbp642f-wv7n9y"
+      }
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-06T16:17:30.857Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-06T16:17:34.517Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-06T16:17:34.517Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи с двумя требованиями: прогон соседа не блокирует своё требование",
+        "requirement": "Задача, связанная с несколькими требованиями, закрывается по одному измеренному прогону на требование: прогон соседнего требования (его критерии не принадлежат текущему) пропускается, а не даёт fatal. До исправления запись анализа отклоняла закрытие задачи с R-1 и R-2 кодом case_criterion_required.",
+        "expected": "Один драйвер строит один фикстур (две требования R-1/R-2 в трассировке одной задачи, по кейсу на требование с критериями R1-AC-1..2 и R2-AC-1..2, оба linkedTaskId = задача, runBy tester, зелёные run.json) и запускает recordEvidence дважды: на установленной сборке 0.1.44 — отказ case_criterion_required; на текущем исходнике plugins/analysis/store.mjs — ok, written=2, proven [\"sibling/R-1\",\"sibling/R-2\"], у каждого требования в трассировке свой runId (run-r1 / run-r2). Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbp642f-wv7n9y"
+      }
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-06T16:18:00.862Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-06T16:18:04.411Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxbxqrex-ctivc-1",
+      "at": "2026-12-06T14:27:11.203Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 102,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "77c09f7c540096ba68a8db297aa3d3ebc2c67a6cf282b695ea87548eccfd4617",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "15dfddd567219c3552625c1d12147b6a5ff34eb9c4523810f96d40da62e41026"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqrex-ctivc-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqrex-ctivc-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqrex-ctivc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbxqv4t-e8w5q-1",
+      "at": "2026-12-06T14:27:16.017Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 96,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "77c09f7c540096ba68a8db297aa3d3ebc2c67a6cf282b695ea87548eccfd4617",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "ad27c92c3528de74d3f212c2a9569e6f557fda88c48a3da04add53ea913f5022"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-base-wt",
+      "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqv4t-e8w5q-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqv4t-e8w5q-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqv4t-e8w5q-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 1,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbxqyi4-zy6ww-1",
+      "at": "2026-12-06T14:27:20.399Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 99,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "77c09f7c540096ba68a8db297aa3d3ebc2c67a6cf282b695ea87548eccfd4617",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "15dfddd567219c3552625c1d12147b6a5ff34eb9c4523810f96d40da62e41026"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqyi4-zy6ww-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqyi4-zy6ww-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxbxqyi4-zy6ww-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1foqv-z0af5-1",
+      "at": "2026-12-06T16:10:33.025Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 130,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "77c09f7c540096ba68a8db297aa3d3ebc2c67a6cf282b695ea87548eccfd4617",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "8ad6a631b74d080efa96e838e783f67b7a2c58c8307c425d11221473655c6273"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1foqv-z0af5-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1foqv-z0af5-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1foqv-z0af5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 2,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1nap7-sz8b7-1",
+      "at": "2026-12-06T16:16:28.042Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 110,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "c0134134a159c8386a2221a4b347ea373768d245eacc4e921e400d63b1aa3a42",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "3c5fb9fc65450825946b9a6262466a7e4e7fd2a1b055b681e5b5e8c015bf4e67"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-product-analysis",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-wrong-product-analysis",
+      "head": "fac0afb763dfb77ba56c0c11de050acaf1237ce3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1nap7-sz8b7-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1nap7-sz8b7-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1nap7-sz8b7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 0,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1o0xd-zlztj-1",
+      "at": "2026-12-06T16:17:02.015Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 98,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "3af4505a5c1333d7f810e4b4991f8c842ab03a5b590a7692889d119d42134543",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "39ec96643c2e734063f8158bb84f57f3f7512304496354a7fbe3653001887d62"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-product-sibling",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-wrong-product-sibling",
+      "head": "5fdc07bc84e1601b532477344037c776460f21d1",
+      "dirty": false,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1o0xd-zlztj-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1o0xd-zlztj-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1o0xd-zlztj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 1,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1o91w-mbgeo-1",
+      "at": "2026-12-06T16:17:12.559Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 100,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "3af4505a5c1333d7f810e4b4991f8c842ab03a5b590a7692889d119d42134543",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "8ad6a631b74d080efa96e838e783f67b7a2c58c8307c425d11221473655c6273"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1o91w-mbgeo-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1o91w-mbgeo-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1o91w-mbgeo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1on61-54dnh-1",
+      "at": "2026-12-06T16:17:30.853Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 109,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "c63cfeb9e297bdc2a1dcb2d0d4fc7a14032f42e283f711905f1829b9ab931f50",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "39ec96643c2e734063f8158bb84f57f3f7512304496354a7fbe3653001887d62"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-product-sibling",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-wrong-product-sibling",
+      "head": "05ab80f8c544a4cf9b1edd455d74eb14c9e8b2e3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1on61-54dnh-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1on61-54dnh-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1on61-54dnh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 1,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1opz1-wkv1v-1",
+      "at": "2026-12-06T16:17:34.509Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 119,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "c63cfeb9e297bdc2a1dcb2d0d4fc7a14032f42e283f711905f1829b9ab931f50",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "8ad6a631b74d080efa96e838e783f67b7a2c58c8307c425d11221473655c6273"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1opz1-wkv1v-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1opz1-wkv1v-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1opz1-wkv1v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1pabn-b42qi-1",
+      "at": "2026-12-06T16:18:00.857Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 100,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "4236e191bbadf26af642894e675aff6e8056b639a4ccd8ba876a0f9e4f40c8f7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "39ec96643c2e734063f8158bb84f57f3f7512304496354a7fbe3653001887d62"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-product-sibling",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-wrong-product-sibling",
+      "head": "ffbfa6def958f7c219aecec40113dddd905fa31a",
+      "dirty": false,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1pabn-b42qi-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1pabn-b42qi-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1pabn-b42qi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 1,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1pd25-2yp03-1",
+      "at": "2026-12-06T16:18:04.406Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbp642f-wv7n9y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 100,
+      "commandSha256": "b369100a8fd2e9f703d42b6c2b7f433303d504c6529ae4360a7b1be980449ed5",
+      "testHash": "4236e191bbadf26af642894e675aff6e8056b639a4ccd8ba876a0f9e4f40c8f7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "8ad6a631b74d080efa96e838e783f67b7a2c58c8307c425d11221473655c6273"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1pd25-2yp03-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1pd25-2yp03-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-s-dvumya-trebovaniyami-progon-soseda-ne-blo/mxc1pd25-2yp03-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "SIB-1",
+        "SIB-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T16:18:04.411Z",
+    "command": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+    "exitCode": 0,
+    "runId": "mxc1pd25-2yp03-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+      "taskId": "task-mxbp642f-wv7n9y"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-06T16:18:00.862Z",
+    "runId": "mxc1pabn-b42qi-1",
+    "exitCode": 1,
+    "control": "expect-fail",
+    "command": "node docs/cases/drivers/t-accept-sibling-criteria.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-product-sibling",
+    "head": "ffbfa6def958f7c219aecec40113dddd905fa31a",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+      "taskId": "task-mxbp642f-wv7n9y"
+    }
+  }
+}

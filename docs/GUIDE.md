@@ -5,7 +5,7 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-12-05
+Дата проверки: 2026-12-06
 
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
@@ -305,9 +305,13 @@ the internet and the harness keeps listening on loopback. The harness must know 
 gets `401 unauthorized`): the address goes in the profile layer as the `trustedHosts` of the
 `connection` row, because a restart from the panel passes no `--trusted-host` flag and the address
 would be missing exactly when the remote page loads. **Edit the profile of the home the server
-actually reads** — `dsh web` started without `DSH_HOME` uses `~/.dsh`, while this kit's scripts default
-to `$DSH_HOME` (`~/.npm/dsh`); a second home's profile changes nothing and looks exactly like a rule
-that did not apply. `sessions/` under the home is the tell: the live one has files written now. The
+actually reads.** One rule, one home: `$env:DSH_HOME`, else `~/.dsh` when it exists (the harness
+default), else the legacy `~/.npm/dsh` — `install.ps1`, `start.ps1` and the launcher wrapper
+(`scripts/dsh-wrapper.ps1`) resolve it exactly this way, so the profile they converge is the profile
+the server reads, and a home equal to the user profile is refused. A second home's profile changes
+nothing and looks exactly like a rule that did not apply; `sessions/` under the home is the tell: the
+live one has files written now, and `node scripts/session-backup.mjs check` names what the live store
+has lost. The
 phone joins the tailnet, opens `https://<machine>.<tailnet>.ts.net/?token=…` once — `node
 scripts/phone-connect.mjs --remote <machine>.<tailnet>.ts.net` rewrites the login URL for the device —
 and installs the panel from that origin as an app (Chrome's install item, `org.chromium.webapk.*`); that

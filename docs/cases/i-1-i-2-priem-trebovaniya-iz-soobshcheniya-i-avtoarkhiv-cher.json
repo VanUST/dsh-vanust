@@ -4,7 +4,7 @@
   "title": "I-1/I-2: приём требования из сообщения и автоархив — черновик, подтверждение, архив",
   "requirement": "I-1 и I-2: одно сообщение владельца превращается в черновик требования с дословной цитатой, без подтверждения не становится действующим, подтверждение одной операцией создаёт требование с цитатой и зеркалом; требование, которое долго не двигалось, уходит в автоархив с датой и причиной, ушедшие видны отдельным списком, действующее и доказанное автоархив не трогает.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-intake.mjs",
@@ -54,9 +54,9 @@
   "realism": "Сценарий подтверждён оркестратором 2026-12-04T17:56:00.000Z: сообщение владельца с требованием, подтверждение, старый черновик и автоархив — реальные пути владельца; копия HEAD d83fa9be воспроизводит отказ.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-04T17:56:00.000Z",
-  "revision": 8,
+  "revision": 9,
   "createdAt": "2026-12-04T17:56:42.324Z",
-  "updatedAt": "2026-12-04T18:43:52.501Z",
+  "updatedAt": "2026-12-06T16:05:46.641Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -119,6 +119,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T16:05:46.641Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/project-state/package.json, plugins/orchestrator/package.json"
     }
   ],
   "evidence": {},
@@ -542,5 +549,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.641Z",
+    "changedFiles": [
+      "plugins/analysis/package.json",
+      "plugins/project-state/package.json",
+      "plugins/orchestrator/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/project-state/package.json, plugins/orchestrator/package.json"
   }
 }

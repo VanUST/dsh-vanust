@@ -230,6 +230,19 @@ export function apply(ctx, config = {}) {
   const service = createService({
     dir: config.dir,
     historyLimit: config.historyLimit,
+    // CT-INDEPENDENCE: the provenance verdict is the case library's, asked for the exact task,
+    // case and run. The record never re-implements the rule and never reads a `runBy` itself; a
+    // composition without the cases service answers "unknown", which is not a proof.
+    independence: (cwd, query) => {
+      try {
+        const cases = ctx.get?.('cases')
+        return typeof cases?.runVerdict === 'function' ? cases.runVerdict(cwd, query) : undefined
+      } catch {
+        return undefined
+      }
+    },
+    // CT-AUTHORITY: this composition exposes no message history, so a message reference stays
+    // unresolved and reads as a proposal. Deliberately not faked from the quote or the file path.
   }, ctx.logger)
   const provided = ctx.provide('analysis', service)
   ctx.effect(() => provided)
@@ -344,11 +357,12 @@ export function apply(ctx, config = {}) {
 
   const upsertTool = defineTool({
     name: 'analysis_upsert',
-    description: 'Create or edit one Analysis Record with compare-and-set. The patch may carry title, requestedSolution, businessOutcome, process, requirements [{id,kind,text,acceptance,status,capability,newRequirementWhy,reason}], architecture, data, decisions, contracts, trace and links. A new requirement or a changed requirement text needs capability (the user/caller outcome; a file, command or tool name is refused capability_action); a new requirement on an existing record also needs newRequirementWhy naming the existing requirement it is not covered by. An unknown key is invalid_record and nothing is written. With the project-state core, requirements mirror into REQ (criteria + criteriaHash) and a proven requirement needs a TEST with a red→green pair (evidence_required).',
+    description: 'Create or edit one Analysis Record with compare-and-set. The patch may carry title, requestedSolution, businessOutcome, process, requirements [{id,kind,text,acceptance,status,capability,newRequirementWhy,reason}], architecture, data, decisions, contracts, trace and links. A new requirement or a changed requirement text needs capability (the user/caller outcome; a file, command or tool name is refused capability_action); a new requirement on an existing record also needs newRequirementWhy naming the existing requirement it is not covered by. An unknown key is invalid_record and nothing is written. A requirement cannot be marked proven directly: pass proofRuns [{requirementId, taskId, caseId, runId}] naming an independent measured run (self-check and unknown provenance are not evidence; independent_evidence_required and nothing is written). A proofRun needs a basis the record can act on (source.kind message/document, or proposal with an owner approval); a record without one reads with unknown authorship. With the project-state core, requirements mirror into REQ (criteria + criteriaHash).',
     parameters: {
       initiative: { type: 'string', required: true, description: 'Initiative id; also the file name in docs/analysis/.' },
       expectedRev: { type: 'integer', description: 'The revision you read. Required for an existing record; omit or 0 for a new one.' },
-      patch: { type: 'object', additionalProperties: true, description: 'Fields to create or replace. Arrays replace; businessOutcome/process/architecture/sizing/designRef merge one level.' },
+      patch: { type: 'object', additionalProperties: true, description: 'Fields to create or replace. businessOutcome/process/architecture/sizing/designRef merge one level. requirements merge by id and trace by requirementId: a named row patches the stored row field by field (omitted fields stay, so a status-only row retires a requirement without resending it), an unnamed row stays, a new row is appended. Every other array replaces; a requirement is retired by status, never by dropping it.' },
+      proofRuns: { type: 'array', description: 'The direct door to proven: one entry per requirement that becomes proven, {requirementId, taskId, caseId, runId}. The run must be the case library\'s independent measurement of this task (control refusal on the wrong product, green on this build, every current criterion), and the task must already be traced to the requirement. The evidence and the status are written in one revision; without an admissible entry the write is refused independent_evidence_required and nothing changes.', items: { type: 'object', additionalProperties: false, properties: { requirementId: { type: 'string', required: true }, taskId: { type: 'string', required: true }, caseId: { type: 'string', required: true }, runId: { type: 'string', required: true } } } },
       resolveImpacts: { type: 'json', description: "Optional: 'all' or an array of pending impact ids to resolve after updating the record." },
       acceptHandEdit: { type: 'boolean', description: 'Acknowledge a semantic fingerprint mismatch caused by editing the file outside analysis_upsert. Without this every write to a hand-edited record is refused.' },
       human: { type: 'object', additionalProperties: false, description: 'Human layer required on a new record or a change of a record that has it: {what, why, status, fromYou}; at most 500 characters; linted against the generated language rules.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
@@ -371,12 +385,21 @@ export function apply(ctx, config = {}) {
           duplicateReview: args.duplicateReview,
         })
         if (gate.ok === false) return gate
+        // CT-INDEPENDENCE: proofRuns ARE the evidence for a direct transition to proven, and the
+        // record admits them through the same rule a close uses. The older TEST gate below is for
+        // a caller that brought neither proofRuns nor a run.
+        const proofRuns = Array.isArray(args.proofRuns) ? args.proofRuns : []
         // FR11: a requirement marked proven needs a TEST with a passed red→green pair; the
         // record is not written when that evidence is missing (the REQ keeps its status).
-        const evidence = await precheckEvidence(core, { cwd, initiative: args.initiative, requirements: patchRequirements })
+        const evidence = proofRuns.length > 0 ? { ok: true } : await precheckEvidence(core, { cwd, initiative: args.initiative, requirements: patchRequirements })
         if (evidence.ok === false) {
           // FR8: an explicit waiver is the only way past the evidence gate, and it is recorded.
           if (args.waiver === undefined) return evidence
+          // CT-INDEPENDENCE: an exception cannot carry a direct transition to proven. proofRuns are
+          // the only door, so the refusal comes before anything is written - the journal included.
+          if (patchRequirements.some((requirement) => requirement?.status === 'proven')) {
+            return { ok: false, code: 'independent_evidence_required', message: 'a waiver cannot mark a requirement proven: pass proofRuns [{requirementId, taskId, caseId, runId}] naming an independent measured run; a self-check or an unknown run proves nothing' }
+          }
           if (args.waiver === null || typeof args.waiver !== 'object' || typeof args.waiver.reason !== 'string' || args.waiver.reason.trim() === '' || args.waiver.by !== 'human') {
             return { ok: false, code: 'waiver_required', message: 'evidence_required is waived only with {reason, by: "human"}; both fields are required' }
           }
@@ -389,6 +412,7 @@ export function apply(ctx, config = {}) {
           initiative: args.initiative,
           expectedRev: args.expectedRev,
           patch: args.patch,
+          proofRuns,
           human: args.human,
           resolveImpacts: args.resolveImpacts,
           acceptHandEdit: args.acceptHandEdit === true,
@@ -430,13 +454,15 @@ export function apply(ctx, config = {}) {
 
   const intakeTool = defineTool({
     name: 'analysis_intake',
-    description: 'Intake from ONE owner message: action draft records a DRAFT requirement with the verbatim owner quote (no quote = refusal, no write); action confirm removes the draft flag in one operation, keeps the quote and mirrors the REQ; action archive runs the auto-archive over planned requirements older than REQUIREMENT_ARCHIVE_DAYS. A draft is a record flag, not a status.',
+    description: 'Intake from ONE owner message: action draft records a DRAFT requirement with the verbatim owner quote and its basis (source: kind message/document/proposal; a document names path, sha256 and section; a proposal carries no approval yet); action confirm removes the draft flag only when the basis is an approval the record can check (otherwise authority_required, the draft stays) and mirrors the REQ; action archive runs the auto-archive. A draft is a record flag, not a status.',
     parameters: {
       initiative: { type: 'string', required: true, description: 'Analysis Record initiative.' },
       action: { type: 'string', enum: ['draft', 'confirm', 'archive'], required: true, description: 'draft | confirm | archive.' },
       id: { type: 'string', description: 'Draft requirement id (confirm) or the id to give the new draft.' },
       text: { type: 'string', description: 'The owner\'s message, in the owner\'s words (draft).' },
       quote: { type: 'string', description: 'The verbatim owner quote (draft); required and stored as source.quote.' },
+      source: { type: 'object', additionalProperties: true, description: 'The basis (draft): {kind:"message", message:{sessionId,messageId}} | {kind:"document", message:{sessionId,messageId}, document:{path,sha256,section}} | {kind:"proposal"}. A document is checked from its bytes: the section must still be there and the file must still hash to sha256.' },
+      approval: { type: 'object', additionalProperties: true, description: 'The owner\'s separate approval of a proposal (confirm): {message:{sessionId,messageId}}. It is bound to the draft text and its criteria; without a resolvable approval the draft stays a draft.' },
       human: { type: 'object', additionalProperties: false, description: 'Human layer for the changed record: {what, why, status, fromYou}.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
     },
     output: out(),
@@ -447,12 +473,15 @@ export function apply(ctx, config = {}) {
         if (args.action === 'draft') {
           const human = humanFieldProblem(args.human, cwd)
           if (!human.ok) return human
-          return service.draftRequirement(cwd, { initiative: args.initiative, id: args.id, text: args.text, quote: args.quote, human: args.human })
+          return service.draftRequirement(cwd, { initiative: args.initiative, id: args.id, text: args.text, quote: args.quote, source: args.source, human: args.human })
         }
         if (args.action === 'confirm') {
           const human = humanFieldProblem(args.human, cwd)
           if (!human.ok) return human
-          const result = service.confirmRequirement(cwd, { initiative: args.initiative, id: args.id, human: args.human })
+          const result = service.confirmRequirement(cwd, { initiative: args.initiative, id: args.id, approval: args.approval, human: args.human })
+          // THE CORE IS OPTIONAL AND THERE IS NO `core` IN THIS SCOPE: the accessor is coreOf().
+          // Naming an undefined binding made every SUCCESSFUL confirmation throw after the write.
+          const core = coreOf()
           if (result?.ok === true && core !== undefined && core !== null) {
             await mirror(core, { cwd, initiative: args.initiative, record: result.record })
           }
@@ -655,12 +684,35 @@ export function apply(ctx, config = {}) {
         } catch {
           return { kind: 'error', text: 'analysis: expected a JSON operation' }
         }
-        if (op?.op !== 'upsert') return { kind: 'error', text: 'analysis: unknown op "' + String(op?.op ?? '') + '"; the panel sends "upsert"' }
+        if (op?.op !== 'upsert' && op?.op !== 'intake') return { kind: 'error', text: 'analysis: unknown op "' + String(op?.op ?? '') + '"; the panel sends "upsert" or "intake"' }
         const initiative = typeof op.initiative === 'string' ? op.initiative.trim() : ''
         if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) return { kind: 'error', text: 'analysis: initiative is required and is the record file name' }
         if (!Number.isInteger(op.expectedRev) || op.expectedRev < 0) return { kind: 'error', text: 'analysis: expectedRev is required (0 creates); re-read the record and retry' }
         if (op.patch === null || typeof op.patch !== 'object' || Array.isArray(op.patch)) return { kind: 'error', text: 'analysis: patch must be an object' }
         const cwd = workingDir(invocation.agent)
+        if (op?.op === 'intake') {
+          // THE OWNER'S INTAKE: a draft keeps the owner's verbatim quote and the basis it came
+          // from; confirmation is the service's authority check, not a second rule here.
+          const action = String(op.action ?? '')
+          if (!['draft', 'confirm', 'archive'].includes(action)) return { kind: 'error', text: 'analysis: intake action is draft, confirm or archive' }
+          const intakeInitiative = typeof op.initiative === 'string' ? op.initiative.trim() : ''
+          if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(intakeInitiative)) return { kind: 'error', text: 'analysis: initiative is required and is the record file name' }
+          let intakeResult
+          try {
+            if (action === 'archive') intakeResult = service.archiveStale(cwd)
+            else if (action === 'draft') intakeResult = service.draftRequirement(cwd, { initiative: intakeInitiative, id: op.id, text: op.text, quote: op.quote, source: op.source, human: op.human })
+            else intakeResult = service.confirmRequirement(cwd, { initiative: intakeInitiative, id: op.id, approval: op.approval, human: op.human })
+          } catch (error) {
+            return { kind: 'error', text: 'analysis: ' + (error?.code ?? 'intake_failed') + '; ' + (error instanceof Error ? error.message : String(error)) }
+          }
+          if (intakeResult?.ok === false) return { kind: 'error', text: 'analysis: ' + String(intakeResult.code ?? 'refused') + '; ' + String(intakeResult.message ?? 'the intake refused the change') }
+          if (action === 'confirm') {
+            const core = coreOf()
+            const mirrored = core === undefined || core === null ? { ok: true, skipped: 'no-core' } : await mirror(core, { cwd, initiative: intakeInitiative, record: intakeResult.record })
+            return { kind: 'success', text: JSON.stringify({ ok: true, initiative: intakeInitiative, action, rev: intakeResult.rev, reqMirror: mirrored }) }
+          }
+          return { kind: 'success', text: JSON.stringify({ ok: true, initiative: intakeInitiative, action, rev: intakeResult.rev, requirement: intakeResult.requirement ?? null }) }
+        }
         // THE RUN OWNS `proven` AND `violated`. The owner edits text, criteria, tier, a
         // deferral, a withdrawal or a replacement; a status the panel sends that the record did
         // not already carry is refused here, before the store sees it.

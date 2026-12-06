@@ -4,7 +4,7 @@
   "title": "Строка задачи несёт класс, тяжесть и classBy в проекции",
   "requirement": "B5 AC-1: строка задачи несёт class (incident|committed|improvement), severity только у incident и classBy {by, quote?}; поля видны в проекции.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b5.mjs",
@@ -52,9 +52,9 @@
       "threshold": 9
     }
   ],
-  "revision": 5,
+  "revision": 6,
   "createdAt": "2026-12-03T18:29:19.540Z",
-  "updatedAt": "2026-12-04T10:28:21.709Z",
+  "updatedAt": "2026-12-06T16:05:47.071Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -107,6 +107,13 @@
         "negativeControl": null,
         "linkedTaskId": "task-mx6m19np-m73yna"
       }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T16:05:47.071Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
     }
   ],
   "evidence": {},
@@ -291,5 +298,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.071Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
   }
 }

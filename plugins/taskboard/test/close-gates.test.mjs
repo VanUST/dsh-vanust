@@ -1,12 +1,16 @@
 /*
-PROOF: the close gates read the declaration they ask the caller for
+PROOF: the close gates read the declaration they ask the caller for, and measure the task, not the tree
 Behavior: task_update applies changeClass and the following close sees the new class; the close
-  measures the class over the task's own scope, not a foreign heavier file in the same worktree,
-  while a task whose own file is heavier is still refused; shellResolution always needs the
-  matching preset, with the human path as the named exception.
+  measures the class over the task's own scope, so a foreign heavier file in the same worktree
+  does not turn a scoped L1 row into class_mismatch; a file this row changed outside its declared
+  scope still raises the class (L2 over the baseline, at least L1 without one); an empty scope is
+  a NAMED refusal (scope_required, source scope-empty), never a whole-tree L2; shellResolution
+  always needs the matching preset, with the human path as the named exception.
 Fails when: update accepts changeClass and drops it; a foreign package.json turns a scoped L1 row
-  into class_mismatch; or a close without actorPreset resolves a product_shell_violation.
-Production path: plugins/taskboard/taskboard.mjs (update, classifyChange, shellResolutionRefusal).
+  into class_mismatch; an out-of-scope edit of this row is ignored; an empty scope reads the whole
+  dirty tree; or a close without actorPreset resolves a product_shell_violation.
+Production path: plugins/taskboard/taskboard.mjs (update, classifyChange, closeOne's class gate,
+  shellResolutionRefusal).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -55,6 +59,24 @@ function harness(dir, { rows, classify, violations }) {
   return registry.get('taskboard')
 }
 
+// A repo with a base commit, then the working-tree edits named in `after`. `hash` reads the
+// file as it is now, so a row's baseline can name the bytes that were already dirty at its start.
+function repo(initial, after) {
+  const dir = mkdtempSync(join(tmpdir(), 'taskboard-close-gates-'))
+  const write = (path, text) => {
+    mkdirSync(join(dir, path.split('/').slice(0, -1).join('/')), { recursive: true })
+    writeFileSync(join(dir, path), text)
+  }
+  for (const [path, text] of Object.entries(initial)) write(path, text)
+  const git = (...args) => execFileSync('git', ['-c', 'user.email=probe@example.com', '-c', 'user.name=Probe', ...args], { cwd: dir, encoding: 'utf8' })
+  git('init', '-q')
+  git('add', '-A')
+  git('commit', '-qm', 'base')
+  const base = git('rev-parse', 'HEAD').trim()
+  for (const [path, text] of Object.entries(after)) write(path, text)
+  return { dir, base, hash: (path) => createHash('sha256').update(readFileSync(join(dir, path))).digest('hex') }
+}
+
 function gitSandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'taskboard-close-gates-'))
   mkdirSync(join(dir, 'plugins'), { recursive: true })
@@ -100,6 +122,83 @@ test('a task whose own file is heavier is still refused class_mismatch', () => {
   const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
   assert.equal(closed.ok, false, JSON.stringify(closed))
   assert.equal(closed.code, 'class_mismatch', JSON.stringify(closed))
+})
+
+test('a file this row changed outside its declared scope still raises the class', () => {
+  const { dir, base, hash } = repo(
+    { 'plugins/a.mjs': 'export const a = 1\n', 'package.json': '{"name":"before"}\n' },
+    { 'plugins/a.mjs': 'export const a = 2\n', 'package.json': '{"name":"after"}\n' },
+  )
+  // The row starts now: a.mjs and package.json are already dirty, so the baseline records their
+  // bytes. Only package.json moves again, outside the declared scope - that edit is this row's.
+  const baseline = { 'plugins/a.mjs': hash('plugins/a.mjs'), 'package.json': hash('package.json') }
+  writeFileSync(join(dir, 'package.json'), '{"name":"after","version":"2"}\n')
+  const service = harness(dir, {
+    rows: [row('task-1', { scope: ['plugins/a.mjs'], changeClass: 'L1', baseCommit: base, baseline })],
+    classify: ({ files }) => (files.some((file) => file === 'package.json') ? 'L2' : 'L1'),
+  })
+  const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
+  assert.equal(closed.ok, false, JSON.stringify(closed))
+  assert.equal(closed.code, 'class_mismatch', JSON.stringify(closed))
+  assert.equal(closed.actual, 'L2', 'the out-of-scope own edit was not classified')
+  assert.deepEqual(closed.files, ['package.json'], 'the refusal must name the out-of-scope file')
+})
+
+test('a row that changed only outside its scope cannot claim L0', () => {
+  const { dir, base } = repo(
+    { 'plugins/a.mjs': 'export const a = 1\n', 'package.json': '{"name":"before"}\n' },
+    { 'package.json': '{"name":"after"}\n' },
+  )
+  // No baseline (the dirty tree dropped it), so the scope attributes: a.mjs is unchanged and the
+  // out-of-scope package.json must still stop the row from claiming L0.
+  const service = harness(dir, {
+    rows: [row('task-1', { scope: ['plugins/a.mjs'], changeClass: 'L0', baseCommit: base })],
+    classify: ({ files }) => (files.some((file) => file === 'package.json') ? 'L2' : 'L1'),
+  })
+  const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
+  assert.equal(closed.ok, false, JSON.stringify(closed))
+  assert.equal(closed.code, 'class_mismatch', JSON.stringify(closed))
+  assert.equal(closed.actual, 'L1', 'the L1 floor for an out-of-scope change is gone')
+})
+
+test('an empty scope is a named refusal, not a whole-tree L2', () => {
+  const { dir, base } = gitSandbox()
+  const service = harness(dir, {
+    rows: [row('task-1', { scope: [], changeClass: 'L1', baseCommit: base })],
+    classify: ({ files }) => (files.some((file) => file === 'package.json') ? 'L2' : 'L1'),
+  })
+  const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
+  assert.equal(closed.ok, false, JSON.stringify(closed))
+  assert.equal(closed.code, 'scope_required', JSON.stringify(closed))
+  assert.equal(closed.source, 'scope-empty', 'the result does not name the empty scope')
+  assert.equal(closed.actual, 'L1', 'the empty scope was silently promoted to L2')
+  assert.deepEqual(closed.files, [], 'no file is attributed by an empty scope')
+  assert.match(closed.message, /names no path in its scope/)
+})
+
+test('an empty scope with a baseline measures the row own files and names the scope', () => {
+  const { dir, base } = repo({ 'plugins/a.mjs': 'export const a = 1\n' }, { 'plugins/a.mjs': 'export const a = 2\n' })
+  // The baseline was empty, so a.mjs is this row's own edit; the class is measured over it and
+  // the missing scope is named in the refusal instead of the whole tree being read.
+  const service = harness(dir, {
+    rows: [row('task-1', { scope: [], changeClass: 'L0', baseCommit: base, baseline: {} })],
+    classify: ({ files }) => (files.length > 0 ? 'L1' : 'L0'),
+  })
+  const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
+  assert.equal(closed.ok, false, JSON.stringify(closed))
+  assert.equal(closed.code, 'class_mismatch', JSON.stringify(closed))
+  assert.equal(closed.actual, 'L1')
+  assert.equal(closed.source, 'scope-empty', 'the measurement does not name the missing scope')
+})
+
+test('an empty scope with nothing changed still closes', () => {
+  const { dir, base } = repo({ 'plugins/a.mjs': 'export const a = 1\n' }, {})
+  const service = harness(dir, {
+    rows: [row('task-1', { scope: [], changeClass: 'L1', baseCommit: base })],
+    classify: () => 'L2',
+  })
+  const closed = service.close(dir, { id: 'task-1', chatId: 'chat-1', parentSessionId: 'sess-1' })
+  assert.equal(closed.ok, true, JSON.stringify(closed))
 })
 
 test('shellResolution always needs the matching preset; the human path is the exception', () => {

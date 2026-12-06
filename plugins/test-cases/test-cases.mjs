@@ -115,7 +115,7 @@ function humanFieldProblem(human, cwd) {
 
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { acceptanceOf, gateRows, isAcceptanceCase, purposeOf } from './lib/acceptance.mjs'
+import { acceptanceOf, gateRows, isAcceptanceCase, purposeOf, runVerdictOf } from './lib/acceptance.mjs'
 import { appendCaseEvent, checkCase } from './lib/journal.mjs'
 import { driftFor, fileHash, slugify, testHashOf, testHashState, textHash } from './lib/schema.mjs'
 import { normalizeChecks } from './lib/checks.mjs'
@@ -126,6 +126,26 @@ import { runMutation } from './lib/mutation.mjs'
 import { assertPublicSurfaces } from './lib/surface.mjs'
 
 export { driftFor, slugify, safeCaseId, readCase, writeCase }
+
+/**
+ * The surface entries of a case, hashed now.
+ *
+ * A DECLARED SURFACE MUST BE HASHABLE. An unreadable path used to be stored as `sha256: ''`,
+ * which made the surface inert: the case stayed verified after the product changed. That empty
+ * hash is exactly how a stale install hid a new tree hash, so the write refuses instead.
+ */
+function surfaceEntries(paths, workspace) {
+  const entries = []
+  for (const path of Array.isArray(paths) ? paths : []) {
+    if (typeof path !== 'string' || path === '') continue
+    const sha256 = fileHash(join(workspace, path))
+    if (typeof sha256 !== 'string' || sha256 === '') {
+      throw new Refusal('SURFACE_HASH_UNAVAILABLE', `the declared surface "${path}" cannot be read in ${workspace}; an empty hash would never invalidate the case`)
+    }
+    entries.push({ path, sha256 })
+  }
+  return entries
+}
 
 export const name = 'test-cases'
 export const inject = ['tools', 'systemPrompt', 'commands']
@@ -840,7 +860,7 @@ export function createTools(config = {}, env = {}) {
         expected: args.expected.trim(),
         ...(typeof args.fixture === 'string' && args.fixture !== '' ? { fixture: args.fixture } : {}),
         tags: Array.isArray(args.tags) ? args.tags.filter((tag) => typeof tag === 'string' && tag !== '') : [],
-        surfaceFiles: (Array.isArray(args.surfaceFiles) ? args.surfaceFiles : []).filter((path) => typeof path === 'string' && path !== '').map((path) => ({ path, sha256: fileHash(join(workspace, path)) ?? '' })),
+        surfaceFiles: surfaceEntries(args.surfaceFiles, workspace),
         ...(typeof args.linkedTaskId === 'string' && args.linkedTaskId !== '' ? { linkedTaskId: args.linkedTaskId } : {}),
         ...(typeof args.criterionId === 'string' && args.criterionId.trim() !== '' ? { criterionId: args.criterionId.trim().slice(0, 40) } : {}),
         ...(Array.isArray(args.coveredCriterionIds) && args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').length > 0 ? { coveredCriterionIds: [...new Set(args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim().slice(0, 40)))] } : {}),
@@ -996,7 +1016,7 @@ export function createTools(config = {}, env = {}) {
       if (Array.isArray(args.surfaceFiles)) {
         const publicSurface = assertPublicSurfaces(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
         if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message + ' (' + publicSurface.path + ')')
-        next.surfaceFiles = args.surfaceFiles.filter((path) => typeof path === 'string').map((path) => ({ path, sha256: fileHash(join(workspace, path)) ?? '' }))
+        next.surfaceFiles = surfaceEntries(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
       }
       if (Array.isArray(args.checks)) next.checks = normalizeChecks(args.checks)
       if (typeof args.negativeControl === 'string') {
@@ -1881,6 +1901,17 @@ export function apply(ctx, config = {}) {
   const knownPresets = Object.keys(policy)
   const providedCases = ctx.provide('cases', {
     gateForTask: (cwd, taskId, context) => gateForTask(cwd, taskId, { ...config, knownPresets, ...(context ?? {}) }),
+    // CT-INDEPENDENCE: the analysis record's door to the ONE provenance rule. It names the exact
+    // task, case and run; the implementer is the one the caller recorded, or the taskboard's row
+    // for that task when the caller only knows the task.
+    runVerdict: (cwd, query = {}) => runVerdictOf(cwd, {
+      ...query,
+      dir: libraryDir(cwd, config),
+      knownPresets,
+      implementerPreset: typeof query.implementerPreset === 'string' && query.implementerPreset !== ''
+        ? query.implementerPreset
+        : taskPresetFor(cwd, query.taskId),
+    }),
     flushMirror: async (cwd) => { await (mirrorQueue.get(cwd) ?? Promise.resolve()) },
   })
   if (typeof ctx.effect === 'function') ctx.effect(() => providedCases)

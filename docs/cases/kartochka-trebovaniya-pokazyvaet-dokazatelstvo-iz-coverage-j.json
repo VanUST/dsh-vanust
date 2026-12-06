@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "id": "kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j",
+  "title": "Карточка требования показывает доказательство из coverage.json и причину устаревания",
+  "requirement": "REQ-353 (R-1 panel-owner-view): карточка требования показывает состояние доказательства из state/views/coverage.json — непокрыто, устарело или не измерено — вместе с причиной; при недоступной или неполной проекции карточка говорит «не измерено», а не рисует пустое доказательство.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-evidence-card.mjs",
+  "runCommand": "node docs/cases/drivers/pv-evidence-card.mjs",
+  "human": {
+    "what": "Карточка требования показывает состояние доказательства из coverage.json и причину устаревания.",
+    "why": "Иначе устаревший кейс или неизвестная сборка выглядят как текущее доказательство.",
+    "status": "поверхность — компонент панели; успешный прогон снят заново",
+    "fromYou": "владелец: карточка требования должна показывать, держится ли доказательство сейчас"
+  },
+  "steps": [
+    "Драйвер загружает бандл панели тем же способом, что и тесты панели (window.__ModuleLoader__ с подставным React), и берёт его тестовый вход __test",
+    "Строит карточку требования для записи анализа init-panel с требованием P-1 и прогоном run-9 при проекции покрытия со строкой state stale, fingerprint unknown, run run-9",
+    "Читает видимый текст карточки: раздел доказательства, состояние «устарело», причину, последний прогон и его состояние, неизвестный отпечаток",
+    "Повторяет для строки state uncovered с причиной no active case — ожидает «не покрыто» и «нет действующего кейса»",
+    "Три формы неизмеренной проекции: недоступная, неполная (complete false) и без строки требования — ожидает «Не измерено» и отсутствие строки состояния прогона",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 13 проверок, 0 провалов, exit 0: карточка требования по проекции coverage.json показывает раздел «Доказательство», состояние «устарело», причину «проверенные файлы изменились после последнего прогона», последний прогон run-9 с состоянием «прошёл» и неизвестный отпечаток сборки; строка «не покрыто» с причиной «нет действующего кейса» тоже видна; недоступная, неполная и безстрочная проекция дают «Не измерено» и не рисуют строку состояния прогона. На копии client.js из HEAD (прежняя версия) драйвер падает: 6 проверок карточки (нет раздела доказательства, состояния, причины, прогона и отпечатка) — exit 1.",
+  "fixture": "Запись анализа init-panel с требованием P-1 и прогоном run-9; проекции coverage.json в четырёх формах (устаревшая строка, непокрытая строка, неполная, недоступная, без строки требования). Всё в памяти, живой дом и сервер не используются.",
+  "tags": [
+    "panel",
+    "coverage",
+    "REQ-353"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "8a11eee1e47a3f109bca41ada87a1c8d61dc2aaa29cd7c67b55cd95355610833"
+    }
+  ],
+  "linkedTaskId": "task-mxc53tir-h5wgzg",
+  "criterionId": "PV-AC-1",
+  "coveredCriterionIds": [
+    "PV-AC-1",
+    "PV-AC-2"
+  ],
+  "reqId": "REQ-353",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "0f82d44823597ba7c5be3f9022c086304024ffd39ce762b5f2b713911749329f",
+  "failsWhen": "Карточка требования показывает только объект доказательства из анализа, поэтому устаревший кейс или неизвестная сборка выглядят как действующее доказательство, а нечитаемая проекция покрытия выглядит как «доказательств нет».",
+  "trigger": "Открытие карточки требования в панели при проекции coverage.json: строка со state stale и неизвестным отпечатком, строка uncovered с причиной, недоступная проекция, неполная проекция и проекция без строки требования.",
+  "oracle": "docs/analysis/panel-owner-view.json R-1 (REQ-353), PV-AC-1..2 и docs/OWNER-BRIEF.md (sha256 39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d): владелец видит, держится ли доказательство требования сейчас, и почему нет; нечитаемая или неполная проекция не выдаётся за доказательство.",
+  "realism": "Так владелец и читает покрытие: state/views/coverage.json пишет project-state, карточка требования — единственное место, где он видит, держится ли доказательство; формы проекции взяты из её же схемы (schemaVersion 1, complete, rows, unresolved).",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T19:25:00.000Z",
+  "checks": [
+    {
+      "name": "все 13 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 13
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 5,
+  "createdAt": "2026-12-06T19:24:57.677Z",
+  "updatedAt": "2026-12-06T19:29:51.335Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T19:25:29.978Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T19:25:29.978Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Карточка требования показывает доказательство из coverage.json и причину устаревания",
+        "requirement": "REQ-353 (R-1 panel-owner-view): карточка требования показывает состояние доказательства из state/views/coverage.json — непокрыто, устарело или не измерено — вместе с причиной; при недоступной или неполной проекции карточка говорит «не измерено», а не рисует пустое доказательство.",
+        "expected": "На текущем дереве драйвер печатает 13 проверок, 0 провалов, exit 0: карточка требования по проекции coverage.json показывает раздел «Доказательство», состояние «устарело», причину «проверенные файлы изменились после последнего прогона», последний прогон run-9 с состоянием «прошёл» и неизвестный отпечаток сборки; строка «не покрыто» с причиной «нет действующего кейса» тоже видна; недоступная, неполная и безстрочная проекция дают «Не измерено» и не рисуют строку состояния прогона. На копии client.js из HEAD (прежняя версия) драйвер падает: 6 проверок карточки (нет раздела доказательства, состояния, причины, прогона и отпечатка) — exit 1.",
+        "steps": [
+          "Драйвер загружает бандл панели тем же способом, что и тесты панели (window.__ModuleLoader__ с подставным React), и берёт его тестовый вход __test",
+          "Строит карточку требования для записи анализа init-panel с требованием P-1 и прогоном run-9 при проекции покрытия со строкой state stale, fingerprint unknown, run run-9",
+          "Читает видимый текст карточки: раздел доказательства, состояние «устарело», причину, последний прогон и его состояние, неизвестный отпечаток",
+          "Повторяет для строки state uncovered с причиной no active case — ожидает «не покрыто» и «нет действующего кейса»",
+          "Три формы неизмеренной проекции: недоступная, неполная (complete false) и без строки требования — ожидает «Не измерено» и отсутствие строки состояния прогона",
+          "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-evidence-card.mjs",
+        "runCommand": "node docs/cases/drivers/pv-evidence-card.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "все 13 проверок прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 13
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxc53tir-h5wgzg"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T19:29:47.485Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T19:29:51.335Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc8edth-4ko77-1",
+      "at": "2026-12-06T19:25:29.472Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc53tir-h5wgzg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 76,
+      "commandSha256": "7315f1d8d1b44df78d8fa466562e141d856b6b8a164564d4a854f0167b4a5c60",
+      "testHash": "0f82d44823597ba7c5be3f9022c086304024ffd39ce762b5f2b713911749329f",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/",
+          "sha256": "7e107b109fa71bc57b2abc559c5dbf87dddba3f450076ac1693b11d9196ea608"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8edth-4ko77-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8edth-4ko77-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8edth-4ko77-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PV-AC-1",
+        "PV-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 13 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc8jww7-bkgrb-1",
+      "at": "2026-12-06T19:29:47.461Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc53tir-h5wgzg"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 71,
+      "commandSha256": "7315f1d8d1b44df78d8fa466562e141d856b6b8a164564d4a854f0167b4a5c60",
+      "testHash": "0f82d44823597ba7c5be3f9022c086304024ffd39ce762b5f2b713911749329f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "d54b7c97b1fe96d9683f1dc13a6d8e9e7cfd329b2d8a41b9c3348480551d4594"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pv-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/pv-red-head",
+      "head": "ba017508bd3cd128979226c1eddb7939bd774745",
+      "dirty": false,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8jww7-bkgrb-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8jww7-bkgrb-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8jww7-bkgrb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 4,
+        "fail": 9
+      },
+      "coveredCriterionIds": [
+        "PV-AC-1",
+        "PV-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 13 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 13,
+          "pass": false,
+          "reason": "4 is not >= 13"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 9,
+          "threshold": 0,
+          "pass": false,
+          "reason": "9 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc8jzve-cttb3-1",
+      "at": "2026-12-06T19:29:51.327Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc53tir-h5wgzg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 73,
+      "commandSha256": "7315f1d8d1b44df78d8fa466562e141d856b6b8a164564d4a854f0167b4a5c60",
+      "testHash": "0f82d44823597ba7c5be3f9022c086304024ffd39ce762b5f2b713911749329f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "8a11eee1e47a3f109bca41ada87a1c8d61dc2aaa29cd7c67b55cd95355610833"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8jzve-cttb3-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8jzve-cttb3-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j/mxc8jzve-cttb3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PV-AC-1",
+        "PV-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 13 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T19:29:51.335Z",
+    "command": "node docs/cases/drivers/pv-evidence-card.mjs",
+    "exitCode": 0,
+    "runId": "mxc8jzve-cttb3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc53tir-h5wgzg"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-06T19:29:47.485Z",
+    "runId": "mxc8jww7-bkgrb-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-evidence-card.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pv-red-head",
+    "head": "ba017508bd3cd128979226c1eddb7939bd774745",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc53tir-h5wgzg"
+    }
+  }
+}

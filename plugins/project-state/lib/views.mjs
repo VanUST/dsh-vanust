@@ -16,9 +16,15 @@
  */
 
 import { docsProjection } from './docs-registry.mjs'
+// The matrix's own criteria and coverage readers: a plan row reports the criteria a requirement
+// declares and how many of them its standing cases cover, and both numbers must match coverage.json.
+import { coveredIdsOf, criteriaOfRaw } from './coverage.mjs'
 
 export const VIEW_DIR = 'views'
 export const INDEX_SCHEMA_VERSION = 1
+export const PLAN_JSON_SCHEMA_VERSION = 1
+/** The badge counters' own version: one small file, a different reader from index.json. */
+export const COUNTERS_SCHEMA_VERSION = 1
 export const DIGEST_LIMIT_BYTES = 3072
 
 const utf8 = (text) => Buffer.byteLength(text ?? '', 'utf8')
@@ -219,7 +225,7 @@ export function mutationProjection(cases = []) {
   return { measured, missed }
 }
 
-export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined, cases = [] } = {}) {
+export function indexProjection(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined, cases = [] } = {}) {
   const debtView = debtProjection(debt)
   const driftView = driftProjection(drift)
   const index = {
@@ -306,10 +312,72 @@ export function renderIndex(model, { lastSeq = 0, generatedAt = null, initiative
     tests: model.tests.map((test) => ({ id: test.id, title: test.title, reqId: test.reqId, status: test.status, authorRole: test.authorRole ?? null, command: test.command ?? null, ...(typeof test.updatedAt === 'string' ? { updatedAt: test.updatedAt } : {}), evidenceRefs: test.evidenceRefs })),
     decisions: model.decisions.map((decision) => ({ id: decision.id, title: decision.title, status: decision.status, ...(typeof decision.updatedAt === 'string' ? { updatedAt: decision.updatedAt } : {}) })),
   }
-  // ONE LINE, deliberately: the gateway pages a read at 5000 lines, and a pretty index of a
-  // few hundred entities crosses that. This file is the machine contract (a human reads
-  // board.md/digest.md), so compact JSON keeps the panel's first paint at one read.
-  return `${JSON.stringify(index)}\n`
+  return index
+}
+
+/**
+ * `index.json`: the machine contract (a human reads board.md/digest.md). ONE LINE, deliberately:
+ * the gateway pages a read at 5000 lines, and a pretty index of a few hundred entities crosses
+ * that, so compact JSON keeps the panel's first paint at one read.
+ */
+export function renderIndex(model, options = {}) {
+  return `${JSON.stringify(indexProjection(model, options))}\n`
+}
+
+/**
+ * `counters.json`: the numbers the session header's State badge polls every five seconds.
+ *
+ * WHY IT EXISTS. The badge read the whole `index.json` (463 017 B on this workspace) every five
+ * seconds in every open chat, and drew four numbers of it. This projection is the same
+ * derivation seen small: every value is READ OFF the index projection object of the same pass, so
+ * the two files cannot disagree and nothing is counted a second time.
+ *
+ * WHAT IT CARRIES: the task counters the badge shows (unfinished = neither done nor cancelled,
+ * active = status active), the evidence debt's count and its oldest item's `createdAt` (the debt
+ * key is null when the Analysis Record is not mounted - an unknown debt is not a zero), the
+ * requirement counters by the status the analysis record stores, the build drift's status and
+ * count (null when nothing was compared), the journal revision and the generation time.
+ * SUBAGENTS ARE NOT HERE: they are live child sessions of the chat, not a workspace fact.
+ */
+export function countersProjection(index) {
+  const tasks = Array.isArray(index?.tasks) ? index.tasks : []
+  let unfinished = 0
+  let active = 0
+  for (const task of tasks) {
+    const status = String(task?.status ?? '')
+    if (status === 'active') active += 1
+    if (status !== 'done' && status !== 'cancelled') unfinished += 1
+  }
+  const reqs = Array.isArray(index?.reqs) ? index.reqs : []
+  const byStatus = (status) => reqs.filter((req) => String(req?.status ?? '') === status).length
+  const debt = index !== null && typeof index === 'object' && index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count)
+    ? { count: index.debt.count, oldest: oldestDebtCreatedAt(index.debt.items) }
+    : null
+  const drift = index !== null && typeof index === 'object' && index.drift !== null && typeof index.drift === 'object'
+    ? { status: String(index.drift.status ?? 'unknown'), count: Number.isInteger(index.drift.count) ? index.drift.count : null }
+    : null
+  return {
+    schemaVersion: COUNTERS_SCHEMA_VERSION,
+    generatedAt: typeof index?.generatedAt === 'string' ? index.generatedAt : null,
+    lastSeq: Number.isInteger(index?.lastSeq) ? index.lastSeq : 0,
+    tasks: { unfinished, active },
+    requirements: {
+      unverified: byStatus('unverified'),
+      proven: byStatus('proven'),
+      violated: byStatus('violated'),
+      deferred: byStatus('deferred'),
+    },
+    debt,
+    drift,
+  }
+}
+
+/** The earliest `createdAt` the debt list names, or null when it names none. */
+function oldestDebtCreatedAt(items) {
+  const times = (Array.isArray(items) ? items : [])
+    .map((item) => String(item?.createdAt ?? ''))
+    .filter((value) => value !== '')
+  return times.length === 0 ? null : times.sort()[0]
 }
 
 /**
@@ -627,7 +695,19 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
         .map((entry) => ({ id: entry.id, status: String(entry.status), at: caseWhen(entry) }))
         .sort((left, right) => left.id.localeCompare(right.id))
       const standing = linked.some((entry) => String(entry.status) === 'verified')
-      return { failed, standing }
+      // WHAT STILL STANDS AND WHAT IT MEASURED. The plan.json row reports its covered criteria from
+      // the cases that are verified right now, read by the matrix's own coveredIdsOf: a stale or
+      // failing case is evidence history, not coverage. plan.md and plan.yaml never read these keys,
+      // so their bytes do not move.
+      const verified = [...new Set(linked
+        .filter((entry) => String(entry.status) === 'verified')
+        .map((entry) => String(entry.id)))].sort()
+      const covered = new Set()
+      for (const entry of linked) {
+        if (String(entry.status) !== 'verified') continue
+        for (const id of coveredIdsOf(entry)) covered.add(String(id))
+      }
+      return { failed, standing, verified, covered: [...covered].sort() }
     }
     const proof = new Map(requirements.map((requirement) => [requirement.id, proofOf(requirement)]))
     const lostProof = (requirement) => proof.get(requirement.id).failed
@@ -649,9 +729,17 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
     const provenWithoutCapability = requirements.filter((requirement) => String(requirement.status) === 'proven'
       && (typeof requirement.capability !== 'string' || requirement.capability.trim() === ''))
     const traced = new Set()
+    // The trace is also the only link between a REQUIREMENT and the tasks that work it: plan.json
+    // names a row's working task from it, so the id is collected per requirement here, once.
+    const tracedByRequirement = new Map()
     for (const trace of Array.isArray(record.trace) ? record.trace : []) {
+      const requirementId = typeof trace?.requirementId === 'string' ? trace.requirementId : ''
       for (const link of Array.isArray(trace?.tasks) ? trace.tasks : []) {
-        if (typeof link?.taskId === 'string' && link.taskId !== '') traced.add(link.taskId)
+        if (typeof link?.taskId !== 'string' || link.taskId === '') continue
+        traced.add(link.taskId)
+        if (requirementId === '') continue
+        if (!tracedByRequirement.has(requirementId)) tracedByRequirement.set(requirementId, new Set())
+        tracedByRequirement.get(requirementId).add(link.taskId)
       }
     }
     // Only tasks the journal still has are actionable; a trace link to a task that no longer
@@ -660,7 +748,13 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
       .sort()
       .map((id) => tasks.get(id))
       .filter((task) => task !== undefined && !CLOSED_TASK_STATUSES.has(String(task.status)))
-    return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks }
+    const openIds = new Set(openTasks.map((task) => task.id))
+    const tasksByRequirement = new Map()
+    for (const [requirementId, ids] of tracedByRequirement) {
+      const open = [...ids].filter((id) => openIds.has(id)).sort()
+      if (open.length > 0) tasksByRequirement.set(requirementId, open)
+    }
+    return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks, proof, tasksByRequirement }
   })
   rows.sort((a, b) => planStageRank(a.record.status) - planStageRank(b.record.status) || byId(a.record, b.record))
   // The open-work section lists only work that is actionable NOW (an open task); a remaining
@@ -680,7 +774,214 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
   // THE PLAN NO LONGER LISTS THE JOURNAL'S OPEN TASKS. Work without a requirement stays on the
   // board (board.md is already in L1); only a task traced from an analysis requirement is plan
   // work here. This also keeps a closed task and a chore from moving a plan number.
-  return { records, rows, inFlight, withRemaining, provenWithoutCapability, withoutProof }
+  return { records, rows, inFlight, withRemaining, provenWithoutCapability, withoutProof, reqIds: stateReqByAnalysis }
+}
+
+
+/** Requirement statuses that file a requirement instead of leaving work: it is closed, not owed. */
+const CLOSED_REQUIREMENT_STATUSES = new Set(['withdrawn', 'superseded', 'rejected'])
+
+/** The status the record stores for a requirement, with the legacy `planned` read as `unverified`. */
+const requirementStatusOf = (requirement) => {
+  const status = String(requirement?.status ?? 'unverified')
+  return status === 'planned' ? 'unverified' : status
+}
+
+/** The weight of a requirement: an empty tier is the normal one, never "unknown". */
+const requirementTierOf = (requirement) => {
+  const tier = String(requirement?.tier ?? '')
+  return tier === '' ? 'normal' : tier
+}
+
+/** A plan row's one-line title: the requirement's first sentence, cut once. */
+const REQUIREMENT_TITLE_LIMIT = 120
+const requirementTitleOf = (requirement) => {
+  const text = String(requirement?.text ?? '').trim()
+  if (text === '') return String(requirement?.id ?? '')
+  const first = text.split(/(?<=[.!?])\s/)[0] || text
+  return first.length > REQUIREMENT_TITLE_LIMIT ? `${first.slice(0, REQUIREMENT_TITLE_LIMIT - 3)}…` : first
+}
+
+/**
+ * THE PLAN'S GROUPS, IN THE ORDER THE OWNER READS THEM (ARCH-PANEL-PLAN-1).
+ *
+ * «Что делать дальше» is a decision, not a stage: a requirement in debt needs the owner, a deferral
+ * waits for its date, and the rest is work. THE RULE LIVES HERE, IN THE CORE, because plan.json is
+ * the plan the panel draws; the panel used to compute this list itself (PLAN_GROUPS in client.js).
+ *
+ * A REQUIREMENT BELONGS TO EXACTLY ONE GROUP: the FIRST test that passes wins. Filtering every group
+ * against the full list listed an unverified, in-debt requirement twice ("Нужно решение" and
+ * "Осталось"); a status no test names goes to its own group instead of disappearing.
+ */
+export const PLAN_GROUPS = Object.freeze([
+  { id: 'decision', label: 'Нужно решение', test: (requirement) => requirement.tier !== 'backlog' && (requirement.debt === true || requirement.status === 'violated') },
+  { id: 'deferred', label: 'Отложено', test: (requirement) => requirement.status === 'deferred' && requirement.debt !== true },
+  { id: 'proven', label: 'Подтверждено', test: (requirement) => requirement.status === 'proven' },
+  { id: 'closed', label: 'Снято и заменено', test: (requirement) => CLOSED_REQUIREMENT_STATUSES.has(requirement.status) },
+  { id: 'backlog', label: 'Бэклог', test: (requirement) => requirement.tier === 'backlog' },
+  { id: 'remaining', label: 'Осталось', test: (requirement) => requirement.status === 'unverified' },
+])
+const PLAN_OTHER_GROUP = Object.freeze({ id: 'other', label: 'Неизвестный статус' })
+
+/**
+ * One initiative's plan: the six action groups in their fixed order (empty ones included, so a
+ * reader has a stable shape), plus `other` only when a requirement fell through all six. Each
+ * requirement is placed once; the order inside a group is the caller's.
+ */
+export function planGroupsOf(requirements = []) {
+  const list = Array.isArray(requirements) ? requirements : []
+  const groups = PLAN_GROUPS.map((group) => ({ id: group.id, label: group.label, requirements: [] }))
+  const rest = []
+  for (const requirement of list) {
+    const at = PLAN_GROUPS.findIndex((group) => group.test(requirement))
+    if (at === -1) rest.push(requirement)
+    else groups[at].requirements.push(requirement)
+  }
+  if (rest.length > 0) groups.push({ id: PLAN_OTHER_GROUP.id, label: PLAN_OTHER_GROUP.label, requirements: rest })
+  return groups
+}
+
+/**
+ * The counters the whole plan and one initiative carry; they count the rows they are printed above.
+ *
+ * A MISSING VALUE IS NEVER ZERO. `inDebt` needs the Analysis Record's own list; without that
+ * composition the plan cannot know the debt, so the counter is null (as index.json omits its debt
+ * key) instead of reporting a zero the owner would read as "nothing owes proof".
+ */
+function planCounts(requirements, confirmed, debtKnown) {
+  const list = Array.isArray(requirements) ? requirements : []
+  return {
+    requirements: list.length,
+    // `confirmed` keeps plan.md's meaning (proven, carries a capability, its proof still stands);
+    // the status counters below count the statuses the analysis record stores.
+    confirmed,
+    inDebt: debtKnown ? list.filter((requirement) => requirement.debt === true).length : null,
+    proven: list.filter((requirement) => requirement.status === 'proven').length,
+    unverified: list.filter((requirement) => requirement.status === 'unverified').length,
+    violated: list.filter((requirement) => requirement.status === 'violated').length,
+    deferred: list.filter((requirement) => requirement.status === 'deferred').length,
+    backlog: list.filter((requirement) => requirement.tier === 'backlog').length,
+    closed: list.filter((requirement) => CLOSED_REQUIREMENT_STATUSES.has(requirement.status)).length,
+  }
+}
+
+/**
+ * `plan.json`: the MACHINE plan the panel's Plan screen draws, built from the SAME planSections the
+ * two human plans read, so the three projections cannot disagree about what the plan is.
+ *
+ * WHY IT EXISTS. The panel used to derive the plan itself: it read docs/analysis/*.json, mapped the
+ * requirements into rows and ran its own PLAN_GROUPS. One rule in two places meant two answers, and
+ * the owner saw a requirement twice. The core owns the derivation; the panel reads this file.
+ *
+ * WHAT IT CARRIES. Per initiative, in plan.md's order: id, title, order, status, the record's human
+ * layer when it has one, the counters and the action groups, each requirement with the fields a row
+ * draws (id, the REQ it is mirrored to, title, status, weight, debt, criteria/covered counts, the
+ * working task and the evidence state), and the traced open tasks. Beside them: the plan-wide
+ * counters and the nearest deferral, the flat open-task list, the live decisions, and the drafts,
+ * archived rows, lost proofs and proven-without-capability rows as SEPARATE lists - they are not in
+ * any total.
+ *
+ * INCOMPLETENESS IS DATA, NOT AN EMPTY PLAN. `complete`/`inputs`/`problems` come from the caller
+ * (core.mjs knows which input reads failed); a partial read says so instead of looking small.
+ */
+export function planProjection(initiatives = [], model = { tasks: [] }, cases = [], options = {}) {
+  const { rows, provenWithoutCapability, withoutProof, reqIds } = planSections(initiatives, model, cases)
+  const debtView = debtProjection(options.debt)
+  const debtKeys = new Set((debtView?.items ?? []).map((item) => String(item.initiative) + '#' + String(item.requirementId)))
+  const initiativesOut = rows.map((row, order) => {
+    const bridged = reqIds.get(row.record.id) ?? new Map()
+    const openById = new Map(row.openTasks.map((task) => [task.id, task]))
+    const requirements = row.requirements.map((requirement) => {
+      const proof = row.proof.get(requirement.id) ?? { failed: [], standing: false, verified: [], covered: [] }
+      const criteria = criteriaOfRaw(requirement)
+      const declared = new Set(criteria.map((criterion) => criterion.id))
+      const covered = proof.covered.filter((id) => declared.has(id))
+      const working = (row.tasksByRequirement.get(requirement.id) ?? [])
+        .map((id) => openById.get(id))
+        .find((task) => task !== undefined)
+      return {
+        id: String(requirement.id),
+        // THE REQ THE PANEL LINKS TO: the mirror's id from the model, null when the record has none.
+        reqId: bridged.get(requirement.id) ?? null,
+        title: requirementTitleOf(requirement),
+        status: requirementStatusOf(requirement),
+        tier: requirementTierOf(requirement),
+        // null, not false, when the Analysis Record is not mounted: the plan does not know.
+        debt: debtView === undefined ? null : debtKeys.has(String(row.record.id) + '#' + String(requirement.id)),
+        criteria: criteria.length,
+        covered: covered.length,
+        // THE TASK THAT WORKS IT NOW: the first traced task the journal still has open, by id.
+        workingTask: working === undefined ? null : { id: working.id, title: String(working.title ?? ''), status: String(working.status ?? 'unknown') },
+        evidence: {
+          state: proof.standing ? 'standing' : (proof.failed.length > 0 ? 'failed' : 'none'),
+          verified: proof.verified,
+          failed: proof.failed,
+          coveredCriterionIds: covered,
+        },
+        ...(typeof requirement.expiresAt === 'string' && requirement.expiresAt !== '' ? { expiresAt: requirement.expiresAt } : {}),
+      }
+    })
+    return {
+      id: String(row.record.id),
+      title: String(row.record.title ?? ''),
+      order,
+      status: String(row.record.status ?? 'unknown'),
+      ...(row.record.human === undefined ? {} : {
+        human: {
+          what: String(row.record.human.what ?? ''),
+          why: String(row.record.human.why ?? ''),
+          status: String(row.record.human.status ?? ''),
+          fromYou: String(row.record.human.fromYou ?? ''),
+        },
+      }),
+      counts: planCounts(requirements, row.confirmed.length, debtView !== undefined),
+      groups: planGroupsOf(requirements),
+      openTasks: row.openTasks.map((task) => ({ id: task.id, title: String(task.title ?? ''), status: String(task.status ?? 'unknown') })),
+    }
+  })
+  const requirements = initiativesOut.flatMap((initiative) => initiative.groups.flatMap((group) => group.requirements))
+  // THE NEAREST DEFERRAL, not a computed age: the earliest stored deadline, no wall clock, so
+  // unchanged state still renders identical bytes. Overdue is the reader's comparison with today.
+  const deferrals = initiativesOut
+    .flatMap((initiative) => initiative.groups
+      .flatMap((group) => group.requirements)
+      .filter((requirement) => requirement.status === 'deferred' && typeof requirement.expiresAt === 'string')
+      .map((requirement) => ({ initiative: initiative.id, requirementId: requirement.id, expiresAt: requirement.expiresAt })))
+    .filter((entry) => Number.isFinite(Date.parse(entry.expiresAt)))
+    .sort((left, right) => Date.parse(left.expiresAt) - Date.parse(right.expiresAt)
+      || left.initiative.localeCompare(right.initiative)
+      || left.requirementId.localeCompare(right.requirementId))
+  return {
+    schemaVersion: PLAN_JSON_SCHEMA_VERSION,
+    complete: options.complete === true,
+    generatedAt: typeof options.generatedAt === 'string' ? options.generatedAt : null,
+    inputs: {
+      analysis: String(options.inputs?.analysis ?? ''),
+      cases: String(options.inputs?.cases ?? ''),
+      mirrors: String(options.inputs?.mirrors ?? ''),
+    },
+    problems: (Array.isArray(options.problems) ? options.problems : []).map((problem) => String(problem)).sort(),
+    counts: {
+      ...planCounts(requirements, rows.reduce((total, row) => total + row.confirmed.length, 0), debtView !== undefined),
+      nearestDeferral: deferrals[0] ?? null,
+    },
+    initiatives: initiativesOut,
+    openTasks: initiativesOut.flatMap((initiative) => initiative.openTasks.map((task) => ({ initiative: initiative.id, ...task }))),
+    decisions: planDecisions(model).map((decision) => ({ id: decision.id, title: decision.title, status: decision.status, initiative: decision.initiative })),
+    drafts: rows.flatMap((row) => row.drafts.map((requirement) => ({ initiative: String(row.record.id), id: String(requirement.id), text: String(requirement.text ?? '') }))),
+    archived: rows.flatMap((row) => row.archived.map((requirement) => ({ initiative: String(row.record.id), id: String(requirement.id), archivedAt: String(requirement.archivedAt ?? ''), reason: String(requirement.archiveReason ?? '') }))),
+    withoutProof: withoutProof.map((entry) => ({ initiative: String(entry.initiative), requirementId: String(entry.requirement.id), cases: entry.cases })),
+    provenWithoutCapability: provenWithoutCapability.map((entry) => ({ initiative: String(entry.initiative), requirementId: String(entry.requirement.id) })),
+  }
+}
+
+/**
+ * `state/views/plan.json`: the machine plan, COMPACT JSON like index.json — the panel reads it as
+ * one file, and the gateway pages a read at 5000 lines, so a pretty document would stop being one
+ * read as the record grows. A human reads plan.md; this file is the panel's input.
+ */
+export function renderPlanJson(initiatives = [], model = { tasks: [] }, cases = [], options = {}) {
+  return `${JSON.stringify(planProjection(initiatives, model, cases, options))}\n`
 }
 
 /**
@@ -914,13 +1215,19 @@ export function renderPlanYaml(initiatives = [], model = { tasks: [] }, cases = 
  * Render every projection.
  *
  * @param {object} model - output of `buildModel`.
- * @param {{lastSeq?: number, digestLimit?: number, staleIds?: Set<string>, plan?: object[]}} [options]
+ * @param {{lastSeq?: number, digestLimit?: number, staleIds?: Set<string>, plan?: object[], cases?: object[],
+ *   debt?: object, generatedAt?: string|null, planInputs?: object, planComplete?: boolean, planProblems?: string[]}} [options]
  * @returns {{[relPath: string]: string}} files keyed by their path under `state/views/`.
  */
 export function renderViews(model, options = {}) {
   const lastSeq = options.lastSeq ?? 0
+  // ONE INDEX DERIVATION, TWO FILES. counters.json is read off the index projection object
+  // itself, so the badge's numbers cannot drift from the numbers the panel draws, and the index
+  // is not built twice for one pass.
+  const index = indexProjection(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift, cases: options.cases ?? [] })
   return {
-    'index.json': renderIndex(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift, cases: options.cases ?? [] }),
+    'index.json': `${JSON.stringify(index)}\n`,
+    'counters.json': `${JSON.stringify(countersProjection(index))}\n`,
     'cases.json': renderCasesIndex(options.cases ?? [], model),
     ...(options.coverage === undefined ? {} : { 'coverage.json': JSON.stringify(options.coverage, null, 2) + '\n' }),
     ...(options.docsRoot === undefined ? {} : { 'docs.json': JSON.stringify(docsProjection(options.docsRoot, options.generatedAt ?? new Date().toISOString()), null, 2) + '\n' }),
@@ -929,6 +1236,16 @@ export function renderViews(model, options = {}) {
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),
     'snapshot.md': renderSnapshot(model, { lastSeq, debt: options.debt, drift: options.drift }),
     'plan.md': renderPlan(options.plan ?? [], model, options.cases ?? []),
+    // THE MACHINE PLAN BESIDE THE HUMAN ONE. Same derivation (planSections), same pass, same
+    // manifest; `complete`/`inputs`/`problems` come from the caller, which is the only place that
+    // knows whether every read succeeded.
+    'plan.json': renderPlanJson(options.plan ?? [], model, options.cases ?? [], {
+      generatedAt: options.generatedAt ?? null,
+      complete: options.planComplete,
+      inputs: options.planInputs,
+      problems: options.planProblems,
+      debt: options.debt,
+    }),
     ...renderMaps(model),
   }
 }

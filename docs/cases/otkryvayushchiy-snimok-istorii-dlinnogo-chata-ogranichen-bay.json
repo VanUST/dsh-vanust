@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "id": "otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay",
+  "title": "Открывающий снимок истории длинного чата ограничен байтами и не теряет сообщения",
+  "requirement": "REQ-351 (R-1 panel-performance): владелец открывает чат с длинной историей без многосекундной задержки — открывающий снимок истории ограничен байтами и не содержит нерисуемых записей, при этом последние сообщения и прокрутка до начала целы, а короткий чат рисуется как раньше.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/hb-opening-snapshot.mjs",
+  "runCommand": "node docs/cases/drivers/hb-opening-snapshot.mjs",
+  "human": {
+    "what": "Открывающий снимок истории длинного чата ограничен байтами и не содержит нерисуемых записей.",
+    "why": "Иначе первая отрисовка чата растёт вместе с логом и задержка не масштабируется.",
+    "status": "измерено: 15 из 15 на текущем дереве; красный — на непатченном пакете",
+    "fromYou": "владелец: оптимизация клиента state — даже на мощном ПК чат может долго грузиться, если история длинная"
+  },
+  "steps": [
+    "Драйвер импортирует history() из патченной копии пакета (.tmp/history-budget/patched/dsh-api-session-controller) и из установленного пакета, поднимает распакованные логи из .tmp/history-budget/logs (при их отсутствии распаковывает самый большой и самый маленький .jsonl.zstd из ~/.dsh/sessions через zstd -d во временный каталог)",
+    "Открывающий снимок длинного лога: клиентский запрос maxMessages 500 и turnWindow {minMessages 50, minTurns 2}; считается размер JSON в байтах и число записей, проверяется потолок 512 КиБ, hasMore true и наличие последних шести сообщений лога",
+    "Сравнение с установленным пакетом на том же логе: его снимок 2 418 796 Б — проверка потолка не пустая; проверяется, что патченный снимок меньше и не содержит нерисуемых записей (job/registered, job/settled, session-log-deepseek/delivery-accepted)",
+    "Прокрутка вверх: страницы запрашиваются с beforeSeq = самый старый seq предыдущей, до hasMore false; проверяется, что самая старая страница начинается с seq 0, дублей 0 и все рисуемые записи лога достигнуты",
+    "Ни одна рисуемая запись открывающего снимка установленного пакета не потеряна: каждая есть в объединении страниц патченного пакета",
+    "Короткий лог: снимки патченного и установленного пакетов совпадают по записям и байтам",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 15 проверок, 0 провалов, exit 0: открывающий снимок самого длинного лога (12 935 311 Б) — 309 620 Б / 61 запись при потолке 524 288 Б, hasMore true, последние шесть сообщений (3191, 3201, 3211, 3221, 3231, 3241) в снимке, нерисуемых записей 0; прокрутка вверх доходит до seq 0 за 8 страниц без дублей и покрывает все 1050 рисуемых записей; ни одна рисуемая запись открывающего снимка установленного пакета не потеряна; короткий чат (331 514 Б) даёт тот же снимок 34 записи / 332 170 Б на обоих пакетах. Установленный пакет на том же логе даёт 2 418 796 Б / 667 записей и 129 нерисуемых записей — проверка потолка не пустая. На непатченной копии пакета та же проверка падает: 2 418 796 Б > 524 288 Б.",
+  "fixture": "Логи этой машины, распакованные из ~/.dsh/sessions: самый длинный session-cd756e68 (12 935 311 Б JSONL) и короткий short-37074e0b (331 514 Б) в .tmp/history-budget/logs. Патченная копия пакета — .tmp/history-budget/patched/dsh-api-session-controller; установленный пакет — то, что запущен у владельца.",
+  "tags": [
+    "history-budget",
+    "panel",
+    "REQ-351"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/harness-history-budget.mjs",
+      "sha256": "4d5284c6f702245994f0979bd9516d4c7ee363299aef67ef0fbfd70ec736e668"
+    }
+  ],
+  "linkedTaskId": "task-mxc78bm1-ai84q0",
+  "criterionId": "P-AC-1",
+  "coveredCriterionIds": [
+    "P-AC-1",
+    "P-AC-2",
+    "P-AC-3"
+  ],
+  "reqId": "REQ-351",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "a2c4beb87b2ee84f2651f777bcbee67af45d92180c004fd0ab50fb91ada8e519",
+  "failsWhen": "Открывающий снимок истории длинного чата растёт вместе с логом: панель читает и рисует всю историю (2 418 796 Б и 667 записей на этом логе) вместо ограниченного окна, поэтому чат с длинной историей грузится секундами и задержка растёт с каждой записью.",
+  "trigger": "Клиентский запрос истории maxMessages 500 и turnWindow {minMessages 50, minTurns 2} к самому длинному логу сессии (12 935 311 Б JSONL), затем прокрутка вверх через beforeSeq до начала; тот же запрос к короткому логу (331 514 Б) и сравнение с установленным пакетом.",
+  "oracle": "docs/analysis/panel-performance.json — R-1 (REQ-351) и его приёмка («клиент читает и рисует только то, что показывает», «чат с длинной историей без многосекундной задержки»), критерии P-AC-1..3; потолок 512 КиБ, правило «последние шесть сообщений и прокрутка целы» и «ни одна рисуемая запись не потеряна» заданы требованием и замером, а не текстом патча.",
+  "realism": "Живой лог этой машины (12 935 311 Б, 3245 записей) и живой короткий лог; патченная копия пакета собрана scripts/harness-history-budget.mjs --apply; установленный пакет — тот, что владелец запускает сейчас, и на нём открывающий снимок 2 418 796 Б — то есть жалоба владельца воспроизводится на его же данных.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T19:05:00.000Z",
+  "checks": [
+    {
+      "name": "все 15 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 15
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 4,
+  "createdAt": "2026-12-06T19:05:37.342Z",
+  "updatedAt": "2026-12-06T19:05:55.491Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T19:05:43.029Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T19:05:52.051Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T19:05:55.491Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc7oy9x-303b7-1",
+      "at": "2026-12-06T19:05:43.026Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc78bm1-ai84q0"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 182,
+      "commandSha256": "773fea154ee2e6eb2f511158b9044eba2ec8d33a5cb0c662a9e7411dd875e2f6",
+      "testHash": "a2c4beb87b2ee84f2651f777bcbee67af45d92180c004fd0ab50fb91ada8e519",
+      "surfaceFiles": [
+        {
+          "path": "scripts/harness-history-budget.mjs",
+          "sha256": "4d5284c6f702245994f0979bd9516d4c7ee363299aef67ef0fbfd70ec736e668"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7oy9x-303b7-1/stdout.log",
+      "stderr": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7oy9x-303b7-1/stderr.log",
+      "summary": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7oy9x-303b7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 16,
+        "pass": 15,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 15 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 15,
+          "threshold": 15,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc7p57o-qmkj7-1",
+      "at": "2026-12-06T19:05:52.047Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc78bm1-ai84q0"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 176,
+      "commandSha256": "773fea154ee2e6eb2f511158b9044eba2ec8d33a5cb0c662a9e7411dd875e2f6",
+      "testHash": "a2c4beb87b2ee84f2651f777bcbee67af45d92180c004fd0ab50fb91ada8e519",
+      "surfaceFiles": [
+        {
+          "path": "scripts/harness-history-budget.mjs",
+          "sha256": "4d5284c6f702245994f0979bd9516d4c7ee363299aef67ef0fbfd70ec736e668"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\hb-red-unpatched",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/hb-red-unpatched",
+      "head": "ee3c1fb840b6489264fe9e09aacf15e6187ef5b7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p57o-qmkj7-1/stdout.log",
+      "stderr": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p57o-qmkj7-1/stderr.log",
+      "summary": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p57o-qmkj7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 15,
+        "pass": 12,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 15 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 15,
+          "pass": false,
+          "reason": "12 is not >= 15"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc7p7vq-drnmh-1",
+      "at": "2026-12-06T19:05:55.487Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc78bm1-ai84q0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 187,
+      "commandSha256": "773fea154ee2e6eb2f511158b9044eba2ec8d33a5cb0c662a9e7411dd875e2f6",
+      "testHash": "a2c4beb87b2ee84f2651f777bcbee67af45d92180c004fd0ab50fb91ada8e519",
+      "surfaceFiles": [
+        {
+          "path": "scripts/harness-history-budget.mjs",
+          "sha256": "4d5284c6f702245994f0979bd9516d4c7ee363299aef67ef0fbfd70ec736e668"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p7vq-drnmh-1/stdout.log",
+      "stderr": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p7vq-drnmh-1/stderr.log",
+      "summary": "docs/cases/runs/otkryvayushchiy-snimok-istorii-dlinnogo-chata-ogranichen-bay/mxc7p7vq-drnmh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 15,
+        "pass": 15,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 15 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 15,
+          "threshold": 15,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T19:05:52.051Z",
+    "runId": "mxc7p57o-qmkj7-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/hb-opening-snapshot.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\hb-red-unpatched",
+    "head": "ee3c1fb840b6489264fe9e09aacf15e6187ef5b7",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc78bm1-ai84q0"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T19:05:55.491Z",
+    "command": "node docs/cases/drivers/hb-opening-snapshot.mjs",
+    "exitCode": 0,
+    "runId": "mxc7p7vq-drnmh-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc78bm1-ai84q0"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

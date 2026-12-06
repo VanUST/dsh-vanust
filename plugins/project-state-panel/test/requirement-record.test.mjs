@@ -3,17 +3,17 @@ PROOF: the Requirements screen reads the analysis record, and the owner writes i
 Behavior: analysisRequirementRows turns docs/analysis/*.json into rows carrying the status, tier,
   source, criteria with ids, the evidence object and the deferral; the debt flag comes from
   index.debt.items, not a second count; requirementEditChanges builds the owner's text, criteria
-  (with the unverified warning), tier, deferral, withdrawal and replacement changes; the plan
-  groups the same rows by what to do next (needs a decision / deferred / proven / withdrawn or
-  replaced / backlog) and no longer computes stages from cases; driftWordOf/driftCountOf say
-  "Not measured" and null when there is no measurement, never 0.
+  (with the unverified warning), tier, deferral, withdrawal and replacement changes; the Plan
+  screen draws the groups state/views/plan.json carries and decides none of them itself
+  (ARCH-PANEL-PLAN-1: the grouping rule lives in plugins/project-state/lib/views.mjs);
+  driftWordOf/driftCountOf say "Not measured" and null when there is no measurement, never 0.
 Fails when: the screen would read the REQ mirror again, a row loses status/tier/source/criteria/
   evidence, the owner edit writes a status only a run may write, a deferral without a date or
-  quote is accepted, a deferred/withdrawn row falls into a "not started" stage, or an unmeasured
-  drift renders as zero.
+  quote is accepted, a second grouping rule reappears in the panel, or an unmeasured drift
+  renders as zero.
 Production path: plugins/project-state-panel/client.js (analysisRequirementRows,
-  requirementEditChanges, editAnalysisRequirement, planGroupsOf, buildLineOf) with the /analysis
-  command in plugins/analysis/analysis.mjs and the debt projection in
+  requirementEditChanges, editAnalysisRequirement, PlanMode, planRequirementRow, buildLineOf)
+  with the /analysis command in plugins/analysis/analysis.mjs and the plan projection in
   plugins/project-state/lib/views.mjs.
 */
 import { test } from 'node:test'
@@ -159,18 +159,28 @@ test('a refusal keeps its code and a success keeps its payload', () => {
   assert.equal(ok.payload.rev, 9)
 })
 
-test('the plan groups by the next action and invents no stage', () => {
-  const rows = api.analysisRequirementRows(data)
-  const groups = api.planGroupsOf(rows)
-  const byLabel = new Map(groups.map((group) => [group.label, group.rows.map((row) => row.id)]))
-  assert.deepEqual(byLabel.get('Needs a decision'), ['P-2', 'P-4'])
-  assert.deepEqual(byLabel.get('Deferred'), [], 'a deferred row already in debt is a decision, not a second stage')
-  assert.deepEqual(byLabel.get('Proven'), ['P-1'])
-  assert.deepEqual(byLabel.get('Backlog'), ['P-3'])
+test('the plan groups by the next action come from the projection, not from the panel', () => {
+  // THE RULE MOVED TO THE CORE (ARCH-PANEL-PLAN-1). The panel may draw a group but may not decide
+  // one: PLAN_GROUPS/planGroupsOf are gone from this file, and the labels the screen prints are
+  // the strings state/views/plan.json carries (their rule and their duplicate-free placement are
+  // proved in plugins/project-state/test/plan-json.test.mjs).
+  assert.equal(/planGroupsOf|PLAN_GROUPS/.test(SOURCE), false, 'a second grouping rule came back into the panel')
   const planSource = SOURCE.slice(SOURCE.indexOf('function PlanMode'), SOURCE.indexOf('function EvidenceBlock'))
   assert.equal(/not started/i.test(planSource), false)
   assert.equal(/caseRows|parsePlanView|buildHierarchy|stageCount/.test(planSource), false, 'the plan must not compute its groups from case statuses')
-  assert.equal(api.workingTaskOf(rows[0], data).id, 'TASK-1')
+  assert.match(planSource, /value\.initiatives/, 'the plan does not read the initiatives the core emitted')
+  assert.match(planSource, /group\.label/, 'the group label is not the file\'s own')
+  // THE WORKING TASK IS THE PROJECTION'S TOO: the core names the open task it traced, and the
+  // row draws it instead of searching index.json for a task that links the REQ.
+  const line = api.planRequirementRow({ id: 'init-panel', title: 'init' }, {
+    id: 'P-1', title: 'Подтверждено.', status: 'proven', tier: 'must', debt: false, criteria: 2,
+    evidence: { state: 'standing', verified: ['case-1'], failed: [], coveredCriterionIds: ['AC-1', 'AC-2'] },
+    workingTask: { id: 'TASK-1', title: 'Работа', status: 'active' },
+  })
+  assert.equal(line.key, 'init-panel#P-1')
+  assert.equal(line.workingTask.id, 'TASK-1')
+  assert.deepEqual(line.covered, ['AC-1', 'AC-2'])
+  assert.equal(line.proofLabel, 'Доказательство стоит · кейсов: 1')
   assert.equal((SOURCE.match(/modeButton\('plan'/g) || []).length, 1, 'the Plan tab is drawn twice')
   assert.equal((SOURCE.match(/h\(PlanMode/g) || []).length, 1, 'the Plan view is rendered twice')
 })
@@ -192,7 +202,10 @@ test('the analysis load does not depend on its own loading flag', () => {
   assert.doesNotMatch(effect, /data\.analysisLoading/, 'the load effect still depends on its own loading flag')
   assert.doesNotMatch(effect, /analysisLoading:/, 'the load effect still sets its own loading flag')
   assert.match(effect, /loadAnalysis\(remote, sessionId, controller\.signal\)/, 'the effect does not start the read')
-  assert.match(effect, /\[mode, sessionId, remote, data\.phase, data\.analysisLoaded\]/, 'the dependency array is not the external facts')
+  assert.match(effect, /\[mode, sessionId, remote, data\.analysisLoaded\]/, 'the dependency array is not the external facts')
+  // The record read starts WITH the projection read; listing data.phase would abort and restart it
+  // on the commit that makes the projection ready (the measured bug above, one level up).
+  assert.doesNotMatch(effect, /\[[^\]]*data\.phase[^\]]*\]/, 'the record read waits for the projection read again')
 })
 
 

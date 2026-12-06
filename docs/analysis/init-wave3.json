@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
   "id": "init-wave3",
-  "rev": 55,
+  "rev": 67,
   "status": "ready",
   "createdAt": "2026-12-02T18:19:32.447Z",
-  "updatedAt": "2026-12-04T16:26:56.679Z",
+  "updatedAt": "2026-12-05T20:05:35.532Z",
   "updatedBy": "agent",
   "title": "INIT-WAVE3: приоритет, полосы, смена требования, миграции и живой оракул",
+  "human": {
+    "fromYou": "Продолжай работу до выполнения всех пунктов",
+    "status": "принято архитектором",
+    "what": "Связь решения с требованиями и покрытие критериев в матрице.",
+    "why": "Пункт 3 ревью: общий кейс должен закрывать ровно названные критерии, I-2 не теряться."
+  },
   "requestedSolution": "Пять подтверждённых решений волны 3–4 (ARCH-INCIDENT-1, ARCH-LANE-1, ARCH-CHANGE-1, ARCH-MIGRATION-1, ARCH-CASE-1) и их реализация задачами B5–B19, B10–B11.",
   "businessOutcome": {
     "problem": "Сегодня класс изменения объявляет сам вызывающий, у задачи нет класса и тяжести, поэтому авария не входит в очередь и не вытесняет; смена требования — ручной набор вызовов без графа, кейсы остаются verified против исчезнувшего критерия; рефакторинг и переспецификация неразличимы; прогон не доказывает, какие байты проверены, и живой регрессии нет.",
@@ -124,6 +130,12 @@
       "status": "proven",
       "capability": "владелец видит, у каких требований нет действующих кейсов, какие кейсы не удалось связать с требованиями и на какой сборке был последний измеренный прогон каждого кейса",
       "newRequirementWhy": "W-3 относится к принятому доказательству и нарушению на работающей сборке; он не показывает требования без кейсов, неразрешимые связи и последний прогон независимо от принятого доказательства.",
+      "build": {
+        "kind": "tree",
+        "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
+      },
+      "provenAt": "2026-12-04T16:21:18.698Z",
+      "criteriaHash": "c2aabf33a3ef137f49f88f2d8f97348843a01afa73eb59d61a8f8cfdced65478",
       "criteria": [
         {
           "id": "REQ-015-C01",
@@ -141,13 +153,7 @@
           "id": "REQ-015-C04",
           "text": "Обновление подхватывает изменившиеся входные файлы без события журнала. При отсутствии или неполноте проекции панель сообщает, что матрица недоступна, а не что кейсов нет."
         }
-      ],
-      "build": {
-        "kind": "tree",
-        "hash": "18acbb3adf4135e5a18d3dfee7867261fbd8f230d5839d1c448d8b00edbba1f2"
-      },
-      "provenAt": "2026-12-04T16:21:18.698Z",
-      "criteriaHash": "c2aabf33a3ef137f49f88f2d8f97348843a01afa73eb59d61a8f8cfdced65478"
+      ]
     }
   ],
   "architecture": {
@@ -326,6 +332,30 @@
         "Собирать матрицу в панели или из принятых доказательств — отклонено: панель повторяет разрешение связей, а поздний неуспешный прогон исчезает за прежним доказательством.",
         "Загружать чужое хранилище или необязательную службу для отпечатка — отклонено: нарушает границу пакетов или теряет расчёт при штатной генерации вне харнесса.",
         "Поддерживать две ручные реализации расчёта — отклонено: одинаковые данные со временем могут дать разные отпечатки."
+      ]
+    },
+    {
+      "id": "ARCH-SURFACE-1",
+      "decision": "Правило W-3 остаётся: surfaceFiles называет публичную поверхность. Контракт уточняется одним предложением: компонент, названный каталогом, — весь компонент, и хеш поверхности обязан считать каталог деревом файлов (относительный путь + хеш каждого файла). Кейс приёмки, которому нужна чувствительность к допуску и проекции, называет каталоги компонентов (plugins/analysis/, plugins/project-state/), а не файлы реализации.",
+      "rationale": "Список поверхности только инвалидирует прогон, решение «пройден» принимает драйвер, поэтому каталог — честная граница: изменение любого файла внутри требует повторного прогона, но кейс не судит деталь реализации. Сегодня fileHash читает только файл и на каталоге даёт пустой хеш, поэтому изменение компонента не видно — это единственная правка продукта.",
+      "alternatives": [
+        "Разрешить файлы реализации в surfaceFiles — отклонено: ломает три подтверждённых кейса W-3 и их драйвер, противоречит словарю и ослабляет ARCH-CASE-1.",
+        "Внести store.mjs, lib/views.mjs, lib/coverage.mjs в §2 как компоненты — отклонено: объявляет реализацию контрактом и замораживает рефакторинг.",
+        "Новое поле watchFiles — отклонено: миграция 34 записей сбрасывает их подтверждение и вводит новый термин без нужды.",
+        "Оставить только файлы драйвера — отклонено: требование ревью не выполнено, правка store.mjs не помечает кейс устаревшим."
+      ]
+    },
+    {
+      "id": "ARCH-LINKS-1",
+      "decision": "В записи анализа решение может назвать requirementIds — ссылки на требования той же записи; поле необязательное, отдельного хранилища связи нет, id вне записи отклоняются при записи. Матрица покрытия в строке требования несёт criteria (критерии с отметкой покрытия и кейсом), coveredCriterionIds и decisions; покрытие читается из coveredCriterionIds кейса (прогон обновляет их из CASE_SUMMARY) и принятого доказательства пары; общий кейс, назвавший критерии другой пары, даёт ей строку с причиной criterion link, а id критерия связывает только при однозначном объявлении.",
+      "rationale": "Требование владеет критериями, кейс — покрытием, решение только ссылается; все три источника уже есть, миграции нет. Отметка покрытия берётся из явно названных id, поэтому общий кейс закрывает ровно перечисленное, а не всё требование; неоднозначный AC-n связью не служит — та же логика, что для голых номеров требований, иначе матрица врала бы в сторону покрытия.",
+      "alternatives": [
+        "Отдельный реестр связей решений — отклонено: второй источник и второй писатель, прямо запрещено ревью и I-ONE-WRITER.",
+        "Связывать по тексту решения или заголовку — отклонено: не проверяется и ломается при переименовании.",
+        "Хранить decisionIds в требовании — отклонено: каждая связь правила бы требование, старые записи потребовали бы миграции.",
+        "Показывать только критерии связанного кейса — отклонено: общий кейс I-1/I-2 оставил бы I-2 непокрытым, хотя его критерии измерены.",
+        "Связывать по любому совпадению id критерия — отклонено: AC-1 есть у десятков требований, кейс приписался бы всем.",
+        "Отдельная секция проекции criteria — отклонено: панели пришлось бы соединять две таблицы; полей строки достаточно."
       ]
     }
   ],
@@ -895,6 +925,42 @@
           "role": "TESTER",
           "at": "2026-12-04T10:27:51.127Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxas2mu5-aulorh",
+          "role": "ARCHITECT",
+          "at": "2026-12-05T19:00:56.599Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxascfzk-9gdpr9",
+          "role": "BACKEND",
+          "at": "2026-12-05T19:08:24.970Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxasgliv-owxmph",
+          "role": "BACKEND",
+          "at": "2026-12-05T19:11:39.155Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxasi0ac-x9gcmo",
+          "role": "DEVOPS",
+          "at": "2026-12-05T19:12:44.340Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxasncpv-zk2sjn",
+          "role": "DEVOPS",
+          "at": "2026-12-05T19:16:53.565Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxasti7y-ibcm91",
+          "role": "TESTER",
+          "at": "2026-12-05T19:21:41.169Z",
+          "evidence": []
         }
       ]
     },
@@ -1000,109 +1066,31 @@
           "role": "TESTER",
           "at": "2026-12-04T16:23:20.565Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxau0834-x0nlqw",
+          "role": "ARCHITECT",
+          "at": "2026-12-05T19:54:58.617Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxau8emg-4ht8wn",
+          "role": "BACKEND",
+          "at": "2026-12-05T20:01:19.883Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxaudvq2-ylbnkd",
+          "role": "DEVOPS",
+          "at": "2026-12-05T20:05:35.532Z",
+          "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "91bb677f15e03c800f91c59210677af2209ceebb4501e57a9a69d338f5b43195",
+  "fingerprint": "295797bb375649322fb3deab359885d836fb3af047e8ab29b05e51310e6a275e",
   "history": [
-    {
-      "revision": 6,
-      "at": "2026-12-03T18:51:40.176Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7wv6ez-hni6f2 -> W-1"
-    },
-    {
-      "revision": 7,
-      "at": "2026-12-03T19:01:49.205Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": ""
-    },
-    {
-      "revision": 8,
-      "at": "2026-12-03T19:02:00.139Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7wv6ez-hni6f2 -> W-1"
-    },
-    {
-      "revision": 9,
-      "at": "2026-12-03T19:02:47.958Z",
-      "editedBy": "agent",
-      "action": "evidence",
-      "status": "ready",
-      "summary": "evidence: vozobnovlenie-prodolzhaet-vytesnennuyu-rabotu-bez-poteri-sha/mx7x92a6-yrem2-1 -> W-1, kooperativnyy-put-vytesneniya-idet-cherez-sushchestvuyushchi/mx7x96bo-xe0oj-1 -> W-1"
-    },
-    {
-      "revision": 10,
-      "at": "2026-12-03T19:03:05.125Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7x9t6u-4tuw5f -> W-2"
-    },
-    {
-      "revision": 11,
-      "at": "2026-12-03T19:04:26.896Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7xbndx-fbvds7 -> W-2"
-    },
-    {
-      "revision": 12,
-      "at": "2026-12-03T19:07:17.117Z",
-      "editedBy": "agent",
-      "action": "evidence",
-      "status": "ready",
-      "summary": "evidence: klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeqfc-xh5z8-1 -> W-2, l0-idet-legkoy-polosoy-bez-zapisi-analiza-i-keysa/mx7xeuuz-88u0t-1 -> W-2, put-iz-kontrakta-arkhitektury-dannykh-l2-i-bez-zapisi-analiz/mx7xezes-qakkd-1 -> W-2"
-    },
-    {
-      "revision": 13,
-      "at": "2026-12-03T19:26:56.846Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7y4gxy-likmrs -> W-2"
-    },
-    {
-      "revision": 14,
-      "at": "2026-12-03T19:29:41.252Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7y84ax-43dyoi -> W-2"
-    },
-    {
-      "revision": 15,
-      "at": "2026-12-03T19:31:44.422Z",
-      "editedBy": "agent",
-      "action": "evidence",
-      "status": "ready",
-      "summary": "evidence: smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mx7ya73r-2m43d-1 -> W-2, smena-trebovaniya-vozvrashchaet-otchet-o-vliyanii/mx7yabg7-b4eks-1 -> W-2, keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yafz1-s4mzh-1 -> W-2"
-    },
-    {
-      "revision": 16,
-      "at": "2026-12-03T19:32:04.503Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7yb3ot-o2w19q -> W-3"
-    },
-    {
-      "revision": 17,
-      "at": "2026-12-03T19:37:27.130Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7yhqql-cabw3i -> W-3"
-    },
     {
       "revision": 18,
       "at": "2026-12-03T19:39:27.819Z",
@@ -1406,6 +1394,102 @@
       "action": "evidence",
       "status": "ready",
       "summary": "evidence: matritsa-pokrytiya-trebovanie-bez-keysa-nerazreshimye-ssylki/mx96xr3p-ptpjt-1 -> W-4 (failed), c02-staraya-ssylka-tolko-pri-edinstvennom-sovpadenii-nerazre/mx971rb2-09mq3-1 -> W-4 (failed), c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx972ydl-8a0sr-1 -> W-4 (failed), c04-obnovlenie-bez-sobytiya-zhurnala-i-nedostupnaya-matritsa/mx9744o2-4i7rt-1 -> W-4 (failed); proven: init-wave3/W-4"
+    },
+    {
+      "revision": 56,
+      "at": "2026-12-05T19:00:56.599Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxas2mu5-aulorh -> W-3"
+    },
+    {
+      "revision": 57,
+      "at": "2026-12-05T19:07:39.630Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 58,
+      "at": "2026-12-05T19:07:44.602Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 59,
+      "at": "2026-12-05T19:08:24.970Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxascfzk-9gdpr9 -> W-3"
+    },
+    {
+      "revision": 60,
+      "at": "2026-12-05T19:11:39.155Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxasgliv-owxmph -> W-3"
+    },
+    {
+      "revision": 61,
+      "at": "2026-12-05T19:12:44.340Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxasi0ac-x9gcmo -> W-3"
+    },
+    {
+      "revision": 62,
+      "at": "2026-12-05T19:16:53.565Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxasncpv-zk2sjn -> W-3"
+    },
+    {
+      "revision": 63,
+      "at": "2026-12-05T19:21:41.169Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxasti7y-ibcm91 -> W-3"
+    },
+    {
+      "revision": 64,
+      "at": "2026-12-05T19:54:58.617Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxau0834-x0nlqw -> W-4"
+    },
+    {
+      "revision": 65,
+      "at": "2026-12-05T20:00:35.457Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 66,
+      "at": "2026-12-05T20:01:19.883Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxau8emg-4ht8wn -> W-4"
+    },
+    {
+      "revision": 67,
+      "at": "2026-12-05T20:05:35.532Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxaudvq2-ylbnkd -> W-4"
     }
   ]
 }

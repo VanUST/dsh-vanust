@@ -16,10 +16,10 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService, fingerprintOf } from '../store.mjs'
+import { fingerprintOf } from '../store.mjs'
+import { independentRun, independentService, ownerDocument } from './proof-fixture.mjs'
 
-const hash = (text) => createHash('sha256').update(text).digest('hex')
-const service = () => createService({}, { warn() {}, info() {} })
+const service = () => independentService()
 
 async function record() {
   const cwd = await mkdtemp(join(tmpdir(), 'f3-'))
@@ -31,7 +31,7 @@ async function record() {
       architecture: { contractImpact: 'additive', components: [{ id: 'C-1', name: 's', responsibility: 'w', owner: 'BACKEND', owns: [], dependsOn: [] }] },
       contracts: [{ id: 'K-1', name: 'API', between: ['C-1'], change: 'none', description: 'd' }],
       invariants: [{ id: 'I-1', text: 'one' }],
-      requirements: [{ id: 'FR1', kind: 'FR', text: 'A.', acceptance: ['one', 'two', 'three', 'four'], capability: 'The owner can use it.', status: 'unverified', criteria: [{ id: 'AC-1', text: 'one' }, { id: 'AC-2', text: 'two' }, { id: 'AC-3', text: 'three' }, { id: 'AC-4', text: 'four' }] }],
+      requirements: [{ id: 'FR1', kind: 'FR', text: 'A.', acceptance: ['one', 'two', 'three', 'four'], capability: 'The owner can use it.', status: 'unverified', source: ownerDocument(cwd), criteria: [{ id: 'AC-1', text: 'one' }, { id: 'AC-2', text: 'two' }, { id: 'AC-3', text: 'three' }, { id: 'AC-4', text: 'four' }] }],
       trace: [{ requirementId: 'FR1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [{ taskId: 'TASK-1', evidence: [] }] }],
       sizing: { class: 'L1', reasons: ['one'] }, status: 'ready',
     },
@@ -55,21 +55,8 @@ test('a record written before register reads as legacy, not a hand edit', async 
 
 test('a caller cannot widen a one-criterion case to a proof of four criteria', async () => {
   const { cwd } = await record()
-  const code = 'export const a = 1\n'
-  const testCode = 'test\n'
-  await mkdir(join(cwd, 'src'), { recursive: true })
-  await mkdir(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', 'RUN-1'), { recursive: true })
-  await writeFile(join(cwd, 'src', 'a.js'), code)
-  await writeFile(join(cwd, 'test.mjs'), testCode)
-  await writeFile(join(cwd, 'docs', 'cases', 'CASE-1.json'), JSON.stringify({
-    id: 'CASE-1', status: 'verified', automated: true, testPath: 'test.mjs', testHash: hash(testCode),
-    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', redFirst: { control: 'x' },
-    runs: [{ runId: 'RUN-1', mode: 'green', passed: true, exitCode: 0 }],
-  }) + '\n')
-  await writeFile(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', 'RUN-1', 'run.json'), JSON.stringify({
-    runId: 'RUN-1', at: '2026-12-03T10:00:00.000Z', mode: 'green', exitCode: 0, passed: true,
-    testHash: hash(testCode), surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }],
-  }) + '\n')
+  // ONE independent measured case over AC-1 only; the caller below claims all four.
+  independentRun(cwd, { taskId: 'TASK-1' })
   const out = service().recordEvidence(cwd, {
     taskId: 'TASK-1',
     runs: [{ caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1', 'AC-2', 'AC-3', 'AC-4'] }],

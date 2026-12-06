@@ -694,12 +694,18 @@ export function createStateService(options = {}) {
     }
   }
 
-  /** True when every file the projection manifest names is on disk. */
+  /**
+   * True when every file the projection manifest names is on disk AND the manifest names the
+   * badge's counters.json. A build older than that file writes a complete-looking manifest, and
+   * without the second half `skipIfFresh` would call it fresh forever: the panel's Refresh would
+   * answer "no write" and the new projection would never appear without a journal event.
+   */
   async function viewsComplete() {
     try {
       const manifest = JSON.parse(await readFile(join(root, VIEW_DIR, '.hashes.json'), 'utf8'))
       const names = Object.keys(manifest.files ?? {})
       if (names.length === 0) return false
+      if (manifest.files?.['counters.json'] === undefined) return false
       for (const name of names) await stat(join(root, VIEW_DIR, name))
       return true
     } catch {
@@ -1159,7 +1165,8 @@ export function createStateService(options = {}) {
           }
         }
         const generatedAt = previousSeq === lastSeq && typeof previous?.generatedAt === 'string' ? previous.generatedAt : now()
-        const { entities } = await scanEntities()
+        // `invalid` is kept: a broken entity is a broken plan input, and plan.json names it.
+        const { entities, invalid } = await scanEntities()
         const pick = (kind) => entities.filter((entity) => entity.fileKind === kind).map((entity) => entity.frontmatter)
         // THE ANALYSIS RECORD OWNS THE REQUIREMENT STATUS (ARCH-STATUS-1). The REQ mirror carries
         // a workflow status written at intake; reading that beside the record made the panel show
@@ -1204,7 +1211,8 @@ export function createStateService(options = {}) {
         // THE COVERAGE MATRIX is a fourth projection with its own inputs. collectCoverage reads
         // the same files again so it can date each byte (a same-size replacement must be a
         // different digest) and tell an incomplete input from a valid empty workspace.
-        const coverage = coverageProjection(await collectCoverage(cwd), { generatedAt })
+        const collected = await collectCoverage(cwd)
+        const coverage = coverageProjection(collected, { generatedAt })
         // ONE OWNER, ONE NUMBER. The debt is asked live from the Analysis Record; an absent
         // source (a composition without that plugin) leaves the key out of every projection,
         // and a failing source never blocks the state views.
@@ -1221,7 +1229,19 @@ export function createStateService(options = {}) {
         // process's own start event and the installer's record; the panel reads the answer
         // and never recomputes it.
         const drift = await computeDrift()
-        const files = renderViews(model, { lastSeq, staleIds, plan, cases, generatedAt, debt, drift, coverage, docsRoot: cwd })
+        // THE PLAN'S OWN COMPLETENESS. plan.json reads the analysis records, the cases and the
+        // journal's entities. The coverage read is the one place that reports an unreadable
+        // analysis or case file, and the entity scan reports a broken entity; an incomplete read
+        // is named inside plan.json instead of rendering a smaller plan as a complete one.
+        const files = renderViews(model, {
+          lastSeq, staleIds, plan, cases, generatedAt, debt, drift, coverage, docsRoot: cwd,
+          planInputs: coverage.inputs,
+          planComplete: coverage.complete === true && invalid.length === 0,
+          planProblems: [
+            ...collected.problems,
+            ...invalid.map((entry) => `${entry.rel}: ${String(entry.error ?? 'unreadable')}`),
+          ],
+        })
         // The number is current as of this write; the next change without a write is the
         // nearest deadline, and only that instant schedules another pass.
         scheduleDebtBoundary(debt)

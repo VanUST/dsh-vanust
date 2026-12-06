@@ -4,7 +4,7 @@
   "title": "Право владельца: incident и severity без владельца отклоняются",
   "requirement": "B5 AC-2: class=incident и severity ставит только владелец или агент с дословной цитатой владельца; иначе отказ с кодом.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b5.mjs",
@@ -53,9 +53,9 @@
       "threshold": 9
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-03T18:29:19.887Z",
-  "updatedAt": "2026-12-03T18:48:15.171Z",
+  "updatedAt": "2026-12-06T16:05:46.952Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -79,6 +79,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.952Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
     }
   ],
   "evidence": {},
@@ -263,5 +270,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.952Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
   }
 }

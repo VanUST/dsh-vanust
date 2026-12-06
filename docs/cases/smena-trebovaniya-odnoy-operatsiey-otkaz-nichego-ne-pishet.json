@@ -4,7 +4,7 @@
   "title": "Смена требования одной операцией, отказ ничего не пишет",
   "requirement": "B17 AC-1: смена требования — одна атомарная операция (текст, критерии, статус, цитата владельца вместе); отказ ничего не пишет.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b17.mjs",
@@ -52,9 +52,9 @@
       "threshold": 17
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T19:31:00.027Z",
-  "updatedAt": "2026-12-03T19:31:13.461Z",
+  "updatedAt": "2026-12-06T16:05:47.052Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -71,6 +71,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:47.052Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
     }
   ],
   "evidence": {},
@@ -203,5 +210,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.052Z",
+    "changedFiles": [
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

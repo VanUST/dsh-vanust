@@ -143,21 +143,26 @@ window.__ModuleLoader__.load({
 .tb-statusfilter{max-width:160px}
 .tb-filtercount{font-size:10.5px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tb-listwrap{overflow:auto;min-height:0;min-width:0;padding:0 12px 24px;scrollbar-width:thin;overscroll-behavior:contain}
-.tb-listhead{display:grid;grid-template-columns:76px 170px minmax(0,1fr) 120px 56px;gap:6px;align-items:center;position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-base);padding:8px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);font-weight:700}
+.tb-listhead{display:grid;grid-template-columns:minmax(240px,3fr) 72px minmax(150px,1.2fr) minmax(120px,1.2fr) 72px;column-gap:10px;align-items:center;position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-base);padding:8px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);font-weight:700}
 .tb-list{display:flex;flex-direction:column;gap:1px;padding-top:2px}
-.tb-listrow{display:grid;grid-template-columns:76px 170px minmax(0,1fr) 120px 56px;gap:6px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-primary);padding:7px 8px;font:inherit;text-align:left;cursor:pointer;border-radius:5px}
+.tb-listrow{display:grid;grid-template-columns:minmax(240px,3fr) 72px minmax(150px,1.2fr) minmax(120px,1.2fr) 72px;column-gap:10px;row-gap:3px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-primary);padding:7px 8px;font:inherit;text-align:left;cursor:pointer;border-radius:5px}
 .tb-listrow:hover{background:var(--dsw-alias-bg-layer-2)}
 .tb-listrow.sel{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,transparent);box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary)}
 .tb-listrow:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}
 .tb-listrow .tb-chip{justify-self:start;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tb-listtitle{min-width:0;display:flex;flex-direction:column;gap:1px}
-.tb-listtitle .t{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-listtitle .s{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-listtitle .t{font-size:12px;font-weight:650;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.tb-listobjective{grid-column:1 / -1;font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .tb-listrole,.tb-listowner,.tb-listtime{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tb-listrole{display:flex;align-items:center;gap:4px;overflow:hidden}
 .tb-listrole .tb-chip{flex:none}
 .tb-listrole .tb-preset{font-size:9.5px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-width:0}
 .tb-listrole .tb-kids{font-size:9.5px;color:var(--dsw-alias-label-secondary);flex:none;font-variant-numeric:tabular-nums}
+.tb-assign{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;max-width:100%}
+.tb-assign-top{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.tb-assign-top .tb-chip{flex:none}
+.tb-route{font-size:9.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tb-route.unmeasured{font-family:inherit;font-style:italic;opacity:.75}
 .tb-listtime{text-align:right}
 .tb-chip.role{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 30%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,transparent);font-weight:700}
 .tb-chip.inline{border-style:dashed}
@@ -165,7 +170,7 @@ window.__ModuleLoader__.load({
 .tb-owner{display:flex;align-items:center;gap:5px;min-width:0}
 .tb-policy{border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);border-radius:6px;padding:6px 8px;margin:0 0 9px;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .tb-policy b{color:var(--dsw-alias-label-primary);font-weight:650}
-@media (max-width:760px){.tb-listhead,.tb-listrow{grid-template-columns:76px 120px minmax(0,1fr);gap:6px}.tb-listhead span:nth-child(4),.tb-listhead span:nth-child(5),.tb-listrow .tb-listowner,.tb-listrow .tb-listtime{display:none}}
+@media (max-width:760px){.tb-listhead,.tb-listrow{grid-template-columns:minmax(0,1fr) 76px 120px;gap:6px}.tb-listhead span:nth-child(4),.tb-listhead span:nth-child(5),.tb-listrow .tb-listowner,.tb-listrow .tb-listtime{display:none}}
 @container (max-width:920px){.tb-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.tb-detail{border-left:0;border-top:1px solid var(--dsw-alias-border-l1);max-height:55vh}}
 @media (max-width:960px){.tb-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.tb-detail{border-left:0;border-top:1px solid var(--dsw-alias-border-l1);max-height:55vh}}
 `
@@ -317,6 +322,26 @@ window.__ModuleLoader__.load({
       return ''
     }
 
+    /**
+     * The name of the chat that owns a FOREIGN row, for its mark.
+     *
+     * A mark that says only "other chat" names no chat: with 300 rows from a dozen chats the
+     * owner cannot tell which is which. The host's session summary carries the chat's display
+     * title; a chat the host no longer lists is still named by its short id, never by a bare
+     * "other chat".
+     */
+    function chatLabelOf(chat, sessionsById) {
+      const id = typeof chat === 'string' ? chat : ''
+      if (id === '') return ''
+      const session = sessionsById?.[id]
+      const title = typeof session?.displayTitle === 'string' && session.displayTitle.trim() !== ''
+        ? session.displayTitle.trim()
+        : typeof session?.title === 'string' && session.title.trim() !== '' ? session.title.trim() : ''
+      if (title !== '') return title
+      const short = id.replace(/^session-/, '').slice(0, 8)
+      return short === '' ? id : `chat ${short}`
+    }
+
     /** A task's specialty: a role with its preset, or inline work the owner does itself. */
     function assignmentOf(task) {
       const role = typeof task?.role === 'string' && task.role.trim() !== '' ? task.role.trim() : ''
@@ -436,7 +461,32 @@ window.__ModuleLoader__.load({
       return parts.join(' · ')
     }
 
-    /** The role cell every view shares: the chip, its preset id, and the child count. */
+    /**
+     * The route the child's last recorded request ran: provider, model and reasoning budget.
+     * The orchestrator writes it from the child session's `request/header`; a row without one
+     * (an old task, or a child that has not requested yet) has null here and says so.
+     */
+    function routeLineOf(task) {
+      const route = task?.route !== null && task?.route !== undefined && typeof task.route === 'object' ? task.route : null
+      if (route === null) return null
+      const provider = typeof route.provider === 'string' ? route.provider.trim() : ''
+      const model = typeof route.model === 'string' ? route.model.trim() : ''
+      if (provider === '' || model === '') return null
+      const effort = typeof route.reasoningEffort === 'string' && route.reasoningEffort !== '' ? route.reasoningEffort : 'default'
+      return { provider, model, effort }
+    }
+
+    /** `model · budget` under the preset; the provider and the exact budget sit in the title. */
+    function RouteLine({ task }) {
+      const route = routeLineOf(task)
+      if (route === null) {
+        return h('span', { className: 'tb-route unmeasured', title: 'No request header is recorded for this task\'s child, so its model and reasoning budget are not measured.' }, 'not measured')
+      }
+      const budget = route.effort === 'default' ? 'the adapter default' : route.effort
+      return h('span', { className: 'tb-route', title: `Provider ${route.provider} · reasoning budget ${budget}` }, `${route.model} · ${route.effort}`)
+    }
+
+    /** The role cell every view shares: the chip, its preset id, and the measured route. */
     function RoleCell({ task, presets }) {
       const assignment = assignmentOf(task)
       if (assignment.role === null && !assignment.inline) {
@@ -446,9 +496,12 @@ window.__ModuleLoader__.load({
         return h('span', { className: 'tb-chip inline', title: 'Inline: the task owner does this work itself, with no specialist child' }, 'inline')
       }
       const preset = assignment.preset ?? presets?.[assignment.role] ?? null
-      return h(React.Fragment, null,
-        h('span', { className: 'tb-chip role' }, assignment.role),
-        preset === null ? null : h('span', { className: 'tb-preset', title: `Preset ${preset}` }, preset),
+      return h('span', { className: 'tb-assign' },
+        h('span', { className: 'tb-assign-top' },
+          h('span', { className: 'tb-chip role' }, assignment.role),
+          preset === null ? null : h('span', { className: 'tb-preset', title: `Preset ${preset}` }, preset),
+        ),
+        h(RouteLine, { task }),
       )
     }
 
@@ -588,7 +641,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'tb-chips' },
           h('span', { className: `tb-chip ${statusTone(task.status)}` }, task.status),
           h(RoleCell, { task, presets }),
-          foreign ? h('span', { className: 'tb-chip' }, 'other chat') : null,
+          foreign ? h('span', { className: 'tb-chip', title: `Created in another chat: ${chatLabelOf(ownerChat, sessionsById)} (${ownerChat})` }, `other chat: ${chatLabelOf(ownerChat, sessionsById)}`) : null,
           children.length > 0 ? h('span', { className: 'tb-chip sub' }, childColumnSummary(children)) : null,
           scope.slice(0, 2).map((entry, index) => h('span', { className: 'tb-chip', key: `s${index}` }, entry)),
           scope.length > 2 ? h('span', { className: 'tb-chip' }, `+${scope.length - 2}`) : null,
@@ -891,9 +944,9 @@ window.__ModuleLoader__.load({
       })
       return h('div', { className: 'tb-listwrap', role: 'region', 'aria-label': 'Task list' },
         h('div', { className: 'tb-listhead', 'aria-hidden': true },
+          h('span', null, 'Task'),
           h('span', null, 'Status'),
           h('span', null, 'Role'),
-          h('span', null, 'Task'),
           h('span', null, 'Owner'),
           h('span', { title: 'Newest activity first' }, 'Updated'),
         ),
@@ -906,29 +959,28 @@ window.__ModuleLoader__.load({
             // owner and child sessions read as current work otherwise.
             const ownerChat = chatOf(task)
             const foreign = ownerChat !== null && chatId !== '' && ownerChat !== chatId
-            const roleWord = assignment.role ?? (assignment.inline ? 'inline' : 'unassigned')
             const ownerWord = assignment.inline ? 'inline' : (task.owner?.label ?? 'unowned')
+            // THE ROW'S OWN TEXT IS THE NAME. No aria-label repeats or paraphrases it: the
+            // accessible name is the visible task, status, role, preset, route, child progress,
+            // owner, updated and objective in DOM order (axe: label-content-name-mismatch).
             return h('div', { className: 'tb-listitem', role: 'listitem', key: task.id },
               h('button', {
                 type: 'button',
                 className: `tb-listrow${selected ? ' sel' : ''}`,
                 onClick: () => onSelect(task.id),
                 'aria-pressed': selected,
-                'aria-label': `${task.title}, ${task.status}, ${roleWord}${children.length > 0 ? `, ${childColumnSummary(children)}` : ''}, owner ${ownerWord}${foreign ? ', created in another chat' : ''}`,
-                title: foreign ? `Created in another chat (${ownerChat})` : (task.objective || task.title),
+                title: foreign ? `Created in another chat: ${chatLabelOf(ownerChat, sessionsById)} (${ownerChat})` : undefined,
               },
+                h('span', { className: 'tb-listtitle' }, h('span', { className: 't' }, task.title)),
                 h('span', { className: `tb-chip ${statusTone(task.status)}` }, task.status),
                 h('span', { className: 'tb-listrole' },
                   h(RoleCell, { task, presets }),
-                  foreign ? h('span', { className: 'tb-chip', title: `Created in another chat (${ownerChat})` }, 'other chat') : null,
+                  foreign ? h('span', { className: 'tb-chip', title: `Created in another chat: ${chatLabelOf(ownerChat, sessionsById)} (${ownerChat})` }, `other chat: ${chatLabelOf(ownerChat, sessionsById)}`) : null,
                   children.length > 0 ? h('span', { className: 'tb-kids' }, childColumnSummary(children)) : null,
-                ),
-                h('span', { className: 'tb-listtitle' },
-                  h('span', { className: 't' }, task.title),
-                  task.objective ? h('span', { className: 's' }, task.objective) : null,
                 ),
                 h('span', { className: 'tb-listowner' }, ownerWord),
                 h('span', { className: 'tb-listtime' }, shortTime(task.updatedAt)),
+                task.objective ? h('span', { className: 'tb-listobjective' }, task.objective) : null,
               ),
             )
           }),
@@ -1315,6 +1367,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
+      __test: { TaskList },
       inject: ['slots', 'remote', 'remote.workspaceFiles', 'remote.commands', 'uiWorkspace', 'layout'],
       apply(ctx) {
         const store = createStore({ sessionId: null, workspaceTitle: null, returnSessionId: null })

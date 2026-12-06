@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "id": "stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr",
+  "title": "Строка задачи показывает модель и бюджет из заголовка запроса ребёнка",
+  "requirement": "REQ-358 (R-4 task-route): строка задачи показывает модель и бюджет из заголовка запроса ребёнка под пресетом, строка без записанного заголовка читается «не измерено», а смена заголовка видна той же смонтированной панелью без перезагрузки.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/tb-route-line.mjs",
+  "runCommand": "node docs/cases/drivers/tb-route-line.mjs",
+  "human": {
+    "what": "Строка задачи показывает модель и бюджет из заголовка запроса ребёнка, старая строка — «не измерено».",
+    "why": "Иначе маршрут на строке — это выбранный пресет, а не то, что выполнилось.",
+    "status": "измерено: 5 из 5 на текущем дереве; красный — на файлах из HEAD",
+    "fromYou": "владелец: на строке задачи должно быть видно, какая модель и какой бюджет реально были в запросе"
+  },
+  "steps": [
+    "Драйвер поднимает настоящий таскборд и настоящий слушатель session/event оркестратора во временном каталоге и создаёт одиннадцать строк, две из них связаны с детьми",
+    "Посылает request/header ребёнка с provider deepseek-official, model deepseek-flash, reasoningEffort high",
+    "Монтирует настоящий компонент панели задачи через headless-обвязку и читает строки маршрута: deepseek-flash · high с подсказкой провайдера и бюджета, десять строк not measured",
+    "Меняет заголовок на kimi-coding / k3.1-pro / max, вызывает опрос панели и проверяет, что та же панель показывает k3.1-pro · max",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 5 проверок, 0 провалов, exit 0: в смонтированной панели строка задачи показывает «deepseek-flash · high» с подсказкой «Provider deepseek-official · reasoning budget high», десять строк без заголовка запроса читаются «not measured»; после смены заголовка та же смонтированная панель через свой опрос показывает «k3.1-pro · max» без перезагрузки. На копии дерева с файлами из HEAD драйвер падает — exit 1.",
+  "fixture": "Временный рабочий каталог с настоящим таскбордом (.dsh/taskboard.rows.json), настоящим слушателем session/event оркестратора и настоящим компонентом панели задачи под headless-обвязкой React; события request/header с provider, model и reasoningEffort. Живая доска, сессия и сервер не используются.",
+  "tags": [
+    "taskboard",
+    "route",
+    "REQ-358"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "8c99fe446af917ca114d7b59e833a6127e79ceb5f170df521838074a420f10ee"
+    }
+  ],
+  "linkedTaskId": "task-mxc8ta8a-xkotbg",
+  "criterionId": "TB-AC-1",
+  "coveredCriterionIds": [
+    "TB-AC-1",
+    "TB-AC-2",
+    "TB-AC-3"
+  ],
+  "reqId": "REQ-358",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "86263e0905a2f6c30f4085c74641423b5d6540a318c24cf87661b1d9c62f88bc",
+  "failsWhen": "Строка задачи показывает пресет или пустую строку вместо маршрута, который действительно выполнил запрос ребёнка, старая строка без заголовка запроса выглядит как измеренная, либо смена маршрута не доходит до уже открытой панели без перезагрузки.",
+  "trigger": "Событие request/header ребёнка, связанного с задачей, и последующий опрос уже смонтированной панели задачи; строка задачи без записанного заголовка.",
+  "oracle": "docs/analysis/task-route.json R-4 (REQ-358), TB-AC-1..3 и docs/OWNER-BRIEF.md: строка показывает модель и бюджет из заголовка запроса ребёнка, строка без записанного заголовка читается «не измерено», смена заголовка видна той же смонтированной панелью без перезагрузки.",
+  "realism": "Так маршрут и попадает на строку у владельца: оркестратор пишет provider, model и reasoningEffort из request/header ребёнка на связанную задачу, таскборд несёт их в проекции строк, панель рисует под пресетом; строка без заголовка — это старая задача, чей ребёнок не записал запрос.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T19:55:00.000Z",
+  "checks": [
+    {
+      "name": "все 5 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 5
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 5,
+  "createdAt": "2026-12-06T19:52:49.102Z",
+  "updatedAt": "2026-12-06T20:00:25.513Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T19:53:15.647Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T19:53:35.324Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T19:53:43.773Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T20:00:25.513Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc9e3g5-guh2x-1",
+      "at": "2026-12-06T19:53:15.629Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc8ta8a-xkotbg"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 62,
+      "commandSha256": "0796c4637a02b6579c1dc2c15cbc677b41adc91b8b3c744953532f45b1203a4c",
+      "testHash": "86263e0905a2f6c30f4085c74641423b5d6540a318c24cf87661b1d9c62f88bc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\tb-pv-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/tb-pv-red-head",
+      "head": "c6b4c68b00b828f19deee6fb174f8cabcc944288",
+      "dirty": false,
+      "stdout": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9e3g5-guh2x-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9e3g5-guh2x-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9e3g5-guh2x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 5,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc9eicz-36s1w-1",
+      "at": "2026-12-06T19:53:35.309Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc8ta8a-xkotbg"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 415,
+      "commandSha256": "0796c4637a02b6579c1dc2c15cbc677b41adc91b8b3c744953532f45b1203a4c",
+      "testHash": "86263e0905a2f6c30f4085c74641423b5d6540a318c24cf87661b1d9c62f88bc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\tb-pv-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/tb-pv-red-head",
+      "head": "80c6a96b5eb3e49d39d91c28df7a224cbd4e14f3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9eicz-36s1w-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9eicz-36s1w-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9eicz-36s1w-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 0,
+        "fail": 5
+      },
+      "coveredCriterionIds": [
+        "TB-AC-1",
+        "TB-AC-2",
+        "TB-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 5,
+          "pass": false,
+          "reason": "0 is not >= 5"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 5,
+          "threshold": 0,
+          "pass": false,
+          "reason": "5 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc9eovb-s6fxi-1",
+      "at": "2026-12-06T19:53:43.763Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc8ta8a-xkotbg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 430,
+      "commandSha256": "0796c4637a02b6579c1dc2c15cbc677b41adc91b8b3c744953532f45b1203a4c",
+      "testHash": "86263e0905a2f6c30f4085c74641423b5d6540a318c24cf87661b1d9c62f88bc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "a6dc13ceddaf7c280e3781694d13a78d5720af65de81a79c8668007f1676ff40"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9eovb-s6fxi-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9eovb-s6fxi-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9eovb-s6fxi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "TB-AC-1",
+        "TB-AC-2",
+        "TB-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc9nauj-am3kn-1",
+      "at": "2026-12-06T20:00:25.501Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc8ta8a-xkotbg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 439,
+      "commandSha256": "0796c4637a02b6579c1dc2c15cbc677b41adc91b8b3c744953532f45b1203a4c",
+      "testHash": "86263e0905a2f6c30f4085c74641423b5d6540a318c24cf87661b1d9c62f88bc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "8c99fe446af917ca114d7b59e833a6127e79ceb5f170df521838074a420f10ee"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9nauj-am3kn-1/stdout.log",
+      "stderr": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9nauj-am3kn-1/stderr.log",
+      "summary": "docs/cases/runs/stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr/mxc9nauj-am3kn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "TB-AC-1",
+        "TB-AC-2",
+        "TB-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T19:53:35.324Z",
+    "runId": "mxc9eicz-36s1w-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/tb-route-line.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\tb-pv-red-head",
+    "head": "80c6a96b5eb3e49d39d91c28df7a224cbd4e14f3",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc8ta8a-xkotbg"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T20:00:25.513Z",
+    "command": "node docs/cases/drivers/tb-route-line.mjs",
+    "exitCode": 0,
+    "runId": "mxc9nauj-am3kn-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc8ta8a-xkotbg"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

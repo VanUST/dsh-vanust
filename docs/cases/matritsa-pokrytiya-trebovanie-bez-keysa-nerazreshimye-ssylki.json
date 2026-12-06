@@ -4,7 +4,7 @@
   "title": "Матрица покрытия: требование без кейса, неразрешимые ссылки и последний прогон",
   "requirement": "REQ-015 (W-4): матрица покрытия требование × кейс × последний прогон × сборка как проекция и секция панели; требования с нулём кейсов и сироты видимы. Критерии: C01 каждое требование, в том числе без зеркала, имеет строку; без действующего кейса — непокрыто; выведенные/заменённые кейсы — видимая история. C02 старая прямая ссылка связывается только при единственном совпадении; кейсы без ссылки, с неизвестной и неоднозначной ссылкой видны отдельно и не засчитываются. C03 показан именно последний измеренный прогон и его отпечаток (измеренная сборка, иначе отпечаток измеренных файлов при полном наборе хэшей, иначе неизвестность); контрольный красный отличим от отказа продукта; отказ до запуска не заменяет прогон; принятые доказательства и статус не меняются. C04 обновление подхватывает изменившиеся входные файлы без события журнала; при отсутствии или неполноте проекции панель сообщает, что матрица недоступна, а не что кейсов нет.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b11.mjs",
@@ -48,9 +48,9 @@
   "realism": "Сценарий подтверждён оркестратором по плану и контракту 2026-12-04T10:47:35.253Z: требования без кейсов и неразрешимые связи — реальный разрыв, который владелец видит на панели; сборка d83fa9be его воспроизводит.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-04T10:47:35.253Z",
-  "revision": 27,
+  "revision": 28,
   "createdAt": "2026-12-04T15:12:17.745Z",
-  "updatedAt": "2026-12-04T16:21:18.700Z",
+  "updatedAt": "2026-12-06T16:05:46.731Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -422,6 +422,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-06T16:05:46.731Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/analysis/package.json"
     }
   ],
   "evidence": {},
@@ -1344,5 +1351,13 @@
       "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
       "taskId": "task-mx8umwpl-gcqwpz"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.731Z",
+    "changedFiles": [
+      "plugins/project-state/package.json",
+      "plugins/analysis/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/analysis/package.json"
   }
 }

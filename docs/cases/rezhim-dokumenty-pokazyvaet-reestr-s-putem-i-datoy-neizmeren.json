@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "id": "rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren",
+  "title": "Режим «Документы» показывает реестр с путём и датой, неизмеренный — «не измерено»",
+  "requirement": "REQ-362 (R-2 board-and-panel-extras): режим «Документы» показывает живые документы с путём и датой проверки, недоступный реестр читается «не измерено» с причиной, документ открывается только на чтение, а отказ чтения назван.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-docs-registry.mjs",
+  "runCommand": "node docs/cases/drivers/pv-docs-registry.mjs",
+  "human": {
+    "what": "Панель показывает живые документы с путём и датой, а неизмеренный реестр — «не измерено».",
+    "why": "Иначе пропавший реестр выглядит как отсутствие документов, а документ открывается на правку.",
+    "status": "измерено: 10 из 10 на текущем дереве; красный — на файлах из HEAD",
+    "fromYou": "владелец: хочу видеть в панели живые документы с путём и датой и знать, если реестр не прочитан"
+  },
+  "steps": [
+    "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+    "Готовый реестр: DocsMode с двумя строками — ожидает пути документов, дату «проверен 6 дек. 2026», размеры 2.0 КБ и 512 Б и заголовок «Живые документы»",
+    "Недоступный реестр: DocsMode с phase unavailable — ожидает «Не измерено» с причиной и отсутствие списка",
+    "Документ с отказом чтения: DocsDocument — ожидает «Документ не открыт:» с текстом отказа, Esc закрывает (один вызов onClose)",
+    "Только чтение: в бандле есть ps-docpre и нет contentEditable",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 10 проверок, 0 провалов, exit 0: режим «Документы» по готовому реестру показывает «Живые документы», пути docs/INDEX.md и docs/GUIDE.md, дату «проверен 6 дек. 2026» и размеры «2.0 КБ» и «512 Б»; недоступный реестр читается «Не измерено — state/views/docs.json not found» и списка не рисует; документ открывается только на чтение (ps-docpre, без contentEditable), Esc закрывает, а отказ чтения назван «Документ не открыт: no entry at docs/MISSING.md». На копии дерева с файлами из HEAD драйвер падает — exit 1.",
+  "fixture": "Реестр state/views/docs.json в трёх формах: готовый с двумя строками (путь, дата проверки, размер), недоступный и документ с отказом чтения. Живой сервер и дом не используются.",
+  "tags": [
+    "panel",
+    "docs",
+    "REQ-362"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "c576e82cc806121ac9e37b7abc8d2e4cbb104d8259aff9a5c560435823981dc8"
+    }
+  ],
+  "linkedTaskId": "task-mxca11qu-q1wovx",
+  "criterionId": "DOC-AC-1",
+  "coveredCriterionIds": [
+    "DOC-AC-1",
+    "DOC-AC-2",
+    "DOC-AC-3"
+  ],
+  "reqId": "REQ-362",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "31a87779b1f4bea510e34eb9f9b7f6e2141afbb8b1997440c808796579b5dd4b",
+  "failsWhen": "Недоступный реестр выглядит как пустой список, строка документа теряет путь или дату проверки, либо документ открывается на правку и отказ чтения показан пустым блоком без причины.",
+  "trigger": "Открытие режима «Документы» в панели: готовый state/views/docs.json, недоступный реестр, документ с отказом чтения и Esc.",
+  "oracle": "docs/analysis/board-and-panel-extras.json R-2 (REQ-362), DOC-AC-1..3 и docs/OWNER-BRIEF.md: панель показывает живые документы с путём и датой проверки, неизмеренный реестр читается «не измерено», документ открывается только на чтение, а отказ чтения назван.",
+  "realism": "Реестр state/views/docs.json — та самая проекция, которую панель читает у владельца; строки взяты из её схемы (path, reviewed, nextReview, size, stale), а отказ чтения — из реального ответа на отсутствующий файл.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T20:10:00.000Z",
+  "checks": [
+    {
+      "name": "все 10 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 3,
+  "createdAt": "2026-12-06T20:20:39.895Z",
+  "updatedAt": "2026-12-06T20:21:25.643Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T20:21:17.260Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T20:21:25.643Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxcae4zi-mfa6i-1",
+      "at": "2026-12-06T20:21:17.239Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxca11qu-q1wovx"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 63,
+      "commandSha256": "281713734ec86b280f6d95dd6e8d2b985fb690c43bb8570b85b6aaf25a7e8710",
+      "testHash": "31a87779b1f4bea510e34eb9f9b7f6e2141afbb8b1997440c808796579b5dd4b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "d54b7c97b1fe96d9683f1dc13a6d8e9e7cfd329b2d8a41b9c3348480551d4594"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\xc-doc-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/xc-doc-red-head",
+      "head": "6a8751ee7e3e62f7a730b860e5153b47c8b1e249",
+      "dirty": false,
+      "stdout": "docs/cases/runs/rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren/mxcae4zi-mfa6i-1/stdout.log",
+      "stderr": "docs/cases/runs/rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren/mxcae4zi-mfa6i-1/stderr.log",
+      "summary": "docs/cases/runs/rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren/mxcae4zi-mfa6i-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxcaebgc-00sv9-1",
+      "at": "2026-12-06T20:21:25.638Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxca11qu-q1wovx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 72,
+      "commandSha256": "281713734ec86b280f6d95dd6e8d2b985fb690c43bb8570b85b6aaf25a7e8710",
+      "testHash": "31a87779b1f4bea510e34eb9f9b7f6e2141afbb8b1997440c808796579b5dd4b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "c576e82cc806121ac9e37b7abc8d2e4cbb104d8259aff9a5c560435823981dc8"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren/mxcaebgc-00sv9-1/stdout.log",
+      "stderr": "docs/cases/runs/rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren/mxcaebgc-00sv9-1/stderr.log",
+      "summary": "docs/cases/runs/rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren/mxcaebgc-00sv9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "DOC-AC-1",
+        "DOC-AC-2",
+        "DOC-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T20:21:17.260Z",
+    "runId": "mxcae4zi-mfa6i-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-docs-registry.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\xc-doc-red-head",
+    "head": "6a8751ee7e3e62f7a730b860e5153b47c8b1e249",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxca11qu-q1wovx"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T20:21:25.643Z",
+    "command": "node docs/cases/drivers/pv-docs-registry.mjs",
+    "exitCode": 0,
+    "runId": "mxcaebgc-00sv9-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxca11qu-q1wovx"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

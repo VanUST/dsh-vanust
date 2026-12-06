@@ -4,7 +4,7 @@
   "title": "Отсрочка без срока или цитаты владельца и кейс без критерия отклоняются при записи",
   "requirement": "Запись отсрочки без expiresAt или без цитаты владельца отклоняется, а кейс без связи с действующим критерием требования (criterionId/criteriaHash) отклоняется при записи доказательства.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b1/ac4-deferral-and-criterion-link.test.mjs",
@@ -46,9 +46,9 @@
   "realism": "Подтверждённый контракт ARCH-STATUS-1/ARCH-EVIDENCE-1, путь закрытия задачи и путь долга; неполная отсрочка и кейс без критерия — реальные отказы на записи.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:20:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:16:20.724Z",
-  "updatedAt": "2026-12-02T19:17:25.381Z",
+  "updatedAt": "2026-12-06T16:05:46.878Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -72,6 +72,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.878Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -219,5 +226,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.878Z",
+    "changedFiles": [
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
   }
 }

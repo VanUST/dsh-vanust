@@ -4,7 +4,7 @@
   "title": "Бриф без цели печатает MISSING",
   "requirement": "E2 AC-3: бриф без цели печатает MISSING — отсутствие видно.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-e2.mjs",
@@ -47,9 +47,9 @@
       "threshold": 13
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T19:55:37.309Z",
-  "updatedAt": "2026-12-03T19:55:58.578Z",
+  "updatedAt": "2026-12-06T16:05:46.573Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -66,6 +66,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.573Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs"
     }
   ],
   "evidence": {},
@@ -198,5 +205,12 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.573Z",
+    "changedFiles": [
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs"
   }
 }

@@ -60,3 +60,31 @@ test('a row with no contract fields renders no block: the pre-P2 brief is unchan
   assert.equal(contractBlock(legacy), '')
   assert.doesNotMatch(renderBrief(legacy, { role: 'BACKEND' }), /## Task contract/)
 })
+test('a long inputs list and every criterion survive the shortening of the generic tail', async () => {
+  const { briefLimitRefusal } = await import('../orchestrator.mjs')
+  const inputs = Array.from({ length: 400 }, (_, at) => 'input ' + at + ': ' + 'x'.repeat(60))
+  const acceptance = [{ text: 'criterion one holds' }, { text: 'criterion two holds' }]
+  const long = task({ inputs, acceptance, objective: 'o'.repeat(5000) })
+  // A limit that fits the contract but not the generic tail: the contract must survive whole.
+  const whole = renderBrief(long, { role: 'BACKEND', inputs }, 10_000_000)
+  const limit = whole.length - 10
+  const contractOnly = renderBrief(long, { role: 'BACKEND', inputs }, limit)
+  for (const entry of inputs) assert.ok(contractOnly.includes(entry), 'input left out of the brief: ' + entry.slice(0, 40))
+  for (const entry of acceptance) assert.ok(contractOnly.includes(entry.text), 'criterion left out: ' + entry.text)
+  assert.match(contractOnly, new RegExp('Brief shortened at ' + limit + ' characters'))
+  assert.doesNotMatch(contractOnly, /\[Brief truncated/)
+
+  // A contract that cannot fit is a NAMED refusal, never a shorter contract.
+  const refusal = briefLimitRefusal(long, { role: 'BACKEND', inputs }, 4000)
+  assert.equal(refusal?.ok, false)
+  assert.equal(refusal?.code, 'brief_too_long')
+  assert.ok(refusal.contractChars > 4000)
+  assert.match(refusal.message, /nothing was cut/)
+  assert.equal(briefLimitRefusal(task(), { role: 'BACKEND' }, 20000), null)
+})
+
+test('the brief separates what may be changed from what is given to read', () => {
+  const brief = renderBrief(task({ inputs: ['docs/guide.md: the current wording'] }), { role: 'BACKEND', inputs: ['docs/guide.md: the current wording'] })
+  assert.match(brief, /Scope \(you may touch\)/)
+  assert.match(brief, /Inputs \(given to read; changing them is outside scope\)/)
+})

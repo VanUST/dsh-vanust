@@ -2,15 +2,16 @@
 
 One host row that publishes the service consumers build on: the single writer of `state/` in a
 workspace. It owns the entity schema, the IDs, the links with their target hash, the CAS
-transitions, the journal with replay, `verify()` and `snapshot()`. It owns no model tool — the
-REQ/TASK operations, the projections under `state/views/` and the migrations are their own
-tasks — and it registers ONE command, `/state`, which is how the owner's own hand edit reaches
-the core from the State panel.
+transitions, the journal with replay, `verify()`, `snapshot()` and the projections. It owns no
+model tool — the REQ/TASK operations and the migrations are their own tasks — and it registers
+ONE command, `/state`, which is how the owner's own hand edit reaches the core from the State
+panel.
 
 ## Files it writes
 
 ```
-state/plan.yaml              project plan (not written by this core yet)
+state/plan.yaml              compact plan summary the state feed reads; written with the views
+state/views/                 generated projections and their hash manifest (see below)
 state/req/<ID>.md            REQ-001 …
 state/decision/<ID>.md       DEC-001 …
 state/task/<ID>.md           TASK-001 …
@@ -121,7 +122,10 @@ the source of truth: the files are.
 ## Projections (`state/views/`)
 
 `regenerateViews()` renders the projections from the entities and writes them under
-`state/views/`; it never touches `state/req|decision|task|test/` or the journal.
+`state/views/`; it never touches `state/req|decision|task|test/` or the journal. The same pass
+writes the compact `state/plan.yaml` at the state root — the plan the state feed puts in a new
+session's first message — and the machine plan `state/views/plan.json` beside `plan.md`, and
+records every projection's hash in `views/.hashes.json`.
 
 | file | content |
 |---|---|
@@ -131,6 +135,8 @@ the source of truth: the files are.
 | `traceability.md` | REQ → tasks/tests/decisions, and each TEST with its evidence |
 | `map/REQ-*.mmd` | one mermaid subgraph per REQ |
 | `snapshot.md` | counts, the agents the ledger records as working (`active agents`), tasks by status and the last journal sequence; the `TEST` figure counts live TEST rows and names the retired ones beside it (`- TEST: 86 (2 retired)`). The `DEBT` and `DRIFT` lines carry the two derived results; the state feed watches this file, so a changed result is reported once per session |
+| `plan.json` | THE MACHINE PLAN the panel's Plan screen draws (ARCH-PANEL-PLAN-1): `schemaVersion`, `complete`/`generatedAt`/`inputs`/`problems` (an unreadable analysis, case or journal input is named there, never shown as a smaller complete plan), the plan-wide `counts` with `nearestDeferral` (`inDebt` is `null` when the Analysis Record is not mounted, never a zero), then one entry per initiative in `plan.md` order — `id`, `title`, `order`, `status`, its `counts`, its traced `openTasks` and the six action groups (`decision`, `deferred`, `proven`, `closed`, `backlog`, `remaining`, plus `other` for a status none names) with each requirement's `id`, mirrored `reqId`, `title`, `status`, `tier`, `debt` (`null` when the Analysis Record is not mounted), `criteria`/`covered` counts, `workingTask` and `evidence`. Beside the initiatives: the flat `openTasks`, the live `decisions`, and `drafts`, `archived`, `withoutProof`, `provenWithoutCapability` as SEPARATE lists that are in no total. The grouping rule lives here (`PLAN_GROUPS`/`planGroupsOf` in `lib/views.mjs`), not in the panel; `plan.md` and `state/plan.yaml` stay the human and the L1 projections. COMPACT JSON (one line, like `index.json`): the panel reads it as one file, while `coverage.json` is pretty |
+| `counters.json` | THE SESSION HEADER'S STATE BADGE POLLS THIS, not `index.json`: `schemaVersion`, `generatedAt`, `lastSeq`, `tasks {unfinished, active}`, `requirements {unverified, proven, violated, deferred}`, `debt {count, oldest}` (`null` when the Analysis Record is not mounted — an unknown debt is never 0), `drift {status, count}` (`null` when nothing was compared). Every value is read off the index projection of the same pass, so the numbers are the index's; the file is a few hundred bytes where the index is hundreds of kilobytes. |
 | `.hashes.json` | sha256 of every file above; `verify()` compares it and reports `view_modified` |
 
 ### Drift: the running build against the installation

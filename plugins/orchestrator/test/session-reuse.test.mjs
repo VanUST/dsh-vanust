@@ -6,11 +6,17 @@ Behavior: a role row is busy only while it is active AND working ANOTHER task. W
   created under another preset, and a row without a sessionId are all refused for reuse, so the
   fork those cases need stays. A caller that names no task (the scripts' own probes) keeps the
   old reading: an active row with a currentTaskId is busy.
+  An attach also WRITES the contract of the call onto the row: the brief is rendered from the row,
+  so an attach that wrote only status/role sent the previous brief and the child answered the
+  previous work. Title, objective, acceptance, scope, non-scope and constraints of the call land
+  in the row when the call states them, the board's criteria rule keeps the done flag of an
+  unchanged criterion, and the child receives the call's text.
 Fails when: a child that died without an ending event (measured 2026-12-02: BACKEND 65173473
   after a restart) leaves the row active with currentTaskId and the retried delegation starts a
-  second child instead of continuing the first, or the busy-with-another-task fork disappears.
+  second child instead of continuing the first, or the busy-with-another-task fork disappears; or
+  a delegate_task that names a taskId sends the row's old title/objective to the child.
 Production path: plugins/orchestrator/orchestrator.mjs (canReuseAgent, reuseNoteFor, the childId
-  decision in delegate_task).
+  decision in delegate_task, and the patch of the attach branch).
 */
 
 import { test } from 'node:test'
@@ -50,8 +56,8 @@ test('the reuse note is silent for the same task and names the other task it is 
   assert.match(reuseNoteFor(row({ preset: 'research' }), 'BACKEND', PRESET, SAME_TASK) ?? '', /research composition/)
 })
 
-function harness({ agentRow } = {}) {
-  const calls = { create: [], startActivation: [], sendMessage: [], registerAgent: [], touchAgent: [] }
+function harness({ agentRow, acceptance } = {}) {
+  const calls = { create: [], startActivation: [], sendMessage: [], registerAgent: [], touchAgent: [], update: [] }
   const attached = {
     id: SAME_TASK,
     revision: 1,
@@ -61,7 +67,7 @@ function harness({ agentRow } = {}) {
     status: 'active',
     scope: [],
     nonScope: [],
-    acceptance: ['the result is measured'],
+    acceptance: acceptance ?? ['the result is measured'],
   }
   const taskboard = {
     create: (cwd, input) => {
@@ -72,7 +78,24 @@ function harness({ agentRow } = {}) {
     findAgent: () => agentRow,
     list: () => [attached],
     get: (cwd, id) => (id === SAME_TASK ? attached : undefined),
-    update: (cwd, input) => ({ ok: true, task: { ...attached, ...input.patch, revision: 2 } }),
+    update: (cwd, input) => {
+      calls.update.push(input)
+      const patch = input?.patch ?? {}
+      const previous = (Array.isArray(attached.acceptance) ? attached.acceptance : [])
+        .map((entry) => [typeof entry === 'string' ? entry : entry?.text, entry?.done === true])
+      Object.assign(attached, patch)
+      // The board's own criteria rule (plugins/taskboard/taskboard.mjs, acceptance()): a criterion
+      // named by its text keeps the done flag it already had; a new text starts open.
+      if (Array.isArray(patch.acceptance)) {
+        const done = new Map(previous)
+        attached.acceptance = patch.acceptance.map((entry) => ({
+          text: typeof entry === 'string' ? entry : entry.text,
+          done: typeof entry === 'string' ? done.get(entry) === true : entry.done === true,
+        }))
+      }
+      attached.revision = 2
+      return { ok: true, task: { ...attached } }
+    },
     note: () => ({ ok: true }),
     registerAgent: (cwd, input) => {
       calls.registerAgent.push(input)
@@ -119,7 +142,7 @@ function harness({ agentRow } = {}) {
   }
   for (const handler of created) handler({ agent })
   const delegate = (args) => tools.get('delegate_task').execute({ ...args, cwd: process.cwd() }, { agent, signal: new AbortController().signal })
-  return { calls, delegate }
+  return { calls, delegate, taskboard }
 }
 
 const attach = (overrides = {}) => ({
@@ -142,6 +165,38 @@ test('re-delegating the interrupted task sends the brief to the recorded child a
   assert.equal(calls.registerAgent.length, 0, 'a reused session is not registered again')
   assert.equal(calls.touchAgent.length, 1, 'the row is stamped with the task it now works')
   assert.equal(calls.touchAgent[0].taskId, SAME_TASK)
+})
+
+test('an attach writes the call\'s contract onto the row and briefs the child with it', async () => {
+  const acceptance = [
+    { text: 'the interrupted result is measured', done: true },
+    { text: 'the old second check', done: false },
+  ]
+  const { calls, delegate, taskboard } = harness({ agentRow: row(), acceptance })
+  const result = await delegate(attach({
+    title: 'the new contract',
+    objective: 'measure the new contract, not the interrupted work',
+    acceptance: ['the interrupted result is measured', 'a new check on the new contract'],
+  }))
+  assert.equal(result.reused, true, 'the recorded session carried the brief: ' + JSON.stringify(result).slice(0, 300))
+
+  const patch = calls.update[0]?.patch ?? {}
+  assert.equal(patch.title, 'the new contract', 'the call title is written to the row')
+  assert.equal(patch.objective, 'measure the new contract, not the interrupted work', 'the call objective is written to the row')
+  assert.deepEqual(patch.acceptance, ['the interrupted result is measured', 'a new check on the new contract'], 'the call criteria are written to the row')
+
+  const stored = taskboard.get(process.cwd(), SAME_TASK)
+  assert.deepEqual(stored.acceptance, [
+    { text: 'the interrupted result is measured', done: true },
+    { text: 'a new check on the new contract', done: false },
+  ], 'the done flag of the unchanged criterion survives the update')
+
+  const brief = String(calls.sendMessage[0]?.content?.[0]?.text ?? '')
+  assert.match(brief, /Task TASK-SAME: the new contract/, 'the child is briefed with the call title')
+  assert.match(brief, /measure the new contract, not the interrupted work/, 'the child is briefed with the call objective')
+  assert.doesNotMatch(brief, /finish the interrupted work/, 'the previous objective is not sent again')
+  assert.match(brief, /- the interrupted result is measured/, 'the unchanged criterion is still in the brief')
+  assert.match(brief, /- a new check on the new contract/, 'the new criterion is in the brief')
 })
 
 test('a role busy with another task still forks a new child and says why', async () => {

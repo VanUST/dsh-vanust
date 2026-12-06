@@ -278,6 +278,62 @@ export function acceptanceOf(record, options = {}) {
 
 
 /**
+ * CT-INDEPENDENCE: the provenance verdict for ONE exact run, read from the library record and the
+ * run's own artifact.
+ *
+ * WHY IT IS NOT acceptanceOf WITH ANOTHER NAME. acceptanceOf answers "may this case close this
+ * task"; the analysis record asks a narrower question - "is THIS run, for THIS task and case, the
+ * independent measurement it claims to be". So the exact run must be the one the case verified
+ * (`lastVerified.runId`): a green run that is not that one is `RUN_MISMATCH`, never substituted.
+ * Everything else - author and runner against the implementer, the wrong-product control, the
+ * artifact, the test hash, the surface drift - is the ONE rule in acceptanceOf, not a copy.
+ *
+ * @returns `{ok, independent, code, reasons, caseId, runId, taskId, implementerPreset, runBy}`;
+ *   `independent: true` only when the case is acceptable AND it verified this exact run.
+ */
+export function runVerdictOf(cwd, options = {}) {
+  const workspace = text(options.workspace) ?? text(cwd) ?? process.cwd()
+  const library = text(options.dir) === null ? join(workspace, 'docs', 'cases') : resolve(workspace, options.dir)
+  const caseId = text(options.caseId)
+  const runId = text(options.runId)
+  const taskId = text(options.taskId)
+  const base = { ok: true, independent: false, caseId, runId, taskId, implementerPreset: text(options.implementerPreset), reasons: [] }
+  if (caseId === null) return { ...base, code: 'CASE_MISSING', reasons: ['CASE_MISSING'] }
+  let record
+  try {
+    record = JSON.parse(readFileSync(join(library, `${caseId}.json`), 'utf8'))
+  } catch {
+    return { ...base, code: 'CASE_MISSING', reasons: ['CASE_MISSING'] }
+  }
+  if (record === null || typeof record !== 'object' || record.id !== caseId) {
+    return { ...base, code: 'CASE_MISSING', reasons: ['CASE_MISSING'] }
+  }
+  if (runId === null) return { ...base, code: 'RUN_ARTIFACT_MISSING', reasons: ['RUN_ARTIFACT_MISSING'] }
+  const verdict = acceptanceOf(record, {
+    workspace,
+    dir: library,
+    implementerPreset: options.implementerPreset,
+    knownPresets: options.knownPresets,
+    ...(taskId === null ? {} : { taskId }),
+    ...(typeof options.hash === 'function' ? { hash: options.hash } : {}),
+  })
+  const verifiedRun = text(record.lastVerified?.runId)
+  const exact = verifiedRun !== null && verifiedRun === runId
+  const reasons = [...new Set([...(exact ? [] : ['RUN_MISMATCH']), ...verdict.reasons])]
+  const independent = exact && verdict.blocked === false
+  return {
+    ...base,
+    independent,
+    code: independent ? undefined : (reasons[0] ?? 'NOT_MEASURED'),
+    reasons,
+    runBy: verdict.runBy,
+    authorPreset: verdict.authorPreset,
+    source: verdict.source,
+    redSource: verdict.redSource,
+  }
+}
+
+/**
  * The verdict for a task or a case, from the library rows.
  *
  * TWO WAYS TO KNOW WHICH CASES A TASK OWES, and the difference is deliberate:

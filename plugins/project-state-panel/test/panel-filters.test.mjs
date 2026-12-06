@@ -20,7 +20,7 @@ const requirements = SOURCE.slice(SOURCE.indexOf('function RequirementsMode'), S
 
 test('the requirements filter row has search, status, weight, only debt and order', () => {
   assert.match(requirements, /className: 'ps-reqbar'/, 'the filters moved out of the pre-B3 row')
-  for (const label of ['Search', 'Status', 'Weight', 'Only debt', 'Order']) {
+  for (const label of ['Поиск', 'Статус', 'Вес', 'Только долг', 'Порядок']) {
     assert.match(requirements, new RegExp("'" + label + "'"), 'the ' + label + ' filter is missing')
   }
   assert.match(requirements, /REQUIREMENT_STATUS_FILTERS/, 'the status filter has no choices')

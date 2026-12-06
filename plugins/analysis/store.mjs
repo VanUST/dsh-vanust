@@ -42,7 +42,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 
 const LANGUAGE_RULES = JSON.parse(readFileSync(new URL('./language-rules.json', import.meta.url), 'utf8'))
 const HUMAN_PARTS = ['what', 'why', 'status', 'fromYou']
@@ -83,6 +83,41 @@ export function humanFieldProblem(human, cwd) {
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { criteriaHashOf } from './mirror.mjs'
 import { runFingerprint } from './run-fingerprint.mjs'
+
+/**
+ * Lowercase hex sha256 of a file OR a directory tree, or null when it is absent.
+ *
+ * WHY A DIRECTORY IS A TREE. A case names a public component as a directory (CT-SURFACE), so a
+ * drift check that read the path as a file got null and called every freshly measured run stale:
+ * the close refused "measures bytes that changed before this close" for a run made seconds
+ * earlier. The rule belongs to the case library (`test-cases/lib/schema.mjs` `fileHash`); this is
+ * its copy and the algorithm is identical - each regular file's relative path and the sha256 of
+ * its bytes in sorted order, an empty directory hashing as the empty tree, no timestamps and no
+ * filesystem order.
+ */
+function surfaceHashOf(cwd, path) {
+  const full = resolve(cwd, path)
+  try {
+    if (statSync(full).isDirectory()) return directoryHashOf(full)
+    return createHash('sha256').update(readFileSync(full)).digest('hex')
+  } catch {
+    return null
+  }
+}
+
+/** sha256 of one directory: `relpath\\0filehash\\n` per file, sorted; subdirectories recurse. */
+function directoryHashOf(dir, prefix = '') {
+  const hash = createHash('sha256')
+  for (const name of readdirSync(dir).sort()) {
+    const full = join(dir, name)
+    const rel = prefix === '' ? name : `${prefix}/${name}`
+    let stat
+    try { stat = statSync(full) } catch { continue }
+    if (stat.isDirectory()) hash.update(`${rel}/\0${directoryHashOf(full, rel)}\n`)
+    else if (stat.isFile()) hash.update(`${rel}\0${createHash('sha256').update(readFileSync(full)).digest('hex')}\n`)
+  }
+  return hash.digest('hex')
+}
 
 export const SCHEMA_VERSION = 1
 export const RECORD_STATUSES = ['draft', 'ready', 'completed']
@@ -165,7 +200,10 @@ const SEMANTIC_FIELDS = [
   'goalHistory',
   'status',
 ]
-/** Top-level object patches merge one level; arrays are always replacements. */
+/**
+ * Top-level object patches merge one level. Among arrays, `requirements` and `trace` merge by id
+ * (see mergePatchByIds); every other array is a replacement.
+ */
 const OBJECT_PATCHES = new Set(['businessOutcome', 'process', 'architecture', 'sizing', 'designRef'])
 /** The only fields a patch may carry. Trace is edited explicitly, never inferred. */
 const PATCHABLE = new Set([
@@ -378,7 +416,9 @@ function normalizeRequirements(value) {
       ...(asString(raw.ownerQuote) === '' ? {} : { ownerQuote: asString(raw.ownerQuote) }),
       ...(asString(raw.by) === '' ? {} : { by: asString(raw.by) }),
       ...(raw.ownerReview === true ? { ownerReview: true } : {}),
-      ...(raw.draft === true ? { draft: true } : {}),
+      // AN EXPLICIT FALSE IS THE CONFIRMATION'S RECORD: confirm writes draft:false, and dropping
+      // the field on read made a confirmed requirement indistinguishable from one never drafted.
+      ...(raw.draft === true ? { draft: true } : raw.draft === false ? { draft: false } : {}),
       ...(archivedAt === '' ? {} : { archivedAt }),
       ...(asString(raw.archiveReason) === '' ? {} : { archiveReason: asString(raw.archiveReason) }),
       ...(updatedAt === '' ? {} : { updatedAt }),
@@ -410,6 +450,109 @@ export function requirementCriteriaHash(requirement) {
   return criteriaHashOf(criteriaOf(requirement).map((criterion) => criterion.text))
 }
 
+/** CT-AUTHORITY: the three kinds of basis a requirement may carry. A record without one is a legacy read. */
+export const AUTHORITY_KINDS = ['message', 'document', 'proposal']
+
+/**
+ * CT-AUTHORITY: the keys of a basis, in ONE list.
+ *
+ * WHY IT IS SHARED. The strict write schema and `normalizeSource` used to name these keys
+ * separately, and the schema's list stayed at the legacy pair while the normalizer already read
+ * `kind`/`document`: a document basis was refused as `unknown_key` on the only public write path
+ * although the reader understood it. The writer and the reader now read the same list.
+ */
+export const AUTHORITY_SOURCE_KEYS = ['by', 'quote', 'kind', 'specHash', 'message', 'document', 'approval']
+export const AUTHORITY_MESSAGE_KEYS = ['sessionId', 'messageId']
+export const AUTHORITY_DOCUMENT_KEYS = ['path', 'sha256', 'section']
+export const AUTHORITY_APPROVAL_KEYS = ['message', 'specHash']
+
+/**
+ * The exact text and working criteria one basis approves (CT-AUTHORITY). A basis is tied to these
+ * bytes: a later edit that brings no new source no longer matches, which is what keeps an old
+ * quote from turning into an approval.
+ */
+export function requirementBasisHash(requirement) {
+  const criteria = criteriaOf(requirement).map((criterion) => ({ id: criterion.id, text: criterion.text }))
+  return createHash('sha256').update(JSON.stringify({ text: asString(requirement?.text), criteria }), 'utf8').digest('hex')
+}
+
+/**
+ * Does this requirement carry a basis the record can ACT on? (CT-AUTHORITY)
+ *
+ * The source says what the owner pointed at, never who the record claims wrote it: `message` is
+ * an owner message, `document` is an owner message that named a versioned section, `proposal`
+ * is the agent's text with the owner's separate approval. A source without `kind` is a legacy
+ * read: it keeps its quote and its unknown authorship, and it is not an approval.
+ *
+ * The document is checked here, from its bytes: the section must still be in the file AND the
+ * file must still hash to the recorded version. A message is checked by the adapter
+ * (`resolveMessage`), because only the harness history can say the message exists; without that
+ * adapter a message is unresolvable, so the basis reads as a proposal - the fallback the review
+ * fixed for this composition.
+ *
+ * @returns `{kind, approved, code?, message?, document?}`; `approved` is true only when the
+ *   basis was verified against the exact text and criteria.
+ */
+export function authorityOf(requirement, options = {}) {
+  const source = plainObject(requirement?.source) ? requirement.source : null
+  if (source === null) return { kind: null, approved: false, code: 'authority_missing' }
+  const kind = asString(source.kind)
+  if (!AUTHORITY_KINDS.includes(kind)) return { kind: null, approved: false, code: 'authority_unknown' }
+  const current = requirementBasisHash(requirement)
+  const bound = asString(source.specHash) === current
+  const resolveMessage = typeof options.resolveMessage === 'function' ? options.resolveMessage : () => false
+  const messageOf = (value) => (plainObject(value) ? { sessionId: asString(value.sessionId), messageId: asString(value.messageId) } : null)
+  if (kind === 'message') {
+    const message = messageOf(source.message)
+    if (message === null || message.sessionId === '' || message.messageId === '') return { kind, approved: false, code: 'authority_message_missing' }
+    if (!bound) return { kind, approved: false, code: 'authority_text_changed' }
+    return resolveMessage(requirement, message) === true
+      ? { kind, approved: true, message }
+      : { kind, approved: false, code: 'authority_message_unresolved' }
+  }
+  if (kind === 'document') {
+    const document = plainObject(source.document)
+      ? { path: asString(source.document.path), sha256: asString(source.document.sha256), section: asString(source.document.section) }
+      : null
+    if (document === null || document.path === '' || document.sha256 === '' || document.section === '') {
+      return { kind, approved: false, code: 'authority_document_missing' }
+    }
+    if (!bound) return { kind, approved: false, code: 'authority_text_changed' }
+    let bytes
+    try {
+      bytes = readFileSync(resolve(options.cwd ?? process.cwd(), document.path))
+    } catch {
+      return { kind, approved: false, code: 'authority_document_missing' }
+    }
+    if (createHash('sha256').update(bytes).digest('hex') !== document.sha256) return { kind, approved: false, code: 'authority_document_version' }
+    if (!bytes.toString('utf8').includes(document.section)) return { kind, approved: false, code: 'authority_document_section' }
+    return { kind, approved: true, document }
+  }
+  // A PROPOSAL IS THE AGENT'S TEXT. Only the owner's separate approval, bound to the same text and
+  // criteria and resolvable in the history, makes it an approval; its message stays the agent's.
+  const approval = plainObject(source.approval) ? source.approval : null
+  if (approval === null || asString(approval.specHash) !== current) return { kind, approved: false, code: 'authority_approval_required' }
+  const message = messageOf(approval.message)
+  if (message === null || message.sessionId === '' || message.messageId === '') return { kind, approved: false, code: 'authority_approval_required' }
+  return resolveMessage(requirement, message) === true
+    ? { kind, approved: true, message }
+    : { kind, approved: false, code: 'authority_message_unresolved' }
+}
+
+/**
+ * Bind a NEW or EDITED requirement's basis to the text it now carries. A message or document
+ * basis stores the spec hash its approval applies to; a basis that already carries one is left
+ * alone, so an edit that reuses the old source stops matching instead of silently inheriting it.
+ */
+function bindAuthority(requirement) {
+  const source = plainObject(requirement?.source) ? requirement.source : null
+  if (source === null) return requirement
+  const kind = asString(source.kind)
+  if (kind !== 'message' && kind !== 'document') return requirement
+  if (asString(source.specHash) !== '') return requirement
+  return { ...requirement, source: { ...source, specHash: requirementBasisHash(requirement) } }
+}
+
 function normalizeCriteria(value, path) {
   if (value === undefined || value === null) return undefined
   const rows = arrayAt(value, path).map((entry, at) => {
@@ -423,13 +566,51 @@ function normalizeCriteria(value, path) {
   return rows
 }
 
+/** One nested authority object, with only its known string fields, or undefined. */
+function normalizeBasisObject(value, path, keys) {
+  if (value === undefined || value === null) return undefined
+  const raw = objectAt(value, path)
+  const row = {}
+  for (const key of keys) {
+    const text = asString(raw[key])
+    if (text !== '') row[key] = text
+  }
+  return Object.keys(row).length === 0 ? undefined : row
+}
+
+/**
+ * CT-AUTHORITY: the basis beside the legacy quote. A record written before `kind` existed keeps
+ * exactly its old shape; a new basis carries one of the three kinds and the reference it names.
+ */
 function normalizeSource(value, path) {
   if (value === undefined || value === null) return undefined
   const raw = objectAt(value, path)
   const by = asString(raw.by)
-  if (by !== 'owner' && by !== 'agent') invalid("source.by must be 'owner' or 'agent'", `${path}.by`)
+  if (by !== '' && by !== 'owner' && by !== 'agent') invalid("source.by must be 'owner' or 'agent'", `${path}.by`)
   const quote = asString(raw.quote)
-  return { by, ...(quote === '' ? {} : { quote }) }
+  const kind = asString(raw.kind)
+  if (kind !== '' && !AUTHORITY_KINDS.includes(kind)) invalid(`source.kind must be one of ${AUTHORITY_KINDS.join(', ')}`, `${path}.kind`)
+  const specHash = asString(raw.specHash)
+  const message = normalizeBasisObject(raw.message, `${path}.message`, AUTHORITY_MESSAGE_KEYS)
+  const document = normalizeBasisObject(raw.document, `${path}.document`, AUTHORITY_DOCUMENT_KEYS)
+  let approval
+  if (raw.approval !== undefined && raw.approval !== null) {
+    const approvalRaw = objectAt(raw.approval, `${path}.approval`)
+    const approvalMessage = normalizeBasisObject(approvalRaw.message, `${path}.approval.message`, AUTHORITY_MESSAGE_KEYS)
+    approval = {
+      ...(approvalMessage === undefined ? {} : { message: approvalMessage }),
+      ...(asString(approvalRaw.specHash) === '' ? {} : { specHash: asString(approvalRaw.specHash) }),
+    }
+  }
+  return {
+    ...(by === '' ? {} : { by }),
+    ...(quote === '' ? {} : { quote }),
+    ...(kind === '' ? {} : { kind }),
+    ...(specHash === '' ? {} : { specHash }),
+    ...(message === undefined ? {} : { message }),
+    ...(document === undefined ? {} : { document }),
+    ...(approval === undefined ? {} : { approval }),
+  }
 }
 
 function normalizeBuild(value, path) {
@@ -559,6 +740,9 @@ function normalizeDecisions(value) {
       decision: asString(raw.decision),
       rationale: asString(raw.rationale),
       alternatives: asStringArray(raw.alternatives),
+      // CT-DECISION (ARCH-LINKS-1): the requirement ids a decision settles, inside this record.
+      // Optional: a record written before the field existed reads as "names no requirement".
+      requirementIds: asStringArray(raw.requirementIds),
     }
   })
   uniqueIds(rows, 'decisions')
@@ -831,10 +1015,35 @@ export function validateStrict(raw, options = {}) {
     if (item.ownerReview !== undefined && typeof item.ownerReview !== 'boolean') add('invalid_type', `${path}.ownerReview`, 'must be a boolean')
     const source = object(item, 'source', `${path}.source`)
     if (source !== null) {
-      keys(source, `${path}.source`, ['by', 'quote'])
-      const by = string(source, 'by', `${path}.source.by`, true)
+      keys(source, `${path}.source`, AUTHORITY_SOURCE_KEYS)
+      // The legacy pair stays optional here: a source written before CT-AUTHORITY carries both,
+      // and a new basis names its kind instead of claiming an author in `by`.
+      const by = string(source, 'by', `${path}.source.by`)
       if (by !== '' && by !== 'owner' && by !== 'agent') add('invalid_enum', `${path}.source.by`, "source.by must be 'owner' or 'agent'")
       string(source, 'quote', `${path}.source.quote`, false, LIMITS.reason)
+      const kind = string(source, 'kind', `${path}.source.kind`)
+      if (kind !== '' && !AUTHORITY_KINDS.includes(kind)) add('invalid_enum', `${path}.source.kind`, `source.kind must be one of ${AUTHORITY_KINDS.join(', ')}`)
+      string(source, 'specHash', `${path}.source.specHash`)
+      const basisMessage = (value, at) => {
+        if (value === null) return
+        keys(value, at, AUTHORITY_MESSAGE_KEYS)
+        string(value, 'sessionId', `${at}.sessionId`)
+        string(value, 'messageId', `${at}.messageId`)
+      }
+      basisMessage(object(source, 'message', `${path}.source.message`), `${path}.source.message`)
+      const document = object(source, 'document', `${path}.source.document`)
+      if (document !== null) {
+        keys(document, `${path}.source.document`, AUTHORITY_DOCUMENT_KEYS)
+        string(document, 'path', `${path}.source.document.path`)
+        string(document, 'sha256', `${path}.source.document.sha256`)
+        string(document, 'section', `${path}.source.document.section`)
+      }
+      const approval = object(source, 'approval', `${path}.source.approval`)
+      if (approval !== null) {
+        keys(approval, `${path}.source.approval`, AUTHORITY_APPROVAL_KEYS)
+        string(approval, 'specHash', `${path}.source.approval.specHash`)
+        basisMessage(object(approval, 'message', `${path}.source.approval.message`), `${path}.source.approval.message`)
+      }
     }
     const build = object(item, 'build', `${path}.build`)
     if (build !== null) {
@@ -942,12 +1151,13 @@ export function validateStrict(raw, options = {}) {
   const decisions = list(raw, 'decisions', 'decisions')
   for (let at = 0; at < decisions.length; at += 1) {
     const path = `decisions[${at}]`
-    const item = keys(decisions[at], path, ['id', 'decision', 'rationale', 'alternatives'])
+    const item = keys(decisions[at], path, ['id', 'decision', 'rationale', 'alternatives', 'requirementIds'])
     if (item === null) continue
     string(item, 'id', `${path}.id`, true)
     string(item, 'decision', `${path}.decision`, true, LIMITS.decision)
     string(item, 'rationale', `${path}.rationale`, true, LIMITS.rationale)
     strings(item, 'alternatives', `${path}.alternatives`, LIMITS.alternatives)
+    strings(item, 'requirementIds', `${path}.requirementIds`)
   }
   unique(decisions, 'decisions')
 
@@ -1132,6 +1342,13 @@ export function normalizeRecord(raw, initiative, options = {}) {
     }
     for (const owned of record.architecture.components[at].owns) {
       if (!dataIds.has(owned)) invalid(`unknown owned data "${owned}"`, `architecture.components[${at}].owns`)
+    }
+  }
+  // CT-DECISION (ARCH-LINKS-1): a decision may name only requirements of THIS record. There is no
+  // separate link store, so an id outside the record is a broken document, not a later check.
+  for (let at = 0; at < record.decisions.length; at += 1) {
+    for (const id of record.decisions[at].requirementIds) {
+      if (!requirementIds.has(id)) invalid(`unknown requirementId "${id}"`, `decisions[${at}].requirementIds`)
     }
   }
   // data.ownerComponentId is canonical; components[].owns is legacy input and a derived
@@ -1368,6 +1585,43 @@ function normalizedInitiative(value) {
   return initiative
 }
 
+/**
+ * Merge the patch's id-keyed arrays onto the stored ones (FX-AC-2).
+ *
+ * A PATCH NAMES WHAT IT CHANGES: a caller that adds or edits one requirement must not resend the
+ * rest, and must not lose the task links of the requirements it did not mention. `requirements`
+ * is keyed by `id` and `trace` by `requirementId`: an entry that names a stored row UPDATES that
+ * row field by field (the fields it names replace, the fields it omits stay - a status-only
+ * retirement keeps the text, criteria and source, and a trace row without `tasks` keeps its
+ * links), an unnamed stored row stays where it was, a new entry is appended in patch order. Every
+ * other array is still a replacement, and a requirement is retired by its status (rejected,
+ * deferred, withdrawn, superseded), never by dropping it from the list.
+ */
+function mergePatchByIds(patch, current) {
+  const out = { ...patch }
+  const merge = (stored, incoming, key) => {
+    const rows = Array.isArray(incoming) ? incoming : []
+    const keyed = new Map()
+    for (const row of rows) if (plainObject(row) && asString(row[key]) !== '') keyed.set(asString(row[key]), row)
+    // A NAMED ROW IS A PATCH, NOT A REPLACEMENT. Taking the incoming object whole would erase every
+    // stored field the caller did not resend - the reason a one-requirement edit used to need the
+    // entire record, and the way a status-only trace row lost its tasks.
+    const merged = (Array.isArray(stored) ? stored : []).map((row) => {
+      const next = keyed.get(asString(row?.[key]))
+      return next === undefined || !plainObject(row) ? (next ?? row) : { ...row, ...next }
+    })
+    const seen = new Set(merged.map((row) => asString(row?.[key])))
+    for (const row of rows) {
+      if (plainObject(row) && asString(row[key]) !== '' && seen.has(asString(row[key]))) continue
+      merged.push(row)
+    }
+    return merged
+  }
+  if (Array.isArray(out.requirements) && Array.isArray(current.requirements)) out.requirements = merge(current.requirements, out.requirements, 'id')
+  if (Array.isArray(out.trace) && Array.isArray(current.trace)) out.trace = merge(current.trace, out.trace, 'requirementId')
+  return out
+}
+
 function mergePatch(current, patch) {
   const merged = JSON.parse(JSON.stringify(current))
   for (const key of Object.keys(patch)) {
@@ -1404,10 +1658,10 @@ function capabilityActionOf(value) {
 
 /**
  * The write-time capability rule. It compares the incoming requirement with the STORED one, not
- * with the patch: mergePatch replaces the whole requirements array, so a status-only patch carries
- * every requirement and must not be read as "text changed". A new requirement and a changed text
- * need a capability; a new requirement on an existing record also needs newRequirementWhy naming
- * the existing requirement that does not cover it.
+ * with the patch: a status-only entry must not be read as "text changed", and a patch that names
+ * one requirement says nothing about the others. A new requirement and a changed text need a
+ * capability; a new requirement on an existing record also needs newRequirementWhy naming the
+ * existing requirement that does not cover it.
  */
 function requirementWriteRefusal(current, requirements, rev) {
   const previous = requirementMap(current.requirements)
@@ -1631,6 +1885,20 @@ export function createService(config = {}, logger = undefined) {
   const storeDir = (cwd) => (isAbsolute(dirName) ? dirName : resolve(cwd, dirName))
   const recordPath = (cwd, initiative) => join(storeDir(cwd), `${initiative}.json`)
   const timestamp = () => new Date().toISOString()
+  /**
+   * CT-AUTHORITY: the one question only the harness history can answer - does this message exist
+   * and does it belong to the owner? The adapter injects `resolveMessage`; without it every
+   * message reference is unresolvable and reads as a proposal, the fallback fixed for a
+   * composition that exposes no message history.
+   */
+  const resolveAuthorityMessage = (cwd, requirement, message) => {
+    if (typeof config.resolveMessage !== 'function') return false
+    try {
+      return config.resolveMessage(cwd, requirement, message) === true
+    } catch {
+      return false
+    }
+  }
 
   const load = (cwd, initiative) => {
     const path = recordPath(cwd, initiative)
@@ -1799,7 +2067,7 @@ export function createService(config = {}, logger = undefined) {
     if (!plainObject(patch)) return { ok: false, code: 'invalid_patch', message: 'patch must be an object' }
     let merged
     try {
-      merged = mergePatch(current, patch)
+      merged = mergePatch(current, exists ? mergePatchByIds(patch, current) : patch)
     } catch (error) {
       return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
     }
@@ -1847,6 +2115,14 @@ export function createService(config = {}, logger = undefined) {
     } catch (error) {
       return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
     }
+    // CT-AUTHORITY: every basis is bound to the text it now carries. A basis added to an existing
+    // requirement - or one recorded without a binding - acts from this write on, without a caller
+    // computing the hash. A basis that ALREADY carries one is left alone, and that is what keeps
+    // an old quote from approving a new text.
+    const changes = exists ? requirementChanges(current.requirements, next.requirements) : []
+    for (let at = 0; at < next.requirements.length; at += 1) {
+      next.requirements[at] = bindAuthority(next.requirements[at])
+    }
     // CONTRACT REGISTERS (ARCH-MIGRATION-1 / B19): behaviour is the owner's promise and moves
     // only through the change operation; implementation is internal and moves only through an
     // invariant migration. A silent edit is refused by name.
@@ -1890,7 +2166,6 @@ export function createService(config = {}, logger = undefined) {
     // immediately so the next delegation cannot silently use the old analysis. ADDED and
     // REMOVED requirements count, not only an edited one; so do process/architecture/data/
     // contract/invariant/decision/open-question edits and a moved designRef.
-    const changes = exists ? requirementChanges(current.requirements, next.requirements) : []
     // CAPABILITY IS CHECKED AT THE WRITE, AGAINST THE STORED RECORD. A status-only patch carries
     // every requirement, so comparing the patch would report a text change that did not happen.
     const capabilityRefusal = requirementWriteRefusal(current, next.requirements, exists ? current.rev : 0)
@@ -1899,6 +2174,13 @@ export function createService(config = {}, logger = undefined) {
     // one write path, so the tools, the commands and a script cannot differ.
     const decisionRefusal = requirementDecisionRefusal(current, next.requirements, exists ? current.rev : 0)
     if (decisionRefusal !== undefined) return decisionRefusal
+    // CT-INDEPENDENCE: a DIRECT transition to proven is the same proof as a close, written in the
+    // same revision. Without admissible proofRuns this refuses and the record is not written, even
+    // when the caller offered a waiver. A requirement that was already proven is not re-judged.
+    const proof = applyProofRuns(cwd, current, next, input.proofRuns, exists, asString(input.implementerPreset))
+    if (proof.ok === false) {
+      return { ...proof, ...(exists ? { currentRev: current.rev } : {}) }
+    }
     // MOVING THE CRITERIA INVALIDATES THE PROOF. A proven requirement whose criterion set changed
     // returns to unverified; the trace evidence stays as history, and a new admissible run must
     // prove the new set (ARCH-STATUS-1).
@@ -1998,19 +2280,20 @@ export function createService(config = {}, logger = undefined) {
       return { ok: false, code: 'completion_blocked', currentRev: current.rev, findings: [...readiness.findings, ...completion.findings], message: `"${initiative}" cannot be completed: ${completion.findings.find((finding) => finding.severity === 'error')?.message ?? completion.message}` }
     }
     const migrating = exists && fingerprintState.legacy === true
+    const proofNote = proof.proven === undefined || proof.proven.length === 0 ? '' : `; proven: ${proof.proven.join(', ')}`
     next.history = [...next.history, {
       revision: next.rev,
       at: now,
       editedBy: next.updatedBy,
       action: migrating ? 'migrate' : (exists ? 'upsert' : 'create'),
       status: next.status,
-      summary: migrating
+      summary: (migrating
         ? `migrated the ${fingerprintState.version} semantic fingerprint to the current schema${semanticImpacts.length > 0 ? `; impacts: ${semanticImpacts.length}` : ''}`
         : (input.acceptHandEdit === true
           ? 'accepted a hand edit'
           : (changes.length > 0
             ? `requirements: ${changes.map((change) => `${change.id} ${change.kind}`).join(', ')}${semanticImpacts.length > 0 ? `; impacts: ${semanticImpacts.length}` : ''}`
-            : (semanticImpacts.length > 0 ? `impacts: ${semanticImpacts.length}` : ''))),
+            : (semanticImpacts.length > 0 ? `impacts: ${semanticImpacts.length}` : '')))) + proofNote,
     }].slice(-historyLimit)
     write(loaded.path, next)
     return {
@@ -2045,7 +2328,10 @@ export function createService(config = {}, logger = undefined) {
     const id = wanted !== '' ? wanted : 'REQ-' + String(current.requirements.length + 1).padStart(3, '0')
     if (current.requirements.some((requirement) => requirement.id === id)) return { ok: false, code: 'intake_id_exists', message: 'requirement ' + id + ' already exists' }
     const now = timestamp()
-    const requirement = { id, kind: 'FR', text, acceptance: [], status: 'unverified', source: { by: 'owner', quote }, draft: true, updatedAt: now }
+    // CT-AUTHORITY: the draft carries the basis it was taken from. Without one it is the agent's
+    // proposal quoting the owner - readable, never an approval on its own.
+    const basis = plainObject(input.source) ? { by: 'owner', quote, ...input.source } : { by: 'owner', quote, kind: 'proposal' }
+    const requirement = { id, kind: 'FR', text, acceptance: [], status: 'unverified', source: basis, draft: true, updatedAt: now }
     return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements: [...current.requirements, requirement] }, human: input.human })
   }
 
@@ -2061,7 +2347,24 @@ export function createService(config = {}, logger = undefined) {
     if (draft === undefined) return { ok: false, code: 'intake_requirement_missing', message: 'requirement ' + id + ' does not exist' }
     if (draft.draft !== true) return { ok: false, code: 'intake_not_draft', message: 'requirement ' + id + ' is not a draft' }
     const now = timestamp()
-    const requirements = current.requirements.map((requirement) => requirement.id === id ? { ...requirement, draft: false, updatedAt: now } : requirement)
+    const approvalMessage = plainObject(input.approval) && plainObject(input.approval.message) ? input.approval.message : undefined
+    const requirements = current.requirements.map((requirement) => {
+      if (requirement.id !== id) return requirement
+      const next = { ...requirement, draft: false, updatedAt: now }
+      // AN APPROVAL OF A PROPOSAL IS A SEPARATE OWNER MESSAGE, BOUND TO THIS TEXT (CT-AUTHORITY).
+      // It is attached here, not inferred from the edit; the agent stays the author.
+      if (asString(requirement.source?.kind) === 'proposal' && approvalMessage !== undefined) {
+        next.source = { ...requirement.source, approval: { message: approvalMessage, specHash: requirementBasisHash(requirement) } }
+      }
+      return next
+    })
+    // CONFIRMATION NEEDS A BASIS THE RECORD CAN CHECK. A proposal without a resolvable approval, a
+    // message the history cannot resolve, a document whose bytes moved: the draft stays a draft.
+    const target = requirements.find((requirement) => requirement.id === id)
+    const authority = authorityOf(target, { cwd, resolveMessage: (row, message) => resolveAuthorityMessage(cwd, row, message) })
+    if (authority.approved !== true) {
+      return { ok: false, code: 'authority_required', message: `requirement "${id}" stays a draft: its basis is not an approval (${authority.code}). Record the owner's message, the document with its sha256 and section, or an approval bound to this text and its criteria` }
+    }
     return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements }, human: input.human })
   }
 
@@ -2362,13 +2665,9 @@ export function createService(config = {}, logger = undefined) {
    * hash of the build actually running arrives with ARCH-DRIFT-1 (B2); until then the evidence
    * names `kind: 'tree'` and this hash, not an invented source.
    */
-  const fileHashOf = (cwd, path) => {
-    try {
-      return createHash('sha256').update(readFileSync(resolve(cwd, path))).digest('hex')
-    } catch {
-      return null
-    }
-  }
+  // THE COMPONENT MAY BE A DIRECTORY (CT-SURFACE): the tree hash is the case library's rule, so a
+  // change under `plugins/analysis/` invalidates the run exactly as that library says it does.
+  const fileHashOf = (cwd, path) => surfaceHashOf(cwd, path)
 
   const treeBuildOf = (caseRecord, artifact) => {
     // THE RUN'S OWN MEASUREMENT WINS (B10): the saved build or the complete set of hashes
@@ -2414,18 +2713,55 @@ export function createService(config = {}, logger = undefined) {
    * about this requirement but names no current criterion is a REFUSAL, not a skip: that is
    * the link the owner must repair (AC-4).
    */
-  const admitCloseRuns = (cwd, { requirement, taskId, runs }) => {
+  const admitCloseRuns = (cwd, { requirement, taskId, runs, requireIndependent = false, implementerPreset = '', siblingCriteria = new Set() }) => {
     const current = new Set(criteriaOf(requirement).map((criterion) => criterion.id))
     const entries = []
     const seen = new Set()
+    // THE PROVENANCE VERDICT COMES FROM THE CASE LIBRARY, NEVER FROM THIS RECORD. `config.independence`
+    // is the seam the adapter fills with `cases.runVerdict(cwd, {taskId, caseId, runId})`; the rule
+    // lives in plugins/test-cases/lib/acceptance.mjs, and a composition without it answers "unknown",
+    // which is not an independent run.
+    const verdicts = new Map()
+    const verdictOf = (caseId, runId) => {
+      const key = `${caseId}|${runId}`
+      if (verdicts.has(key)) return verdicts.get(key)
+      let verdict
+      if (typeof config.independence === 'function') {
+        try {
+          verdict = config.independence(cwd, { taskId, caseId, runId, ...(implementerPreset === '' ? {} : { implementerPreset }) })
+        } catch {
+          verdict = undefined
+        }
+      }
+      const answer = plainObject(verdict) && verdict.ok !== false
+        ? verdict
+        : { ok: true, independent: false, code: 'independent_evidence_required' }
+      verdicts.set(key, answer)
+      return answer
+    }
+    // WHY A NAMED RUN WAS NOT ADMITTED. A caller that named a run has to learn what the record
+    // saw - a re-run, the task link, the basis - not a generic "no proofRun is independent".
+    const refused = []
     for (const run of Array.isArray(runs) ? runs : []) {
-      if (!plainObject(run)) continue
+      if (!plainObject(run)) {
+        refused.push('a run reference that is not an object')
+        continue
+      }
       const caseId = asString(run.caseId)
       const runId = asString(run.runId)
-      if (caseId === '' || runId === '') continue
+      if (caseId === '' || runId === '') {
+        refused.push('a run reference without caseId and runId')
+        continue
+      }
       const caseRecord = caseRecordOf(cwd, caseId)
-      if (caseRecord === null || asString(caseRecord.id) !== caseId) continue
-      if (!ACTIVE_CASE_STATUSES.has(asString(caseRecord.status))) continue
+      if (caseRecord === null || asString(caseRecord.id) !== caseId) {
+        refused.push(`case "${caseId}" is not in docs/cases`)
+        continue
+      }
+      if (!ACTIVE_CASE_STATUSES.has(asString(caseRecord.status))) {
+        refused.push(`case "${caseId}" is ${asString(caseRecord.status) || 'without a status'}, not active or verified`)
+        continue
+      }
       const criterionId = asString(caseRecord.criterionId)
       // THE CASE MEASURED THE CRITERIA, NOT THE CALLER. coveredCriterionIds is what the case
       // record declares; a caller-supplied set cannot widen a one-criterion case to a proof.
@@ -2439,11 +2775,21 @@ export function createService(config = {}, logger = undefined) {
       // criterionId belongs to another requirement. criterionId stays the first for old readers;
       // any named covered criterion admits the run (the taskboard already reads both fields).
       if (!namesThisRequirement) {
-        // A case explicitly linked to THIS task is about this requirement even when its record
-        // forgot the criterion: that is the link the owner must repair, not a silent skip.
-        if (!namesThisRequirement && linkedTask !== taskId) continue
+        // A CASE LINKED TO THIS TASK MAY PROVE A SIBLING REQUIREMENT. One task is often traced to
+        // several requirements, and its close carries one run per requirement; the run for R-2
+        // names no R-1 criterion and is not a broken link. Skip it here and let R-2's own run prove
+        // R-2; refuse only a case that names no criterion of ANY requirement of this task.
+        if (linkedTask !== taskId) {
+          refused.push(`case "${caseId}" names no criterion of "${requirement.id}" and is linked to task "${linkedTask || 'none'}", not "${taskId}"`)
+          continue
+        }
+        if (siblingCriteria.has(criterionId) || covered.some((id) => siblingCriteria.has(id))) {
+          refused.push(`case "${caseId}" measures a sibling requirement, not "${requirement.id}"`)
+          continue
+        }
         return {
           entries,
+          refused,
           fatal: {
             ok: false,
             code: 'case_criterion_required',
@@ -2452,19 +2798,32 @@ export function createService(config = {}, logger = undefined) {
           provenEntry: null,
         }
       }
-      if (linkedTask !== '' && linkedTask !== taskId) continue
+      if (linkedTask !== '' && linkedTask !== taskId) {
+        refused.push(`case "${caseId}" is linked to task "${linkedTask}", not "${taskId}"`)
+        continue
+      }
       const runRow = (Array.isArray(caseRecord.runs) ? caseRecord.runs : [])
         .find((entry) => plainObject(entry) && asString(entry.runId) === runId)
-      if (runRow === undefined || asString(runRow.mode) !== 'green') continue
+      if (runRow === undefined || asString(runRow.mode) !== 'green') {
+        refused.push(`case "${caseId}" has no green run "${runId}"`)
+        continue
+      }
       let artifact
       try {
         artifact = JSON.parse(readFileSync(resolve(cwd, 'docs', 'cases', 'runs', caseId, runId, 'run.json'), 'utf8'))
       } catch {
+        refused.push(`run "${runId}" of case "${caseId}" has no run.json artifact`)
         continue
       }
-      if (!plainObject(artifact) || asString(artifact.runId) !== runId) continue
+      if (!plainObject(artifact) || asString(artifact.runId) !== runId) {
+        refused.push(`run "${runId}" of case "${caseId}" has an artifact that names another run`)
+        continue
+      }
       const finishedAt = asString(artifact.at) || asString(runRow.at)
-      if (finishedAt === '' || Number.isNaN(Date.parse(finishedAt))) continue
+      if (finishedAt === '' || Number.isNaN(Date.parse(finishedAt))) {
+        refused.push(`run "${runId}" of case "${caseId}" records no usable timestamp`)
+        continue
+      }
       const build = treeBuildOf(caseRecord, artifact)
       // THE BYTES MUST STILL BE THE ONES THE RUN MEASURED. A code or test file that changed
       // between the run and the close makes the evidence inadmissible instead of silently green.
@@ -2472,7 +2831,7 @@ export function createService(config = {}, logger = undefined) {
         const drifted = build.testHash === undefined || build.testHash === null
           || build.surfaceFiles.some((entry) => fileHashOf(cwd, entry.path) !== entry.sha256)
         if (drifted) {
-          return { entries, fatal: { ok: false, code: 'evidence_drift', message: `case "${caseId}" run "${runId}" measures bytes that changed before this close; re-run the case against the current tree` }, provenEntry: null, violatedEntry: null }
+          return { entries, refused, fatal: { ok: false, code: 'evidence_drift', message: `case "${caseId}" run "${runId}" measures bytes that changed before this close; re-run the case against the current tree` }, provenEntry: null, violatedEntry: null }
         }
       }
       if (artifact.exitCode !== 0 || artifact.passed !== true) {
@@ -2483,7 +2842,20 @@ export function createService(config = {}, logger = undefined) {
         }
         continue
       }
-      if (build === undefined) continue
+      if (build === undefined) {
+        refused.push(`run "${runId}" of case "${caseId}" records no build or surface hashes`)
+        continue
+      }
+      // SELF-CHECK AND UNKNOWN PROVENANCE ARE NOT EVIDENCE (CT-INDEPENDENCE). Such a run is not
+      // written to the trace at all, so it cannot prove the requirement later either.
+      if (requireIndependent) {
+        const verdict = verdictOf(caseId, runId)
+        if (verdict.independent !== true) {
+          const codes = [...new Set([verdict.code, ...(Array.isArray(verdict.reasons) ? verdict.reasons : [])].filter((code) => typeof code === 'string' && code !== ''))]
+          refused.push(`run "${runId}" of case "${caseId}" is not independent evidence (${codes.join(', ') || 'unknown provenance'})`)
+          continue
+        }
+      }
       const key = `${caseId}|${runId}`
       if (seen.has(key)) continue
       seen.add(key)
@@ -2501,14 +2873,121 @@ export function createService(config = {}, logger = undefined) {
     }
     // ONE run must cover EVERY current criterion, and its case must carry the control refusal
     // measured on the previous version. Two partial runs never add up to a proof.
-    const provenEntry = entries.find((entry) => {
-      if (entry.evidence.exitCode !== 0) return false
+    let provenEntry = null
+    for (const entry of entries) {
+      if (entry.evidence.exitCode !== 0) continue
       const covered = new Set(entry.evidence.coveredCriterionIds)
-      if (![...current].every((id) => covered.has(id))) return false
-      return plainObject(entry.caseRecord.redFirst)
-    }) ?? null
+      const absent = [...current].filter((id) => !covered.has(id))
+      if (absent.length > 0) {
+        refused.push(`run "${entry.evidence.runId}" covers ${covered.size} criterion(s) of this requirement and not ${absent.join(', ')}`)
+        continue
+      }
+      if (!plainObject(entry.caseRecord.redFirst)) {
+        refused.push(`case "${entry.evidence.caseId}" records no control refusal on the wrong product (redFirst)`)
+        continue
+      }
+      // A PROOF NEEDS A BASIS THE RECORD CAN ACT ON (CT-AUTHORITY): an independent run over an
+      // unapproved proposal proves nothing, and a legacy quote stays unknown authorship.
+      if (requireIndependent) {
+        const authority = authorityOf(requirement, { cwd, resolveMessage: (row, message) => resolveAuthorityMessage(cwd, row, message) })
+        if (authority.approved !== true) {
+          refused.push(`requirement "${requirement.id}" has no basis the record can act on (${authority.code ?? 'authority_missing'}), so an independent run over it proves nothing`)
+          continue
+        }
+      }
+      provenEntry = entry
+      break
+    }
     const violatedEntry = entries.find((entry) => entry.evidence.exitCode !== 0) ?? null
-    return { entries, fatal: undefined, provenEntry, violatedEntry }
+    return { entries, fatal: undefined, provenEntry, violatedEntry, refused }
+  }
+
+  /** Push one admitted evidence object onto the trace task that carries the requirement, once. */
+  const attachEvidence = (record, requirementId, taskId, evidence) => {
+    for (const row of record.trace) {
+      if (row.requirementId !== requirementId) continue
+      for (const task of row.tasks) {
+        if (task.taskId !== taskId) continue
+        const duplicate = task.evidence.some((existing) => plainObject(existing)
+          && asString(existing.caseId) === asString(evidence.caseId)
+          && asString(existing.runId) === asString(evidence.runId))
+        if (!duplicate) task.evidence.push(evidence)
+      }
+    }
+  }
+
+  /**
+   * CT-INDEPENDENCE: the direct door. `proofRuns: [{requirementId, taskId, caseId, runId}]` NAMES
+   * the requirement each run proves and asks the SAME admission a close asks - an admissible
+   * independent run with its control refusal on the wrong product, covering every current
+   * criterion, on a task already traced to the requirement, over a basis the record can act on.
+   * The evidence and the status are written in the one revision. Anything else is
+   * `independent_evidence_required` with the reason the record saw, and no byte of the record
+   * changes; a waiver cannot carry this transition, and a proofRun that proves nothing is never
+   * answered with `ok`.
+   */
+  const applyProofRuns = (cwd, current, next, refs, exists, implementerPreset = '') => {
+    const previous = requirementMap(current.requirements)
+    const list = Array.isArray(refs) ? refs.filter((entry) => plainObject(entry)) : []
+    // A PROOFRUN IS THE TRANSITION, NOT A SECOND FIELD THE CALLER MUST ALSO SET. The reference
+    // names the requirement it proves, so a requirement still open becomes the transition here;
+    // the status in the patch is a consequence of the run, never the evidence for it.
+    for (const id of new Set(list.map((entry) => asString(entry.requirementId)).filter((id) => id !== ''))) {
+      const requirement = next.requirements.find((entry) => entry.id === id)
+      if (requirement === undefined) {
+        return { ok: false, code: 'independent_evidence_required', message: `a proofRun names requirement "${id}", which this record does not hold` }
+      }
+      if (requirement.status === 'proven') continue
+      if (!OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
+        return { ok: false, code: 'independent_evidence_required', message: `requirement "${id}" is ${requirement.status}; only an open requirement is proven by a run (reopen it first)` }
+      }
+      requirement.status = 'proven'
+    }
+    const transitions = next.requirements.filter((requirement) => requirement.status === 'proven'
+      && (!exists || previous.get(requirement.id)?.status !== 'proven'))
+    if (transitions.length === 0) return { ok: true, proven: [] }
+    const chosen = []
+    for (const requirement of transitions) {
+      const wanted = list.filter((entry) => asString(entry.requirementId) === requirement.id)
+      if (wanted.length === 0) {
+        return { ok: false, code: 'independent_evidence_required', message: `requirement "${requirement.id}" cannot be marked proven by this write: pass proofRuns [{requirementId, taskId, caseId, runId}] naming an independent measured run; a status alone is not evidence` }
+      }
+      let picked
+      let refused = []
+      for (const ref of wanted) {
+        const taskId = asString(ref.taskId)
+        const traced = next.trace.some((row) => row.requirementId === requirement.id && row.tasks.some((task) => task.taskId === taskId))
+        if (taskId === '' || !traced) {
+          return { ok: false, code: 'independent_evidence_required', message: `proof run ${asString(ref.caseId)}/${asString(ref.runId)} for "${requirement.id}" names task "${taskId}", which is not traced to that requirement; attach the task first` }
+        }
+        const admitted = admitCloseRuns(cwd, {
+          requirement,
+          taskId,
+          runs: [{ caseId: ref.caseId, runId: ref.runId }],
+          requireIndependent: true,
+          ...(implementerPreset === '' ? {} : { implementerPreset }),
+        })
+        if (admitted.fatal !== undefined) return admitted.fatal
+        if (admitted.provenEntry !== null) {
+          picked = { taskId, entry: admitted.provenEntry }
+          break
+        }
+        refused = [...refused, ...admitted.refused]
+      }
+      if (picked === undefined) {
+        return { ok: false, code: 'independent_evidence_required', message: `requirement "${requirement.id}" cannot be marked proven: ${refused[0] ?? 'no proofRun names an independent measured green run with its control refusal on the wrong product covering every current criterion; self-check and unknown provenance are not evidence'}` }
+      }
+      chosen.push({ requirement, ...picked })
+    }
+    for (const { requirement, taskId, entry } of chosen) {
+      attachEvidence(next, requirement.id, taskId, entry.evidence)
+      requirement.status = 'proven'
+      requirement.build = { ...entry.evidence.build }
+      requirement.provenAt = entry.evidence.finishedAt
+      requirement.criteriaHash = requirementCriteriaHash(requirement)
+      for (const row of next.trace) if (row.requirementId === requirement.id) row.status = 'proven'
+    }
+    return { ok: true, proven: chosen.map((entry) => entry.requirement.id) }
   }
 
   /**
@@ -2545,12 +3024,28 @@ export function createService(config = {}, logger = undefined) {
       }
       const next = JSON.parse(JSON.stringify(record))
       let changed = false
+      const siblingCriteria = new Set()
+      for (const row of next.trace) {
+        if (!Array.isArray(row.tasks) || !row.tasks.some((entry) => entry.taskId === taskId)) continue
+        const sibling = next.requirements.find((candidate) => candidate.id === row.requirementId)
+        if (sibling !== undefined) for (const criterion of criteriaOf(sibling)) siblingCriteria.add(criterion.id)
+      }
       for (const { rowAt, taskAt } of targets) {
         const row = next.trace[rowAt]
         const task = row.tasks[taskAt]
         const requirement = next.requirements.find((entry) => entry.id === row.requirementId)
         if (requirement === undefined) continue
-        const admitted = admitCloseRuns(cwd, { requirement, taskId, runs })
+        // A CLOSE WRITES ONLY PROVENANCE-BACKED RUNS (CT-INDEPENDENCE): the taskboard names the
+        // recorded implementer of the task, the case library answers on this exact run. A
+        // self-check or an unknown run is neither an admission nor a refusal of the close.
+        const admitted = admitCloseRuns(cwd, {
+          requirement,
+          taskId,
+          runs,
+          siblingCriteria,
+          requireIndependent: true,
+          ...(asString(input.implementerPreset) === '' ? {} : { implementerPreset: asString(input.implementerPreset) }),
+        })
         if (admitted.fatal !== undefined) return admitted.fatal
         for (const entry of admitted.entries) {
           const duplicate = task.evidence.some((existing) => plainObject(existing)
@@ -2558,14 +3053,17 @@ export function createService(config = {}, logger = undefined) {
             && asString(existing.runId) === entry.evidence.runId)
           if (duplicate) continue
           task.evidence.push(entry.evidence)
-          written.push({ initiative, requirementId: requirement.id, caseId: entry.evidence.caseId, runId: entry.evidence.runId })
+          written.push({ initiative, requirementId: requirement.id, caseId: entry.evidence.caseId, runId: entry.evidence.runId, exitCode: entry.evidence.exitCode })
           changed = true
         }
         if (admitted.violatedEntry !== null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
           requirement.status = 'violated'
           requirement.build = { ...admitted.violatedEntry.evidence.build }
           requirement.criteriaHash = requirementCriteriaHash(requirement)
-          row.status = 'violated'
+          // THE TRACE ROW KEEPS A LEGAL WORK STATUS. Its vocabulary is planned|in_progress|proven|
+          // deferred|rejected: a measured late refusal is the REQUIREMENT's outcome (status
+          // "violated"), and the failing evidence entry (exitCode != 0, with its runId) is what
+          // tells it from a control refusal or a run that never started and wrote no entry.
           violated.push(`${initiative}/${requirement.id}`)
           changed = true
         } else if (admitted.provenEntry !== null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
@@ -2576,6 +3074,25 @@ export function createService(config = {}, logger = undefined) {
           row.status = 'proven'
           proven.push(`${initiative}/${requirement.id}`)
           changed = true
+        }
+        // A RUN THAT MEASURED THE WHOLE REQUIREMENT AND STILL DID NOT PROVE IT IS NOT A QUIET
+        // SUCCESS. The record accepted it as evidence, so the close looked like proof; the caller
+        // now hears why it cannot promote the requirement (a basis without an approval, a case
+        // without the wrong-product control) instead of a close that passed with it still open.
+        // A PARTIAL run keeps the old contract: it is evidence the case measured, and only the
+        // taskboard's coverage gate decides whether the task may close on it.
+        if (admitted.provenEntry === null && admitted.violatedEntry === null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
+          const current = new Set(criteriaOf(requirement).map((criterion) => criterion.id))
+          const green = admitted.entries.find((entry) => entry.evidence.exitCode === 0
+            && [...current].every((id) => new Set(entry.evidence.coveredCriterionIds).has(id)))
+          if (green !== undefined) {
+            return {
+              ok: false,
+              code: 'independent_evidence_required',
+              ...(dryRun ? { dryRun: true } : {}),
+              message: `task "${taskId}" carries ${green.evidence.caseId}/${green.evidence.runId}, which measures every criterion of "${initiative}/${requirement.id}", but the record cannot prove the requirement with it: ${admitted.refused[0] ?? 'no admissible proof'}`,
+            }
+          }
         }
       }
       if (!changed) continue
@@ -2645,10 +3162,18 @@ export function createService(config = {}, logger = undefined) {
       if (requirement === undefined) {
         return { ok: false, code: 'analysis_required', message: `task "${id}" is traced to a requirement that "${initiative}" no longer holds` }
       }
+      // Every criterion of every requirement this task is traced to, so a run for a sibling
+      // requirement is skipped here instead of refusing the close (CT-INDEPENDENCE).
+      const siblingCriteria = new Set()
+      for (const entry of record.trace) {
+        if (!Array.isArray(entry.tasks) || !entry.tasks.some((task) => task.taskId === id)) continue
+        const sibling = record.requirements.find((candidate) => candidate.id === entry.requirementId)
+        if (sibling !== undefined) for (const criterion of criteriaOf(sibling)) siblingCriteria.add(criterion.id)
+      }
       // The close is judged against the runs it carries: an admissible full run changes the
       // requirement to proven in the same close, so the last-task refusal below must not fire
       // on the state BEFORE that write.
-      const admitted = admitCloseRuns(cwd, { requirement, taskId: id, runs })
+      const admitted = admitCloseRuns(cwd, { requirement, taskId: id, runs, siblingCriteria })
       if (admitted.fatal !== undefined) return admitted.fatal
       const provesNow = admitted.provenEntry !== null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)
       if (CLOSED_REQUIREMENT_STATUSES.has(requirement.status) || provesNow) continue

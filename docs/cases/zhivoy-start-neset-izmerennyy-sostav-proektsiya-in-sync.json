@@ -4,7 +4,7 @@
   "title": "Живой старт несёт измеренный состав, проекция in-sync",
   "requirement": "Живой запуск сервера пишет событие start с отпечатком загруженного профиля и измеренным составом плагинов, а проекция показывает in-sync 0, а не unknown или behind.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b2.mjs",
@@ -81,9 +81,9 @@
     }
   ],
   "negativeControl": "b2-plugins-null",
-  "revision": 7,
+  "revision": 8,
   "createdAt": "2026-12-02T20:32:13.090Z",
-  "updatedAt": "2026-12-02T20:34:15.216Z",
+  "updatedAt": "2026-12-06T16:05:47.117Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -201,6 +201,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T16:05:47.117Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, scripts/dsh-wrapper.sh, plugins/project-state/lib/core.mjs, plugins/project-state/lib/views.mjs, plugins/state-feed/index.mjs"
     }
   ],
   "evidence": {},
@@ -497,5 +504,16 @@
       "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
       "taskId": "task-mx6bj828-katk9u"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.117Z",
+    "changedFiles": [
+      "scripts/kit-update.mjs",
+      "scripts/dsh-wrapper.sh",
+      "plugins/project-state/lib/core.mjs",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/state-feed/index.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, scripts/dsh-wrapper.sh, plugins/project-state/lib/core.mjs, plugins/project-state/lib/views.mjs, plugins/state-feed/index.mjs"
   }
 }

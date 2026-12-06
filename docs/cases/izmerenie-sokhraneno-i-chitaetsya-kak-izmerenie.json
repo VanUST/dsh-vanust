@@ -4,7 +4,7 @@
   "title": "Измерение сохранено и читается как измерение",
   "requirement": "E4 AC-3: измерение сохранено (at, by, mutation, exit, caught, output) и читается как измерение, а не мнение.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-e4.mjs",
@@ -60,9 +60,9 @@
       "threshold": 10
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T20:05:42.613Z",
-  "updatedAt": "2026-12-03T20:06:16.458Z",
+  "updatedAt": "2026-12-06T16:05:46.671Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -79,6 +79,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.671Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs, plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
     }
   ],
   "evidence": {},
@@ -215,5 +222,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.671Z",
+    "changedFiles": [
+      "plugins/test-cases/test-cases.mjs",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/project-state-panel/client.js"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs, plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
   }
 }

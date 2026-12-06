@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "id": "tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv",
+  "title": "Три действия владельца собирают по одной команде и показывают историю записи",
+  "requirement": "REQ-359 (R-5 panel-owner-view): «Добавить требование» собирает один запрос intake draft с цитатой владельца, «Начать работу» собирает один /taskboard create со ссылкой на требование и ревизией записи, «История записи» показывает record.history, а подтверждение без проверяемого основания получает отказ.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-requirement-actions.mjs",
+  "runCommand": "node docs/cases/drivers/pv-requirement-actions.mjs",
+  "human": {
+    "what": "Три действия владельца в панели собирают по одной команде и показывают историю записи.",
+    "why": "Иначе черновик теряет цитату, задача — ссылку на требование, а основание подменяется.",
+    "status": "измерено: 10 из 10 на текущем дереве; красный — на файлах из HEAD",
+    "fromYou": "владелец: добавить требование и начать работу — по одному действию, без потери цитаты и ревизии"
+  },
+  "steps": [
+    "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+    "«Добавить требование»: intakeDraftRequest с текстом и цитатой — ожидает op intake, action draft и точную цитату",
+    "Подтверждение: intakeConfirmRequest — ожидает op intake, action confirm и отсутствие поля approval (основание проверяет служба, не панель)",
+    "«Начать работу»: taskStartRequest для строки с reqId REQ-001, init-panel и record.rev 7 — ожидает create с reqId, reqIds, analysisId, analysisRev и ограничением init-panel@rev:7",
+    "startRequirementWork с подставным remote — ожидает ровно одну команду, начинающуюся с /taskboard",
+    "«История записи»: карточка требования с record.history — ожидает раздел «История записи» и текст записи owner edited the text",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 10 проверок, 0 провалов, exit 0: «Добавить требование» строит один опрос /analysis intake draft с цитатой владельца, а подтверждение уходит без поля approval — панель не выдумывает основание; «Начать работу» строит один /taskboard create с reqId REQ-001, reqIds [REQ-001], analysisId init-panel, analysisRev 7 и ограничением init-panel@rev:7, и отправляет ровно одну команду; «История записи» показывает запись истории (rev 9 · owner · update) и её текст. На копии дерева с файлами из HEAD драйвер падает — exit 1.",
+  "fixture": "Строка требования с reqId REQ-001, записью rev 7 и историей rev 9; подставной remote, считающий команды. Бандл панели загружается тем же способом, что и в тестах панели; живой сервер и дом не используются.",
+  "tags": [
+    "panel",
+    "intake",
+    "task-start",
+    "REQ-359"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "2eda94c3a99fa374266469f9139ed06da27bca5b3c9252a1a3f42921d52e74d7"
+    }
+  ],
+  "linkedTaskId": "task-mxc8tjds-tiophi",
+  "criterionId": "OA-AC-1",
+  "coveredCriterionIds": [
+    "OA-AC-1",
+    "OA-AC-2",
+    "OA-AC-3"
+  ],
+  "reqId": "REQ-359",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "cb9ce3b488f9dce0cad4a5fa222fb9a2eb2c97804f9ba03fc1e3753700346f9a",
+  "failsWhen": "Черновик требования теряет цитату владельца, подтверждение выдумывает основание вместо отказа, начало работы теряет ссылку на требование или ревизию записи либо шлёт больше одной команды, а история записи не показывается.",
+  "trigger": "Кнопки панели «Добавить требование», подтверждение черновика, «Начать работу» у строки требования и раскрытие «Истории записи» в карточке требования.",
+  "oracle": "docs/analysis/panel-owner-view.json R-5 (REQ-359), OA-AC-1..3 и docs/OWNER-BRIEF.md: «Добавить требование» — один intake draft с цитатой и отказ, если основание не проверяемо; «Начать работу» — один /taskboard create со ссылкой на требование и прочитанной ревизией; «История записи» показывает record.history.",
+  "realism": "Так владелец и работает с панелью: одна кнопка — одна команда; черновик несёт его собственную цитату, а подтверждение проверяет основание в службе анализа, а не в браузере; история записи — единственное место, где видно, кто и когда менял требование.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T19:55:00.000Z",
+  "checks": [
+    {
+      "name": "все 10 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 3,
+  "createdAt": "2026-12-06T19:53:09.956Z",
+  "updatedAt": "2026-12-06T19:53:47.543Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T19:53:39.544Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T19:53:47.543Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc9elw7-d8ovs-1",
+      "at": "2026-12-06T19:53:39.538Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc8tjds-tiophi"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 67,
+      "commandSha256": "07dc6a0454d6f7edd0b839d28e24f5cd21bda9570c98654d828c6824cf2a087e",
+      "testHash": "cb9ce3b488f9dce0cad4a5fa222fb9a2eb2c97804f9ba03fc1e3753700346f9a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "d54b7c97b1fe96d9683f1dc13a6d8e9e7cfd329b2d8a41b9c3348480551d4594"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\tb-pv-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/tb-pv-red-head",
+      "head": "80c6a96b5eb3e49d39d91c28df7a224cbd4e14f3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv/mxc9elw7-d8ovs-1/stdout.log",
+      "stderr": "docs/cases/runs/tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv/mxc9elw7-d8ovs-1/stderr.log",
+      "summary": "docs/cases/runs/tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv/mxc9elw7-d8ovs-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc9es1y-jek8p-1",
+      "at": "2026-12-06T19:53:47.535Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc8tjds-tiophi"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 72,
+      "commandSha256": "07dc6a0454d6f7edd0b839d28e24f5cd21bda9570c98654d828c6824cf2a087e",
+      "testHash": "cb9ce3b488f9dce0cad4a5fa222fb9a2eb2c97804f9ba03fc1e3753700346f9a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "2eda94c3a99fa374266469f9139ed06da27bca5b3c9252a1a3f42921d52e74d7"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv/mxc9es1y-jek8p-1/stdout.log",
+      "stderr": "docs/cases/runs/tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv/mxc9es1y-jek8p-1/stderr.log",
+      "summary": "docs/cases/runs/tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv/mxc9es1y-jek8p-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "OA-AC-1",
+        "OA-AC-2",
+        "OA-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T19:53:39.544Z",
+    "runId": "mxc9elw7-d8ovs-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-requirement-actions.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\tb-pv-red-head",
+    "head": "80c6a96b5eb3e49d39d91c28df7a224cbd4e14f3",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc8tjds-tiophi"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T19:53:47.543Z",
+    "command": "node docs/cases/drivers/pv-requirement-actions.mjs",
+    "exitCode": 0,
+    "runId": "mxc9es1y-jek8p-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc8tjds-tiophi"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

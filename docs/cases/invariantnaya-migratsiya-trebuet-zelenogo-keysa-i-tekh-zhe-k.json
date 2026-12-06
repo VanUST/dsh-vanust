@@ -4,7 +4,7 @@
   "title": "Инвариантная миграция требует зелёного кейса и тех же критериев",
   "requirement": "B19 AC-1: класс invariant допускается только при измеренно зелёном кейсе затронутого требования; на пустой библиотеке — invariant_unproven; изменённые критерии — invariant_criteria_changed.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b19.mjs",
@@ -56,9 +56,9 @@
       "threshold": 10
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-03T20:18:14.345Z",
-  "updatedAt": "2026-12-03T20:18:21.009Z",
+  "updatedAt": "2026-12-06T16:05:46.653Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -75,6 +75,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.653Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/orchestrator/orchestrator.mjs"
     }
   ],
   "evidence": {},
@@ -237,5 +244,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.653Z",
+    "changedFiles": [
+      "plugins/analysis/store.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/orchestrator/orchestrator.mjs"
   }
 }

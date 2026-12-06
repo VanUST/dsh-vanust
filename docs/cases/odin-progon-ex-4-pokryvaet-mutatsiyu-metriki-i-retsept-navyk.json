@@ -4,7 +4,7 @@
   "title": "Один прогон EX-4 покрывает мутацию, метрики и рецепт навыка",
   "requirement": "EX-4: сила кейса измеряется мутационной проверкой, метрики сходимости видны на панели, а навыки по ролям выдаются по требованию.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-ex4.mjs",
@@ -55,9 +55,9 @@
       "threshold": 0
     }
   ],
-  "revision": 9,
+  "revision": 10,
   "createdAt": "2026-12-04T08:59:23.963Z",
-  "updatedAt": "2026-12-04T18:15:03.806Z",
+  "updatedAt": "2026-12-06T16:05:46.819Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -138,6 +138,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T16:05:46.819Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs, plugins/project-state/index.mjs"
     }
   ],
   "evidence": {},
@@ -669,5 +676,13 @@
     "why": "Кейс защищает требование EX-4, а не строку, которая его написала; связь с TASK-085 делала его самодоказательством.",
     "status": "связь снята, прогон на текущем дереве",
     "fromYou": "требование EX-4"
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.819Z",
+    "changedFiles": [
+      "plugins/test-cases/test-cases.mjs",
+      "plugins/project-state/index.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs, plugins/project-state/index.mjs"
   }
 }

@@ -4,7 +4,7 @@
   "title": "Набор инструментов роли выводится из работы, профиль без инструмента валит линт",
   "requirement": "E1 AC-1: набор инструментов роли выводится из её работы, и профиль, не выдающий требуемый инструмент, валит make verify (class C, role_tool_missing).",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-e1.mjs",
@@ -56,9 +56,9 @@
       "threshold": 11
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-03T19:51:11.934Z",
-  "updatedAt": "2026-12-03T19:51:52.447Z",
+  "updatedAt": "2026-12-06T16:05:46.743Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -104,6 +104,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.743Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs, plugins/orchestrator/orchestrator.mjs"
     }
   ],
   "evidence": {},
@@ -240,5 +247,13 @@
       "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
       "taskId": "task-mx7ypl5f-ru1ihq"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.743Z",
+    "changedFiles": [
+      "plugins/orchestrator/role-tools.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs, plugins/orchestrator/orchestrator.mjs"
   }
 }

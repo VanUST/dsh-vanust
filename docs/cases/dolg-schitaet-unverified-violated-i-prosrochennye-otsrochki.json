@@ -4,7 +4,7 @@
   "title": "Долг считает unverified, violated и просроченные отсрочки и не даёт агенту отложить must",
   "requirement": "Долг доказательств считает unverified, violated и просроченные deferred и исключает withdrawn, superseded, backlog и действующие отсрочки; на границе expiresAt число меняется ровно на одну отсрочку; must-требование агент отложить не может.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b1/ac3-debt-statuses.test.mjs",
@@ -42,9 +42,9 @@
   "realism": "Подтверждённый контракт ARCH-STATUS-1 и путь долга; семь статусов требования и граница expiresAt — реальные входы debt(), а must-требование и отсрочка — реальные записи требования.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:20:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:16:15.224Z",
-  "updatedAt": "2026-12-02T19:17:22.320Z",
+  "updatedAt": "2026-12-06T16:05:46.628Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -68,6 +68,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.628Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs"
     }
   ],
   "evidence": {},
@@ -215,5 +222,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.628Z",
+    "changedFiles": [
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs"
   }
 }

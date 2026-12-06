@@ -4,7 +4,7 @@
   "title": "Правка требования через карточку видна после перезагрузки",
   "requirement": "Правка текста, критериев и веса идёт через сервис записи анализа, видна после перезагрузки, критерии возвращают требование в unverified, proven/violated руками недоступны.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
@@ -63,9 +63,9 @@
       "threshold": 40
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T21:07:51.092Z",
-  "updatedAt": "2026-12-02T21:26:31.995Z",
+  "updatedAt": "2026-12-06T16:05:46.946Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -89,6 +89,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.946Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs, plugins/project-state/lib/views.mjs"
     }
   ],
   "evidence": {},
@@ -273,5 +280,15 @@
       "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
       "taskId": "task-mx6ewmq4-crx1r7"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.946Z",
+    "changedFiles": [
+      "plugins/project-state-panel/client.js",
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs",
+      "plugins/project-state/lib/views.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs, plugins/project-state/lib/views.mjs"
   }
 }

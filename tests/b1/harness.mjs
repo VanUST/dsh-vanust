@@ -15,6 +15,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createService } from '../../plugins/analysis/store.mjs'
+import { runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
 import { apply as applyTaskboard } from '../../plugins/taskboard/taskboard.mjs'
 import { gateForTask } from '../../plugins/test-cases/test-cases.mjs'
 
@@ -23,6 +24,10 @@ export const RUN_AT = '2026-12-02T12:00:00.000Z'
 export const RUN_COMMAND = 'node --test tests/b1/fixture-case.test.mjs'
 export const CASE_TEST_PATH = 'tests/b1/fixture-case.test.mjs'
 export const SURFACE_PATH = 'src/product.mjs'
+// CT-AUTHORITY: the owner's basis every fixture requirement carries - a message that named one
+// section of a versioned document. The bytes are written by workspace().
+export const OWNER_DOC_PATH = 'docs/owner-decision.md'
+export const OWNER_DOC_TEXT = '# Owner decision\n\n## Scope\n\nThe owner asked for one accepted run on the traced task.\n'
 
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex')
 export const fileSha = (path) => sha256(readFileSync(path))
@@ -34,12 +39,17 @@ export function workspace(t) {
     mkdirSync(join(cwd, dir), { recursive: true })
   }
   writeFileSync(join(cwd, SURFACE_PATH), 'export const sentinel = true\n')
+  writeFileSync(join(cwd, OWNER_DOC_PATH), OWNER_DOC_TEXT)
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   return cwd
 }
 
 export function createAnalysis() {
-  return createService({}, { warn() {}, info() {} })
+  // CT-INDEPENDENCE: the record asks the case library for the exact run it is handed. The close
+  // passes the row's recorded implementer, so the fixture author/runner (tester) is compared with it.
+  return createService({
+    independence: (cwd, query) => runVerdictOf(cwd, query),
+  }, { warn() {}, info() {} })
 }
 
 /** The minimum body a ready Analysis Record needs; tests override requirements and trace. */
@@ -66,6 +76,13 @@ export function requirement(overrides = {}) {
     acceptance: ['the accepted run is recorded on the traced task'],
     capability: 'The owner can tell which run proved the requirement.',
     status: 'planned',
+    source: {
+      by: 'owner',
+      quote: 'The owner asked for one accepted run on the traced task.',
+      kind: 'document',
+      message: { sessionId: 'session-owner', messageId: 'message-owner-1' },
+      document: { path: OWNER_DOC_PATH, sha256: sha256(OWNER_DOC_TEXT), section: '## Scope' },
+    },
     ...overrides,
   }
 }

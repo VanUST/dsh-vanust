@@ -1,0 +1,649 @@
+{
+  "schemaVersion": 1,
+  "id": "delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i",
+  "title": "Делегирование: ожидание одним вызовом, компактная заметка и полный бриф",
+  "requirement": "R-3/R4: родительская сессия получает пригодный результат task_wait одним вызовом (и состояние без ошибки на тайм-ауте), task_note отвечает компактно с новой ревизией, длинный бриф не теряет inputs и критерии, а блок ревьюера называет базовую версию и изменённые пути. Критерии R4-AC-1, R4-AC-2, R4-AC-3, R3-AC-1, R3-AC-3.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-accept-delegation.mjs",
+  "runCommand": "node docs/cases/drivers/t-accept-delegation.mjs",
+  "human": {
+    "what": "Независимый кейс на ожидание, заметку и бриф",
+    "why": "Проверить §3–§4 ревью на публичной форме инструментов",
+    "status": "в работе",
+    "fromYou": "HARNESS-REVIEW.md содержит предложения по изменению харнесса"
+  },
+  "steps": [],
+  "expected": "Драйвер монтирует настоящие инструменты и рендереры оркестратора и таскборда: task_wait на завершённой задаче отдаёт state=done, result и evidence, значение проходит JSON-кругооборот без undefined; на тайм-ауте — state=running, timedOut=true, без свойства result и без ошибки. task_note на строке с историей 5000 записей отвечает меньше 4 КБ с revision=8 и без task/timeline/baseline, а task_get по-прежнему отдаёт полную строку с заметкой. renderBrief сохраняет все 120 inputs и все 24 критерия; contract сверх лимита даёт названный отказ brief_too_long; reviewTargetBlock называет baseCommit и команду git diff. Exit 0.",
+  "tags": [
+    "harness-review",
+    "task_wait",
+    "task_note",
+    "brief"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/",
+      "sha256": "8cf4f194c9689f135f974ec493a89779027ecbb6714dac2800050637eabd85e2"
+    },
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "e57eb63be8a7254e7636ccce981ca65de233dae3888e0bb2be4a4961ebbb4b87"
+    }
+  ],
+  "linkedTaskId": "task-mxbpixn8-pcwhum",
+  "criterionId": "R4-AC-1",
+  "coveredCriterionIds": [
+    "R3-AC-1",
+    "R3-AC-3",
+    "R4-AC-1",
+    "R4-AC-2",
+    "R4-AC-3"
+  ],
+  "reqId": "REQ-349",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+  "purpose": "acceptance",
+  "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+  "failsWhen": "task_wait возвращает значение с undefined-свойством (ошибка формата), тайм-аут становится ошибкой, task_note выгружает всю задачу, длинный бриф молча теряет inputs или критерии, либо блок ревьюера не называет базовую версию.",
+  "trigger": "Родительский оркестратор вызывает task_wait по завершённой задаче и по ещё работающей (тайм-аут), task_note по строке с историей 5000 записей, а делегирование с 120 материалами для чтения и 24 критериями доходит до исполнителя и ревьюера.",
+  "oracle": "docs/analysis/harness-review.json R3-AC-1, R3-AC-3, R4-AC-1..3 и HARNESS-REVIEW.md §3–§4: результат ожидания пригоден для решения одним вызовом, компактное подтверждение заметки при полной доступности задачи, контракт брифа не режется, ревьюер видит фактические изменения.",
+  "realism": "Живой дефект из сессии 7a344da7: два вызова task_wait вернули INVALID_TOOL_OUTPUT (seq 1898–1900, 2029–2030), а task_note на задаче task-mxbo24r5-u4p47f вернул 1 808 023 байта. Оба эпизода названы в HARNESS-REVIEW.md §4 и воспроизводятся на публичной форме инструмента.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T10:50:00.000Z",
+  "checks": [
+    {
+      "name": "failed checks",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "expect-fail",
+  "revision": 9,
+  "createdAt": "2026-12-06T10:50:43.702Z",
+  "updatedAt": "2026-12-06T14:23:03.979Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T10:50:57.402Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T10:50:57.402Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Делегирование: ожидание одним вызовом, компактная заметка и полный бриф",
+        "requirement": "R-3/R4: родительская сессия получает пригодный результат task_wait одним вызовом (и состояние без ошибки на тайм-ауте), task_note отвечает компактно с новой ревизией, длинный бриф не теряет inputs и критерии, а блок ревьюера называет базовую версию и изменённые пути. Критерии R4-AC-1, R4-AC-2, R4-AC-3, R3-AC-1, R3-AC-3.",
+        "expected": "Драйвер монтирует настоящие инструменты и рендереры оркестратора и таскборда: task_wait на завершённой задаче отдаёт state=done, result и evidence, значение проходит JSON-кругооборот без undefined; на тайм-ауте — state=running, timedOut=true, без свойства result и без ошибки. task_note на строке с историей 5000 записей отвечает меньше 4 КБ с revision=8 и без task/timeline/baseline, а task_get по-прежнему отдаёт полную строку с заметкой. renderBrief сохраняет все 120 inputs и все 24 критерия; contract сверх лимита даёт названный отказ brief_too_long; reviewTargetBlock называет baseCommit и команду git diff. Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-delegation.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-delegation.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "metrics.fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbpixn8-pcwhum"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T10:51:11.276Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T10:51:36.686Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T10:51:43.076Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T11:00:45.595Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T12:18:45.053Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T14:23:03.979Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxbq0nw9-w4acm-1",
+      "at": "2026-12-06T10:50:57.386Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1195,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "683491f49c0abae00473cf4692e7e57a4b2edb3549f37b0edcd75717dd03753a"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "1bef46eee0acd984e987de329ec5135f87e3f25c7c6a66fd0ede926b40d7e5cd"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq0nw9-w4acm-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq0nw9-w4acm-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq0nw9-w4acm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "metrics.fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"metrics.fail\""
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbq0ym9-f91c5-1",
+      "at": "2026-12-06T10:51:11.261Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1180,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "683491f49c0abae00473cf4692e7e57a4b2edb3549f37b0edcd75717dd03753a"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "1bef46eee0acd984e987de329ec5135f87e3f25c7c6a66fd0ede926b40d7e5cd"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq0ym9-f91c5-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq0ym9-f91c5-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq0ym9-f91c5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbq1izj-yr4k3-1",
+      "at": "2026-12-06T10:51:36.651Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 170,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "3e53b14c540f33c6aec98b348b8b2bafd0fd4625a32a2bcd62b91643d5c24bc4"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-base-wt",
+      "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+      "dirty": false,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq1izj-yr4k3-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq1izj-yr4k3-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq1izj-yr4k3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 4,
+        "fail": 10
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 10,
+          "threshold": 0,
+          "pass": false,
+          "reason": "10 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbq1n5k-dit7d-1",
+      "at": "2026-12-06T10:51:43.062Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1185,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "683491f49c0abae00473cf4692e7e57a4b2edb3549f37b0edcd75717dd03753a"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "1bef46eee0acd984e987de329ec5135f87e3f25c7c6a66fd0ede926b40d7e5cd"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq1n5k-dit7d-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq1n5k-dit7d-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbq1n5k-dit7d-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbqd9rb-lkdgm-1",
+      "at": "2026-12-06T11:00:45.579Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1182,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "683491f49c0abae00473cf4692e7e57a4b2edb3549f37b0edcd75717dd03753a"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "1bef46eee0acd984e987de329ec5135f87e3f25c7c6a66fd0ede926b40d7e5cd"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbqd9rb-lkdgm-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbqd9rb-lkdgm-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbqd9rb-lkdgm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbt5khj-tpmg5-1",
+      "at": "2026-12-06T12:18:45.038Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1143,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "8cf4f194c9689f135f974ec493a89779027ecbb6714dac2800050637eabd85e2"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "e57eb63be8a7254e7636ccce981ca65de233dae3888e0bb2be4a4961ebbb4b87"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbt5khj-tpmg5-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbt5khj-tpmg5-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbt5khj-tpmg5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbxlftz-tbjow-1",
+      "at": "2026-12-06T14:23:03.970Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbpixn8-pcwhum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1159,
+      "commandSha256": "249b9cc6e9e561c2772935258f2478b5108c392d1d1487db2ec9fe889fe68e10",
+      "testHash": "a4da48c09552a1b8af919e8e53794e78359f1edd918820657e4b55d3285ba4cc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "8cf4f194c9689f135f974ec493a89779027ecbb6714dac2800050637eabd85e2"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "e57eb63be8a7254e7636ccce981ca65de233dae3888e0bb2be4a4961ebbb4b87"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbxlftz-tbjow-1/stdout.log",
+      "stderr": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbxlftz-tbjow-1/stderr.log",
+      "summary": "docs/cases/runs/delegirovanie-ozhidanie-odnim-vyzovom-kompaktnaya-zametka-i/mxbxlftz-tbjow-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R3-AC-1",
+        "R3-AC-3",
+        "R4-AC-1",
+        "R4-AC-2",
+        "R4-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T14:23:03.979Z",
+    "command": "node docs/cases/drivers/t-accept-delegation.mjs",
+    "exitCode": 0,
+    "runId": "mxbxlftz-tbjow-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbpixn8-pcwhum"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-06T10:51:36.686Z",
+    "runId": "mxbq1izj-yr4k3-1",
+    "exitCode": 1,
+    "control": "expect-fail",
+    "command": "node docs/cases/drivers/t-accept-delegation.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+    "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbpixn8-pcwhum"
+    }
+  }
+}

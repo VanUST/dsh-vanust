@@ -21,9 +21,12 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService, DEBT_THRESHOLD } from '../store.mjs'
+import { DEBT_THRESHOLD } from '../store.mjs'
+import { independentRun, independentService, ownerDocument } from './proof-fixture.mjs'
 
-const service = () => createService({}, { warn() {}, info() {} })
+// The recorded behaviour now needs an independent measured run: the fixture writes one, and the
+// service carries the real case library verdict, so debt is read over a record a close could prove.
+const service = () => independentService()
 const definition = {
   process: { current: [{ id: 'P-1', name: 'write the record', actors: ['root'] }], target: [] },
   architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'analysis store', responsibility: 'own the number', owner: 'BACKEND', owns: [], dependsOn: [] }] },
@@ -37,13 +40,15 @@ async function workspace() {
 test('debt counts planned requirements with their initiative and stored date, oldest first', async () => {
   const { cwd, service } = await workspace()
   try {
-    const alpha = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', patch: {
+    const alpha = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-9' }), requirementId: 'FR2' }], patch: {
+      ...definition,
       title: 'Alpha',
       requirements: [
         { id: 'FR1', kind: 'FR', text: 'still planned', acceptance: ['a'], capability: 'The owner can still plan this capability.', status: 'planned' },
-        { id: 'FR2', kind: 'FR', text: 'proven', acceptance: ['b'], capability: 'The owner can rely on this proven capability.', status: 'proven' },
+        { id: 'FR2', kind: 'FR', text: 'proven', acceptance: ['b'], capability: 'The owner can rely on this proven capability.', status: 'proven', source: ownerDocument(cwd) },
         { id: 'FR3', kind: 'FR', text: 'deferred with a live deadline', acceptance: ['c'], capability: 'The owner can park this capability for later.', status: 'deferred', reason: 'later', expiresAt: '2027-01-01T00:00:00.000Z', ownerQuote: 'Owner: park it until the next revision' },
       ],
+      trace: [{ requirementId: 'FR2', status: 'proven', tasks: [{ taskId: 'TASK-9', evidence: [] }] }],
     } })
     assert.equal(alpha.ok, true, alpha.message)
     const beta = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'beta', patch: {
@@ -75,7 +80,7 @@ test('a draft requirement is not debt until the owner confirms it', async () => 
       requirements: [{ id: 'FR1', kind: 'FR', text: 'planned', acceptance: ['a'], capability: 'The owner can plan the first capability.', status: 'planned' }],
     } })
     assert.equal(made.ok, true, made.message)
-    const draft = await service.draftRequirement(cwd, { initiative: 'alpha', quote: 'владелец просит это', text: 'draft from the owner', human: HUMAN_FIXTURE })
+    const draft = await service.draftRequirement(cwd, { initiative: 'alpha', quote: 'владелец просит это', text: 'draft from the owner', source: ownerDocument(cwd), human: HUMAN_FIXTURE })
     assert.equal(draft.ok, true, JSON.stringify(draft))
     assert.equal(service.debt(cwd).count, 1, 'the draft waits for confirmation and is not owed')
     assert.equal(service.debt(cwd).items.some((item) => item.requirementId === 'REQ-002'), false)
@@ -90,11 +95,11 @@ test('a draft requirement is not debt until the owner confirms it', async () => 
 test('lastTracedClosure is the newest closed task the trace names, with whether it proved the requirement', async () => {
   const { cwd, service } = await workspace()
   try {
-    const made = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', patch: {
+    const made = await service.upsert(cwd, { human: HUMAN_FIXTURE, initiative: 'alpha', proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-1' }), requirementId: 'FR1' }], patch: {
       ...definition,
       title: 'Alpha',
       requirements: [
-        { id: 'FR1', kind: 'FR', text: 'proved first', acceptance: ['a'], capability: 'The owner can rely on the first proven capability.', status: 'proven' },
+        { id: 'FR1', kind: 'FR', text: 'proved first', acceptance: ['a'], capability: 'The owner can rely on the first proven capability.', status: 'proven', source: ownerDocument(cwd) },
         { id: 'FR2', kind: 'FR', text: 'still planned', acceptance: ['b'], capability: 'The owner can plan the second capability.', status: 'planned' },
       ],
       trace: [

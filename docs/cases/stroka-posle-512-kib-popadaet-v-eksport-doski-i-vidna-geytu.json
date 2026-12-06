@@ -4,7 +4,7 @@
   "title": "Строка после 512 КиБ попадает в экспорт доски и видна гейту кейсов",
   "requirement": "Экспорт `.dsh/taskboard.json` содержит каждую подтверждённую строку независимо от размера: после записи он пересобирается, а не пропускается по порогу 512 КиБ, и гейт кейсов видит полную доску.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b4/ac1-export-after-size.test.mjs",
@@ -54,9 +54,9 @@
   "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: пять строк-заполнителей и шестая подтверждённая строка, затем гейт кейсов.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:55:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:53:10.571Z",
-  "updatedAt": "2026-12-02T19:17:27.936Z",
+  "updatedAt": "2026-12-06T16:05:47.065Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -80,6 +80,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:47.065Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-export-loss.mjs"
     }
   ],
   "evidence": {},
@@ -227,5 +234,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.065Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "reports/c1/repro-export-loss.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-export-loss.mjs"
   }
 }

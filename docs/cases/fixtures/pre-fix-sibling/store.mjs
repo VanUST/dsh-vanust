@@ -1,0 +1,3442 @@
+/**
+ * PURPOSE
+ *   The Analysis Record store: one repo-tracked JSON document per initiative under
+ *   `docs/analysis/<initiative>.json`, with compare-and-set writes, an atomic temp-file +
+ *   rename, a semantic fingerprint, a completeness checker and an impact calculator. It is
+ *   the only place requirement → process → component → task → evidence is stored; the
+ *   taskboard stays a lifecycle ledger and the design map stays a drawing.
+ *
+ * INPUTS
+ *   Config (all optional):
+ *     dir            store directory relative to the session workspace. Default 'docs/analysis'.
+ *     historyLimit   retained history entries. Default 50.
+ *   The service is created by `analysis.mjs` and provided as `analysis`.
+ *
+ * OUTPUTS
+ *   A service object: read, list, upsert, check, impact, linkTask, gate, debt. Each method takes
+ *   the workspace directory first and returns a canonical JSON value. A refusal is a value
+ *   `{ok:false, code, message}`, not a throw, except an invalid patch which throws an
+ *   AnalysisError carrying `code: 'invalid_record'`.
+ *
+ * KEYWORDS
+ *   analysis record, CAS, atomic rename, semantic fingerprint, completeness, trace,
+ *   requirement, process, component, contract, invariant, impact, evidence debt
+ *
+ * BEHAVIOUR ON EDGE CASES
+ *   - A missing record is `{exists:false}` for a read and `analysis_required` for a gate,
+ *     never an empty document silently treated as ready.
+ *   - A malformed file or one that no longer matches its semantic fingerprint is refused
+ *     (`malformed` / `fingerprint_mismatch`), never overwritten by a read.
+ *   - A write is temp-file + rename in the same directory, so a crash cannot leave half a
+ *     JSON document.
+ *   - An existing record needs the `expectedRev` it read; a moved revision returns `stale`
+ *     with the current revision. A new record accepts no revision or 0.
+ *   - Trace-only edits (linking a task) do not change the semantic fingerprint; a requirement
+ *     text/acceptance change on a ready or completed record automatically records a pending
+ *     impact and reopens the record as `draft`, so the next delegation sees `analysis_stale`.
+ *   - A record becomes `ready` only when the completeness checker has no errors; it becomes
+ *     `completed` only when every requirement is proven with task+evidence or explicitly
+ *     closed by a recorded decision (deferred/withdrawn/superseded/rejected).
+ *   - `designRef` is dead data from the retired design-map v1: an existing record keeps it,
+ *     and no write captures it, no check reports drift and no gate refuses on it.
+ */
+
+import { createHash } from 'node:crypto'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+
+const LANGUAGE_RULES = JSON.parse(readFileSync(new URL('./language-rules.json', import.meta.url), 'utf8'))
+const HUMAN_PARTS = ['what', 'why', 'status', 'fromYou']
+const HUMAN_PLACEHOLDER = /^(?:todo|tbd|n\/a|na|—|-|\.{2,})$/i
+const humanEscape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function humanExplained(text, name) {
+  return new RegExp(humanEscape(name) + '\\s*(?:\\(|—|:|\\s-\\s)', 'i').test(text)
+}
+export function humanFieldProblem(human, cwd) {
+  if (human === undefined || human === null) return { ok: false, code: 'human_required', message: 'human {what, why, status, fromYou} is required for a new or changed record' }
+  if (typeof human !== 'object' || Array.isArray(human)) return { ok: false, code: 'human_invalid', message: 'human must be an object with what, why, status, fromYou' }
+  const value = {}
+  for (const part of HUMAN_PARTS) {
+    const text = typeof human[part] === 'string' ? human[part].trim() : ''
+    if (text === '' || HUMAN_PLACEHOLDER.test(text)) return { ok: false, code: 'human_placeholder', message: 'human.' + part + ' is empty or a placeholder (TODO, —, n/a)' }
+    value[part] = text
+  }
+  const all = HUMAN_PARTS.map((part) => value[part]).join(' ')
+  if (all.length > 500) return { ok: false, code: 'human_too_long', message: 'human is ' + all.length + ' characters; the limit is 500' }
+  for (const rule of LANGUAGE_RULES.rules.forbiddenSubstitutes) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.term) + '(?=\\W|$)', 'i').test(all)) return { ok: false, code: 'human_jargon', message: 'human uses "' + rule.term + '"; say "' + rule.say + '"' }
+  }
+  for (const rule of LANGUAGE_RULES.rules.internalNames) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.name) + '(?=\\W|$)', 'i').test(all) && !humanExplained(all, rule.name)) return { ok: false, code: 'human_name_unexplained', message: 'internal name "' + rule.name + '" needs its human explanation: ' + rule.fact }
+  }
+  for (const id of LANGUAGE_RULES.rules.identifiersRequiringGlossaryRow) {
+    if (all.includes(id) && !humanExplained(all, id)) return { ok: false, code: 'human_identifier_unglossed', message: 'identifier "' + id + '" needs a human explanation or a glossary row' }
+  }
+  const warnings = []
+  for (const match of all.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = match[1]
+    if (/^(?:https?:|mailto:|#)/i.test(target)) continue
+    if (!existsSync(join(cwd, target))) warnings.push({ code: 'human_link_broken', target })
+  }
+  return { ok: true, value, warnings }
+}
+
+import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { criteriaHashOf } from './mirror.mjs'
+import { runFingerprint } from './run-fingerprint.mjs'
+
+/**
+ * Lowercase hex sha256 of a file OR a directory tree, or null when it is absent.
+ *
+ * WHY A DIRECTORY IS A TREE. A case names a public component as a directory (CT-SURFACE), so a
+ * drift check that read the path as a file got null and called every freshly measured run stale:
+ * the close refused "measures bytes that changed before this close" for a run made seconds
+ * earlier. The rule belongs to the case library (`test-cases/lib/schema.mjs` `fileHash`); this is
+ * its copy and the algorithm is identical - each regular file's relative path and the sha256 of
+ * its bytes in sorted order, an empty directory hashing as the empty tree, no timestamps and no
+ * filesystem order.
+ */
+function surfaceHashOf(cwd, path) {
+  const full = resolve(cwd, path)
+  try {
+    if (statSync(full).isDirectory()) return directoryHashOf(full)
+    return createHash('sha256').update(readFileSync(full)).digest('hex')
+  } catch {
+    return null
+  }
+}
+
+/** sha256 of one directory: `relpath\\0filehash\\n` per file, sorted; subdirectories recurse. */
+function directoryHashOf(dir, prefix = '') {
+  const hash = createHash('sha256')
+  for (const name of readdirSync(dir).sort()) {
+    const full = join(dir, name)
+    const rel = prefix === '' ? name : `${prefix}/${name}`
+    let stat
+    try { stat = statSync(full) } catch { continue }
+    if (stat.isDirectory()) hash.update(`${rel}/\0${directoryHashOf(full, rel)}\n`)
+    else if (stat.isFile()) hash.update(`${rel}\0${createHash('sha256').update(readFileSync(full)).digest('hex')}\n`)
+  }
+  return hash.digest('hex')
+}
+
+export const SCHEMA_VERSION = 1
+export const RECORD_STATUSES = ['draft', 'ready', 'completed']
+export const CHANGE_CLASSES = ['L0', 'L1', 'L2']
+export const REQUIREMENT_KINDS = ['BR', 'FR', 'NFR']
+/** The one threshold of the evidence debt: the delegation gate reads it from `debt()`. */
+export const DEBT_THRESHOLD = 10
+export const REQUIREMENT_STATUSES = ['unverified', 'planned', 'proven', 'violated', 'deferred', 'withdrawn', 'superseded', 'rejected']
+/** ONE NUMBER: how long a planned requirement may stay motionless before auto-archive. */
+export const REQUIREMENT_ARCHIVE_DAYS = 30
+/** The append-only clarity journal: observations, never a status or a proof. */
+export const CLARITY_JOURNAL = 'state/clarity.ndjson'
+export const TRACE_STATUSES = ['planned', 'in_progress', 'proven', 'deferred', 'rejected']
+export const CONTRACT_CHANGES = ['none', 'additive', 'breaking']
+/** The requirement's weight: only the owner may park a must. */
+export const REQUIREMENT_TIERS = ['must', 'normal', 'backlog']
+/** The default deferral the owner's decision grants, in days (ARCH-STATUS-1). */
+export const DEFERRAL_DAYS = 14
+/** The legacy word `planned` reads as `unverified`: same meaning, old bytes. */
+const OPEN_REQUIREMENT_STATUSES = new Set(['unverified', 'planned'])
+/** Statuses that end a requirement's obligation; they are not work and not debt. */
+const CLOSED_REQUIREMENT_STATUSES = new Set(['deferred', 'withdrawn', 'superseded', 'rejected'])
+/** Case statuses that may still give evidence; every other status is retired or quarantined. */
+const ACTIVE_CASE_STATUSES = new Set(['active', 'verified'])
+const EVIDENCE_KEYS = ['build', 'caseId', 'coveredCriterionIds', 'exitCode', 'finishedAt', 'runId']
+
+/**
+ * Semantic content limits. They are enforced on WRITE and never repaired by truncation: an
+ * over-limit value is refused with `limit_exceeded` carrying path/max/actual, so a successful
+ * write cannot silently lose bytes and a UTF-16 slice can never split a surrogate pair.
+ */
+export const LIMITS = Object.freeze({
+  title: 200,
+  requestedSolution: 8000,
+  outcomeText: 4000,
+  successMetrics: 20,
+  processName: 200,
+  processActors: 20,
+  processSteps: 50,
+  requirementText: 4000,
+  acceptance: 30,
+  capability: 400,
+  newRequirementWhy: 1000,
+  reason: 1000,
+  name: 200,
+  responsibility: 1000,
+  owner: 120,
+  ownerComponentId: 200,
+  description: 1000,
+  invariantText: 2000,
+  invariantScope: 400,
+  decision: 2000,
+  rationale: 2000,
+  alternatives: 10,
+  question: 2000,
+  answer: 2000,
+  sizingReasons: 20,
+  taskRole: 80,
+  evidence: 20,
+  goalId: 120,
+  goalHistory: 50,
+})
+
+/** The fields that decide whether an analysis is still the analysis the caller read. */
+const SEMANTIC_FIELDS = [
+  'title',
+  'requestedSolution',
+  'businessOutcome',
+  'process',
+  'requirements',
+  'architecture',
+  'data',
+  'contracts',
+  'invariants',
+  'decisions',
+  'openQuestions',
+  'sizing',
+  'designRef',
+  'goalId',
+  'goalHistory',
+  'status',
+]
+/** Top-level object patches merge one level; arrays are always replacements. */
+const OBJECT_PATCHES = new Set(['businessOutcome', 'process', 'architecture', 'sizing', 'designRef'])
+/** The only fields a patch may carry. Trace is edited explicitly, never inferred. */
+const PATCHABLE = new Set([
+  ...SEMANTIC_FIELDS,
+  'trace',
+])
+
+/** A refusal the tool layer can quote as `{ok:false, code, message}`. */
+export class AnalysisError extends Error {
+  constructor(code, message, details = {}) {
+    super(message)
+    this.name = 'AnalysisError'
+    this.code = code
+    this.details = details
+  }
+}
+
+const invalid = (message, path) => {
+  throw new AnalysisError('invalid_record', path === undefined ? message : `${path}: ${message}`, path === undefined ? {} : { path })
+}
+
+/** Stable JSON: sorted keys, arrays in order, undefined dropped. */
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical)
+  if (value !== null && typeof value === 'object') {
+    const out = {}
+    for (const key of Object.keys(value).sort()) {
+      if (value[key] !== undefined) out[key] = canonical(value[key])
+    }
+    return out
+  }
+  return value
+}
+
+/**
+ * The trace MAPPING a requirement points at. Tasks, evidence, status and reason are
+ * deliberately excluded: linking a task or proving a requirement is not a redesign, while
+ * moving a requirement to another process/component/contract is.
+ */
+function traceMappingOf(record) {
+  return (record.trace ?? []).map((row) => ({
+    requirementId: row.requirementId,
+    processId: row.processId,
+    componentId: row.componentId,
+    contractIds: [...row.contractIds].sort(),
+    dataIds: [...row.dataIds].sort(),
+  }))
+}
+
+function semanticSlice(record) {
+  const out = {}
+  for (const field of SEMANTIC_FIELDS) out[field] = record[field]
+  out.traceMap = traceMappingOf(record)
+  return out
+}
+
+/** The semantic fingerprint: trace-only edits must not move it. */
+export function fingerprintOf(record) {
+  return createHash('sha256').update(JSON.stringify(canonical(semanticSlice(record)))).digest('hex')
+}
+
+/**
+ * Versioned recognition of fingerprints written by an earlier plugin version.
+ *
+ * 0.1.4 normalized `data[]` without `ownerComponentId`, so its stored hash covers a record
+ * where the canonical owner does not exist yet. The view below reconstructs exactly that
+ * semantic shape, so a genuine old record is recognised as LEGACY instead of being called a
+ * hand edit. Recognition is deterministic and version-labelled; the next successful write
+ * seals the current fingerprint and records a `migrate` history entry.
+ */
+export const LEGACY_FINGERPRINT_VERSIONS = ['0.1.29', '0.1.4']
+
+function legacySemanticView(record, version) {
+  const copy = JSON.parse(JSON.stringify(record))
+  if (version === '0.1.4') for (const row of copy.data ?? []) delete row.ownerComponentId
+  // 0.1.29 added the contract register during normalization; a record written before it has
+  // no register, so the semantic view must not hash the added default. Otherwise a code update
+  // turns every valid record into a hand edit (fingerprint_mismatch, analysis_stale).
+  if (version === '0.1.29') for (const row of copy.contracts ?? []) delete row.register
+  return copy
+}
+
+/**
+ * Which fingerprint the stored document actually carries.
+ * `{matches, legacy, version}`: `matches` means "written by a known version, not a hand edit".
+ */
+export function fingerprintStatusOf(record) {
+  const stored = asString(record.fingerprint)
+  if (stored === '') return { matches: false, legacy: false, version: '' }
+  if (stored === fingerprintOf(record)) return { matches: true, legacy: false, version: '' }
+  for (const version of LEGACY_FINGERPRINT_VERSIONS) {
+    if (stored === fingerprintOf(legacySemanticView(record, version))) return { matches: true, legacy: true, version }
+  }
+  return { matches: false, legacy: false, version: '' }
+}
+
+/** Legacy `components[].owns` with more than one owner and no canonical owner. */
+function ambiguousOwnershipOf(record) {
+  return record.data.some((data) => (data.ownerComponentId ?? '') === ''
+    && record.architecture.components.filter((component) => component.owns.includes(data.id)).length > 1)
+}
+
+function requirementSpecHash(requirement) {
+  // unverified and proven are the same ANALYSIS; deferred/withdrawn/superseded/rejected are a
+  // scope decision and therefore a semantic change. The reason is part of that decision.
+  const parked = CLOSED_REQUIREMENT_STATUSES.has(requirement.status)
+  return createHash('sha256')
+    .update(JSON.stringify(canonical({
+      id: requirement.id,
+      kind: requirement.kind,
+      text: requirement.text,
+      acceptance: requirement.acceptance,
+      // Optional in the stored shape: an older record without these fields keeps the SAME hash
+      // it was written with, so the read side stays compatible. Adding one moves the hash and a
+      // hand edit that adds or removes it is a fingerprint mismatch.
+      ...(asString(requirement.capability) === '' ? {} : { capability: requirement.capability }),
+      ...(asString(requirement.newRequirementWhy) === '' ? {} : { newRequirementWhy: requirement.newRequirementWhy }),
+      status: parked ? requirement.status : 'active',
+      reason: parked ? requirement.reason ?? '' : '',
+    })))
+    .digest('hex')
+}
+
+const asString = (value) => (typeof value === 'string' ? value.trim() : '')
+const asStringArray = (value) => {
+  if (typeof value === 'string') return value.trim() === '' ? [] : [value.trim()]
+  if (!Array.isArray(value)) return []
+  return value.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim())
+}
+const plainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+function objectAt(value, path) {
+  if (!plainObject(value)) invalid('must be an object', path)
+  return value
+}
+function arrayAt(value, path, fallback = []) {
+  if (value === undefined) return fallback
+  if (!Array.isArray(value)) invalid('must be an array', path)
+  return value
+}
+function uniqueIds(rows, path) {
+  const seen = new Set()
+  for (let at = 0; at < rows.length; at += 1) {
+    const id = asString(rows[at]?.id)
+    if (id === '') invalid('needs a non-empty id', `${path}[${at}]`)
+    if (seen.has(id)) invalid(`duplicate id "${id}"`, `${path}[${at}]`)
+    seen.add(id)
+  }
+  return seen
+}
+
+function normalizeBusinessOutcome(value) {
+  const raw = value === undefined ? {} : objectAt(value, 'businessOutcome')
+  return {
+    problem: asString(raw.problem),
+    outcome: asString(raw.outcome),
+    successMetrics: asStringArray(raw.successMetrics),
+  }
+}
+
+function normalizeProcessList(value, path) {
+  return arrayAt(value, path).map((entry, at) => {
+    const raw = objectAt(entry, `${path}[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `${path}[${at}]`)
+    return {
+      id,
+      name: asString(raw.name) || id,
+      actors: asStringArray(raw.actors),
+      steps: asStringArray(raw.steps),
+    }
+  })
+}
+
+function normalizeRequirements(value) {
+  const rows = arrayAt(value, 'requirements').map((entry, at) => {
+    const raw = objectAt(entry, `requirements[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `requirements[${at}]`)
+    const kind = asString(raw.kind).toUpperCase()
+    if (!REQUIREMENT_KINDS.includes(kind)) invalid(`kind must be one of ${REQUIREMENT_KINDS.join(', ')}`, `requirements[${at}].kind`)
+    const status = raw.status === undefined ? 'unverified' : asString(raw.status)
+    if (!REQUIREMENT_STATUSES.includes(status)) invalid(`status must be one of ${REQUIREMENT_STATUSES.join(', ')}`, `requirements[${at}].status`)
+    const tier = asString(raw.tier)
+    if (tier !== '' && !REQUIREMENT_TIERS.includes(tier)) invalid(`tier must be one of ${REQUIREMENT_TIERS.join(', ')}`, `requirements[${at}].tier`)
+    const expiresAt = asString(raw.expiresAt)
+    if (expiresAt !== '' && Number.isNaN(Date.parse(expiresAt))) invalid('expiresAt must be an ISO timestamp in UTC', `requirements[${at}].expiresAt`)
+    const provenAt = asString(raw.provenAt)
+    if (provenAt !== '' && Number.isNaN(Date.parse(provenAt))) invalid('provenAt must be an ISO timestamp', `requirements[${at}].provenAt`)
+    const archivedAt = asString(raw.archivedAt)
+    if (archivedAt !== '' && Number.isNaN(Date.parse(archivedAt))) invalid('archivedAt must be an ISO timestamp', `requirements[${at}].archivedAt`)
+    const updatedAt = asString(raw.updatedAt)
+    const source = normalizeSource(raw.source, `requirements[${at}].source`)
+    const build = normalizeBuild(raw.build, `requirements[${at}].build`)
+    const criteria = normalizeCriteria(raw.criteria, `requirements[${at}].criteria`)
+    return {
+      id,
+      kind,
+      text: asString(raw.text),
+      acceptance: asStringArray(raw.acceptance),
+      status,
+      ...(asString(raw.capability) === '' ? {} : { capability: asString(raw.capability) }),
+      ...(asString(raw.newRequirementWhy) === '' ? {} : { newRequirementWhy: asString(raw.newRequirementWhy) }),
+      ...(asString(raw.reason) === '' ? {} : { reason: asString(raw.reason) }),
+      // Fields written by this version are PRESERVED only when the stored record carries
+      // them. Adding a default here would move every existing record's semantic fingerprint
+      // on read; the defaults (tier normal, source agent) live in the helpers instead.
+      ...(tier === '' ? {} : { tier }),
+      ...(source === undefined ? {} : { source }),
+      ...(expiresAt === '' ? {} : { expiresAt }),
+      ...(asString(raw.ownerQuote) === '' ? {} : { ownerQuote: asString(raw.ownerQuote) }),
+      ...(asString(raw.by) === '' ? {} : { by: asString(raw.by) }),
+      ...(raw.ownerReview === true ? { ownerReview: true } : {}),
+      // AN EXPLICIT FALSE IS THE CONFIRMATION'S RECORD: confirm writes draft:false, and dropping
+      // the field on read made a confirmed requirement indistinguishable from one never drafted.
+      ...(raw.draft === true ? { draft: true } : raw.draft === false ? { draft: false } : {}),
+      ...(archivedAt === '' ? {} : { archivedAt }),
+      ...(asString(raw.archiveReason) === '' ? {} : { archiveReason: asString(raw.archiveReason) }),
+      ...(updatedAt === '' ? {} : { updatedAt }),
+      ...(build === undefined ? {} : { build }),
+      ...(provenAt === '' ? {} : { provenAt }),
+      ...(asString(raw.criteriaHash) === '' ? {} : { criteriaHash: asString(raw.criteriaHash) }),
+      ...(criteria === undefined ? {} : { criteria }),
+    }
+  })
+  uniqueIds(rows, 'requirements')
+  return rows
+}
+
+/**
+ * The requirement's CURRENT criteria with stable ids: explicit ids when the record carries
+ * them, otherwise the acceptance list read by position (`AC-1`, `AC-2`, …). Positional
+ * reading is what keeps a record written before criterion ids existed usable.
+ */
+export function criteriaOf(requirement) {
+  const explicit = Array.isArray(requirement?.criteria) ? requirement.criteria.filter((entry) => plainObject(entry)) : []
+  if (explicit.length > 0) {
+    return explicit.map((entry, at) => ({ id: asString(entry.id) || `AC-${at + 1}`, text: asString(entry.text) }))
+  }
+  return asStringArray(requirement?.acceptance).map((text, at) => ({ id: `AC-${at + 1}`, text }))
+}
+
+/** The recorded fingerprint of one requirement's criterion set (same value the REQ carries). */
+export function requirementCriteriaHash(requirement) {
+  return criteriaHashOf(criteriaOf(requirement).map((criterion) => criterion.text))
+}
+
+/** CT-AUTHORITY: the three kinds of basis a requirement may carry. A record without one is a legacy read. */
+export const AUTHORITY_KINDS = ['message', 'document', 'proposal']
+
+/**
+ * CT-AUTHORITY: the keys of a basis, in ONE list.
+ *
+ * WHY IT IS SHARED. The strict write schema and `normalizeSource` used to name these keys
+ * separately, and the schema's list stayed at the legacy pair while the normalizer already read
+ * `kind`/`document`: a document basis was refused as `unknown_key` on the only public write path
+ * although the reader understood it. The writer and the reader now read the same list.
+ */
+export const AUTHORITY_SOURCE_KEYS = ['by', 'quote', 'kind', 'specHash', 'message', 'document', 'approval']
+export const AUTHORITY_MESSAGE_KEYS = ['sessionId', 'messageId']
+export const AUTHORITY_DOCUMENT_KEYS = ['path', 'sha256', 'section']
+export const AUTHORITY_APPROVAL_KEYS = ['message', 'specHash']
+
+/**
+ * The exact text and working criteria one basis approves (CT-AUTHORITY). A basis is tied to these
+ * bytes: a later edit that brings no new source no longer matches, which is what keeps an old
+ * quote from turning into an approval.
+ */
+export function requirementBasisHash(requirement) {
+  const criteria = criteriaOf(requirement).map((criterion) => ({ id: criterion.id, text: criterion.text }))
+  return createHash('sha256').update(JSON.stringify({ text: asString(requirement?.text), criteria }), 'utf8').digest('hex')
+}
+
+/**
+ * Does this requirement carry a basis the record can ACT on? (CT-AUTHORITY)
+ *
+ * The source says what the owner pointed at, never who the record claims wrote it: `message` is
+ * an owner message, `document` is an owner message that named a versioned section, `proposal`
+ * is the agent's text with the owner's separate approval. A source without `kind` is a legacy
+ * read: it keeps its quote and its unknown authorship, and it is not an approval.
+ *
+ * The document is checked here, from its bytes: the section must still be in the file AND the
+ * file must still hash to the recorded version. A message is checked by the adapter
+ * (`resolveMessage`), because only the harness history can say the message exists; without that
+ * adapter a message is unresolvable, so the basis reads as a proposal - the fallback the review
+ * fixed for this composition.
+ *
+ * @returns `{kind, approved, code?, message?, document?}`; `approved` is true only when the
+ *   basis was verified against the exact text and criteria.
+ */
+export function authorityOf(requirement, options = {}) {
+  const source = plainObject(requirement?.source) ? requirement.source : null
+  if (source === null) return { kind: null, approved: false, code: 'authority_missing' }
+  const kind = asString(source.kind)
+  if (!AUTHORITY_KINDS.includes(kind)) return { kind: null, approved: false, code: 'authority_unknown' }
+  const current = requirementBasisHash(requirement)
+  const bound = asString(source.specHash) === current
+  const resolveMessage = typeof options.resolveMessage === 'function' ? options.resolveMessage : () => false
+  const messageOf = (value) => (plainObject(value) ? { sessionId: asString(value.sessionId), messageId: asString(value.messageId) } : null)
+  if (kind === 'message') {
+    const message = messageOf(source.message)
+    if (message === null || message.sessionId === '' || message.messageId === '') return { kind, approved: false, code: 'authority_message_missing' }
+    if (!bound) return { kind, approved: false, code: 'authority_text_changed' }
+    return resolveMessage(requirement, message) === true
+      ? { kind, approved: true, message }
+      : { kind, approved: false, code: 'authority_message_unresolved' }
+  }
+  if (kind === 'document') {
+    const document = plainObject(source.document)
+      ? { path: asString(source.document.path), sha256: asString(source.document.sha256), section: asString(source.document.section) }
+      : null
+    if (document === null || document.path === '' || document.sha256 === '' || document.section === '') {
+      return { kind, approved: false, code: 'authority_document_missing' }
+    }
+    if (!bound) return { kind, approved: false, code: 'authority_text_changed' }
+    let bytes
+    try {
+      bytes = readFileSync(resolve(options.cwd ?? process.cwd(), document.path))
+    } catch {
+      return { kind, approved: false, code: 'authority_document_missing' }
+    }
+    if (createHash('sha256').update(bytes).digest('hex') !== document.sha256) return { kind, approved: false, code: 'authority_document_version' }
+    if (!bytes.toString('utf8').includes(document.section)) return { kind, approved: false, code: 'authority_document_section' }
+    return { kind, approved: true, document }
+  }
+  // A PROPOSAL IS THE AGENT'S TEXT. Only the owner's separate approval, bound to the same text and
+  // criteria and resolvable in the history, makes it an approval; its message stays the agent's.
+  const approval = plainObject(source.approval) ? source.approval : null
+  if (approval === null || asString(approval.specHash) !== current) return { kind, approved: false, code: 'authority_approval_required' }
+  const message = messageOf(approval.message)
+  if (message === null || message.sessionId === '' || message.messageId === '') return { kind, approved: false, code: 'authority_approval_required' }
+  return resolveMessage(requirement, message) === true
+    ? { kind, approved: true, message }
+    : { kind, approved: false, code: 'authority_message_unresolved' }
+}
+
+/**
+ * Bind a NEW or EDITED requirement's basis to the text it now carries. A message or document
+ * basis stores the spec hash its approval applies to; a basis that already carries one is left
+ * alone, so an edit that reuses the old source stops matching instead of silently inheriting it.
+ */
+function bindAuthority(requirement) {
+  const source = plainObject(requirement?.source) ? requirement.source : null
+  if (source === null) return requirement
+  const kind = asString(source.kind)
+  if (kind !== 'message' && kind !== 'document') return requirement
+  if (asString(source.specHash) !== '') return requirement
+  return { ...requirement, source: { ...source, specHash: requirementBasisHash(requirement) } }
+}
+
+function normalizeCriteria(value, path) {
+  if (value === undefined || value === null) return undefined
+  const rows = arrayAt(value, path).map((entry, at) => {
+    const raw = objectAt(entry, `${path}[${at}]`)
+    const id = asString(raw.id)
+    const text = asString(raw.text)
+    if (id === '' && text === '') invalid('needs an id or a text', `${path}[${at}]`)
+    return { id: id || `AC-${at + 1}`, text }
+  })
+  uniqueIds(rows, path)
+  return rows
+}
+
+/** One nested authority object, with only its known string fields, or undefined. */
+function normalizeBasisObject(value, path, keys) {
+  if (value === undefined || value === null) return undefined
+  const raw = objectAt(value, path)
+  const row = {}
+  for (const key of keys) {
+    const text = asString(raw[key])
+    if (text !== '') row[key] = text
+  }
+  return Object.keys(row).length === 0 ? undefined : row
+}
+
+/**
+ * CT-AUTHORITY: the basis beside the legacy quote. A record written before `kind` existed keeps
+ * exactly its old shape; a new basis carries one of the three kinds and the reference it names.
+ */
+function normalizeSource(value, path) {
+  if (value === undefined || value === null) return undefined
+  const raw = objectAt(value, path)
+  const by = asString(raw.by)
+  if (by !== '' && by !== 'owner' && by !== 'agent') invalid("source.by must be 'owner' or 'agent'", `${path}.by`)
+  const quote = asString(raw.quote)
+  const kind = asString(raw.kind)
+  if (kind !== '' && !AUTHORITY_KINDS.includes(kind)) invalid(`source.kind must be one of ${AUTHORITY_KINDS.join(', ')}`, `${path}.kind`)
+  const specHash = asString(raw.specHash)
+  const message = normalizeBasisObject(raw.message, `${path}.message`, AUTHORITY_MESSAGE_KEYS)
+  const document = normalizeBasisObject(raw.document, `${path}.document`, AUTHORITY_DOCUMENT_KEYS)
+  let approval
+  if (raw.approval !== undefined && raw.approval !== null) {
+    const approvalRaw = objectAt(raw.approval, `${path}.approval`)
+    const approvalMessage = normalizeBasisObject(approvalRaw.message, `${path}.approval.message`, AUTHORITY_MESSAGE_KEYS)
+    approval = {
+      ...(approvalMessage === undefined ? {} : { message: approvalMessage }),
+      ...(asString(approvalRaw.specHash) === '' ? {} : { specHash: asString(approvalRaw.specHash) }),
+    }
+  }
+  return {
+    ...(by === '' ? {} : { by }),
+    ...(quote === '' ? {} : { quote }),
+    ...(kind === '' ? {} : { kind }),
+    ...(specHash === '' ? {} : { specHash }),
+    ...(message === undefined ? {} : { message }),
+    ...(document === undefined ? {} : { document }),
+    ...(approval === undefined ? {} : { approval }),
+  }
+}
+
+function normalizeBuild(value, path) {
+  if (value === undefined || value === null) return undefined
+  const raw = objectAt(value, path)
+  const kind = asString(raw.kind)
+  if (kind !== 'tree' && kind !== 'build') invalid("build.kind must be 'tree' or 'build'", `${path}.kind`)
+  const hash = asString(raw.hash)
+  if (hash === '') invalid('build.hash must not be empty', `${path}.hash`)
+  return { kind, hash }
+}
+
+/**
+ * One evidence entry. A string written by an earlier version stays a string (the backward
+ * reading the schema promised); the contract object is the only shape this version writes.
+ */
+function normalizeEvidenceEntry(value, path) {
+  if (typeof value === 'string') {
+    const text = value.trim()
+    if (text === '') invalid('must not be empty', path)
+    return text
+  }
+  const raw = objectAt(value, path)
+  for (const key of Object.keys(raw)) {
+    if (!EVIDENCE_KEYS.includes(key)) invalid(`unknown key "${key}"; evidence carries ${EVIDENCE_KEYS.join(', ')}`, `${path}.${key}`)
+  }
+  const runId = asString(raw.runId)
+  if (runId === '') invalid('needs a runId', `${path}.runId`)
+  const caseId = asString(raw.caseId)
+  if (caseId === '') invalid('needs a caseId', `${path}.caseId`)
+  if (!Number.isSafeInteger(raw.exitCode)) invalid('exitCode must be an integer', `${path}.exitCode`)
+  const finishedAt = asString(raw.finishedAt)
+  if (finishedAt === '' || Number.isNaN(Date.parse(finishedAt))) invalid('finishedAt must be an ISO timestamp', `${path}.finishedAt`)
+  const covered = asStringArray(raw.coveredCriterionIds)
+  if (covered.length === 0) invalid('coveredCriterionIds must name at least one criterion', `${path}.coveredCriterionIds`)
+  const build = normalizeBuild(raw.build, `${path}.build`)
+  if (build === undefined) invalid('needs a build', `${path}.build`)
+  return {
+    runId,
+    build,
+    finishedAt,
+    exitCode: raw.exitCode,
+    caseId,
+    coveredCriterionIds: covered,
+  }
+}
+
+function normalizeArchitecture(value) {
+  const raw = value === undefined ? {} : objectAt(value, 'architecture')
+  const components = arrayAt(raw.components, 'architecture.components').map((entry, at) => {
+    const item = objectAt(entry, `architecture.components[${at}]`)
+    const id = asString(item.id)
+    if (id === '') invalid('needs an id', `architecture.components[${at}]`)
+    return {
+      id,
+      name: asString(item.name) || id,
+      responsibility: asString(item.responsibility),
+      owner: asString(item.owner),
+      owns: asStringArray(item.owns),
+      dependsOn: asStringArray(item.dependsOn),
+    }
+  })
+  uniqueIds(components, 'architecture.components')
+  const contractImpact = asString(raw.contractImpact)
+  if (contractImpact !== '' && !CONTRACT_CHANGES.includes(contractImpact)) {
+    invalid(`contractImpact must be one of ${CONTRACT_CHANGES.join(', ')} or empty`, 'architecture.contractImpact')
+  }
+  return { contractImpact, components }
+}
+
+function normalizeData(value) {
+  const rows = arrayAt(value, 'data').map((entry, at) => {
+    const raw = objectAt(entry, `data[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `data[${at}]`)
+    const ownerComponentId = asString(raw.ownerComponentId)
+    return {
+      id,
+      name: asString(raw.name) || id,
+      owner: asString(raw.owner),
+      ...(ownerComponentId === '' ? {} : { ownerComponentId }),
+      description: asString(raw.description),
+    }
+  })
+  uniqueIds(rows, 'data')
+  return rows
+}
+
+function normalizeContracts(value) {
+  const rows = arrayAt(value, 'contracts').map((entry, at) => {
+    const raw = objectAt(entry, `contracts[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `contracts[${at}]`)
+    const change = asString(raw.change)
+    return {
+      id,
+      name: asString(raw.name) || id,
+      between: asStringArray(raw.between),
+      change: CONTRACT_CHANGES.includes(change) ? change : '',
+      // behaviour is the owner's promise; implementation is internal and moves by migration.
+      register: asString(raw.register) === 'implementation' ? 'implementation' : 'behaviour',
+      description: asString(raw.description),
+    }
+  })
+  uniqueIds(rows, 'contracts')
+  return rows
+}
+
+function normalizeInvariants(value) {
+  const rows = arrayAt(value, 'invariants').map((entry, at) => {
+    const raw = objectAt(entry, `invariants[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `invariants[${at}]`)
+    return { id, text: asString(raw.text), scope: asString(raw.scope) }
+  })
+  uniqueIds(rows, 'invariants')
+  return rows
+}
+
+function normalizeDecisions(value) {
+  const rows = arrayAt(value, 'decisions').map((entry, at) => {
+    const raw = objectAt(entry, `decisions[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `decisions[${at}]`)
+    return {
+      id,
+      decision: asString(raw.decision),
+      rationale: asString(raw.rationale),
+      alternatives: asStringArray(raw.alternatives),
+      // CT-DECISION (ARCH-LINKS-1): the requirement ids a decision settles, inside this record.
+      // Optional: a record written before the field existed reads as "names no requirement".
+      requirementIds: asStringArray(raw.requirementIds),
+    }
+  })
+  uniqueIds(rows, 'decisions')
+  return rows
+}
+
+function normalizeOpenQuestions(value) {
+  const rows = arrayAt(value, 'openQuestions').map((entry, at) => {
+    const raw = objectAt(entry, `openQuestions[${at}]`)
+    const id = asString(raw.id)
+    if (id === '') invalid('needs an id', `openQuestions[${at}]`)
+    return {
+      id,
+      question: asString(raw.question),
+      owner: asString(raw.owner),
+      blocks: raw.blocks === true,
+      answer: asString(raw.answer),
+    }
+  })
+  uniqueIds(rows, 'openQuestions')
+  return rows
+}
+
+function normalizeSizing(value) {
+  const raw = value === undefined ? {} : objectAt(value, 'sizing')
+  const klass = raw.class === undefined || raw.class === null ? '' : asString(raw.class)
+  if (klass !== '' && !CHANGE_CLASSES.includes(klass)) invalid(`class must be one of ${CHANGE_CLASSES.join(', ')}`, 'sizing.class')
+  return { class: klass, reasons: asStringArray(raw.reasons) }
+}
+
+function normalizeDesignRef(value) {
+  if (value === undefined || value === null) return null
+  const raw = objectAt(value, 'designRef')
+  const mapRev = raw.mapRev
+  if (!Number.isSafeInteger(mapRev) || mapRev < 0) invalid('mapRev must be a non-negative integer', 'designRef.mapRev')
+  const at = asString(raw.at)
+  if (at !== '' && Number.isNaN(Date.parse(at))) invalid('at must be a parseable ISO timestamp', 'designRef.at')
+  return {
+    mapRev,
+    at,
+    source: asString(raw.source),
+  }
+}
+
+function normalizeTrace(value) {
+  const rows = arrayAt(value, 'trace').map((entry, at) => {
+    const raw = objectAt(entry, `trace[${at}]`)
+    const requirementId = asString(raw.requirementId)
+    if (requirementId === '') invalid('needs a requirementId', `trace[${at}]`)
+    const status = raw.status === undefined ? 'planned' : asString(raw.status)
+    if (!TRACE_STATUSES.includes(status)) invalid(`status must be one of ${TRACE_STATUSES.join(', ')}`, `trace[${at}].status`)
+    const tasks = arrayAt(raw.tasks, `trace[${at}].tasks`, []).map((task, taskAt) => {
+      const item = objectAt(task, `trace[${at}].tasks[${taskAt}]`)
+      const taskId = asString(item.taskId)
+      if (taskId === '') invalid('needs a taskId', `trace[${at}].tasks[${taskAt}]`)
+      return {
+        taskId,
+        role: asString(item.role),
+        at: asString(item.at),
+        // One entry per accepted/admitted run. A string written by an earlier version is kept
+        // as it was (backward reading); everything this version writes is the contract object.
+        evidence: arrayAt(item.evidence, `trace[${at}].tasks[${taskAt}].evidence`, []).map((entry, evidenceAt) => normalizeEvidenceEntry(entry, `trace[${at}].tasks[${taskAt}].evidence[${evidenceAt}]`)),
+      }
+    })
+    return {
+      requirementId,
+      processId: asString(raw.processId),
+      componentId: asString(raw.componentId),
+      contractIds: asStringArray(raw.contractIds),
+      dataIds: asStringArray(raw.dataIds),
+      status,
+      tasks,
+      ...(asString(raw.reason) === '' ? {} : { reason: asString(raw.reason) }),
+    }
+  })
+  return rows
+}
+
+function normalizeImpacts(value) {
+  if (!Array.isArray(value)) return []
+  return value.map((entry) => {
+    if (!plainObject(entry)) return null
+    return {
+      id: asString(entry.id),
+      at: asString(entry.at),
+      source: asString(entry.source) || 'impact',
+      kind: asString(entry.kind) || 'requirement',
+      requirementId: asString(entry.requirementId),
+      targetId: asString(entry.targetId),
+      change: asString(entry.change),
+      status: 'pending',
+      affected: plainObject(entry.affected) ? {
+        requirementIds: asStringArray(entry.affected.requirementIds),
+        processIds: asStringArray(entry.affected.processIds),
+        componentIds: asStringArray(entry.affected.componentIds),
+        contractIds: asStringArray(entry.affected.contractIds),
+        dataIds: asStringArray(entry.affected.dataIds),
+        taskIds: asStringArray(entry.affected.taskIds),
+        global: entry.affected.global === true,
+      } : { requirementIds: [], processIds: [], componentIds: [], contractIds: [], dataIds: [], taskIds: [], global: false },
+    }
+  }).filter((entry) => entry !== null)
+}
+
+
+/**
+ * Strict, aggregate validation of one caller-supplied record shape.
+ *
+ * It walks every nested section, rejects unknown keys and invalid types/enums with the
+ * exact JSON path, and collects every independent finding before anything is written. It
+ * does not replace the semantic readiness check: missing acceptance, ownership roles and
+ * unresolved trace are findings there, not structural projection errors.
+ */
+const TOP_LEVEL_KEYS = new Set([
+  'schemaVersion', 'id', 'rev', 'status', 'createdAt', 'updatedAt', 'updatedBy',
+  'title', 'requestedSolution', 'businessOutcome', 'process', 'requirements',
+  'architecture', 'data', 'contracts', 'invariants', 'decisions', 'openQuestions',
+  'sizing', 'designRef', 'goalId', 'goalHistory', 'trace', 'pendingImpacts',
+  'fingerprint', 'history', 'human',
+])
+
+export function validateStrict(raw, options = {}) {
+  const findings = []
+  const add = (code, path, message, extra) => findings.push({ code, path, message, severity: 'error', ...(extra === undefined ? {} : extra) })
+  if (!plainObject(raw)) {
+    add('invalid_type', '', 'the record must be a JSON object')
+    return { ok: false, findings }
+  }
+  for (const key of Object.keys(raw)) {
+    if (!TOP_LEVEL_KEYS.has(key)) add('unknown_key', key, `unknown top-level key "${key}"`)
+  }
+  const keys = (value, path, allowed) => {
+    if (!plainObject(value)) {
+      add('invalid_type', path, 'must be an object')
+      return null
+    }
+    for (const key of Object.keys(value)) {
+      if (!allowed.includes(key)) add('unknown_key', path === '' ? key : `${path}.${key}`, `unknown key "${key}"`)
+    }
+    return value
+  }
+  const object = (parent, key, path) => {
+    const value = parent[key]
+    if (value === undefined || value === null) return null
+    if (!plainObject(value)) {
+      add('invalid_type', path, 'must be an object')
+      return null
+    }
+    return value
+  }
+  const list = (parent, key, path) => {
+    const value = parent[key]
+    if (value === undefined) return []
+    if (!Array.isArray(value)) {
+      add('invalid_type', path, 'must be an array')
+      return []
+    }
+    return value
+  }
+  const enforcing = options.enforceLimits !== false
+  const string = (parent, key, path, required = false, max = 0) => {
+    const value = parent[key]
+    if (value === undefined) {
+      if (required && options.requireContent !== false) add('missing_field', path, 'is required')
+      return ''
+    }
+    if (typeof value !== 'string') {
+      add('invalid_type', path, 'must be a string')
+      return ''
+    }
+    const text = value.trim()
+    if (text === '' && required && options.requireContent !== false) add('missing_field', path, 'must not be empty')
+    if (max > 0 && enforcing && text.length > max) {
+      add('limit_exceeded', path, `must be at most ${max} UTF-16 code units (got ${text.length})`, { max, actual: text.length })
+    }
+    return text
+  }
+  const strings = (parent, key, path, max = 0) => {
+    const value = parent[key]
+    if (value === undefined) return []
+    if (!Array.isArray(value)) {
+      add('invalid_type', path, 'must be an array of strings')
+      return []
+    }
+    for (let at = 0; at < value.length; at += 1) {
+      if (typeof value[at] !== 'string') add('invalid_type', `${path}[${at}]`, 'must be a string')
+    }
+    if (max > 0 && enforcing && value.length > max) {
+      add('limit_exceeded', path, `must have at most ${max} items (got ${value.length})`, { max, actual: value.length })
+    }
+    return value.filter((entry) => typeof entry === 'string')
+  }
+  const unique = (rows, path) => {
+    const seen = new Set()
+    for (let at = 0; at < rows.length; at += 1) {
+      // Ids are compared AFTER the same trim the normalizer applies, so " REQ-1 " and
+      // "REQ-1" are the duplicate they become on write, reported in this same response.
+      const id = typeof rows[at]?.id === 'string' ? rows[at].id.trim() : ''
+      if (id === '') continue
+      if (seen.has(id)) add('duplicate_id', `${path}[${at}].id`, `duplicate id "${id}"`)
+      seen.add(id)
+    }
+    return seen
+  }
+
+  // title and requestedSolution are semantic content too: same limit rule, same refusal.
+  string(raw, 'title', 'title', false, LIMITS.title)
+  string(raw, 'requestedSolution', 'requestedSolution', false, LIMITS.requestedSolution)
+  const status = raw.status === undefined ? 'draft' : string(raw, 'status', 'status')
+  if (!RECORD_STATUSES.includes(status)) add('invalid_enum', 'status', `status must be one of ${RECORD_STATUSES.join(', ')}`)
+  if (raw.id !== undefined && string(raw, 'id', 'id') === '') add('missing_field', 'id', 'must not be empty')
+
+  // businessOutcome
+  const business = object(raw, 'businessOutcome', 'businessOutcome')
+  if (business !== null) {
+    keys(business, 'businessOutcome', ['problem', 'outcome', 'successMetrics'])
+    string(business, 'problem', 'businessOutcome.problem', false, LIMITS.outcomeText)
+    string(business, 'outcome', 'businessOutcome.outcome', false, LIMITS.outcomeText)
+    strings(business, 'successMetrics', 'businessOutcome.successMetrics', LIMITS.successMetrics)
+  }
+
+  // process {current,target}
+  const process = object(raw, 'process', 'process')
+  const processIds = new Set()
+  if (process !== null) {
+    keys(process, 'process', ['current', 'target'])
+    for (const section of ['current', 'target']) {
+      const rows = list(process, section, `process.${section}`)
+      for (let at = 0; at < rows.length; at += 1) {
+        const path = `process.${section}[${at}]`
+        const item = keys(rows[at], path, ['id', 'name', 'actors', 'steps'])
+        if (item === null) continue
+        const id = string(item, 'id', `${path}.id`, true)
+        if (id !== '') {
+          if (processIds.has(id)) add('duplicate_id', `${path}.id`, `duplicate process id "${id}" across process.current/process.target`)
+          processIds.add(id)
+        }
+        string(item, 'name', `${path}.name`, true, LIMITS.processName)
+        strings(item, 'actors', `${path}.actors`, LIMITS.processActors)
+        strings(item, 'steps', `${path}.steps`, LIMITS.processSteps)
+      }
+    }
+  }
+
+  // requirements
+  const requirementIds = new Set()
+  const requirements = list(raw, 'requirements', 'requirements')
+  for (let at = 0; at < requirements.length; at += 1) {
+    const path = `requirements[${at}]`
+    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt'])
+    if (item === null) continue
+    const id = string(item, 'id', `${path}.id`, true)
+    if (id !== '') requirementIds.add(id)
+    const kind = string(item, 'kind', `${path}.kind`, true).toUpperCase()
+    if (kind !== '' && !REQUIREMENT_KINDS.includes(kind)) add('invalid_enum', `${path}.kind`, `kind must be one of ${REQUIREMENT_KINDS.join(', ')}`)
+    string(item, 'text', `${path}.text`, false, LIMITS.requirementText)
+    strings(item, 'acceptance', `${path}.acceptance`, LIMITS.acceptance)
+    string(item, 'capability', `${path}.capability`, false, LIMITS.capability)
+    string(item, 'newRequirementWhy', `${path}.newRequirementWhy`, false, LIMITS.newRequirementWhy)
+    const reqStatus = item.status === undefined ? 'unverified' : string(item, 'status', `${path}.status`)
+    if (!REQUIREMENT_STATUSES.includes(reqStatus)) add('invalid_enum', `${path}.status`, `status must be one of ${REQUIREMENT_STATUSES.join(', ')}`)
+    string(item, 'reason', `${path}.reason`, false, LIMITS.reason)
+    const tier = string(item, 'tier', `${path}.tier`)
+    if (tier !== '' && !REQUIREMENT_TIERS.includes(tier)) add('invalid_enum', `${path}.tier`, `tier must be one of ${REQUIREMENT_TIERS.join(', ')}`)
+    string(item, 'expiresAt', `${path}.expiresAt`)
+    string(item, 'ownerQuote', `${path}.ownerQuote`, false, LIMITS.reason)
+    string(item, 'by', `${path}.by`)
+    string(item, 'provenAt', `${path}.provenAt`)
+    string(item, 'criteriaHash', `${path}.criteriaHash`)
+    if (item.ownerReview !== undefined && typeof item.ownerReview !== 'boolean') add('invalid_type', `${path}.ownerReview`, 'must be a boolean')
+    const source = object(item, 'source', `${path}.source`)
+    if (source !== null) {
+      keys(source, `${path}.source`, AUTHORITY_SOURCE_KEYS)
+      // The legacy pair stays optional here: a source written before CT-AUTHORITY carries both,
+      // and a new basis names its kind instead of claiming an author in `by`.
+      const by = string(source, 'by', `${path}.source.by`)
+      if (by !== '' && by !== 'owner' && by !== 'agent') add('invalid_enum', `${path}.source.by`, "source.by must be 'owner' or 'agent'")
+      string(source, 'quote', `${path}.source.quote`, false, LIMITS.reason)
+      const kind = string(source, 'kind', `${path}.source.kind`)
+      if (kind !== '' && !AUTHORITY_KINDS.includes(kind)) add('invalid_enum', `${path}.source.kind`, `source.kind must be one of ${AUTHORITY_KINDS.join(', ')}`)
+      string(source, 'specHash', `${path}.source.specHash`)
+      const basisMessage = (value, at) => {
+        if (value === null) return
+        keys(value, at, AUTHORITY_MESSAGE_KEYS)
+        string(value, 'sessionId', `${at}.sessionId`)
+        string(value, 'messageId', `${at}.messageId`)
+      }
+      basisMessage(object(source, 'message', `${path}.source.message`), `${path}.source.message`)
+      const document = object(source, 'document', `${path}.source.document`)
+      if (document !== null) {
+        keys(document, `${path}.source.document`, AUTHORITY_DOCUMENT_KEYS)
+        string(document, 'path', `${path}.source.document.path`)
+        string(document, 'sha256', `${path}.source.document.sha256`)
+        string(document, 'section', `${path}.source.document.section`)
+      }
+      const approval = object(source, 'approval', `${path}.source.approval`)
+      if (approval !== null) {
+        keys(approval, `${path}.source.approval`, AUTHORITY_APPROVAL_KEYS)
+        string(approval, 'specHash', `${path}.source.approval.specHash`)
+        basisMessage(object(approval, 'message', `${path}.source.approval.message`), `${path}.source.approval.message`)
+      }
+    }
+    const build = object(item, 'build', `${path}.build`)
+    if (build !== null) {
+      keys(build, `${path}.build`, ['kind', 'hash'])
+      const buildKind = string(build, 'kind', `${path}.build.kind`, true)
+      if (buildKind !== '' && buildKind !== 'tree' && buildKind !== 'build') add('invalid_enum', `${path}.build.kind`, "build.kind must be 'tree' or 'build'")
+      const buildHash = string(build, 'hash', `${path}.build.hash`, true)
+      if (buildHash === '') add('missing_field', `${path}.build.hash`, 'must name the bytes the run checked')
+    }
+    if (item.criteria !== undefined) {
+      const criteria = list(item, 'criteria', `${path}.criteria`)
+      for (let criterionAt = 0; criterionAt < criteria.length; criterionAt += 1) {
+        const criterionPath = `${path}.criteria[${criterionAt}]`
+        const criterion = keys(criteria[criterionAt], criterionPath, ['id', 'text'])
+        if (criterion === null) continue
+        string(criterion, 'id', `${criterionPath}.id`)
+        string(criterion, 'text', `${criterionPath}.text`)
+      }
+      unique(criteria, `${path}.criteria`)
+    }
+  }
+  unique(requirements, 'requirements')
+
+  // architecture components
+  const componentIds = new Set()
+  const components = []
+  const architecture = object(raw, 'architecture', 'architecture')
+  if (architecture !== null) {
+    keys(architecture, 'architecture', ['contractImpact', 'components'])
+    const impact = architecture.contractImpact === undefined ? '' : string(architecture, 'contractImpact', 'architecture.contractImpact')
+    if (impact !== '' && !CONTRACT_CHANGES.includes(impact)) add('invalid_enum', 'architecture.contractImpact', `contractImpact must be one of ${CONTRACT_CHANGES.join(', ')} or empty`)
+    const rows = list(architecture, 'components', 'architecture.components')
+    for (let at = 0; at < rows.length; at += 1) {
+      const path = `architecture.components[${at}]`
+      const item = keys(rows[at], path, ['id', 'name', 'responsibility', 'owner', 'owns', 'dependsOn'])
+      if (item === null) continue
+      const id = string(item, 'id', `${path}.id`, true)
+      if (id !== '') componentIds.add(id)
+      string(item, 'name', `${path}.name`, false, LIMITS.name)
+      string(item, 'responsibility', `${path}.responsibility`, false, LIMITS.responsibility)
+      string(item, 'owner', `${path}.owner`, false, LIMITS.owner)
+      const owns = strings(item, 'owns', `${path}.owns`)
+      const dependsOn = strings(item, 'dependsOn', `${path}.dependsOn`)
+      components.push({ id, owns, dependsOn })
+    }
+    unique(rows, 'architecture.components')
+  }
+
+  // data
+  const dataIds = new Set()
+  const dataItems = []
+  const dataRows = list(raw, 'data', 'data')
+  for (let at = 0; at < dataRows.length; at += 1) {
+    const path = `data[${at}]`
+    const item = keys(dataRows[at], path, ['id', 'name', 'owner', 'ownerComponentId', 'description'])
+    if (item === null) continue
+    const id = string(item, 'id', `${path}.id`, true)
+    if (id !== '') dataIds.add(id)
+    string(item, 'name', `${path}.name`, false, LIMITS.name)
+    string(item, 'owner', `${path}.owner`, false, LIMITS.owner)
+    const ownerComponentId = string(item, 'ownerComponentId', `${path}.ownerComponentId`, false, LIMITS.ownerComponentId)
+    string(item, 'description', `${path}.description`, false, LIMITS.description)
+    dataItems.push({ id, ownerComponentId })
+  }
+  unique(dataRows, 'data')
+
+  // contracts: removed is deliberately not an enum value.
+  const contractIds = new Set()
+  const contracts = list(raw, 'contracts', 'contracts')
+  for (let at = 0; at < contracts.length; at += 1) {
+    const path = `contracts[${at}]`
+    const item = keys(contracts[at], path, ['id', 'name', 'between', 'change', 'register', 'description'])
+    if (item === null) continue
+    const id = string(item, 'id', `${path}.id`, true)
+    if (id !== '') contractIds.add(id)
+    string(item, 'name', `${path}.name`, false, LIMITS.name)
+    strings(item, 'between', `${path}.between`)
+    const register = string(item, 'register', `${path}.register`, false)
+    if (register !== '' && register !== 'behaviour' && register !== 'implementation') {
+      add('invalid_enum', `${path}.register`, 'register must be behaviour or implementation')
+    }
+    const change = string(item, 'change', `${path}.change`, true)
+    if (change === 'removed') {
+      add('invalid_enum', `${path}.change`, 'change:"removed" is not supported; use change:"breaking" and describe the removal in description')
+    } else if (change !== '' && !CONTRACT_CHANGES.includes(change)) {
+      add('invalid_enum', `${path}.change`, `change must be one of ${CONTRACT_CHANGES.join(', ')}`)
+    }
+    string(item, 'description', `${path}.description`, false, LIMITS.description)
+  }
+  unique(contracts, 'contracts')
+
+  // invariants
+  const invariants = list(raw, 'invariants', 'invariants')
+  for (let at = 0; at < invariants.length; at += 1) {
+    const path = `invariants[${at}]`
+    const item = keys(invariants[at], path, ['id', 'text', 'scope'])
+    if (item === null) continue
+    string(item, 'id', `${path}.id`, true)
+    string(item, 'text', `${path}.text`, true, LIMITS.invariantText)
+    string(item, 'scope', `${path}.scope`, false, LIMITS.invariantScope)
+  }
+  unique(invariants, 'invariants')
+
+  // decisions
+  const decisions = list(raw, 'decisions', 'decisions')
+  for (let at = 0; at < decisions.length; at += 1) {
+    const path = `decisions[${at}]`
+    const item = keys(decisions[at], path, ['id', 'decision', 'rationale', 'alternatives', 'requirementIds'])
+    if (item === null) continue
+    string(item, 'id', `${path}.id`, true)
+    string(item, 'decision', `${path}.decision`, true, LIMITS.decision)
+    string(item, 'rationale', `${path}.rationale`, true, LIMITS.rationale)
+    strings(item, 'alternatives', `${path}.alternatives`, LIMITS.alternatives)
+    strings(item, 'requirementIds', `${path}.requirementIds`)
+  }
+  unique(decisions, 'decisions')
+
+  // openQuestions
+  const questions = list(raw, 'openQuestions', 'openQuestions')
+  for (let at = 0; at < questions.length; at += 1) {
+    const path = `openQuestions[${at}]`
+    const item = keys(questions[at], path, ['id', 'question', 'owner', 'blocks', 'answer'])
+    if (item === null) continue
+    string(item, 'id', `${path}.id`, true)
+    string(item, 'question', `${path}.question`, true, LIMITS.question)
+    string(item, 'owner', `${path}.owner`, false, LIMITS.owner)
+    if (item.blocks !== undefined && typeof item.blocks !== 'boolean') add('invalid_type', `${path}.blocks`, 'must be a boolean')
+    string(item, 'answer', `${path}.answer`, false, LIMITS.answer)
+  }
+  unique(questions, 'openQuestions')
+
+  // sizing
+  const sizing = object(raw, 'sizing', 'sizing')
+  if (sizing !== null) {
+    keys(sizing, 'sizing', ['class', 'reasons'])
+    const klass = sizing.class === undefined || sizing.class === null ? '' : string(sizing, 'class', 'sizing.class')
+    if (klass !== '' && !CHANGE_CLASSES.includes(klass)) add('invalid_enum', 'sizing.class', `class must be one of ${CHANGE_CLASSES.join(', ')}`)
+    strings(sizing, 'reasons', 'sizing.reasons', LIMITS.sizingReasons)
+  }
+
+  // designRef: mapRev is the drift key; at is a validated timestamp when supplied.
+  const designRef = object(raw, 'designRef', 'designRef')
+  if (designRef !== null) {
+    keys(designRef, 'designRef', ['mapRev', 'at', 'source'])
+    if (!Number.isSafeInteger(designRef.mapRev) || designRef.mapRev < 0) add('invalid_type', 'designRef.mapRev', 'must be a non-negative integer')
+    const at = string(designRef, 'at', 'designRef.at')
+    if (at !== '' && Number.isNaN(Date.parse(at))) add('invalid_timestamp', 'designRef.at', 'must be a parseable ISO timestamp')
+    string(designRef, 'source', 'designRef.source')
+  }
+
+  // goalId / goalHistory
+  string(raw, 'goalId', 'goalId', false, LIMITS.goalId)
+  strings(raw, 'goalHistory', 'goalHistory', LIMITS.goalHistory)
+
+  // trace
+  const trace = list(raw, 'trace', 'trace')
+  for (let at = 0; at < trace.length; at += 1) {
+    const path = `trace[${at}]`
+    const item = keys(trace[at], path, ['requirementId', 'processId', 'componentId', 'contractIds', 'dataIds', 'status', 'tasks', 'reason'])
+    if (item === null) continue
+    const requirementId = string(item, 'requirementId', `${path}.requirementId`, true)
+    if (requirementId !== '' && !requirementIds.has(requirementId)) add('invalid_reference', `${path}.requirementId`, `unknown requirementId "${requirementId}"`)
+    const processId = string(item, 'processId', `${path}.processId`)
+    if (processId !== '' && !processIds.has(processId)) add('invalid_reference', `${path}.processId`, `unknown processId "${processId}"`)
+    const componentId = string(item, 'componentId', `${path}.componentId`)
+    if (componentId !== '' && !componentIds.has(componentId)) add('invalid_reference', `${path}.componentId`, `unknown componentId "${componentId}"`)
+    for (const id of strings(item, 'contractIds', `${path}.contractIds`)) {
+      if (!contractIds.has(id)) add('invalid_reference', `${path}.contractIds`, `unknown contract id "${id}"`)
+    }
+    for (const id of strings(item, 'dataIds', `${path}.dataIds`)) {
+      if (!dataIds.has(id)) add('invalid_reference', `${path}.dataIds`, `unknown data id "${id}"`)
+    }
+    const traceStatus = item.status === undefined ? 'planned' : string(item, 'status', `${path}.status`)
+    if (!TRACE_STATUSES.includes(traceStatus)) add('invalid_enum', `${path}.status`, `status must be one of ${TRACE_STATUSES.join(', ')}`)
+    string(item, 'reason', `${path}.reason`, false, LIMITS.reason)
+    const tasks = list(item, 'tasks', `${path}.tasks`)
+    for (let taskAt = 0; taskAt < tasks.length; taskAt += 1) {
+      const taskPath = `${path}.tasks[${taskAt}]`
+      const task = keys(tasks[taskAt], taskPath, ['taskId', 'role', 'at', 'evidence'])
+      if (task === null) continue
+      string(task, 'taskId', `${taskPath}.taskId`, true)
+      string(task, 'role', `${taskPath}.role`, false, LIMITS.taskRole)
+      string(task, 'at', `${taskPath}.at`)
+      // An entry is the six-field evidence object, or a string written before that object
+      // existed. The string is read as legacy text; the object is the only new shape.
+      const evidence = list(task, 'evidence', `${taskPath}.evidence`)
+      if (evidence.length > LIMITS.evidence && enforcing) add('limit_exceeded', `${taskPath}.evidence`, `must have at most ${LIMITS.evidence} items (got ${evidence.length})`)
+      for (let evidenceAt = 0; evidenceAt < evidence.length; evidenceAt += 1) {
+        const evidencePath = `${taskPath}.evidence[${evidenceAt}]`
+        const entry = evidence[evidenceAt]
+        if (typeof entry === 'string') {
+          if (entry.trim() === '') add('missing_field', evidencePath, 'must not be empty')
+          continue
+        }
+        const objectEntry = keys(entry, evidencePath, EVIDENCE_KEYS)
+        if (objectEntry === null) continue
+        string(objectEntry, 'runId', `${evidencePath}.runId`, true)
+        string(objectEntry, 'caseId', `${evidencePath}.caseId`, true)
+        string(objectEntry, 'finishedAt', `${evidencePath}.finishedAt`, true)
+        if (typeof objectEntry.exitCode !== 'number' || !Number.isSafeInteger(objectEntry.exitCode)) add('invalid_type', `${evidencePath}.exitCode`, 'must be an integer')
+        strings(objectEntry, 'coveredCriterionIds', `${evidencePath}.coveredCriterionIds`, 0)
+        const evidenceBuild = object(objectEntry, 'build', `${evidencePath}.build`)
+        if (evidenceBuild === null) {
+          add('missing_field', `${evidencePath}.build`, 'must name the tree or build the run checked')
+        } else {
+          keys(evidenceBuild, `${evidencePath}.build`, ['kind', 'hash'])
+          const evidenceKind = string(evidenceBuild, 'kind', `${evidencePath}.build.kind`, true)
+          if (evidenceKind !== '' && evidenceKind !== 'tree' && evidenceKind !== 'build') add('invalid_enum', `${evidencePath}.build.kind`, "build.kind must be 'tree' or 'build'")
+          string(evidenceBuild, 'hash', `${evidencePath}.build.hash`, true)
+        }
+      }
+    }
+  }
+
+  // ownership: data.ownerComponentId is canonical, component.owns is legacy input/projection.
+  for (const component of components) {
+    for (const owned of component.owns) {
+      if (!dataIds.has(owned)) add('invalid_reference', `architecture.components[${components.indexOf(component)}].owns`, `unknown owned data "${owned}"`)
+    }
+    for (const dependency of component.dependsOn) {
+      if (!componentIds.has(dependency)) add('invalid_reference', `architecture.components[${components.indexOf(component)}].dependsOn`, `unknown dependency "${dependency}"`)
+    }
+  }
+  for (const data of dataItems) {
+    const legacyOwners = components.filter((component) => component.owns.includes(data.id)).map((component) => component.id)
+    if (data.ownerComponentId !== '' && !componentIds.has(data.ownerComponentId)) {
+      add('invalid_reference', `data[${dataItems.indexOf(data)}].ownerComponentId`, `unknown component id "${data.ownerComponentId}"`)
+    }
+    if (data.ownerComponentId !== '' && legacyOwners.length > 0 && (legacyOwners.length !== 1 || legacyOwners[0] !== data.ownerComponentId)) {
+      add('ownership_conflict', `data[${dataItems.indexOf(data)}].ownerComponentId`, `data "${data.id}" says ownerComponentId "${data.ownerComponentId}" but legacy owns says ${legacyOwners.join(', ')}`)
+    }
+    if (data.ownerComponentId === '' && legacyOwners.length > 1 && options.allowAmbiguousOwnership !== true) {
+      add('ownership_ambiguous', `data[${dataItems.indexOf(data)}].id`, `data "${data.id}" has multiple legacy owners: ${legacyOwners.join(', ')}`)
+    }
+  }
+
+  return { ok: findings.length === 0, findings }
+}
+
+/** Validate and normalize one stored document. Throws AnalysisError on a structural defect. */
+export function normalizeRecord(raw, initiative, options = {}) {
+  const input = objectAt(raw, 'record')
+  if (input.id !== undefined && asString(input.id) !== initiative) invalid(`id "${asString(input.id)}" does not match the file name "${initiative}"`, 'id')
+  const process = input.process === undefined ? {} : objectAt(input.process, 'process')
+  const current = normalizeProcessList(process.current, 'process.current')
+  const target = normalizeProcessList(process.target, 'process.target')
+  uniqueIds([...current, ...target], 'process')
+  const record = {
+    schemaVersion: SCHEMA_VERSION,
+    id: initiative,
+    rev: Number.isSafeInteger(input.rev) ? input.rev : 0,
+    status: input.status === undefined ? 'draft' : asString(input.status),
+    createdAt: asString(input.createdAt),
+    updatedAt: asString(input.updatedAt),
+    updatedBy: asString(input.updatedBy) || 'agent',
+    title: asString(input.title),
+    ...(input.human === undefined ? {} : { human: input.human }),
+    requestedSolution: asString(input.requestedSolution),
+    businessOutcome: normalizeBusinessOutcome(input.businessOutcome),
+    process: { current, target },
+    requirements: normalizeRequirements(input.requirements),
+    architecture: normalizeArchitecture(input.architecture),
+    data: normalizeData(input.data),
+    contracts: normalizeContracts(input.contracts),
+    invariants: normalizeInvariants(input.invariants),
+    decisions: normalizeDecisions(input.decisions),
+    openQuestions: normalizeOpenQuestions(input.openQuestions),
+    sizing: normalizeSizing(input.sizing),
+    designRef: normalizeDesignRef(input.designRef),
+    goalId: asString(input.goalId),
+    goalHistory: [...new Set(asStringArray(input.goalHistory))],
+    trace: normalizeTrace(input.trace),
+    pendingImpacts: normalizeImpacts(input.pendingImpacts),
+    fingerprint: asString(input.fingerprint),
+    history: Array.isArray(input.history) ? input.history.slice(-50) : [],
+  }
+  if (!RECORD_STATUSES.includes(record.status)) invalid(`status must be one of ${RECORD_STATUSES.join(', ')}`, 'status')
+  // Referential integrity is structural: a trace row that points at nothing is a broken
+  // document, not a completeness finding, because no later check can decide what it meant.
+  const requirementIds = new Set(record.requirements.map((entry) => entry.id))
+  const processIds = new Set([...current, ...target].map((entry) => entry.id))
+  const componentIds = new Set(record.architecture.components.map((entry) => entry.id))
+  const contractIds = new Set(record.contracts.map((entry) => entry.id))
+  const dataIds = new Set(record.data.map((entry) => entry.id))
+  for (let at = 0; at < record.trace.length; at += 1) {
+    const row = record.trace[at]
+    if (!requirementIds.has(row.requirementId)) invalid(`unknown requirementId "${row.requirementId}"`, `trace[${at}].requirementId`)
+    if (row.processId !== '' && !processIds.has(row.processId)) invalid(`unknown processId "${row.processId}"`, `trace[${at}].processId`)
+    if (row.componentId !== '' && !componentIds.has(row.componentId)) invalid(`unknown componentId "${row.componentId}"`, `trace[${at}].componentId`)
+    for (const id of row.contractIds) if (!contractIds.has(id)) invalid(`unknown contract id "${id}"`, `trace[${at}].contractIds`)
+    for (const id of row.dataIds) if (!dataIds.has(id)) invalid(`unknown data id "${id}"`, `trace[${at}].dataIds`)
+  }
+  for (let at = 0; at < record.architecture.components.length; at += 1) {
+    for (const dependency of record.architecture.components[at].dependsOn) {
+      if (!componentIds.has(dependency)) invalid(`unknown dependency "${dependency}"`, `architecture.components[${at}].dependsOn`)
+    }
+    for (const owned of record.architecture.components[at].owns) {
+      if (!dataIds.has(owned)) invalid(`unknown owned data "${owned}"`, `architecture.components[${at}].owns`)
+    }
+  }
+  // CT-DECISION (ARCH-LINKS-1): a decision may name only requirements of THIS record. There is no
+  // separate link store, so an id outside the record is a broken document, not a later check.
+  for (let at = 0; at < record.decisions.length; at += 1) {
+    for (const id of record.decisions[at].requirementIds) {
+      if (!requirementIds.has(id)) invalid(`unknown requirementId "${id}"`, `decisions[${at}].requirementIds`)
+    }
+  }
+  // data.ownerComponentId is canonical; components[].owns is legacy input and a derived
+  // projection. A unique legacy owner migrates losslessly; a conflict or two owners is an
+  // invalid record on WRITE (the aggregate validator reports it with the exact path). On
+  // READ an older ambiguous record stays legible and byte-faithful, so it is not silently
+  // assigned an owner and its stored fingerprint still matches.
+  const ambiguous = record.data.some((data) => (data.ownerComponentId ?? '') === '' && record.architecture.components.filter((component) => component.owns.includes(data.id)).length > 1)
+  if (options.allowAmbiguousOwnership === true && ambiguous) return record
+  for (const data of record.data) {
+    const legacyOwners = record.architecture.components
+      .filter((component) => component.owns.includes(data.id))
+      .map((component) => component.id)
+    const canonicalOwner = data.ownerComponentId ?? ''
+    if (canonicalOwner !== '' && !componentIds.has(canonicalOwner)) {
+      invalid(`unknown ownerComponentId "${canonicalOwner}"`, `data[${record.data.indexOf(data)}].ownerComponentId`)
+    }
+    if (canonicalOwner !== '' && legacyOwners.length > 0 && (legacyOwners.length !== 1 || legacyOwners[0] !== canonicalOwner)) {
+      invalid('canonical ownerComponentId contradicts legacy owns', `data[${record.data.indexOf(data)}].ownerComponentId`)
+    }
+    if (canonicalOwner === '' && legacyOwners.length > 1) {
+      invalid('legacy owns has more than one owner', `data[${record.data.indexOf(data)}].id`)
+    }
+    if (canonicalOwner === '' && legacyOwners.length === 1) data.ownerComponentId = legacyOwners[0]
+  }
+  for (const component of record.architecture.components) {
+    component.owns = record.data.filter((data) => (data.ownerComponentId ?? '') === component.id).map((data) => data.id)
+  }
+  return record
+}
+
+/** A complete-enough record for a fresh initiative; every field is explicit. */
+export function emptyRecord(initiative, at = new Date().toISOString()) {
+  return normalizeRecord({
+    schemaVersion: SCHEMA_VERSION,
+    id: initiative,
+    rev: 0,
+    status: 'draft',
+    createdAt: at,
+    updatedAt: at,
+    updatedBy: 'agent',
+    title: '',
+    requestedSolution: '',
+    businessOutcome: {},
+    process: { current: [], target: [] },
+    requirements: [],
+    architecture: { contractImpact: '', components: [] },
+    data: [],
+    contracts: [],
+    invariants: [],
+    decisions: [],
+    openQuestions: [],
+    sizing: {},
+    designRef: null,
+    goalId: '',
+    goalHistory: [],
+    trace: [],
+    pendingImpacts: [],
+    fingerprint: '',
+    history: [],
+  }, initiative)
+}
+
+function addFinding(findings, code, severity, path, message) {
+  findings.push({ code, severity, path, message })
+}
+
+/**
+ * Completeness: the part a shape validator cannot see.
+ *
+ * @param record - A normalized record.
+ * @param context - `{ fingerprintMatches }`.
+ * @returns `{ ok, findings, errors, warnings }` where `ok` means no error-severity finding.
+ */
+export function checkRecord(record, context = {}) {
+  const findings = []
+  if (asString(record.businessOutcome.problem) === '') addFinding(findings, 'missing_business_problem', 'error', 'businessOutcome.problem', 'state the business problem the initiative exists to solve')
+  if (asString(record.businessOutcome.outcome) === '') addFinding(findings, 'missing_business_outcome', 'error', 'businessOutcome.outcome', 'state the business outcome, separate from the requested solution')
+  if (record.requestedSolution === '') addFinding(findings, 'missing_requested_solution', 'error', 'requestedSolution', 'record what was asked for, separately from the business outcome')
+  if (record.process.current.length === 0 && record.process.target.length === 0) addFinding(findings, 'missing_process', 'error', 'process', 'name the current and/or target process')
+  if (record.architecture.components.length === 0) addFinding(findings, 'missing_architecture', 'error', 'architecture.components', 'name at least one component and who owns it')
+  if (record.requirements.length === 0) addFinding(findings, 'missing_requirements', 'error', 'requirements', 'name at least one BR/FR/NFR requirement')
+  if (record.sizing.class === '') addFinding(findings, 'missing_change_class', 'error', 'sizing.class', 'classify the change as L0, L1 or L2')
+
+  for (let at = 0; at < record.requirements.length; at += 1) {
+    const requirement = record.requirements[at]
+    const path = `requirements[${at}]`
+    if (requirement.text === '') addFinding(findings, 'missing_requirement_text', 'error', `${path}.text`, 'state the requirement')
+    if (requirement.acceptance.length === 0) addFinding(findings, 'missing_acceptance', 'error', `${path}.acceptance`, `requirement "${requirement.id}" has no acceptance criterion`)
+    if (asString(requirement.capability) === '') {
+      addFinding(findings, 'capability_missing', 'warning', `${path}.capability`, `requirement "${requirement.id}" states no capability; add one when the requirement is rewritten. Existing records are not rewritten by the read path.`)
+    }
+    if ((requirement.status === 'deferred' || requirement.status === 'rejected') && asString(requirement.reason) === '') {
+      addFinding(findings, 'deferred_without_reason', 'error', `${path}.reason`, `requirement "${requirement.id}" is ${requirement.status} without a reason`)
+    }
+    if (requirement.status === 'withdrawn' && asString(requirement.ownerQuote) === '') {
+      addFinding(findings, 'withdrawn_without_owner_quote', 'error', `${path}.ownerQuote`, `requirement "${requirement.id}" is withdrawn without the owner's words`)
+    }
+    if (requirement.status === 'superseded' && asString(requirement.by) === '') {
+      addFinding(findings, 'superseded_without_replacement', 'error', `${path}.by`, `requirement "${requirement.id}" is superseded without naming the replacing requirement`)
+    }
+    if (requirement.status === 'proven') {
+      const rows = record.trace.filter((row) => row.requirementId === requirement.id)
+      if (!rows.some((row) => row.status === 'proven')) addFinding(findings, 'proven_without_trace', 'error', path, `requirement "${requirement.id}" is proven but no trace row proves it`)
+      for (const row of rows.filter((entry) => entry.status === 'proven')) {
+        if (!row.tasks.some((task) => task.evidence.length > 0)) {
+          addFinding(findings, 'proven_without_evidence', 'error', path, `requirement "${requirement.id}" is proven without task evidence`)
+        }
+      }
+    }
+  }
+
+  for (let at = 0; at < record.architecture.components.length; at += 1) {
+    const component = record.architecture.components[at]
+    if (component.owner === '') addFinding(findings, 'missing_component_ownership', 'error', `architecture.components[${at}].owner`, `component "${component.id}" has no owner`)
+  }
+  for (let at = 0; at < record.data.length; at += 1) {
+    const item = record.data[at]
+    if (item.owner === '') addFinding(findings, 'missing_data_ownership', 'error', `data[${at}].owner`, `data "${item.id}" has no owner`)
+    const legacyOwners = record.architecture.components.filter((component) => component.owns.includes(item.id))
+    if ((item.ownerComponentId ?? '') === '' && legacyOwners.length > 1) {
+      addFinding(findings, 'ownership_ambiguous_compat', 'warning', `data[${at}]`, `legacy data "${item.id}" has multiple owners (${legacyOwners.map((component) => component.id).join(', ')}); read-compatible, but resolve it to one ownerComponentId before editing`)
+    }
+  }
+  if (record.architecture.contractImpact === '') {
+    addFinding(findings, 'missing_contract_impact', 'error', 'architecture.contractImpact', 'state the contract impact, even when it is "none"')
+  } else if (record.contracts.length === 0 && record.architecture.contractImpact !== 'none' && record.architecture.components.length > 0) {
+    addFinding(findings, 'missing_contract_impact', 'error', 'contracts', 'declare a contract or set architecture.contractImpact to "none"')
+  } else if (record.contracts.length > 0 && record.architecture.contractImpact === 'none') {
+    addFinding(findings, 'contract_impact_contradiction', 'error', 'architecture.contractImpact', 'contracts are declared while contractImpact says "none"')
+  }
+  for (let at = 0; at < record.contracts.length; at += 1) {
+    if (record.contracts[at].change === '') addFinding(findings, 'missing_contract_impact', 'error', `contracts[${at}].change`, `contract "${record.contracts[at].id}" has no impact verdict`)
+  }
+
+  const traced = new Set(record.trace.map((row) => row.requirementId))
+  for (let at = 0; at < record.requirements.length; at += 1) {
+    const requirement = record.requirements[at]
+    if (traced.has(requirement.id)) continue
+    // Only a requirement CLAIMED FOR THE BUILD needs a process/component mapping. `planned` is
+    // the legacy word for that claim; unverified, violated, backlog and the closed statuses are
+    // not mapped yet and must not block a record that truthfully says so.
+    if (requirement.status !== 'planned') continue
+    addFinding(findings, 'unresolved_trace', 'error', `requirements[${at}]`, `requirement "${requirement.id}" has no trace row to a process and component`)
+  }
+  for (let at = 0; at < record.trace.length; at += 1) {
+    const row = record.trace[at]
+    const path = `trace[${at}]`
+    if (row.processId === '') addFinding(findings, 'unresolved_trace', 'error', `${path}.processId`, `trace for "${row.requirementId}" names no process`)
+    if (row.componentId === '') addFinding(findings, 'unresolved_trace', 'error', `${path}.componentId`, `trace for "${row.requirementId}" names no component`)
+    if (row.status === 'proven') {
+      if (row.tasks.length === 0) addFinding(findings, 'proven_without_task', 'error', path, `trace for "${row.requirementId}" is proven with no task`)
+      if (!row.tasks.some((task) => task.evidence.length > 0)) addFinding(findings, 'proven_without_evidence', 'error', path, `trace for "${row.requirementId}" is proven with no evidence`)
+    }
+    if (row.status === 'deferred' && asString(row.reason) === '') addFinding(findings, 'deferred_without_reason', 'error', `${path}.reason`, `trace for "${row.requirementId}" is deferred without a reason`)
+  }
+
+  // A DECISION IS NOT A REQUIREMENT. A requirement states an obligation and is checked; a decision
+  // states a CHOICE, and without the path it rejected a reader cannot tell the choice from a
+  // restated obligation. This is a WARNING, never an error: the owner's decision is accepted, the
+  // record stays ready, and an existing decision is not rewritten behind the owner's back. The
+  // message names the missing field and the fix, because a warning that only says "add an
+  // alternative" leaves the reader to guess the shape.
+  for (let at = 0; at < record.decisions.length; at += 1) {
+    const decision = record.decisions[at]
+    if (decision.alternatives.length > 0) continue
+    addFinding(findings, 'decision_without_alternative', 'warning', `decisions[${at}].alternatives`, `decision "${decision.id}" names no rejected alternative; add decisions[${at}].alternatives: ["<the path not taken> - rejected because <why>"] through analysis_upsert, or say in rationale why the chosen path is better. The record stays ready and the decision is accepted: this is a warning, not a refusal.`)
+  }
+
+  for (let at = 0; at < record.openQuestions.length; at += 1) {
+    const question = record.openQuestions[at]
+    if (question.blocks && question.answer === '') addFinding(findings, 'unresolved_open_question', 'error', `openQuestions[${at}]`, `blocking question "${question.id}" has no answer`)
+  }
+  for (let at = 0; at < record.pendingImpacts.length; at += 1) {
+    const impact = record.pendingImpacts[at]
+    addFinding(findings, 'pending_impact', 'error', `pendingImpacts[${at}]`, `unresolved impact "${impact.id}" (${impact.change || impact.kind})`)
+  }
+  if (context.fingerprintMatches === false) {
+    addFinding(findings, 'fingerprint_mismatch', 'error', 'fingerprint', 'the semantic contents no longer match the recorded fingerprint; the file was edited outside analysis_upsert')
+  }
+  if (context.legacyFingerprint === true) {
+    addFinding(findings, 'legacy_fingerprint', 'warning', 'fingerprint', `the stored fingerprint matches the ${context.legacyVersion || 'legacy'} algorithm; the record is recognised as legacy, and the next analysis_upsert migrates it to the current schema`)
+  }
+  const errors = findings.filter((finding) => finding.severity === 'error').length
+  return { ok: errors === 0, findings, errors, warnings: findings.length - errors }
+}
+
+/**
+ * Completion is a different question from readiness: every requirement has to be proven
+ * with task+evidence, or explicitly deferred/rejected with a reason.
+ */
+export function completionOf(record, readiness = checkRecord(record)) {
+  const counts = { total: record.requirements.length, proven: 0, deferred: 0, rejected: 0, planned: 0, unverified: 0, violated: 0, withdrawn: 0, superseded: 0 }
+  const findings = []
+  for (const requirement of record.requirements) {
+    counts[requirement.status] = (counts[requirement.status] ?? 0) + 1
+    if (requirement.status === 'planned' || requirement.status === 'unverified' || requirement.status === 'violated') {
+      addFinding(findings, 'requirement_not_resolved', 'error', `requirements.${requirement.id}`, `requirement "${requirement.id}" is ${requirement.status === 'planned' ? 'still planned' : requirement.status}; prove it or defer it explicitly`)
+      continue
+    }
+    if (requirement.status === 'proven') {
+      const rows = record.trace.filter((row) => row.requirementId === requirement.id)
+      const proven = rows.filter((row) => row.status === 'proven')
+      if (proven.length === 0) addFinding(findings, 'proven_without_trace', 'error', `requirements.${requirement.id}`, `requirement "${requirement.id}" is proven without a trace row`)
+      if (!proven.some((row) => row.tasks.some((task) => task.evidence.length > 0))) {
+        addFinding(findings, 'proven_without_evidence', 'error', `requirements.${requirement.id}`, `requirement "${requirement.id}" is proven without task evidence`)
+      }
+      for (const row of rows.filter((entry) => entry.status === 'planned' || entry.status === 'in_progress')) {
+        addFinding(findings, 'trace_not_resolved', 'error', `trace.${requirement.id}`, `requirement "${requirement.id}" is proven but a trace row is still ${row.status}`)
+      }
+    }
+    if ((requirement.status === 'deferred' || requirement.status === 'rejected') && asString(requirement.reason) === '') {
+      addFinding(findings, 'deferred_without_reason', 'error', `requirements.${requirement.id}.reason`, `requirement "${requirement.id}" is ${requirement.status} without a reason`)
+    }
+  }
+  const errors = findings.filter((finding) => finding.severity === 'error').length
+  return {
+    ok: readiness.ok && errors === 0,
+    state: readiness.ok && errors === 0 ? 'complete' : 'in_progress',
+    counts,
+    findings,
+    errors,
+    message: readiness.ok && errors === 0
+      ? `${counts.proven} proven, ${counts.deferred} deferred, ${counts.rejected} rejected`
+      : 'the initiative is not finished: resolve the findings or defer each requirement explicitly',
+  }
+}
+
+function normalizedInitiative(value) {
+  const initiative = asString(value)
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) {
+    throw new AnalysisError('invalid_initiative', `initiative must be a kebab-case id (a-z, 0-9, '-', at most 64 chars), got ${JSON.stringify(value)}`)
+  }
+  return initiative
+}
+
+function mergePatch(current, patch) {
+  const merged = JSON.parse(JSON.stringify(current))
+  for (const key of Object.keys(patch)) {
+    const value = patch[key]
+    if (!PATCHABLE.has(key)) throw new AnalysisError('unknown_field', `patch field "${key}" is not part of the Analysis Record; allowed: ${[...PATCHABLE].join(', ')}`)
+    if (OBJECT_PATCHES.has(key) && plainObject(value) && plainObject(merged[key])) merged[key] = { ...merged[key], ...value }
+    else merged[key] = value
+  }
+  return merged
+}
+
+function requirementMap(requirements) {
+  return new Map(requirements.map((requirement) => [requirement.id, requirement]))
+}
+
+/**
+ * The capability is a user/caller outcome, not an implementation action. The machine cannot judge
+ * whether the outcome is the right one; it can refuse a formulation that names a file, a command
+ * or a tool, which is the observable difference between a capability and a task. The vocabulary
+ * allows the word "tool" in prose; only a concrete name is refused.
+ */
+const ACTION_FILE = /\b[\w.-]+\.(?:mjs|js|cjs|ts|tsx|jsx|json|md|ya?ml|sh|ps1|toml|ini|excalidraw)\b/i
+const ACTION_PATH = /(?:^|[\s`'"([{])(?:(?:docs|plugins|scripts|state|tests|test|profile|src|app|lib|reports|designmap)\/[\w./-]+|(?:[\w.-]+\/){2,}[\w.-]+|[A-Za-z]:\\[\w.\\-]+)/
+const ACTION_COMMAND = /\b(?:node|npm|pnpm|yarn|make|git|bash|zsh|sh|python|python3|docker|kubectl|curl|wget|rg|grep|sed|awk)\s+[-\w/.]/i
+const ACTION_COMMAND_TOKEN = /\`(?:node|npm|pnpm|yarn|make|git|bash|zsh|sh|python|python3|docker|kubectl|curl|wget|rg|grep|sed|awk)\`/i
+const ACTION_TOOL = /(?:^|[^\w])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?=$|[^\w])/
+
+function capabilityActionOf(value) {
+  const text = asString(value)
+  if (text === '') return ''
+  const match = ACTION_FILE.exec(text) ?? ACTION_PATH.exec(text) ?? ACTION_COMMAND.exec(text) ?? ACTION_COMMAND_TOKEN.exec(text) ?? ACTION_TOOL.exec(text)
+  return match === null ? '' : match[0]
+}
+
+/**
+ * The write-time capability rule. It compares the incoming requirement with the STORED one, not
+ * with the patch: mergePatch replaces the whole requirements array, so a status-only patch carries
+ * every requirement and must not be read as "text changed". A new requirement and a changed text
+ * need a capability; a new requirement on an existing record also needs newRequirementWhy naming
+ * the existing requirement that does not cover it.
+ */
+function requirementWriteRefusal(current, requirements, rev) {
+  const previous = requirementMap(current.requirements)
+  for (const requirement of requirements) {
+    const before = previous.get(requirement.id)
+    const added = before === undefined
+    const textChanged = before !== undefined && before.text !== requirement.text
+    if (!added && !textChanged) continue
+    if (requirement.draft === true) continue
+    const capability = asString(requirement.capability)
+    if (capability === '') {
+      return {
+        ok: false,
+        code: 'capability_required',
+        ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+        message: `requirement "${requirement.id}" must carry a capability: what the user or caller gets and what stays true after the code is reworked. State the capability, not a file, command or tool. If the work implements an existing requirement, attach to it with reqIds; if it is side work, use chore:true with choreReason.`,
+      }
+    }
+    const action = capabilityActionOf(capability) || capabilityActionOf(requirement.text)
+    if (action !== '') {
+      return {
+        ok: false,
+        code: 'capability_action',
+        ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+        message: `requirement "${requirement.id}" names "${action}" in its capability or text: that is a file, command or tool, not a capability. State what the user or caller can do and what remains true; attach the work to an existing requirement (reqIds) or record it as side work (chore:true with choreReason) when it is an action.`,
+      }
+    }
+    if (added && current.requirements.length > 0) {
+      const why = asString(requirement.newRequirementWhy)
+      const existing = current.requirements.map((row) => row.id)
+      if (why === '') {
+        return {
+          ok: false,
+          code: 'new_requirement_why_required',
+          ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+          message: `new requirement "${requirement.id}" needs newRequirementWhy naming the existing requirement of this record (${existing.join(', ')}) that does not cover the capability; otherwise attach the work to that requirement (reqIds) or record it as side work (chore:true with choreReason).`,
+        }
+      }
+      if (!existing.some((id) => why.includes(id))) {
+        return {
+          ok: false,
+          code: 'new_requirement_why_invalid',
+          ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+          message: `newRequirementWhy for "${requirement.id}" names no existing requirement of this record (${existing.join(', ')}); name the requirement this capability is not covered by, attach the work to it (reqIds), or record it as side work (chore:true with choreReason).`,
+        }
+      }
+    }
+  }
+  return undefined
+}
+
+/** A requirement's weight; a record written before `tier` existed reads as `normal`. */
+const tierOf = (requirement) => {
+  const tier = asString(requirement?.tier)
+  return REQUIREMENT_TIERS.includes(tier) ? tier : 'normal'
+}
+
+/** The owner's words that carry a deferral, withdrawal or replacement. */
+const ownerQuoteOf = (requirement) => asString(requirement?.ownerQuote) || asString(requirement?.source?.quote)
+const decidedByOf = (requirement) => (asString(requirement?.source?.by) === 'owner' ? 'owner' : 'agent')
+
+/**
+ * The status-model write rule (ARCH-STATUS-1). A deferral, a withdrawal and a replacement are
+ * decisions, not edits: they need a deadline, the owner's words and, for a must, the owner
+ * himself. The rule fires on the TRANSITION only, so a migration that completes an existing
+ * deferral (previous status already `deferred`) is not refused by the rule it is repairing.
+ */
+function requirementDecisionRefusal(current, requirements, rev) {
+  const previous = requirementMap(current.requirements)
+  for (const requirement of requirements) {
+    const before = previous.get(requirement.id)
+    const wasStatus = asString(before?.status)
+    const refusal = (code, message) => ({
+      ok: false,
+      code,
+      ...(Number.isInteger(rev) && rev > 0 ? { currentRev: rev } : {}),
+      message,
+    })
+    if (requirement.status === 'deferred' && wasStatus !== 'deferred') {
+      if (asString(requirement.expiresAt) === '') {
+        return refusal('deferral_expires_required', `requirement "${requirement.id}" cannot be deferred without expiresAt: a deferral is a date in UTC, not an open-ended park`)
+      }
+      if (Number.isNaN(Date.parse(requirement.expiresAt))) {
+        return refusal('deferral_expires_invalid', `requirement "${requirement.id}" has an expiresAt that is not an ISO timestamp: ${requirement.expiresAt}`)
+      }
+      if (ownerQuoteOf(requirement) === '') {
+        return refusal('deferral_owner_quote_required', `requirement "${requirement.id}" cannot be deferred without the owner's quote: record ownerQuote (or source.quote) with the owner's own words`)
+      }
+      if (tierOf(requirement) === 'must' && decidedByOf(requirement) !== 'owner') {
+        return refusal('must_deferral_owner_only', `requirement "${requirement.id}" is tier must and only the owner may defer it; an agent records the owner's decision with source.by "owner"`)
+      }
+    }
+    if (requirement.status === 'withdrawn' && wasStatus !== 'withdrawn' && (ownerQuoteOf(requirement) === '' || decidedByOf(requirement) !== 'owner')) {
+      return refusal('withdrawal_owner_only', `requirement "${requirement.id}" is withdrawn only by the owner: record ownerQuote and source.by "owner"`)
+    }
+    if (requirement.status === 'superseded' && wasStatus !== 'superseded') {
+      const replacement = asString(requirement.by)
+      const known = replacement !== '' && requirements.some((entry) => entry.id === replacement && entry.id !== requirement.id)
+      if (decidedByOf(requirement) !== 'owner' || !known) {
+        return refusal('supersession_owner_required', `requirement "${requirement.id}" is superseded only by the owner and must name the replacing requirement in by; got by "${replacement}"`)
+      }
+    }
+    if (before !== undefined && tierOf(before) === 'must' && tierOf(requirement) === 'backlog' && decidedByOf(requirement) !== 'owner') {
+      return refusal('must_backlog_owner_only', `requirement "${requirement.id}" is tier must; neither an agent nor a migration may move it to backlog to take it out of the debt`)
+    }
+  }
+  return undefined
+}
+
+function requirementChanges(before, after) {
+  const previous = requirementMap(before)
+  const next = requirementMap(after)
+  const changes = []
+  for (const requirement of after) {
+    if (!previous.has(requirement.id)) changes.push({ id: requirement.id, kind: 'added' })
+    else if (requirementSpecHash(previous.get(requirement.id)) !== requirementSpecHash(requirement)) changes.push({ id: requirement.id, kind: 'changed' })
+  }
+  for (const requirement of before) {
+    if (!next.has(requirement.id)) changes.push({ id: requirement.id, kind: 'removed' })
+  }
+  return changes
+}
+
+/**
+ * The non-requirement semantic shape. A changed process, decision or open question is as
+ * much a change to the analysis as a new component or a breaking contract, so any of them
+ * reopens a ready record. Requirements and designRef are handled separately.
+ */
+function architectureHash(record) {
+  return createHash('sha256')
+    .update(JSON.stringify(canonical({
+      title: record.title,
+      requestedSolution: record.requestedSolution,
+      businessOutcome: record.businessOutcome,
+      process: record.process,
+      architecture: record.architecture,
+      data: record.data,
+      contracts: record.contracts,
+      invariants: record.invariants,
+      decisions: record.decisions,
+      openQuestions: record.openQuestions,
+      sizing: record.sizing,
+      traceMap: traceMappingOf(record),
+    })))
+    .digest('hex')
+}
+
+function affectedOf(record, input) {
+  const affected = {
+    requirementIds: new Set(), processIds: new Set(), componentIds: new Set(),
+    contractIds: new Set(), dataIds: new Set(), taskIds: new Set(), global: false,
+  }
+  const kind = asString(input.kind) || 'requirement'
+  const targetId = asString(input.targetId)
+  const requirementId = asString(input.requirementId)
+  let rows = record.trace
+  if (requirementId !== '') {
+    rows = rows.filter((row) => row.requirementId === requirementId)
+    affected.requirementIds.add(requirementId)
+  } else if (targetId === '' || kind === 'architecture' || kind === 'design') {
+    affected.global = true
+  } else if (kind === 'component') {
+    affected.componentIds.add(targetId)
+    for (const component of record.architecture.components) {
+      if (component.dependsOn.includes(targetId)) affected.componentIds.add(component.id)
+    }
+    for (const data of record.data) {
+      const owner = record.architecture.components.find((component) => component.owns.includes(data.id))
+      if (owner !== undefined && affected.componentIds.has(owner.id)) affected.dataIds.add(data.id)
+    }
+    for (const contract of record.contracts) {
+      if (contract.between.includes(targetId) || contract.between.some((id) => affected.componentIds.has(id))) affected.contractIds.add(contract.id)
+    }
+    rows = rows.filter((row) => affected.componentIds.has(row.componentId))
+  } else if (kind === 'contract') {
+    affected.contractIds.add(targetId)
+    const contract = record.contracts.find((entry) => entry.id === targetId)
+    for (const id of contract?.between ?? []) affected.componentIds.add(id)
+    rows = rows.filter((row) => row.contractIds.includes(targetId) || affected.componentIds.has(row.componentId))
+  } else if (kind === 'data') {
+    affected.dataIds.add(targetId)
+    const owner = record.architecture.components.find((component) => component.owns.includes(targetId))
+    if (owner !== undefined) affected.componentIds.add(owner.id)
+    rows = rows.filter((row) => row.dataIds.includes(targetId) || affected.componentIds.has(row.componentId))
+  } else if (kind === 'invariant') {
+    affected.global = true
+  } else {
+    affected.global = true
+  }
+  for (const row of rows) {
+    affected.requirementIds.add(row.requirementId)
+    if (row.processId !== '') affected.processIds.add(row.processId)
+    if (row.componentId !== '') affected.componentIds.add(row.componentId)
+    for (const id of row.contractIds) affected.contractIds.add(id)
+    for (const id of row.dataIds) affected.dataIds.add(id)
+    for (const task of row.tasks) affected.taskIds.add(task.taskId)
+  }
+  if (affected.requirementIds.size === 0) {
+    for (const requirement of record.requirements) affected.requirementIds.add(requirement.id)
+  }
+  return {
+    requirementIds: [...affected.requirementIds].sort(),
+    processIds: [...affected.processIds].sort(),
+    componentIds: [...affected.componentIds].sort(),
+    contractIds: [...affected.contractIds].sort(),
+    dataIds: [...affected.dataIds].sort(),
+    taskIds: [...affected.taskIds].sort(),
+    global: affected.global,
+  }
+}
+
+/**
+ * Create the service over one workspace.
+ *
+ * @param config - `{ dir, historyLimit }`.
+ * @param logger - Optional logger; failures never depend on it.
+ */
+export function createService(config = {}, logger = undefined) {
+  const dirName = asString(config.dir) || 'docs/analysis'
+  const historyLimit = Number.isSafeInteger(config.historyLimit) && config.historyLimit > 0 ? config.historyLimit : 50
+  const storeDir = (cwd) => (isAbsolute(dirName) ? dirName : resolve(cwd, dirName))
+  const recordPath = (cwd, initiative) => join(storeDir(cwd), `${initiative}.json`)
+  const timestamp = () => new Date().toISOString()
+  /**
+   * CT-AUTHORITY: the one question only the harness history can answer - does this message exist
+   * and does it belong to the owner? The adapter injects `resolveMessage`; without it every
+   * message reference is unresolvable and reads as a proposal, the fallback fixed for a
+   * composition that exposes no message history.
+   */
+  const resolveAuthorityMessage = (cwd, requirement, message) => {
+    if (typeof config.resolveMessage !== 'function') return false
+    try {
+      return config.resolveMessage(cwd, requirement, message) === true
+    } catch {
+      return false
+    }
+  }
+
+  const load = (cwd, initiative) => {
+    const path = recordPath(cwd, initiative)
+    if (!existsSync(path)) return { exists: false, ok: true, path }
+    let raw
+    try {
+      raw = JSON.parse(readFileSync(path, 'utf8'))
+    } catch (error) {
+      return { exists: true, ok: false, code: 'malformed', message: `${path} is not readable JSON: ${error.message}`, path }
+    }
+    // Reading never writes, so content limits are not enforced here: a record stored by an
+    // earlier version (or before a limit existed) stays legible rather than becoming
+    // unreadable. Every WRITE path validates with the limits enforced.
+    const validation = validateStrict(raw, { allowAmbiguousOwnership: true, requireContent: false, enforceLimits: false })
+    if (!validation.ok) {
+      return { exists: true, ok: false, code: 'invalid_record', message: validation.findings[0]?.message ?? 'invalid record', findings: validation.findings, path }
+    }
+    try {
+      const record = normalizeRecord(raw, initiative, { allowAmbiguousOwnership: true })
+      return {
+        exists: true,
+        ok: true,
+        record,
+        path,
+        fingerprint: fingerprintStatusOf(record),
+        ambiguousOwnership: ambiguousOwnershipOf(record),
+      }
+    } catch (error) {
+      return { exists: true, ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error), path }
+    }
+  }
+
+  const write = (path, record) => {
+    mkdirSync(dirname(path), { recursive: true })
+    const temp = `${path}.${process.pid}.${Date.now()}.tmp`
+    writeFileSync(temp, `${JSON.stringify(record, null, 2)}\n`, 'utf8')
+    renameSync(temp, path)
+  }
+
+  const staleOf = (record, fingerprintState) => {
+    if (!fingerprintState.matches) return { code: 'fingerprint_mismatch', message: 'the semantic contents no longer match the recorded fingerprint' }
+    if (record.pendingImpacts.length > 0) {
+      return { code: 'pending_impact', message: `${record.pendingImpacts.length} unresolved impact(s): ${record.pendingImpacts.map((impact) => impact.id || impact.change).join(', ')}` }
+    }
+    return null
+  }
+
+  const describe = (record, fingerprintState = fingerprintStatusOf(record)) => {
+    const fingerprintMatches = fingerprintState.matches
+    const check = checkRecord(record, { fingerprintMatches, legacyFingerprint: fingerprintState.legacy, legacyVersion: fingerprintState.version })
+    const completion = completionOf(record, check)
+    return {
+      rev: record.rev,
+      status: record.status,
+      updatedAt: record.updatedAt,
+      fingerprint: record.fingerprint,
+      fingerprintMatches,
+      legacyFingerprint: fingerprintState.legacy ? { recognized: true, version: fingerprintState.version } : null,
+      stale: staleOf(record, fingerprintState),
+      readiness: check,
+      check,
+      completion,
+    }
+  }
+
+  const read = (cwd, input = {}) => {
+    archiveStale(cwd)
+    const initiative = normalizedInitiative(input.initiative)
+    const loaded = load(cwd, initiative)
+    if (!loaded.ok) return { ok: false, code: loaded.code, message: loaded.message }
+    if (!loaded.exists) return { ok: true, exists: false, initiative }
+    return {
+      ok: true,
+      exists: true,
+      initiative,
+      record: loaded.record,
+      humanMissing: loaded.record.human === undefined,
+      ambiguousOwnership: loaded.ambiguousOwnership === true,
+      ...describe(loaded.record, loaded.fingerprint),
+    }
+  }
+
+  const list = (cwd) => {
+    archiveStale(cwd)
+    const path = storeDir(cwd)
+    if (!existsSync(path)) return { ok: true, records: [] }
+    const records = []
+    for (const name of readdirSync(path).filter((entry) => entry.endsWith('.json')).sort()) {
+      const initiative = name.slice(0, -'.json'.length)
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) continue
+      const loaded = load(cwd, initiative)
+      if (!loaded.ok) {
+        records.push({ id: initiative, ok: false, code: loaded.code, message: loaded.message })
+        continue
+      }
+      records.push({
+        id: initiative,
+        ok: true,
+        rev: loaded.record.rev,
+        status: loaded.record.status,
+        class: loaded.record.sizing.class,
+        title: loaded.record.title,
+        updatedAt: loaded.record.updatedAt,
+        humanMissing: loaded.record.human === undefined,
+        legacyFingerprint: loaded.fingerprint?.legacy === true ? { recognized: true, version: loaded.fingerprint.version } : null,
+        ambiguousOwnership: loaded.ambiguousOwnership === true,
+        stale: staleOf(loaded.record, loaded.fingerprint ?? { matches: false }),
+      })
+    }
+    return { ok: true, records }
+  }
+
+  /**
+   * Independent readiness findings for a structurally invalid patch. Structural and semantic
+   * defects are reported in the SAME response, but a semantic finding inside a structurally
+   * broken subtree is dropped: it is a cascade of that defect, not new information.
+   */
+  const independentSemanticFindings = (cwd, merged, structural) => {
+    let normalized
+    try {
+      normalized = normalizeRecord(merged, merged.id)
+    } catch {
+      return []
+    }
+    const check = checkRecord(normalized, { fingerprintMatches: true })
+    const broken = structural.map((finding) => finding.path).filter((path) => typeof path === 'string' && path !== '')
+    const suppressed = (path) => broken.some((prefix) => path === prefix || path.startsWith(`${prefix}.`) || path.startsWith(`${prefix}[`))
+    const seen = new Set(structural.map((finding) => `${finding.code}@${finding.path}`))
+    const extra = []
+    for (const finding of check.findings) {
+      if (finding.severity !== 'error' || finding.code === 'fingerprint_mismatch') continue
+      if (suppressed(finding.path)) continue
+      const key = `${finding.code}@${finding.path}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      extra.push({ ...finding, source: 'semantic' })
+    }
+    return extra
+  }
+
+  const upsert = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const loaded = load(cwd, initiative)
+    if (loaded.exists && !loaded.ok) return { ok: false, code: loaded.code, message: loaded.message }
+    const exists = loaded.exists === true
+    const fingerprintState = loaded.fingerprint ?? { matches: false, legacy: false, version: '' }
+    const current = exists ? loaded.record : emptyRecord(initiative, timestamp())
+    if (exists) {
+      if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: current.rev, message: `an edit of "${initiative}" needs the expectedRev it read (current rev ${current.rev})` }
+      if (input.expectedRev !== current.rev) return { ok: false, code: 'stale', currentRev: current.rev, message: `expected rev ${input.expectedRev}, the record is at rev ${current.rev}` }
+    } else if (input.expectedRev !== undefined && input.expectedRev !== null && input.expectedRev !== 0) {
+      return { ok: false, code: 'needs_revision', currentRev: 0, message: `"${initiative}" does not exist yet; create it without expectedRev or with 0` }
+    }
+    // A hand edit must be acknowledged, not silently blessed by the next write. A fingerprint
+    // written by a known earlier version is NOT a hand edit: it is recognised as legacy and
+    // this write migrates it (history action "migrate").
+    if (exists && fingerprintState.matches !== true && input.acceptHandEdit !== true) {
+      return {
+        ok: false,
+        code: 'fingerprint_mismatch',
+        currentRev: current.rev,
+        message: `"${initiative}" was edited outside analysis_upsert (semantic fingerprint mismatch). Inspect it, then pass acceptHandEdit: true to record the acknowledgement before any other edit.`,
+      }
+    }
+    const patch = input.patch === undefined ? {} : input.patch
+    if (!plainObject(patch)) return { ok: false, code: 'invalid_patch', message: 'patch must be an object' }
+    let merged
+    try {
+      merged = mergePatch(current, patch)
+    } catch (error) {
+      return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
+    }
+    // A trace row that omits `tasks` keeps the links it already has: updating a status or a
+    // process mapping must not erase the task -> evidence trace as a side effect.
+    if (Array.isArray(patch.trace)) {
+      const oldTasks = new Map()
+      for (const row of current.trace) {
+        const list = oldTasks.get(row.requirementId) ?? []
+        oldTasks.set(row.requirementId, [...list, ...row.tasks])
+      }
+      merged.trace = merged.trace.map((row) => {
+        if (row === null || typeof row !== 'object' || row.tasks !== undefined) return row
+        const inherited = oldTasks.get(row.requirementId)
+        return inherited === undefined ? row : { ...row, tasks: inherited }
+      })
+    }
+    const now = timestamp()
+    merged.id = initiative
+    merged.schemaVersion = SCHEMA_VERSION
+    merged.rev = current.rev + 1
+    merged.createdAt = exists ? current.createdAt || now : now
+    merged.updatedAt = now
+    merged.updatedBy = input.by === 'human' ? 'human' : 'agent'
+    merged.pendingImpacts = current.pendingImpacts
+    merged.history = current.history
+    if (input.human !== undefined) merged.human = input.human
+    const validation = validateStrict(merged)
+    if (!validation.ok) {
+      // Structural and SEMANTIC findings come back in one response. A semantic finding that
+      // sits inside a structurally broken subtree is suppressed: it is a cascade of the same
+      // defect, not independent information.
+      const findings = [...validation.findings, ...independentSemanticFindings(cwd, merged, validation.findings)]
+      return {
+        ok: false,
+        code: 'invalid_record',
+        currentRev: current.rev,
+        findings,
+        message: `"${initiative}" has ${findings.length} validation finding(s); first: ${findings[0].path}: ${findings[0].message}`,
+      }
+    }
+    let next
+    try {
+      next = normalizeRecord(merged, initiative)
+    } catch (error) {
+      return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
+    }
+    // CT-AUTHORITY: a new or edited requirement's basis is bound to the text it now carries, so a
+    // later edit that reuses the old source stops matching instead of inheriting an approval.
+    const changes = exists ? requirementChanges(current.requirements, next.requirements) : []
+    const editedRequirements = new Set(changes.map((change) => change.id))
+    for (let at = 0; at < next.requirements.length; at += 1) {
+      if (exists && !editedRequirements.has(next.requirements[at].id)) continue
+      next.requirements[at] = bindAuthority(next.requirements[at])
+    }
+    // CONTRACT REGISTERS (ARCH-MIGRATION-1 / B19): behaviour is the owner's promise and moves
+    // only through the change operation; implementation is internal and moves only through an
+    // invariant migration. A silent edit is refused by name.
+    if (exists) {
+      const before = new Map((current.contracts ?? []).map((entry) => [entry.id, entry]))
+      const after = new Map((next.contracts ?? []).map((entry) => [entry.id, entry]))
+      const mode = input.mode === 'change' ? 'change' : input.mode === 'invariant' ? 'invariant' : ''
+      for (const [id, entry] of after) {
+        const old = before.get(id)
+        const changed = old === undefined || ['name', 'between', 'change', 'description'].some((key) => JSON.stringify(old[key]) !== JSON.stringify(entry[key]))
+        if (!changed) continue
+        if (entry.register === 'behaviour' && mode !== 'change') {
+          return { ok: false, code: 'contract_register_change_required', message: 'contract "' + id + '" is in the behaviour register: change it through the change operation (mode change), not an upsert' }
+        }
+        if (entry.register === 'implementation' && mode !== 'invariant') {
+          return { ok: false, code: 'contract_register_migration_required', message: 'contract "' + id + '" is in the implementation register: version it with an invariant migration (mode invariant)' }
+        }
+      }
+      for (const id of before.keys()) {
+        if (after.has(id)) continue
+        const old = before.get(id)
+        if (old.register === 'behaviour' && mode !== 'change') return { ok: false, code: 'contract_register_change_required', message: 'contract "' + id + '" is in the behaviour register: removing it is a change, not an upsert' }
+      }
+    }
+
+    // goalId is a commitment, not a label: a linked record cannot be detached or relinked
+    // while it is ready/completed, because that would let goal completion skip the gate.
+    if (exists && current.goalId !== next.goalId) {
+      if (current.goalId !== '' && (current.status === 'ready' || current.status === 'completed') && patch.status !== 'completed') {
+        return {
+          ok: false,
+          code: 'goal_link_locked',
+          currentRev: current.rev,
+          message: `"${initiative}" is linked to goal "${current.goalId}" and is ${current.status}; complete it (or reopen it deliberately) before changing goalId.`,
+        }
+      }
+      if (current.goalId !== '') next.goalHistory = [...new Set([...next.goalHistory, current.goalId])].slice(-50)
+    }
+
+    // A semantic change on a ready/completed record is a mid-work change: record the impact
+    // immediately so the next delegation cannot silently use the old analysis. ADDED and
+    // REMOVED requirements count, not only an edited one; so do process/architecture/data/
+    // contract/invariant/decision/open-question edits and a moved designRef.
+    // CAPABILITY IS CHECKED AT THE WRITE, AGAINST THE STORED RECORD. A status-only patch carries
+    // every requirement, so comparing the patch would report a text change that did not happen.
+    const capabilityRefusal = requirementWriteRefusal(current, next.requirements, exists ? current.rev : 0)
+    if (capabilityRefusal !== undefined) return capabilityRefusal
+    // A DEFERRAL, WITHDRAWAL AND REPLACEMENT ARE DECISIONS (ARCH-STATUS-1). Checked here, at the
+    // one write path, so the tools, the commands and a script cannot differ.
+    const decisionRefusal = requirementDecisionRefusal(current, next.requirements, exists ? current.rev : 0)
+    if (decisionRefusal !== undefined) return decisionRefusal
+    // CT-INDEPENDENCE: a DIRECT transition to proven is the same proof as a close, written in the
+    // same revision. Without admissible proofRuns this refuses and the record is not written, even
+    // when the caller offered a waiver. A requirement that was already proven is not re-judged.
+    const proof = applyProofRuns(cwd, current, next, input.proofRuns, exists)
+    if (proof.ok === false) {
+      return { ...proof, ...(exists ? { currentRev: current.rev } : {}) }
+    }
+    // MOVING THE CRITERIA INVALIDATES THE PROOF. A proven requirement whose criterion set changed
+    // returns to unverified; the trace evidence stays as history, and a new admissible run must
+    // prove the new set (ARCH-STATUS-1).
+    if (exists) {
+      const previous = requirementMap(current.requirements)
+      for (const requirement of next.requirements) {
+        const before = previous.get(requirement.id)
+        if (before?.status !== 'proven' || requirement.status !== 'proven') continue
+        if (requirementCriteriaHash(before) === requirementCriteriaHash(requirement)) continue
+        requirement.status = 'unverified'
+        delete requirement.build
+        delete requirement.provenAt
+      }
+    }
+    for (const change of changes) {
+      if (change.kind !== 'removed') continue
+      const tracedTasks = current.trace
+        .filter((row) => row.requirementId === change.id)
+        .flatMap((row) => row.tasks)
+      if (tracedTasks.length > 0) {
+        return {
+          ok: false,
+          code: 'requirement_has_tasks',
+          currentRev: current.rev,
+          message: `requirement "${change.id}" still has ${tracedTasks.length} traced task(s); removing it would erase the task trace. Mark it rejected or deferred with a reason instead.`,
+        }
+      }
+    }
+    // Removing a task link from a ready record is the same kind of erasure as removing a
+    // requirement that still has tasks: refuse it, so task_close cannot be re-opened by
+    // rewriting the trace.
+    const oldTaskIds = new Set(current.trace.flatMap((row) => row.tasks.map((task) => task.taskId)))
+    for (const row of next.trace) for (const task of row.tasks) oldTaskIds.delete(task.taskId)
+    if (exists && oldTaskIds.size > 0) {
+      return {
+        ok: false,
+        code: 'trace_task_removal',
+        currentRev: current.rev,
+        message: `the trace still links task(s) ${[...oldTaskIds].join(', ')}; removing a task link from a ${current.status} record is refused. Update the requirement status or evidence instead.`,
+      }
+    }
+    const semanticImpacts = []
+    if (exists && (current.status === 'ready' || current.status === 'completed')) {
+      for (const change of changes) {
+        semanticImpacts.push({
+          kind: 'requirement',
+          requirementId: change.id,
+          change: `requirement "${change.id}" ${change.kind} in analysis_upsert`,
+          affected: affectedOf(current, { requirementId: change.id }),
+        })
+      }
+      if (architectureHash(current) !== architectureHash(next)) {
+        semanticImpacts.push({
+          kind: 'architecture',
+          requirementId: '',
+          change: 'semantic shape changed in analysis_upsert (process/business outcome/architecture/data/contracts/invariants/decisions/open questions/sizing)',
+          affected: affectedOf(current, { kind: 'architecture' }),
+        })
+      }
+    }
+    if (semanticImpacts.length > 0) {
+      for (const impact of semanticImpacts) {
+        next.pendingImpacts.push({
+          id: `impact-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+          at: now,
+          source: 'upsert',
+          kind: impact.kind,
+          requirementId: impact.requirementId,
+          targetId: '',
+          change: impact.change,
+          status: 'pending',
+          affected: impact.affected,
+        })
+      }
+      if (patch.status === undefined) next.status = 'draft'
+    }
+    if (input.resolveImpacts !== undefined) {
+      if (input.resolveImpacts === 'all') next.pendingImpacts = []
+      else if (Array.isArray(input.resolveImpacts)) {
+        const ids = new Set(asStringArray(input.resolveImpacts))
+        const known = new Set(next.pendingImpacts.map((impact) => impact.id))
+        const unknown = [...ids].filter((id) => !known.has(id))
+        if (unknown.length > 0) return { ok: false, code: 'unknown_impact', message: `no pending impact with id ${unknown.join(', ')}` }
+        next.pendingImpacts = next.pendingImpacts.filter((impact) => !ids.has(impact.id))
+      } else {
+        return { ok: false, code: 'invalid_resolve', message: "resolveImpacts must be 'all' or an array of impact ids" }
+      }
+    }
+    if (next.designRef !== null && next.designRef.at === '') next.designRef.at = now
+    next.fingerprint = fingerprintOf(next)
+    const readiness = checkRecord(next, { fingerprintMatches: true })
+    const completion = completionOf(next, readiness)
+    if (next.status === 'ready' && !readiness.ok) {
+      return { ok: false, code: 'analysis_incomplete', currentRev: current.rev, findings: readiness.findings, message: `"${initiative}" cannot be ready: ${readiness.errors} error(s), first: ${readiness.findings.find((finding) => finding.severity === 'error')?.message ?? 'unknown'}` }
+    }
+    if (next.status === 'completed' && !completion.ok) {
+      return { ok: false, code: 'completion_blocked', currentRev: current.rev, findings: [...readiness.findings, ...completion.findings], message: `"${initiative}" cannot be completed: ${completion.findings.find((finding) => finding.severity === 'error')?.message ?? completion.message}` }
+    }
+    const migrating = exists && fingerprintState.legacy === true
+    const proofNote = proof.proven === undefined || proof.proven.length === 0 ? '' : `; proven: ${proof.proven.join(', ')}`
+    next.history = [...next.history, {
+      revision: next.rev,
+      at: now,
+      editedBy: next.updatedBy,
+      action: migrating ? 'migrate' : (exists ? 'upsert' : 'create'),
+      status: next.status,
+      summary: (migrating
+        ? `migrated the ${fingerprintState.version} semantic fingerprint to the current schema${semanticImpacts.length > 0 ? `; impacts: ${semanticImpacts.length}` : ''}`
+        : (input.acceptHandEdit === true
+          ? 'accepted a hand edit'
+          : (changes.length > 0
+            ? `requirements: ${changes.map((change) => `${change.id} ${change.kind}`).join(', ')}${semanticImpacts.length > 0 ? `; impacts: ${semanticImpacts.length}` : ''}`
+            : (semanticImpacts.length > 0 ? `impacts: ${semanticImpacts.length}` : '')))) + proofNote,
+    }].slice(-historyLimit)
+    write(loaded.path, next)
+    return {
+      ok: true,
+      created: !exists,
+      rev: next.rev,
+      record: next,
+      readiness: checkRecord(next, { fingerprintMatches: true }),
+      check: checkRecord(next, { fingerprintMatches: true }),
+      completion: completionOf(next, checkRecord(next, { fingerprintMatches: true })),
+    }
+  }
+
+
+  /** Requirements that are neither a draft nor auto-archived: the only ones a plan counts. */
+  const activeRequirements = (record) => (record.requirements ?? []).filter((requirement) => requirement.draft !== true && requirement.archivedAt === undefined)
+
+  /**
+   * The intake: one owner message becomes a DRAFT requirement with the verbatim quote. A draft
+   * is a flag on the record, not a status, so every existing gate keeps its status vocabulary.
+   */
+  const draftRequirement = (cwd, input = {}) => {
+    const quote = asString(input.quote).trim()
+    if (quote === '') return { ok: false, code: 'intake_quote_required', message: 'a draft requirement needs the owner\'s verbatim quote; quote is empty' }
+    const initiative = normalizedInitiative(input.initiative)
+    const loaded = load(cwd, initiative)
+    if (!loaded.exists || !loaded.ok) return { ok: false, code: 'analysis_required', message: 'write the Analysis Record first with analysis_upsert' }
+    const text = asString(input.text).trim()
+    if (text === '') return { ok: false, code: 'intake_text_required', message: 'a draft requirement needs the owner\'s message text' }
+    const current = loaded.record
+    const wanted = asString(input.id).trim()
+    const id = wanted !== '' ? wanted : 'REQ-' + String(current.requirements.length + 1).padStart(3, '0')
+    if (current.requirements.some((requirement) => requirement.id === id)) return { ok: false, code: 'intake_id_exists', message: 'requirement ' + id + ' already exists' }
+    const now = timestamp()
+    // CT-AUTHORITY: the draft carries the basis it was taken from. Without one it is the agent's
+    // proposal quoting the owner - readable, never an approval on its own.
+    const basis = plainObject(input.source) ? { by: 'owner', quote, ...input.source } : { by: 'owner', quote, kind: 'proposal' }
+    const requirement = { id, kind: 'FR', text, acceptance: [], status: 'unverified', source: basis, draft: true, updatedAt: now }
+    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements: [...current.requirements, requirement] }, human: input.human })
+  }
+
+  /** Confirmation: one operation removes the draft flag, keeps the quote, and lets the mirror run. */
+  const confirmRequirement = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const id = asString(input.id).trim()
+    if (id === '') return { ok: false, code: 'intake_id_required', message: 'confirm needs the draft requirement id' }
+    const loaded = load(cwd, initiative)
+    if (!loaded.exists || !loaded.ok) return { ok: false, code: 'analysis_required', message: 'the Analysis Record does not exist' }
+    const current = loaded.record
+    const draft = current.requirements.find((requirement) => requirement.id === id)
+    if (draft === undefined) return { ok: false, code: 'intake_requirement_missing', message: 'requirement ' + id + ' does not exist' }
+    if (draft.draft !== true) return { ok: false, code: 'intake_not_draft', message: 'requirement ' + id + ' is not a draft' }
+    const now = timestamp()
+    const approvalMessage = plainObject(input.approval) && plainObject(input.approval.message) ? input.approval.message : undefined
+    const requirements = current.requirements.map((requirement) => {
+      if (requirement.id !== id) return requirement
+      const next = { ...requirement, draft: false, updatedAt: now }
+      // AN APPROVAL OF A PROPOSAL IS A SEPARATE OWNER MESSAGE, BOUND TO THIS TEXT (CT-AUTHORITY).
+      // It is attached here, not inferred from the edit; the agent stays the author.
+      if (asString(requirement.source?.kind) === 'proposal' && approvalMessage !== undefined) {
+        next.source = { ...requirement.source, approval: { message: approvalMessage, specHash: requirementBasisHash(requirement) } }
+      }
+      return next
+    })
+    // CONFIRMATION NEEDS A BASIS THE RECORD CAN CHECK. A proposal without a resolvable approval, a
+    // message the history cannot resolve, a document whose bytes moved: the draft stays a draft.
+    const target = requirements.find((requirement) => requirement.id === id)
+    const authority = authorityOf(target, { cwd, resolveMessage: (row, message) => resolveAuthorityMessage(cwd, row, message) })
+    if (authority.approved !== true) {
+      return { ok: false, code: 'authority_required', message: `requirement "${id}" stays a draft: its basis is not an approval (${authority.code}). Record the owner's message, the document with its sha256 and section, or an approval bound to this text and its criteria` }
+    }
+    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements }, human: input.human })
+  }
+
+  /**
+   * Auto-archive: a planned requirement that did not move for REQUIREMENT_ARCHIVE_DAYS is marked
+   * archivedAt/archiveReason. The status stays planned and the row stays in the record, so the
+   * history and the REQ mirror keep it; proven, violated, drafts and fresh rows are untouched.
+   */
+  const archiveStale = (cwd, now = new Date()) => {
+    const cutoff = new Date(now.getTime() - REQUIREMENT_ARCHIVE_DAYS * 86400000).toISOString()
+    const archived = []
+    const dir = storeDir(cwd)
+    if (!existsSync(dir)) return { ok: true, archived, records: 0 }
+    for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {
+      const initiative = name.slice(0, -'.json'.length)
+      const loaded = load(cwd, initiative)
+      if (!loaded.exists || !loaded.ok) continue
+      const current = loaded.record
+      let changed = false
+      const requirements = current.requirements.map((requirement) => {
+        if (requirement.status !== 'planned' || requirement.draft === true || requirement.archivedAt !== undefined) return requirement
+        const moved = requirement.updatedAt ?? current.updatedAt
+        if (typeof moved !== 'string' || moved >= cutoff) return requirement
+        changed = true
+        const reason = 'автоархив: planned без движения с ' + moved + ' (порог ' + REQUIREMENT_ARCHIVE_DAYS + ' дней)'
+        archived.push({ initiative, id: requirement.id, at: now.toISOString(), reason })
+        return { ...requirement, archivedAt: now.toISOString(), archiveReason: reason }
+      })
+      if (changed) upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements } })
+    }
+    return { ok: true, archived, records: archived.length }
+  }
+
+
+  /** One clarity observation: an address and the owner's verbatim quote; no record is edited. */
+  const claritySignal = (cwd, input = {}) => {
+    const address = asString(input.address).trim()
+    if (address === '') return { ok: false, code: 'clarity_address_required', message: 'clarity needs the record address (file path or requirement id)' }
+    const quote = asString(input.quote).trim()
+    if (quote === '') return { ok: false, code: 'clarity_quote_required', message: 'clarity needs the owner\'s verbatim quote; the signal is an observation, not a summary' }
+    const event = { at: timestamp(), kind: 'clarity', address, quote, by: asString(input.by) || 'owner' }
+    mkdirSync(join(cwd, 'state'), { recursive: true })
+    appendFileSync(join(cwd, CLARITY_JOURNAL), JSON.stringify(event) + '\n')
+    return { ok: true, event }
+  }
+
+  const check = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const loaded = load(cwd, initiative)
+    if (!loaded.ok) return { ok: false, code: loaded.code, message: loaded.message }
+    if (!loaded.exists) return { ok: false, code: 'analysis_required', message: `no Analysis Record "${initiative}" in ${storeDir(cwd)}` }
+    const described = describe(loaded.record)
+    const forCompletion = input.forCompletion === true
+    const findings = forCompletion ? [...described.check.findings, ...described.completion.findings] : described.check.findings
+    return {
+      ok: forCompletion ? described.completion.ok : described.check.ok,
+      initiative,
+      rev: described.rev,
+      status: described.status,
+      fingerprintMatches: described.fingerprintMatches,
+      stale: described.stale,
+      findings,
+      readiness: described.check,
+      check: described.check,
+      completion: described.completion,
+    }
+  }
+
+  const impact = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const loaded = load(cwd, initiative)
+    if (!loaded.ok) return { ok: false, code: loaded.code === 'malformed' ? 'analysis_required' : loaded.code, message: loaded.message }
+    if (!loaded.exists) return { ok: false, code: 'analysis_required', message: `no Analysis Record "${initiative}" to receive an impact` }
+    const record = loaded.record
+    const fingerprintState = loaded.fingerprint ?? { matches: false }
+    if (fingerprintState.matches !== true) return { ok: false, code: 'fingerprint_mismatch', currentRev: record.rev, message: `the Analysis Record "${initiative}" was edited outside analysis_upsert; repair it before recording an impact` }
+    if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: record.rev, message: `analysis_impact needs the expectedRev it read (current rev ${record.rev})` }
+    if (input.expectedRev !== record.rev) return { ok: false, code: 'stale', currentRev: record.rev, message: `expected rev ${input.expectedRev}, the record is at rev ${record.rev}` }
+    const change = asString(input.change)
+    if (change === '') return { ok: false, code: 'needs_change', message: 'analysis_impact needs the change it is asking about' }
+    const kind = asString(input.kind) || 'requirement'
+    if (!['requirement', 'process', 'component', 'contract', 'data', 'invariant', 'architecture', 'design'].includes(kind)) {
+      return { ok: false, code: 'invalid_kind', message: `kind must be requirement, process, component, contract, data, invariant, architecture or design; got ${JSON.stringify(kind)}` }
+    }
+    const requirementId = asString(input.requirementId)
+    if (requirementId !== '' && !record.requirements.some((requirement) => requirement.id === requirementId)) {
+      return { ok: false, code: 'analysis_required', message: `the record has no requirement "${requirementId}"` }
+    }
+    const targetId = asString(input.targetId)
+    const affected = affectedOf(record, { kind, requirementId, targetId })
+    const now = timestamp()
+    const next = JSON.parse(JSON.stringify(record))
+    next.rev = record.rev + 1
+    next.updatedAt = now
+    next.updatedBy = 'agent'
+    next.status = record.status === 'ready' || record.status === 'completed' ? 'draft' : record.status
+    const entry = {
+      id: `impact-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      at: now,
+      source: 'analysis_impact',
+      kind,
+      requirementId,
+      targetId,
+      change,
+      status: 'pending',
+      affected,
+    }
+    next.pendingImpacts = [...record.pendingImpacts, entry]
+    next.fingerprint = fingerprintOf(next)
+    next.history = [...record.history, {
+      revision: next.rev,
+      at: now,
+      editedBy: 'agent',
+      action: 'impact',
+      status: next.status,
+      summary: change,
+    }].slice(-historyLimit)
+    write(loaded.path, next)
+    return {
+      ok: true,
+      code: 'analysis_stale',
+      stale: true,
+      initiative,
+      rev: next.rev,
+      impactId: entry.id,
+      affected,
+      status: next.status,
+      message: `"${initiative}" is stale after: ${change}; affected requirement(s): ${affected.requirementIds.join(', ') || 'all'}. Update the record and resolve the impact before delegating again.`,
+    }
+  }
+
+  const linkTask = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const taskId = asString(input.taskId)
+    const requirementIds = asStringArray(input.requirementIds)
+    if (taskId === '') return { ok: false, code: 'invalid_task', message: 'linkTask needs a taskId' }
+    if (requirementIds.length === 0) return { ok: false, code: 'analysis_required', message: 'linkTask needs at least one requirementId' }
+    const loaded = load(cwd, initiative)
+    if (!loaded.ok) return { ok: false, code: loaded.code, message: loaded.message }
+    if (!loaded.exists) return { ok: false, code: 'analysis_required', message: `no Analysis Record "${initiative}" to trace the task on` }
+    const record = loaded.record
+    if (Number.isSafeInteger(input.expectedRev) && input.expectedRev !== record.rev) {
+      return { ok: false, code: 'stale', currentRev: record.rev, message: `linkTask read rev ${input.expectedRev}, the record is at rev ${record.rev}` }
+    }
+    const fingerprintState = loaded.fingerprint ?? { matches: false }
+    if (fingerprintState.matches !== true) return { ok: false, code: 'analysis_stale', message: `the Analysis Record "${initiative}" no longer matches its semantic fingerprint` }
+    if (loaded.ambiguousOwnership === true) {
+      return { ok: false, code: 'analysis_stale', message: `the Analysis Record "${initiative}" has unresolved legacy data ownership; resolve data[].ownerComponentId to one owner before linking a task` }
+    }
+    if (record.pendingImpacts.length > 0) return { ok: false, code: 'analysis_stale', message: `the Analysis Record "${initiative}" has ${record.pendingImpacts.length} unresolved impact(s)` }
+    if (record.status !== 'ready') return { ok: false, code: 'analysis_required', message: `the Analysis Record "${initiative}" is ${record.status}, not ready` }
+    const unavailable = requirementIds.filter((id) => {
+      const status = record.requirements.find((requirement) => requirement.id === id)?.status
+      return CLOSED_REQUIREMENT_STATUSES.has(status)
+    })
+    if (unavailable.length > 0) return { ok: false, code: 'analysis_required', message: `requirement ${unavailable.join(', ')} is closed by a recorded decision (deferred/withdrawn/superseded/rejected); reopen it before starting work` }
+    const missing = requirementIds.filter((id) => !record.trace.some((row) => row.requirementId === id))
+    if (missing.length > 0) return { ok: false, code: 'unresolved_trace', message: `the record has no trace row for ${missing.join(', ')}; update the trace before delegating` }
+    const next = JSON.parse(JSON.stringify(record))
+    const now = timestamp()
+    for (const row of next.trace) {
+      if (!requirementIds.includes(row.requirementId)) continue
+      if (!row.tasks.some((task) => task.taskId === taskId)) {
+        row.tasks.push({ taskId, role: asString(input.role), at: now, evidence: [] })
+      }
+    }
+    next.rev = record.rev + 1
+    next.updatedAt = now
+    next.updatedBy = 'agent'
+    // Linking a task is trace-only and moves no semantic bytes, so the stored fingerprint is
+    // left exactly as written. Re-sealing it here would silently "migrate" a recognised legacy
+    // record as a side effect of an operational link; semantic writes do that explicitly.
+    next.history = [...record.history, {
+      revision: next.rev,
+      at: now,
+      editedBy: 'agent',
+      action: 'link_task',
+      status: next.status,
+      summary: `${taskId} -> ${requirementIds.join(', ')}`,
+    }].slice(-historyLimit)
+    write(loaded.path, next)
+    return { ok: true, rev: next.rev, linked: requirementIds, taskId }
+  }
+
+  /** Every record plus the raw text of the ones that could not be parsed. */
+  const loadAll = (cwd) => {
+    const path = storeDir(cwd)
+    if (!existsSync(path)) return { records: [], malformed: [] }
+    const records = []
+    const malformed = []
+    for (const name of readdirSync(path).filter((entry) => entry.endsWith('.json')).sort()) {
+      const initiative = name.slice(0, -'.json'.length)
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) continue
+      const loaded = load(cwd, initiative)
+      if (loaded.exists !== true) continue
+      if (loaded.ok === true) {
+        records.push({ initiative, record: loaded.record, fingerprint: loaded.fingerprint, ambiguousOwnership: loaded.ambiguousOwnership })
+        continue
+      }
+      let text = ''
+      try { text = readFileSync(loaded.path, 'utf8') } catch { text = '' }
+      malformed.push({ initiative, path: loaded.path, code: loaded.code, message: loaded.message, text })
+    }
+    return { records, malformed }
+  }
+
+  /**
+   * The evidence debt: every requirement that still owes proof, oldest first, and the most
+   * recent closed task the trace names (when the caller passed `closedTaskIds`). This is the
+   * ONE place the number is derived: the delegation gate, the state projections and the panel
+   * read this response and never recount.
+   *
+   * DEBT (ARCH-STATUS-1) = unverified (including the legacy `planned`) + violated + deferred
+   * whose expiresAt has passed. Excluded: proven, withdrawn, superseded, rejected and tier
+   * `backlog`, plus a deferral whose deadline is still in the future. A deferral is VISIBLE at
+   * all times; expiry returns it to the count without another write.
+   */
+  const debt = (cwd, input = {}) => {
+    const { records } = loadAll(cwd)
+    const items = []
+    const nowMs = Date.now()
+    let nextExpiryMs = null
+    for (const { initiative, record } of records) {
+      for (const [rank, requirement] of record.requirements.entries()) {
+        // A DRAFT IS NOT OWED YET: the intake writes it for the owner to confirm, and the
+        // projections promise it is not in the plan, the debt or the gates. Counting its
+        // unverified status as debt made a fresh intake look like a regression.
+        if (requirement.draft === true) continue
+        if (tierOf(requirement) === 'backlog') continue
+        const status = requirement.status
+        let owed = false
+        if (status === 'deferred') {
+          const expires = Date.parse(asString(requirement.expiresAt))
+          if (Number.isNaN(expires) || expires <= nowMs) owed = true
+          else if (nextExpiryMs === null || expires < nextExpiryMs) nextExpiryMs = expires
+        } else if (OPEN_REQUIREMENT_STATUSES.has(status) || status === 'violated') {
+          owed = true
+        }
+        if (!owed) continue
+        items.push({
+          initiative,
+          requirementId: requirement.id,
+          text: requirement.text,
+          createdAt: record.createdAt,
+          status,
+          tier: tierOf(requirement),
+          ...(asString(requirement.expiresAt) === '' ? {} : { expiresAt: asString(requirement.expiresAt) }),
+          rank,
+        })
+      }
+    }
+    // Oldest first; a record's requirements share its createdAt, so the record order is the
+    // deterministic tie-break and the age is the record's own stored date, never a computed one.
+    items.sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt))
+      || left.initiative.localeCompare(right.initiative)
+      || left.rank - right.rank)
+    for (const item of items) delete item.rank
+
+    const closed = new Set(asStringArray(input.closedTaskIds))
+    let lastTracedClosure = null
+    if (closed.size > 0) {
+      for (const { initiative, record } of records) {
+        for (const row of record.trace) {
+          const requirement = record.requirements.find((entry) => entry.id === row.requirementId)
+          for (const task of row.tasks) {
+            if (!closed.has(task.taskId)) continue
+            const candidate = {
+              taskId: task.taskId,
+              initiative,
+              requirementId: row.requirementId,
+              at: task.at,
+              proved: row.status === 'proven' && requirement?.status === 'proven' && task.evidence.length > 0,
+            }
+            if (lastTracedClosure === null || String(candidate.at).localeCompare(String(lastTracedClosure.at)) > 0) {
+              lastTracedClosure = candidate
+            }
+          }
+        }
+      }
+    }
+    return {
+      ok: true,
+      count: items.length,
+      threshold: DEBT_THRESHOLD,
+      items,
+      lastTracedClosure,
+      // The next deadline at which the number changes without a write. The projection owner
+      // schedules one refresh at that instant and none in between.
+      nextExpiry: nextExpiryMs === null ? null : new Date(nextExpiryMs).toISOString(),
+    }
+  }
+
+  /**
+   * The deterministic fingerprint of the bytes a case names: its surface files, sorted.
+   *
+   * This is the EXISTING tree fingerprint the case library already records (and the
+   * independence gate already compares with the workspace). The build/start event with the
+   * hash of the build actually running arrives with ARCH-DRIFT-1 (B2); until then the evidence
+   * names `kind: 'tree'` and this hash, not an invented source.
+   */
+  // THE COMPONENT MAY BE A DIRECTORY (CT-SURFACE): the tree hash is the case library's rule, so a
+  // change under `plugins/analysis/` invalidates the run exactly as that library says it does.
+  const fileHashOf = (cwd, path) => surfaceHashOf(cwd, path)
+
+  const treeBuildOf = (caseRecord, artifact) => {
+    // THE RUN'S OWN MEASUREMENT WINS (B10): the saved build or the complete set of hashes
+    // recorded in run.json at the moment the command executed, not the case's later view of
+    // them. A run with an incomplete surface list is unknown here, so the LEGACY case-level
+    // fallbacks below still belong to the analysis record alone.
+    const measuredRun = runFingerprint(artifact)
+    if (measuredRun !== null) {
+      // THE EVIDENCE SHAPE IS build:{kind,hash}. A tree keeps the run's testHash and surface
+      // files only for the caller's drift comparison; admitCloseRuns writes kind and hash into
+      // the record, never the helper's whole object.
+      return measuredRun.kind === 'tree'
+        ? { kind: 'tree', hash: measuredRun.hash, testHash: measuredRun.testHash, surfaceFiles: measuredRun.surfaceFiles }
+        : { kind: 'build', hash: measuredRun.hash }
+    }
+    const surfaces = (Array.isArray(caseRecord?.surfaceFiles) ? caseRecord.surfaceFiles : [])
+      .filter((entry) => plainObject(entry) && asString(entry.path) !== '' && asString(entry.sha256) !== '')
+      .map((entry) => ({ path: asString(entry.path), sha256: asString(entry.sha256) }))
+      .sort((left, right) => left.path.localeCompare(right.path))
+    if (surfaces.length > 0) {
+      return { kind: 'tree', hash: createHash('sha256').update(JSON.stringify(surfaces)).digest('hex') }
+    }
+    const testHash = asString(caseRecord?.testHash)
+    if (testHash === '') return undefined
+    return { kind: 'tree', hash: createHash('sha256').update(testHash).digest('hex') }
+  }
+
+  const caseRecordOf = (cwd, caseId) => {
+    try {
+      const parsed = JSON.parse(readFileSync(resolve(cwd, 'docs', 'cases', `${caseId}.json`), 'utf8'))
+      return plainObject(parsed) ? parsed : null
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Which run references a close may write as evidence for one requirement.
+   *
+   * A run is ADMISSIBLE when its case is active (a retired or quarantined case gives no new
+   * evidence), belongs to this task, names a CURRENT criterion of the requirement, and the
+   * run the case records is a passing green run whose artifact on disk agrees. A case that is
+   * about this requirement but names no current criterion is a REFUSAL, not a skip: that is
+   * the link the owner must repair (AC-4).
+   */
+  const admitCloseRuns = (cwd, { requirement, taskId, runs, requireIndependent = false, implementerPreset = '', siblingCriteria = new Set() }) => {
+    const current = new Set(criteriaOf(requirement).map((criterion) => criterion.id))
+    const entries = []
+    const seen = new Set()
+    // THE PROVENANCE VERDICT COMES FROM THE CASE LIBRARY, NEVER FROM THIS RECORD. `config.independence`
+    // is the seam the adapter fills with `cases.runVerdict(cwd, {taskId, caseId, runId})`; the rule
+    // lives in plugins/test-cases/lib/acceptance.mjs, and a composition without it answers "unknown",
+    // which is not an independent run.
+    const verdicts = new Map()
+    const verdictOf = (caseId, runId) => {
+      const key = `${caseId}|${runId}`
+      if (verdicts.has(key)) return verdicts.get(key)
+      let verdict
+      if (typeof config.independence === 'function') {
+        try {
+          verdict = config.independence(cwd, { taskId, caseId, runId, ...(implementerPreset === '' ? {} : { implementerPreset }) })
+        } catch {
+          verdict = undefined
+        }
+      }
+      const answer = plainObject(verdict) && verdict.ok !== false
+        ? verdict
+        : { ok: true, independent: false, code: 'independent_evidence_required' }
+      verdicts.set(key, answer)
+      return answer
+    }
+    for (const run of Array.isArray(runs) ? runs : []) {
+      if (!plainObject(run)) continue
+      const caseId = asString(run.caseId)
+      const runId = asString(run.runId)
+      if (caseId === '' || runId === '') continue
+      const caseRecord = caseRecordOf(cwd, caseId)
+      if (caseRecord === null || asString(caseRecord.id) !== caseId) continue
+      if (!ACTIVE_CASE_STATUSES.has(asString(caseRecord.status))) continue
+      const criterionId = asString(caseRecord.criterionId)
+      // THE CASE MEASURED THE CRITERIA, NOT THE CALLER. coveredCriterionIds is what the case
+      // record declares; a caller-supplied set cannot widen a one-criterion case to a proof.
+      const measured = Array.isArray(caseRecord.coveredCriterionIds)
+        ? asStringArray(caseRecord.coveredCriterionIds)
+        : criterionId === '' ? [] : [criterionId]
+      const covered = measured.length > 0 ? measured : criterionId === '' ? [] : [criterionId]
+      const namesThisRequirement = current.has(criterionId) || covered.some((id) => current.has(id))
+      const linkedTask = asString(caseRecord.linkedTaskId)
+      // THE CASE MAY NAME THE REQUIREMENT'S CRITERION IN coveredCriterionIds while its primary
+      // criterionId belongs to another requirement. criterionId stays the first for old readers;
+      // any named covered criterion admits the run (the taskboard already reads both fields).
+      if (!namesThisRequirement) {
+        // A CASE LINKED TO THIS TASK MAY PROVE A SIBLING REQUIREMENT. One task is often traced to
+        // several requirements, and its close carries one run per requirement; the run for R-2
+        // names no R-1 criterion and is not a broken link. Skip it here and let R-2's own run prove
+        // R-2; refuse only a case that names no criterion of ANY requirement of this task.
+        if (linkedTask !== taskId) continue
+        return {
+          entries,
+          fatal: {
+            ok: false,
+            code: 'case_criterion_required',
+            message: `case "${caseId}" names no current criterion of requirement "${requirement.id}" (current: ${[...current].join(', ')}); a case that is not linked to a criterion cannot write evidence`,
+          },
+          provenEntry: null,
+        }
+      }
+      if (linkedTask !== '' && linkedTask !== taskId) continue
+      const runRow = (Array.isArray(caseRecord.runs) ? caseRecord.runs : [])
+        .find((entry) => plainObject(entry) && asString(entry.runId) === runId)
+      if (runRow === undefined || asString(runRow.mode) !== 'green') continue
+      let artifact
+      try {
+        artifact = JSON.parse(readFileSync(resolve(cwd, 'docs', 'cases', 'runs', caseId, runId, 'run.json'), 'utf8'))
+      } catch {
+        continue
+      }
+      if (!plainObject(artifact) || asString(artifact.runId) !== runId) continue
+      const finishedAt = asString(artifact.at) || asString(runRow.at)
+      if (finishedAt === '' || Number.isNaN(Date.parse(finishedAt))) continue
+      const build = treeBuildOf(caseRecord, artifact)
+      // THE BYTES MUST STILL BE THE ONES THE RUN MEASURED. A code or test file that changed
+      // between the run and the close makes the evidence inadmissible instead of silently green.
+      if (build !== undefined && Array.isArray(build.surfaceFiles)) {
+        const drifted = build.testHash === undefined || build.testHash === null
+          || build.surfaceFiles.some((entry) => fileHashOf(cwd, entry.path) !== entry.sha256)
+        if (drifted) {
+          return { entries, fatal: { ok: false, code: 'evidence_drift', message: `case "${caseId}" run "${runId}" measures bytes that changed before this close; re-run the case against the current tree` }, provenEntry: null, violatedEntry: null }
+        }
+      }
+      if (artifact.exitCode !== 0 || artifact.passed !== true) {
+        // A live green-mode run that FAILED is a measured refusal of the criterion: it makes the
+        // requirement violated, never proven and never a silent skip.
+        if (namesThisRequirement && build !== undefined) {
+          entries.push({ caseRecord, evidence: { runId, build: { kind: build.kind, hash: build.hash }, finishedAt, exitCode: artifact.exitCode, caseId, coveredCriterionIds: covered } })
+        }
+        continue
+      }
+      if (build === undefined) continue
+      // SELF-CHECK AND UNKNOWN PROVENANCE ARE NOT EVIDENCE (CT-INDEPENDENCE). Such a run is not
+      // written to the trace at all, so it cannot prove the requirement later either.
+      if (requireIndependent && verdictOf(caseId, runId).independent !== true) continue
+      const key = `${caseId}|${runId}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      entries.push({
+        caseRecord,
+        evidence: {
+          runId,
+          build: { kind: build.kind, hash: build.hash },
+          finishedAt,
+          exitCode: 0,
+          caseId,
+          coveredCriterionIds: covered,
+        },
+      })
+    }
+    // ONE run must cover EVERY current criterion, and its case must carry the control refusal
+    // measured on the previous version. Two partial runs never add up to a proof.
+    const provenEntry = entries.find((entry) => {
+      if (entry.evidence.exitCode !== 0) return false
+      const covered = new Set(entry.evidence.coveredCriterionIds)
+      if (![...current].every((id) => covered.has(id))) return false
+      if (!plainObject(entry.caseRecord.redFirst)) return false
+      // A PROOF NEEDS A BASIS THE RECORD CAN ACT ON (CT-AUTHORITY): an independent run over an
+      // unapproved proposal proves nothing, and a legacy quote stays unknown authorship.
+      if (requireIndependent && authorityOf(requirement, { cwd, resolveMessage: (row, message) => resolveAuthorityMessage(cwd, row, message) }).approved !== true) return false
+      return true
+    }) ?? null
+    const violatedEntry = entries.find((entry) => entry.evidence.exitCode !== 0) ?? null
+    return { entries, fatal: undefined, provenEntry, violatedEntry }
+  }
+
+  /** Push one admitted evidence object onto the trace task that carries the requirement, once. */
+  const attachEvidence = (record, requirementId, taskId, evidence) => {
+    for (const row of record.trace) {
+      if (row.requirementId !== requirementId) continue
+      for (const task of row.tasks) {
+        if (task.taskId !== taskId) continue
+        const duplicate = task.evidence.some((existing) => plainObject(existing)
+          && asString(existing.caseId) === asString(evidence.caseId)
+          && asString(existing.runId) === asString(evidence.runId))
+        if (!duplicate) task.evidence.push(evidence)
+      }
+    }
+  }
+
+  /**
+   * CT-INDEPENDENCE: the direct door. `analysis_upsert` may move a requirement to proven only with
+   * `proofRuns: [{requirementId, taskId, caseId, runId}]` that pass the SAME admission a close
+   * passes - an admissible independent run with its control refusal on the wrong product, covering
+   * every current criterion, on a task already traced to the requirement. The evidence and the
+   * status are written in the one revision. Anything else is `independent_evidence_required` and
+   * no byte of the record changes; a waiver cannot carry this transition.
+   */
+  const applyProofRuns = (cwd, current, next, refs, exists) => {
+    const previous = requirementMap(current.requirements)
+    const transitions = next.requirements.filter((requirement) => requirement.status === 'proven'
+      && (!exists || previous.get(requirement.id)?.status !== 'proven'))
+    if (transitions.length === 0) return { ok: true, proven: [] }
+    const list = Array.isArray(refs) ? refs.filter((entry) => plainObject(entry)) : []
+    const chosen = []
+    for (const requirement of transitions) {
+      const wanted = list.filter((entry) => asString(entry.requirementId) === requirement.id)
+      if (wanted.length === 0) {
+        return { ok: false, code: 'independent_evidence_required', message: `requirement "${requirement.id}" cannot be marked proven by this write: pass proofRuns [{requirementId, taskId, caseId, runId}] naming an independent measured run; a status alone is not evidence` }
+      }
+      let picked
+      for (const ref of wanted) {
+        const taskId = asString(ref.taskId)
+        const traced = next.trace.some((row) => row.requirementId === requirement.id && row.tasks.some((task) => task.taskId === taskId))
+        if (taskId === '' || !traced) {
+          return { ok: false, code: 'independent_evidence_required', message: `proof run ${asString(ref.caseId)}/${asString(ref.runId)} for "${requirement.id}" names task "${taskId}", which is not traced to that requirement; attach the task first` }
+        }
+        const admitted = admitCloseRuns(cwd, { requirement, taskId, runs: [{ caseId: ref.caseId, runId: ref.runId }], requireIndependent: true })
+        if (admitted.fatal !== undefined) return admitted.fatal
+        if (admitted.provenEntry !== null) {
+          picked = { taskId, entry: admitted.provenEntry }
+          break
+        }
+      }
+      if (picked === undefined) {
+        return { ok: false, code: 'independent_evidence_required', message: `requirement "${requirement.id}" cannot be marked proven: no proofRun is an independent measured green run with its control refusal on the wrong product, covering every current criterion; self-check and unknown provenance are not evidence` }
+      }
+      chosen.push({ requirement, ...picked })
+    }
+    for (const { requirement, taskId, entry } of chosen) {
+      attachEvidence(next, requirement.id, taskId, entry.evidence)
+      requirement.status = 'proven'
+      requirement.build = { ...entry.evidence.build }
+      requirement.provenAt = entry.evidence.finishedAt
+      requirement.criteriaHash = requirementCriteriaHash(requirement)
+      for (const row of next.trace) if (row.requirementId === requirement.id) row.status = 'proven'
+    }
+    return { ok: true, proven: chosen.map((entry) => entry.requirement.id) }
+  }
+
+  /**
+   * Write the evidence a close carries into trace[].tasks[].evidence — the ONLY writer of that
+   * field (ARCH-EVIDENCE-1). The taskboard passes run references, never text; a run it cannot
+   * admit is not written and proves nothing, and a case with no link to a current criterion
+   * refuses the close. A repeat is idempotent by (requirement, task, caseId, runId).
+   *
+   * `dryRun: true` answers the same refusals without writing, so the board can ask before it
+   * changes a row and a refused close writes nothing.
+   */
+  const recordEvidence = (cwd, input = {}) => {
+    const taskId = asString(input.taskId)
+    if (taskId === '') return { ok: false, code: 'invalid_task', message: 'recordEvidence needs the task id whose close carries the runs' }
+    const runs = Array.isArray(input.runs) ? input.runs.filter((run) => plainObject(run)) : []
+    if (runs.length === 0) return { ok: true, written: 0, proven: [], entries: [], dryRun: input.dryRun === true }
+    const dryRun = input.dryRun === true
+    const { records, malformed } = loadAll(cwd)
+    for (const entry of malformed) {
+      if (!entry.text.includes(taskId)) continue
+      return { ok: false, code: 'analysis_stale', message: `task "${taskId}" may be traced in the unreadable record "${entry.initiative}" (${entry.code}); repair the record before writing evidence` }
+    }
+    const written = []
+    const proven = []
+    const violated = []
+    for (const { initiative, record, fingerprint } of records) {
+      const targets = []
+      record.trace.forEach((row, rowAt) => row.tasks.forEach((task, taskAt) => {
+        if (task.taskId === taskId) targets.push({ rowAt, taskAt })
+      }))
+      if (targets.length === 0) continue
+      if (fingerprint?.matches !== true) {
+        return { ok: false, code: 'analysis_stale', message: `task "${taskId}" is traced to "${initiative}", whose record was edited outside analysis_upsert; repair it before writing evidence` }
+      }
+      const next = JSON.parse(JSON.stringify(record))
+      let changed = false
+      const siblingCriteria = new Set()
+      for (const row of next.trace) {
+        if (!Array.isArray(row.tasks) || !row.tasks.some((entry) => entry.taskId === taskId)) continue
+        const sibling = next.requirements.find((candidate) => candidate.id === row.requirementId)
+        if (sibling !== undefined) for (const criterion of criteriaOf(sibling)) siblingCriteria.add(criterion.id)
+      }
+      for (const { rowAt, taskAt } of targets) {
+        const row = next.trace[rowAt]
+        const task = row.tasks[taskAt]
+        const requirement = next.requirements.find((entry) => entry.id === row.requirementId)
+        if (requirement === undefined) continue
+        // A CLOSE WRITES ONLY PROVENANCE-BACKED RUNS (CT-INDEPENDENCE): the taskboard names the
+        // recorded implementer of the task, the case library answers on this exact run. A
+        // self-check or an unknown run is neither an admission nor a refusal of the close.
+        const admitted = admitCloseRuns(cwd, {
+          requirement,
+          taskId,
+          runs,
+          siblingCriteria,
+          requireIndependent: true,
+          ...(asString(input.implementerPreset) === '' ? {} : { implementerPreset: asString(input.implementerPreset) }),
+        })
+        if (admitted.fatal !== undefined) return admitted.fatal
+        for (const entry of admitted.entries) {
+          const duplicate = task.evidence.some((existing) => plainObject(existing)
+            && asString(existing.caseId) === entry.evidence.caseId
+            && asString(existing.runId) === entry.evidence.runId)
+          if (duplicate) continue
+          task.evidence.push(entry.evidence)
+          written.push({ initiative, requirementId: requirement.id, caseId: entry.evidence.caseId, runId: entry.evidence.runId })
+          changed = true
+        }
+        if (admitted.violatedEntry !== null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
+          requirement.status = 'violated'
+          requirement.build = { ...admitted.violatedEntry.evidence.build }
+          requirement.criteriaHash = requirementCriteriaHash(requirement)
+          // THE TRACE ROW KEEPS A LEGAL WORK STATUS. Its vocabulary is planned|in_progress|proven|
+          // deferred|rejected: a measured late refusal is the REQUIREMENT's outcome (status
+          // "violated"), and the failing evidence entry (exitCode != 0, with its runId) is what
+          // tells it from a control refusal or a run that never started and wrote no entry.
+          violated.push(`${initiative}/${requirement.id}`)
+          changed = true
+        } else if (admitted.provenEntry !== null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
+          requirement.status = 'proven'
+          requirement.build = { ...admitted.provenEntry.evidence.build }
+          requirement.provenAt = admitted.provenEntry.evidence.finishedAt
+          requirement.criteriaHash = requirementCriteriaHash(requirement)
+          row.status = 'proven'
+          proven.push(`${initiative}/${requirement.id}`)
+          changed = true
+        }
+      }
+      if (!changed) continue
+      const now = timestamp()
+      next.rev = record.rev + 1
+      next.updatedAt = now
+      next.updatedBy = 'agent'
+      next.fingerprint = fingerprintOf(next)
+      next.history = [...next.history, {
+        revision: next.rev,
+        at: now,
+        editedBy: 'agent',
+        action: 'evidence',
+        status: next.status,
+        summary: `evidence: ${written.map((entry) => `${entry.caseId}/${entry.runId} -> ${entry.requirementId}${entry.exitCode === 0 ? '' : ' (failed)'}`).join(', ') || 'no new run'}${proven.length === 0 ? '' : `; proven: ${proven.join(', ')}`}${violated.length === 0 ? '' : `; violated: ${violated.join(', ')}`}`,
+      }].slice(-historyLimit)
+      if (!dryRun) write(recordPath(cwd, initiative), next)
+    }
+    return { ok: true, dryRun, written: written.length, proven, violated, entries: written }
+  }
+
+  /**
+   * Can `task_close` accept this task? A traced task may close only when the record is
+   * completed, the requirement is proven with evidence, the requirement is explicitly
+   * deferred/withdrawn/superseded, the close carries one admissible run that proves it, or
+   * another open task still carries the unproven requirement (this is not the last
+   * outstanding task). Untraced tasks (L0, read-only, legacy) are allowed.
+   */
+  const taskCloseRefusal = (cwd, taskId, options = {}) => {
+    const id = asString(taskId)
+    if (id === '') return { ok: false, code: 'invalid_task', message: 'task_close needs a task id the Analysis Record can be checked against' }
+    const { records, malformed } = loadAll(cwd)
+    for (const entry of malformed) {
+      if (entry.text.includes(id)) {
+        return { ok: false, code: 'analysis_stale', message: `task "${id}" may be traced in the unreadable record "${entry.initiative}" (${entry.code}); repair the record before closing the task` }
+      }
+    }
+    const closing = asStringArray(options.closingIds)
+    const closingIds = new Set(closing.length > 0 ? closing : [id])
+    const isOpenTask = typeof options.isOpenTask === 'function' ? options.isOpenTask : () => true
+    // The runs the close carries. A close that PROVES the requirement is allowed to take the
+    // last task out of review; one that does not is refused exactly as before.
+    const runs = Array.isArray(options.runs) ? options.runs : []
+    const found = []
+    for (const { initiative, record, fingerprint, ambiguousOwnership } of records) {
+      for (const row of record.trace) {
+        const task = row.tasks.find((entry) => entry.taskId === id)
+        if (task !== undefined) found.push({ initiative, record, fingerprint, ambiguousOwnership, row, task })
+      }
+    }
+    if (found.length === 0) return { ok: true, traced: false }
+    for (const { initiative, record, fingerprint, ambiguousOwnership, row, task } of found) {
+      if (record.status === 'completed') continue
+      if (fingerprint?.matches !== true) {
+        return { ok: false, code: 'analysis_stale', message: `task "${id}" is traced to "${initiative}", whose record was edited outside analysis_upsert; repair it before closing the task` }
+      }
+      if (ambiguousOwnership === true) {
+        return { ok: false, code: 'analysis_stale', message: `task "${id}" is traced to "${initiative}", whose legacy data ownership is ambiguous; resolve data[].ownerComponentId before closing the task` }
+      }
+      if (record.pendingImpacts.length > 0) {
+        return { ok: false, code: 'analysis_stale', message: `task "${id}" is traced to "${initiative}", which has ${record.pendingImpacts.length} unresolved impact(s); resolve them before closing the task` }
+      }
+      if (record.status !== 'ready') {
+        return { ok: false, code: 'analysis_required', message: `task "${id}" is traced to "${initiative}", whose record is ${record.status}, not ready` }
+      }
+      const requirement = record.requirements.find((entry) => entry.id === row.requirementId)
+      if (requirement === undefined) {
+        return { ok: false, code: 'analysis_required', message: `task "${id}" is traced to a requirement that "${initiative}" no longer holds` }
+      }
+      // Every criterion of every requirement this task is traced to, so a run for a sibling
+      // requirement is skipped here instead of refusing the close (CT-INDEPENDENCE).
+      const siblingCriteria = new Set()
+      for (const entry of record.trace) {
+        if (!Array.isArray(entry.tasks) || !entry.tasks.some((task) => task.taskId === id)) continue
+        const sibling = record.requirements.find((candidate) => candidate.id === entry.requirementId)
+        if (sibling !== undefined) for (const criterion of criteriaOf(sibling)) siblingCriteria.add(criterion.id)
+      }
+      // The close is judged against the runs it carries: an admissible full run changes the
+      // requirement to proven in the same close, so the last-task refusal below must not fire
+      // on the state BEFORE that write.
+      const admitted = admitCloseRuns(cwd, { requirement, taskId: id, runs, siblingCriteria })
+      if (admitted.fatal !== undefined) return admitted.fatal
+      const provesNow = admitted.provenEntry !== null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)
+      if (CLOSED_REQUIREMENT_STATUSES.has(requirement.status) || provesNow) continue
+      if (requirement.status !== 'proven') {
+        const stillOpen = record.trace
+          .filter((entry) => entry.requirementId === requirement.id)
+          .flatMap((entry) => entry.tasks)
+          .some((entry) => entry.taskId !== id && !closingIds.has(entry.taskId) && isOpenTask(entry.taskId))
+        if (!stillOpen) {
+          return { ok: false, code: 'analysis_incomplete', message: `task "${id}" is the last outstanding task for requirement "${requirement.id}" in "${initiative}", which is still ${requirement.status}; prove it with one admissible run or defer/withdraw it explicitly before closing the task` }
+        }
+        continue
+      }
+      // A PROVEN REQUIREMENT IS ALREADY PROVEN BY ANOTHER TASK. Closing an additional task does
+      // not change the record's status and must not demand evidence this task never claimed; the
+      // refusal stays for planned/unverified requirements below.
+    }
+    return { ok: true, traced: true, records: found.map((entry) => entry.initiative) }
+  }
+
+  /**
+   * Can `update_goal action:"complete"` accept this goal? Only when every record that links
+   * the goal (now or in its history) is completed. An unlinked goal is allowed.
+   */
+  const goalRefusal = (cwd, goalId) => {
+    const id = asString(goalId)
+    if (id === '') return { ok: true, linked: false }
+    const { records, malformed } = loadAll(cwd)
+    for (const entry of malformed) {
+      if (entry.text.includes(id)) {
+        return { ok: false, code: 'analysis_stale', message: `goal "${id}" may be linked in the unreadable record "${entry.initiative}" (${entry.code}); repair the record before completing the goal` }
+      }
+    }
+    for (const { initiative, record, fingerprint, ambiguousOwnership } of records) {
+      if (record.goalId !== id && !record.goalHistory.includes(id)) continue
+      if (fingerprint?.matches !== true) {
+        return { ok: false, code: 'analysis_stale', message: `goal "${id}" is linked to "${initiative}", whose record was edited outside analysis_upsert` }
+      }
+      if (ambiguousOwnership === true) {
+        return { ok: false, code: 'analysis_stale', message: `goal "${id}" is linked to "${initiative}", whose legacy data ownership is ambiguous; resolve data[].ownerComponentId before completing the goal` }
+      }
+      if (record.pendingImpacts.length > 0) {
+        return { ok: false, code: 'analysis_stale', message: `goal "${id}" is linked to "${initiative}", which has ${record.pendingImpacts.length} unresolved impact(s)` }
+      }
+      if (record.status !== 'completed') {
+        const completion = completionOf(record, checkRecord(record, { fingerprintMatches: true }))
+        return { ok: false, code: 'analysis_incomplete', message: `goal "${id}" is linked to "${initiative}", which is ${record.status} (${completion.counts.proven} proven, ${completion.counts.planned} planned); complete the analysis before completing the goal` }
+      }
+    }
+    return { ok: true, linked: true }
+  }
+
+  /**
+   * The delegation gate. Proportional by construction: L0 is answered before a record is
+   * read; L1/L2 need a ready record whose requirements exist and whose semantic contents
+   * have not moved.
+   */
+  const gate = (cwd, input = {}) => {
+    const klass = input.changeClass
+    // READ-ONLY WORK IS EXEMPT. A research/review/critic/gatherer child reads and reports; it
+    // changes no product bytes, so it must not require the heavy document. The orchestrator
+    // passes the resolved role and preset; an unrecognised name stays gated (fail closed). The
+    // exemption is the composition, not the label: `gatherer` has no write or edit tool at all.
+    const readOnly = new Set(['research', 'reviewer', 'critic', 'gatherer'])
+    const explicit = klass !== undefined
+      || asString(input.initiative) !== ''
+      || asStringArray(input.requirementIds).length > 0
+      || input.architectureImpact === true
+    // The exemption is the RESOLVED PRESET, never the role label: a write-capable preset
+    // behind a read-only-sounding role is still gated. An explicit class/record opts in.
+    if (readOnly.has(asString(input.preset).toLowerCase()) && !explicit) {
+      return { ok: true, class: klass ?? 'L0', analysisRequired: false, readOnly: true, message: 'read-only preset: no Analysis Record is required' }
+    }
+    // A pre-existing task may be continued without retrofitting a record, but only through
+    // an EXPLICIT legacyAttach:true declaration by the root. No timestamp is inferred.
+    if (input.legacyAttach === true) {
+      return { ok: true, class: 'legacy', analysisRequired: false, legacy: true, message: 'legacy task attach: no Analysis Record is required' }
+    }
+    if (klass === 'L0') return { ok: true, class: 'L0', analysisRequired: false, message: 'L0: a question or local fix needs no Analysis Record' }
+    if (klass !== undefined && klass !== 'L1' && klass !== 'L2') {
+      return { ok: false, code: 'analysis_required', message: `changeClass must be L0, L1 or L2; got ${JSON.stringify(klass)}` }
+    }
+    const effective = klass ?? 'L1'
+    const initiative = asString(input.initiative)
+    if (initiative === '') {
+      return { ok: false, code: 'analysis_required', message: `an ${effective} delegation needs analysisId naming the Analysis Record in docs/analysis/ (L0 is the only class that skips it)` }
+    }
+    let normalized
+    try {
+      normalized = normalizedInitiative(initiative)
+    } catch (error) {
+      return { ok: false, code: 'analysis_required', message: error.message }
+    }
+    const loaded = load(cwd, normalized)
+    if (!loaded.ok) return { ok: false, code: 'analysis_required', message: `the Analysis Record "${normalized}" is ${loaded.code}: ${loaded.message}` }
+    if (!loaded.exists) return { ok: false, code: 'analysis_required', message: `no Analysis Record "${normalized}" in ${storeDir(cwd)}; write one with analysis_upsert before delegating ${effective} work` }
+    const record = loaded.record
+    const fingerprintState = loaded.fingerprint ?? { matches: false }
+    if (fingerprintState.matches !== true) {
+      return { ok: false, code: 'analysis_stale', rev: record.rev, message: `the Analysis Record "${normalized}" no longer matches its semantic fingerprint; re-run analysis_upsert after inspecting the hand edit` }
+    }
+    // An older record may READ with ambiguous legacy ownership, but a delegation cannot start
+    // against it: the canonical owner is unknown, so the gate fails closed until it is resolved.
+    if (loaded.ambiguousOwnership === true) {
+      return {
+        ok: false,
+        code: 'analysis_stale',
+        rev: record.rev,
+        message: `the Analysis Record "${normalized}" has unresolved legacy data ownership (data without data[].ownerComponentId owned by several components); read is compatible, but resolve the canonical owner before delegating`,
+      }
+    }
+    if (record.pendingImpacts.length > 0) {
+      return {
+        ok: false,
+        code: 'analysis_stale',
+        rev: record.rev,
+        findings: record.pendingImpacts.map((impact) => ({ code: 'pending_impact', severity: 'error', path: impact.id, message: impact.change })),
+        message: `the Analysis Record "${normalized}" is stale: ${record.pendingImpacts.map((impact) => impact.change || impact.id).join('; ')}. Update it, call analysis_upsert with resolveImpacts, and try again.`,
+      }
+    }
+    if (record.status !== 'ready') {
+      return { ok: false, code: 'analysis_required', rev: record.rev, message: `the Analysis Record "${normalized}" is ${record.status}, not ready; an ${effective} delegation cannot start against it` }
+    }
+    const requirementIds = asStringArray(input.requirementIds)
+    if (requirementIds.length === 0) {
+      return { ok: false, code: 'analysis_required', rev: record.rev, message: `an ${effective} delegation must name the requirementIds it implements; the Analysis Record holds ${record.requirements.map((requirement) => requirement.id).join(', ')}. Three exits: attach the work to one of those requirements (reqIds), record it as side work with a reason (chore:true with choreReason), or add a new requirement with capability and newRequirementWhy through analysis_upsert.` }
+    }
+    const known = new Set(record.requirements.map((requirement) => requirement.id))
+    const unknown = requirementIds.filter((id) => !known.has(id))
+    if (unknown.length > 0) {
+      return { ok: false, code: 'analysis_required', rev: record.rev, message: `the Analysis Record "${normalized}" has no requirement ${unknown.join(', ')}; add it and trace it before delegating` }
+    }
+    const unavailable = requirementIds.filter((id) => {
+      const status = record.requirements.find((requirement) => requirement.id === id)?.status
+      return CLOSED_REQUIREMENT_STATUSES.has(status)
+    })
+    if (unavailable.length > 0) {
+      return { ok: false, code: 'analysis_required', rev: record.rev, message: `requirement ${unavailable.join(', ')} is closed by a recorded decision in "${normalized}"; reopen it with analysis_upsert before delegating implementation` }
+    }
+    if (input.architectureImpact === true && record.architecture.components.length === 0) {
+      return { ok: false, code: 'analysis_required', rev: record.rev, message: `architectureImpact was declared but "${normalized}" names no component` }
+    }
+    const readiness = checkRecord(record, { fingerprintMatches: true })
+    if (!readiness.ok) {
+      return {
+        ok: false,
+        code: 'analysis_stale',
+        rev: record.rev,
+        findings: readiness.findings,
+        message: `the Analysis Record "${normalized}" is ready but no longer complete: ${readiness.findings.find((finding) => finding.severity === 'error')?.message ?? 'see findings'}`,
+      }
+    }
+    return {
+      ok: true,
+      class: effective,
+      analysisRequired: true,
+      initiative: normalized,
+      rev: record.rev,
+      requirements: requirementIds.map((id) => record.requirements.find((requirement) => requirement.id === id)),
+      designRef: record.designRef,
+      check: readiness,
+    }
+  }
+
+  /**
+   * The D1 deferral migration (ARCH-STATUS-1): every existing deferral gets a deadline of the
+   * deployment time + 14 days, and a must requirement is flagged for the owner's review. A
+   * missing owner quote is NOT invented: `ownerReview: true` says the record still needs it.
+   * This is a one-off transition, not a new deferral; it writes through the same atomic path
+   * and is a no-op on a slice that holds no deferral.
+   */
+  const migrateDeferrals = (cwd, input = {}) => {
+    const at = asString(input.at) || timestamp()
+    if (Number.isNaN(Date.parse(at))) return { ok: false, code: 'invalid_time', message: `migration time must be an ISO timestamp, got ${JSON.stringify(input.at)}` }
+    const expiresAt = new Date(Date.parse(at) + DEFERRAL_DAYS * 24 * 60 * 60 * 1000).toISOString()
+    const dryRun = input.dryRun === true
+    const { records, malformed } = loadAll(cwd)
+    if (malformed.length > 0) {
+      return { ok: false, code: 'analysis_stale', message: `the migration cannot read ${malformed.map((entry) => entry.initiative).join(', ')}; repair the record(s) before migrating` }
+    }
+    const changed = []
+    for (const { initiative, record } of records) {
+      const next = JSON.parse(JSON.stringify(record))
+      let touched = false
+      for (const requirement of next.requirements) {
+        if (requirement.status !== 'deferred') continue
+        let requirementChanged = false
+        if (asString(requirement.expiresAt) === '') {
+          requirement.expiresAt = expiresAt
+          requirementChanged = true
+        }
+        if (tierOf(requirement) === 'must' && requirement.ownerReview !== true) {
+          requirement.ownerReview = true
+          requirementChanged = true
+        }
+        if (ownerQuoteOf(requirement) === '' || decidedByOf(requirement) !== 'owner') {
+          if (requirement.ownerReview !== true) {
+            requirement.ownerReview = true
+            requirementChanged = true
+          }
+        }
+        if (!requirementChanged) continue
+        touched = true
+        changed.push({
+          initiative,
+          requirementId: requirement.id,
+          expiresAt: requirement.expiresAt,
+          ownerReview: requirement.ownerReview === true,
+          ...(ownerQuoteOf(requirement) === '' ? { quoteMissing: true } : {}),
+        })
+      }
+      if (!touched) continue
+      const now = timestamp()
+      next.rev = record.rev + 1
+      next.updatedAt = now
+      next.updatedBy = 'agent'
+      next.fingerprint = fingerprintOf(next)
+      next.history = [...next.history, {
+        revision: next.rev,
+        at: now,
+        editedBy: 'agent',
+        action: 'deferral-migration',
+        status: next.status,
+        summary: `deferral migration: expiresAt ${expiresAt}; ${changed.filter((entry) => entry.initiative === initiative).length} requirement(s)`,
+      }].slice(-historyLimit)
+      if (!dryRun) write(recordPath(cwd, initiative), next)
+    }
+    return { ok: true, dryRun, at, expiresAt, changed }
+  }
+
+  /**
+   * ONE ATOMIC REQUIREMENT CHANGE (ARCH-CHANGE-1 / B17). Text, criteria and status travel in a
+   * single upsert with the owner's verbatim quote; the caller gets the impact report before the
+   * write is acknowledged. If any validation or the upsert refuses, nothing is written.
+   */
+  const change = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const requirementId = asString(input.requirementId)
+    const quote = asString(input.ownerQuote).trim()
+    if (quote === '') return { ok: false, code: 'owner_quote_required', message: 'a requirement change needs the owner\'s verbatim quote (ownerQuote)' }
+    const loaded = load(cwd, initiative)
+    if (!loaded.ok) return { ok: false, code: 'analysis_required', message: loaded.message }
+    if (!loaded.exists) return { ok: false, code: 'analysis_required', message: 'no Analysis Record "' + initiative + '" to change' }
+    const record = loaded.record
+    if ((loaded.fingerprint ?? { matches: false }).matches !== true) return { ok: false, code: 'fingerprint_mismatch', currentRev: record.rev, message: 'the record was edited outside analysis_upsert; repair it before a change' }
+    if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: record.rev, message: 'analysis_change needs the expectedRev it read (current rev ' + record.rev + ')' }
+    if (input.expectedRev !== record.rev) return { ok: false, code: 'stale', currentRev: record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + record.rev }
+    const current = record.requirements.find((entry) => entry.id === requirementId)
+    if (current === undefined) return { ok: false, code: 'analysis_required', message: 'the record has no requirement "' + requirementId + '"' }
+    if (input.status === 'proven' || input.status === 'violated') return { ok: false, code: 'owner_status_forbidden', message: 'proven and violated are written by accepted runs, not by a hand change' }
+    const oldCriteria = criteriaOf(current)
+    const nextText = input.text === undefined ? current.text : asString(input.text)
+    if (nextText.trim() === '') return { ok: false, code: 'text_required', message: 'the changed requirement text cannot be empty' }
+    const nextCriteria = input.criteria === undefined ? oldCriteria : normalizeCriteria(input.criteria, 'criteria')
+    const oldById = new Map(oldCriteria.map((criterion) => [criterion.id, criterion.text]))
+    const newById = new Map(nextCriteria.map((criterion) => [criterion.id, criterion.text]))
+    const gone = [...oldById.keys()].filter((id) => !newById.has(id) || newById.get(id) !== oldById.get(id)).sort()
+    const criteriaChanged = gone.length > 0 || [...newById.keys()].some((id) => !oldById.has(id))
+    const mode = input.mode === 'refactor' ? 'refactor' : input.mode === 'invariant' ? 'invariant' : 'change'
+    let refactorReport = null
+    let invariantReport = null
+    if (mode === 'invariant') {
+      // AN INVARIANT MIGRATION PROVES THE PROMISE STILL HOLDS (ARCH-MIGRATION-1 / B19): the
+      // criterion set and its hash do not move, and the affected requirement has a MEASURED
+      // green case before the migration starts. An empty library is a named refusal.
+      if (criteriaChanged) {
+        return { ok: false, code: 'invariant_criteria_changed', message: 'an invariant migration keeps the criterion set and criteriaHash: a changed criterion is a change, use mode change' }
+      }
+      const greenBefore = record.trace
+        .filter((row) => row.requirementId === requirementId)
+        .flatMap((row) => row.tasks.flatMap((task) => Array.isArray(task.evidence) ? task.evidence : []))
+        .filter((entry) => plainObject(entry) && entry.exitCode === 0 && asString(entry.caseId) !== '')
+      if (greenBefore.length === 0) {
+        return { ok: false, code: 'invariant_unproven', message: 'an invariant migration needs a measured green case for the affected requirement before it starts; the library has none (run the case first)' }
+      }
+      invariantReport = { greenBefore: greenBefore.length, criteriaHash: criteriaHashOf(criteriaOf(current).map((criterion) => criterion.text)) }
+    }
+
+    if (mode === 'refactor') {
+      // REFACTORING IS NOT RESPECIFICATION (ARCH-CHANGE-1 / B18): the criterion set must be
+      // identical, and the requirement must have a green run before and a green run after.
+      // A changed criterion is refused here; it belongs to the change (respecification) path.
+      if (criteriaChanged) {
+        return { ok: false, code: 'refactor_criteria_changed', message: 'refactoring keeps the criterion set: a changed criterion is a respecification, use mode change (analysis_change) with the owner quote' }
+      }
+      const traceRows = record.trace.filter((row) => row.requirementId === requirementId)
+      const evidenceBefore = traceRows.flatMap((row) => row.tasks.flatMap((task) => Array.isArray(task.evidence) ? task.evidence : []))
+        .filter((entry) => plainObject(entry) && entry.exitCode === 0)
+      if (evidenceBefore.length === 0) {
+        return { ok: false, code: 'refactor_green_before_required', message: 'refactoring needs a green case run recorded before the change; run the case first' }
+      }
+      const taskId = asString(input.taskId) || (traceRows.flatMap((row) => row.tasks).find((task) => Array.isArray(task.evidence) && task.evidence.length > 0)?.taskId ?? '')
+      const afterRuns = Array.isArray(input.afterRuns) ? input.afterRuns.filter((run) => plainObject(run)) : []
+      if (taskId === '' || afterRuns.length === 0) {
+        return { ok: false, code: 'refactor_green_after_required', message: 'refactoring needs a green case run after the change: pass afterRuns [{caseId, runId, coveredCriterionIds}]' }
+      }
+      const admitted = admitCloseRuns(cwd, { requirement: current, taskId, runs: afterRuns })
+      if (admitted.fatal !== undefined) return admitted.fatal
+      const greenAfter = admitted.entries.filter((entry) => entry.evidence.exitCode === 0)
+      if (greenAfter.length === 0) {
+        return { ok: false, code: 'refactor_green_after_required', message: 'refactoring needs a passing green run after the change; the afterRuns did not admit a green run on the current bytes' }
+      }
+      refactorReport = { greenBefore: evidenceBefore.length, greenAfter: greenAfter.length, afterEvidence: greenAfter.map((entry) => entry.evidence) }
+    }
+    const affected = affectedOf(record, { kind: 'requirement', requirementId })
+    const cases = []
+    const runs = []
+    for (const row of record.trace) {
+      if (row.requirementId !== requirementId) continue
+      for (const task of row.tasks) {
+        for (const evidence of Array.isArray(task.evidence) ? task.evidence : []) {
+          if (asString(evidence.caseId) !== '') cases.push(asString(evidence.caseId))
+          if (asString(evidence.runId) !== '') runs.push(asString(evidence.runId))
+          const covered = Array.isArray(evidence.coveredCriterionIds) ? evidence.coveredCriterionIds.map(String) : []
+          if (covered.some((id) => gone.includes(id))) cases.push(asString(evidence.caseId) + '#' + gone.find((id) => covered.includes(id)))
+        }
+      }
+    }
+    const next = JSON.parse(JSON.stringify(record))
+    const requirement = next.requirements.find((entry) => entry.id === requirementId)
+    requirement.text = nextText
+    if (input.criteria !== undefined) {
+      requirement.criteria = nextCriteria
+      requirement.acceptance = nextCriteria.map((criterion) => criterion.text)
+    }
+    const nextStatus = criteriaChanged ? 'unverified' : (input.status === undefined ? current.status : input.status)
+    requirement.status = nextStatus
+    requirement.source = { by: 'owner', quote }
+    if (criteriaChanged) {
+      requirement.criteriaHash = requirementCriteriaHash(requirement)
+      for (const row of next.trace) {
+        if (row.requirementId !== requirementId) continue
+        for (const task of row.tasks) {
+          if (!Array.isArray(task.evidence)) continue
+          task.evidence = task.evidence.filter((evidence) => {
+            const covered = Array.isArray(evidence.coveredCriterionIds) ? evidence.coveredCriterionIds.map(String) : []
+            return !covered.some((id) => gone.includes(id))
+          })
+        }
+      }
+    }
+    if (refactorReport !== null) {
+      for (const row of next.trace) {
+        if (row.requirementId !== requirementId) continue
+        for (const task of row.tasks) {
+          if (!Array.isArray(task.evidence)) continue
+          for (const evidence of refactorReport.afterEvidence) {
+            if (task.evidence.some((existing) => asString(existing?.caseId) === evidence.caseId && asString(existing?.runId) === evidence.runId)) continue
+            task.evidence.push(evidence)
+          }
+        }
+      }
+    }
+    const written = upsert(cwd, {
+      initiative,
+      expectedRev: input.expectedRev,
+      patch: { requirements: next.requirements, trace: next.trace },
+      by: 'human',
+    })
+    if (written?.ok === false) return written
+    return {
+      ok: true,
+      rev: written.rev,
+      requirementId,
+      status: nextStatus,
+      mode,
+      ...(refactorReport === null ? {} : { greenBefore: refactorReport.greenBefore, greenAfter: refactorReport.greenAfter }),
+      ...(invariantReport === null ? {} : { invariant: invariantReport }),
+      impact: {
+        mode,
+        criteriaChanged,
+        requirementIds: affected.requirementIds,
+        taskIds: affected.taskIds,
+        caseIds: [...new Set(cases)].sort(),
+        runIds: [...new Set(runs)].sort(),
+        changedCriteria: gone,
+        invalidatedCases: [...new Set(cases.filter((entry) => entry.includes('#')))].sort(),
+        willBecomeUnverified: criteriaChanged ? [requirementId] : [],
+      },
+    }
+  }
+
+  /**
+   * The invariant gate (ARCH-MIGRATION-1 / B19): an invariant migration starts only when the
+   * affected requirements have a MEASURED green case. No record or no green evidence is a named
+   * refusal, never a silent assumption.
+   */
+  const invariant = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const ids = (Array.isArray(input.requirementIds) ? input.requirementIds : []).map(String).filter((id) => id !== '')
+    const loaded = load(cwd, initiative)
+    if (!loaded.ok || !loaded.exists) return { ok: false, code: 'invariant_unproven', message: 'an invariant migration needs an Analysis Record with measured green cases; none was found' }
+    const record = loaded.record
+    const green = []
+    for (const row of record.trace) {
+      if (ids.length > 0 && !ids.includes(row.requirementId)) continue
+      for (const task of row.tasks) {
+        for (const evidence of Array.isArray(task.evidence) ? task.evidence : []) {
+          if (plainObject(evidence) && evidence.exitCode === 0 && asString(evidence.caseId) !== '') green.push({ requirementId: row.requirementId, caseId: evidence.caseId, runId: evidence.runId })
+        }
+      }
+    }
+    if (green.length === 0) return { ok: false, code: 'invariant_unproven', message: 'an invariant migration needs a measured green case for the affected requirements before it starts; the library has none (run the case first)' }
+    return { ok: true, green: green.length, requirements: [...new Set(green.map((entry) => entry.requirementId))] }
+  }
+
+  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, dir: storeDir }
+}
+
+export const service = { createService, fingerprints: { fingerprintOf, requirementSpecHash } }

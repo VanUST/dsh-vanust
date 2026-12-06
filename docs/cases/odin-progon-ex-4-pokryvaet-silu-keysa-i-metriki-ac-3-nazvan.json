@@ -4,7 +4,7 @@
   "title": "Один прогон EX-4 покрывает силу кейса и метрики; AC-3 назван",
   "requirement": "EX-4: сила кейса измеряется мутационной проверкой, метрики сходимости видны на панели, а навыки по ролям выдаются по требованию.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -56,9 +56,9 @@
       "threshold": 0
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-03T20:37:52.038Z",
-  "updatedAt": "2026-12-04T08:50:28.050Z",
+  "updatedAt": "2026-12-06T16:05:46.825Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -82,6 +82,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.825Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
     }
   ],
   "evidence": {},
@@ -319,5 +326,13 @@
   "coveredCriterionIds": [
     "AC-1",
     "AC-2"
-  ]
+  ],
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.825Z",
+    "changedFiles": [
+      "plugins/project-state/lib/views.mjs",
+      "plugins/project-state-panel/client.js"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
+  }
 }

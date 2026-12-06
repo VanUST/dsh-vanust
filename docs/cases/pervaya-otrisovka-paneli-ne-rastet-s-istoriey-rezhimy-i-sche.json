@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "id": "pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche",
+  "title": "Первая отрисовка панели: не растёт с историей, режимы и счётчики целы",
+  "requirement": "panel-performance R-1: владелец открывает панель состояния на длинной истории без многосекундной задержки; клиент читает и рисует только то, что показывает, а время первой отрисовки не растёт линейно с числом задач и записей; требования, доска, тесты, расхождение, счётчики и скрытие chore-задач работают как раньше. Один прогон покрывает P-AC-1, P-AC-2, P-AC-3.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-accept-panel-first-paint.mjs",
+  "runCommand": "node docs/cases/drivers/t-accept-panel-first-paint.mjs",
+  "human": {
+    "what": "Независимый кейс на первую отрисовку панели",
+    "why": "Проверить P-AC-1..3 одним прогоном на стенде",
+    "status": "в работе",
+    "fromYou": "история длинная, панель должна открываться быстро"
+  },
+  "steps": [],
+  "expected": "Один прогон драйвера: медиана 7 прогонов стенда на текущем клиенте заметно быстрее клиента dab9b36 (текущий <= 0.8 от прежнего; в замере 55,1 мс против 75,8 мс), последовательных раундов чтения не больше 4 и меньше прежних (2 против 15), файлов сущностей 0, чтений 15 при 826 задачах (P-AC-1, P-AC-2); собственный набор тестов панели (40/40) подтверждает режимы требований/плана, доски, тестов, расхождения, счётчики и скрытие chore-задач (P-AC-3). CASE_SUMMARY называет все три критерия. Ограничение: это стенд с заглушкой workspaceFiles, а не живой браузер — он измеряет работу модуля клиента на первой отрисовке, не пиксели и не сеть. Exit 0.",
+  "tags": [
+    "panel-performance",
+    "first-paint",
+    "bench"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/",
+      "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+    }
+  ],
+  "linkedTaskId": "task-mxbqc5wt-h15yrd",
+  "criterionId": "P-AC-1",
+  "coveredCriterionIds": [
+    "P-AC-1",
+    "P-AC-2",
+    "P-AC-3"
+  ],
+  "reqId": "REQ-351",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+  "purpose": "acceptance",
+  "testHash": "9418c0aa7210211e2efd164f9ea93818b816aae9dd82a34cc96247712de2412a",
+  "failsWhen": "Первая отрисовка текущего клиента не быстрее клиента предыдущей версии, последовательных раундов чтения больше четырёх или не меньше прежних, на первой отрисовке читается файл сущности, либо режимы/счётчики/скрытие chore-задач панели сломаны.",
+  "trigger": "Стенд first-paint на 826 задачах: медиана 7 прогонов текущего клиента и клиента dab9b36 на одном снимке проекций, затем собственный набор тестов панели.",
+  "oracle": "docs/analysis/panel-performance.json R-1 / P-AC-1..3: первая отрисовка измерена до и после и заметно быстрее; чтения и байты не растут линейно с числом задач; требования, доска, тесты, расхождение, счётчики и скрытие chore-задач работают как раньше.",
+  "realism": "Слова владельца: «оптимизация клиента плагина state — сейчас даже на мощном пк чат может долго грузиться если история длинная... со временем совершенно не масштабируется». Замер исполнителя: до 50,4 мс и 15 последовательных раундов, после 31,9 мс и 2 раунда на 817 задачах; файлов сущностей 0 в обоих.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T11:20:00.000Z",
+  "checks": [
+    {
+      "name": "failed checks",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "expect-fail",
+  "revision": 6,
+  "createdAt": "2026-12-06T11:12:00.999Z",
+  "updatedAt": "2026-12-06T14:23:43.897Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T11:12:17.104Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T11:12:24.615Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T11:12:31.715Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T12:19:10.026Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T14:23:43.897Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxbqs361-umjmr-1",
+      "at": "2026-12-06T11:12:17.095Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbqc5wt-h15yrd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1383,
+      "commandSha256": "cb3b5eafdf9d6d2d8da981c84e7260139caf689da9a37495a891e07f95d5afc7",
+      "testHash": "9418c0aa7210211e2efd164f9ea93818b816aae9dd82a34cc96247712de2412a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "5033c1a65b364292c1be15572a5c5fc311fb78c78852631cb6a640894b385366"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqs361-umjmr-1/stdout.log",
+      "stderr": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqs361-umjmr-1/stderr.log",
+      "summary": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqs361-umjmr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 6,
+        "pass": 6,
+        "fail": 0,
+        "firstContentMs": 51.4,
+        "previousFirstContentMs": 82.7,
+        "sequentialRounds": 2,
+        "previousSequentialRounds": 15,
+        "reads": 15,
+        "bytes": 801078,
+        "entityReads": 0,
+        "tasks": 826,
+        "panelTests": 40
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbqs8uf-ywelo-1",
+      "at": "2026-12-06T11:12:24.599Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbqc5wt-h15yrd"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1540,
+      "commandSha256": "cb3b5eafdf9d6d2d8da981c84e7260139caf689da9a37495a891e07f95d5afc7",
+      "testHash": "9418c0aa7210211e2efd164f9ea93818b816aae9dd82a34cc96247712de2412a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "c035322cdab6ec01333c07dda327a6299fe7fb8eb42833f66e16796e344bdce8"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-base-wt",
+      "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqs8uf-ywelo-1/stdout.log",
+      "stderr": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqs8uf-ywelo-1/stderr.log",
+      "summary": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqs8uf-ywelo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 6,
+        "pass": 4,
+        "fail": 2,
+        "firstContentMs": 80.6,
+        "previousFirstContentMs": 81,
+        "sequentialRounds": 10,
+        "previousSequentialRounds": 10,
+        "reads": 10,
+        "bytes": 715684,
+        "entityReads": 0,
+        "tasks": 826,
+        "panelTests": 40
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbqseie-4tmrn-1",
+      "at": "2026-12-06T11:12:31.706Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbqc5wt-h15yrd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1313,
+      "commandSha256": "cb3b5eafdf9d6d2d8da981c84e7260139caf689da9a37495a891e07f95d5afc7",
+      "testHash": "9418c0aa7210211e2efd164f9ea93818b816aae9dd82a34cc96247712de2412a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "5033c1a65b364292c1be15572a5c5fc311fb78c78852631cb6a640894b385366"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqseie-4tmrn-1/stdout.log",
+      "stderr": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqseie-4tmrn-1/stderr.log",
+      "summary": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbqseie-4tmrn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 6,
+        "pass": 6,
+        "fail": 0,
+        "firstContentMs": 49.7,
+        "previousFirstContentMs": 80.2,
+        "sequentialRounds": 2,
+        "previousSequentialRounds": 15,
+        "reads": 15,
+        "bytes": 801078,
+        "entityReads": 0,
+        "tasks": 826,
+        "panelTests": 40
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbt63xh-sppev-1",
+      "at": "2026-12-06T12:19:10.018Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbqc5wt-h15yrd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 930,
+      "commandSha256": "cb3b5eafdf9d6d2d8da981c84e7260139caf689da9a37495a891e07f95d5afc7",
+      "testHash": "9418c0aa7210211e2efd164f9ea93818b816aae9dd82a34cc96247712de2412a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbt63xh-sppev-1/stdout.log",
+      "stderr": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbt63xh-sppev-1/stderr.log",
+      "summary": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbt63xh-sppev-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 6,
+        "pass": 6,
+        "fail": 0,
+        "firstContentMs": 30.9,
+        "previousFirstContentMs": 50.9,
+        "sequentialRounds": 2,
+        "previousSequentialRounds": 15,
+        "reads": 15,
+        "bytes": 804881,
+        "entityReads": 0,
+        "tasks": 828,
+        "panelTests": 40
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbxmat4-qknmb-1",
+      "at": "2026-12-06T14:23:43.889Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbqc5wt-h15yrd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 926,
+      "commandSha256": "cb3b5eafdf9d6d2d8da981c84e7260139caf689da9a37495a891e07f95d5afc7",
+      "testHash": "9418c0aa7210211e2efd164f9ea93818b816aae9dd82a34cc96247712de2412a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbxmat4-qknmb-1/stdout.log",
+      "stderr": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbxmat4-qknmb-1/stderr.log",
+      "summary": "docs/cases/runs/pervaya-otrisovka-paneli-ne-rastet-s-istoriey-rezhimy-i-sche/mxbxmat4-qknmb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 6,
+        "pass": 6,
+        "fail": 0,
+        "firstContentMs": 32,
+        "previousFirstContentMs": 50.3,
+        "sequentialRounds": 2,
+        "previousSequentialRounds": 15,
+        "reads": 15,
+        "bytes": 807459,
+        "entityReads": 0,
+        "tasks": 830,
+        "panelTests": 40
+      },
+      "coveredCriterionIds": [
+        "P-AC-1",
+        "P-AC-2",
+        "P-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T14:23:43.897Z",
+    "command": "node docs/cases/drivers/t-accept-panel-first-paint.mjs",
+    "exitCode": 0,
+    "runId": "mxbxmat4-qknmb-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbqc5wt-h15yrd"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-06T11:12:24.615Z",
+    "runId": "mxbqs8uf-ywelo-1",
+    "exitCode": 1,
+    "control": "expect-fail",
+    "command": "node docs/cases/drivers/t-accept-panel-first-paint.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+    "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbqc5wt-h15yrd"
+    }
+  }
+}

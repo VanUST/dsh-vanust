@@ -4,7 +4,7 @@
   "title": "Неполный, неуспешный или чужой прогон не подтверждает требование и не снимает долг",
   "requirement": "Прогон, покрывающий только часть действующих критериев требования, прогон с неуспешным кодом возврата и чужой или несуществующий runId не подтверждают требование: оно остаётся unverified и остаётся в долге.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b1/ac2-inadmissible-runs.test.mjs",
@@ -46,9 +46,9 @@
   "realism": "Подтверждённый контракт ARCH-EVIDENCE-1/ARCH-STATUS-1, путь закрытия задачи и путь долга; частичное покрытие и чужой прогон — реальные входы пути закрытия.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-02T16:20:00.000Z",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T16:16:09.421Z",
-  "updatedAt": "2026-12-02T19:17:19.588Z",
+  "updatedAt": "2026-12-06T16:05:46.755Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -72,6 +72,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.755Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -219,5 +226,14 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.755Z",
+    "changedFiles": [
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
   }
 }

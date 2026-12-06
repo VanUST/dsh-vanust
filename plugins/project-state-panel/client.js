@@ -40,9 +40,19 @@ window.__ModuleLoader__.load({
     // without a reload).
     const STATE_CHANGED_EVENT = 'dsh:project-state-changed'
     const INDEX_PATH = 'state/views/index.json'
+    // THE BADGE'S OWN PROJECTION. The session header polls it every five seconds; index.json is
+    // the panel's first paint, not a five-second tax (463 017 B on this workspace).
+    const COUNTERS_PATH = 'state/views/counters.json'
     // The coverage matrix is its own projection: it is read on its own, never folded into
     // index.json or cases.json (their formats stay as they are).
     const COVERAGE_PATH = 'state/views/coverage.json'
+    // THE MACHINE PLAN the Plan screen draws (ARCH-PANEL-PLAN-1). The core derives the groups and
+    // the counters; the screen reads this file once with the panel and never groups anything.
+    const PLAN_PATH = 'state/views/plan.json'
+    // The human plan beside it: what the screen points at when the machine plan is not measured.
+    const PLAN_MD_PATH = 'state/views/plan.md'
+    // THE DOCUMENT REGISTRY: one row per live document with its path, review date and size.
+    const DOCS_PATH = 'state/views/docs.json'
     const ANALYSIS_DIR = 'docs/analysis'
     const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision' }
     const KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' }
@@ -503,6 +513,49 @@ window.__ModuleLoader__.load({
       return parseAnalysisReply(result)
     }
 
+    /** The intake operation the panel sends; the service owns the quote and authority rules. */
+    function intakeDraftRequest({ initiative, text, quote, source }) {
+      return { op: 'intake', action: 'draft', initiative, text, quote, ...(source === undefined ? {} : { source }) }
+    }
+
+    function intakeConfirmRequest({ initiative, id, approval }) {
+      return { op: 'intake', action: 'confirm', initiative, id, ...(approval === undefined ? {} : { approval }) }
+    }
+
+    async function runAnalysisIntake(remote, sessionId, op) {
+      return runAnalysisCommand(remote, sessionId, op)
+    }
+
+    /**
+     * Start work from a requirement: one /taskboard create that links the task to the mirror
+     * REQ and records the Analysis Record revision it was started from. The taskboard ignores
+     * unknown fields, so the revision also travels in constraints where a reader can see it.
+     */
+    function taskStartRequest(row, form = {}) {
+      const reqId = row?.reqId === null || row?.reqId === undefined ? '' : String(row.reqId)
+      const title = String(form.title ?? '').trim() || String(row?.title ?? row?.id ?? '')
+      const role = String(form.role ?? '').trim() || 'ORCHESTRATOR'
+      const revision = row?.record?.rev
+      return {
+        op: 'create',
+        task: {
+          title,
+          objective: String(row?.text ?? ''),
+          role,
+          priority: 'normal',
+          verification: 'proof',
+          ...(reqId === '' ? {} : { reqId, reqIds: [reqId] }),
+          constraints: [String(row?.initiative ?? '') + '@rev:' + String(revision ?? '')],
+          analysisId: String(row?.initiative ?? ''),
+          analysisRev: Number.isInteger(revision) ? revision : null,
+        },
+      }
+    }
+
+    async function startRequirementWork(remote, sessionId, row, form) {
+      return runTaskboard(remote, sessionId, taskStartRequest(row, form))
+    }
+
     /**
      * Save one requirement through the Analysis Record service (DEC-PANEL-1): the patch carries
      * the FULL requirements array because an analysis patch replaces the array, with only the
@@ -523,6 +576,62 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * THE CRITERIA KEEP THEIR IDS. A criteria save maps the edited lines back onto the
+     * requirement's own ids: a line whose text is unchanged keeps its id, a new or rewritten
+     * line takes an unused id in the same style (PA-AC-4 after PA-AC-1..3, AC-4 after AC-1..3),
+     * and the id of a line the owner removed is not handed to a new line. The next number is
+     * one past the highest live id, so a gap left by a removed line is never filled again.
+     */
+    function criteriaWithStableIds(criteria, texts) {
+      const kept = new Set()
+      const rows = texts.map((text) => {
+        const at = criteria.findIndex((criterion, index) => !kept.has(index) && String(criterion.text ?? '').trim() === text)
+        if (at === -1) return null
+        kept.add(at)
+        return { id: String(criteria[at].id), text }
+      })
+      const used = new Set(criteria.map((criterion) => String(criterion.id)))
+      let prefix = 'AC-'
+      let width = 1
+      const first = criteria.find((criterion) => /^(.*?\D)(\d+)$/.test(String(criterion.id)))
+      if (first !== undefined) {
+        prefix = /^(.*?\D)(\d+)$/.exec(String(first.id))[1]
+        const suffixes = criteria
+          .map((criterion) => String(criterion.id))
+          .filter((id) => id.startsWith(prefix))
+          .map((id) => id.slice(prefix.length))
+          .filter((suffix) => /^\d+$/.test(suffix))
+        width = suffixes.reduce((longest, suffix) => Math.max(longest, suffix.length), 1)
+      }
+      let next = criteria.reduce((max, criterion) => {
+        const id = String(criterion.id)
+        if (!id.startsWith(prefix)) return max
+        const suffix = id.slice(prefix.length)
+        return /^\d+$/.test(suffix) ? Math.max(max, Number(suffix)) : max
+      }, 0)
+      for (let at = 0; at < rows.length; at += 1) {
+        if (rows[at] !== null) continue
+        let id
+        do {
+          next += 1
+          id = prefix + String(next).padStart(width, '0')
+        } while (used.has(id))
+        used.add(id)
+        rows[at] = { id, text: texts[at] }
+      }
+      return rows
+    }
+
+    /** True when two criterion lists do not name the same set of ids. */
+    function criterionIdsChanged(before, after) {
+      const left = new Set(before.map((criterion) => String(criterion.id)))
+      const right = new Set(after.map((criterion) => String(criterion.id)))
+      if (left.size !== right.size) return true
+      for (const id of left) if (!right.has(id)) return true
+      return false
+    }
+
+    /**
      * The change one owner action sends for a requirement, and the warning the owner must see.
      * A criteria edit returns the requirement to unverified by the store's own rule; the card
      * warns before the save, and the rule stays in the writer, not in the panel.
@@ -533,17 +642,45 @@ window.__ModuleLoader__.load({
       const source = raw.source !== null && typeof raw.source === 'object' ? raw.source : undefined
       if (kind === 'text') {
         const text = String(edit.text ?? '').trim()
-        if (text === '') return { ok: false, code: 'text_required', message: 'the requirement text cannot be empty' }
+        if (text === '') return { ok: false, code: 'text_required', message: 'текст требования не может быть пустым' }
         return { ok: true, changes: { text } }
+      }
+      if (kind === 'combined') {
+        // ONE SAVE FOR THE THREE FIELDS THE INLINE ROW EDITS. The criteria branch is reused so
+        // stable ids and the unverified warning stay in one place; text and tier travel in the
+        // same patch, so the caller makes one /analysis upsert.
+        const text = String(edit.text ?? '').trim()
+        if (text === '') return { ok: false, code: 'text_required', message: 'текст требования не может быть пустым' }
+        const tier = String(edit.tier ?? '')
+        if (!['must', 'normal', 'backlog'].includes(tier)) return { ok: false, code: 'tier_invalid', message: 'вес — одно из значений: must, normal, backlog' }
+        const changes = { text, tier }
+        if (row.tier === 'must' && tier === 'backlog') changes.source = { ...(source ?? {}), by: 'owner' }
+        let warning = null
+        if (edit.criteria !== undefined) {
+          const criteriaChange = requirementEditChanges(row, { kind: 'criteria', criteria: edit.criteria })
+          if (criteriaChange.ok !== true) return criteriaChange
+          Object.assign(changes, criteriaChange.changes)
+          warning = criteriaChange.warning ?? null
+        }
+        return { ok: true, changes, ...(warning === null ? {} : { warning }) }
       }
       if (kind === 'criteria') {
         const texts = (Array.isArray(edit.criteria) ? edit.criteria : []).map((entry) => String(entry)).map((entry) => entry.trim()).filter((entry) => entry !== '')
         if (texts.length === 0) return { ok: false, code: 'criteria_required', message: 'a requirement without acceptance criteria cannot be verified' }
-        const warning = row.status === 'proven' ? 'Saving the criteria returns this requirement to unverified: the old proof covered the old set.' : null
-        const next = Array.isArray(raw.criteria)
-          ? { criteria: texts.map((text, at) => ({ id: 'AC-' + (at + 1), text })), criteriaHash: undefined }
-          : { acceptance: texts, criteriaHash: undefined }
-        return { ok: true, changes: next, ...(warning === null ? {} : { warning }) }
+        const before = (Array.isArray(row?.criteria) ? row.criteria : []).map((criterion) => ({ id: String(criterion.id), text: String(criterion.text ?? '') }))
+        // The record keeps its own shape: explicit criteria travel with ids, a legacy acceptance
+        // list travels as texts and the store numbers it by position.
+        const explicit = Array.isArray(raw.criteria)
+        const next = explicit
+          ? criteriaWithStableIds(before, texts)
+          : texts.map((text, at) => ({ id: 'AC-' + (at + 1), text }))
+        const warning = row.status === 'proven'
+          ? 'Saving the criteria returns this requirement to unverified: the old proof covered the old set.'
+          : criterionIdsChanged(before, next)
+            ? 'Saving the criteria changes the criterion ids: the requirement returns to unverified and the old proof no longer covers the new set.'
+            : null
+        const changes = explicit ? { criteria: next, criteriaHash: undefined } : { acceptance: texts, criteriaHash: undefined }
+        return { ok: true, changes, ...(warning === null ? {} : { warning }) }
       }
       if (kind === 'tier') {
         const tier = String(edit.tier ?? '')
@@ -1179,8 +1316,8 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
 .ps-edit-readonly dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
 /* ── requirements from the analysis record ───────────────────────────────────────────────
-   The row is a button; the card is a native dialog. Labels are English (the owner's
-   decision), the requirement's own words stay in the author's language. */
+   The row is a button; the editor opens in the list. Labels on the Requirements and Plan
+   screens are Russian (the owner's language); the requirement's own words stay as written. */
 .ps-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 0 0 8px; }
 .ps-field { display: grid; gap: 3px; font-size: 11px; color: var(--ps-muted); }
 .ps-field > span { letter-spacing: .04em; text-transform: uppercase; }
@@ -1211,21 +1348,44 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
 .ps-status.attention { color: #F97316; }
 .ps-count.attention b { color: #F97316; }
 .ps-count.drift b { color: #A78BFA; }
-/* the requirement card: a native dialog, full screen under 720 px */
-dialog.ps-reqcard { width: min(860px, calc(100vw - 32px)); max-height: min(88vh, 900px); overflow: auto; padding: 0; border: 1px solid var(--ps-line); border-radius: 12px; background: var(--ps-surface-1, var(--ps-surface-2)); color: var(--ps-ink); }
-dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
-.ps-reqcard-head { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px 4px; position: sticky; top: 0; background: inherit; border-bottom: 1px solid var(--ps-line); }
-.ps-reqcard-head h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
-.ps-reqcard-head .ps-kicker { margin: 0; }
-.ps-reqcard-head .ps-btn { margin-left: auto; flex: 0 0 auto; }
-.ps-reqcard-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 16px 0; }
+/* THE REQUIREMENT EDITOR IS IN THE LIST, NOT IN A DIALOG. The row keeps its place, the
+   editor opens under it, and the page scrolls as one column; nothing is clipped by a viewport. */
+.ps-reqitem { display: grid; min-width: 0; }
+.ps-reqitem.open .ps-reqrow { border-radius: 10px 10px 0 0; border-bottom-color: transparent; }
+.ps-reqeditor { border: 1px solid var(--ps-accent); border-top: 0; border-radius: 0 0 10px 10px; background: var(--ps-surface); padding: 12px 14px 14px; min-width: 0; max-height: calc(100vh - 270px); overflow: auto; overscroll-behavior: contain; }
+.ps-reqeditor-head { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.ps-reqeditor-head h2 { margin: 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; flex: 1 1 320px; }
+.ps-reqeditor-head .ps-kicker { margin: 0; flex-basis: 100%; }
+.ps-reqeditor-head .ps-btn { margin-left: auto; flex: 0 0 auto; }
+.ps-reqeditor-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 0; }
+.ps-reqeditor .ps-sec { margin: 12px 0 0; min-width: 0; }
+.ps-reqeditor .ps-sec h3 { margin: 0 0 6px; font-size: 13px; }
+.ps-reqeditor .ps-sec h4 { margin: 8px 0 4px; font-size: 12px; color: var(--ps-muted); }
+.ps-autogrow { width: 100%; min-height: 72px; max-height: 320px; resize: vertical; overflow: auto; }
+.ps-criteria-edit { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ps-criterion-edit { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) max-content; gap: 6px; align-items: center; min-width: 0; }
+.ps-criterion-edit input { min-width: 0; width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ps-criterion-edit .ps-cover { white-space: nowrap; justify-self: start; width: max-content; }
+.ps-reqeditor-two { display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.ps-reqeditor-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding: 10px 0 4px; border-top: 1px solid var(--ps-line); position: sticky; bottom: 0; background: var(--ps-surface); z-index: 1; }
+.ps-reqeditor-foot .ps-meta { margin-left: auto; }
+.ps-reqchevron { margin-left: auto; color: var(--ps-muted); font-size: 12px; }
+.ps-reqactions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
+.ps-intake { display: grid; gap: 8px; border: 1px solid var(--ps-line); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: var(--ps-surface-2); }
+.ps-intake .ps-rowbtns { margin-top: 2px; }
+.ps-history, .ps-startwork { margin-top: 14px; border-top: 1px solid var(--ps-line); padding-top: 8px; }
+.ps-history > summary, .ps-startwork > summary { cursor: pointer; font-weight: 600; }
+.ps-history-list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; font-size: 12px; }
+.ps-history-list p { margin: 2px 0 0; }
+.ps-startwork form { display: grid; gap: 8px; margin-top: 8px; }
+.ps-draftchip { display: inline-flex; padding: 0 6px; border-radius: 999px; border: 1px dashed var(--ps-warn); color: var(--ps-warn); font-size: 11px; font-weight: 600; }
+.ps-decision { margin-top: 14px; border-top: 1px solid var(--ps-line); padding-top: 8px; }
+.ps-decision > summary { cursor: pointer; font-weight: 600; }
 .ps-answer { white-space: pre-wrap; }
 .ps-defs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 4px 0 0; font-size: 12px; }
 .ps-defs dt { color: var(--ps-muted); white-space: nowrap; }
 .ps-defs dd { margin: 0; overflow-wrap: anywhere; }
 .ps-ownbox { border-left: 3px solid var(--ps-accent); padding: 6px 10px; background: color-mix(in srgb, var(--ps-accent) 7%, transparent); border-radius: 6px; }
-.ps-reqcard .ps-criteria { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
-.ps-reqcard .ps-criteria li { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px; align-items: baseline; }
 .ps-cid { font-size: 11px; color: var(--ps-muted); }
 .ps-cover.yes { color: #22C55E; font-size: 11px; }
 .ps-cover.no { color: var(--ps-muted); font-size: 11px; }
@@ -1243,9 +1403,13 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
 .ps-tag { display: inline-flex; padding: 0 6px; margin-right: 6px; border-radius: 999px; border: 1px solid var(--ps-line); font-size: 10px; color: var(--ps-muted); }
 .ps-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 @media (max-width: 720px) {
-  dialog.ps-reqcard { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; margin: 0; }
-  .ps-criteria li { grid-template-columns: max-content minmax(0, 1fr); }
-  .ps-cover { grid-column: 2; }
+  .ps-criterion-edit { grid-template-columns: max-content minmax(0, 1fr); }
+  .ps-criterion-edit .ps-cid { grid-column: 1; }
+  .ps-criterion-edit .ps-cover { grid-column: 2; justify-self: start; }
+  .ps-criterion-edit input { grid-column: 1 / -1; }
+  .ps-criterion-edit .ps-criterion-remove { grid-column: 1 / -1; justify-self: start; }
+  .ps-reqeditor-two { grid-template-columns: minmax(0, 1fr); }
+  .ps-reqeditor-foot .ps-meta { margin-left: 0; }
   .ps-filters { gap: 6px 8px; }
   .ps-defs { grid-template-columns: minmax(0, 1fr); }
   .ps-defs dt { margin-top: 4px; }
@@ -1269,6 +1433,21 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
 .ps-reqbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 0 0 8px; }
 .ps-search input { width: 200px; }
 .ps-planaction { font-size: 10.5px; color: var(--ps-muted); white-space: nowrap; }
+.ps-docs { max-width: 1100px; }
+.ps-doclist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.ps-docrow { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; gap: 10px; align-items: center; width: 100%; border: 1px solid var(--ps-line); border-radius: 9px; background: var(--ps-surface-2); color: var(--ps-ink); padding: 8px 10px; font: inherit; text-align: left; cursor: pointer; }
+.ps-docrow:hover { border-color: var(--ps-line-strong); }
+.ps-docrow:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
+.ps-docrow.sel { border-color: var(--ps-accent); box-shadow: inset 3px 0 0 var(--ps-accent); }
+.ps-docpath { font-size: 12px; overflow-wrap: anywhere; }
+.ps-docdate, .ps-docsize { font-size: 11px; color: var(--ps-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ps-docstale { justify-self: start; border: 1px dashed var(--ps-warn); color: var(--ps-warn); border-radius: 999px; padding: 0 6px; font-size: 10.5px; }
+.ps-docview { margin-top: 14px; border: 1px solid var(--ps-line); border-radius: 10px; padding: 10px 12px; background: var(--ps-surface); }
+.ps-docview-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ps-docview-head h3 { margin: 0; font-size: 13px; overflow-wrap: anywhere; flex: 1 1 320px; }
+.ps-docview-head .ps-btn { margin-left: auto; }
+.ps-docpre { max-height: 60vh; overflow: auto; margin: 10px 0 0; padding: 10px; border: 1px solid var(--ps-line); border-radius: 8px; background: var(--ps-surface-2); color: var(--ps-ink); white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (max-width: 760px) { .ps-docrow { grid-template-columns: minmax(0, 1fr) max-content; } .ps-docdate { grid-column: 1 / -1; } }
 
 
 `
@@ -1452,6 +1631,51 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
     }
 
     /**
+     * The counters projection the badge is willing to draw. A missing file is the OLD BUILD and
+     * the caller falls back to one index read; a broken or older-schema file is "not measured",
+     * never a zero.
+     *
+     * @returns {string|null} the first problem, or null when the projection is complete.
+     */
+    function validateCounters(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return 'counters.json is not an object'
+      if (value.schemaVersion !== 1) return `unsupported counters schemaVersion ${String(value.schemaVersion)}; this panel reads version 1`
+      if (value.tasks === null || typeof value.tasks !== 'object') return 'counters.json has no task counters'
+      if (!Number.isInteger(value.tasks.unfinished) || !Number.isInteger(value.tasks.active)) return 'counters.json has no unfinished/active task count'
+      if (value.requirements === null || typeof value.requirements !== 'object') return 'counters.json has no requirement counters'
+      for (const key of ['unverified', 'proven', 'violated', 'deferred']) {
+        if (!Number.isInteger(value.requirements[key])) return `counters.json has no ${key} requirement count`
+      }
+      if (!(value.debt === null || (typeof value.debt === 'object' && Number.isInteger(value.debt.count)))) return 'counters.json has no debt answer'
+      if (!(value.drift === null || typeof value.drift === 'object')) return 'counters.json has no drift answer'
+      if (!Number.isInteger(value.lastSeq)) return 'counters.json has no lastSeq'
+      return null
+    }
+
+    /** The badge's numbers from the counters projection: one small file, no index read. */
+    function badgeCountsOfCounters(value) {
+      return {
+        phase: 'ready',
+        source: 'counters',
+        unfinished: value.tasks.unfinished,
+        active: value.tasks.active,
+        debt: value.debt !== null && typeof value.debt === 'object' && Number.isInteger(value.debt.count) ? value.debt.count : null,
+      }
+    }
+
+    /** The same numbers from a full index.json: the old build's ONE read, never a poll. */
+    function badgeCountsOfIndex(index) {
+      const next = taskCounts(index.tasks)
+      return {
+        phase: 'ready',
+        source: 'index',
+        unfinished: next.unfinished,
+        active: next.active,
+        debt: index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count) ? index.debt.count : null,
+      }
+    }
+
+    /**
      * The coverage projection the panel is willing to draw. A missing, syntactically broken or
      * structurally incomplete document is UNAVAILABLE, never an empty matrix: the caller shows
      * that word instead of "no cases". The optional analysis records let the panel check that
@@ -1498,6 +1722,50 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       return null
     }
 
+    /**
+     * The machine plan the panel is willing to draw. A missing, syntactically broken, older
+     * schema or incomplete document is UNAVAILABLE, never an empty plan: the screen names the
+     * reason and points at plan.md. The panel checks the shape the screen draws and the one rule
+     * it must not silently accept - a requirement listed twice.
+     *
+     * @returns {string|null} the first problem, or null when the plan is complete.
+     */
+    function validatePlan(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return 'plan.json is not an object'
+      if (value.schemaVersion !== 1) return `unsupported plan schemaVersion ${String(value.schemaVersion)}; this panel reads version 1`
+      if (value.complete !== true) {
+        const problems = Array.isArray(value.problems) ? value.problems.map(String).filter((problem) => problem !== '') : []
+        return 'plan.json is marked incomplete' + (problems.length === 0 ? '' : ': ' + problems.join('; '))
+      }
+      if (value.counts === null || typeof value.counts !== 'object' || Array.isArray(value.counts)) return 'plan.json has no counters'
+      if (!Array.isArray(value.initiatives)) return 'plan.json has no initiatives array'
+      for (const key of ['openTasks', 'decisions', 'drafts', 'archived']) {
+        if (!Array.isArray(value[key])) return `plan.json has no ${key} array`
+      }
+      for (const initiative of value.initiatives) {
+        if (initiative === null || typeof initiative !== 'object' || typeof initiative.id !== 'string' || initiative.id === '') return 'plan.json has an initiative without an id'
+        if (typeof initiative.title !== 'string') return `plan.json initiative ${initiative.id} has no title`
+        if (!Array.isArray(initiative.groups)) return `plan.json initiative ${initiative.id} has no groups`
+        const listed = new Set()
+        for (const group of initiative.groups) {
+          if (group === null || typeof group !== 'object' || typeof group.id !== 'string' || group.id === '') return `plan.json initiative ${initiative.id} has a group without an id`
+          if (typeof group.label !== 'string' || group.label === '') return `plan.json initiative ${initiative.id} has a group without a label`
+          if (!Array.isArray(group.requirements)) return `plan.json initiative ${initiative.id} group ${group.id} has no requirements`
+          for (const requirement of group.requirements) {
+            if (requirement === null || typeof requirement !== 'object' || typeof requirement.id !== 'string' || requirement.id === '') return `plan.json initiative ${initiative.id} has a requirement without an id`
+            // ONE REQUIREMENT, ONE GROUP. A row listed twice is the duplicate the core's rule
+            // removed; the panel refuses to draw such a file instead of showing it twice.
+            if (listed.has(requirement.id)) return `plan.json initiative ${initiative.id} lists ${requirement.id} twice`
+            listed.add(requirement.id)
+            if (typeof requirement.title !== 'string' || typeof requirement.status !== 'string') return `plan.json requirement ${initiative.id}#${requirement.id} has no title or status`
+            if (requirement.debt !== null && requirement.debt !== true && requirement.debt !== false) return `plan.json requirement ${initiative.id}#${requirement.id} has no debt answer`
+          }
+        }
+        if (!Array.isArray(initiative.openTasks)) return `plan.json initiative ${initiative.id} has no openTasks array`
+      }
+      return null
+    }
+
     async function loadAnalysis(remote, sessionId, signal) {
       if (remote?.workspaceFiles === undefined || typeof remote.workspaceFiles.list !== 'function') {
         return { records: [], error: 'The workspaceFiles listing API is unavailable.' }
@@ -1514,11 +1782,14 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       }
       const entries = Array.isArray(listing.value?.entries) ? listing.value.entries : []
       const files = entries.filter((entry) => entry.type === 'file' && String(entry.name).endsWith('.json')).slice(0, 40)
-      const records = []
-      for (const file of files) {
-        const read = await readJson(remote, sessionId, `${ANALYSIS_DIR}/${file.name}`, signal)
-        if (read.ok === true && read.value !== null && typeof read.value === 'object' && !Array.isArray(read.value)) records.push(read.value)
-      }
+      // ONE BATCH, NOT ONE FILE AT A TIME. Each record is a separate read of the workspace
+      // files API; awaited in a loop, the requirements screen waited for the sum of the record
+      // count's round trips. They are independent reads, so they run together and the screen
+      // waits for one round trip; the order of the records is the listing order, as before.
+      const reads = await Promise.all(files.map((file) => readJson(remote, sessionId, `${ANALYSIS_DIR}/${file.name}`, signal)))
+      const records = reads
+        .filter((read) => read.ok === true && read.value !== null && typeof read.value === 'object' && !Array.isArray(read.value))
+        .map((read) => read.value)
       return { records, error: null, truncated: listing.value?.truncated === true, count: files.length }
     }
 
@@ -1531,8 +1802,19 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
      */
     function withLoadedEntities(previous, next) {
       if (next?.phase !== 'ready' && next?.phase !== 'refreshing' && next?.phase !== 'loading') return next
-      if (!(previous?.entities instanceof Map) || previous.entities.size === 0) return next
-      return { ...next, entities: new Map([...previous.entities, ...(next.entities ?? new Map())]) }
+      const merged = { ...next }
+      // THE ANALYSIS RECORDS START WITH THE INDEX, so the index result must not drop the
+      // records that finished first. They are the same records, from the same files.
+      if (previous?.analysisLoaded === true && previous.analysisSession === next?.sessionId) {
+        merged.analysis = Array.isArray(previous.analysis) ? previous.analysis : []
+        merged.analysisLoaded = true
+        merged.analysisError = previous.analysisError ?? null
+        merged.analysisSession = previous.analysisSession
+      }
+      if (previous?.entities instanceof Map && previous.entities.size > 0) {
+        merged.entities = new Map([...previous.entities, ...(next.entities ?? new Map())])
+      }
+      return merged
     }
 
     async function loadWorkspace(remote, sessionId, signal) {
@@ -1563,7 +1845,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       } else if (legacy.length > 0) {
         workspace.issues.push('index.json carries no titles (old projection); regenerate state/views to restore titles')
       }
-      return workspace
+      return { ...workspace, sessionId }
     }
 
     /**
@@ -1687,6 +1969,14 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       deferred: 'Deferred', withdrawn: 'Withdrawn', superseded: 'Superseded', rejected: 'Rejected',
     }
     const REQUIREMENT_TIER_WORD = { must: 'Must', normal: 'Normal', backlog: 'Backlog' }
+    // THE OWNER READS RUSSIAN. The record keeps the English identifiers; only the words the
+    // Requirements and Plan screens draw are translated here, so the other modes keep their own
+    // vocabulary until their own task translates them.
+    const REQUIREMENT_STATUS_RU = {
+      unverified: 'не подтверждено', planned: 'не подтверждено', proven: 'подтверждено', violated: 'нарушено',
+      deferred: 'отложено', withdrawn: 'отозвано', superseded: 'заменено', rejected: 'отвергнуто',
+    }
+    const REQUIREMENT_TIER_RU = { must: 'обязательное', normal: 'обычное', backlog: 'бэклог' }
     const REQUIREMENT_LEGEND = [
       { status: 'unverified', meaning: 'No accepted proof yet. In debt unless it is backlog.' },
       { status: 'proven', meaning: 'One accepted run covers every criterion. Not debt.' },
@@ -1710,6 +2000,38 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
     function requirementTierWord(tier) {
       const key = String(tier ?? '') === '' ? 'normal' : String(tier)
       return REQUIREMENT_TIER_WORD[key] ?? key
+    }
+
+    function requirementStatusRu(status) {
+      const key = String(status ?? '')
+      return REQUIREMENT_STATUS_RU[key] ?? (key === '' ? 'неизвестно' : key)
+    }
+
+    function requirementTierRu(tier) {
+      const key = String(tier ?? '') === '' ? 'normal' : String(tier)
+      return REQUIREMENT_TIER_RU[key] ?? key
+    }
+
+    /** Dates on the two owner screens: Russian month names, identifiers untouched. */
+    function dateRu(value) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return 'дата не записана'
+      try {
+        return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(time))
+      } catch {
+        return new Date(time).toISOString().slice(0, 10)
+      }
+    }
+
+    /** The same date with the time, for the last run and the recorded evidence. */
+    function dateTimeRu(value) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return 'время не записано'
+      try {
+        return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(time))
+      } catch {
+        return new Date(time).toISOString().slice(0, 16).replace('T', ' ')
+      }
     }
 
     /** The criteria with stable ids: explicit entries win, otherwise acceptance by position. */
@@ -1737,6 +2059,22 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       }
       entries.sort((left, right) => String(right.finishedAt ?? '').localeCompare(String(left.finishedAt ?? '')))
       return entries.length === 0 ? null : entries[0]
+    }
+
+    /**
+     * THE HUMAN LAYER THE RECORD CARRIES, as the four strings the row renders. A requirement's own
+     * layer wins; the record's layer is the fallback. Absent or all-empty reads undefined, so a row
+     * without a human delta does not draw an empty band.
+     */
+    function analysisHumanOf(value) {
+      if (value === null || typeof value !== 'object') return undefined
+      const human = {
+        what: String(value.what ?? ''),
+        why: String(value.why ?? ''),
+        status: String(value.status ?? ''),
+        fromYou: String(value.fromYou ?? ''),
+      }
+      return human.what === '' && human.why === '' && human.status === '' && human.fromYou === '' ? undefined : human
     }
 
     /** A row title from the requirement text: the first sentence, clipped, never invented. */
@@ -1794,6 +2132,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
             source,
             text: String(raw.text ?? ''),
             title: requirementTitleOf(raw),
+            human: analysisHumanOf(raw.human ?? record.human),
             capability: String(raw.capability ?? ''),
             criteria,
             covered,
@@ -1842,18 +2181,18 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
 
     /** The one sentence the owner reads under every row: what the requirement needs from THEM. */
     function requirementOwnerNeed(row, nowMs = Date.now()) {
-      if (row === null || row === undefined) return 'The requirement is not readable; nothing can be said about it.'
-      if (row.tier === 'backlog') return 'Nothing now: this is backlog and never enters debt.'
+      if (row === null || row === undefined) return 'Требование не читается; сказать о нём нечего.'
+      if (row.tier === 'backlog') return 'Сейчас ничего: это бэклог, он не входит в долг.'
       switch (row.status) {
-        case 'proven': return 'Nothing. The proof holds until the criteria or the build change.'
-        case 'unverified': return 'Give proof: close a task with an accepted case run that covers every criterion.'
-        case 'violated': return 'Decide: fix and re-check, or defer with a reason, a date and your quote.'
+        case 'proven': return 'Ничего. Доказательство держится, пока не изменились критерии или сборка.'
+        case 'unverified': return 'Нужно доказательство: закрыть задачу принятым прогоном кейса, который покрывает все критерии.'
+        case 'violated': return 'Нужно решение: исправить и перепроверить или отложить с причиной, датой и вашей цитатой.'
         case 'deferred':
-          if (!deferralOverdue(row, nowMs)) return 'Nothing until ' + dateLabel(row.deferral?.expiresAt) + '. After that the requirement returns to debt by itself.'
-          return 'The deferral expired: give proof or defer it again with a new date and your quote.'
-        case 'withdrawn': return 'Nothing. The requirement is withdrawn; the quote records why.'
-        case 'superseded': return 'Nothing. The requirement is replaced by ' + (row.replacedBy === '' ? 'another requirement' : row.replacedBy) + '.'
-        default: return 'The status is not recognized; the panel does not guess what it means.'
+          if (!deferralOverdue(row, nowMs)) return 'До ' + dateRu(row.deferral?.expiresAt) + ' — ничего. После этой даты требование само вернётся в долг.'
+          return 'Отсрочка истекла: дайте доказательство или отложите снова с новой датой и вашей цитатой.'
+        case 'withdrawn': return 'Ничего. Требование отозвано; цитата объясняет почему.'
+        case 'superseded': return 'Ничего. Требование заменено на ' + (row.replacedBy === '' ? 'другое требование' : row.replacedBy) + '.'
+        default: return 'Статус не распознан; панель не угадывает его значение.'
       }
     }
 
@@ -1862,12 +2201,19 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       const evidence = row?.evidence
       if (evidence !== null && evidence !== undefined) {
         const ok = Number(evidence.exitCode) === 0
-        return (ok ? 'Accepted run' : 'Measured failure') + ' · ' + dateTimeLabel(evidence.finishedAt)
+        // AN ACCEPTED RUN IS NOT A STANDING PROOF: while the requirement is unverified the run is
+        // history, and the row must not read "Принятый прогон" beside "не подтверждено".
+        // THE WORD FOLLOWS THE RUN, NOT THE STATUS: a proven requirement whose last run failed
+        // must not read "Принятый прогон" (found by the plan-groups test, 2026-12-06).
+        const label = ok
+          ? (row?.status === 'proven' ? 'Принятый прогон' : 'Последний прогон принят')
+          : 'Последний прогон — отказ'
+        return label + ' · ' + dateTimeRu(evidence.finishedAt)
       }
-      if (row?.status === 'deferred') return row.deferral?.expiresAt ? 'Deferred until ' + dateLabel(row.deferral.expiresAt) : 'Deferred without a date'
-      if (row?.status === 'withdrawn') return 'Withdrawn'
-      if (row?.status === 'superseded') return 'Replaced'
-      return 'No evidence'
+      if (row?.status === 'deferred') return row.deferral?.expiresAt ? 'Отложено до ' + dateRu(row.deferral.expiresAt) : 'Отложено без даты'
+      if (row?.status === 'withdrawn') return 'Отозвано'
+      if (row?.status === 'superseded') return 'Заменено'
+      return 'Доказательства нет'
     }
 
     function dateLabel(value) {
@@ -1969,9 +2315,9 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
     }
 
     const REQUIREMENT_SORTS = [
-      { id: 'old', label: 'oldest first' },
-      { id: 'must', label: 'must first' },
-      { id: 'status', label: 'by status' },
+      { id: 'old', label: 'сначала старые' },
+      { id: 'must', label: 'сначала обязательные' },
+      { id: 'status', label: 'по статусу' },
     ]
     const REQUIREMENT_STATUS_RANK = { violated: 0, unverified: 1, deferred: 2, proven: 3, withdrawn: 4, superseded: 5 }
     const TIER_RANK = { must: 0, normal: 1, backlog: 2 }
@@ -2009,124 +2355,293 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
      * on the second, and what the owner needs underneath. The same card is used by the Plan
      * groups; the working task is an optional meta item there.
      */
-    function RequirementRow({ row, selected, onOpen, onFilter, task }) {
+    function RequirementRow({ row, selected, onToggle, editor, task }) {
       const covered = new Set(row.covered)
-      const proof = requirementProofState(row)
+      // A LINE DRAWN FROM state/views/plan.json carries its own proof word and a criterion COUNT;
+      // the record's row carries the criteria themselves. One row, two sources, no second truth.
+      const proof = row.proofLabel ?? requirementProofState(row)
+      const criteriaCount = Array.isArray(row.criteria) ? row.criteria.length : Number(row.criteria ?? 0)
+      const buttonRef = useRef(null)
+      const wasOpen = useRef(selected)
+      useEffect(() => {
+        // Esc or Cancel unmounts the editor; focus returns to the row that opened it.
+        if (wasOpen.current === true && selected !== true && buttonRef.current !== null && typeof buttonRef.current.focus === 'function') buttonRef.current.focus()
+        wasOpen.current = selected
+      }, [selected])
       const meta = [
         h(Status, { key: 'status', status: row.status }),
-        h('span', { key: 'tier', className: 'ps-tier ' + row.tier }, requirementTierWord(row.tier)),
-        row.debt ? h('span', { key: 'debt', className: 'ps-debtchip' }, 'In debt') : null,
-        h('span', { key: 'criteria' }, 'Criteria ' + row.criteria.length + (row.evidence === null ? '' : ', covered ' + covered.size)),
-        h('span', { key: 'source' }, 'Source: ' + (row.source.by === 'owner' ? 'owner' : 'agent')),
+        h('span', { key: 'tier', className: 'ps-tier ' + row.tier }, requirementTierRu(row.tier)),
+        row.debt ? h('span', { key: 'debt', className: 'ps-debtchip' }, 'В долге') : null,
+        h('span', { key: 'criteria' }, 'Критериев ' + criteriaCount + (row.evidence === null ? '' : ', покрыто ' + covered.size)),
+        row.source === undefined ? null : h('span', { key: 'source' }, 'Источник: ' + (row.source.by === 'owner' ? 'владелец' : 'агент')),
         h('span', { key: 'proof' }, proof),
-        task === null || task === undefined ? null : h('span', { key: 'task' }, 'Working: ' + String(task.id) + ' (' + String(task.status) + ')'),
-        selected ? h('span', { key: 'filter', className: 'ps-status info' }, 'filter') : null,
+        task === null || task === undefined ? null : h('span', { key: 'task' }, 'В работе: ' + String(task.id) + ' (' + String(task.status) + ')'),
       ].filter(Boolean)
-      return h('li', null,
+      return h('li', { className: 'ps-reqitem' + (selected ? ' open' : '') },
         h('button', {
+          ref: buttonRef,
           type: 'button',
           className: 'ps-reqrow' + (selected ? ' sel' : ''),
-          'aria-haspopup': 'dialog',
           'aria-expanded': selected ? 'true' : 'false',
-          onClick: () => onOpen(row.key),
-          title: 'Open the requirement card',
+          'aria-controls': 'ps-reqeditor-' + row.key,
+          onClick: () => onToggle(row.key),
+          title: selected ? 'Свернуть требование' : 'Раскрыть требование и править здесь',
         },
-        row.human === undefined ? null : h('span', { className: 'ps-reqhuman' }, [row.human.what, row.human.why, row.human.status, row.human.fromYou].join(' · ')),
         h('span', { className: 'ps-reqline1' },
           h('span', { className: 'ps-reqtitle' }, row.title),
           h('code', { className: 'ps-reqid' }, row.reqId === null ? row.id : row.reqId),
+          h('span', { className: 'ps-reqchevron', 'aria-hidden': 'true' }, selected ? '▾' : '▸'),
         ),
         h('span', { className: 'ps-reqline2' }, meta.flatMap((item, index) => index === 0 ? [item] : [h('span', { key: 'sep' + index, className: 'ps-reqsep', 'aria-hidden': 'true' }, '·'), item])),
-        h('span', { className: 'ps-reqneed' }, h('b', null, 'What the owner needs: '), requirementOwnerNeed(row)),
         ),
+        selected ? h('div', { id: 'ps-reqeditor-' + row.key, className: 'ps-reqeditor-slot' }, editor) : null,
       )
     }
 
     /* THE REQUIREMENTS SCREEN, version A: the kicker, the filter row and the same bordered rows
        with the type chip, the analysis status, criteria and the task/test counters. */
     const REQUIREMENT_STATUS_FILTERS = [
-      { id: 'all', label: 'All statuses' },
-      { id: 'unverified', label: 'Unverified' },
-      { id: 'violated', label: 'Violated' },
-      { id: 'proven', label: 'Proven' },
-      { id: 'deferred', label: 'Deferred' },
-      { id: 'withdrawn', label: 'Withdrawn' },
-      { id: 'superseded', label: 'Superseded' },
+      { id: 'all', label: 'Все статусы' },
+      { id: 'unverified', label: 'Не подтверждено' },
+      { id: 'violated', label: 'Нарушено' },
+      { id: 'proven', label: 'Подтверждено' },
+      { id: 'deferred', label: 'Отложено' },
+      { id: 'withdrawn', label: 'Отозвано' },
+      { id: 'superseded', label: 'Заменено' },
     ]
     const REQUIREMENT_TIER_FILTERS = [
-      { id: 'all', label: 'All weights' },
-      { id: 'must', label: 'Must' },
-      { id: 'normal', label: 'Normal' },
-      { id: 'backlog', label: 'Backlog' },
+      { id: 'all', label: 'Любой вес' },
+      { id: 'must', label: 'Обязательное' },
+      { id: 'normal', label: 'Обычное' },
+      { id: 'backlog', label: 'Бэклог' },
     ]
 
-    function RequirementsMode({ rows, data, analysisState, selectedReqId, onOpen, onFilter, onOpenMode }) {
+    function RequirementsMode({ rows, data, analysisState, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
       const [query, setQuery] = useState('')
       const [status, setStatus] = useState('all')
       const [tier, setTier] = useState('all')
       const [debtOnly, setDebtOnly] = useState(false)
       const [sort, setSort] = useState('old')
+      const [intakeOpen, setIntakeOpen] = useState(false)
+      const [intakeInitiative, setIntakeInitiative] = useState('')
+      const [intakeText, setIntakeText] = useState('')
+      const [intakeQuote, setIntakeQuote] = useState('')
+      const [intakeBusy, setIntakeBusy] = useState(false)
+      const [intakeNotice, setIntakeNotice] = useState(null)
+      const records = Array.isArray(data?.analysis) ? data.analysis : []
+      const intakeRecord = records.find((record) => String(record.id) === intakeInitiative) ?? records[0] ?? null
+      const submitIntake = async (event) => {
+        event.preventDefault()
+        if (typeof onIntake !== 'function' || intakeRecord === null || intakeBusy) return
+        setIntakeBusy(true)
+        setIntakeNotice(null)
+        const result = await onIntake(intakeDraftRequest({ initiative: String(intakeRecord.id), text: intakeText, quote: intakeQuote }))
+        setIntakeBusy(false)
+        if (result.ok === true) {
+          setIntakeText('')
+          setIntakeQuote('')
+          setIntakeOpen(false)
+          setIntakeNotice({ tone: 'ok', text: 'Черновик создан в ' + String(intakeRecord.id) + '. Он останется черновиком, пока служба анализа не увидит проверяемое основание.' })
+        } else {
+          setIntakeNotice({ tone: 'bad', code: result.code, text: result.message })
+        }
+      }
       const filtered = filterRequirementRows(rows, { q: query, status, tier, debt: debtOnly, sort })
       const total = rows.length
       const hidden = total - filtered.length
       const summary = total === 0
-        ? 'No requirement is recorded in the analysis records.'
+        ? 'В записях анализа нет ни одного требования.'
         : (filtered.length === 0
-           ? 'No requirement matches this filter. Reset it to see all ' + total + '.'
-           : 'Showing ' + filtered.length + ' of ' + total + (hidden > 0 ? ', hidden ' + hidden : '') + '.')
+           ? 'Ни одно требование не подходит под фильтр. Сбросьте его, чтобы увидеть все ' + total + '.'
+           : 'Показано ' + filtered.length + ' из ' + total + (hidden > 0 ? ', скрыто ' + hidden : '') + '.')
       const reset = () => { setQuery(''); setStatus('all'); setTier('all'); setDebtOnly(false); setSort('old') }
       if (total === 0) {
         return h('div', null,
-          h('p', { className: 'ps-kicker' }, 'Business requirements'),
+          h('p', { className: 'ps-kicker' }, 'Требования'),
           analysisState !== null && analysisState !== undefined ? h(Alert, { code: analysisState.code }, analysisState.message) : null,
-          h(Empty, { title: 'No analysis record with requirements' }, h('p', null, 'The panel reads docs/analysis/*.json. Without a record there is no requirement to show; the REQ registry alone is a mirror of this record, not a second source.'),
-            analysisState !== null && analysisState !== undefined ? null : h('p', { className: 'ps-meta' }, 'Expected docs/analysis/<initiative>.json written by the analysis service.')),
+          h(Empty, { title: 'В записях анализа нет требований' }, h('p', null, 'Панель читает docs/analysis/*.json. Без записи показать нечего; реестр REQ — только зеркало этой записи, а не второй источник.'),
+            analysisState !== null && analysisState !== undefined ? null : h('p', { className: 'ps-meta' }, 'Ожидается docs/analysis/<initiative>.json, который пишет служба анализа.')),
         )
       }
       return h('div', null,
-        h('p', { className: 'ps-kicker' }, 'Business requirements'),
+        h('p', { className: 'ps-kicker' }, 'Требования'),
         analysisState !== null && analysisState !== undefined ? h(Alert, { code: analysisState.code }, analysisState.message) : null,
         h('div', { className: 'ps-reqbar' },
-          h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'),
-            h('input', { type: 'search', value: query, placeholder: 'id, text, capability', onChange: (event) => setQuery(event.target.value) })),
-          h('label', { className: 'ps-field' }, h('span', null, 'Status'),
+          h('label', { className: 'ps-field ps-search' }, h('span', null, 'Поиск'),
+            h('input', { type: 'search', value: query, placeholder: 'id, текст, возможность', onChange: (event) => setQuery(event.target.value) })),
+          h('label', { className: 'ps-field' }, h('span', null, 'Статус'),
             h('select', { value: status, onChange: (event) => setStatus(event.target.value) },
               REQUIREMENT_STATUS_FILTERS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
-          h('label', { className: 'ps-field' }, h('span', null, 'Weight'),
+          h('label', { className: 'ps-field' }, h('span', null, 'Вес'),
             h('select', { value: tier, onChange: (event) => setTier(event.target.value) },
               REQUIREMENT_TIER_FILTERS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
-          h('label', { className: 'ps-field ps-check' }, h('input', { type: 'checkbox', checked: debtOnly, onChange: (event) => setDebtOnly(event.target.checked) }), h('span', null, 'Only debt')),
-          h('label', { className: 'ps-field' }, h('span', null, 'Order'),
+          h('label', { className: 'ps-field ps-check' }, h('input', { type: 'checkbox', checked: debtOnly, onChange: (event) => setDebtOnly(event.target.checked) }), h('span', null, 'Только долг')),
+          h('label', { className: 'ps-field' }, h('span', null, 'Порядок'),
             h('select', { value: sort, onChange: (event) => setSort(event.target.value) },
               REQUIREMENT_SORTS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
-          h('button', { type: 'button', className: 'ps-btn small', onClick: reset }, 'Reset'),
+          h('button', { type: 'button', className: 'ps-btn small', onClick: reset }, 'Сбросить'),
         ),
         h('p', { className: 'ps-summary', role: 'status', 'aria-live': 'polite' }, summary),
+        h('div', { className: 'ps-reqactions' },
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            'aria-expanded': intakeOpen ? 'true' : 'false',
+            onClick: () => { setIntakeNotice(null); setIntakeOpen((value) => !value) },
+          }, intakeOpen ? 'Скрыть форму' : 'Добавить требование'),
+          intakeNotice === null ? null : h(Alert, { code: intakeNotice.code ?? undefined }, intakeNotice.text),
+        ),
+        intakeOpen ? h('form', { className: 'ps-intake', onSubmit: submitIntake },
+          h('label', { className: 'ps-field' }, h('span', null, 'Инициатива'),
+            h('select', { value: intakeRecord === null ? '' : String(intakeRecord.id), onChange: (event) => setIntakeInitiative(event.target.value), disabled: records.length === 0 },
+              records.map((record) => h('option', { key: String(record.id), value: String(record.id) }, String(record.id) + ' — ' + String(record.title ?? ''))))),
+          h('label', { className: 'ps-field' }, h('span', null, 'Текст требования'), h('textarea', { rows: 3, value: intakeText, onChange: (event) => setIntakeText(event.target.value), placeholder: 'что должно быть верно' })),
+          h('label', { className: 'ps-field' }, h('span', null, 'Цитата владельца'), h('textarea', { rows: 2, value: intakeQuote, onChange: (event) => setIntakeQuote(event.target.value), placeholder: 'ваши слова дословно' })),
+          h('p', { className: 'ps-meta' }, 'Черновик сохраняет вашу цитату. Подтверждение проверит служба анализа: предложение без отдельного одобрения останется черновиком.'),
+          h('div', { className: 'ps-rowbtns' },
+            h('button', { type: 'submit', className: 'ps-btn primary', disabled: intakeBusy || intakeRecord === null || intakeText.trim() === '' || intakeQuote.trim() === '' }, intakeBusy ? 'Создаю…' : 'Создать черновик'),
+            h('button', { type: 'button', className: 'ps-btn', onClick: () => setIntakeOpen(false) }, 'Отмена')),
+        ) : null,
         h('details', { className: 'ps-legend' },
-          h('summary', null, 'What the statuses and the debt mean'),
-          h('ul', null, REQUIREMENT_LEGEND.map((entry) => h('li', { key: entry.status }, h('b', null, requirementStatusWord(entry.status)), ': ' + entry.meaning))),
-          h('p', { className: 'ps-meta' }, 'Debt is not a status: it is unverified and violated, plus a deferral whose date has passed, unless the weight is backlog.'),
+          h('summary', null, 'Что значат статусы и долг'),
+          h('ul', null, REQUIREMENT_LEGEND.map((entry) => h('li', { key: entry.status }, h('b', null, requirementStatusRu(entry.status)), ': ' + entry.meaning))),
+          h('p', { className: 'ps-meta' }, 'Долг — не статус: это «не подтверждено» и «нарушено», плюс отсрочка с прошедшей датой, если вес не бэклог.'),
         ),
         filtered.length === 0
-          ? h(Empty, { title: 'No requirement matches' }, h('p', null, 'Reset the filter to see all ' + total + '.'))
+          ? h(Empty, { title: 'Ни одно требование не подходит' }, h('p', null, 'Сбросьте фильтр, чтобы увидеть все ' + total + '.'))
           : h('ul', { className: 'ps-reqlist' }, filtered.map((row) => h(RequirementRow, {
               key: row.key,
               row,
               data,
-              selected: selectedReqId !== null && row.reqId === selectedReqId,
-              onOpen: (key) => onOpen(key),
-              onOpenMode,
+              selected: expandedKey === row.key,
+              onToggle,
+              editor: expandedKey === row.key
+                ? h(RequirementCard, {
+                    row,
+                    coverage,
+                    busy,
+                    notice,
+                    onClose: () => onClose(row.key),
+                    onSave,
+                    onIntake,
+                    onStartWork,
+                    onConfirmDraft,
+                    onOpenRequirement,
+                    onFilter,
+                  })
+                : null,
             }))),
-        selectedReqId === null ? null : h('p', { className: 'ps-meta' }, h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(null) }, 'Clear the requirement filter')),
+        selectedReqId === null ? null : h('p', { className: 'ps-meta' }, h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(null) }, 'Снять фильтр по требованию')),
       )
     }
 
-    function RequirementCard({ row, busy, notice, onClose, onSave, onOpenRequirement, onFilter }) {
-      const dialogRef = useRef(null)
+    /**
+     * WHAT THE CARD SAYS ABOUT THE PROOF NOW. The projection carries one row per case, so one
+     * requirement can have several rows (a verified case and a stale one); the card shows every
+     * row instead of inventing an aggregate the matrix does not have. A missing, incomplete or
+     * unread projection is NOT MEASURED: an empty evidence block would read as "no proof", which
+     * the panel cannot know.
+     */
+    function requirementCoverageOf(coverage, row) {
+      if (coverage === null || typeof coverage !== 'object') {
+        return { measured: false, message: 'Не измерено — проекция покрытия ещё не прочитана.' }
+      }
+      if (coverage.phase === 'unavailable') {
+        return { measured: false, message: 'Не измерено — проекция покрытия недоступна: ' + String(coverage.message ?? coverage.code ?? 'причина не записана') }
+      }
+      if (coverage.phase !== 'ready' && coverage.phase !== 'refreshing') {
+        return { measured: false, message: 'Читаю проекцию покрытия…' }
+      }
+      const value = coverage.value
+      if (value === null || typeof value !== 'object' || value.complete !== true || !Array.isArray(value.rows)) {
+        return { measured: false, message: 'Не измерено — проекция покрытия неполная.' }
+      }
+      const rows = value.rows.filter((entry) => entry !== null && typeof entry === 'object'
+        && String(entry.initiative) === String(row?.initiative)
+        && String(entry.requirementId) === String(row?.id))
+      if (rows.length === 0) {
+        return { measured: false, message: 'Не измерено — в проекции покрытия нет строки для ' + String(row?.initiative) + '#' + String(row?.id) + '.' }
+      }
+      return { measured: true, rows }
+    }
+
+    /** The record's evidence entry for one run id, when the trace still carries that run. */
+    function evidenceEntryOfRun(record, requirementId, runId) {
+      if (runId === '') return null
+      for (const row of Array.isArray(record?.trace) ? record.trace : []) {
+        if (row === null || typeof row !== 'object' || String(row.requirementId ?? '') !== String(requirementId)) continue
+        for (const task of Array.isArray(row.tasks) ? row.tasks : []) {
+          for (const entry of Array.isArray(task?.evidence) ? task.evidence : []) {
+            if (entry !== null && typeof entry === 'object' && !Array.isArray(entry) && String(entry.runId ?? '') === runId) return entry
+          }
+        }
+      }
+      return null
+    }
+
+    /*
+     * THE PROJECTION'S WORDS ARE CODES; THE OWNER READS RUSSIAN. `uncovered`, `not run` and
+     * `no active case` come from state/views/coverage.json and stay the identifiers they are; the
+     * card shows the meaning and keeps the code in the title, so a report can still quote it.
+     */
+    const COVERAGE_STATE_RU = { uncovered: 'не покрыто', verified: 'подтверждено', stale: 'устарело', failing: 'падает', flaky: 'нестабильно', superseded: 'заменено', retired: 'снят', unknown: 'неизвестно' }
+    const COVERAGE_RUN_STATE_RU = { 'not run': 'не запускался', passed: 'прошёл', failed: 'упал', stale: 'устарел' }
+    const COVERAGE_REASON_RU = { 'no active case': 'нет действующего кейса', 'criterion link': 'связь по критерию' }
+
+    /** The row's own reason, or the project's meaning of stale when the projection gives none. */
+    function coverageReasonOf(entry) {
+      const reason = String(entry?.reason ?? '').trim()
+      if (reason !== '') return COVERAGE_REASON_RU[reason] ?? reason
+      if (String(entry?.state ?? '') === 'stale') return 'проверенные файлы изменились после последнего прогона'
+      return ''
+    }
+
+    /** The coverage projection's evidence for one requirement: state, why, last run, run state, fingerprint. */
+    function RequirementEvidence({ coverage, row }) {
+      const result = requirementCoverageOf(coverage, row)
+      if (result.measured !== true) return h('p', { className: 'ps-meta', role: 'status' }, result.message)
+      return h('ul', { className: 'ps-evidence-list' }, result.rows.map((entry, at) => {
+        const state = String(entry.state ?? 'unknown')
+        const rawReason = String(entry.reason ?? '').trim()
+        const reason = coverageReasonOf(entry)
+        const run = String(entry.run ?? '')
+        const fingerprint = String(entry.fingerprint ?? '')
+        const caseId = String(entry.case ?? '')
+        // The projection carries the run id and its state, not its finish time or exit code; the
+        // record's trace carries those for the same run id, so the card can name them without
+        // reading a case file or building a second coverage rule.
+        const runEvidence = evidenceEntryOfRun(row?.record, row?.id, run)
+        const exit = runEvidence?.exitCode === undefined || runEvidence?.exitCode === null
+          ? 'не записан'
+          : String(runEvidence.exitCode) + (Number(runEvidence.exitCode) === 0 ? ' — принятый прогон' : ' — измеренный отказ')
+        const defs = []
+        if (reason !== '') defs.push(h('dt', { key: 'why' }, 'Причина'), h('dd', { key: 'why-value', title: rawReason }, reason))
+        defs.push(
+          h('dt', { key: 'run' }, 'Последний прогон'),
+          h('dd', { key: 'run-value' }, run === '' ? 'не записан' : h('code', null, run)),
+          h('dt', { key: 'run-state' }, 'Состояние прогона'),
+          h('dd', { key: 'run-state-value', title: String(entry.runState ?? '') }, COVERAGE_RUN_STATE_RU[String(entry.runState ?? '')] ?? String(entry.runState ?? 'не записано')),
+          runEvidence === null ? null : h('dt', { key: 'finished' }, 'Завершён'),
+          runEvidence === null ? null : h('dd', { key: 'finished-value' }, dateTimeRu(runEvidence.finishedAt)),
+          runEvidence === null ? null : h('dt', { key: 'exit' }, 'Код возврата'),
+          runEvidence === null ? null : h('dd', { key: 'exit-value' }, exit),
+          h('dt', { key: 'fingerprint' }, 'Отпечаток'),
+          h('dd', { key: 'fingerprint-value' }, fingerprint === '' || fingerprint === 'unknown' ? 'неизвестен — проекция не записала отпечаток сборки' : shortHash(fingerprint)),
+        )
+        return h('li', { key: String(entry.case ?? '') + '|' + at },
+          h('p', { className: 'ps-evidence-state' }, h('b', { title: state }, COVERAGE_STATE_RU[state] ?? state), caseId === '' ? null : h('span', { className: 'ps-meta' }, ' · кейс ' + caseId)),
+          h('dl', { className: 'ps-defs' }, defs),
+        )
+      }))
+    }
+
+    function RequirementCard({ row, coverage, busy, notice, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+      const rootRef = useRef(null)
+      const textRef = useRef(null)
       const [draft, setDraft] = useState({
         text: row.text,
         tier: row.tier,
-        criteria: row.criteria.map((criterion) => criterion.text).join('\n'),
+        criteria: row.criteria.map((criterion) => ({ id: String(criterion.id), text: String(criterion.text ?? '') })),
         reason: row.deferral?.reason ?? '',
         expires: row.deferral?.expiresAt ? String(row.deferral.expiresAt).slice(0, 10) : '',
         quote: row.deferral?.ownerQuote ?? row.ownerQuote ?? '',
@@ -2134,154 +2649,251 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       })
       const [localNotice, setLocalNotice] = useState(null)
       const [warning, setWarning] = useState(null)
-      useEffect(() => {
-        const element = dialogRef.current
-        if (element !== null && typeof element.showModal === 'function' && element.open !== true) element.showModal()
-        return () => {
-          if (element !== null && element.open === true && typeof element.close === 'function') element.close()
+      const [workOpen, setWorkOpen] = useState(false)
+      const [workTitle, setWorkTitle] = useState(String(row.title ?? row.id ?? ''))
+      const [workRole, setWorkRole] = useState('ORCHESTRATOR')
+      const [workBusy, setWorkBusy] = useState(false)
+      const [workNotice, setWorkNotice] = useState(null)
+      const [draftBusy, setDraftBusy] = useState(false)
+      const [draftNotice, setDraftNotice] = useState(null)
+      const submitWork = async (event) => {
+        event.preventDefault()
+        if (typeof onStartWork !== 'function' || workBusy) return
+        setWorkBusy(true)
+        setWorkNotice(null)
+        const result = await onStartWork(row, { title: workTitle, role: workRole })
+        setWorkBusy(false)
+        if (result.ok === true) {
+          setWorkOpen(false)
+          setWorkNotice({ tone: 'ok', text: 'Задача ' + String(result.payload?.task?.id ?? '') + ' создана.' })
+        } else {
+          setWorkNotice({ tone: 'bad', code: result.code, text: result.message })
         }
-      }, [])
+      }
+      const confirmDraft = async () => {
+        if (typeof onConfirmDraft !== 'function' || draftBusy) return
+        setDraftBusy(true)
+        setDraftNotice(null)
+        const result = await onConfirmDraft(row)
+        setDraftBusy(false)
+        setDraftNotice(result.ok === true ? { tone: 'ok', text: 'Черновик подтверждён.' } : { tone: 'bad', code: result.code, text: result.message })
+      }
+      // The editor is in the list, not in a modal: a long text grows with its content but
+      // scrolls inside its own box after 320 px, so the footer never leaves the viewport.
+      useEffect(() => {
+        const element = textRef.current
+        if (element === null) return
+        element.style.height = 'auto'
+        element.style.height = Math.min(element.scrollHeight, 320) + 'px'
+      }, [draft.text])
+      const change = (next) => {
+        setDraft(next)
+        setWarning(null)
+      }
       const submit = (edit) => {
         const changes = requirementEditChanges(row, edit)
         if (changes.ok !== true) {
           setLocalNotice({ tone: 'bad', code: changes.code, text: changes.message })
           return
         }
-        setWarning(changes.warning ?? null)
         setLocalNotice(null)
         return onSave(row, changes.changes)
       }
-      // A CRITERIA EDIT IS CONFIRMED, NOT SURPRISED: the first click shows that the proof will
-      // be reset, the second click saves. The store's rule is still the writer; this is the
-      // warning the owner sees before it fires.
-      const confirmCriteria = () => {
-        if (row.status === 'proven' && warning === null) {
-          const preview = requirementEditChanges(row, { kind: 'criteria', criteria: draft.criteria.split('\n') })
-          if (preview.ok !== true) {
-            setLocalNotice({ tone: 'bad', code: preview.code, text: preview.message })
-            return
-          }
-          setWarning(preview.warning ?? 'Saving the criteria returns this requirement to unverified.')
+      const criteriaTexts = () => draft.criteria.map((criterion) => criterion.text.trim()).filter((text) => text !== '')
+      const criteriaChanged = () => {
+        const before = row.criteria.map((criterion) => String(criterion.text ?? ''))
+        const after = criteriaTexts()
+        return before.length !== after.length || before.some((text, at) => text !== after[at])
+      }
+      const saveAll = () => {
+        const edit = { kind: 'combined', text: draft.text, tier: draft.tier }
+        if (criteriaChanged()) edit.criteria = criteriaTexts()
+        const changes = requirementEditChanges(row, edit)
+        if (changes.ok !== true) {
+          setLocalNotice({ tone: 'bad', code: changes.code, text: changes.message })
           return
         }
-        submit({ kind: 'criteria', criteria: draft.criteria.split('\n') })
+        if (changes.warning !== undefined && changes.warning !== null && warning === null) {
+          // The owner sees the consequence before the write: the next click saves.
+          setWarning(changes.warning)
+          return
+        }
+        setLocalNotice(null)
+        return onSave(row, changes.changes)
       }
       const covered = new Set(row.covered)
       const evidence = row.evidence
       const closed = row.status === 'withdrawn' || row.status === 'superseded'
-      return h('dialog', {
-        ref: dialogRef,
-        className: 'ps-reqcard',
-        'aria-labelledby': 'ps-reqcard-title',
-        onClose: () => onClose(),
-        onCancel: () => onClose(),
+      const coveredOf = (criterion) => covered.has(criterion.id) && row.criteria.some((entry) => entry.id === criterion.id && entry.text === criterion.text)
+      return h('div', {
+        ref: rootRef,
+        className: 'ps-reqeditor',
+        id: 'ps-reqeditor-' + row.key,
+        role: 'region',
+        'aria-label': 'Требование ' + row.id,
+        onKeyDown: (event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            onClose()
+          }
+        },
       },
-      h('div', { className: 'ps-reqcard-head' },
-        h('p', { className: 'ps-kicker' }, 'Requirement · ' + row.initiative),
-        h('h2', { id: 'ps-reqcard-title' }, row.id + ' — ' + row.title),
-        h('button', { type: 'button', className: 'ps-btn close', onClick: () => onClose(), 'aria-label': 'Close the requirement card' }, 'Close'),
+      h('div', { className: 'ps-reqeditor-head' },
+        h('p', { className: 'ps-kicker' }, 'Требование · ' + row.initiative),
+        h('h2', null, row.id),
+        h('button', { type: 'button', className: 'ps-btn small', onClick: () => onClose(), title: 'Закрыть без сохранения (Esc)' }, 'Свернуть'),
       ),
-      h('div', { className: 'ps-reqcard-meta' },
-        h('span', { className: 'ps-status ' + requirementTone(row.status) }, requirementStatusWord(row.status)),
-        h('span', { className: 'ps-tier ' + row.tier }, requirementTierWord(row.tier)),
-        row.debt ? h('span', { className: 'ps-debtchip' }, 'In debt') : null,
-        row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(row.reqId), title: 'Filter the other modes by this mirror requirement' }, 'Filter the modes by ' + row.reqId),
-        row.replacedBy === '' ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenRequirement(row.replacedBy), title: 'Open the replacing requirement' }, 'Replaced by ' + row.replacedBy),
+      h('div', { className: 'ps-reqeditor-meta' },
+        h('span', { className: 'ps-status ' + requirementTone(row.status) }, requirementStatusRu(row.status)),
+        h('span', { className: 'ps-tier ' + row.tier }, requirementTierRu(row.tier)),
+        row.draft ? h('span', { className: 'ps-draftchip' }, 'черновик') : null,
+        row.debt ? h('span', { className: 'ps-debtchip' }, 'В долге') : null,
+        row.draft && typeof onConfirmDraft === 'function'
+          ? h('button', { type: 'button', className: 'ps-btn small', disabled: draftBusy, onClick: confirmDraft }, draftBusy ? 'Подтверждаю…' : 'Подтвердить черновик')
+          : null,
+        row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(row.reqId), title: 'Отфильтровать другие режимы по этому зеркалу' }, 'Фильтр по ' + row.reqId),
+        row.replacedBy === '' ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenRequirement(row.replacedBy), title: 'Открыть заменившее требование' }, 'Заменено на ' + row.replacedBy),
       ),
       localNotice !== null ? h(Alert, { code: localNotice.code ?? undefined }, localNotice.text) : null,
+      draftNotice !== null ? h(Alert, { code: draftNotice.code ?? undefined }, draftNotice.text) : null,
       notice !== null && notice !== undefined ? h(Alert, { code: notice.code ?? undefined }, notice.message ?? notice.text) : null,
 
       h('section', { className: 'ps-sec' },
-        h('h3', null, 'What it is'),
-        h('p', { className: 'ps-answer' }, row.text === '' ? 'No text is recorded for this requirement.' : row.text),
+        h('label', { className: 'ps-field' }, h('span', null, 'Текст требования'),
+          h('textarea', {
+            ref: textRef,
+            className: 'ps-autogrow',
+            rows: 3,
+            value: draft.text,
+            onChange: (event) => change({ ...draft, text: event.target.value }),
+          })),
+        row.capability === '' ? null : h('p', { className: 'ps-meta' }, 'Зачем: ' + row.capability),
       ),
-      h('section', { className: 'ps-sec' },
-        h('h3', null, 'Why'),
-        h('p', { className: 'ps-answer' }, row.capability === '' ? 'No capability is recorded; the analysis check reports capability_missing.' : row.capability),
+
+      h('section', { className: 'ps-sec ps-reqeditor-two' },
+        h('label', { className: 'ps-field' }, h('span', null, 'Вес'),
+          h('select', { value: draft.tier, onChange: (event) => change({ ...draft, tier: event.target.value }) },
+            h('option', { value: 'must' }, 'обязательное'),
+            h('option', { value: 'normal' }, 'обычное'),
+            h('option', { value: 'backlog' }, 'бэклог'))),
+        h('p', { className: 'ps-meta' }, 'Вес и текст сохраняются вместе с критериями. «Обязательное» откладывает только владелец.'),
       ),
+
       h('section', { className: 'ps-sec' },
-        h('h3', null, 'Status'),
-        h('p', null, statusExplanation(row)),
-        evidence === null
-          ? h('p', { className: 'ps-meta' }, 'No evidence object: what would give one is an accepted case run that covers every criterion.')
-          : h('dl', { className: 'ps-defs' },
-              h('dt', null, 'Run'), h('dd', null, h('code', null, String(evidence.runId ?? 'not recorded'))),
-              h('dt', null, 'Build'), h('dd', null, String(evidence.build?.kind ?? 'not recorded') + ', ' + shortValue(evidence.build?.hash)),
-              h('dt', null, 'Finished'), h('dd', null, dateTimeLabel(evidence.finishedAt)),
-              h('dt', null, 'Exit code'), h('dd', null, String(evidence.exitCode ?? 'not recorded') + (Number(evidence.exitCode) === 0 ? ' — accepted run' : ' — measured failure')),
-              h('dt', null, 'Case'), h('dd', null, evidence.caseId === undefined ? 'not recorded' : h('code', null, String(evidence.caseId))),
-              h('dt', null, 'Covered'), h('dd', null, Array.isArray(evidence.coveredCriterionIds) && evidence.coveredCriterionIds.length > 0 ? evidence.coveredCriterionIds.map(String).join(', ') : 'no criterion'),
-            ),
-        row.deferral === null || row.deferral === undefined
-          ? null
-          : h('div', null,
-              h('h4', null, 'Deferral'),
-              h('dl', { className: 'ps-defs' },
-                h('dt', null, 'Reason'), h('dd', null, row.deferral.reason === '' ? 'not recorded' : row.deferral.reason),
-                h('dt', null, 'Date'), h('dd', null, dateLabel(row.deferral.expiresAt) + (deferralOverdue(row) ? ' — passed' : '')),
-                h('dt', null, 'Owner quote'), h('dd', null, row.deferral.ownerQuote === '' ? 'not recorded' : '“' + row.deferral.ownerQuote + '”'),
-              )),
-        row.status === 'withdrawn' && row.ownerQuote !== '' ? h('p', null, 'Withdrawn: “' + row.ownerQuote + '”') : null,
+        h('h3', null, 'Критерии (' + row.criteria.length + ')'),
+        draft.criteria.length === 0
+          ? h('p', { className: 'ps-meta' }, 'Критериев нет. Закрыть требование без критериев запись не даст.')
+          : h('ul', { className: 'ps-criteria-edit' }, draft.criteria.map((criterion, at) => h('li', { key: criterion.id + '|' + at, className: 'ps-criterion-edit' },
+              h('code', { className: 'ps-cid' }, criterion.id === '' ? 'новый' : criterion.id),
+              h('span', { className: coveredOf(criterion) ? 'ps-cover yes' : 'ps-cover no' }, coveredOf(criterion) ? 'покрыт' : 'не покрыт'),
+              h('input', {
+                type: 'text',
+                value: criterion.text,
+                'aria-label': 'Текст критерия ' + (criterion.id === '' ? 'нового' : criterion.id),
+                onChange: (event) => {
+                  const next = draft.criteria.slice()
+                  next[at] = { ...next[at], text: event.target.value }
+                  change({ ...draft, criteria: next })
+                },
+              }),
+              h('button', {
+                type: 'button',
+                className: 'ps-btn small ps-criterion-remove',
+                disabled: draft.criteria.length <= 1,
+                title: 'Удалить критерий',
+                'aria-label': 'Удалить критерий ' + (criterion.id === '' ? 'новый' : criterion.id),
+                onClick: () => change({ ...draft, criteria: draft.criteria.filter((entry, index) => index !== at) }),
+              }, 'Удалить'),
+            ))),
+        h('button', {
+          type: 'button',
+          className: 'ps-btn small',
+          onClick: () => change({ ...draft, criteria: [...draft.criteria, { id: '', text: '' }] }),
+        }, 'Добавить критерий'),
       ),
+
       h('section', { className: 'ps-sec' },
-        h('h3', null, 'What the owner needs'),
+        h('h3', null, 'Доказательство'),
+        h('h4', null, 'Сейчас'),
+        h(RequirementEvidence, { coverage, row }),
+        h('details', { className: 'ps-fold' },
+          h('summary', null, 'Записанное доказательство'),
+          evidence === null
+            ? h('p', { className: 'ps-meta' }, 'Записи о прогоне нет: её даёт принятый прогон кейса, покрывающий все критерии.')
+            : h('dl', { className: 'ps-defs' },
+                h('dt', null, 'Прогон'), h('dd', null, h('code', null, String(evidence.runId ?? 'не записан'))),
+                h('dt', null, 'Сборка'), h('dd', null, String(evidence.build?.kind ?? 'не записана') + ', ' + (evidence.build?.hash ? shortValue(evidence.build.hash) : 'не записана')),
+                h('dt', null, 'Завершён'), h('dd', null, dateTimeRu(evidence.finishedAt)),
+                h('dt', null, 'Код возврата'), h('dd', null, String(evidence.exitCode ?? 'не записан') + (Number(evidence.exitCode) === 0 ? ' — принятый прогон' : ' — измеренный отказ')),
+                h('dt', null, 'Кейс'), h('dd', null, evidence.caseId === undefined ? 'не записан' : h('code', null, String(evidence.caseId))),
+                h('dt', null, 'Покрыто'), h('dd', null, Array.isArray(evidence.coveredCriterionIds) && evidence.coveredCriterionIds.length > 0 ? evidence.coveredCriterionIds.map(String).join(', ') : 'ни одного критерия'),
+              ),
+          row.deferral === null || row.deferral === undefined ? null : h('dl', { className: 'ps-defs' },
+            h('dt', null, 'Отсрочка'), h('dd', null, (row.deferral.reason === '' ? 'причина не записана' : row.deferral.reason) + ' · ' + dateRu(row.deferral.expiresAt) + (deferralOverdue(row) ? ' — срок прошёл' : '')),
+          ),
+        ),
+      ),
+
+      h('section', { className: 'ps-sec' },
+        h('h3', null, 'Что нужно владельцу'),
         h('p', { className: 'ps-ownbox' }, requirementOwnerNeed(row)),
       ),
-      h('section', { className: 'ps-sec' },
-        h('h3', null, 'Criteria (' + row.criteria.length + ')'),
-        row.criteria.length === 0
-          ? h('p', { className: 'ps-meta' }, 'No criteria are recorded. A close without criteria is refused by the record.')
-          : h('ol', { className: 'ps-criteria' }, row.criteria.map((criterion, at) => h('li', { key: at },
-              h('code', { className: 'ps-cid' }, criterion.id),
-              h('span', null, criterion.text),
-              h('span', { className: covered.has(criterion.id) ? 'ps-cover yes' : 'ps-cover no' }, covered.has(criterion.id) ? 'Covered' : 'Not covered'),
-            ))),
+
+      h('details', { className: 'ps-history' },
+        h('summary', null, 'История записи'),
+        Array.isArray(row.record?.history) && row.record.history.length > 0
+          ? h('ol', { className: 'ps-history-list' }, row.record.history.slice(-10).reverse().map((entry, at) => h('li', { key: String(entry.revision ?? at) + '|' + at },
+              h('code', null, 'rev ' + String(entry.revision ?? '—')),
+              h('span', { className: 'ps-meta' }, ' · ' + dateTimeRu(entry.at) + ' · ' + (String(entry.editedBy) === 'agent' ? 'агент' : String(entry.editedBy) === 'human' ? 'человек' : String(entry.editedBy ?? '')) + ' · ' + String(entry.action ?? '')),
+              String(entry.summary ?? '') === '' ? null : h('p', null, String(entry.summary)),
+            )))
+          : h('p', { className: 'ps-meta' }, 'Запись ещё не имеет истории.'),
       ),
-      h('section', { className: 'ps-sec' },
-        h('h3', null, 'Origin'),
-        h('dl', { className: 'ps-defs' },
-          h('dt', null, 'By'), h('dd', null, row.source.by === 'owner' ? 'Owner' : 'Agent'),
-          row.source.quote === '' ? null : h('dt', null, 'Quote'), row.source.quote === '' ? null : h('dd', null, '“' + row.source.quote + '”'),
-          h('dt', null, 'Criteria hash'), h('dd', null, shortValue(row.criteriaHash)),
-        ),
-      ),
-      h('section', { className: 'ps-sec' },
-        h('h3', null, 'What you can change'),
-        h('p', { className: 'ps-meta' }, 'A run writes proven and violated, not this form. Deferring a Must needs your quote; changing the criteria returns the requirement to unverified.'),
-        h('div', { className: 'ps-editgrid' },
-          h('div', { className: 'ps-fieldblock' },
-            h('label', { className: 'ps-field' }, h('span', null, 'Text'),
-              h('textarea', { rows: 4, value: draft.text, onChange: (event) => setDraft({ ...draft, text: event.target.value }) })),
-            h('button', { type: 'button', className: 'ps-btn primary', disabled: busy, onClick: () => submit({ kind: 'text', text: draft.text }) }, 'Save text')),
-          h('div', { className: 'ps-fieldblock' },
-            h('label', { className: 'ps-field' }, h('span', null, 'Weight'),
-              h('select', { value: draft.tier, onChange: (event) => setDraft({ ...draft, tier: event.target.value }) },
-                h('option', { value: 'must' }, 'Must'), h('option', { value: 'normal' }, 'Normal'), h('option', { value: 'backlog' }, 'Backlog'))),
-            h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'tier', tier: draft.tier }) }, 'Save weight')),
-          h('div', { className: 'ps-fieldblock wide' },
-            h('label', { className: 'ps-field' }, h('span', null, 'Criteria, one per line'),
-              h('textarea', { rows: 4, value: draft.criteria, onChange: (event) => setDraft({ ...draft, criteria: event.target.value }) })),
-            warning === null ? null : h('p', { className: 'ps-warnline', role: 'status' }, warning),
-            h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: confirmCriteria }, warning === null ? 'Save criteria' : 'Save criteria and reset the proof')),
-        ),
-        closed ? null : h('details', { className: 'ps-editblock' },
-          h('summary', null, row.status === 'deferred' ? 'Change the deferral' : 'Defer this requirement'),
-          h('div', { className: 'ps-fieldblock wide' },
-            h('label', { className: 'ps-field' }, h('span', null, 'Reason'), h('textarea', { rows: 2, value: draft.reason, onChange: (event) => setDraft({ ...draft, reason: event.target.value }) })),
-            h('label', { className: 'ps-field' }, h('span', null, 'Date (UTC)'), h('input', { type: 'date', value: draft.expires, onChange: (event) => setDraft({ ...draft, expires: event.target.value }) })),
-            h('label', { className: 'ps-field' }, h('span', null, 'Owner quote'), h('textarea', { rows: 2, value: draft.quote, onChange: (event) => setDraft({ ...draft, quote: event.target.value }) })),
-            h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'defer', reason: draft.reason, expiresAt: draft.expires, quote: draft.quote }) }, 'Defer')),
-        ),
-        closed ? null : h('details', { className: 'ps-editblock' },
-          h('summary', null, row.status === 'withdrawn' ? 'Withdrawn' : 'Withdraw or replace'),
-          h('label', { className: 'ps-field' }, h('span', null, 'Owner quote'), h('textarea', { rows: 2, value: draft.quote, onChange: (event) => setDraft({ ...draft, quote: event.target.value }) })),
-          h('div', { className: 'ps-rowbtns' },
-            h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'withdraw', quote: draft.quote }) }, 'Withdraw'),
-            h('label', { className: 'ps-field' }, h('span', null, 'Replacement id'), h('input', { value: draft.replacement, onChange: (event) => setDraft({ ...draft, replacement: event.target.value }) })),
-            h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'supersede', replacement: draft.replacement, quote: draft.quote }) }, 'Replace')),
+
+      typeof onStartWork === 'function' ? h('details', { className: 'ps-startwork' },
+        h('summary', null, 'Начать работу'),
+        row.reqId === null
+          ? h('p', { className: 'ps-meta' }, 'У требования нет зеркала REQ; задача не может быть связана с ним.')
+          : h('form', { onSubmit: submitWork },
+              h('label', { className: 'ps-field' }, h('span', null, 'Название задачи'), h('input', { type: 'text', value: workTitle, onChange: (event) => setWorkTitle(event.target.value) })),
+              h('label', { className: 'ps-field' }, h('span', null, 'Роль'), h('select', { value: workRole, onChange: (event) => setWorkRole(event.target.value) },
+                ['ORCHESTRATOR', 'BACKEND', 'UX/UI', 'TESTER', 'REVIEWER', 'RESEARCH', 'DEVOPS'].map((role) => h('option', { key: role, value: role }, role)))),
+              h('p', { className: 'ps-meta' }, 'Задача создаётся открытой, со ссылкой на ' + row.reqId + ' и ревизией записи ' + String(row.initiative) + '@' + String(row.record?.rev ?? '—') + '.'),
+              h('div', { className: 'ps-rowbtns' }, h('button', { type: 'submit', className: 'ps-btn primary', disabled: workBusy || workTitle.trim() === '' }, workBusy ? 'Создаю…' : 'Создать задачу')),
+            ),
+        workNotice === null ? null : h(Alert, { code: workNotice.code ?? undefined }, workNotice.text),
+      ) : null,
+
+      h('details', { className: 'ps-decision' },
+        h('summary', null, 'Решение'),
+        h('p', { className: 'ps-meta' }, 'Отсрочка, отзыв и замена — отдельные решения. Они пишут статус требования, а не текст, вес или критерии.'),
+        closed ? h('p', { className: 'ps-meta' }, 'Требование уже отозвано или заменено.') : h('div', null,
+          h('details', { className: 'ps-editblock' },
+            h('summary', null, row.status === 'deferred' ? 'Изменить отсрочку' : 'Отложить'),
+            h('div', { className: 'ps-fieldblock wide' },
+              h('label', { className: 'ps-field' }, h('span', null, 'Причина'), h('textarea', { rows: 2, value: draft.reason, onChange: (event) => setDraft({ ...draft, reason: event.target.value }) })),
+              h('label', { className: 'ps-field' }, h('span', null, 'Дата (UTC)'), h('input', { type: 'date', value: draft.expires, onChange: (event) => setDraft({ ...draft, expires: event.target.value }) })),
+              h('label', { className: 'ps-field' }, h('span', null, 'Цитата владельца'), h('textarea', { rows: 2, value: draft.quote, onChange: (event) => setDraft({ ...draft, quote: event.target.value }) })),
+              h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'defer', reason: draft.reason, expiresAt: draft.expires, quote: draft.quote }) }, 'Отложить')),
+          ),
+          h('details', { className: 'ps-editblock' },
+            h('summary', null, 'Отозвать или заменить'),
+            h('label', { className: 'ps-field' }, h('span', null, 'Цитата владельца'), h('textarea', { rows: 2, value: draft.quote, onChange: (event) => setDraft({ ...draft, quote: event.target.value }) })),
+            h('div', { className: 'ps-rowbtns' },
+              h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'withdraw', quote: draft.quote }) }, 'Отозвать'),
+              h('label', { className: 'ps-field' }, h('span', null, 'Id заменяющего требования'), h('input', { value: draft.replacement, onChange: (event) => setDraft({ ...draft, replacement: event.target.value }) })),
+              h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'supersede', replacement: draft.replacement, quote: draft.quote }) }, 'Заменить')),
+          ),
         ),
       ),
-    )
+
+      warning === null ? null : h('p', { className: 'ps-warnline', role: 'status' }, warning),
+      h('div', { className: 'ps-reqeditor-foot' },
+        h('button', { type: 'button', className: 'ps-btn primary', disabled: busy, onClick: saveAll }, warning === null ? 'Сохранить' : 'Сохранить и сбросить доказательство'),
+        h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => onClose() }, 'Отмена'),
+        h('span', { className: 'ps-meta' }, 'Одно сохранение: текст, вес и критерии уходят одной записью в /analysis.'),
+      ),
+      )
     }
 
     /** The one-sentence meaning of the status, not a repeat of the word. */
@@ -2593,12 +3205,24 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       { field: 'run', label: 'Last run' },
       { field: 'runState', label: 'Run state' },
       { field: 'fingerprint', label: 'Fingerprint' },
+      // CT-CRITERIA (ARCH-LINKS-1): the criteria of the requirement with the mark of coverage and
+      // the case that measured it, and the decisions of the analysis record that named it.
+      { field: 'criteria', label: 'Criteria' },
+      { field: 'decisions', label: 'Decisions' },
       { field: 'reason', label: 'Reason' },
     ]
 
     /** One matrix cell: the projection calls the pair field requirementId. */
     function coverageText(row, field) {
       if (field === 'requirement') return String(row.requirementId ?? '')
+      if (field === 'criteria') {
+        const criteria = Array.isArray(row.criteria) ? row.criteria : []
+        if (criteria.length === 0) return ''
+        return criteria
+          .map((entry) => String(entry.id) + (entry.covered === true ? ' covered' : ' not covered') + (entry.case ? ' by ' + String(entry.case) : ''))
+          .join('; ')
+      }
+      if (field === 'decisions') return (Array.isArray(row.decisions) ? row.decisions : []).map(String).join(', ')
       return String(row[field] ?? '')
     }
 
@@ -2717,121 +3341,184 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
      * re-reads on a tab switch: the parsed object lives in the panel, so opening Plan again costs
      * no request (REQ-309).
      */
-    /* ---------- plan: the requirements grouped by what to do, not invented stages ---------- */
+    /* ---------- plan: the machine plan the core emits, drawn and never rebuilt ---------- */
 
     /**
-     * THE PLAN IS THE REQUIREMENT LIST GROUPED BY THE OWNER'S NEXT ACTION (DEC-PANEL-2). The old
-     * six stages were invented from case statuses, so deferred, withdrawn, superseded and
-     * violated rows fell into "not started". A row belongs to exactly one group, in this order;
-     * the working task is an attribute of the row, not a status of the plan.
+     * ONE PLAN LINE FROM THE PROJECTION ALONE: what the row draws when the analysis records are
+     * not loaded. Evidence stays null - the projection's evidence names cases, not the last run -
+     * and the proof word comes from the projection's own state, so the row never claims a run the
+     * file did not measure.
      */
-    const PLAN_GROUPS = [
-      { id: 'decision', label: 'Needs a decision', test: (row) => row.tier !== 'backlog' && (row.debt === true || row.status === 'violated') },
-      { id: 'deferred', label: 'Deferred', test: (row) => row.status === 'deferred' && row.debt !== true },
-      { id: 'proven', label: 'Proven', test: (row) => row.status === 'proven' },
-      { id: 'closed', label: 'Withdrawn and replaced', test: (row) => row.status === 'withdrawn' || row.status === 'superseded' || row.status === 'rejected' },
-      { id: 'backlog', label: 'Backlog', test: (row) => row.tier === 'backlog' },
-    ]
-
-    function planGroupsOf(rows) {
-      const list = Array.isArray(rows) ? rows : []
-      const groups = PLAN_GROUPS.map((group) => ({ id: group.id, label: group.label, rows: list.filter(group.test) }))
-      const matched = new Set(groups.flatMap((group) => group.rows))
-      const rest = list.filter((row) => !matched.has(row))
-      if (rest.length > 0) groups.push({ id: 'other', label: 'Unrecognized status', rows: rest })
-      return groups
-    }
-
-    /** The open task that currently holds a requirement, or null. */
-    function workingTaskOf(row, data) {
-      if (row === null || row === undefined || row.reqId === null) return null
-      const tasks = Array.isArray(data?.index?.tasks) ? data.index.tasks : []
-      for (const task of tasks) {
-        const ids = requirementIdsOf(task, data?.entities?.get?.(task.id)?.frontmatter)
-        if (!ids.includes(row.reqId)) continue
-        const status = String(task.status ?? '')
-        if (status === 'done' || status === 'cancelled') continue
-        return task
+    function planRequirementRow(initiative, requirement) {
+      const status = String(requirement?.status ?? 'unverified')
+      const evidence = requirement?.evidence !== null && typeof requirement?.evidence === 'object' ? requirement.evidence : null
+      return {
+        key: String(initiative?.id ?? '') + '#' + String(requirement?.id ?? ''),
+        id: String(requirement?.id ?? ''),
+        initiative: String(initiative?.id ?? ''),
+        title: String(requirement?.title ?? requirement?.id ?? ''),
+        status,
+        tier: String(requirement?.tier ?? '') === '' ? 'normal' : String(requirement.tier),
+        // null IS "THE PLAN DOES NOT KNOW", not "no debt": the file says so itself.
+        debt: requirement?.debt === true ? true : requirement?.debt === false ? false : null,
+        reqId: typeof requirement?.reqId === 'string' && requirement.reqId !== '' ? requirement.reqId : null,
+        criteria: Number.isInteger(requirement?.criteria) ? requirement.criteria : 0,
+        covered: Array.isArray(evidence?.coveredCriterionIds) ? evidence.coveredCriterionIds.map(String) : [],
+        evidence: null,
+        // THE TASK THE CORE TRACED for this requirement, or null when none is open.
+        workingTask: requirement?.workingTask !== null && typeof requirement?.workingTask === 'object' ? requirement.workingTask : null,
+        // A deferred, withdrawn or superseded line keeps the word the status owns.
+        proofLabel: status === 'deferred' || status === 'withdrawn' || status === 'superseded' ? undefined : planProofLabel(requirement),
+        deferral: status === 'deferred' ? { reason: '', expiresAt: typeof requirement?.expiresAt === 'string' ? requirement.expiresAt : '', ownerQuote: '' } : null,
+        source: undefined,
       }
-      return null
     }
 
-    function PlanMode({ rows, debt, data, onOpen }) {
-      const drafts = rows.filter((row) => row.draft === true)
-      const archived = rows.filter((row) => row.archivedAt !== '')
-      rows = rows.filter((row) => row.draft !== true && row.archivedAt === '')
+    /** The proof word of a projection line: the file's own evidence state, never an invented run. */
+    function planProofLabel(requirement) {
+      const evidence = requirement?.evidence !== null && typeof requirement?.evidence === 'object' ? requirement.evidence : null
+      const state = String(evidence?.state ?? 'none')
+      const failed = Array.isArray(evidence?.failed) ? evidence.failed.map((entry) => String(entry?.id ?? entry)) : []
+      const verified = Array.isArray(evidence?.verified) ? evidence.verified.map(String) : []
+      if (state === 'standing') return 'Доказательство стоит · кейсов: ' + verified.length
+      if (state === 'failed') return 'Доказательство потеряно: ' + (failed.length === 0 ? 'кейс не назван' : failed.slice(0, 3).join(', ') + (failed.length > 3 ? ' +' + (failed.length - 3) : ''))
+      return 'Доказательства нет'
+    }
+
+    /**
+     * The reference to the human plan. The panel has no file viewer of its own, so the link is a
+     * fold that reads state/views/plan.md once, when the owner opens it: the screen that says
+     * "not measured" must still lead to the plan the core did write.
+     */
+    function PlanMdLink({ remote, sessionId }) {
+      const [read, setRead] = useState({ phase: 'idle' })
+      const open = () => {
+        if (read.phase !== 'idle') return
+        setRead({ phase: 'loading' })
+        readText(remote, sessionId, PLAN_MD_PATH).then(
+          (result) => setRead(result.ok === true
+            ? { phase: 'ready', text: result.text }
+            : { phase: 'unavailable', message: String(result.message ?? result.code ?? 'plan.md не прочитан') }),
+          (error) => setRead({ phase: 'unavailable', message: errorText(error) }),
+        )
+      }
+      return h('details', { className: 'ps-fold ps-planmd', onToggle: (event) => { if (event?.currentTarget?.open === true) open() } },
+        h('summary', null, PLAN_MD_PATH),
+        read.phase === 'loading' ? h('p', { className: 'ps-empty' }, 'Читаю ' + PLAN_MD_PATH + '…') : null,
+        read.phase === 'unavailable' ? h('p', { className: 'ps-empty' }, String(read.message)) : null,
+        read.phase === 'ready' ? h('pre', { className: 'ps-pre', tabIndex: 0 }, String(read.text)) : null,
+      )
+    }
+
+    /**
+     * THE PLAN SCREEN DRAWS `state/views/plan.json` (ARCH-PANEL-PLAN-1). The core owns the
+     * derivation - initiatives in plan.md's order, the owner's groups with their labels, the
+     * counters, the nearest deferral, the open tasks, the decisions, the drafts and the archive -
+     * and this screen draws it. No group test lives here, so the two cannot disagree about which
+     * requirement is a decision and which is left over.
+     *
+     * WHAT THE SCREEN STILL OWNS: the order of the initiative list, the group filter and the
+     * requirement expansion. A line whose analysis record is loaded expands into that record's
+     * editor; a line the projection carries alone draws its own fields and says so.
+     */
+    function PlanMode({ plan, rows, data, expandedKey, coverage, busy, notice, remote, sessionId, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
       const [openInitiative, setOpenInitiative] = useState(null)
       const [sort, setSort] = useState('stage')
       const [groupFilter, setGroupFilter] = useState(null)
-      const initiatives = useMemo(() => {
-        const records = Array.isArray(data?.analysis) ? data.analysis : []
-        const byInitiative = new Map()
-        for (const row of rows) {
-          if (!byInitiative.has(row.initiative)) byInitiative.set(row.initiative, [])
-          byInitiative.get(row.initiative).push(row)
-        }
-        return records.map((record) => {
-          const id = String(record.id ?? '')
-          const own = byInitiative.get(id) ?? []
-          const tasks = Array.isArray(data?.index?.tasks) ? data.index.tasks : []
-          const reqIds = new Set(own.map((row) => row.reqId).filter(Boolean))
-          const openTasks = tasks.filter((task) => {
-            if (!['open', 'active', 'review', 'blocked', 'needs-rebrief'].includes(String(task.status ?? ''))) return false
-            const ids = requirementIdsOf(task, data?.entities?.get?.(task.id)?.frontmatter)
-            return ids.some((reqId) => reqIds.has(reqId))
-          })
-          return {
-            id,
-            title: String(record.title ?? id),
-            rows: own,
-            openTasks,
-            decisions: Array.isArray(record.decisions) ? record.decisions : [],
-            complete: own.filter((row) => row.status === 'proven').length,
-            total: own.length,
-          }
-        }).filter((initiative) => initiative.id !== '')
-      }, [rows, data])
-      const worst = (initiative) => {
-        const rank = { violated: 0, unverified: 1, deferred: 2, proven: 3, withdrawn: 4, superseded: 5 }
-        return initiative.rows.reduce((value, row) => Math.min(value, rank[row.status] ?? 9), 9)
+      // THE RECORD BEHIND A PLAN LINE, by the key the projection uses for the same pair.
+      const recordRows = useMemo(() => new Map((Array.isArray(rows) ? rows : []).map((row) => [row.key, row])), [rows])
+      if (plan.phase === 'idle' || plan.phase === 'loading') {
+        return h('div', { className: 'ps-plan' },
+          h('p', { className: 'ps-kicker' }, 'План'),
+          h('p', { className: 'ps-loading' }, 'Читаю ' + PLAN_PATH + '…'))
       }
-      const activityOf = (initiative) => initiative.rows.reduce((newest, row) => {
-        const at = row.evidence?.finishedAt
-        return typeof at === 'string' && at > newest ? at : newest
-      }, '')
-      const progressOf = (initiative) => initiative.total === 0 ? 0 : initiative.complete / initiative.total
+      // NOT MEASURED IS A STATE OF ITS OWN. A missing, incomplete or older-schema plan is never
+      // drawn as an empty plan and never rebuilt here: the screen names the reason and points at
+      // the human plan the core did write.
+      if (plan.phase !== 'ready' && plan.phase !== 'refreshing') {
+        return h('div', { className: 'ps-plan' },
+          h('p', { className: 'ps-kicker' }, 'План'),
+          h('h2', { className: 'ps-planh' }, 'План не измерен'),
+          h('p', { className: 'ps-empty' }, 'Причина: ' + String(plan.message ?? plan.code ?? PLAN_PATH + ' не прочитан') + '.'),
+          // THE HUMAN PLAN BESIDE IT: a fold that reads state/views/plan.md when opened. A block
+          // element, so it stands on its own line and not inside a paragraph.
+          h('p', { className: 'muted' }, 'Человеческий план:'),
+          h(PlanMdLink, { remote, sessionId }),
+          h('p', { className: 'muted' }, 'Панель свой план не строит: группы и счётчики считает ядро.'))
+      }
+      const value = plan.value
+      const initiatives = Array.isArray(value.initiatives) ? value.initiatives : []
+      const counts = value.counts !== null && typeof value.counts === 'object' ? value.counts : {}
+      const decisions = Array.isArray(value.decisions) ? value.decisions : []
+      const drafts = Array.isArray(value.drafts) ? value.drafts : []
+      const archived = Array.isArray(value.archived) ? value.archived : []
+      // A COUNTER THE FILE LEAVES NULL IS «НЕИЗВЕСТНО». inDebt is null when the Analysis Record
+      // is not mounted; printing 0 there would tell the owner that nothing owes proof.
+      const numberWord = (number) => (typeof number === 'number' && Number.isFinite(number) ? String(number) : 'неизвестно')
+      const requirementCount = (initiative) => Number(initiative?.counts?.requirements ?? 0)
+      const confirmedCount = (initiative) => Number(initiative?.counts?.confirmed ?? 0)
+      const progressOf = (initiative) => (requirementCount(initiative) === 0 ? 0 : confirmedCount(initiative) / requirementCount(initiative))
+      const worstOf = (initiative) => {
+        const own = initiative?.counts ?? {}
+        if (Number(own.violated) > 0) return 0
+        if (Number(own.unverified) > 0) return 1
+        if (Number(own.deferred) > 0) return 2
+        return 3
+      }
       const ordered = [...initiatives].sort((left, right) => {
-        if (sort === 'progress') return progressOf(left) - progressOf(right) || left.title.localeCompare(right.title)
-        if (sort === 'activity') return activityOf(right).localeCompare(activityOf(left)) || left.title.localeCompare(right.title)
-        if (sort === 'title') return left.title.localeCompare(right.title)
-        return worst(left) - worst(right) || progressOf(left) - progressOf(right) || left.title.localeCompare(right.title)
+        if (sort === 'progress') return progressOf(left) - progressOf(right) || String(left.title).localeCompare(String(right.title))
+        if (sort === 'title') return String(left.title).localeCompare(String(right.title))
+        return worstOf(left) - worstOf(right) || progressOf(left) - progressOf(right) || String(left.title).localeCompare(String(right.title))
       })
-      const selected = ordered.find((initiative) => initiative.id === openInitiative) ?? ordered[0] ?? null
-      const allGroups = planGroupsOf(rows)
-      const groups = selected === null ? [] : planGroupsOf(selected.rows)
-      const shownGroups = groupFilter === null ? groups : groups.filter((group) => group.id === groupFilter)
-      const visibleRows = shownGroups.reduce((sum, group) => sum + group.rows.length, 0)
-      const sortModes = [['stage', 'by stage'], ['progress', 'by progress'], ['activity', 'by activity'], ['title', 'by title']]
+      const selected = ordered.find((initiative) => String(initiative.id) === openInitiative) ?? ordered[0] ?? null
+      // THE PLAN-WIDE GROUP COUNTS ARE TOTALS OF THE ROWS THE FILE LISTS, not a regrouping: the
+      // file already put every requirement in exactly one group.
+      const groupTotals = []
+      for (const initiative of initiatives) {
+        for (const group of Array.isArray(initiative?.groups) ? initiative.groups : []) {
+          const id = String(group?.id ?? '')
+          let entry = groupTotals.find((candidate) => candidate.id === id)
+          if (entry === undefined) {
+            entry = { id, label: String(group?.label ?? id), count: 0 }
+            groupTotals.push(entry)
+          }
+          entry.count += Array.isArray(group?.requirements) ? group.requirements.length : 0
+        }
+      }
+      const rowsIn = (group) => (Array.isArray(group?.requirements) ? group.requirements : [])
+      const groups = selected === null ? [] : (Array.isArray(selected.groups) ? selected.groups : [])
+      const shownGroups = groupFilter === null ? groups : groups.filter((group) => String(group.id) === groupFilter)
+      const visibleRows = shownGroups.reduce((sum, group) => sum + rowsIn(group).length, 0)
+      const decisionsOf = (initiative) => decisions.filter((decision) => String(decision?.initiative ?? '') === String(initiative.id))
+      const nearest = counts.nearestDeferral !== null && typeof counts.nearestDeferral === 'object' ? counts.nearestDeferral : null
+      const sortModes = [['stage', 'по этапу'], ['progress', 'по прогрессу'], ['title', 'по названию']]
       return h('div', { className: 'ps-plan' },
-        h('p', { className: 'ps-kicker' }, 'Plan'),
-        drafts.length === 0 ? null : h('p', { className: 'muted' }, 'Черновики: ' + drafts.map((row) => row.id + ' — ' + row.text).join('; ')),
-        archived.length === 0 ? null : h('p', { className: 'muted' }, 'Автоархив: ' + archived.map((row) => row.id + ' — ' + (row.archiveReason || row.archivedAt)).join('; ')),
-        h('h2', { className: 'ps-planh' }, 'Long-term plan'),
+        h('p', { className: 'ps-kicker' }, 'План'),
+        drafts.length === 0 ? null : h('p', { className: 'muted' }, 'Черновики: ' + drafts.map((draft) => String(draft.id) + ' — ' + String(draft.text ?? '')).join('; ')),
+        archived.length === 0 ? null : h('p', { className: 'muted' }, 'Автоархив: ' + archived.map((entry) => String(entry.id) + ' — ' + (String(entry.reason ?? '') || String(entry.archivedAt ?? ''))).join('; ')),
+        h('h2', { className: 'ps-planh' }, 'План работ'),
+        h('p', { className: 'ps-plancounts' },
+          'Требований ' + numberWord(counts.requirements) + ' · подтверждено ' + numberWord(counts.confirmed) + ' · в долге ' + numberWord(counts.inDebt) +
+          ' · не подтверждено ' + numberWord(counts.unverified) + ' · нарушено ' + numberWord(counts.violated) + ' · отложено ' + numberWord(counts.deferred) +
+          ' · снято ' + numberWord(counts.closed) + ' · бэклог ' + numberWord(counts.backlog)),
+        h('p', { className: 'muted' }, nearest === null
+          ? 'Ближайшая отсрочка: нет'
+          : 'Ближайшая отсрочка: ' + dateRu(nearest.expiresAt) + ' · ' + String(nearest.initiative) + '#' + String(nearest.requirementId)),
         h('div', { className: 'ps-stages' },
-          allGroups.map((group) => h('button', {
+          groupTotals.map((group) => h('button', {
             type: 'button',
             key: group.id,
             className: 'ps-stagecount' + (groupFilter === group.id ? ' on' : '') + (group.id === 'decision' ? ' ps-stagecount-broken' : ''),
             'aria-pressed': groupFilter === group.id,
             onClick: () => setGroupFilter(groupFilter === group.id ? null : group.id),
-          }, h('b', null, String(group.rows.length)), ' ' + group.label.toLowerCase())),
+          }, h('b', null, String(group.count)), ' ' + group.label.toLowerCase())),
         ),
         h('div', { className: 'ps-crumbs' },
-          h('button', { type: 'button', className: 'ps-btn small', onClick: () => setOpenInitiative(null), disabled: selected === null }, 'All initiatives (' + initiatives.length + ')'),
+          h('button', { type: 'button', className: 'ps-btn small', onClick: () => setOpenInitiative(null), disabled: selected === null }, 'Все инициативы (' + initiatives.length + ')'),
           selected === null ? null : h('span', { 'aria-hidden': 'true' }, '›'),
-          selected === null ? null : h('span', { className: 'ps-crumb-current' }, selected.title),
+          selected === null ? null : h('span', { className: 'ps-crumb-current' }, String(selected.title ?? selected.id)),
         ),
-        h('div', { className: 'ps-sortbar', role: 'group', 'aria-label': 'Sort initiatives' },
+        h('div', { className: 'ps-sortbar', role: 'group', 'aria-label': 'Порядок инициатив' },
           sortModes.map(([id, label]) => h('button', {
             key: id,
             type: 'button',
@@ -2840,59 +3527,82 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
             onClick: () => setSort(id),
           }, label)),
         ),
-        rows.length === 0
-          ? h(Empty, { title: 'No requirement to plan' }, h('p', null, 'The plan groups the requirements of the analysis records; without a record there is nothing to group.'))
+        initiatives.length === 0
+          ? h(Empty, { title: 'В машинном плане нет инициатив' }, h('p', null, PLAN_PATH + ' не называет ни одной инициативы; панель ничего не достраивает.'))
           : h('div', { className: 'ps-navframe' },
               h('div', { className: 'ps-navpane' },
                 h('div', { className: 'ps-navlist' }, ordered.map((initiative) => h('button', {
-                  key: initiative.id,
+                  key: String(initiative.id),
                   type: 'button',
-                  className: 'ps-navitem' + (selected !== null && selected.id === initiative.id ? ' sel' : ''),
-                  'aria-pressed': selected !== null && selected.id === initiative.id,
-                  onClick: () => { setOpenInitiative(initiative.id); setGroupFilter(null) },
+                  className: 'ps-navitem' + (selected !== null && String(selected.id) === String(initiative.id) ? ' sel' : ''),
+                  'aria-pressed': selected !== null && String(selected.id) === String(initiative.id),
+                  onClick: () => { setOpenInitiative(String(initiative.id)); setGroupFilter(null) },
                 },
-                h('span', { className: 'ps-navtitle' }, initiative.title),
+                h('span', { className: 'ps-navtitle' }, String(initiative.title ?? initiative.id)),
                 h('span', { className: 'ps-navmeta' },
-                  h('span', { className: 'ps-navstage' }, initiative.id),
+                  h('span', { className: 'ps-navstage' }, String(initiative.id)),
                   h('span', { className: 'ps-navbar' }, h('i', { style: { width: Math.round(progressOf(initiative) * 100) + '%' } })),
-                  h('span', { className: 'ps-navcount' }, initiative.complete + '/' + initiative.total),
+                  h('span', { className: 'ps-navcount' }, confirmedCount(initiative) + '/' + requirementCount(initiative)),
                 )))),
               ),
               h('div', { className: 'ps-planbody' },
                 selected === null
-                  ? h('p', { className: 'ps-empty' }, 'No initiative to show.')
+                  ? h('p', { className: 'ps-empty' }, 'Нет инициативы для показа.')
                   : h('div', null,
-                      h('h3', { className: 'ps-planbody-h' }, selected.title),
+                      h('h3', { className: 'ps-planbody-h' }, String(selected.title ?? selected.id)),
                       h('div', { className: 'ps-bodyhead' },
-                        h('code', { className: 'ps-iid' }, selected.id),
-                        h('span', { className: 'ps-count' }, h('b', null, String(selected.openTasks.length)), ' open tasks'),
-                        h('span', { className: 'ps-count' }, h('b', null, String(selected.decisions.length)), ' decisions'),
+                        h('code', { className: 'ps-iid' }, String(selected.id)),
+                        h('span', { className: 'ps-count' }, h('b', null, String(Array.isArray(selected.openTasks) ? selected.openTasks.length : 0)), ' открытых задач'),
+                        h('span', { className: 'ps-count' }, h('b', null, String(decisionsOf(selected).length)), ' решений'),
                       ),
-                      h('h4', null, 'Requirements (' + visibleRows + ')'),
+                      h('h4', null, 'Требования (' + visibleRows + ')'),
                       visibleRows === 0
-                        ? h('p', { className: 'ps-empty' }, selected.rows.length === 0 ? 'This initiative has no requirements yet.' : 'No requirement in this group.')
-                        : shownGroups.filter((group) => group.rows.length > 0).map((group) => h('section', { className: 'ps-plansec', key: group.id },
-                            h('h3', null, group.label + ' · ' + group.rows.length),
-                            h('ul', { className: 'ps-reqlist' }, group.rows.map((row) => h(RequirementRow, {
-                              key: row.key,
-                              row,
-                              data,
-                              onOpen: (key) => onOpen(key),
-                            }))),
+                        ? h('p', { className: 'ps-empty' }, requirementCount(selected) === 0 ? 'У этой инициативы пока нет требований.' : 'В этой группе нет требований.')
+                        : shownGroups.filter((group) => rowsIn(group).length > 0).map((group) => h('section', { className: 'ps-plansec', key: String(group.id) },
+                            h('h3', null, String(group.label ?? group.id) + ' · ' + rowsIn(group).length),
+                            h('ul', { className: 'ps-reqlist' }, rowsIn(group).map((requirement) => {
+                              const key = String(selected.id) + '#' + String(requirement.id)
+                              const recordRow = recordRows.get(key) ?? null
+                              return h(RequirementRow, {
+                                key,
+                                row: recordRow === null ? planRequirementRow(selected, requirement) : recordRow,
+                                data,
+                                task: recordRow === null && requirement?.workingTask !== null && typeof requirement?.workingTask === 'object' ? requirement.workingTask : undefined,
+                                selected: expandedKey === key,
+                                onToggle,
+                                editor: expandedKey !== key
+                                  ? null
+                                  : (recordRow === null
+                                    ? h('p', { className: 'ps-empty' }, 'Запись анализа не загружена: раскрытие правит запись, а строка выше прочитана из ' + PLAN_PATH + '.')
+                                    : h(RequirementCard, {
+                                        row: recordRow,
+                                        coverage,
+                                        busy,
+                                        notice,
+                                        onClose: () => onClose(key),
+                                        onSave,
+                                        onIntake,
+                                        onStartWork,
+                                        onConfirmDraft,
+                                        onOpenRequirement,
+                                        onFilter,
+                                      })),
+                              })
+                            })),
                           )),
                       h('details', { className: 'ps-fold' },
-                        h('summary', null, 'Open tasks (' + selected.openTasks.length + ')'),
-                        selected.openTasks.length === 0
-                          ? h('p', { className: 'ps-empty' }, 'No open task sits on this initiative.')
-                          : h('ul', { className: 'ps-planlist' }, selected.openTasks.map((task) => h('li', { key: task.id },
-                              h('code', null, task.id), ' ', h('span', null, task.title), ' ', h(Status, { status: task.status })))),
+                        h('summary', null, 'Открытые задачи (' + (Array.isArray(selected.openTasks) ? selected.openTasks.length : 0) + ')'),
+                        Array.isArray(selected.openTasks) && selected.openTasks.length > 0
+                          ? h('ul', { className: 'ps-planlist' }, selected.openTasks.map((task) => h('li', { key: String(task.id) },
+                              h('code', null, String(task.id)), ' ', h('span', null, String(task.title ?? '')), ' ', h(Status, { status: task.status }))))
+                          : h('p', { className: 'ps-empty' }, 'На этой инициативе нет открытых задач.'),
                       ),
                       h('details', { className: 'ps-fold' },
-                        h('summary', null, 'Decisions (' + selected.decisions.length + ')'),
-                        selected.decisions.length === 0
-                          ? h('p', { className: 'ps-empty' }, 'No decision names this initiative.')
-                          : h('ul', { className: 'ps-planlist' }, selected.decisions.map((decision, index) => h('li', { key: String(decision?.id ?? index) },
-                              h('code', null, String(decision?.id ?? '')), ' ', h('span', null, String(decision?.title ?? decision?.decision ?? '')), h('span', { className: 'ps-meta' }, ' · ' + String(decision?.status ?? ''))))),
+                        h('summary', null, 'Решения (' + decisionsOf(selected).length + ')'),
+                        decisionsOf(selected).length === 0
+                          ? h('p', { className: 'ps-empty' }, 'Ни одно решение не называет эту инициативу.')
+                          : h('ul', { className: 'ps-planlist' }, decisionsOf(selected).map((decision, index) => h('li', { key: String(decision?.id ?? index) },
+                              h('code', null, String(decision?.id ?? '')), ' ', h('span', null, String(decision?.title ?? '')), h('span', { className: 'ps-meta' }, ' · ' + String(decision?.status ?? ''))))),
                       ),
                     ),
               ),
@@ -2919,6 +3629,83 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
      * read from index.drift and never recomputed. Missing data is "not measured" with count
      * null, not zero. The header keeps the one-word build state; this section is the detail.
      */
+    /** Byte size of the text the workspace read returned; not a filesystem stat, so say so. */
+    function docsSize(bytes) {
+      if (!Number.isInteger(bytes) || bytes < 0) return 'размер не измерен'
+      if (bytes < 1024) return bytes + ' Б'
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ'
+      return (bytes / (1024 * 1024)).toFixed(1) + ' МБ'
+    }
+
+    /**
+     * THE LIVE DOCUMENT REGISTRY, read-only. state/views/docs.json is the source; the panel
+     * reads each document once for its size and content. A missing or incomplete registry is
+     * «не измерено», never an empty list that would read as "no documents".
+     */
+    /** One open document: read-only text, or the named reason the read was refused. */
+    function DocsDocument({ row, onClose }) {
+      return h('section', {
+        className: 'ps-docview',
+        'aria-label': 'Документ ' + String(row.path ?? ''),
+        tabIndex: -1,
+        onKeyDown: (event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose() } },
+      },
+        h('div', { className: 'ps-docview-head' },
+          h('h3', null, String(row.path ?? 'путь не записан')),
+          h('button', { type: 'button', className: 'ps-btn small', onClick: onClose }, 'Закрыть')),
+        row.readError !== null && row.readError !== undefined
+          ? h(Alert, { code: row.readError.code }, 'Документ не открыт: ' + String(row.readError.message ?? 'причина не записана'))
+          : row.content === null || row.content === undefined
+            ? h('p', { className: 'ps-empty' }, 'Содержимое не прочитано: причина не записана.')
+            : h('pre', { className: 'ps-docpre' }, row.content),
+      )
+    }
+
+    function DocsMode({ docs }) {
+      const [selected, setSelected] = useState(null)
+      const returnRef = useRef(null)
+      const close = () => {
+        const element = returnRef.current
+        setSelected(null)
+        if (element !== null && typeof element.focus === 'function') element.focus()
+      }
+      if (docs.phase === 'loading' || docs.phase === 'idle') {
+        return h('div', { className: 'ps-docs' },
+          h('p', { className: 'ps-kicker' }, 'Документы'),
+          h('p', { className: 'ps-loading' }, 'Читаю ' + DOCS_PATH + '…'))
+      }
+      if (docs.phase !== 'ready' && docs.phase !== 'refreshing') {
+        return h('div', { className: 'ps-docs' },
+          h('p', { className: 'ps-kicker' }, 'Документы'),
+          h('h2', { className: 'ps-planh' }, 'Реестр не измерен'),
+          h('p', { className: 'ps-empty', role: 'status' }, 'Не измерено — ' + String(docs.message ?? docs.code ?? DOCS_PATH + ' не прочитан') + '.'),
+          h('p', { className: 'ps-meta' }, 'Панель не выдумывает список: пока реестр не прочитан, документов для показа нет.'))
+      }
+      const rows = Array.isArray(docs.rows) ? docs.rows : []
+      return h('div', { className: 'ps-docs' },
+        h('p', { className: 'ps-kicker' }, 'Документы'),
+        h('h2', { className: 'ps-planh' }, 'Живые документы'),
+        h('p', { className: 'ps-meta' }, 'Реестр ' + DOCS_PATH + (docs.generatedAt ? ' · ' + dateTimeRu(docs.generatedAt) : '') + ' · ' + rows.length + ' документ(ов)'),
+        docs.problems !== undefined && Array.isArray(docs.problems) && docs.problems.length > 0
+          ? h('p', { className: 'ps-warnline', role: 'status' }, 'Проблемы реестра: ' + String(docs.problems.length))
+          : null,
+        rows.length === 0
+          ? h('p', { className: 'ps-empty' }, 'Реестр прочитан, но не называет ни одного документа.')
+          : h('ul', { className: 'ps-doclist' }, rows.map((row, at) => h('li', { key: String(row.path ?? at) + '|' + at },
+              h('button', {
+                type: 'button',
+                className: 'ps-docrow' + (selected !== null && selected.path === row.path ? ' sel' : ''),
+                'aria-expanded': selected !== null && selected.path === row.path ? 'true' : 'false',
+                onClick: (event) => { returnRef.current = event.currentTarget; setSelected(row) },
+              },
+                h('code', { className: 'ps-docpath' }, String(row.path ?? 'путь не записан')),
+                h('span', { className: 'ps-docdate' }, row.reviewed ? 'проверен ' + dateRu(row.reviewed) : 'дата проверки не записана'),
+                h('span', { className: 'ps-docsize' }, docsSize(row.size)),
+                row.stale ? h('span', { className: 'ps-docstale', title: String(row.stale) }, 'устарел') : null,
+              )))),
+        selected === null ? null : h(DocsDocument, { row: selected, onClose: close }))
+    }
+
     function DriftSection({ drift }) {
       const count = driftCountOf(drift)
       const changes = Array.isArray(drift?.changes) ? drift.changes : []
@@ -3560,6 +4347,11 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       // The derived matrix: idle/loading before the first read, ready (or refreshing with the
       // previous rows kept) when complete, unavailable when missing or incomplete.
       const [coverage, setCoverage] = useState({ phase: 'idle' })
+      // The machine plan of the Plan screen: one read with the panel, kept while a refresh runs.
+      const [plan, setPlan] = useState({ phase: 'idle' })
+      // The live-document registry: idle/loading, ready with rows and content, unavailable when
+      // state/views/docs.json is missing or incomplete.
+      const [docs, setDocs] = useState({ phase: 'idle' })
       const [reloadToken, setReloadToken] = useState(0)
       const [data, setData] = useState({ phase: 'loading' })
       // The previous status a refused write must restore; a ref because the callback cannot
@@ -3604,7 +4396,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
         if (cached !== null) {
           setData((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
             ? previous
-            : withLoadedEntities(previous, workspaceFromIndex(cached).workspace)))
+            : withLoadedEntities(previous, { ...workspaceFromIndex(cached).workspace, sessionId })))
         }
         setData((previous) => (previous.phase === 'ready' ? { ...previous, phase: 'refreshing' } : { phase: 'loading' }))
         loadWorkspace(remote, sessionId, controller.signal).then(
@@ -3629,8 +4421,13 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       // editor loads designmap/pages itself through the same command transport.
 
       // THE ANALYSIS RECORDS ARE THE REQUIREMENT MODEL (DEC-PANEL-1). The requirements and
-      // plan screens need them, as does the map's REQ links; fetch them the first time one of
-      // those modes opens instead of holding the first paint for ~20 JSON files.
+      // plan screens need them, as does the map's REQ links.
+      //
+      // THEY START WITH THE INDEX, NOT AFTER IT. The requirements screen used to wait for the
+      // whole projection read and only then start the record reads, so the first row waited for
+      // the sum of two phases. Both are independent reads: starting them together makes the
+      // first row wait for the slower one. The projection still arrives, and every counter and
+      // detail it owns is drawn when it does; the records never replace it.
       //
       // THE LOAD STATE IS NOT A DEPENDENCY. Setting the loading flag inside this effect and
       // listing it here made React run the cleanup (abort the request) and the effect again on
@@ -3642,7 +4439,10 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       useEffect(() => {
         const wantsAnalysis = mode === 'map' || mode === 'req' || mode === 'plan'
         if (!wantsAnalysis || typeof sessionId !== 'string' || sessionId === '') return undefined
-        if (data.phase !== 'ready' || data.analysisLoaded === true) return undefined
+        if (data.analysisLoaded === true) return undefined
+        // A terminal projection state (missing or unreadable index) draws no requirement screen,
+        // so there is nothing for the records to fill.
+        if (data.phase === 'empty' || data.phase === 'error' || data.phase === 'no-session') return undefined
         let cancelled = false
         const controller = new AbortController()
         loadAnalysis(remote, sessionId, controller.signal).then((result) => {
@@ -3652,18 +4452,20 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
             analysis: Array.isArray(result.records) ? result.records : [],
             analysisError: result.error ?? null,
             analysisLoaded: true,
+            analysisSession: sessionId,
           }))
         }, (error) => {
           if (!cancelled) setData((previous) => ({ ...previous, analysisLoaded: true, analysis: [], analysisError: errorText(error) }))
         })
         return () => { cancelled = true; controller.abort() }
-      }, [mode, sessionId, remote, data.phase, data.analysisLoaded])
+      }, [mode, sessionId, remote, data.analysisLoaded])
 
-      // THE COVERAGE MATRIX IS ITS OWN READ, on demand when Tests & trace opens and again
-      // after Refresh views. A missing or incomplete projection becomes an explicit
-      // unavailable state; it is never drawn as an empty matrix.
+      // THE COVERAGE PROJECTION IS ONE READ WITH THE PANEL, again after Refresh views. Both the
+      // Tests & trace matrix and the requirement card draw it, and the card can open from any
+      // mode; reading it per card open would repeat the work and could flash a different state.
+      // A missing or incomplete projection becomes an explicit unavailable state; it is never
+      // drawn as an empty matrix.
       useEffect(() => {
-        if (mode !== 'trace') return undefined
         if (typeof sessionId !== 'string' || sessionId === '') {
           setCoverage({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
           return undefined
@@ -3691,6 +4493,80 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
           if (!cancelled) setCoverage({ phase: 'unavailable', code: 'coverage_unreadable', message: errorText(error) })
         })
         return () => { cancelled = true; controller.abort() }
+      }, [sessionId, remote, reloadToken])
+
+      // THE MACHINE PLAN IS ONE READ, LIKE THE MATRIX: the Plan screen draws it and nothing else
+      // groups requirements. A missing, incomplete or older-schema file becomes an explicit
+      // unavailable state, so the screen says "not measured" instead of drawing a smaller plan.
+      useEffect(() => {
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setPlan({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        setPlan((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
+          ? { ...previous, phase: 'refreshing' }
+          : { phase: 'loading' }))
+        readJson(remote, sessionId, PLAN_PATH, controller.signal).then((result) => {
+          if (cancelled) return
+          if (result.ok !== true) {
+            setPlan({ phase: 'unavailable', code: result.code ?? 'plan_unreadable', message: result.message ?? PLAN_PATH + ' could not be read' })
+            return
+          }
+          const invalid = validatePlan(result.value)
+          if (invalid !== null) {
+            setPlan({ phase: 'unavailable', code: 'plan_incomplete', message: invalid })
+            return
+          }
+          setPlan({ phase: 'ready', value: result.value })
+        }, (error) => {
+          if (!cancelled) setPlan({ phase: 'unavailable', code: 'plan_unreadable', message: errorText(error) })
+        })
+        return () => { cancelled = true; controller.abort() }
+      }, [sessionId, remote, reloadToken])
+
+      // THE DOCUMENT REGISTRY IS READ WHEN THE MODE OPENS, then each document once for its
+      // size and read-only content. A missing/incomplete registry is a named unavailable state.
+      useEffect(() => {
+        if (mode !== 'docs') return undefined
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setDocs({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        setDocs((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
+          ? { ...previous, phase: 'refreshing' }
+          : { phase: 'loading' }))
+        readJson(remote, sessionId, DOCS_PATH, controller.signal).then(async (result) => {
+          if (cancelled) return
+          if (result.ok !== true) {
+            setDocs({ phase: 'unavailable', code: result.code ?? 'docs_unreadable', message: result.message ?? DOCS_PATH + ' could not be read' })
+            return
+          }
+          const value = result.value
+          if (value === null || typeof value !== 'object' || value.complete !== true) {
+            setDocs({ phase: 'unavailable', code: 'docs_incomplete', message: 'реестр документов помечен неполным или не имеет complete: true' })
+            return
+          }
+          if (!Array.isArray(value.rows)) {
+            setDocs({ phase: 'unavailable', code: 'docs_incomplete', message: 'в реестре нет массива rows' })
+            return
+          }
+          const rows = await Promise.all(value.rows.map(async (row) => {
+            const path = String(row?.path ?? '')
+            if (path === '') return { ...row, path, content: null, size: null, readError: { code: 'docs_row_invalid', message: 'строка реестра без пути' } }
+            const read = await readText(remote, sessionId, path, controller.signal)
+            if (read.ok !== true) return { ...row, path, content: null, size: null, readError: { code: read.code ?? 'read_failed', message: read.message ?? 'документ не прочитан' } }
+            const size = typeof TextEncoder === 'function' ? new TextEncoder().encode(read.text).length : read.text.length
+            return { ...row, path, content: read.text, size, readError: null }
+          }))
+          if (!cancelled) setDocs({ phase: 'ready', rows, problems: Array.isArray(value.problems) ? value.problems : [], generatedAt: value.generatedAt })
+        }, (error) => {
+          if (!cancelled) setDocs({ phase: 'unavailable', code: 'docs_unreadable', message: errorText(error) })
+        })
+        return () => { cancelled = true; controller.abort() }
       }, [mode, sessionId, remote, reloadToken])
 
       const analysisLinks = useMemo(() => (data.phase === 'ready' ? buildAnalysisLinks(data.analysis ?? [], data.entities) : null), [data])
@@ -3715,12 +4591,59 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
           setReqCardKey(null)
           // The record is the source: re-read it. The views were regenerated by the service's
           // mirror, so the index reload brings the new debt count with the same save.
-          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false }))
+          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
           setReloadToken((value) => value + 1)
           setReqNotice({ code: null, message: 'Requirement ' + row.id + ' saved in ' + row.initiative + '.' })
           try { window.dispatchEvent(new CustomEvent(STATE_CHANGED_EVENT)) } catch { /* no window in a test */ }
         } else {
           setReqNotice({ code: result.code ?? null, message: result.message ?? 'the change was refused' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
+
+      const intakeRequirement = useCallback(async (op) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'предыдущая запись ещё выполняется' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const result = await runAnalysisIntake(remote, sessionId, op)
+        setReqBusy(false)
+        if (result.ok === true) {
+          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Черновик требования создан в ' + String(op.initiative) + '.' })
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'приём требования отклонён' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
+
+      const confirmDraft = useCallback(async (row) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'предыдущая запись ещё выполняется' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const result = await runAnalysisIntake(remote, sessionId, intakeConfirmRequest({ initiative: row.initiative, id: row.id }))
+        setReqBusy(false)
+        if (result.ok === true) {
+          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Черновик ' + row.id + ' подтверждён.' })
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'подтверждение отклонено' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
+
+      const startWork = useCallback(async (row, form) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'предыдущая запись ещё выполняется' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const result = await startRequirementWork(remote, sessionId, row, form)
+        setReqBusy(false)
+        if (result.ok === true) {
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Задача ' + String(result.payload?.task?.id ?? '') + ' создана и связана с ' + String(row.reqId ?? row.id) + '.' })
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'задачу создать не удалось' })
         }
         return result
       }, [remote, sessionId, reqBusy])
@@ -3972,7 +4895,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       const onModeKeyDown = (event) => {
         // The mode list is a VERTICAL tablist in the Night desk shell; keep the horizontal
         // arrows working for muscle memory, but Up/Down is the pattern the orientation promises.
-        const order = ['req', 'plan', 'board', 'map', 'trace']
+        const order = ['req', 'board', 'map', 'trace', 'plan', 'docs']
         const index = order.indexOf(mode)
         const delta = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 0
         if (delta !== 0) {
@@ -4010,7 +4933,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       const filteredTasks = index === null || filter === null ? null : index.tasks.filter((task) => requirementIdsOf(task, data.entities?.get?.(task.id)?.frontmatter).includes(filter)).length
       const filteredTests = index === null || filter === null ? null : index.tests.filter((test) => test.reqId === filter).length
 
-      const MODE_COLOR = { req: TYPE_COLOR.req, plan: TYPE_COLOR.evidence, board: TYPE_COLOR.task, map: TYPE_COLOR.node, trace: TYPE_COLOR.test }
+      const MODE_COLOR = { req: TYPE_COLOR.req, plan: TYPE_COLOR.evidence, board: TYPE_COLOR.task, map: TYPE_COLOR.node, trace: TYPE_COLOR.test, docs: '#94A3B8' }
       const modeButton = (id, label) => h('button', {
         id: `ps-tab-${id}`,
         type: 'button',
@@ -4115,6 +5038,7 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
               modeButton('map', 'Design map'),
               modeButton('trace', 'Tests & trace'),
               modeButton('plan', 'Plan'),
+              modeButton('docs', 'Документы'),
             ),
             h('div', { className: 'ps-navsec' },
               h('p', { className: 'ps-kicker' }, 'Requirement filter'),
@@ -4161,7 +5085,9 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
                   statusNotice.message,
                 ),
             data.issues !== undefined && data.issues.length > 0 ? h('div', { className: 'ps-warnline', role: 'status' }, `Entity metadata issues: ${data.issues.join('; ')}`) : null,
-            (mode === 'req' || mode === 'plan') && data.analysisLoaded !== true
+            // THE PLAN WAITS FOR ITS OWN PROJECTION, not for the analysis records: it draws
+            // state/views/plan.json. The records are only what an expanded line edits.
+            mode === 'req' && data.analysisLoaded !== true
               ? h('p', { className: 'ps-loading' }, 'Reading the analysis records…')
               : mode === 'req'
               ? h(RequirementsMode, {
@@ -4170,16 +5096,58 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
                   onOpenMode: openMode,
                   analysisState: data.analysisError ? { code: 'analysis_unreadable', message: String(data.analysisError) } : null,
                   selectedReqId: filter,
-                  onOpen: (key) => { returnFocus.current = document.activeElement; openRequirementCard(key) },
+                  expandedKey: reqCardKey,
+                  coverage,
+                  busy: reqBusy,
+                  notice: reqNotice,
+                  onToggle: (key) => {
+                    setReqNotice(null)
+                    setReqCardKey((previous) => (previous === key ? null : key))
+                  },
+                  onClose: () => setReqCardKey(null),
+                  onSave: saveRequirement,
+                  onIntake: intakeRequirement,
+                  onStartWork: startWork,
+                  onConfirmDraft: confirmDraft,
+                  onOpenRequirement: (id) => {
+                    const next = requirementRows.find((row) => row.id === id)
+                    if (next !== undefined) setReqCardKey(next.key)
+                  },
                   onFilter: setFilter,
                 })
               : mode === 'plan'
-                ? h(PlanMode, { rows: requirementRows, debt: index.debt ?? null, data, onOpen: (key) => { returnFocus.current = document.activeElement; openRequirementCard(key) } })
+                ? h(PlanMode, {
+                    plan,
+                    rows: requirementRows,
+                    data,
+                    remote,
+                    sessionId,
+                    expandedKey: reqCardKey,
+                    coverage,
+                    busy: reqBusy,
+                    notice: reqNotice,
+                    onToggle: (key) => {
+                      setReqNotice(null)
+                      setReqCardKey((previous) => (previous === key ? null : key))
+                    },
+                    onClose: () => setReqCardKey(null),
+                    onSave: saveRequirement,
+                    onIntake: intakeRequirement,
+                    onStartWork: startWork,
+                    onConfirmDraft: confirmDraft,
+                    onOpenRequirement: (id) => {
+                      const next = requirementRows.find((row) => row.id === id)
+                      if (next !== undefined) setReqCardKey(next.key)
+                    },
+                    onFilter: setFilter,
+                  })
               : mode === 'board'
                 ? h(BoardMode, { data, filter, onOpenTask: openEntity, onClearFilter: clearFilter, view: taskView, sort: taskSort, onView: setTaskView, onSort: setTaskSort, sessionsById, onChangeStatus: changeStatus, statusBusy, hideChores, onHideChores: setHideChores })
                 : mode === 'map'
                   ? h(MapMode, { remote, sessionId })
-                  : h(TestsMode, { data, filter, subview, setSubview, coverage, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
+                  : mode === 'docs'
+                    ? h(DocsMode, { docs })
+                    : h(TestsMode, { data, filter, subview, setSubview, coverage, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
           ),
           // THE COLUMN EXISTS EVEN WHEN IT IS CLOSED. The header's right-column toggle names it
           // with aria-controls; an IDREF to an element that is absent while the drawer is closed is
@@ -4219,30 +5187,6 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
           // every tab.
           filter === null ? '' : `Filtered by ${filter}.`,
         ),
-        // THE REQUIREMENT CARD. The row came from the analysis record; the save goes back to
-        // the analysis service (DEC-PANEL-1), never to the REQ mirror.
-        reqCardKey !== null && requirementRowByKey.has(reqCardKey)
-          ? h(RequirementCard, {
-              row: requirementRowByKey.get(reqCardKey),
-              busy: reqBusy,
-              notice: reqNotice,
-              onClose: () => {
-                setReqCardKey(null)
-                const element = returnFocus.current
-                if (element !== null && typeof element.focus === 'function') element.focus()
-              },
-              onSave: saveRequirement,
-              onOpenRequirement: (id) => {
-                const next = requirementRows.find((row) => row.id === id)
-                if (next !== undefined) setReqCardKey(next.key)
-              },
-              onFilter: (reqId) => {
-                setFilter(reqId)
-                setReqCardKey(null)
-                setModeState('board')
-              },
-            })
-          : null,
       )
     }
 
@@ -4251,8 +5195,13 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
     /**
      * The State entry in the session header: the panel, plus the three load counters the owner
      * asked for (D1/D2) — unfinished tasks, active tasks (both from the workspace projections the
-     * panel opens) and active subagents (live child sessions of this chat). It reads index.json
-     * every five seconds, so a status change or a finished child moves the number without a reload.
+     * panel opens) and active subagents (live child sessions of this chat).
+     *
+     * IT POLLS state/views/counters.json, NOT index.json. The old tick read the whole index
+     * (463 017 B on this workspace) every five seconds in every open chat to draw four numbers;
+     * the core now writes those numbers as their own projection. A workspace from an older build
+     * has no counters.json: the badge then reads index.json ONCE, keeps those numbers, and still
+     * looks for counters.json on every later tick - the tax is paid once, not every five seconds.
      */
     function PanelTrigger({ layout, sessionId, remote, useSessions }) {
       const sessionsRaw = useSessions === undefined ? {} : useSessions((snapshot) => snapshot.byId)
@@ -4266,25 +5215,41 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
         }
         let cancelled = false
         const controller = new AbortController()
+        // THE BIG FILE IS READ AT MOST ONCE, AND ONLY BY AN OLD BUILD. counters.json is the
+        // badge's own projection; without it the header still shows numbers from a single
+        // index.json read, and every later tick looks for counters.json again - never the index.
+        let legacyAttempted = false
         const tick = async () => {
-          const result = await readJson(remote, sessionId, INDEX_PATH, controller.signal)
+          const result = await readJson(remote, sessionId, COUNTERS_PATH, controller.signal)
           if (cancelled) return
-          if (result.ok !== true) {
-            setCounts({ phase: 'error', message: result.message ?? result.code ?? 'the projections could not be read' })
+          if (result.ok === true) {
+            const invalid = validateCounters(result.value)
+            if (invalid !== null) {
+              setCounts({ phase: 'error', message: invalid })
+              return
+            }
+            setCounts(badgeCountsOfCounters(result.value))
             return
           }
-          const invalid = validateIndex(result.value)
-          if (invalid !== null) {
-            setCounts({ phase: 'error', message: invalid })
+          // A MISSING counters.json IS THE OLD BUILD, not a broken one: one fallback read.
+          if (result.missing === true) {
+            if (legacyAttempted) return
+            legacyAttempted = true
+            const legacy = await readJson(remote, sessionId, INDEX_PATH, controller.signal)
+            if (cancelled) return
+            if (legacy.ok !== true) {
+              setCounts({ phase: 'error', message: legacy.message ?? legacy.code ?? 'the projections could not be read' })
+              return
+            }
+            const invalid = validateIndex(legacy.value)
+            if (invalid !== null) {
+              setCounts({ phase: 'error', message: invalid })
+              return
+            }
+            setCounts(badgeCountsOfIndex(legacy.value))
             return
           }
-          const next = taskCounts(result.value.tasks)
-          setCounts({
-            phase: 'ready',
-            unfinished: next.unfinished,
-            active: next.active,
-            debt: result.value.debt !== null && typeof result.value.debt === 'object' && Number.isInteger(result.value.debt.count) ? result.value.debt.count : null,
-          })
+          setCounts({ phase: 'error', message: result.message ?? result.code ?? 'the projections could not be read' })
         }
         tick().catch((error) => { if (!cancelled) setCounts({ phase: 'error', message: errorText(error) }) })
         const timer = setInterval(() => { tick().catch(() => {}) }, 5000)
@@ -4307,7 +5272,10 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
       // The Analysis Record's number, read from the projection; null means this workspace does
       // not mount the analysis plugin, and then the badge keeps its task counters only.
       const debt = counts.phase === 'ready' && Number.isInteger(counts.debt) ? String(counts.debt) : null
-      const scope = 'Tasks are counted from state/views/index.json of this workspace; subagents are the live child sessions of this chat.'
+      // WHICH FILE ANSWERED, because an old build's fallback is worth saying once.
+      const scope = counts.phase === 'ready' && counts.source === 'index'
+        ? 'This build writes no state/views/counters.json yet, so the numbers came from one read of state/views/index.json; subagents are the live child sessions of this chat.'
+        : 'Counts are read from state/views/counters.json of this workspace; subagents are the live child sessions of this chat.'
       const hover = failed
         ? `Counts unavailable: ${counts.message}. Open the project state panel.`
         : `${debt === null ? '' : `Evidence debt: ${debt} unproven requirements. `}Unfinished tasks: ${unfinished}. Active tasks: ${active}. Active subagents: ${subagentText}.`
@@ -4360,11 +5328,19 @@ dialog.ps-reqcard::backdrop { background: rgba(0, 0, 0, .45); }
         // THE REQUIREMENT MODEL AND ITS ONE WRITE. A test proves the row the analysis record
         // produces, the owner's edit each control builds, and that the write is one /analysis
         // upsert with the record's revision - not a /state edit of the mirror.
-        analysisRequirementRows, filterRequirementRows, planGroupsOf, workingTaskOf, requirementOwnerNeed, analysisStatusOf,
-        RequirementsMode, RequirementRow, RequirementCard, PlanMode, buildLineOf, planGroupsOf, workingTaskOf,
+        analysisRequirementRows, filterRequirementRows, requirementOwnerNeed, analysisStatusOf,
+        RequirementsMode, RequirementRow, RequirementCard, PlanMode, buildLineOf,
+        // THE PLAN IS READ, NOT DERIVED: the validator, the line the projection alone draws and
+        // the human-plan reference. There is no group rule in this file to test.
+        validatePlan, planRequirementRow, planProofLabel, PlanMdLink, PLAN_PATH, PLAN_MD_PATH,
+        // THE BADGE'S PROJECTION: the validator, the two number maps and the file it polls.
+        validateCounters, badgeCountsOfCounters, badgeCountsOfIndex, COUNTERS_PATH, PanelTrigger,
         DriftSection, REQUIREMENT_STATUS_FILTERS, REQUIREMENT_TIER_FILTERS, filterRequirementRows,
         requirementEditChanges, requirementsAfterEdit, editAnalysisRequirement, runAnalysisCommand, parseAnalysisReply,
-        requirementCriteriaOf, requirementEvidenceOf, requirementStatusOf, requirementStatusWord, requirementTierWord,
+        intakeDraftRequest, intakeConfirmRequest, taskStartRequest, startRequirementWork,
+        DocsMode, DocsDocument, docsSize, DOCS_PATH,
+        requirementCriteriaOf, requirementEvidenceOf, requirementCoverageOf, coverageReasonOf, RequirementEvidence,
+        requirementStatusOf, requirementStatusWord, requirementTierWord, requirementProofState,
         driftWordOf, driftCountOf, deferralOverdue, shortValue,
         // The hand-edit surface of TASK and TEST: what the Edit tab builds and what it sends.
         EDIT_FIELDS, EDIT_STATUS_CHOICES, initialDraft, buildEditPatch, parseStateReply, editStateEntity, runStateCommand,

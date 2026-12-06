@@ -4,7 +4,7 @@
   "title": "the area owner resolves a product_shell_violation for one row with a reason",
   "requirement": "The owner of the changed area can resolve a product_shell_violation for one row with a non-empty reason; without the resolution the close still refuses, and the resolution never frees another row.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "plugins/taskboard/test/shell-resolution.test.mjs",
@@ -35,9 +35,9 @@
   "authorSessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
   "purpose": "implementation",
   "testHash": "ff2767071fceb89e9470633857d761ae70b9574d7009ec67d9af4fd7d842016a",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-03T18:40:47.038Z",
-  "updatedAt": "2026-12-03T18:40:56.751Z",
+  "updatedAt": "2026-12-06T16:05:47.077Z",
   "createdBy": "backend",
   "createdByKind": "agent",
   "history": [
@@ -78,6 +78,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:47.077Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs"
     }
   ],
   "evidence": {},
@@ -189,5 +196,12 @@
       "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
       "taskId": "task-mx7werg7-vu3bw5"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.077Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs"
   }
 }

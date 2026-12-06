@@ -4,7 +4,7 @@
   "title": "Один прогон EX-3 покрывает разрыв, журнал и пере-делегирование",
   "requirement": "EX-3: неоднозначная задача останавливает исполнение и возвращает структурированный разрыв, а сигнал виден в журнале и метриках.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -56,9 +56,9 @@
       "threshold": 0
     }
   ],
-  "revision": 6,
+  "revision": 7,
   "createdAt": "2026-12-03T20:37:51.804Z",
-  "updatedAt": "2026-12-04T08:52:51.469Z",
+  "updatedAt": "2026-12-06T16:05:46.814Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -118,6 +118,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:05:46.814Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, plugins/orchestrator/orchestrator.mjs"
     }
   ],
   "evidence": {},
@@ -425,5 +432,14 @@
     "AC-1",
     "AC-2",
     "AC-3"
-  ]
+  ],
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.814Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/project-state-panel/client.js",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, plugins/orchestrator/orchestrator.mjs"
+  }
 }

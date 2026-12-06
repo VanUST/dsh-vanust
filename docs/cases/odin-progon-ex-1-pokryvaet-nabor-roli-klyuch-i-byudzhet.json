@@ -4,7 +4,7 @@
   "title": "Один прогон EX-1 покрывает набор роли, ключ и бюджет",
   "requirement": "EX-1: каждая роль получает набор инструментов по своей работе, инструмент без ключа доступа не монтируется, а бюджет промпта не растёт.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -51,9 +51,9 @@
       "threshold": 0
     }
   ],
-  "revision": 6,
+  "revision": 7,
   "createdAt": "2026-12-03T20:37:51.365Z",
-  "updatedAt": "2026-12-04T08:52:44.259Z",
+  "updatedAt": "2026-12-06T16:05:46.802Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -112,6 +112,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:05:46.802Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs"
     }
   ],
   "evidence": {},
@@ -403,5 +410,12 @@
     "AC-1",
     "AC-2",
     "AC-3"
-  ]
+  ],
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.802Z",
+    "changedFiles": [
+      "plugins/orchestrator/role-tools.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs"
+  }
 }

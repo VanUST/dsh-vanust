@@ -4,7 +4,7 @@
   "title": "Один прогон панели покрывает критерии P-1, P-2, P-3 (AC-1..AC-3)",
   "requirement": "Требования панели P-1, P-2, P-3 (P-1: статус, вес, происхождение, критерии, доказательство, правка; P-2: долг с причиной и сроком, план по группам; P-3: расхождение строкой) доказываются ОДНИМ допустимым прогоном, чей coveredCriterionIds содержит все их действующие критерии AC-1..AC-3; кейс связан с закрываемой задачей P-PROOF.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-panel-p-proof.mjs",
@@ -61,9 +61,9 @@
       "threshold": 40
     }
   ],
-  "revision": 7,
+  "revision": 8,
   "createdAt": "2026-12-03T18:24:13.364Z",
-  "updatedAt": "2026-12-03T18:34:29.745Z",
+  "updatedAt": "2026-12-06T16:05:46.832Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -130,6 +130,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T16:05:46.832Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/project-state/lib/views.mjs, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
     }
   ],
   "evidence": {},
@@ -412,5 +419,15 @@
     },
     "cwd": "/tmp/dsh-panel-p",
     "cwdRelative": "../../../../tmp/dsh-panel-p"
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.832Z",
+    "changedFiles": [
+      "plugins/project-state-panel/client.js",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/project-state/lib/views.mjs, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

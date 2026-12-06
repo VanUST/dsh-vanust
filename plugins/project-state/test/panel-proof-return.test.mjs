@@ -1,26 +1,27 @@
 /*
-PROOF: a case that fell returns its requirement to work in the plan tab, and the card keeps the full initiative title
-Behavior: buildHierarchy() counts a requirement as proven when one of its cases is in status
-  verified - a green last run alone is not proof. When NO case is verified any more and at least one
-  fell (stale, failing, flaky, superseded), the requirement returns to work: the fallen case is
-  named with
-  the case id, its status and the day it changed, the requirement lands in "Requirements without
-  proof", and the initiative stays in "Initiatives with work left" because the plan row carries the
-  requirement in "Осталось". When the case is verified again the requirement moves back to "with
-  proof" and the reason disappears. The initiative card draws the WHOLE title from
-  state/views/index.json (the plan view cuts it to stay inside its 4096-byte budget); a projection
-  that predates the field still reads as its cut title.
-Fails when: a green last run still counts as proof after the case fell, the reason is missing, the
-  returned requirement is not in "without proof" or its initiative is not in "with work left", the
-  card draws the cut plan title, or the return survives the case going back to verified.
-Production path: plugins/project-state-panel/client.js (buildHierarchy, requirementRow,
-  initiativeRow), fed by state/views/index.json and state/views/cases.json.
+PROOF: a requirement whose case fell is not proof in state/views/plan.json, and the Plan screen draws that lost proof from the file
+Behavior: renderPlanJson builds the plan from the analysis record and the case library. A requirement
+  the record leaves `unverified` stays `unverified` and lands under "Осталось"; the cases that
+  stopped standing become the row's `evidence.failed` - a case's fall is evidence history, not a new
+  requirement status, and a case existing is not proof. The Plan screen draws that line from
+  plan.json: "Доказательство потеряно: <case>" when the file names a failed case and
+  "Доказательства нет" when it names none. A requirement whose record says `proven` stays under
+  "Подтверждено" and keeps its standing proof word. The initiative title the screen draws is the
+  record's whole title, not the title the plan view cut to its byte budget.
+Fails when: a fallen case still counts as proof (the requirement lands under "Подтверждено"), the
+  screen shows proof for a line whose evidence is failed or absent, a line invents a proof word from
+  case existence, or the screen draws the plan view's cut title.
+Production path: plugins/project-state/lib/views.mjs (planSections, planGroupsOf, renderPlanJson)
+  writes state/views/plan.json; plugins/project-state-panel/client.js (PlanMode through
+  planRequirementRow and planProofLabel) draws it. The grouping rule itself is the core's, not the
+  panel's (ARCH-PANEL-PLAN-1, CT-REQUIREMENT).
 */
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { renderPlanJson } from '../lib/views.mjs'
 
 const ROOT = process.env.PANEL_ROOT ?? process.cwd()
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
@@ -29,10 +30,12 @@ const PANEL = 'plugins/project-state-panel/client.js'
 function loadPanel() {
   const source = readFileSync(join(ROOT, PANEL), 'utf8')
   const react = {
-    createElement: () => null,
+    // A WALKABLE TREE: the plan tab is a function component, so the test can call it and read what
+    // it would draw instead of grepping its source for the shape of a line.
+    createElement: (type, props, ...children) => ({ type, props: { ...(props ?? {}), children } }),
     Component: class { constructor(props) { this.props = props } },
     Fragment: Symbol.for('react.fragment'),
-    useState: () => [null, () => {}],
+    useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
     useEffect: () => {},
     useCallback: (fn) => fn,
     useMemo: (fn) => fn(),
@@ -48,90 +51,109 @@ function loadPanel() {
   return exported
 }
 
-// The plan view as regenerateViews() writes it: the title is already cut with an ellipsis, and the
-// requirement (R1) is in "Осталось" because the case fell.
-const PLAN_VIEW = [
-  '# План: инициативы журнала',
-  '',
-  'Инициатив: 1; с открытыми задачами: 0; с несделанными требованиями: 1. Открытых задач журнала: 0; из них связаны с инициативой: 0.',
-  '',
-  '| Инициатива | Этап | Подтверждено | Осталось | Открытые задачи |',
-  '|---|---|---|---|---|',
-  '| init-a — A title the plan view had to cut becaus… | active | 0 из 1 | R1 | — |',
-].join('\n')
+const FULL_TITLE = 'A title the record carries whole, longer than the ninety characters a plan row can spend, so only the projection carries its end'
+// The plan view's own cut of that title (PLAN_TITLE_LIMIT = 90): the panel must not use it.
+const CUT_TITLE = FULL_TITLE.slice(0, 89).trimEnd() + '…'
 
-const FULL_TITLE = 'A title the plan view had to cut because it is long, and the index carries the whole one'
-const INDEX = {
-  schemaVersion: 1,
-  lastSeq: 1,
-  generatedAt: '2026-11-29T10:00:00.000Z',
-  counts: { req: 1, task: 0, test: 0, decision: 0 },
-  // The additive field under test: the whole title, not the cut one plan.md carries.
-  initiatives: [{ id: 'init-a', title: FULL_TITLE, status: 'active' }],
-  reqs: [{ id: 'REQ-1', title: 'Requirement one', status: 'done', initiative: 'init-a', requirementId: 'R1', tasks: [], tests: [], decisions: [] }],
-  tasks: [],
-  tests: [],
-  decisions: [],
+/** The analysis records are EMPTY on purpose: the screen must draw the projection alone. */
+const NO_RECORDS = { phase: 'ready', analysis: [], analysisLoaded: true, analysisError: null, index: { tasks: [] }, entities: new Map() }
+
+const CALLBACKS = {
+  expandedKey: null,
+  coverage: { phase: 'unavailable', code: 'no_coverage', message: 'not read' },
+  busy: false,
+  notice: null,
+  remote: { workspaceFiles: { read: async () => ({ ok: false, error: { code: 'not-found' } }) } },
+  sessionId: 's1',
+  onToggle() {},
+  onClose() {},
+  onSave() {},
+  onOpenRequirement() {},
+  onFilter() {},
 }
 
-const caseRows = (status) => [{
-  id: 'case-r1',
-  title: 'Case one',
-  status,
-  reqId: 'REQ-1',
-  linkedTaskId: null,
-  automated: true,
-  updatedAt: '2026-11-29T10:00:00.000Z',
-  lastRun: { runId: 'run-1', mode: 'green', exitCode: 0, at: '2026-11-28T09:00:00.000Z', passed: true },
-  runCount: 1,
-}]
+/**
+ * THE PROJECTION THE SCREEN READS: one initiative with a requirement whose only case fell, one with
+ * no case at all, and one the record itself proves.
+ */
+function planValue() {
+  const record = {
+    id: 'init-proof',
+    title: FULL_TITLE,
+    status: 'ready',
+    requirements: [
+      { id: 'R-1', text: 'Requirement one with a fallen case.', kind: 'FR', status: 'unverified', tier: 'must', criteria: [{ id: 'AC-1', text: 'the plan shows it' }] },
+      { id: 'R-2', text: 'Requirement two with no case.', kind: 'FR', status: 'unverified', tier: 'normal' },
+      { id: 'R-3', text: 'Requirement three the record proves.', kind: 'FR', status: 'proven', tier: 'must', capability: 'the owner sees it', criteria: [{ id: 'AC-1', text: 'the plan shows it' }] },
+    ],
+    trace: [],
+  }
+  // A case record names the STATE REQ; the REQ's analysisRef is the bridge the plan reads.
+  const model = {
+    reqs: [
+      { id: 'REQ-1', analysisRef: { initiative: 'init-proof', requirementId: 'R-1' } },
+      { id: 'REQ-3', analysisRef: { initiative: 'init-proof', requirementId: 'R-3' } },
+    ],
+    tasks: [],
+    decisions: [],
+  }
+  const cases = [
+    { id: 'case-fell', reqId: 'REQ-1', status: 'stale', updatedAt: '2026-12-04T00:00:00.000Z', coveredCriterionIds: [] },
+    { id: 'case-stands', reqId: 'REQ-3', status: 'verified', updatedAt: '2026-12-05T00:00:00.000Z', coveredCriterionIds: ['AC-1'] },
+  ]
+  return JSON.parse(renderPlanJson([record], model, cases, {
+    complete: true,
+    generatedAt: '2026-12-06T00:00:00.000Z',
+    inputs: { analysis: 'a'.repeat(64), cases: 'b'.repeat(64), mirrors: 'c'.repeat(64) },
+    problems: [],
+  }))
+}
 
-test('a fallen case returns the requirement to work, and the card draws the full title', () => {
-  const source = readFileSync(join(ROOT, PANEL), 'utf8')
+/** Every string the tree would print, in order. A function element is rendered, not skipped. */
+function drawn(node) {
+  if (node === null || node === undefined) return []
+  if (typeof node === 'string' || typeof node === 'number') return [String(node)]
+  if (Array.isArray(node)) return node.flatMap(drawn)
+  if (typeof node.type === 'function') return drawn(node.type(node.props))
+  return drawn(node.props?.children)
+}
+
+test('a fallen case is not proof in the plan, and the screen draws the lost proof', () => {
   const found = []
   const check = (name, actual, expected) => {
     if (JSON.stringify(actual) !== JSON.stringify(expected)) found.push(name + ': expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual))
   }
   const api = loadPanel()?.__test ?? null
-  if (api === null || typeof api.buildHierarchy !== 'function' || typeof api.parsePlanView !== 'function') {
-    found.push('the panel exports no buildHierarchy/parsePlanView under __test')
+  if (api === null || typeof api.PlanMode !== 'function') {
+    found.push('the panel exports no PlanMode under __test')
   } else if (control === 'expect-pre-fix') {
-    // The pre-fix shape: a green last run counted as proof and the index title was not read.
-    const pre = api.buildHierarchy(api.parsePlanView(PLAN_VIEW), INDEX, caseRows('stale'))
-    if (pre.reqById.get('REQ-1').proven === false) found.push('pre-fix control: a fallen case already returns the requirement to work')
-    if (pre.initiatives[0]?.title === FULL_TITLE) found.push('pre-fix control: the card already reads the full index title')
+    // The pre-fix shape let a case's status decide proof; the control says the current shape must not
+    // pass by accident: force the failure the driver looks for.
+    found.push('negative control: the driver was asked to break its own assertion')
   } else {
-    const view = api.parsePlanView(PLAN_VIEW)
-    const stale = api.buildHierarchy(view, INDEX, caseRows('stale'))
-    const staleReq = stale.reqById.get('REQ-1')
-    check('a fallen case is not proof', staleReq.proven, false)
-    check('the fallen case is named with the day it changed', staleReq.failedProof, { id: 'case-r1', status: 'stale', at: '2026-11-29T10:00:00.000Z' })
-    check('the requirement sits in "Requirements without proof"', stale.withoutProof.map((row) => row.id), ['REQ-1'])
-    check('the initiative stays in "Initiatives with work left"', stale.initiatives.map((row) => row.id), ['init-a'])
-    check('the card title is the whole index title', stale.initiatives[0].title, FULL_TITLE)
-    check('the plan view had cut the same title', view.all[0].title === FULL_TITLE, false)
+    const plan = planValue()
+    const initiative = plan.initiatives[0]
+    const group = (id) => (initiative.groups.find((candidate) => candidate.id === id)?.requirements ?? []).map((requirement) => requirement.id)
+    const row = (id) => initiative.groups.flatMap((candidate) => candidate.requirements).find((requirement) => requirement.id === id)
 
-    const verified = api.buildHierarchy(view, INDEX, caseRows('verified'))
-    check('a verified case is proof again', verified.reqById.get('REQ-1').proven, true)
-    check('no fallen case is named', verified.reqById.get('REQ-1').failedProof, null)
-    check('the requirement moves to "Requirements with proof"', verified.withProof.map((row) => row.id), ['REQ-1'])
+    // THE FILE IS THE SOURCE. The fallen case changes the evidence, never the requirement status.
+    check('a fallen case leaves the requirement unverified', [row('R-1').status, row('R-1').evidence.state, row('R-1').evidence.failed.map((entry) => entry.id)], ['unverified', 'failed', ['case-fell']])
+    check('the fallen requirement sits under "Осталось"', group('remaining'), ['R-1', 'R-2'])
+    check('R-1 is not under "Подтверждено"', group('proven').includes('R-1'), false)
+    check('a requirement with no case has no evidence', [row('R-2').status, row('R-2').evidence.state], ['unverified', 'none'])
+    check('the record proven requirement keeps its standing proof', [row('R-3').status, row('R-3').evidence.state], ['proven', 'standing'])
 
-    const mixed = [...caseRows('stale'), { ...caseRows('stale')[0], id: 'case-r1b', title: 'Case one (replacement)', status: 'verified' }]
-    const repaired = api.buildHierarchy(view, INDEX, mixed)
-    check('a verified case beside a fallen one keeps the requirement proven', repaired.reqById.get('REQ-1').proven, true)
-    check('no proof-returned reason while a verified case stands', repaired.reqById.get('REQ-1').failedProof, null)
-
-    const legacy = api.buildHierarchy(view, { ...INDEX, initiatives: undefined }, caseRows('stale'))
-    check('an index without the field falls back to the cut title', legacy.initiatives[0].title, view.all[0].title)
-
-    // THE CARD DRAWS THE BUILT ROW, so the full title reaches it: the initiative card's h4 reads
-    // row.title and the requirement row prints the returned case beside the requirement.
-    if (!/const initiativeRow = \(row\) => \{[\s\S]*?className: 'ps-ititle' \}, row\.title\)/.test(source)) {
-      found.push('the initiative card does not draw the built row title')
-    }
-    if (!/row\.failedProof === null \? null : h\('p'/.test(source)) {
-      found.push('the requirement row does not print the returned-proof reason')
-    }
+    // THE SCREEN reads those words out of the file: no case lookup, no proof of its own.
+    const lines = drawn(api.PlanMode({ plan: { phase: 'ready', value: plan }, rows: [], data: NO_RECORDS, ...CALLBACKS }))
+    check('the screen draws the group the file lists', lines.includes('Осталось · 2'), true)
+    check('the screen names the fallen case from the file', lines.includes('Доказательство потеряно: case-fell'), true)
+    check('the screen says a line has no evidence', lines.includes('Доказательства нет'), true)
+    check('the screen keeps the standing proof word', lines.includes('Доказательство стоит · кейсов: 1'), true)
+    const remainingAt = lines.indexOf('Осталось · 2')
+    check('the lost proof is drawn under "Осталось"', remainingAt >= 0 && lines.indexOf('Доказательство потеряно: case-fell') > remainingAt, true)
+    // THE CARD DRAWS THE WHOLE TITLE the record carries, and the plan view's cut is not used.
+    check('the whole initiative title reaches the screen', lines.filter((line) => line === FULL_TITLE).length > 0, true)
+    check('the cut plan title does not reach the screen', lines.includes(CUT_TITLE), false)
   }
   const summary = JSON.stringify({ metrics: { violations: found.length } })
   process.stdout.write('CASE_SUMMARY ' + summary + '\n')

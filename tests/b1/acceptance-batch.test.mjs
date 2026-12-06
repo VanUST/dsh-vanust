@@ -1,14 +1,16 @@
 /*
 PROOF: one run executes every B1 acceptance criterion, so a single admissible run can prove BR-1/BR-2
-Behavior: spawns the four B1 acceptance files in one `node --test` process each and fails when any
+Behavior: spawns the five B1 acceptance files in one `node --test` process each and fails when any
   of them fails, so the run as a whole covers AC-1..AC-4 of the requirements `BR-1` and `BR-2`
   (their acceptance lists read by position). The summary it writes names the covered criteria, so
-  the run reference a close carries is backed by a run that really executed all four checks, not by
+  the run reference a close carries is backed by a run that really executed all five checks, not by
   a broader claim on one partial run.
-Fails when: any of the four checks fails or is missing, because then no single run covers all
-  current criteria and the requirement cannot honestly become proven.
+Fails when: any of the five checks fails or is missing, because then no single run covers all
+  current criteria and the requirement cannot honestly become proven. ac5-batch-runs.test.mjs adds the
+  batch form of AC-1: one `ids` close hands each task its own run.
 Production path: tests/b1/ac1-evidence-on-close.test.mjs, ac2-inadmissible-runs.test.mjs,
-  ac3-debt-statuses.test.mjs, ac4-deferral-and-criterion-link.test.mjs, combined by this file; the
+  ac3-debt-statuses.test.mjs, ac4-deferral-and-criterion-link.test.mjs, ac5-batch-runs.test.mjs,
+  combined by this file; the
   proven rule lives in plugins/analysis/store.mjs (one entry whose coveredCriterionIds covers
   criteriaOf(requirement)).
 */
@@ -27,10 +29,11 @@ const FILES = [
   'ac2-inadmissible-runs.test.mjs',
   'ac3-debt-statuses.test.mjs',
   'ac4-deferral-and-criterion-link.test.mjs',
+  'ac5-batch-runs.test.mjs',
 ]
 export const COVERED_CRITERIA = ['AC-1', 'AC-2', 'AC-3', 'AC-4']
 
-test('one run covers all four B1 acceptance criteria', () => {
+test('one run covers every B1 acceptance criterion', () => {
   // A nested `node --test` inherits NODE_TEST_CONTEXT and SKIPS the files ("run() is being
   // called recursively"), which would make this batch green without running anything. Remove
   // that marker so each child is a real, independent test run.

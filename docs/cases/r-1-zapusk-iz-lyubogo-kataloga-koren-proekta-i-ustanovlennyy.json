@@ -4,7 +4,7 @@
   "title": "R-1: запуск из любого каталога — корень проекта и установленный запускатор",
   "requirement": "R-1 (REQ-022): запуск сервера из любого каталога работает — журнал, проекции и расхождение принадлежат проекту: событие старта пишется в журнал проекта, корень определяется по трём источникам в объявленном порядке, при отсутствии всех трёх — явное сообщение, два проекта не смешиваются.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-project-root.mjs",
@@ -51,9 +51,9 @@
   "realism": "Сценарий подтверждён оркестратором 2026-12-04T19:35:24.000Z: запуск из домашнего и чужого каталога, два временных корня, установленный запускатор — реальные пути владельца; копия до правки (8bac98d^ = d83fa9be) воспроизводит отказ.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-04T19:35:24.000Z",
-  "revision": 3,
+  "revision": 4,
   "createdAt": "2026-12-04T19:36:41.130Z",
-  "updatedAt": "2026-12-04T19:36:49.773Z",
+  "updatedAt": "2026-12-06T16:05:46.980Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -70,6 +70,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.980Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/orchestrator/package.json"
     }
   ],
   "evidence": {},
@@ -229,5 +236,13 @@
     },
     "cwd": "/home/omega-luler/tasks/dsh-vanust",
     "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.980Z",
+    "changedFiles": [
+      "plugins/project-state/package.json",
+      "plugins/orchestrator/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/orchestrator/package.json"
   }
 }

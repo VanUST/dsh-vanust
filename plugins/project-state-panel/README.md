@@ -9,7 +9,7 @@ TASK/TEST field through the state core (/state).
 | mode | reads | answers |
 |---|---|---|
 | Requirements | docs/analysis/*.json, state/views/index.json (debt) | what each requirement is, why it exists, its status and evidence, what the owner must do |
-| Plan | the same requirement rows | what to do next, grouped by that answer (no invented stages) |
+| Plan | state/views/plan.json (the machine plan), docs/analysis/*.json only for the expanded line's editor | what to do next, grouped by the core (no invented stages, no group rule in the panel) |
 | Board | index.json.tasks[], state/task/*.md on a card | where the work is, including "needs a new brief" |
 | Design map | designmap/pages/*.excalidraw through the page editor | the system map, always editable |
 | Tests & trace | index.json.tests[] + reqs[] | tests, their requirement and the REQ x TASK/TEST matrix |
@@ -75,25 +75,33 @@ are not debt. The filter's rows explain why a requirement is in debt; when the p
 debt answer the panel says "not measured — the count is unknown", never 0. The session State
 badge keeps the Analysis Record's number as a plain indicator.
 
-## Plan: groups, not stages
+## Plan: the screen draws the machine plan, the core owns it (ARCH-PANEL-PLAN-1)
 
-The plan is the version-A plan: "Long-term plan", the counters, the breadcrumbs "All initiatives
-(N) › <initiative>", the by-stage / by-progress / by-activity / by-title order, the initiative
-cards with a progress bar, and the right pane of the selected initiative's requirement rows. The
-rows are grouped by the owner's next action (the five groups below), and the pane also carries
-"Open tasks (N)" and "Decisions (N)". The rows are the same version-A requirement rows as on the
-Requirements screen; the full card, criteria coverage, evidence and the owner's need stay in the
-Details card.
+The Plan screen draws `state/views/plan.json`, written by the state core's `renderPlanJson`.
+The core owns the derivation and the panel owns none of it: the initiatives arrive in plan.md's
+order with their id, title and status, their counters, the owner's groups with their Russian
+labels and every requirement already placed in exactly one group, plus the plan-wide counters
+(confirmed, in debt, proven, unverified, violated, deferred, backlog, closed, the nearest
+deferral), the flat open-task list, the live decisions, and the drafts and auto-archive as
+separate lists that are in no total.
 
-1. **Needs a decision** — in debt (unverified, violated, expired deferral) or violated.
-2. **Deferred** — a future deferral, not debt.
-3. **Proven**.
-4. **Withdrawn and replaced** (withdrawn, superseded, rejected).
-5. **Backlog** — weight backlog, never debt.
+The screen draws that file: the counters line, the group chips (totals of the rows the file lists),
+the breadcrumbs "All initiatives (N) › <initiative>", the by-stage / by-progress / by-title order,
+the initiative list with a progress bar, and the right pane of the selected initiative's
+requirement rows, "Open tasks (N)" and "Decisions (N)". A requirement belongs to exactly one group,
+and because the placement is the core's rule the panel cannot list one twice. `inDebt` null reads
+«неизвестно», never 0: the Analysis Record is not mounted and the plan does not know the debt. The
+by-activity order is gone with the derivation: the machine plan carries no per-initiative activity
+timestamp, so the screen does not invent one.
 
-A working task is an ATTRIBUTE of a plan line ("Working: TASK-... (active)"), not a stage. The old six stages computed from case statuses are gone; a row that no group matches is
-shown under "Unrecognized status" instead of being hidden. Counters: in debt, proven, unverified,
-violated, deferred, backlog, withdrawn or replaced, next deferral.
+A line with no loaded analysis record draws its own fields from the projection — status, weight,
+criterion count and the proof state the file measured — and says so when expanded. A line whose
+record is loaded expands into the record's inline editor, because that editor writes the record,
+and the record owns the text, the criteria and the deferral.
+
+When the file is missing, incomplete (`complete: false`, with its `problems` named) or written by
+another schema, the screen says «План не измерен» with that reason and offers the human plan
+`state/views/plan.md` (read when opened). It builds no plan of its own.
 
 ## Build drift (CT-DRIFT)
 
@@ -111,11 +119,22 @@ number is not zero.
 
 ## Loading
 
-The first paint reads state/views/index.json (one compact JSON line, one page). The analysis
-records are read when the Requirements, Plan or Design map mode opens, in one
-directory listing plus one read per record (up to 40), and re-read after a requirement save so the
-record's new bytes are what the screen shows. The 5-second header counters use the same index
-read. Entity files (state/<kind>/<ID>.md) are read on demand for a card; a legacy index whose rows
+The first paint reads state/views/index.json (one compact JSON line, one page) and
+state/views/coverage.json. state/views/plan.json is read once with the panel too, so opening Plan
+costs no request. The analysis records are read when the Requirements, Plan or Design map mode
+opens, in one directory listing plus one read per record (up to 40), and re-read after a
+requirement save so the record's new bytes are what the screen shows; on the Plan screen they are
+what an expanded line edits, not what the plan is.
+
+**The 5-second header counters read their own projection**, `state/views/counters.json`: the
+unfinished/active task counts, the evidence debt's count and oldest date, the requirement counters,
+the build drift and `lastSeq`. It is a few hundred bytes instead of the whole index (463 017 B and
+growing on this workspace), and it is written by the core in the same pass from the same
+derivation, so its numbers are the index's numbers. A workspace written by an older build has no
+counters.json: the badge then reads `index.json` ONCE, keeps those numbers, and keeps looking for
+counters.json on later ticks — the big file is never polled.
+
+Entity files (state/<kind>/<ID>.md) are read on demand for a card; a legacy index whose rows
 have no title falls back to those files for exactly those rows.
 
 ## The owner's status control
@@ -162,4 +181,5 @@ index row or in an older TASK's frontmatter (isChoreTask).
 index.mjs is a host row with no tool, no provide and no inject; it exists so the profile can mount
 the client bundle declared in package.json (dsh.client). The client registers the main panel and
 the session-header State badge (PanelTrigger), which counts unfinished tasks, active tasks and
-live subagents in this chat.
+live subagents in this chat — the first three from `state/views/counters.json`, the subagents from
+the live session list.

@@ -4,7 +4,7 @@
   "title": "the launcher copy is installed by kit-update and install.sh from the kit wrapper",
   "requirement": "The launcher copy the machine boots is written by the same function as the profile convergence, so it cannot lag the kit and drop the measured plugin composition.",
   "kind": "regression",
-  "status": "verified",
+  "status": "stale",
   "source": "agent",
   "automated": true,
   "testPath": "tests/b2/launcher.test.mjs",
@@ -43,9 +43,9 @@
   "authorSessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
   "purpose": "implementation",
   "testHash": "c373409b738971084a13b71b61582947a768145b89c5de8d86b02ff64ddb2a94",
-  "revision": 4,
+  "revision": 5,
   "createdAt": "2026-12-02T20:00:31.321Z",
-  "updatedAt": "2026-12-02T20:00:46.446Z",
+  "updatedAt": "2026-12-06T16:05:47.083Z",
   "createdBy": "backend",
   "createdByKind": "agent",
   "history": [
@@ -86,6 +86,13 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:47.083Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, install.sh, scripts/dsh-wrapper.sh"
     }
   ],
   "evidence": {},
@@ -197,5 +204,14 @@
       "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
       "taskId": "task-mx6bj828-katk9u"
     }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.083Z",
+    "changedFiles": [
+      "scripts/kit-update.mjs",
+      "install.sh",
+      "scripts/dsh-wrapper.sh"
+    ],
+    "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, install.sh, scripts/dsh-wrapper.sh"
   }
 }
