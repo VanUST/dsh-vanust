@@ -230,7 +230,7 @@ if [ "$SERVER" = "up" ]; then
   fi
   # Already running and already converged: this launch has nothing to do. Log it once per
   # few seconds, not once per retry, so a supervisor loop cannot fill the log or the disk.
-  REFUSAL_STAMP="${DSH_HOME:-$HOME/.npm/dsh}/kit-boot.last-served"
+  REFUSAL_STAMP="${DSH_HOME:-$HOME/.dsh}/kit-boot.last-served"
   NOW=$(date +%s)
   LAST=0
   [ -f "$REFUSAL_STAMP" ] && LAST=$(cat "$REFUSAL_STAMP" 2>/dev/null || echo 0)
@@ -330,5 +330,24 @@ fi
 export DSH_HOME DSH_PROJECT_ROOT DSH_LAUNCH_CWD DSH_LAUNCH_STARTED_AT DSH_LAUNCH_SURFACE
 if [ -n "${DSH_LOADED_PROFILE_HASH:-}" ]; then export DSH_LOADED_PROFILE_HASH; fi
 if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
+
+# SESSION VAULT BEFORE THE HARNESS OPENS THE STORE.
+# A harness update or a restart stops the server, and this is the only moment the
+# launcher can read the store without a writer. restore-latest puts back every log
+# the live home lacks, check names anything no snapshot holds, snapshot records the
+# state this boot starts from. The watcher then covers deletion while the server
+# runs: on POSIX unlink succeeds against an open file, so a handle lock (the Windows
+# guard) cannot stop it; the copy outside the home can.
+VAULT="$KIT/.cache/session-backups"
+SESSION_BACKUP="$KIT/scripts/session-backup.mjs"
+if [ -f "$SESSION_BACKUP" ]; then
+  "$NODE" "$SESSION_BACKUP" restore-latest --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true
+  "$NODE" "$SESSION_BACKUP" check --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true
+  "$NODE" "$SESSION_BACKUP" snapshot --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true
+fi
+SESSION_WATCH="$KIT/scripts/session-watch.mjs"
+if [ -f "$SESSION_WATCH" ] && [ "${DSH_KIT_WATCH:-1}" != "0" ]; then
+  ( nohup "$NODE" "$SESSION_WATCH" --home "$HOME_DIR" --backup "$VAULT" >>"$LOG" 2>&1 & ) || true
+fi
 
 exec "$NODE" "$ENTRY" "$@"

@@ -30,7 +30,7 @@ if [ -z "${DSH_VERSION}" ]; then
   exit 1
 fi
 PNPM_VERSION="11.7.0"           # matches the harness workspace toolchain
-DSH_HOME="${DSH_HOME:-$HOME/.npm/dsh}"
+DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
 
 echo "== dsh-kit installer (harness ${DSH_VERSION}) =="
 
@@ -81,6 +81,12 @@ case ":$PATH:" in
 esac
 
 # 3. Web profile from the canonical kit files.
+# The home is data, not installer state: snapshot it before anything below writes a
+# profile. restore-latest at every launch returns any log a later step or process loses.
+if [ -f "${KIT_DIR}/scripts/session-backup.mjs" ]; then
+  node "${KIT_DIR}/scripts/session-backup.mjs" snapshot --home "${DSH_HOME}" --backup "${KIT_DIR}/.cache/session-backups" --quiet || true
+fi
+
 mkdir -p "${DSH_HOME}/profiles/web"
 if [ -f "${DSH_HOME}/profiles/web/cordis.patch.yml" ] &&
    ! diff -q "${KIT_DIR}/profile/cordis.patch.yml" "${DSH_HOME}/profiles/web/cordis.patch.yml" >/dev/null 2>&1; then
@@ -95,6 +101,12 @@ else
 fi
 cp "${KIT_DIR}/profile/package.json" "${DSH_HOME}/profiles/web/package.json"
 cp "${KIT_DIR}/profile/pnpm-workspace.yaml" "${DSH_HOME}/profiles/web/pnpm-workspace.yaml"
+
+# The tailnet name of THIS machine belongs to Tailscale, not to the kit: write it into the
+# profile's connection row now, so the phone's Host is admitted on the first install. Best
+# effort: without a verified name the profile stays valid and the reason is printed.
+node "${KIT_DIR}/scripts/kit-update.mjs" --tailnet-row --home "${DSH_HOME}" --profile web \
+  || echo "   WARN: the tailnet row was not written; the profile stays valid (see the reason above)." >&2
 
 # 4. Plugin tarballs (pnpm writes machine-local absolute paths into the
 #    profile's package.json — the kit file stays canonical with no deps).

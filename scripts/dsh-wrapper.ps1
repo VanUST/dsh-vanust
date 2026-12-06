@@ -31,12 +31,45 @@
 $ErrorActionPreference = 'Stop'
 
 $Kit = if ($env:DSH_KIT_DIR) { $env:DSH_KIT_DIR } else { '@KIT_DIR@' }
-$dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.npm\dsh' }
+# ONE HOME, ALWAYS THE SAME PATH. The kit names it, the harness defaults to it, and no
+# branch here may choose another one because the directory is missing: after the second
+# loss (2026-12-06 19:19:58) a missing home must be restored at this path, never replaced
+# by a fresh one elsewhere. $env:DSH_HOME stays as the explicit override for an isolated
+# run (the tests use it); it is not a fallback and is never selected by existence.
+$dshHome = if ($env:DSH_HOME) {
+  $env:DSH_HOME
+} else {
+  Join-Path $env:USERPROFILE '.dsh'
+}
+if ($dshHome.TrimEnd('\') -eq $env:USERPROFILE.TrimEnd('\')) {
+  [Console]::Error.WriteLine("dsh: DSH_HOME is the user profile ($dshHome); set it to the harness home, e.g. $env:USERPROFILE\.dsh")
+  exit 1
+}
 $port = if ($env:PORT) { [string]$env:PORT } else { '3080' }
 for ($i = 0; $i -lt $args.Count - 1; $i++) {
   if ($args[$i] -eq '--port') { $port = [string]$args[$i + 1] }
 }
 $log = Join-Path $dshHome 'kit-boot.log'
+New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
+$vault = Join-Path (Join-Path $Kit '.cache') 'session-backups'
+
+# DELETION GUARD FIRST: start it before the update step can touch anything, so the session
+# logs and the snapshots are already un-deletable while the launcher converges the kit.
+$guard = Join-Path (Join-Path $Kit 'scripts') 'session-guard.ps1'
+if ((Test-Path $guard) -and $env:DSH_KIT_GUARD -ne '0') {
+  $running = Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like '*session-guard.ps1*' -and $_.CommandLine -like ('*' + $dshHome + '*') }
+  if (-not $running) {
+    try {
+      $guardHome = '"' + $dshHome + '"'
+      $guardVault = '"' + $vault + '"'
+      Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $guard, '-DshHome', $guardHome, '-Vault', $guardVault) | Out-Null
+      Add-Content -Path $log -Value 'session-guard: started'
+    } catch {
+      Add-Content -Path $log -Value ('session-guard: failed: ' + $_.Exception.Message)
+    }
+  }
+}
 $update = Join-Path $Kit 'scripts\kit-update.mjs'
 $isWeb = ($args.Count -gt 0 -and [string]$args[0] -eq 'web')
 
@@ -335,6 +368,51 @@ if ($isWeb -and $env:DSH_KIT_BOOT -ne '0' -and (Test-Path $update)) {
 }
 
 if ($isWeb -and $env:DSH_KIT_BOOT -ne '0') { Sync-HarnessPin }
+
+# Session-store safety net and deletion guard, before the harness opens anything.
+#
+# WHY: on 2026-12-06 19:19:58 the home C:\Users\1\.dsh was recreated under the running
+# server; the chats and the snapshot folder died with it. Nothing in the harness deletes a
+# log, so the removal came from outside. Two independent controls now stand in front of it:
+#   - session-guard.ps1 holds a read handle on every log and snapshot WITHOUT delete
+#     sharing: the harness can still append, while DeleteFile and rename fail with a
+#     sharing violation for any process;
+#   - snapshots are written outside the profile, under the kit (.cache\session-backups),
+#     and check names every chat the live store lacks before the server starts.
+# Neither step may cost the launch: a failure is a line in the log, never an exit.
+if ($isWeb) {
+  New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $Kit '.cache') | Out-Null
+  $vault = Join-Path (Join-Path $Kit '.cache') 'session-backups'
+  $sessionBackup = Join-Path (Join-Path $Kit 'scripts') 'session-backup.mjs'
+  if (Test-Path $sessionBackup) {
+    $sessionPreference = $ErrorActionPreference
+    try {
+      $ErrorActionPreference = 'Continue'
+      & node $sessionBackup restore-latest --home $dshHome --backup $vault --quiet *>> $log
+      & node $sessionBackup check --home $dshHome --backup $vault --quiet *>> $log
+      & node $sessionBackup snapshot --home $dshHome --backup $vault --quiet *>> $log
+    } catch {
+      Add-Content -Path $log -Value ("session-backup: skipped: " + $_.Exception.Message)
+    } finally {
+      $ErrorActionPreference = $sessionPreference
+    }
+  }
+  $watcher = Join-Path (Join-Path $Kit 'scripts') 'session-watch.mjs'
+  if ((Test-Path $watcher) -and $env:DSH_KIT_WATCH -ne '0') {
+    $watchRunning = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -like '*session-watch.mjs*' }
+    if (-not $watchRunning) {
+      try {
+        $nodeExe = (Get-Command node -ErrorAction Stop).Source
+        Start-Process $nodeExe -WindowStyle Hidden -ArgumentList @($watcher, '--home', ('"' + $dshHome + '"'), '--backup', ('"' + $vault + '"')) | Out-Null
+        Add-Content -Path $log -Value 'session-watch: started'
+      } catch {
+        Add-Content -Path $log -Value ('session-watch: failed: ' + $_.Exception.Message)
+      }
+    }
+  }
+}
 
 & node $entry @args
 exit $LASTEXITCODE

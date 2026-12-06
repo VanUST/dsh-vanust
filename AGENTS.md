@@ -42,6 +42,16 @@ that stops on `state/` is not resolved by picking a side.
 `make pull` does the pull and step 2 in one command. Never `git checkout --ours/--theirs --
 state/`: one machine's rows and events disappear and the journal stops replaying.
 
+## Destructive actions
+
+The harness home (`~/.dsh`), its `sessions/`, `storages/` and the snapshot vault are data;
+never delete or move them, and never create a fresh home to repair one. A delete or move names
+a literal path under a declared temporary root, prints the resolved path, and refuses when the
+path leaves that root. Never assign to `$home`: it is `$HOME`, the user profile. A lost log
+comes back with `node scripts/session-backup.mjs restore-latest`, not with a deletion; the
+orchestrator's `tools.guard` refuses such a call before it runs. The full
+procedure is [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) §8.2.
+
 ## Reports
 
 - A report goes to a human who did not watch the work. Lead with the outcome, name the change,

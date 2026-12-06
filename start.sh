@@ -7,7 +7,7 @@
 #   a harness pin changed in the kit otherwise waits for someone to remember a
 #   manual step.
 # INPUTS
-#   DSH_HOME  harness home (default ~/.npm/dsh)
+#   DSH_HOME  harness home (default ~/.dsh)
 #   PORT      listen port (default 3080)
 #   KIT_UPDATE=0   boot without checking the kit
 #   SESSION_STORE=0  boot without the session-store guard

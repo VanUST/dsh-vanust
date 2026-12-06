@@ -1147,6 +1147,129 @@ written — both are fixed by re-installing the profile files (§3).
 | An update broke the machine | roll back to the previous kit commit, then prove no drift (§4.1); a single overwritten file comes back with `--restore <stamp>` (§4.2) |
 | A command you read here no longer exists | the kit moved on: `node $KIT/scripts/check-documentation.mjs` fails on a named script or plugin that is missing, so run it before trusting the prose |
 | A non-Flash model is dispatched for a delegated child | `@cc/dsh-flash-guard` should rewrite or refuse it; check that the row is active and that the child is going through DSH's LLM. An external ACP/SDK/Claude Code provider bypasses `agent/request` by design. The root agent is deliberately not forced (`enforceRoot: false`) |
+| A chat fails on every turn with `ENOENT … session.v4.jsonl.zstd` | the home that server uses does not hold that chat's log, and the harness never recreates a log on resume — so the chat stays dead. `node scripts/session-backup.mjs check` names every log the live home lacks; when a snapshot holds it, `restore <stamp> --apply` puts it back (§8.1). A chat no snapshot holds is gone: start a new one. If the home itself vanished, also confirm the deletion guard is running and read `.cache\guard\session-guard.log` |
+
+### 8.1 When the chats are gone: one home, a deletion guard, and snapshots
+
+The harness keeps one log per chat under `%USERPROFILE%\.dsh\sessions\<workspace>\<session>\session.v<N>.jsonl.zstd`.
+The kit names that one path in [install.ps1](../install.ps1), [start.ps1](../start.ps1) and
+[scripts/dsh-wrapper.ps1](dsh-wrapper.ps1). There is no existence test and no legacy `~/.npm/dsh`
+fallback: a missing home is recreated at the same path instead of a fresh one being adopted
+elsewhere. `$env:DSH_HOME` remains only as the explicit override for an isolated run.
+
+The persistence seam never deletes a log and never recreates one that vanished — a resume whose
+log is absent fails the turn with `ENOENT`. Two independent controls now stand in front of that.
+
+**1. Deletion guard.** [scripts/session-guard.ps1](session-guard.ps1) holds a read handle on every
+`session.v*.jsonl*` and every snapshot **without delete sharing**. The harness can still append
+(measured: node `appendFileSync` succeeds); `DeleteFile` and rename fail with a sharing violation
+for every process (measured: `Remove-Item -Recurse` and `fs.rmSync` leave the file in place).
+A recursive delete of the home therefore stops at the first held log instead of erasing the chats.
+The wrapper starts the guard before every `dsh web`; its log is `.cache\guard\session-guard.log`
+in the kit. `DSH_KIT_GUARD=0` disables it only to reproduce the unprotected behaviour.
+
+Check it is alive:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
+  Where-Object { $_.CommandLine -like '*session-guard.ps1*' } |
+  Select-Object ProcessId, CommandLine
+```
+
+**2. Snapshots outside the profile.** [scripts/session-backup.mjs](session-backup.mjs) writes to
+`<kit>\.cache\session-backups` (seven kept; an unchanged log is hard-linked, not copied). The
+wrapper runs `check` and then `snapshot` against that vault before every launch, so the launch
+that switches the home is also the one that names what the live store lacks.
+
+```bash
+node scripts/session-backup.mjs list                     # snapshots, oldest first
+node scripts/session-backup.mjs check                    # every log the live home lacks, with the restore line
+node scripts/session-backup.mjs restore <stamp> --apply  # copy back ONLY the missing logs; a live log is never overwritten
+```
+
+`--home` and `--backup` point the script elsewhere. A launch through
+`npx @deepseek-ai/dsh web` bypasses the wrapper and therefore the guard and the snapshot, so
+prefer `dsh web` or `$DSH_HOME\bin\dsh.ps1`.
+
+Measured 2026-12-06 19:19:58: the home was recreated under the running server, taking both live
+logs and the profile-local snapshot folder with it; no copy existed. That is the failure the two
+controls above are built against.
+
+**Linux.** The handle guard is Windows-only: POSIX allows unlink of an open file, so
+`scripts/session-guard.ps1` has no equivalent there. Instead `scripts/dsh-wrapper.sh` runs the
+same `restore-latest`, `check` and `snapshot` against `<kit>/.cache/session-backups`, then
+starts `scripts/session-watch.mjs`. The watcher copies back any log the live home loses within
+two seconds and refreshes the snapshot every 60 seconds, so a harness update or a restart opens
+the restored log; only the messages since the last snapshot are at risk, never the chat. Check it:
+
+```bash
+pgrep -af 'session-watch.mjs'
+tail -n 20 <kit>/.cache/watch/session-watch.lock 2>/dev/null || true
+```
+
+`install.sh` pins `~/.dsh` (no `~/.npm/dsh` fallback) and takes a snapshot before it writes a
+profile, so updating the harness on a Linux device leaves `sessions/` untouched and recoverable.
+
+
+### 8.2 Destructive actions: the one home and the rules that keep it
+
+These are operating rules, not advice. Every one of them exists because a process removed
+the harness home twice on 2026-12-06.
+
+1. **The home is data, not build output.** `%USERPROFILE%\.dsh` (Linux: `~/.dsh`), its
+   `sessions/`, `storages/` and `.credentials.yaml` are the user's data. Installers,
+   `kit-update`, uninstallers and profisioning touch `profiles/`, `bin/` and the rules copy at
+   most. A missing log is returned with `session-backup restore-latest`; a fresh home is never
+   an acceptable repair.
+2. **Never assign to an automatic variable.** `$home` is `$HOME` (the user profile), `$pwd`,
+   `$pid`, `$args`, `$input` and `$error` are read-only or automatic too. A PowerShell
+   assignment to one fails, the variable keeps its old value, and the next delete runs against
+   the old target. Use a name that says what it is: `$testHome`, `$dshHomePath`.
+3. **A destructive command prints its resolved path and checks its root.** Before
+   `Remove-Item`, `rm`, `mv`, `rd` or `Move-Item`, print the absolute target and refuse when it
+   is not under the declared root:
+
+   ```powershell
+   $testRoot = 'C:\dsh-kit\.tmp'
+   $target = [IO.Path]::GetFullPath((Join-Path $testRoot 'fixture'))
+   if (-not $target.StartsWith($testRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "outside $testRoot" }
+   ```
+
+   ```bash
+   case "$target" in "$KIT/.tmp/"*) ;; *) echo "outside $KIT/.tmp" >&2; exit 1 ;; esac
+   ```
+
+4. **Tests never use the live home.** A test target comes from `mkdtemp` under the OS temp
+   directory (or `C:\dsh-kit\.tmp`), and the assertion that the target is inside that root runs
+   before the first write. `session-backup.test.mjs` and `session-watch.test.mjs` are the pattern.
+5. **The vault is outside the home and outside the profile.** Snapshots live in
+   `<kit>/.cache/session-backups`; `session-backup.mjs` defaults there, and the launcher heals
+   from it before the harness opens the store. `DSH_SESSION_BACKUPS` points it at another disk
+   when the kit directory is disposable; never put it back inside the home.
+6. **Updates are stop, snapshot, apply, start — in that order.** Stop the server, take a
+   snapshot, run `install.ps1`/`install.sh` or `kit-update --apply`, then start through the
+   wrapper. The wrapper runs `restore-latest`, `check`, `snapshot`, starts the guard/watcher and
+   only then execs the harness.
+7. **The guard and the watcher are the last resort, not the plan.** The guard
+   (`session-guard.ps1`, Windows) makes a log undeletable while the server runs; the watcher
+   (`session-watch.mjs`, every platform) puts a deleted log back within two seconds and snapshots
+   every 60 seconds. They do not replace rule 1: they buy the seconds in which a wrong command is
+   noticed. On Windows the Startup entry
+   `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\dsh-session-protection.cmd`
+   starts both at login (the guard takes one lock per home, so a launcher and the entry do not
+   stack handles); remove that file to disable the startup copy. On Linux the launcher starts
+   the watcher on every boot; a systemd user unit or an XDG autostart entry does the same at
+   login.
+9. **The tool layer refuses the call first.** The orchestrator registers a monotonic
+   `tools.guard` for every agent, root or child (`plugins/orchestrator/destructive-guard.mjs`):
+   a shell, `run_code`, `write` or `edit` call that targets the home, its `sessions/`,
+   `storages/`, credentials, the vault or an ancestor of them is denied with a reason before the
+   tool body runs; a literal path under the workspace `.tmp` or the OS temp directory is allowed.
+   It is policy, not a sandbox: the handle guard and the watcher remain the fallback for a path
+   nobody could resolve.
+8. **Linux cannot block unlink.** On Linux the guard has no equivalent; the watcher and the vault
+   are the control, and the launcher heals before boot. Do not run `git clean -fdx` in the kit
+   while the vault is under `.cache`: move `DSH_SESSION_BACKUPS` outside the checkout first.
 
 ## 9. Checking a candidate harness version, isolated
 

@@ -24,7 +24,18 @@ $KIT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 # bump is an edit here and nowhere else.
 $DSH_VERSION = '0.2.2-rc.5'
 $PNPM_VERSION = '11.7.0'
-$DSH_HOME = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.npm\dsh' }
+# ONE HOME, ALWAYS THE SAME PATH: $env:DSH_HOME as the explicit override, otherwise
+# ~/.dsh. The existence test and the legacy ~/.npm/dsh fallback are gone: they are how a
+# fresh home could be adopted silently. A home equal to the user profile is refused.
+$DSH_HOME = if ($env:DSH_HOME) {
+  $env:DSH_HOME
+} else {
+  Join-Path $env:USERPROFILE '.dsh'
+}
+if ($DSH_HOME.TrimEnd('\') -eq $env:USERPROFILE.TrimEnd('\')) {
+  Write-Host "ERROR: DSH_HOME is the user profile ($DSH_HOME); give the harness a directory of its own, e.g. $env:USERPROFILE\.dsh"
+  exit 1
+}
 
 # 0. One guard for every MANDATORY external command.
 #
@@ -136,6 +147,14 @@ if ($patchDiffers) {
 }
 Copy-Item (Join-Path $KIT_DIR 'profile\package.json') (Join-Path $profileDir 'package.json') -Force
 Copy-Item (Join-Path $KIT_DIR 'profile\pnpm-workspace.yaml') (Join-Path $profileDir 'pnpm-workspace.yaml') -Force
+
+# The tailnet name of THIS machine belongs to Tailscale, not to the kit: write it into the
+# profile's connection row now, so the phone's Host is admitted on the first install. Best
+# effort: without a verified name the profile stays valid and the reason is printed.
+& node (Join-Path $KIT_DIR 'scripts\kit-update.mjs') --tailnet-row --home $DSH_HOME --profile web
+if ($LASTEXITCODE -ne 0) {
+  Write-Host '   WARN: the tailnet row was not written; the profile stays valid (see the reason above).'
+}
 
 # 4. Plugin tarballs.
 Write-Host '   installing the kit plugins (see plugins\inventory.json)...'

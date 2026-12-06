@@ -48,7 +48,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not $env:DSH_HOME) { $env:DSH_HOME = Join-Path $env:USERPROFILE '.npm\dsh' }
+# ONE HOME, ALWAYS THE SAME PATH: $env:DSH_HOME as the explicit override, otherwise
+# ~/.dsh. There is no existence test and no legacy fallback: a missing home is recreated
+# at this path, never silently replaced by another directory.
+if (-not $env:DSH_HOME) {
+  $env:DSH_HOME = Join-Path $env:USERPROFILE '.dsh'
+}
 $port = if ($env:PORT) { $env:PORT } else { '3080' }
 $kit = Split-Path -Parent $MyInvocation.MyCommand.Path
 $updater = Join-Path $kit 'scripts\kit-update.mjs'

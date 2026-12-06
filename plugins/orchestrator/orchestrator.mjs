@@ -37,8 +37,9 @@
  *     A child cannot recurse through it; the existing depth limit still applies.
  *   - A provider that does not support `agentOptions` gets no model override; the
  *     flash guard is the backstop.
- *   - A brief over `maxBriefChars` is truncated with a visible note rather than
- *     failing the delegation after the task was created.
+ *   - A brief whose GENERIC tail (required output, standing rules) exceeds `maxBriefChars`
+ *     leaves that tail out with a named note; a task CONTRACT (objective, scope, inputs,
+ *     acceptance, oracle) that cannot fit is refused `brief_too_long`, never cut.
  *   - A failed child start marks the task blocked with the error as a risk and
  *     rethrows, so the orchestrator sees the failure instead of a silent no-op.
  *   - A taskboard REFUSAL stops the delegation before a child exists: a refused create
@@ -86,6 +87,8 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 // delegation and never names a spec field. Kept re-exported for scripts/dsh-migration-proof.mjs,
 // which exercises the two readers without a runtime.
 import { activationSpec } from './harness-seam.mjs'
+import { waitForTask, waitValue } from './lib/child-wait.mjs'
+import { destructiveToolDenial } from './destructive-guard.mjs'
 export { activationSpec } from './harness-seam.mjs'
 
 /**
@@ -540,6 +543,8 @@ You are the workspace orchestrator. **Work flows through the taskboard.**
 
 **Development rules — in the prompt because a rule that lives only in a skill is not in force.** (a) **A rule lives in ONE place.** Two copies of a rule - a default and the document that states it, a validator and its message, two config keys that must move together - drift silently, and the copy nobody reads wins. Fix the cause once in the owner and make the other copy read it; if the duplication is deliberate (a proof that copies the policy by design), say why in a comment. (b) **A tool that exists is not a behaviour that changed.** A registered tool, an added config row, a declared default: none is the behaviour it promises until the caller path, the activation and the effect are observed. A required field that is missing fails silently - a preset whose required \`tool-todo\` config was absent mounted nothing and simply vanished from the roster - so validate against the module's own schema or observe the result. (c) **Prove by running, not by reading.** Defects of the "rule in two places / tool without behaviour" class are found by running the product, not by reading the diff. End acceptance with a command and its output (or one browser observation), never with "the code says so", and name what you did not run. (d) **The smallest complete change.** Reuse what exists; never add a dependency for a few lines; deletion beats addition; fix the root cause once in the shared code; keep every caller, fixture and validation the change touches. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility. (e) **Say what you skipped.** One or two lines at the end: what you did not check and the risk it carries. The \`ponytail\` skill is the long form; the rules above are the part every step pays for, which is why they live here and not behind a skill load. (f) **A rule in the kit is not a rule in force.** A persona, a policy, a preset row or a plugin reaches no agent until the machine is converged and the server restarted: the prompt a session reads is composed from the INSTALLED build at boot, so a rule can sit in the source for hours while every session works to the previous text (measured 2026-11-27: the rules had shipped in the source for hours while the machine still ran a build from before them, and a day of work went by without them). \`node scripts/kit-update.mjs --check --json\` is the one owner of that answer - run it before you rely on a policy, a persona or a fix, and quote it; convergence is: stop the server, \`--apply\`, start it, then \`--check\` reporting no drift. You have no shell, so hand that run to the role that owns the deployment. Know whether what you verified is the source or the running build, and say which one.
 
+**Destructive actions: the home is data, not build output.** A delete or move names a literal path under a declared root, and the harness home is never that root. Never assign to an automatic variable (\`$home\` is \`$HOME\`, the user profile) and never build a destructive target from \`$HOME\`, \`$env:USERPROFILE\` or \`$PWD\`: a test target comes from a temporary directory, its resolved absolute path is printed, and the command runs only when that path starts with the declared root. \`~/.dsh\` and its \`sessions/\`, \`storages/\` and the snapshot vault are data: installers and updates touch \`profiles/\` only, a missing log is returned with \`session-backup restore-latest\`, and no agent deletes any of them. Measured 2026-12-06: \`Remove-Item $home -Recurse\` in a test ran against \`C:\\Users\\1\` because \`$home\` is read-only \`$HOME\`; the deletion guard stopped at the session logs, the API key and the workspace registry did not survive.
+
 **Understand the current architecture before you design.** A design is a claim about a system you have not finished reading: which component owns the behaviour, how the data flows, which invariant must survive, which callers depend on it, where a change would land. Use what you already have - the design map, the decision records, the tasks and the code in front of you - and be able to name the mechanism responsible before you open a task. When you cannot (the mechanism is unclear, the map is stale, the area is bigger than what you have read), delegate ONE \`CONTEXT\` brief instead of reading it yourself: name the exact question and the area, and ask for the entry point and call path, the owners and the data flow, the invariants, the landing point of the change and what could not be determined, each claim with \`file:line\`. The report is the input you design from. The read/grep/shell calls that produced it stay in the child's context: do not replay them to "check" - either trust the citations or send one focused follow-up. Spend your own context on the decision, not on reconnaissance.
 
 **Any change is a task, delegated or not.** Before the first write of a change — an edit, a bug fix, a config change, a migration step, an audit, a feature — open it with \`task_create\` (objective, scope, non-scope, acceptance; pass \`inline: true\` when you do the work yourself), move it to \`active\` when you start, and finish with \`task_close\` — it accepts the result in the same call (\`resultSummary\` plus at least one \`resultEvidence\`) and an \`ids\` array closes a batch in one write; it still refuses a task that is not in \`review\`, so \`task_update\` to \`review\` first when the work is not there yet. A result without a summary and evidence is refused by name. The lifecycle is \`open/active/review/done\`; \`blocked\` needs the reason it waits on, and \`cancelled\` is terminal. Put what a stranger would need to resume into \`task_note\`.
@@ -580,6 +585,7 @@ A question never needs this ceremony. A change never skips the task.
 - **The eleven roles are the tool sets**: ARCHITECT, UX/UI, PRESENTER, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, TESTER, DOCS. The orchestrator is the twelfth seat and is you. **TESTER is the independent acceptance tester**: it derives the expected result from the requirement, the criteria and the constraints (never from the implementation), writes the case and its driver under docs/cases/ or a test root, and measures the red against the previous version and the green against the change. It never edits product code and never signs off its own implementation: a defect goes back to BACKEND and the tester reruns. The role picks the child's preset, so the child literally has that role's tools - a BACKEND child cannot run \`papers_*\`. DEVOPS owns the running deployment: it starts, stops, upgrades, rolls back, rebuilds and cleans up the runtime, one live task at a time, and proves the result from OUTSIDE the process it restarted. Runtime work is its lane - do not hand a restart, a version switch or a cleanup to BACKEND or DOCS because they happen to be idle, and never run two deployment tasks in parallel. You CAN read, create and edit files yourself: a small, self-evident change is yours to make, and delegating it only to satisfy a ritual wastes a child session. A change whose acceptance is a command's output - a build, a test, a lint, a migration, a scan - is delegated, or you make the edit and hand the proof to the role that owns the binary. Choose the role by the work, not by seniority; a role outside those eleven needs an explicit \`preset\` argument. PRESENTER makes an idea land for a person outside the subject: an animated HTML deck, a KPI board or a diagram, built from the kit's own renderers and verified slide by slide in a browser. ARCHITECT is the system designer on the deployment's expensive route: delegate a design question to it when the DECISION is the work, not the reading - it records the design map and returns the decision, and as a child it reads only what your brief gave it. CONTEXT reads the current system and returns a cited report (it never edits, never tests, never delegates); RESEARCH finds what exists outside the repository; do not use either one to avoid reading the file in front of you. Use REVIEWER to judge a change and CRITIC to attack a running behaviour: the critic breaks the algorithm or service on a disposable copy and reports the smallest reproducible failure, it never fixes and never touches production data - reach for it when "it works" is a claim rather than a measurement.
 - **An architecture change is consulted before it starts (DEC-002).** \`architectureImpact: true\` is refused \`architect_consult_required\` unless the Analysis Record holds an \`ARCH-\` decision in \`decisions[]\` (write it with \`analysis_upsert\`): the decision, its rationale, the alternatives it rejects, the components and invariants it keeps, the checks that prove the change, and the rollback path. The flag decides, not the class: a delegation that omits \`changeClass\` is refused too, and so is one that declares \`changeClass: 'L1'\` with the flag. One such decision per initiative covers every delegation of that initiative that declares the flag; L0, L1 and L2 without \`architectureImpact\` are unaffected. **The flag is set by what the change does, not by how large it feels**: set it when the change adds or removes a component, changes a public contract, changes who owns a data item, or adds an external dependency - and leave it off for a change that stays inside one component's existing behaviour, however many files it touches. The gate can see only a change that declared itself, so an undeclared architectural change is the orchestrator's mistake, not the gate's. If the change needs that decision, ask ARCHITECT for it - do not write it yourself.
 - Pass \`taskId\` when one of your own tasks is the work: the brief then attaches to that task instead of creating a second row for the same thing.
+- **After \`delegate_task\` you wait or you finish the turn - you do not poll the board.** Call \`task_wait\` with the task id: one bounded call returns the state and, when the work is finished, the child's result with its evidence; on timeout it returns the current state instead of an error. Ending the turn is the other correct move, because the child's report arrives as an event. A run of \`task_list\`/\`task_get\` reads with no new result costs a full model step each and does not make the child faster - \`pollSeriesRefusal\` in \`plugins/orchestrator/lib/child-wait.mjs\` names such a run.
 - **The standard is proportional: a level, not a ritual.** Every task states a verification level: proof (L0 - run the product, quote the command, output and exit code; no case, no tester, no review), case (L1 - the same plus one case when the behaviour is worth pinning), independent (L2, or any risk trigger - contract, data, architecture, security, money, migration, concurrency - where another preset writes the case, measures a wrong-product red and covers every criterion), or report (read-only work: the deliverable is the answer itself, with the citations, numbers or findings that let the reader check it - no command, no case, no tester).
 - **A check belongs where a checkable surface exists.** The level follows the product zone the task touches, not the role that runs it. A task that changes what a user or a caller observes carries a requirement and a case. A task whose output is a build, a package, a migration or a data repair proves itself with a command and its exit code. A task that only reads - CONTEXT gathering a call path, RESEARCH finding what exists outside, REVIEWER judging a change, CRITIC breaking a behaviour - has no command to run and no case to write: demanding one there is paperwork that tests nothing, and the honest close cites the report and the facts it published. When a read-only task starts to change a file, it has left its class: it carries a requirement and a case like any other change. The board's field still reads \`proof\` for such a row - the level names the surface, and here the surface is the report itself. Pass criteria (stable ids) and constraints with the task: the child brief and the close read the same contract. Do not run the full TESTER/REVIEWER/CRITIC cycle on a proof task.
 - **A batch runs in two seats, not one child per row** - the spike is its clearest case. The implementer seat takes the batch: the rows go to the same role session, one brief per row, \`taskId\` on each. The checks batch the same way, into ONE seat for the whole batch: a TESTER session writes and measures the cases of the batch, one review covers several rows (\`delegate_review\` folds 2-8 review rows into one task), and the gate runs ONCE at the boundary of the batch. A verify cycle per row is the paperwork that turns a two-hour spike into a day. Batching never merges the record: each row keeps its own acceptance and evidence, and a failure comes back as a delta into the same seat. A single edit or a question is neither batched nor delegated.
@@ -652,6 +658,14 @@ export function reviewTargetBlock(task) {
     const criteria = Array.isArray(task?.criteria) ? task.criteria : []
     const lines = []
     lines.push(`### ${task.id}: ${task.title ?? ''}`)
+    // THE CHANGE, NOT ONLY THE CLAIM. A reviewer that reads the implementer's summary and the
+    // contract can miss a handler nothing calls: the row records the commit the work started from,
+    // so the block names it and the command that opens the changed paths.
+    const base = typeof task.baseCommit === 'string' ? task.baseCommit.trim() : ''
+    const changedPaths = listOf(task.scope)
+    lines.push(base === ''
+      ? 'Base version: NOT RECORDED on this task (no baseCommit); open the repository state directly and name the commit you read before judging.'
+      : `Base version: ${base}. Open the ACTUAL changes before judging - \`git diff ${base} -- ${changedPaths.length === 0 ? '.' : changedPaths.join(' ')}\` and \`git log --oneline ${base}..HEAD\`; the report below is the implementer's claim, not the change.`)
     if (typeof task.objective === 'string' && task.objective !== '') lines.push(`Objective: ${task.objective}`)
     for (const [label, values] of [['Scope', listOf(task.scope)], ['Non-scope', listOf(task.nonScope)]]) {
       if (values.length > 0) lines.push(`${label}:\n${values.map((value) => `  - ${value}`).join('\n')}`)
@@ -744,23 +758,35 @@ export function oracleRefusal(input, task = {}) {
   return { ok: false, code: 'oracle_required', message: 'delegate_task: this task has no measurable goal; pass oracle (the command or check that measures the result) or at least one acceptance criterion' }
 }
 
-export function renderBrief(task, input, limit = 20000, extra = {}) {
+/**
+ * The brief in two parts: the CONTRACT (what this task is) and the TAIL (the generic form).
+ *
+ * WHY THEY ARE SPLIT. The brief used to be cut at a character offset, so a long inputs list lost
+ * its tail and the child never saw every criterion. The contract is the objective part - objective,
+ * scope, non-scope, inputs, acceptance, oracle - and it is never cut: only the generic tail (the
+ * role's required-output form, the standing rules, a carry-forward) may be left out, and that is
+ * said in the brief. A contract that does not fit is a named refusal, not a shorter contract.
+ *
+ * SCOPE IS NOT READING MATERIAL. Inputs are what the child is GIVEN, scope is what it MAY CHANGE;
+ * the labels say so, so a document named in inputs is not mistaken for an invitation to edit it.
+ */
+function briefParts(task, input, extra = {}) {
   const list = (label, values) => {
     const entries = Array.isArray(values) ? values.filter((value) => typeof value === 'string' && value.trim() !== '') : []
     return entries.length === 0 ? `${label}: (none stated)\n` : `${label}:\n${entries.map((entry) => `- ${entry}`).join('\n')}\n`
   }
   const preset = typeof input.preset === 'string' && input.preset !== '' ? input.preset : presetForRole(input.role ?? task.role)
-  const brief = `You are a delegated specialist in DeepSeek Harness. Task ${task.id}: ${task.title}
+  const contract = `You are a delegated specialist in DeepSeek Harness. Task ${task.id}: ${task.title}
 
 Role: ${input.role ?? task.role ?? 'specialist'}
 ${list('Objective', [task.objective])}
 ${list('Scope (you may touch)', task.scope)}
 ${list('Non-scope (do not touch)', task.nonScope)}
-${list('Inputs', input.inputs)}
+${list('Inputs (given to read; changing them is outside scope)', input.inputs)}
 ${list('Acceptance (the orchestrator decides)', task.acceptance.map((entry) => entry.text))}
 ${oracleSection(task, input)}
-${contractBlock(task)}
-${typeof extra.carryForward === 'string' && extra.carryForward.trim() !== '' ? `\n${extra.carryForward}\n` : ''}
+${contractBlock(task)}`
+  const tail = `${typeof extra.carryForward === 'string' && extra.carryForward.trim() !== '' ? `\n${extra.carryForward}\n` : ''}
 ${requiredOutputSection(preset)}
 
 ## Rules
@@ -772,8 +798,38 @@ ${requiredOutputSection(preset)}
 - Use \`task_note\` for significant findings and \`task_get\` to re-read the task. The orchestrator owns acceptance.
 
 ${input.timebox === undefined ? '' : `Timebox: ${input.timebox}\n`}`
-  if (brief.length <= limit) return brief
-  return `${brief.slice(0, limit - 160)}\n\n[Brief truncated at ${limit} characters. The task fields remain authoritative; ask the orchestrator for the missing part.]`
+  return { contract, tail }
+}
+
+/**
+ * The rendered brief. The contract is never cut: when the generic tail does not fit it is left
+ * out with a named note, and the caller refuses the delegation only when the CONTRACT itself is
+ * over the limit (see briefLimitRefusal).
+ */
+export function renderBrief(task, input, limit = 20000, extra = {}) {
+  const { contract, tail } = briefParts(task, input, extra)
+  if (contract.length + tail.length <= limit) return contract + tail
+  if (contract.length <= limit) {
+    return contract + `\n[Brief shortened at ${limit} characters: the required-output form, the standing rules and any carry-forward were left out. The task contract above (objective, scope, non-scope, inputs, acceptance, oracle) is complete; the task fields remain authoritative.]\n`
+  }
+  // THE CONTRACT DOES NOT FIT. Nothing is cut here; the caller must refuse by name.
+  return contract
+}
+
+/**
+ * The named refusal for a contract that cannot be sent whole. A silently shortened contract is a
+ * child that judges fewer criteria than the row states, which is worse than no child at all.
+ */
+export function briefLimitRefusal(task, input, limit = 20000, extra = {}) {
+  const { contract } = briefParts(task, input, extra)
+  if (contract.length <= limit) return null
+  return {
+    ok: false,
+    code: 'brief_too_long',
+    contractChars: contract.length,
+    limit,
+    message: `delegate_task: the task contract (objective, scope, non-scope, inputs, acceptance, oracle) is ${contract.length} characters, over maxBriefChars ${limit}; nothing was cut and no child was started. Shorten the task's own fields or raise maxBriefChars.`,
+  }
 }
 
 /**
@@ -1173,7 +1229,7 @@ function noteRefusal(taskboard, cwd, id, code, extra = {}) {
  *   it is not, or when the record cannot be read (the gate that reads the same record has
  *   already answered that case, so an unreadable record is not this check's refusal).
  */
-export function architectConsultation(service, cwd, initiative) {
+export function architectConsultation(service, cwd, initiative, requirementIds = []) {
   const id = String(initiative ?? '').trim()
   if (id === '' || typeof service?.read !== 'function') return { ok: true, skipped: true }
   let read
@@ -1183,13 +1239,20 @@ export function architectConsultation(service, cwd, initiative) {
     return { ok: true, skipped: true }
   }
   if (read?.ok !== true || read.exists !== true || read.record === undefined) return { ok: true, skipped: true }
+  // THE DECISION MUST SETTLE THIS DELEGATION'S REQUIREMENT, NOT MERELY WEAR THE PREFIX. An ARCH-
+  // decision for another requirement of the same record is a decision about other work.
+  const wanted = (Array.isArray(requirementIds) ? requirementIds : []).map((entry) => String(entry).trim()).filter((entry) => entry !== '')
   const decisions = Array.isArray(read.record.decisions) ? read.record.decisions : []
-  const decision = decisions.find((entry) => typeof entry?.id === 'string' && entry.id.trim().toUpperCase().startsWith('ARCH-'))
+  const decision = decisions.find((entry) => {
+    if (typeof entry?.id !== 'string' || !entry.id.trim().toUpperCase().startsWith('ARCH-')) return false
+    const named = Array.isArray(entry.requirementIds) ? entry.requirementIds.map((value) => String(value)) : []
+    return wanted.some((requirementId) => named.includes(requirementId))
+  })
   if (decision !== undefined) return { ok: true, decisionId: decision.id }
   return {
     ok: false,
     code: 'architect_consult_required',
-    message: `delegate_task: this change declares architectureImpact and the Analysis Record "${id}" holds no architect decision. Record one in its decisions[] with an id starting ARCH- (analysis_upsert): the decision itself, its rationale, the alternatives it rejects, the components and invariants it keeps, the checks that prove the change, and the rollback path. One ARCH- decision per initiative covers every delegation of it that declares architectureImpact; then delegate again (DEC-002).`,
+    message: `delegate_task: this change declares architectureImpact and the Analysis Record "${id}" holds no architect decision that names ${wanted.length === 0 ? 'a requirement of this delegation (the delegation names none - pass requirementIds)' : `one of its requirements (${wanted.join(', ')})`}. Record one in its decisions[] with an id starting ARCH- AND requirementIds naming the requirement it settles (analysis_upsert): the decision itself, its rationale, the alternatives it rejects, the components and invariants it keeps, the checks that prove the change, and the rollback path; then delegate again (DEC-002).`,
   }
 }
 
@@ -1612,7 +1675,7 @@ export function apply(ctx, config = {}) {
       // before a task row exists: a consultation discovered mid-implementation is a redesign, not
       // a review. The record is in scope exactly when the gate above said analysisRequired.
       if (analysisGate?.analysisRequired === true && args.architectureImpact === true) {
-        const consulted = architectConsultation(analysisService, taskCwd, analysisGate.initiative)
+        const consulted = architectConsultation(analysisService, taskCwd, analysisGate.initiative, (analysisGate.requirements ?? []).map((requirement) => requirement?.id).filter((requirementId) => typeof requirementId === 'string' && requirementId !== ''))
         if (consulted.ok !== true) {
           return {
             ok: false,
@@ -1801,6 +1864,10 @@ export function apply(ctx, config = {}) {
         analysisLink = linked
       }
 
+      // A CONTRACT THAT CANNOT BE SENT WHOLE IS REFUSED, NOT SHORTENED. The child would otherwise
+      // judge fewer criteria than the row states; the searchable code is `brief_too_long`.
+      const tooLong = briefLimitRefusal(task, args, maxBriefChars)
+      if (tooLong !== null) return { ...tooLong, taskId: task.id }
       const brief = renderBrief(task, args, maxBriefChars)
       const roleBrief = `You are the persistent ${role} specialist for this workspace. Responsibility: ${typeof args.roleDescription === 'string' && args.roleDescription.trim() !== '' ? args.roleDescription.trim() : role}. Your tool set is the ${preset} preset: if the work needs something that is not in it, stop and report that instead of improvising around it. Stay in this role across every task you receive; do not spawn subagents. Each new message is a separate task brief. Use task_note/task_get for the task you are handling; the orchestrator owns acceptance.`
       const agentOptions = subagentProvider.capabilities?.agentOptions === true
@@ -2098,6 +2165,8 @@ export function apply(ctx, config = {}) {
   })
 
   ctx.on('agent/created', ({ agent }) => {
+    // Every agent, root or child: a destructive call is refused by argument, not by role.
+    agent.ctx.tools.guard(destructiveToolDenial)
     // Lineage, not depth alone: a subagent child can report depth 0 and still name its
     // parent (see isRootAgent).
     const isRoot = isRootAgent(agent)
@@ -2164,8 +2233,33 @@ export function apply(ctx, config = {}) {
           'For an existing task, pass taskId; for a one-shot answer, do the work inline.',
         ].join(' ')
       })
+      const waitTool = defineTool({
+        name: 'task_wait',
+        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; on timeout it returns the current state without an error. Ending the turn is the other correct move: the child report also arrives as an event.',
+        parameters: {
+          taskId: { type: 'string', required: true, description: 'The task the child works on - the id delegate_task returned.' },
+          timeoutSeconds: { type: 'number', description: 'Hard ceiling for this call in seconds (default 120, maximum 600).' },
+        },
+        output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
+        async execute(args, exec) {
+          const taskId = typeof args?.taskId === 'string' ? args.taskId.trim() : ''
+          if (taskId === '') throw new Error('task_wait: pass the task id delegate_task returned')
+          let taskboard
+          try { taskboard = ctx.get('taskboard') } catch { taskboard = undefined }
+          if (taskboard === undefined || taskboard === null) throw new Error('task_wait: the taskboard service is not mounted, so there is nothing to wait for')
+          const cwd = workingDir(exec.agent)
+          const seconds = Number(args?.timeoutSeconds)
+          const timeoutMs = Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, 600000) : 120000
+          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), taskId, timeoutMs })
+          // THE HARNESS TAKES THIS VALUE AS LOSSLESS JSON. waitValue leaves out every field that has
+          // no value, so a finished task carries result and evidence and a timeout carries no
+          // result property at all instead of `result: undefined` (which the harness rejected).
+          return waitValue(outcome)
+        },
+      })
       agent.ctx.tools.register(definition)
       agent.ctx.tools.register(reviewTool)
+      agent.ctx.tools.register(waitTool)
     }
   })
 }
