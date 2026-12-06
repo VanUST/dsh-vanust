@@ -32,11 +32,8 @@ if (Test-Path -LiteralPath $updater) {
 
 $listening = Get-NetTCPConnection -LocalPort 3080 -State Listen -ErrorAction SilentlyContinue
 if ($listening) { Write-Log 'harness: already running'; exit 0 }
-$starter = Join-Path $Kit 'start.ps1'
 $wrapper = Join-Path $DshHome 'bin\dsh.ps1'
-if (-not (Test-Path -LiteralPath $starter) -or -not (Test-Path -LiteralPath $wrapper)) { Write-Log 'harness: start.ps1 or wrapper missing'; exit 0 }
-# start.ps1 is the launcher that captures the one-time token URL into web-url.txt; the wrapper
-# alone renders a page the phone cannot log in to after a restart.
+if (-not (Test-Path -LiteralPath $wrapper)) { Write-Log ('harness: wrapper missing at ' + $wrapper); exit 0 }
 $env:PATH = (Join-Path $DshHome 'bin') + ';' + $env:PATH
-Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $starter)
-Write-Log 'harness: started through start.ps1 (token URL written when the server prints it)'
+Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $wrapper, 'web', '--port', '3080')
+Write-Log 'harness: started through dsh web (token URL written when the server prints it)'

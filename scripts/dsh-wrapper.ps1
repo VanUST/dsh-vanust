@@ -420,5 +420,15 @@ if ($isWeb) {
   }
 }
 
-& node $entry @args
-exit $LASTEXITCODE
+# The phone needs the one-time token line the server prints at boot. The wrapper is the
+# launcher the human actually types, so it writes the URL here; start.ps1 does the same for the
+# explicit script path. An empty file means no token, never a stale one.
+$urlFile = Join-Path $dshHome 'web-url.txt'
+Set-Content -LiteralPath $urlFile -Value '' -Encoding ascii
+& node $entry @args 2>&1 | ForEach-Object {
+  $line = [string]$_
+  Write-Host $line
+  if ($line -match '^dsh web: (http\S+)') { Set-Content -LiteralPath $urlFile -Value $matches[1] -NoNewline -Encoding ascii }
+}
+$code = $LASTEXITCODE
+exit $code

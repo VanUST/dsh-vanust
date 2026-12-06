@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # dsh wrapper (installed by dsh-kit): pin the Node 24 runtime and make a plain
 # `dsh web` the ONLY command a human needs - it converges the machine on the kit,
 # refuses to boot a stale profile, and restarts on request.
@@ -109,7 +109,18 @@ for arg in "$@"; do
 done
 
 if [ "${DSH_KIT_BOOT:-1}" = "0" ] || [ "$SUBCOMMAND" != "web" ] || [ ! -f "$KIT/scripts/kit-update.mjs" ]; then
-  exec "$NODE" "$ENTRY" "$@"
+  # The phone needs the one-time token line the server prints at boot; write it where
+# start.ps1/start.sh write it, from the launcher the human actually types.
+URL_FILE="$HOME_DIR/web-url.txt"
+: > "$URL_FILE"
+"$NODE" "$ENTRY" "$@" 2>&1 | while IFS= read -r line; do
+  printf '%s\n' "$line"
+  case "$line" in
+    "dsh web: "*) printf '%s' "${line#dsh web: }" > "$URL_FILE" ;;
+  esac
+done
+code=${PIPESTATUS[0]}
+exit "$code"
 fi
 
 # Every launch leaves a line before it does anything else. Refusals were logged, launches
