@@ -121,11 +121,15 @@ if ($env:SESSION_STORE -ne '0' -and (Test-Path $SessionStoreScript)) {
 $urlFile = Join-Path $env:DSH_HOME 'web-url.txt'
 Remove-Item $urlFile -Force -ErrorAction SilentlyContinue
 $openArgs = if ($Open) { @() } else { @('--no-open') }
-& dsh web --port $port @openArgs 2>&1 | ForEach-Object {
+$previousAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& dsh web --port $port @openArgs 2>> (Join-Path $env:DSH_HOME 'server-stderr.log') | ForEach-Object {
   $line = [string]$_
   Write-Host $line
   if ($line -match '^dsh web: (http\S+)') {
     Set-Content -Path $urlFile -Value $matches[1] -NoNewline -Encoding ascii
   }
 }
-exit $LASTEXITCODE
+$code = $LASTEXITCODE
+$ErrorActionPreference = $previousAction
+exit $code

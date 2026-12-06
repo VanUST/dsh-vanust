@@ -425,10 +425,16 @@ if ($isWeb) {
 # explicit script path. An empty file means no token, never a stale one.
 $urlFile = Join-Path $dshHome 'web-url.txt'
 Set-Content -LiteralPath $urlFile -Value '' -Encoding ascii
-& node $entry @args 2>&1 | ForEach-Object {
+# stderr from the server and its MCP children is data, not a terminating error: with
+# ErrorActionPreference=Stop and 2>&1 the first log line aborted the wrapper and killed the
+# harness (measured 2026-12-06 20:49). Keep the error action permissive and read stdout only.
+$previousAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& node $entry @args 2>> (Join-Path $dshHome 'server-stderr.log') | ForEach-Object {
   $line = [string]$_
   Write-Host $line
   if ($line -match '^dsh web: (http\S+)') { Set-Content -LiteralPath $urlFile -Value $matches[1] -NoNewline -Encoding ascii }
 }
 $code = $LASTEXITCODE
+$ErrorActionPreference = $previousAction
 exit $code
