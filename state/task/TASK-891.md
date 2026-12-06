@@ -2,24 +2,18 @@
 id: TASK-891
 kind: task
 title: "Закоммитить и запушить работу сессии"
-status: active
-revision: 2
+status: review
+revision: 4
 createdAt: 2026-12-06T20:28:13.206Z
-updatedAt: 2026-12-06T20:28:13.764Z
+updatedAt: 2026-12-06T20:35:29.505Z
 boardId: task-mxcamtxy-h055hn
 chore: true
 choreReason: "Владелец попросил закоммитить и запушить всё, что сделано в этой сессии; он перезапустит сервер позже."
 owner:
   kind: agent
   label: DEVOPS
-  sessionId: 58f3f7bb-cc8d-4885-ab01-1d01abd7fc4f
 preset: devops
 role: DEVOPS
-sessions:
-  - sessionId: 58f3f7bb-cc8d-4885-ab01-1d01abd7fc4f
-    label: DEVOPS
-    role: DEVOPS
-    status: active
 ---
 
 Закоммитить и запушить всю работу этой сессии.
