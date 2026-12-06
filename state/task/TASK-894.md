@@ -2,10 +2,10 @@
 id: TASK-894
 kind: task
 title: "Порог компакции для deepseek-flash по всем пресетам"
-status: review
-revision: 3
+status: done
+revision: 5
 createdAt: 2026-12-06T20:45:54.430Z
-updatedAt: 2026-12-06T20:49:19.403Z
+updatedAt: 2026-12-06T20:56:44.476Z
 boardId: task-mxcb9gul-cgs2fo
 chore: true
 choreReason: "Владелец требует, чтобы у всех маршрутов deepseek-flash порог компакции был 0.5; нужно измерить фактическое значение по каждому пресету, включая standard и ptc, где в профиле своего блока нет."
@@ -14,6 +14,8 @@ owner:
   label: CONTEXT
   sessionId: 596b3297-6fe1-48ab-9f42-4007c0f288dc
 preset: gatherer
+resultEvidence: ["Таблица 16 пресетов: 12 китовых — 0.5/524288; четыре харнесса — 0.8/727040", "Резолвер на входных числах продукта"]
+resultSummary: "Замер доказал: у пресетов кита flash уже 0.5, у четырёх харнесса — 0.8 из-за отсутствия конфига."
 role: CONTEXT
 sessions:
   - sessionId: 596b3297-6fe1-48ab-9f42-4007c0f288dc

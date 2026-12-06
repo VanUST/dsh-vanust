@@ -53,27 +53,45 @@
 # the OLDEST. The earliest rewritten node sits near the head, so the next request
 # re-bills almost the whole context: measured 2026-11-20 over three days (22 938 steps,
 # 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the 48.2 M
-# fresh tokens. This row prunes NEWEST-first, only above its own budget and only until
-# the projection fits it, so the break sits at the tail; the newest protectResults stay
-# intact. budgetRatio is the ceiling of the deployment: 0.40 of a 1 048 576-token window
-# is 419 430 tokens, so a 1M-route session is held at ~420K and the 0.5 compaction
-# threshold above it is a safety net that no longer fires in a healthy turn. It was 0.38
-# for one restart (398 459, "400K") and the live check showed why that number was a claim
-# rather than a ceiling: one session sat at 406K..434K on 41 of 41 steps, because the three
-# protected results plus the sub-4-KB remainder cannot be pruned below the budget. 0.40 is
-# above that measured band, so the rule can settle where it says it does; calling it 400K
-# while the pruner could not reach 400K was the dishonest half. It was 0.45
-# (450K, the compaction threshold at 524K) until 2026-11-30, when the measured week
-# (40 sessions, 7 798 steps, 1.46 B prompt tokens) showed a median step of 144 670 and a
-# p90 of 415 659: most steps never reached the old budget, so the pruner almost never bit.
-# thresholdChars 8192 was the second miss - the median read result on the same week was
-# 5.1 KB, so a result had to be a third larger than usual to become a candidate at all.
-# The 272K Codex window keeps 0.75; the harness pruner and compaction stay as the net.
+# fresh tokens. This row prunes NEWEST-first, above its own budget, so the break sits
+# at the tail; the newest protectResults stay intact.
+#
+# The budget is ABSOLUTE: budgetTokens 400 000 for a 1M route, 200 000 for the 272K
+# Codex route. budgetRatio (0.40 / 0.75) is only the safety cap, so a smaller window
+# can never receive a budget it cannot hold - 0.40 of a 272K window would be 109k,
+# which is why the route states its own number. The number does not move with the
+# window; only the cap does.
+#
+# marginTokens is the lower mark a pass must reach, not just cross: 100 000 below the
+# budget (50 000 for Codex), capped at half the budget so the floor stays positive on
+# any window. Without it the plugin nibbled: one step added ~2.5k tokens, the next pass
+# rewrote the next-newest result to win it back, and the rewrite point walked backwards
+# through the whole history. Because a prefix cache breaks at the earliest rewritten
+# byte, every step then re-billed everything after that point: measured on session
+# 551ea549 (2026-12-06), 52 rewrites over 24 steps freed 72 138 tokens, the prompt
+# stayed pinned at 418-420k, and fresh input grew 169k -> 403k per step - 6.59 M fresh
+# tokens, $1.02 off-peak in 3.3 minutes. Releasing the same 72 138 tokens in one pass
+# leaves 347 672; the session's remaining growth was 72 008 over 28 steps, so it would
+# have ended at 419 680 having paid ONE cache break (~$0.06), and the later crossing of
+# 400 000 finds no stock left and writes nothing.
+#
+# History of the level: 0.38 (398 459, "400K") did not hold - one session sat at
+# 406K..434K on 41 of 41 steps, because the three protected results plus the sub-4-KB
+# remainder cannot be pruned below the budget. 0.45 (450K) held until 2026-11-30, when
+# the measured week (40 sessions, 7 798 steps, 1.46 B prompt tokens) showed a median
+# step of 144 670 and a p90 of 415 659: most steps never reached it, so the pruner
+# almost never bit. thresholdChars 8192 was the second miss - the median read result on
+# the same week was 5.1 KB, so a result had to be a third larger than usual to become a
+# candidate at all.
+#
+# The harness pruner and compaction stay the net for what the prune stock cannot cover.
 - insert:
     - id: tail-pruner
       name: '@cc/dsh-tail-pruner'
       config:
         budgetRatio: 0.40
+        budgetTokens: 400000
+        marginTokens: 100000
         # The plugin refuses headChars + marker + tailChars > thresholdChars, so 2048 was not a
         # legal threshold for a 4096/1024 cut: the replay proof caught it on the first run. 6144
         # was wrong for a second reason the critic found: the recorded week's MEDIAN read is
@@ -87,6 +105,8 @@
         routes:
           - provider: openai-codex
             budgetRatio: 0.75
+            budgetTokens: 200000
+            marginTokens: 50000
 
 # ── diagrams: schemes the agent draws, shown by the file preview ────────────
 # Contributes one tool, `diagram`, which turns a JSON diagram spec into a standalone

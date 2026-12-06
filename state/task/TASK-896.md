@@ -2,10 +2,10 @@
 id: TASK-896
 kind: task
 title: "Применить патч компакции на живой установке и запушить"
-status: active
-revision: 2
+status: done
+revision: 5
 createdAt: 2026-12-06T20:53:50.150Z
-updatedAt: 2026-12-06T20:53:50.901Z
+updatedAt: 2026-12-06T20:56:48.312Z
 boardId: task-mxcbjr7r-8jeaft
 chore: true
 choreReason: "Владелец требует порог 0.5 для flash во всех маршрутах: скрипт готов и проверен на копии, теперь его нужно применить на установленном харнессе и запушить работу."
@@ -15,12 +15,14 @@ owner:
   label: DEVOPS
   sessionId: 58f3f7bb-cc8d-4885-ab01-1d01abd7fc4f
 preset: devops
+resultEvidence: ["--apply --in-place: patched, четыре applied true", "Резолвер: 0.5/524288 у всех четырёх", "Коммит 297da37, HEAD == origin/main"]
+resultSummary: "Патч применён к установленному харнессу, проверен и запушен."
 role: DEVOPS
 sessions:
   - sessionId: 58f3f7bb-cc8d-4885-ab01-1d01abd7fc4f
     label: DEVOPS
     role: DEVOPS
-    status: active
+    status: sleeping
 ---
 
 Применить патч порога компакции на установленном харнессе и запушить работу.

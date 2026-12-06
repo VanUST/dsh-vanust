@@ -15,13 +15,28 @@
  *   9.4 M tokens.
  *
  * WHAT. Before each step this plugin measures the session with the same token meter
- *   the harness uses and compares it with a budget (contextWindow x budgetRatio,
- *   0.45 by default - below the 0.5 compaction threshold of a 1M window). Above the
- *   budget it rewrites the newest eligible results first and stops as soon as the
- *   projection is back under the budget. The newest protectResults results are never
- *   touched, so the model keeps the inputs it is currently working from. Every rewrite
- *   writes the same two durable events the harness writes (compaction/prune plus a
- *   tool/result replacement citing the shadowed node), so replay stays exact.
+ *   the harness uses and compares it with a budget in ABSOLUTE tokens: 400 000 for a
+ *   1M-route, 200 000 for a 272K-route override, never more than contextWindow x
+ *   budgetRatio, so the number is a policy and the ratio only caps it. Above the budget
+ *   it rewrites the newest eligible results first and keeps going until the projection
+ *   is under a LOWER mark (budget minus marginTokens, 100 000 / 50 000). The newest
+ *   protectResults results are never touched, so the model keeps the inputs it is
+ *   currently working from. Every rewrite writes the same two durable events the
+ *   harness writes (compaction/prune plus a tool/result replacement citing the
+ *   shadowed node), so replay stays exact.
+ *
+ * WHY THE LOWER MARK. Stopping exactly at the budget makes the plugin nibble: one
+ *   step adds a little, the next pass rewrites the next-newest result to win that
+ *   little back, and the rewrite point walks backwards through the history. Because a
+ *   provider's prefix cache breaks at the earliest rewritten byte, every step then
+ *   re-bills everything after that point. Measured on session 551ea549 (2026-12-06):
+ *   the plugin freed 72 138 tokens in 52 rewrites over 24 steps, the prompt stayed
+ *   pinned at 418-420k, and the fresh input grew 169k -> 403k per step: 6.59 M fresh
+ *   tokens and $1.02 off-peak inside 3.3 minutes. Releasing the same 72 138 tokens in
+ *   one pass leaves 347 672; the session's remaining growth was 72 008 tokens over 28
+ *   steps, so it would have ended at 419 680 - just under its budget - after ONE cache
+ *   break of about $0.06 instead of twenty-eight. A margin of 0.10 covers the stock a
+ *   session of this shape can free; 0.06 would have cost a second break near the end.
  *
  * The harness pruner stays mounted as a safety net: when this plugin cannot free
  * enough (every candidate already pruned), compaction and the old path still run.
@@ -31,6 +46,8 @@
 export const DEFAULTS = Object.freeze({
   enabled: true,
   budgetRatio: 0.45,
+  budgetTokens: 400000,
+  marginTokens: 100000,
   thresholdChars: 8192,
   headChars: 4096,
   tailChars: 1024,
@@ -43,6 +60,8 @@ export const PRUNE_MARKER = '\n\n[... tool result middle pruned ...]\n\n'
 const CONFIG_KEYS = new Set([
   'enabled',
   'budgetRatio',
+  'budgetTokens',
+  'marginTokens',
   'thresholdChars',
   'headChars',
   'tailChars',
@@ -79,6 +98,8 @@ export function resolveConfig(config = {}) {
   const resolved = {
     enabled: config.enabled ?? DEFAULTS.enabled,
     budgetRatio: config.budgetRatio ?? DEFAULTS.budgetRatio,
+    budgetTokens: config.budgetTokens ?? DEFAULTS.budgetTokens,
+    marginTokens: config.marginTokens ?? DEFAULTS.marginTokens,
     thresholdChars: config.thresholdChars ?? DEFAULTS.thresholdChars,
     headChars: config.headChars ?? DEFAULTS.headChars,
     tailChars: config.tailChars ?? DEFAULTS.tailChars,
@@ -87,6 +108,10 @@ export function resolveConfig(config = {}) {
   }
   if (typeof resolved.enabled !== 'boolean') throw new Error('TailPrunerConfig: enabled must be a boolean')
   ratio('budgetRatio', resolved.budgetRatio)
+  positiveInteger('budgetTokens', resolved.budgetTokens)
+  positiveInteger('marginTokens', resolved.marginTokens)
+  // The lower mark must stay above zero, or one pass would rewrite the whole history.
+  if (resolved.marginTokens >= resolved.budgetTokens) throw new Error('TailPrunerConfig: marginTokens (' + String(resolved.marginTokens) + ') must be less than budgetTokens (' + String(resolved.budgetTokens) + ')')
   positiveInteger('thresholdChars', resolved.thresholdChars)
   nonNegativeInteger('headChars', resolved.headChars)
   nonNegativeInteger('tailChars', resolved.tailChars)
@@ -97,14 +122,18 @@ export function resolveConfig(config = {}) {
   const routes = resolved.routes.map((entry) => {
     if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('TailPrunerConfig: a routes entry must be an object')
     for (const key of Object.keys(entry)) {
-      if (key !== 'provider' && key !== 'model' && key !== 'budgetRatio') throw new Error('TailPrunerConfig: unknown routes entry key "' + key + '"')
+      if (key !== 'provider' && key !== 'model' && key !== 'budgetRatio' && key !== 'budgetTokens' && key !== 'marginTokens') throw new Error('TailPrunerConfig: unknown routes entry key "' + key + '"')
     }
     if (typeof entry.provider !== 'string' || entry.provider.length === 0) throw new Error('TailPrunerConfig: every routes entry needs a provider')
     ratio('routes.budgetRatio', entry.budgetRatio)
+    if (entry.budgetTokens !== undefined) positiveInteger('routes.budgetTokens', entry.budgetTokens)
+    if (entry.marginTokens !== undefined) positiveInteger('routes.marginTokens', entry.marginTokens)
     return Object.freeze({
       provider: entry.provider,
       ...(typeof entry.model === 'string' && entry.model.length > 0 ? { model: entry.model } : {}),
       budgetRatio: entry.budgetRatio,
+      ...(entry.budgetTokens !== undefined ? { budgetTokens: entry.budgetTokens } : {}),
+      ...(entry.marginTokens !== undefined ? { marginTokens: entry.marginTokens } : {}),
     })
   })
   return deepFreeze({ ...resolved, routes })
@@ -169,7 +198,8 @@ export function pruneContent(blocks, config) {
  *
  * @param input.nodes - ascending surface candidates, each with seq, message and tokens.
  * @param input.totalTokens - measured context size.
- * @param input.budget - token budget the context must fall below.
+ * @param input.budget - token budget that triggers a pass.
+ * @param input.floor - lower mark the projection must fall below; defaults to budget.
  * @param input.protectResults - how many of the newest results stay untouched.
  * @param input.config - resolved thresholds.
  * @param input.estimateMessage - prices one message in tokens.
@@ -177,13 +207,14 @@ export function pruneContent(blocks, config) {
  */
 export function planPrune(input) {
   const { nodes, totalTokens, budget, protectResults, config, estimateMessage } = input
+  const floor = Number.isFinite(input.floor) ? Math.min(input.floor, budget) : budget
   if (!Number.isFinite(totalTokens) || !Number.isFinite(budget) || totalTokens <= budget) return []
   if (!Array.isArray(nodes) || nodes.length === 0) return []
   const protectedFrom = Math.max(0, nodes.length - Math.max(0, protectResults))
   const planned = []
   let projected = totalTokens
   for (let index = nodes.length - 1; index >= 0; index -= 1) {
-    if (projected <= budget) break
+    if (projected <= floor) break
     if (index >= protectedFrom) continue
     const node = nodes[index]
     const content = pruneContent(node.message.content, config)
@@ -207,6 +238,51 @@ export function budgetRatioFor(config, route) {
     }
   }
   return config.budgetRatio
+}
+
+/** The absolute budget for one route; absent means the window ratio alone decides. */
+export function budgetTokensFor(config, route) {
+  if (route !== undefined) {
+    for (const entry of config.routes) {
+      if (entry.provider !== route.provider) continue
+      if (entry.model !== undefined && entry.model !== route.model) continue
+      if (entry.budgetTokens !== undefined) return entry.budgetTokens
+    }
+  }
+  return config.budgetTokens
+}
+
+/** The absolute margin for one route, falling back to the configured default. */
+export function marginTokensFor(config, route) {
+  if (route !== undefined) {
+    for (const entry of config.routes) {
+      if (entry.provider !== route.provider) continue
+      if (entry.model !== undefined && entry.model !== route.model) continue
+      if (entry.marginTokens !== undefined) return entry.marginTokens
+    }
+  }
+  return config.marginTokens
+}
+
+/**
+ * Resolve the ceiling and the lower mark for one route and window.
+ *
+ * The absolute budget is the policy; the window ratio is the safety cap, so a small
+ * window never receives a budget it cannot hold. The margin is the absolute headroom
+ * one pass must free, capped at half the budget so the lower mark stays positive on
+ * any window.
+ *
+ * @param config - resolved configuration.
+ * @param route - request context of the session, if known.
+ * @param contextWindow - routed model's declared window.
+ * @returns the budget and the lower mark, or null without a usable window.
+ */
+export function resolveBudgets(config, route, contextWindow) {
+  if (!Number.isFinite(contextWindow) || contextWindow <= 0) return null
+  const cap = Math.floor(contextWindow * budgetRatioFor(config, route))
+  const budget = Math.min(cap, budgetTokensFor(config, route))
+  const margin = Math.min(marginTokensFor(config, route), Math.floor(budget / 2))
+  return { budget, floor: Math.max(0, budget - margin) }
 }
 
 /**
@@ -244,7 +320,9 @@ function planSession(ctx, session, config) {
   const route = session.requestContext?.()
   const contextWindow = route?.contextWindow
   if (!Number.isFinite(contextWindow) || contextWindow <= 0) return []
-  const budget = Math.floor(contextWindow * budgetRatioFor(config, route))
+  const budgets = resolveBudgets(config, route, contextWindow)
+  if (budgets === null) return []
+  const { budget, floor } = budgets
   const measurement = meter.measure(session, session.requestHeader?.())
   if (!Number.isFinite(measurement.totalTokens) || measurement.totalTokens <= budget) return []
   const prices = new Map(measurement.nodes.map((node) => [node.seq, node.tokens]))
@@ -259,6 +337,7 @@ function planSession(ctx, session, config) {
     nodes,
     totalTokens: measurement.totalTokens,
     budget,
+    floor,
     protectResults: config.protectResults,
     config,
     estimateMessage: (message) => meter.estimateMessage(message),
