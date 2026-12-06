@@ -1289,10 +1289,12 @@ What the kit owns:
   waits up to 90 seconds for `BackendState: Running`, refreshes the row, and starts
   the `dsh web` wrapper hidden when port 3080 is free (the same command the owner types). The Startup entry
   `dsh-session-protection.cmd` calls it together with the session guard and watcher.
-- **The token is written by the launcher that starts the server.** The panel token exists only
-  in the server process. Both the `dsh web` wrapper and `start.ps1` pipe the boot line into
-  `$DSH_HOME/web-url.txt` (the Linux wrapper does the same); an empty file means no token, never a
-  stale one. If the phone gets 401 after a restart, open the current `web-url.txt` once (or copy
+- **The token is written by the launcher and by the web app itself.** The panel token exists
+  only in the server process. Both the `dsh web` wrapper and `start.ps1` pipe the boot line into
+  `$DSH_HOME/web-url.txt` (the Linux wrapper does the same), and the pinned web app writes the
+  same file at the moment it prints the line ([scripts/harness-web-token.mjs](harness-web-token.mjs),
+  re-applied by `kit-update` after every harness upgrade). An empty file means no token, never a
+  stale one. `~/.dsh/bin/dsh.cmd` is the cmd.exe shim into the same wrapper. If the phone gets 401 after a restart, open the current `web-url.txt` once (or copy
   the `dsh web: …` line from the console), then use the base tailnet URL. The cookie lasts 30
   days; the token does not.
 - **The cookie is the credential.** `harness-cookie-samesite --check` must report
