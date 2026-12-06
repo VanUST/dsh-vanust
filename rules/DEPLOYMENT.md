@@ -1285,11 +1285,15 @@ What the kit owns:
   composes (Windows [dsh-wrapper.ps1](dsh-wrapper.ps1), Linux [dsh-wrapper.sh](dsh-wrapper.sh)),
   so a reboot, a node rename or a Tailscale reinstall cannot leave an old host name.
   `install.ps1`/`install.sh` and `kit-update --apply` do the same.
-- **Windows starts the harness after Tailscale is up.**
-  [start-harness-at-login.ps1](start-harness-at-login.ps1) waits up to 90 seconds for
-  `BackendState: Running`, refreshes the row, and starts `~/.dsh/bin/dsh.ps1 web` hidden when port
-  3080 is free. The Startup entry `dsh-session-protection.cmd` calls it together with the session
-  guard and watcher.
+- **Windows starts the harness after Tailscale is up.** [start-harness-at-login.ps1](start-harness-at-login.ps1)
+  waits up to 90 seconds for `BackendState: Running`, refreshes the row, and starts
+  [start.ps1](../start.ps1) hidden when port 3080 is free. The Startup entry
+  `dsh-session-protection.cmd` calls it together with the session guard and watcher.
+- **The token is written by start.ps1, not by the wrapper.** The panel token exists only in the
+  server process. `start.ps1` captures the boot line into `$DSH_HOME/web-url.txt`; a launch
+  through `dsh.ps1 web` alone serves the page but leaves no URL for the phone. If the phone gets
+  401 after a restart, open the current `web-url.txt` once (or copy the `dsh web: …` line from
+  the console), then use the base tailnet URL. The cookie lasts 30 days; the token does not.
 - **The cookie is the credential.** `harness-cookie-samesite --check` must report
   `SameSite=Lax: 1`. The login cookie lives 30 days and survives harness restarts; the token URL in
   `web-url.txt` is only the first entry point. On the phone, open the base

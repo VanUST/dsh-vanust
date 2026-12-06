@@ -113,7 +113,7 @@ const histories = () => [
 
 /** The URL the running server printed at boot, as `start.ps1` left it; undefined when absent. */
 function bootUrl() {
-  const home = process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh')
+  const home = process.env.DSH_HOME ?? join(homedir(), '.dsh')
   try {
     const text = readFileSync(join(home, 'web-url.txt'), 'utf8').trim()
     return text === '' ? undefined : text
