@@ -2,10 +2,10 @@
 id: TASK-885
 kind: task
 title: "Панель: реестр живых документов проекта"
-status: blocked
-revision: 2
+status: done
+revision: 3
 createdAt: 2026-12-06T20:10:54.460Z
-updatedAt: 2026-12-06T20:10:55.021Z
+updatedAt: 2026-12-06T20:37:46.405Z
 boardId: task-mxca0j1s-xppp32
 nonScope: ["Таскборд (plugins/taskboard/) — другая лента", "Сервер 3080 не перезапускать"]
 owner:

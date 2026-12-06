@@ -86,6 +86,13 @@ if [ -f "${KIT_DIR}/scripts/harness-web-token.mjs" ]; then
     || echo "   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch." >&2
 fi
 
+# The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
+# writes 0.5; a harness upgrade restores the presets, so reapply it after every install.
+if [ -f "${KIT_DIR}/scripts/harness-compaction-flash.mjs" ]; then
+  node "${KIT_DIR}/scripts/harness-compaction-flash.mjs" --apply --in-place --json \
+    || echo "   WARN: the deepseek-flash compaction patch was not applied; the harness presets keep thresholdRatio 0.8." >&2
+fi
+
 # 3. Web profile from the canonical kit files.
 # The home is data, not installer state: snapshot it before anything below writes a
 # profile. restore-latest at every launch returns any log a later step or process loses.

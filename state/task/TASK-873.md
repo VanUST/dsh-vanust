@@ -2,10 +2,10 @@
 id: TASK-873
 kind: task
 title: "Таскборд: модель и бюджет рассуждений под пресетом"
-status: blocked
-revision: 2
+status: done
+revision: 3
 createdAt: 2026-12-06T19:36:50.565Z
-updatedAt: 2026-12-06T19:36:51.234Z
+updatedAt: 2026-12-06T20:37:55.657Z
 boardId: task-mxc8sa5e-9zguni
 nonScope: ["plugins/analysis/ и plugins/project-state-panel/ — другие ленты, не трогать", "Профиль и установленный харнесс не менять", "Сервер 3080 не перезапускать; проверять в отдельном процессе/временном доме"]
 owner:

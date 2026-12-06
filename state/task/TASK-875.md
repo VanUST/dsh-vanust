@@ -2,10 +2,10 @@
 id: TASK-875
 kind: task
 title: "Панель: добавить требование, начать работу, история — без переходов"
-status: blocked
-revision: 2
+status: done
+revision: 3
 createdAt: 2026-12-06T19:36:54.451Z
-updatedAt: 2026-12-06T19:36:55.862Z
+updatedAt: 2026-12-06T20:37:59.454Z
 boardId: task-mxc8sqaf-m246t2
 nonScope: ["plugins/analysis/store.mjs — другая лента, не трогать", "plugins/orchestrator/ и plugins/taskboard/ — другая лента, не трогать", "Сервер 3080 не перезапускать"]
 owner:

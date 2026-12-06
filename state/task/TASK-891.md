@@ -2,10 +2,10 @@
 id: TASK-891
 kind: task
 title: "Закоммитить и запушить работу сессии"
-status: review
-revision: 4
+status: done
+revision: 5
 createdAt: 2026-12-06T20:28:13.206Z
-updatedAt: 2026-12-06T20:35:29.505Z
+updatedAt: 2026-12-06T20:38:03.133Z
 boardId: task-mxcamtxy-h055hn
 chore: true
 choreReason: "Владелец попросил закоммитить и запушить всё, что сделано в этой сессии; он перезапустит сервер позже."

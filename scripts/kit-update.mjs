@@ -1303,6 +1303,19 @@ function inspectWebToken(kit, mode = '--check') {
   }
 }
 
+/** Ask the deepseek-flash compaction patch where the four harness presets stand. */
+function inspectCompactionFlash(kit, arguments_ = ['--check']) {
+  const script = join(kit, 'scripts', 'harness-compaction-flash.mjs')
+  if (!existsSync(script)) return { state: 'script-missing', script }
+  const result = spawnSync(process.execPath, [script, ...arguments_, '--json'], { cwd: kit, encoding: 'utf8' })
+  try {
+    return JSON.parse((result.stdout ?? '').trim())
+  } catch {
+    const detail = (result.stderr || result.stdout || '').trim().split('\n').filter(Boolean).slice(-1)[0]
+    return { state: 'error', detail: detail ?? 'no output' }
+  }
+}
+
 /** Build the state record written after a successful apply. */
 export function buildState({ items, kit, repo, harness, home, profile }) {
   return {
@@ -1494,6 +1507,12 @@ async function main(argv) {
   if (webToken.state === 'unpatched') plan.push({ action: 'patch-harness-web-token', items: [webToken.path] })
   log('harness.web-token', { state: webToken.state ?? 'unknown', sha256: webToken.sha256 ?? 'none' })
 
+  // The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
+  // writes 0.5; a harness upgrade restores the presets, so it is kit state too.
+  const compactionFlash = inspectCompactionFlash(kit)
+  if (compactionFlash.state === 'unpatched') plan.push({ action: 'patch-harness-compaction-flash', items: [compactionFlash.path] })
+  log('harness.compaction-flash', { state: compactionFlash.state ?? 'unknown', path: compactionFlash.path ?? 'none' })
+
   if (!drift && plan.length === 0) {
     log('kit.current', { state: statePath(home) })
     // An apply that finds nothing to do still records the head it verified, or the
@@ -1600,6 +1619,16 @@ async function main(argv) {
       log('harness.web-token-patched', { path: patchedToken.path, sha256: patchedToken.sha256 })
     } else {
       warn('Web token patch did not apply (state: ' + (patchedToken.state ?? patchedToken.detail ?? 'unknown') + '); the phone may get an authentication page after a restart')
+    }
+  }
+
+  if (compactionFlash.state !== 'absent' && compactionFlash.state !== 'script-missing' && compactionFlash.state !== 'error') {
+    const patchedFlash = inspectCompactionFlash(kit, ['--apply', '--in-place'])
+    if (patchedFlash.state === 'patched') {
+      applied.push('patch-harness-compaction-flash')
+      log('harness.compaction-flash-patched', { path: patchedFlash.path })
+    } else {
+      warn('Deepseek-flash compaction patch did not apply (state: ' + (patchedFlash.state ?? patchedFlash.detail ?? 'unknown') + '); the harness presets keep thresholdRatio 0.8')
     }
   }
 

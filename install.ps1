@@ -132,6 +132,15 @@ if ($LASTEXITCODE -ne 0) {
   Write-Host '   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch.'
 }
 
+# The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
+# writes 0.5; a harness upgrade restores the presets, so reapply it after every install.
+if (Test-Path (Join-Path $KIT_DIR 'scripts\harness-compaction-flash.mjs')) {
+  & node (Join-Path $KIT_DIR 'scripts\harness-compaction-flash.mjs') --apply --in-place --json
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host '   WARN: the deepseek-flash compaction patch was not applied; the harness presets keep thresholdRatio 0.8.'
+  }
+}
+
 # 3. Web profile from the canonical kit files.
 #
 #    A cordis.patch.yml that DIFFERS from the kit is the machine's own layer - the rows

@@ -2,24 +2,18 @@
 id: TASK-893
 kind: task
 title: "Закоммитить остатки записей доски и запушить"
-status: active
-revision: 2
+status: done
+revision: 5
 createdAt: 2026-12-06T20:36:35.348Z
-updatedAt: 2026-12-06T20:36:36.005Z
+updatedAt: 2026-12-06T20:53:52.295Z
 boardId: task-mxcaxkpn-hhajpk
 chore: true
 choreReason: "Владелец попросил запушить всё; после жизненного цикла последних задач в state/ остались незакоммиченные записи, и дерево не должно остаться грязным."
 owner:
   kind: agent
   label: DEVOPS
-  sessionId: 58f3f7bb-cc8d-4885-ab01-1d01abd7fc4f
 preset: devops
 role: DEVOPS
-sessions:
-  - sessionId: 58f3f7bb-cc8d-4885-ab01-1d01abd7fc4f
-    label: DEVOPS
-    role: DEVOPS
-    status: active
 ---
 
 Закоммитить и запушить записи доски, оставшиеся после последних задач.

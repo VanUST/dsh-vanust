@@ -2,10 +2,10 @@
 id: TASK-884
 kind: task
 title: "Доска: задачи других чатов видны и закрываются из корня"
-status: blocked
-revision: 2
+status: done
+revision: 3
 createdAt: 2026-12-06T20:10:52.487Z
-updatedAt: 2026-12-06T20:10:53.154Z
+updatedAt: 2026-12-06T20:37:52.225Z
 boardId: task-mxca0atw-02sjet
 nonScope: ["Панель состояния (plugins/project-state-panel/) — другая лента", "Сервер 3080 не перезапускать"]
 owner:

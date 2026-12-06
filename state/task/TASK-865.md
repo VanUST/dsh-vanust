@@ -3,9 +3,9 @@ id: TASK-865
 kind: task
 title: "Проверка: секция project:rules во всех пресетах и у делегированных детей"
 status: done
-revision: 5
+revision: 6
 createdAt: 2026-12-06T19:00:18.792Z
-updatedAt: 2026-12-06T19:04:41.090Z
+updatedAt: 2026-12-06T20:45:56.555Z
 boardId: task-mxc7hpw2-ww7i42
 chore: true
 choreReason: "Владелец спрашивает, точно ли плагин правил работает для всех ролей и пресетов. Нужна проверка с доказательством по каждому пресету, а не чтение кода."
@@ -13,16 +13,10 @@ nonScope: ["Ничего не менять в продукте, профиле �
 owner:
   kind: agent
   label: CONTEXT
-  sessionId: 596b3297-6fe1-48ab-9f42-4007c0f288dc
 preset: gatherer
 resultEvidence: ["Состав профиля: 12 пресетов; ни один не монтирует project-rules сам — плагин глобальный (cordis.patch.yml:185-188)", "Живые сессии: orchestrator, architect, ux, backend, gatherer, tester, standard — секция есть (3/1/1/6/2/1/1), текст побайтово равен .dsh/rules.md (196 Б) в сессиях 73166252, 18652876, 596b3297", "Дети origin=subagent: 15, из них 11 с правилами; 4 без — все в чужих каталогах", "7 сессий без правил: cwd projects/clouds и projects/Jabrik, rulesFile=false — файла .dsh/rules.md там нет; путь строится как resolve(cwd, '.dsh/rules.md') (plugins/project-rules/index.js:97-100)", "6 пресетов (presenter, devops, research, reviewer, critic, docs) не проверены наблюдением — на них ни разу не запускалась сессия; механизм от пресета не зависит: agent/created без scope-фильтра (cordis/src/events.ts:162-170) и слияние scope-секций (dsh-system-prompt/src/index.ts:637-639)", "Пустая секция отбрасывается рендером (system-prompt:297-302), поэтому в чужом каталоге она не видна"]
 resultSummary: "Секция project:rules доходит до системного промпта всех наблюдённых агентов, включая детей: 6 пресетов (orchestrator, architect, ux, backend, gatherer, tester) и standard подтверждены живыми сессиями, 11 из 15 детей несут текст. Плагин смонтирован глобально, ни один пресет его не дублирует, поэтому механизм от пресета не зависит; 6 пресетов не проверены наблюдением, потому что на них не было ни одной сессии. Дыра: правила привязаны к рабочему каталогу — в projects/clouds и projects/Jabrik файла .dsh/rules.md нет, секция пустая, 7 сессий без правил."
 role: CONTEXT
-sessions:
-  - sessionId: 596b3297-6fe1-48ab-9f42-4007c0f288dc
-    label: CONTEXT
-    role: CONTEXT
-    status: sleeping
 ---
 
 Проверить фактически: доходит ли секция project:rules (файл .dsh/rules.md) до системного промпта каждого пресета и роли из профиля.
