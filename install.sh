@@ -80,6 +80,12 @@ case ":$PATH:" in
      ;;
 esac
 
+# The web app writes the phone's token file itself; reapply the patch after every harness install.
+if [ -f "${KIT_DIR}/scripts/harness-web-token.mjs" ]; then
+  node "${KIT_DIR}/scripts/harness-web-token.mjs" --apply --json \
+    || echo "   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch." >&2
+fi
+
 # 3. Web profile from the canonical kit files.
 # The home is data, not installer state: snapshot it before anything below writes a
 # profile. restore-latest at every launch returns any log a later step or process loses.

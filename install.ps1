@@ -126,6 +126,12 @@ npm install -g --no-audit --no-fund "@deepseek-ai/dsh@$DSH_VERSION"
 Assert-Step 'npm install -g (pinned harness)'
 $env:PATH = "$npmPrefix;$env:PATH"
 
+# The web app writes the phone's token file itself; reapply the patch after every harness install.
+& node (Join-Path $KIT_DIR 'scripts\harness-web-token.mjs') --apply --json
+if ($LASTEXITCODE -ne 0) {
+  Write-Host '   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch.'
+}
+
 # 3. Web profile from the canonical kit files.
 #
 #    A cordis.patch.yml that DIFFERS from the kit is the machine's own layer - the rows

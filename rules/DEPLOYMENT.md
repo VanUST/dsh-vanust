@@ -1294,9 +1294,10 @@ What the kit owns:
   `$DSH_HOME/web-url.txt` (the Linux wrapper does the same), and the pinned web app writes the
   same file at the moment it prints the line ([scripts/harness-web-token.mjs](harness-web-token.mjs),
   re-applied by `kit-update` after every harness upgrade). An empty file means no token, never a
-  stale one. `~/.dsh/bin/dsh.cmd` is the cmd.exe shim into the same wrapper. If the phone gets 401 after a restart, open the current `web-url.txt` once (or copy
-  the `dsh web: …` line from the console), then use the base tailnet URL. The cookie lasts 30
-  days; the token does not.
+  stale one. `~/.dsh/bin/dsh.cmd` is the cmd.exe shim into the same wrapper. If the phone gets 401 after a restart, take the `?token=` query from the current
+  `web-url.txt` (or the `dsh web: …` console line) and open it on the tailnet authority, then use
+  the base tailnet URL. `web-url.txt` carries the loopback authority; opening it on the phone
+  points at the phone itself. The cookie lasts 30 days; the token does not.
 - **The cookie is the credential.** `harness-cookie-samesite --check` must report
   `SameSite=Lax: 1`. The login cookie lives 30 days and survives harness restarts; the token URL in
   `web-url.txt` is only the first entry point. On the phone, open the base
