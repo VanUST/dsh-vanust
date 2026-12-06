@@ -381,6 +381,12 @@ if ($isWeb -and $env:DSH_KIT_BOOT -ne '0') { Sync-HarnessPin }
 #     and check names every chat the live store lacks before the server starts.
 # Neither step may cost the launch: a failure is a line in the log, never an exit.
 if ($isWeb) {
+  # The tailnet name is machine state: refresh it on every boot, not only when the kit drifts.
+  # A reboot, a node rename or a Tailscale reinstall must not leave trustedHosts naming the old host.
+  $tailnetRow = Join-Path (Join-Path $Kit 'scripts') 'kit-update.mjs'
+  if (Test-Path $tailnetRow) {
+    try { & node $tailnetRow --tailnet-row --home $dshHome --profile web *>> $log } catch { Add-Content -Path $log -Value ('tailnet-row: skipped: ' + $_.Exception.Message) }
+  }
   New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $Kit '.cache') | Out-Null
   $vault = Join-Path (Join-Path $Kit '.cache') 'session-backups'

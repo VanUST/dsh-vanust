@@ -338,6 +338,10 @@ if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
 # state this boot starts from. The watcher then covers deletion while the server
 # runs: on POSIX unlink succeeds against an open file, so a handle lock (the Windows
 # guard) cannot stop it; the copy outside the home can.
+# The tailnet name is machine state: refresh it on every boot, not only on drift.
+if [ -f "$KIT/scripts/kit-update.mjs" ]; then
+  "$NODE" "$KIT/scripts/kit-update.mjs" --tailnet-row --home "$HOME_DIR" --profile web >>"$LOG" 2>&1 || true
+fi
 VAULT="$KIT/.cache/session-backups"
 SESSION_BACKUP="$KIT/scripts/session-backup.mjs"
 if [ -f "$SESSION_BACKUP" ]; then

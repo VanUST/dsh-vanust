@@ -1271,6 +1271,47 @@ the harness home twice on 2026-12-06.
    are the control, and the launcher heals before boot. Do not run `git clean -fdx` in the kit
    while the vault is under `.cache`: move `DSH_SESSION_BACKUPS` outside the checkout first.
 
+### 8.3 Phone over Tailscale: the path survives a restart
+
+The phone reaches the harness through Tailscale Serve. `tailscale serve status` shows
+`https://<machine>.<tailnet>.ts.net -> http://127.0.0.1:3080`; that configuration lives in
+tailscaled's state and is restored when the service starts. The kit does not rewrite it.
+
+What the kit owns:
+
+- **The host name is refreshed on every boot.** The installed profile's `connection` row names the
+  machine's current tailnet name in `trustedHosts`. Both launchers run
+  `node scripts/kit-update.mjs --tailnet-row --home <home> --profile web` before the server
+  composes (Windows [dsh-wrapper.ps1](dsh-wrapper.ps1), Linux [dsh-wrapper.sh](dsh-wrapper.sh)),
+  so a reboot, a node rename or a Tailscale reinstall cannot leave an old host name.
+  `install.ps1`/`install.sh` and `kit-update --apply` do the same.
+- **Windows starts the harness after Tailscale is up.**
+  [start-harness-at-login.ps1](start-harness-at-login.ps1) waits up to 90 seconds for
+  `BackendState: Running`, refreshes the row, and starts `~/.dsh/bin/dsh.ps1 web` hidden when port
+  3080 is free. The Startup entry `dsh-session-protection.cmd` calls it together with the session
+  guard and watcher.
+- **The cookie is the credential.** `harness-cookie-samesite --check` must report
+  `SameSite=Lax: 1`. The login cookie lives 30 days and survives harness restarts; the token URL in
+  `web-url.txt` is only the first entry point. On the phone, open the base
+  `https://<machine>.<tailnet>.ts.net/` after the first login, not a saved token URL.
+
+Verify without a reboot:
+
+```bash
+tailscale serve status
+curl -k --resolve <machine>.<tailnet>.ts.net:443:<tailscale-ip> https://<machine>.<tailnet>.ts.net/
+node scripts/kit-update.mjs --tailnet-row --home "$HOME/.dsh" --profile web
+```
+
+The curl returns 401 or 302 (reachable, authentication required), never 000. A local
+"Tailscale failed to set DNS configuration" warning means this machine cannot resolve its own
+MagicDNS name; the phone uses its own tailnet DNS, and the `--resolve` test separates that local
+failure from the serve path.
+
+Linux: the wrapper refreshes the row at every boot; for the server to survive a reboot as well,
+add a systemd user unit or an XDG autostart entry that runs `dsh web` at login. The serve
+configuration is restored by tailscaled on both platforms.
+
 ## 9. Checking a candidate harness version, isolated
 
 A harness upgrade is decided on measured behaviour of the candidate, never on its version string
