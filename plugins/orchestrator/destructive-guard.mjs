@@ -40,7 +40,7 @@ const CODE_TOOLS = new Set(['run_code'])
 const WRITE_TOOLS = new Set(['write', 'edit', 'str_replace_editor', 'create_file'])
 const DESTRUCTIVE = /(?:^|[^\w-])(Remove-Item|Remove-ItemProperty|Clear-Content|rm|rmdir|rd|del|erase|Move-Item|mv|move|rename|ren)(?=$|[^\w-])/i
 const GIT_CLEAN = /\bgit\s+clean\b/i
-const CODE_DESTRUCTIVE = /\b(rmSync|unlinkSync|rmdirSync|removeSync|renameSync)\b|\.(rm|unlink|rmdir)\s*\(/
+const CODE_DESTRUCTIVE = /\b(rmSync|unlinkSync|rmdirSync|removeSync|renameSync)\b|\.(rm|unlink|rmdir)\s*\(|\b(execSync|spawnSync|execFileSync|execFile|spawn|exec)\s*\(/
 const CODE_WRITE = /\b(writeFileSync|appendFileSync|copyFileSync|createWriteStream|writeFile)\b/
 const HOME_MARKERS = /(?:\$HOME|\$home|\$\{HOME\}|\$env:USERPROFILE|%USERPROFILE%|\$env:DSH_HOME|%DSH_HOME%|\$DSH_HOME|~(?=[\\/]|$)|\.dsh(?![A-Za-z0-9])|session-backups)/i
 

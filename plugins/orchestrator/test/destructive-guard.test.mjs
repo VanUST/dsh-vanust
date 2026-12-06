@@ -47,6 +47,7 @@ test('run_code cannot remove or overwrite the home', () => {
   deny('run_code', { code: "import { rmSync } from 'node:fs'; rmSync(process.env.HOME + '/.dsh', { recursive: true })" })
   deny('run_code', { code: "import { rmSync } from 'node:fs'; rmSync('" + join(home, 'storages').replace(/\\/g, '\\\\') + "', { recursive: true })" })
   deny('run_code', { code: "import { writeFileSync } from 'node:fs'; writeFileSync('" + join(home, 'storages', 'workspace.json').replace(/\\/g, '\\\\') + "', '{}')" })
+  deny('run_code', { code: "import { execSync } from 'node:child_process'; execSync('rm -rf ~/.dsh')" })
 })
 
 test('write and edit of home data are refused', () => {

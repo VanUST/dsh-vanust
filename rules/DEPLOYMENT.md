@@ -1262,7 +1262,7 @@ the harness home twice on 2026-12-06.
    login.
 9. **The tool layer refuses the call first.** The orchestrator registers a monotonic
    `tools.guard` for every agent, root or child (`plugins/orchestrator/destructive-guard.mjs`):
-   a shell, `run_code`, `write` or `edit` call that targets the home, its `sessions/`,
+   a shell, `run_code` (filesystem or shell execution), `write` or `edit` call that targets the home, its `sessions/`,
    `storages/`, credentials, the vault or an ancestor of them is denied with a reason before the
    tool body runs; a literal path under the workspace `.tmp` or the OS temp directory is allowed.
    It is policy, not a sandbox: the handle guard and the watcher remain the fallback for a path
