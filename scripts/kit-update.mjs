@@ -667,6 +667,7 @@ function canonicalConnectionRow(name) {
     TAILNET_ROW_ID,
     '  config:',
     `    trustedHosts: !!js "['${name}', ${TRUSTED_EXPANSION}]"`,
+    '    cookieMaxAgeDays: 3650',
   ].join('\n')
 }
 
