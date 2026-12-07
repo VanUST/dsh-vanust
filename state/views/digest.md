@@ -2,7 +2,7 @@
 
 GENERATED — DO NOT EDIT.
 
-REQ 280 · TASK 383 · TEST 104 · event 2539
+REQ 280 · TASK 383 · TEST 104 · event 2542
 
 ## Gaps
 
@@ -27,6 +27,7 @@ REQ 280 · TASK 383 · TEST 104 · event 2539
 - REQ-235 proposed: Четыре правила относятся к слою приёмки; тесты исполнителя остаются белыми и задачу не закрывают.
 - REQ-236 proposed: Действующее условие приёмки не регрессирует: причины отказов, происхождение доказательства и три Mak
 
-## Open work (2)
+## Open work (1)
 
-[truncated: the digest budget is 3072 bytes; read index.json or state/req/]
+- TASK-337 review: Independent acceptance case: devops role and the one-live-deployment lane
+
