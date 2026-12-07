@@ -86,7 +86,7 @@
 
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { request as httpRequest } from 'node:http'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -410,8 +410,22 @@ export function installLauncher(home, kit) {
   const destination = join(home, 'bin', windows ? 'dsh.ps1' : 'dsh')
   mkdirSync(dirname(destination), { recursive: true })
   const text = readFileSync(source, 'utf8').replaceAll('@KIT_DIR@', kit)
-  writeFileSync(destination, windows ? '\uFEFF' + text : text)
-  if (!windows) chmodSync(destination, 0o755)
+  // REPLACE THE LAUNCHER ATOMICALLY. A boot is running this file while its own convergence
+  // rewrites it; truncating the file under the executing shell makes bash read past the new
+  // end or into shifted bytes ("unexpected EOF while looking for matching", measured
+  // 2026-12-07). A temp file beside it plus rename keeps the running interpreter on the old
+  // inode; the next launch reads the new one.
+  const staged = destination + '.tmp-' + process.pid
+  writeFileSync(staged, windows ? '\uFEFF' + text : text)
+  if (!windows) chmodSync(staged, 0o755)
+  try {
+    renameSync(staged, destination)
+  } catch {
+    // Windows refuses a rename onto a running .ps1; there the in-place write is the fallback.
+    writeFileSync(destination, windows ? '\uFEFF' + text : text)
+    if (!windows) chmodSync(destination, 0o755)
+    rmSync(staged, { force: true })
+  }
   if (windows) {
     // cmd.exe cannot execute .ps1: without this shim a cmd user resolves the npm global
     // dsh.cmd and bypasses the kit entirely. The shim calls the kit wrapper beside it.
@@ -1600,37 +1614,6 @@ async function main(argv) {
     }
   }
 
-  // Re-applied on every converge for the same reason as the Hindsight patch: the check and the
-  // apply are milliseconds apart, but "patched because we checked" is what keeps the record honest.
-  if (identityGuard.state !== 'absent' && identityGuard.state !== 'script-missing') {
-    const guarded = inspectIdentityGuard(kit, '--apply')
-    if (guarded.state === 'patched') {
-      applied.push('patch-harness-identity')
-      log('harness.identity-guarded', { path: guarded.path, sha256: guarded.sha256 })
-    } else {
-      warn(`Harness identity guard did not apply (state: ${guarded.state ?? guarded.detail ?? 'unknown'}); a message without an id would block its whole session again`)
-    }
-  }
-
-  if (webToken.state !== 'absent' && webToken.state !== 'script-missing' && webToken.state !== 'error') {
-    const patchedToken = inspectWebToken(kit, '--apply')
-    if (patchedToken.state === 'patched') {
-      applied.push('patch-harness-web-token')
-      log('harness.web-token-patched', { path: patchedToken.path, sha256: patchedToken.sha256 })
-    } else {
-      warn('Web token patch did not apply (state: ' + (patchedToken.state ?? patchedToken.detail ?? 'unknown') + '); the phone may get an authentication page after a restart')
-    }
-  }
-
-  if (compactionFlash.state !== 'absent' && compactionFlash.state !== 'script-missing' && compactionFlash.state !== 'error') {
-    const patchedFlash = inspectCompactionFlash(kit, ['--apply', '--in-place'])
-    if (patchedFlash.state === 'patched') {
-      applied.push('patch-harness-compaction-flash')
-      log('harness.compaction-flash-patched', { path: patchedFlash.path })
-    } else {
-      warn('Deepseek-flash compaction patch did not apply (state: ' + (patchedFlash.state ?? patchedFlash.detail ?? 'unknown') + '); the harness presets keep thresholdRatio 0.8')
-    }
-  }
 
   const stalePkgs = new Set()
   for (const id of drift?.plugins ?? []) {
@@ -1663,6 +1646,39 @@ async function main(argv) {
   const harnessResult = await convergeHarness({ want: harnessPin, enabled: opts.harness, server, machine: probe.machine })
   if (harnessResult.action === 'installed') applied.push('install-harness')
   log('harness.state', harnessResult)
+
+  // THESE THREE PATCH THE INSTALLED HARNESS, so they run AFTER a pin install: applied before
+  // it, an upgraded package overwrote them (measured 2026-12-07 - the web-token patch was
+  // reported applied to rc.3 and the npm install then replaced the file with rc.5).
+  if (identityGuard.state !== 'absent' && identityGuard.state !== 'script-missing') {
+    const guarded = inspectIdentityGuard(kit, '--apply')
+    if (guarded.state === 'patched') {
+      applied.push('patch-harness-identity')
+      log('harness.identity-guarded', { path: guarded.path, sha256: guarded.sha256 })
+    } else {
+      warn(`Harness identity guard did not apply (state: ${guarded.state ?? guarded.detail ?? 'unknown'}); a message without an id would block its whole session again`)
+    }
+  }
+
+  if (webToken.state !== 'absent' && webToken.state !== 'script-missing' && webToken.state !== 'error') {
+    const patchedToken = inspectWebToken(kit, '--apply')
+    if (patchedToken.state === 'patched') {
+      applied.push('patch-harness-web-token')
+      log('harness.web-token-patched', { path: patchedToken.path, sha256: patchedToken.sha256 })
+    } else {
+      warn('Web token patch did not apply (state: ' + (patchedToken.state ?? patchedToken.detail ?? 'unknown') + '); the phone may get an authentication page after a restart')
+    }
+  }
+
+  if (compactionFlash.state !== 'absent' && compactionFlash.state !== 'script-missing' && compactionFlash.state !== 'error') {
+    const patchedFlash = inspectCompactionFlash(kit, ['--apply', '--in-place'])
+    if (patchedFlash.state === 'patched') {
+      applied.push('patch-harness-compaction-flash')
+      log('harness.compaction-flash-patched', { path: patchedFlash.path })
+    } else {
+      warn('Deepseek-flash compaction patch did not apply (state: ' + (patchedFlash.state ?? patchedFlash.detail ?? 'unknown') + '); the harness presets keep thresholdRatio 0.8')
+    }
+  }
 
   // Provision the optional external binaries the features degrade without. Same shape as
   // the MCP projection below: reported, never thrown, because a machine that cannot reach
