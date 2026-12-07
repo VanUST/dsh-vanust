@@ -15,6 +15,11 @@ reports/
 # records. The kit ships the plugin, not your board.
 .dsh/
 
+# The panel's login URL that `start.ps1` leaves in $DSH_HOME for the phone helper. It lives
+# outside the checkout; the pattern is here so a copy dropped into the tree by hand is never
+# committed — the file names a token that logs a browser into this machine's harness.
+web-url.txt
+
 # Local run artefacts that fall out of working on this machine: tool caches, the
 # Playwright MCP session files, the launcher's pidfile, and the screenshots earlier
 # sessions left at the root as evidence. Evidence belongs in reports/ (ignored above);
@@ -52,3 +57,12 @@ designmap/manifest.json
 # Case-run evidence: logs, driver summaries and artifacts. The CASE files are the source of
 # truth and stay in git; a run is derived output and is pruned by the runner (last 20 per case).
 docs/cases/runs/
+
+# Generated state views: every projection under state/views/ is rebuilt from the journal
+# and the tracked rows (state/events.jsonl, state/req, state/task, state/test) by the state
+# command's {"op":"regenerate"}, which the panel runs when it opens; a server start alone did
+# not write them in a clean clone (0 files after boot), so the command is the recovery path.
+# A committed copy keeps no fact of its own. Measured: the last 20 commits that touched this
+# tree carried 492 file entries and 3 996 bytes of diff; the last 30 days, 60 commits,
+# 1 018 entries and 13 967 bytes - all of it rebuilt output, none of it a fact.
+state/views/

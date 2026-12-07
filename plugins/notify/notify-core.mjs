@@ -207,7 +207,7 @@ export function firstFreeSlot(occupied = []) {
  * a question full of quotes is data rather than script.
  */
 export const OVERLAY_PYTHON_SCRIPT = [
-  'import os, glob, time',
+  'import os, glob, time, subprocess',
   'import tkinter as tk',
   "title = os.environ.get('DSH_NOTIFY_TITLE', '')",
   "body = os.environ.get('DSH_NOTIFY_BODY', '')",
@@ -280,10 +280,36 @@ export const OVERLAY_PYTHON_SCRIPT = [
   'body_label.pack(fill="x")',
   'root.update_idletasks()',
   'screen = root.winfo_screenwidth()',
+  // POSITION IS THE WORK AREA, NOT THE SCREEN. The card sat at MARGIN=24 from the raw top edge,
+  // and on a HiDPI GNOME desktop the shell's 70 px top bar is a window ABOVE the overlay: the
+  // close row was under it, every click went to the bar, and the notification could not be
+  // dismissed (measured 2026-12-01: the same Tk window ignored a click at +2496+24 and dismissed
+  // at +2496+88; _NET_WORKAREA is 132,70,2748,1850). The property holds one 4-tuple per desktop,
+  // so read the one for _NET_CURRENT_DESKTOP; when xprop or the property is missing, fall back to
+  // the whole screen, which is what the old code always used.
+  'def work_area(width, height):',
+  '    try:',
+  '        raw = subprocess.check_output(["xprop", "-root", "_NET_WORKAREA"], text=True, timeout=2)',
+  '        values = [int(part) for part in raw.split("=", 1)[1].replace(",", " ").split()]',
+  '        current = 0',
+  '        try:',
+  '            desk = subprocess.check_output(["xprop", "-root", "_NET_CURRENT_DESKTOP"], text=True, timeout=2)',
+  '            current = max(0, int(desk.split("=", 1)[1].strip()))',
+  '        except Exception:',
+  '            current = 0',
+  '        base = current * 4',
+  '        if len(values) >= base + 4:',
+  '            wx, wy, ww, wh = values[base:base + 4]',
+  '            if ww > 0 and wh > 0:',
+  '                return wx, wy, ww, wh',
+  '    except Exception:',
+  '        pass',
+  '    return 0, 0, width, height',
+  'wx, wy, ww, wh = work_area(screen, root.winfo_screenheight())',
   // One line per finished session means the height must follow the text: a fixed 96px card
   // clipped the third session and silently dropped the rest of the message.
   'height = max(HEIGHT, 46 + body_label.winfo_reqheight())',
-  "root.geometry('%dx%d+%d+%d' % (WIDTH, height, screen - WIDTH - MARGIN, MARGIN + slot * PITCH))",
+  "root.geometry('%dx%d+%d+%d' % (WIDTH, height, wx + ww - WIDTH - MARGIN, wy + MARGIN + slot * PITCH))",
   'def close_now(*_ignored):',
   '    release()',
   '    root.destroy()',

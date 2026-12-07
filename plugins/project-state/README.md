@@ -2,15 +2,16 @@
 
 One host row that publishes the service consumers build on: the single writer of `state/` in a
 workspace. It owns the entity schema, the IDs, the links with their target hash, the CAS
-transitions, the journal with replay, `verify()` and `snapshot()`. It owns no model tool — the
-REQ/TASK operations, the projections under `state/views/` and the migrations are their own
-tasks — and it registers ONE command, `/state`, which is how the owner's own hand edit reaches
-the core from the State panel.
+transitions, the journal with replay, `verify()`, `snapshot()` and the projections. It owns no
+model tool — the REQ/TASK operations and the migrations are their own tasks — and it registers
+ONE command, `/state`, which is how the owner's own hand edit reaches the core from the State
+panel.
 
 ## Files it writes
 
 ```
-state/plan.yaml              project plan (not written by this core yet)
+state/plan.yaml              compact plan summary the state feed reads; written with the views
+state/views/                 generated projections and their hash manifest (see below)
 state/req/<ID>.md            REQ-001 …
 state/decision/<ID>.md       DEC-001 …
 state/task/<ID>.md           TASK-001 …
@@ -98,6 +99,7 @@ agent's turn.
 | `update(cwd, id, { expectedRevision, … })` | CAS: a stale revision refuses with `revision_conflict` and writes nothing. `origin: "human"` marks the written fields as the owner's (`manualFields`), and an automatic write skips those fields; `release: [field]` hands them back |
 | `complete(cwd, id, { expectedRevision })` | `update` with `status: done` |
 | `link(cwd, from, to)` | append `{kind, id, hash}` where `hash` is sha256 of the target's bytes |
+| `unlink(cwd, from, to)` | remove that one link under the same lock, journal an `unlink` event (the emptied list is cleared); `link_missing` when there is nothing to remove |
 | `claim(cwd, id, { owner })` / `release(cwd, id)` | TASK active/open transition |
 | `journal(cwd, event)` | append one `waiver` event to `state/events.jsonl` (the one audit path a consumer outside this plugin may use); `replay()` skips it |
 | `issueId(cwd, kind)` | the next ID WITHOUT reserving it (advisory; `create` allocates) |
@@ -120,18 +122,42 @@ the source of truth: the files are.
 ## Projections (`state/views/`)
 
 `regenerateViews()` renders the projections from the entities and writes them under
-`state/views/`; it never touches `state/req|decision|task|test/` or the journal.
+`state/views/`; it never touches `state/req|decision|task|test/` or the journal. The same pass
+writes the compact `state/plan.yaml` at the state root — the plan the state feed puts in a new
+session's first message — and the machine plan `state/views/plan.json` beside `plan.md`, and
+records every projection's hash in `views/.hashes.json`.
 
 | file | content |
 |---|---|
-| `index.json` | the MACHINE contract for the panel and its FIRST-PAINT read model: `schemaVersion`, `lastSeq`, counts; every REQ with `title`, `updatedAt` and its `tasks`/`tests`/`decisions`; every TASK with `title`, `reqId`/`reqIds`, status, `steps`/`stepsDone`, `role`/`preset`/`inline`/`owner`, `sessions` and `updatedAt`; every TEST with `title`, `reqId`, `authorRole`, `command`, `updatedAt` and `evidenceRefs` — stable ids and list fields only, never the body. The file is COMPACT JSON (one line), because the gateway caps a read at 5000 lines and the panel's first paint must stay one read; human projections are `board.md`/`digest.md`. The drawer's details (criteria, scope, acceptance, result, body) come from the entity file on open. A row without `title` is treated as a legacy index and its file is read for the title |
+| `index.json` | the MACHINE contract for the panel and its FIRST-PAINT read model: `schemaVersion`, `lastSeq`, counts; every REQ with `title`, `updatedAt` and its `tasks`/`tests`/`decisions`; every TASK with `title`, `reqId`/`reqIds`, status, `steps`/`stepsDone`, `role`/`preset`/`inline`/`owner`, `sessions` and `updatedAt`; every TEST with `title`, `reqId`, `authorRole`, `command`, `updatedAt` and `evidenceRefs` — stable ids and list fields only, never the body. `debt` is the Analysis Record's own count/list (B1), and `drift` is the run-vs-installation comparison (below); neither is recomputed by a reader. The file is COMPACT JSON (one line), because the gateway caps a read at 5000 lines and the panel's first paint must stay one read; human projections are `board.md`/`digest.md`. The drawer's details (criteria, scope, acceptance, result, body) come from the entity file on open. A row without `title` is treated as a legacy index and its file is read for the title |
 | `digest.md` | the small L1 block, hard-capped at 3072 bytes; truncated deterministically with a marker |
 | `board.md` | TASK grouped by status in a fixed order |
 | `traceability.md` | REQ → tasks/tests/decisions, and each TEST with its evidence |
 | `map/REQ-*.mmd` | one mermaid subgraph per REQ |
-| `snapshot.md` | counts, the agents the ledger records as working (`active agents`), tasks by status and the last journal sequence; the `TEST` figure counts live TEST rows and names the retired ones beside it (`- TEST: 86 (2 retired)`) |
+| `snapshot.md` | counts, the agents the ledger records as working (`active agents`), tasks by status and the last journal sequence; the `TEST` figure counts live TEST rows and names the retired ones beside it (`- TEST: 86 (2 retired)`). The `DEBT` and `DRIFT` lines carry the two derived results; the state feed watches this file, so a changed result is reported once per session |
+| `plan.json` | THE MACHINE PLAN the panel's Plan screen draws (ARCH-PANEL-PLAN-1): `schemaVersion`, `complete`/`generatedAt`/`inputs`/`problems` (an unreadable analysis, case or journal input is named there, never shown as a smaller complete plan), the plan-wide `counts` with `nearestDeferral` (`inDebt` is `null` when the Analysis Record is not mounted, never a zero), then one entry per initiative in `plan.md` order — `id`, `title`, `order`, `status`, its `counts`, its traced `openTasks` and the six action groups (`decision`, `deferred`, `proven`, `closed`, `backlog`, `remaining`, plus `other` for a status none names) with each requirement's `id`, mirrored `reqId`, `title`, `status`, `tier`, `debt` (`null` when the Analysis Record is not mounted), `criteria`/`covered` counts, `workingTask` and `evidence`. Beside the initiatives: the flat `openTasks`, the live `decisions`, and `drafts`, `archived`, `withoutProof`, `provenWithoutCapability` as SEPARATE lists that are in no total. The grouping rule lives here (`PLAN_GROUPS`/`planGroupsOf` in `lib/views.mjs`), not in the panel; `plan.md` and `state/plan.yaml` stay the human and the L1 projections. COMPACT JSON (one line, like `index.json`): the panel reads it as one file, while `coverage.json` is pretty |
+| `counters.json` | THE SESSION HEADER'S STATE BADGE POLLS THIS, not `index.json`: `schemaVersion`, `generatedAt`, `lastSeq`, `tasks {unfinished, active}`, `requirements {unverified, proven, violated, deferred}`, `debt {count, oldest}` (`null` when the Analysis Record is not mounted — an unknown debt is never 0), `drift {status, count}` (`null` when nothing was compared). Every value is read off the index projection of the same pass, so the numbers are the index's; the file is a few hundred bytes where the index is hundreds of kilobytes. |
 | `.hashes.json` | sha256 of every file above; `verify()` compares it and reports `view_modified` |
 
+### Drift: the running build against the installation
+
+`index.json` carries `drift {status, count, changes, running, installed}`; the panel reads it and
+never recomputes it. `status` is one of:
+
+- `in-sync` — the run this process started matches the installation, `count: 0`;
+- `behind` — `count` is one per differing profile plus one per added, removed or
+  version-changed plugin, with a named entry in `changes` for each;
+- `unknown` — either side has no comparable measurement; `count` is `null`, never `0`.
+
+`running` is the start event THIS process wrote through `recordStart`: the profile fingerprint
+AND plugin composition the launcher (`scripts/dsh-wrapper.sh`) measured immediately before exec
+(`DSH_LOADED_PROFILE_HASH`, `DSH_LOADED_PLUGINS`), `pluginsSource: 'launcher'`, the UTC launch
+time and a run id. `installed` is `$DSH_HOME/.dsh-kit-state.json`: `profileHash` and
+`pluginVersions` written by `kit-update --apply`. A previous process's event is never adopted
+as current, and an installer record written by an older version has no comparable fields until
+the next apply. `unmeasured` names the sides (`plugins`, `profile`) that have nothing to compare
+with; a measured change is `behind` even when the other side is unmeasured, and no measured
+change on an incomplete comparison is `unknown` with `count: null`, never `0`. Time is not compared.
 Every list is sorted by id, the section order is fixed and no wall clock appears, so a second
 run on unchanged state is byte-identical. The projections carry `GENERATED — DO NOT EDIT`; a
 hand edit is not accepted — `verify()` names it (`view_modified`, path `views/<file>`) and

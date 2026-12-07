@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "id": "proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu",
+  "title": "Проекция панели после обрыва и перезапуска совпадает с журналом",
+  "requirement": "Проекция панели `.dsh/taskboard.rows.json` совпадает с журналом после перезапуска и после каждой подтверждённой записи; окна таймера, в котором строки нет, больше нет.",
+  "kind": "regression",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b4/ac2-panel-projection-after-restart.test.mjs",
+  "runCommand": "node --test tests/b4/ac2-panel-projection-after-restart.test.mjs",
+  "steps": [],
+  "expected": "Журнал после пяти подтверждённых записей содержит 5 строк; .dsh/taskboard.rows.json содержит 5 строк уже в момент kill (окна таймера нет) и 5 строк после перезапуска; restartedListRows равно 5.",
+  "tags": [
+    "b4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b4/ac2-panel-projection-after-restart.test.mjs",
+      "sha256": "d23b482f6da74438e470d9cdd52ca75503dcddb0e84de294371dbe9af291b23b"
+    },
+    {
+      "path": "tests/b4/harness.mjs",
+      "sha256": "5469be4c56eebe6a2a65dafee5e43e36feb9777fc0c115e9d29c47895124b470"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    },
+    {
+      "path": "plugins/taskboard/lib/store.mjs",
+      "sha256": "1fe011fcc76064a5e4a1c70893a6829bc42083e549c37568aed76c3a2833b40b"
+    },
+    {
+      "path": "reports/c1/repro-panel-projection.mjs",
+      "sha256": "e0d916697ba67fa9b841b9646ff6c2b43045a1bd690e658146e349b8e8cacf13"
+    },
+    {
+      "path": "reports/c1/panel-writer.mjs",
+      "sha256": "d69b302336a6b2b76b8a4e093b90a752958f4a77fa48bd26053fd635eaad4a4b"
+    }
+  ],
+  "linkedTaskId": "task-mx6c55yv-xahiw6",
+  "criterionId": "AC-2",
+  "reqId": "REQ-004",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "d23b482f6da74438e470d9cdd52ca75503dcddb0e84de294371dbe9af291b23b",
+  "failsWhen": "Проекция панели после обрыва и перезапуска содержит меньше строк, чем журнал; хвостовое окно таймера оставляет подтверждённую строку вне проекции.",
+  "trigger": "пять create в отдельном процессе, SIGKILL внутри 2-секундного окна проекции, затем чтение .dsh/taskboard.rows.json и перезапуск сервиса на том же workspace.",
+  "oracle": "Подтверждённое ARCH-STATUS-1/CT-RESTORE и воспроизведение C1: проекция панели совпадает с журналом после каждой подтверждённой записи и после перезапуска.",
+  "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: пять create, SIGKILL внутри 2-секундного окна проекции, чтение проекции и перезапуск.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:55:00.000Z",
+  "revision": 5,
+  "createdAt": "2026-12-02T16:53:17.195Z",
+  "updatedAt": "2026-12-06T16:05:46.958Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:53:41.793Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T17:25:15.440Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:33.317Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.958Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/panel-writer.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6d7p09-9qhoa-1",
+      "at": "2026-12-02T16:53:41.793Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3470,
+      "commandSha256": "321e614e204a3ed05df829f8286733333b819ab22848c61bb4d4a3350bd0ed07",
+      "cwd": "/tmp/b4-wrong-product",
+      "cwdRelative": "../../../../tmp/b4-wrong-product",
+      "head": "f14de16e08f021585779067207abf1fa32276e4e",
+      "dirty": false,
+      "stdout": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6d7p09-9qhoa-1/stdout.log",
+      "stderr": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6d7p09-9qhoa-1/stderr.log",
+      "summary": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6d7p09-9qhoa-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6eca6x-ff2jf-1",
+      "at": "2026-12-02T17:25:15.440Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3421,
+      "commandSha256": "321e614e204a3ed05df829f8286733333b819ab22848c61bb4d4a3350bd0ed07",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6eca6x-ff2jf-1/stdout.log",
+      "stderr": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6eca6x-ff2jf-1/stderr.log",
+      "summary": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6eca6x-ff2jf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6icp7i-nhkgz-1",
+      "at": "2026-12-02T19:17:33.316Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3377,
+      "commandSha256": "321e614e204a3ed05df829f8286733333b819ab22848c61bb4d4a3350bd0ed07",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6icp7i-nhkgz-1/stdout.log",
+      "stderr": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6icp7i-nhkgz-1/stderr.log",
+      "summary": "docs/cases/runs/proektsiya-paneli-posle-obryva-i-perezapuska-sovpadaet-s-zhu/mx6icp7i-nhkgz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:53:41.793Z",
+    "runId": "mx6d7p09-9qhoa-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b4/ac2-panel-projection-after-restart.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b4-wrong-product",
+    "head": "f14de16e08f021585779067207abf1fa32276e4e",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:33.317Z",
+    "command": "node --test tests/b4/ac2-panel-projection-after-restart.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6icp7i-nhkgz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.958Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "reports/c1/repro-panel-projection.mjs",
+      "reports/c1/panel-writer.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/panel-writer.mjs"
+  }
+}

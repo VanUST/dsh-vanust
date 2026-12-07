@@ -19,9 +19,23 @@
 $ErrorActionPreference = 'Stop'
 
 $KIT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
-$DSH_VERSION = '0.2.2-rc.3'
+# THE HARNESS PIN HAS ONE OWNER: this line. install.sh derives it with sed, kit-update.mjs reads
+# the same declaration and scripts/check-documentation.mjs compares every document with it, so a
+# bump is an edit here and nowhere else.
+$DSH_VERSION = '0.2.2-rc.5'
 $PNPM_VERSION = '11.7.0'
-$DSH_HOME = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.npm\dsh' }
+# ONE HOME, ALWAYS THE SAME PATH: $env:DSH_HOME as the explicit override, otherwise
+# ~/.dsh. The existence test and the legacy ~/.npm/dsh fallback are gone: they are how a
+# fresh home could be adopted silently. A home equal to the user profile is refused.
+$DSH_HOME = if ($env:DSH_HOME) {
+  $env:DSH_HOME
+} else {
+  Join-Path $env:USERPROFILE '.dsh'
+}
+if ($DSH_HOME.TrimEnd('\') -eq $env:USERPROFILE.TrimEnd('\')) {
+  Write-Host "ERROR: DSH_HOME is the user profile ($DSH_HOME); give the harness a directory of its own, e.g. $env:USERPROFILE\.dsh"
+  exit 1
+}
 
 # 0. One guard for every MANDATORY external command.
 #
@@ -112,6 +126,21 @@ npm install -g --no-audit --no-fund "@deepseek-ai/dsh@$DSH_VERSION"
 Assert-Step 'npm install -g (pinned harness)'
 $env:PATH = "$npmPrefix;$env:PATH"
 
+# The web app writes the phone's token file itself; reapply the patch after every harness install.
+& node (Join-Path $KIT_DIR 'scripts\harness-web-token.mjs') --apply --json
+if ($LASTEXITCODE -ne 0) {
+  Write-Host '   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch.'
+}
+
+# The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
+# writes 0.5; a harness upgrade restores the presets, so reapply it after every install.
+if (Test-Path (Join-Path $KIT_DIR 'scripts\harness-compaction-flash.mjs')) {
+  & node (Join-Path $KIT_DIR 'scripts\harness-compaction-flash.mjs') --apply --in-place --json
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host '   WARN: the deepseek-flash compaction patch was not applied; the harness presets keep thresholdRatio 0.8.'
+  }
+}
+
 # 3. Web profile from the canonical kit files.
 #
 #    A cordis.patch.yml that DIFFERS from the kit is the machine's own layer - the rows
@@ -133,6 +162,14 @@ if ($patchDiffers) {
 }
 Copy-Item (Join-Path $KIT_DIR 'profile\package.json') (Join-Path $profileDir 'package.json') -Force
 Copy-Item (Join-Path $KIT_DIR 'profile\pnpm-workspace.yaml') (Join-Path $profileDir 'pnpm-workspace.yaml') -Force
+
+# The tailnet name of THIS machine belongs to Tailscale, not to the kit: write it into the
+# profile's connection row now, so the phone's Host is admitted on the first install. Best
+# effort: without a verified name the profile stays valid and the reason is printed.
+& node (Join-Path $KIT_DIR 'scripts\kit-update.mjs') --tailnet-row --home $DSH_HOME --profile web
+if ($LASTEXITCODE -ne 0) {
+  Write-Host '   WARN: the tailnet row was not written; the profile stays valid (see the reason above).'
+}
 
 # 4. Plugin tarballs.
 Write-Host '   installing the kit plugins (see plugins\inventory.json)...'

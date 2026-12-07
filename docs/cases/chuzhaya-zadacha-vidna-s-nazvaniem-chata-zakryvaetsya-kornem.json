@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "id": "chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem",
+  "title": "Чужая задача видна с названием чата, закрывается корнем и не восстанавливается",
+  "requirement": "REQ-361 (R-1 board-and-panel-extras): задача другого чата видна в доске с названием чата и полным id в подсказке, корень закрывает её с scope workspace, ребёнок получает named отказ other_chat или workspace_scope_child, а закрытая чужая задача не восстанавливается как открытая.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/xc-cross-chat.mjs",
+  "runCommand": "node docs/cases/drivers/xc-cross-chat.mjs",
+  "human": {
+    "what": "Задача другого чата видна с названием чата, корень её закрывает, ребёнок получает отказ, закрытая не восстанавливается.",
+    "why": "Иначе работа из другого чата теряется или закрывается не тем, кто вправе.",
+    "status": "измерено: 9 из 9 на текущем дереве; красный — на файлах из HEAD",
+    "fromYou": "владелец: задача из другого чата должна быть видна и закрываться корнем, а не ребёнком"
+  },
+  "steps": [
+    "Драйвер пишет временную проекцию строк с тремя задачами и монтирует настоящий компонент доски под headless-обвязкой React",
+    "Режим This chat: чужих пометок нет; переключатель All chats найден и нажат",
+    "All chats: чужая задача видна как other chat: Old planning chat с полным id в подсказке, забытый чат назван коротким id",
+    "Настоящий таскборд с зеркалом в журнал: ребёнок правит чужую задачу — отказ other_chat, с scope workspace — отказ workspace_scope_child",
+    "Корень закрывает чужую задачу с scope workspace — статус done, зеркало journal тоже done",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 9 проверок, 0 провалов, exit 0: в режиме «This chat» чужих пометок нет, переключатель «All chats» есть; в нём чужая задача видна как «other chat: Old planning chat» с подсказкой «Created in another chat: Old planning chat (session-other)», а чат, которого нет в каталоге, назван коротким id «chat ghost»; задача несёт chatId chat-other; ребёнок получает отказы other_chat и workspace_scope_child; корень закрывает чужую задачу с scope workspace — статус done, и зеркало записи тоже done, поэтому восстановление не откроет её снова. На копии дерева с файлами из HEAD драйвер падает на двух проверках видимости — exit 1.",
+  "fixture": "Временная проекция строк с тремя задачами (свой чат, чат из каталога, забытый чат) и настоящий таскборд с зеркалом в журнал TASK; агенты корня и ребёнка с одним рабочим каталогом. Живая доска, сессия и сервер не используются.",
+  "tags": [
+    "taskboard",
+    "cross-chat",
+    "REQ-361"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "8050da6a3343f6ccb4f9f2ed4dc20d00f22e7e6356844869569311cd02791887"
+    }
+  ],
+  "linkedTaskId": "task-mxca0tml-t58n4n",
+  "criterionId": "XC-AC-1",
+  "coveredCriterionIds": [
+    "XC-AC-1",
+    "XC-AC-2",
+    "XC-AC-3"
+  ],
+  "reqId": "REQ-361",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "9aa4ef9538b3070f40fb4f9280c9dfa2f7bf7db21480f7a5dbeef2222c4864f6",
+  "failsWhen": "Задача другого чата не видна в доске или видна без названия своего чата; корень не может её закрыть; ребёнок закрывает или правит её без названного отказа; закрытая чужая задача восстанавливается как открытая.",
+  "trigger": "Открытие доски в режиме All chats при строках других чатов; закрытие чужой задачи корнем с scope workspace и попытка ребёнка править её.",
+  "oracle": "docs/analysis/board-and-panel-extras.json R-1 (REQ-361), XC-AC-1..3 и docs/OWNER-BRIEF.md: чужая задача видна с названием чата и полным id в подсказке, корень закрывает её с scope workspace, ребёнок получает other_chat/workspace_scope_child, закрытая чужая задача не восстанавливается.",
+  "realism": "Так это и происходит у владельца: режим All chats показывает строки других чатов, а закрытие чужой задачи — действие корня, потому что ребёнок не вправе писать вне своего чата.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T20:10:00.000Z",
+  "checks": [
+    {
+      "name": "все 9 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 9
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 4,
+  "createdAt": "2026-12-06T20:20:19.621Z",
+  "updatedAt": "2026-12-06T20:21:21.711Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T20:20:46.290Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T20:21:12.854Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T20:21:21.711Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxcadh1x-8kfwm-1",
+      "at": "2026-12-06T20:20:46.274Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxca0tml-t58n4n"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 71,
+      "commandSha256": "ef11bd2dd191d3247cab928e236319dcb9e6a36bca56d4851069b0a9dc6cb91d",
+      "testHash": "9aa4ef9538b3070f40fb4f9280c9dfa2f7bf7db21480f7a5dbeef2222c4864f6",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\xc-doc-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/xc-doc-red-head",
+      "head": "6a8751ee7e3e62f7a730b860e5153b47c8b1e249",
+      "dirty": false,
+      "stdout": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcadh1x-8kfwm-1/stdout.log",
+      "stderr": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcadh1x-8kfwm-1/stderr.log",
+      "summary": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcadh1x-8kfwm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 9 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 9,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxcae1hx-jty65-1",
+      "at": "2026-12-06T20:21:12.838Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxca0tml-t58n4n"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 180,
+      "commandSha256": "ef11bd2dd191d3247cab928e236319dcb9e6a36bca56d4851069b0a9dc6cb91d",
+      "testHash": "9aa4ef9538b3070f40fb4f9280c9dfa2f7bf7db21480f7a5dbeef2222c4864f6",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d4e6d5d2f563634e837784f3f497bbc5b6baaa6bb626d89d83e5d8a5ed144e9"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\xc-doc-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/xc-doc-red-head",
+      "head": "6a8751ee7e3e62f7a730b860e5153b47c8b1e249",
+      "dirty": false,
+      "stdout": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcae1hx-jty65-1/stdout.log",
+      "stderr": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcae1hx-jty65-1/stderr.log",
+      "summary": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcae1hx-jty65-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 7,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "XC-AC-1",
+        "XC-AC-2",
+        "XC-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 9 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 9,
+          "pass": false,
+          "reason": "7 is not >= 9"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxcae85c-ky90r-1",
+      "at": "2026-12-06T20:21:21.699Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxca0tml-t58n4n"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 419,
+      "commandSha256": "ef11bd2dd191d3247cab928e236319dcb9e6a36bca56d4851069b0a9dc6cb91d",
+      "testHash": "9aa4ef9538b3070f40fb4f9280c9dfa2f7bf7db21480f7a5dbeef2222c4864f6",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "8050da6a3343f6ccb4f9f2ed4dc20d00f22e7e6356844869569311cd02791887"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcae85c-ky90r-1/stdout.log",
+      "stderr": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcae85c-ky90r-1/stderr.log",
+      "summary": "docs/cases/runs/chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem/mxcae85c-ky90r-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "XC-AC-1",
+        "XC-AC-2",
+        "XC-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 9 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 9,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T20:21:12.854Z",
+    "runId": "mxcae1hx-jty65-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/xc-cross-chat.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\xc-doc-red-head",
+    "head": "6a8751ee7e3e62f7a730b860e5153b47c8b1e249",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxca0tml-t58n4n"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T20:21:21.711Z",
+    "command": "node docs/cases/drivers/xc-cross-chat.mjs",
+    "exitCode": 0,
+    "runId": "mxcae85c-ky90r-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxca0tml-t58n4n"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

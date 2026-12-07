@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv",
+  "title": "Неоднозначная задача уходит в blocked с причиной разрыва",
+  "requirement": "E3 AC-1: неоднозначная задача останавливает исполнение — строка уходит в blocked с причиной, а не продолжает домысел.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-e3.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-e3.mjs",
+  "steps": [
+    "Доска с активной строкой task-1",
+    "service.break с вопросом, вариантами и рекомендацией",
+    "Проверить blocked/reason/break/timeline"
+  ],
+  "expected": "Драйвер E3: 11 из 11, exit 0; service.break принимает вопрос/варианты/рекомендацию, строка уходит в blocked с reason = вопрос, break несёт поля и at, в timeline событие break «Waits for the owner». На версии до E3 (b462f00) — exit 1, service.break отсутствует.",
+  "tags": [
+    "e3",
+    "break",
+    "taskboard"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "eaa6729143a3c5485585019a3d3eed9359f9bf31e56ed37b3b08c96cbaf065a7"
+    },
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "c0dabb0b0b4f0a53d3d990adf4da6a0c891a2b168b9aea4cb551847d7489b663"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "2b92061d030b61eb5abd63f9fdd2d315208a399546595cff66b9bff0ca656cd8"
+    }
+  ],
+  "linkedTaskId": "task-mx7z6kjm-uhye07",
+  "criterionId": "AC-1",
+  "reqId": "REQ-013",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "4e4408cb4b58dd5c73e59d557f2d0a6d16722441c14e2daa43cb583929a6307a",
+  "failsWhen": "Неоднозначная задача продолжает домысел: строка не уходит в blocked с причиной, break не ставится или не несёт вопрос и событие timeline.",
+  "trigger": "service.break(cwd, {id, question, options, recommendation, rationale}) на активной строке.",
+  "oracle": "E3 AC-1: service.break останавливает исполнение — task.break {question, options, recommendation, rationale?, at, sessionId}, статус blocked, reason = question, событие break в timeline.",
+  "realism": "Ограничение: живая панель не наблюдалась (нужен перезапуск), проверены модель строки и тесты панели; кейс проверяет break и проекцию. E3 реализована; tests/e3/break.test.mjs 2/2.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:01:00.000Z",
+  "checks": [
+    {
+      "name": "all 11 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 11
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T19:59:30.757Z",
+  "updatedAt": "2026-12-06T16:05:46.749Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:59:35.458Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:59:38.235Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.749Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, profile/cordis.patch.yml"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7zaoe4-q9xxj-1",
+      "at": "2026-12-03T19:59:35.457Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7z6kjm-uhye07"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 152,
+      "commandSha256": "c23a144c605f8ccbb2ad7cb9416b83aaaae4736b935d677bda00ad3ca307d799",
+      "cwd": "/tmp/e3-wrong-product",
+      "cwdRelative": "../../../../tmp/e3-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaoe4-q9xxj-1/stdout.log",
+      "stderr": "docs/cases/runs/neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaoe4-q9xxj-1/stderr.log",
+      "summary": "docs/cases/runs/neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaoe4-q9xxj-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 11 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 11,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7zaqie-c2ri2-1",
+      "at": "2026-12-03T19:59:38.234Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7z6kjm-uhye07"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 180,
+      "commandSha256": "c23a144c605f8ccbb2ad7cb9416b83aaaae4736b935d677bda00ad3ca307d799",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaqie-c2ri2-1/stdout.log",
+      "stderr": "docs/cases/runs/neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaqie-c2ri2-1/stderr.log",
+      "summary": "docs/cases/runs/neodnoznachnaya-zadacha-ukhodit-v-blocked-s-prichinoy-razryv/mx7zaqie-c2ri2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 11 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:59:35.458Z",
+    "runId": "mx7zaoe4-q9xxj-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-e3.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e3-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7z6kjm-uhye07"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:59:38.235Z",
+    "command": "node docs/cases/drivers/t-live-e3.mjs",
+    "exitCode": 0,
+    "runId": "mx7zaqie-c2ri2-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7z6kjm-uhye07"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.749Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/project-state-panel/client.js",
+      "profile/cordis.patch.yml"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, profile/cordis.patch.yml"
+  }
+}

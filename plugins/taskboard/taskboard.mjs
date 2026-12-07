@@ -33,7 +33,8 @@
  *                   Default 86400000 (one day).
  *     lockWaitMs    how long a writer waits for another process's board lock before it
  *                   refuses by name. Default 10000.
- *     lockStaleMs   age at which a lock left by a dead process is taken over. Default 30000.
+ *     lockStaleMs   last-resort age at which an ownerless or unknown-host lock is taken over.
+ *                   A lock whose recorded owner pid is gone is taken over at once. Default 30000.
  *
  * OUTPUTS
  *   A `taskboard` service (ctx.provide) used by the orchestrator's `delegate_task`
@@ -51,9 +52,11 @@
  *     lose the human's edits.
  *   - A write is temp-file + rename, so a crash cannot leave half a JSON document.
  *   - Every read-modify-write holds a directory lock next to the file (<file>.lock, created
- *     with mkdir, which is O_EXCL on the filesystem). A second process WAITS for the lock
- *     instead of overwriting the first process's rows; a lock left by a killed process is
- *     taken over once it is older than lockStaleMs.
+ *     with mkdir, which is O_EXCL on the filesystem). The holder records {pid, host, at} inside
+ *     it; a second process WAITS instead of overwriting the first process's rows, and a lock
+ *     whose owner pid is provably gone is taken over at once (lockStaleMs is the last resort).
+ *   - The export and the panel projection are derived: rebuilt from the journal after every
+ *     confirmed write and on load, so a reader's file cannot lag behind the journal.
  *   - A stale `expectedRevision` returns `stale` with the current task; it never
  *     overwrites the newer value.
  *   - A child start/end with no linked task is ignored; the orchestrator can link
@@ -128,18 +131,57 @@
  */
 
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mirrorTask, registerStatus } from './mirror.mjs'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs'
-import { appendRowEvent, checkRow as checkJournalRow } from './lib/journal.mjs'
-import { createStore, SNAPSHOT_EVERY } from './lib/store.mjs'
-import { homedir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+
+const LANGUAGE_RULES = JSON.parse(readFileSync(new URL('./language-rules.json', import.meta.url), 'utf8'))
+const HUMAN_PARTS = ['what', 'why', 'status', 'fromYou']
+const HUMAN_PLACEHOLDER = /^(?:todo|tbd|n\/a|na|—|-|\.{2,})$/i
+const humanEscape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function humanExplained(text, name) {
+  return new RegExp(humanEscape(name) + '\\s*(?:\\(|—|:|\\s-\\s)', 'i').test(text)
+}
+function humanFieldProblem(human, cwd) {
+  if (human === undefined || human === null) return { ok: false, code: 'human_required', message: 'human {what, why, status, fromYou} is required for a new or changed record' }
+  if (typeof human !== 'object' || Array.isArray(human)) return { ok: false, code: 'human_invalid', message: 'human must be an object with what, why, status, fromYou' }
+  const value = {}
+  for (const part of HUMAN_PARTS) {
+    const text = typeof human[part] === 'string' ? human[part].trim() : ''
+    if (text === '' || HUMAN_PLACEHOLDER.test(text)) return { ok: false, code: 'human_placeholder', message: 'human.' + part + ' is empty or a placeholder (TODO, —, n/a)' }
+    value[part] = text
+  }
+  const all = HUMAN_PARTS.map((part) => value[part]).join(' ')
+  if (all.length > 500) return { ok: false, code: 'human_too_long', message: 'human is ' + all.length + ' characters; the limit is 500' }
+  for (const rule of LANGUAGE_RULES.rules.forbiddenSubstitutes) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.term) + '(?=\\W|$)', 'i').test(all)) return { ok: false, code: 'human_jargon', message: 'human uses "' + rule.term + '"; say "' + rule.say + '"' }
+  }
+  for (const rule of LANGUAGE_RULES.rules.internalNames) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.name) + '(?=\\W|$)', 'i').test(all) && !humanExplained(all, rule.name)) return { ok: false, code: 'human_name_unexplained', message: 'internal name "' + rule.name + '" needs its human explanation: ' + rule.fact }
+  }
+  for (const id of LANGUAGE_RULES.rules.identifiersRequiringGlossaryRow) {
+    if (all.includes(id) && !humanExplained(all, id)) return { ok: false, code: 'human_identifier_unglossed', message: 'identifier "' + id + '" needs a human explanation or a glossary row' }
+  }
+  const warnings = []
+  for (const match of all.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = match[1]
+    if (/^(?:https?:|mailto:|#)/i.test(target)) continue
+    if (!existsSync(join(cwd, target))) warnings.push({ code: 'human_link_broken', target })
+  }
+  return { ok: true, value, warnings }
+}
+
+import { checkRow as checkJournalRow } from './lib/journal.mjs'
+import { createStore, exportText, SNAPSHOT_EVERY } from './lib/store.mjs'
+import { homedir, hostname } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 /** Ledger format version. A different version is refused, never reinterpreted. */
 const BOARD_VERSION = 1
 
 /**
- * THE LIFECYCLE. Seven states, and no two of them mean the same thing.
+ * THE LIFECYCLE. Eight states, and no two of them mean the same thing.
  *
  *   open      created, nobody is working on it yet
  *   active    a specialist child or the owner itself is working on it
@@ -155,12 +197,17 @@ const BOARD_VERSION = 1
  * `displayStatus`) and the file is never rewritten by a read. The board format
  * version stays 1 for the same reason.
  */
-const STATUSES = ['open', 'active', 'paused', 'review', 'done', 'blocked', 'cancelled']
+const STATUSES = ['open', 'active', 'paused', 'review', 'done', 'blocked', 'cancelled', 'needs-rebrief']
 const PRIORITIES = ['low', 'normal', 'high']
 /** The statuses an ordinary compare-and-set update may set: paused and done are lifecycle tools. */
-const EDITABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'cancelled']
+const EDITABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'cancelled', 'needs-rebrief']
 /** The retired names, mapped on read only. */
 const LEGACY_STATUS = { proposed: 'open', ready: 'open' }
+/**
+ * The journal TASK statuses a missing board row is restored from; done and cancelled are
+ * terminal. `needs-rebrief` is an OPEN row: its work is not done, it is waiting for a brief.
+ */
+const RESTORABLE_STATUSES = ['open', 'active', 'review', 'blocked', 'needs-rebrief']
 
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'taskboard'
@@ -277,6 +324,19 @@ function verificationOf(value) {
 }
 
 /**
+ * CT-INDEPENDENCE: the preset RECORDED on the task that changed the product. It is handed to the
+ * Analysis Record with the run references, so the record's provenance verdict compares the case
+ * author and runner against the session that did the work. A row with a role and no preset leaves
+ * it unknown, and the case library then refuses: an unknown implementer is not an independent one.
+ * Inline (and role-less) work is the owner's own, and the owner is the orchestrator.
+ */
+function implementerPresetOf(task) {
+  if (task === null || typeof task !== 'object') return ''
+  if (typeof task.preset === 'string' && task.preset.trim() !== '') return task.preset.trim()
+  return task.inline === true || typeof task.role !== 'string' || task.role.trim() === '' ? 'orchestrator' : ''
+}
+
+/**
  * Acceptance criteria with STABLE ids.
  *
  * The id is what a case names (`criterionId`) and what the close counts, so it must survive an
@@ -340,7 +400,13 @@ function batchRefusal(ids, selfId) {
  * and the row came back {ok:true} with nothing written). A test now compares this list with the
  * tool's own parameters, so a field declared and not written fails the suite instead of the caller.
  */
-export const TASK_UPDATE_FIELDS = Object.freeze(['status', 'title', 'objective', 'scope', 'nonScope', 'acceptance', 'priority', 'reason', 'reqIds', 'steps', 'stepsDone', 'caseIds', 'verification', 'criteria', 'constraints', 'reviewedTaskIds', 'reviewResults', 'dependsOn', 'chore', 'choreReason', 'waiver'])
+export const TASK_UPDATE_FIELDS = Object.freeze(['status', 'title', 'objective', 'scope', 'nonScope', 'acceptance', 'priority', 'reason', 'reqIds', 'steps', 'stepsDone', 'caseIds', 'verification', 'changeClass', 'criteria', 'constraints', 'reviewedTaskIds', 'reviewResults', 'dependsOn', 'chore', 'choreReason', 'waiver', 'class', 'severity', 'classBy', 'human'])
+export const CHANGE_CLASSES = Object.freeze(['L0', 'L1', 'L2'])
+
+/** A row's incident class, severity and who set it (ARCH-INCIDENT-1). */
+export const TASK_CLASSES = Object.freeze(['incident', 'committed', 'improvement', 'invariant'])
+export const TASK_SEVERITIES = Object.freeze(['blocker', 'major', 'minor'])
+const INCIDENT_LANE = 2
 
 /** A task's specialty: a role with its preset, or `inline` for work the owner does itself. */
 function assignmentOf(task) {
@@ -349,10 +415,164 @@ function assignmentOf(task) {
   return { role: null, preset: null, inline: task?.inline === true }
 }
 
+/**
+ * The measured route of the child that works a task: `{ provider, model, reasoningEffort? }`,
+ * or null when the value is not a route.
+ *
+ * THE ROUTE IS A MEASUREMENT, NOT AN EDITABLE FIELD. The orchestrator writes it from the child
+ * session's `request/header`; `task_update` deliberately does not copy it, so no model can type
+ * a route the machine never ran. The reasoning effort stays absent when the adapter defaulted
+ * it: that is the adapter's default, not a budget the machine chose, and the panel says so.
+ */
+function routeOf(value) {
+  if (value === null || typeof value !== 'object') return null
+  const provider = typeof value.provider === 'string' ? value.provider.trim().slice(0, 80) : ''
+  const model = typeof value.model === 'string' ? value.model.trim().slice(0, 120) : ''
+  if (provider === '' || model === '') return null
+  const effort = typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim().slice(0, 40) : ''
+  return { provider, model, ...(effort === '' ? {} : { reasoningEffort: effort }) }
+}
+
 /** A priority the schema accepts, or `normal`. */
+/** Paths changed from a commit to the working tree, including untracked non-ignored files. */
+function worktreePaths(cwd, base) {
+  try {
+    const tracked = execFileSync('git', ['-C', cwd, 'diff', '--name-only', base], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    const untracked = execFileSync('git', ['-C', cwd, 'ls-files', '--others', '--exclude-standard'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    return [...new Set([...tracked.split('\n'), ...untracked.split('\n')].map((line) => line.trim()).filter((line) => line !== ''))]
+      // The ledger and its projections are not product diff: closing a row must not change its own class.
+      .filter((path) => !path.startsWith('.dsh/') && !path.startsWith('state/'))
+  } catch {
+    return null
+  }
+}
+
+function hashOfFile(cwd, path) {
+  try {
+    return createHash('sha256').update(readFileSync(join(cwd, path))).digest('hex')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The concrete paths a task's scope names. Scope entries are human text too ("reports/x.md —
+ * the answer, not the contract", "read-only: ..."), so only single-token paths and globs are
+ * usable; prose is not a file. An empty result keeps the old whole-worktree measure.
+ */
+function taskScopePaths(scope) {
+  return (Array.isArray(scope) ? scope : [])
+    .filter((entry) => typeof entry === 'string')
+    .map((entry) => entry.trim().replace(/^read-only:\s*/i, '').replace(/^\.?\/+/, ''))
+    .filter((entry) => entry !== '' && !entry.includes(' '))
+}
+
+/** Does one changed path belong to one scope entry (file, directory or a * glob)? */
+function pathInScope(path, entry) {
+  const wanted = entry.replace(/\/+$/, '')
+  if (wanted === '') return false
+  if (wanted.includes('*')) {
+    const pattern = '^' + wanted.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$'
+    return new RegExp(pattern).test(path)
+  }
+  return path === wanted || path.startsWith(wanted + '/')
+}
+
+/** The content of files that were ALREADY dirty when the row started (ARCH-LANE-1 baseline). */
+function dirtyBaseline(cwd, base) {
+  if (base === null) return null
+  const paths = worktreePaths(cwd, base)
+  if (paths === null) return null
+  const baseline = {}
+  for (const path of paths) {
+    // A path deleted before the row is part of the baseline as null: unchanged null/null stays
+    // ignored, while a file created after the row has no baseline entry and is owned.
+    baseline[path] = hashOfFile(cwd, path)
+  }
+  return baseline
+}
+
+/** The git commit a row starts from, so a close can classify the REAL diff, not the claimed scope. */
+function gitHead(cwd) {
+  try {
+    const out = execFileSync('git', ['-C', cwd, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return /^[0-9a-f]{7,64}$/.test(out) ? out : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * THE BASELINE IS BOUNDED. It exists to tell a row's own change from dirt that was already there,
+ * and the exact map costs one hash per dirty file. In a worktree with thousands of uncommitted
+ * files that is ~1.8 MB per row: 826 rows made `.dsh/taskboard.json` larger than V8's maximum
+ * string (~512 MB) and the board stopped loading (incident 2026-12-06). Above the cap the field is
+ * omitted and the close falls back to the coarse `git-base` measure, still filtered by the row's
+ * own scope - the same answer for every reasonable row, and a board that stays small.
+ */
+const MAX_BASELINE_ENTRIES = 200
+const MAX_BASELINE_BYTES = 64 * 1024
+
+/** Base commit and the content of already-dirty files, recorded at row creation. */
+function startBase(cwd) {
+  const base = gitHead(cwd)
+  if (base === null) return {}
+  const baseline = dirtyBaseline(cwd, base)
+  if (baseline === null) return { baseCommit: base }
+  const entries = Object.keys(baseline).length
+  if (entries > MAX_BASELINE_ENTRIES || Buffer.byteLength(JSON.stringify(baseline), 'utf8') > MAX_BASELINE_BYTES) {
+    return { baseCommit: base }
+  }
+  return { baseCommit: base, baseline }
+}
+
 function priorityOf(value) {
   return PRIORITIES.includes(value) ? value : 'normal'
 }
+
+function classOf(value, fallback = 'committed') {
+  return TASK_CLASSES.includes(value) ? value : fallback
+}
+
+function severityOf(value) {
+  return TASK_SEVERITIES.includes(value) ? value : undefined
+}
+
+function classByOf(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  const by = value.by === 'owner' ? 'owner' : (value.by === 'agent' ? 'agent' : null)
+  if (by === null) return null
+  const quote = typeof value.quote === 'string' ? value.quote.trim() : ''
+  return quote === '' ? { by } : { by, quote: quote.slice(0, 2000) }
+}
+
+/**
+ * The incident lane: class=incident and severity are the owner's, or an agent quoting the owner
+ * verbatim. The lane is reserved, not unlimited: two unclosed incidents at most, one blocker.
+ * Refusals are named for the caller: incident_owner_required, severity_requires_incident,
+ * incident_lane_full, incident_blocker_busy.
+ */
+function incidentRefusal(board, { className, severity, classBy }, currentId) {
+  const nextClass = classOf(className, 'committed')
+  if (nextClass !== 'incident' && severity !== undefined) {
+    return { ok: false, code: 'severity_requires_incident', message: 'severity belongs to class "incident" only; set class: "incident" with the owner\'s authority or leave severity out' }
+  }
+  if (nextClass !== 'incident') return null
+  const owner = classBy?.by === 'owner' || (typeof classBy?.quote === 'string' && classBy.quote.trim() !== '')
+  if (!owner) {
+    return { ok: false, code: 'incident_owner_required', message: 'class "incident" needs the owner: classBy {by:"owner"} or an agent carrying {by:"agent", quote:<the owner\'s verbatim words>}' }
+  }
+  const incidents = (Array.isArray(board?.tasks) ? board.tasks : []).filter((task) => task.id !== currentId && classOf(task.class, 'committed') === 'incident' && !['done', 'cancelled'].includes(displayStatus(task.status)))
+  if (incidents.length >= INCIDENT_LANE) {
+    return { ok: false, code: 'incident_lane_full', message: 'the incident lane holds ' + incidents.length + ' unclosed incidents (limit ' + INCIDENT_LANE + '); close or reclassify one before adding another' }
+  }
+  if (severity === 'blocker' && incidents.some((task) => task.severity === 'blocker')) {
+    return { ok: false, code: 'incident_blocker_busy', message: 'another unclosed incident is the blocker; only one blocker may hold the lane' }
+  }
+  return null
+}
+
+
 
 /** Strings, trimmed, deduplicated, with empty entries dropped. */
 function strings(value, limit = 50) {
@@ -395,6 +615,34 @@ function acceptance(value, existing = []) {
   return out
 }
 
+/**
+ * The run references a close carries: `{caseId, runId, coveredCriterionIds}` each.
+ *
+ * These are REFERENCES TO MEASUREMENTS, not a text claim: the analysis record writes evidence
+ * only from a run the case library holds. A malformed reference is dropped here and therefore
+ * proves nothing; it never becomes evidence by shape.
+ */
+function runsOf(value) {
+  if (!Array.isArray(value)) return []
+  const out = []
+  const seen = new Set()
+  for (const entry of value) {
+    if (entry === null || typeof entry !== 'object') continue
+    const caseId = typeof entry.caseId === 'string' ? entry.caseId.trim() : ''
+    const runId = typeof entry.runId === 'string' ? entry.runId.trim() : ''
+    const coveredCriterionIds = Array.isArray(entry.coveredCriterionIds)
+      ? entry.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim())
+      : []
+    if (caseId === '' || runId === '' || coveredCriterionIds.length === 0) continue
+    const key = `${caseId}|${runId}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push({ caseId, runId, coveredCriterionIds })
+    if (out.length >= 20) break
+  }
+  return out
+}
+
 /** A result object from the fields the tools accept. */
 function resultOf(input, existing = undefined) {
   const result = existing !== null && typeof existing === 'object' ? { ...existing } : {}
@@ -408,6 +656,11 @@ function resultOf(input, existing = undefined) {
     if (list.length > 0) result[key] = list
     else delete result[key]
   }
+  if (input !== null && typeof input === 'object' && Object.hasOwn(input, 'runs')) {
+    const runs = runsOf(input.runs)
+    if (runs.length > 0) result.runs = runs
+    else delete result.runs
+  }
   return Object.keys(result).length > 0 ? result : undefined
 }
 
@@ -420,6 +673,20 @@ function acceptanceRefusal(result) {
   if (typeof result?.summary !== 'string' || result.summary.trim() === '') return 'needs_result'
   if (!Array.isArray(result?.evidence) || result.evidence.length === 0) return 'needs_evidence'
   return null
+}
+
+/**
+ * The board's close rule over a task-shaped row, WITHOUT writing: the row must be in review and
+ * its result must carry a summary and at least one evidence item.
+ *
+ * ONE RULE, TWO DOORS. `closeOne` uses it for `task_close`, and the state command asks the
+ * taskboard service for it before it would accept a TASK status edit, so the state panel cannot
+ * close a row the board's close would refuse (the 2026-11-29 bypass: `status` was a hand-editable
+ * field, so /state set a task to done with no result and no evidence).
+ */
+export function closeRefusal(task) {
+  if (displayStatus(task?.status) !== 'review') return 'needs_review'
+  return acceptanceRefusal(task?.result)
 }
 
 /**
@@ -464,6 +731,9 @@ function fillResult(existing, incoming) {
     const current = Array.isArray(base[key]) ? base[key] : []
     if (current.length === 0 && Array.isArray(provided[key]) && provided[key].length > 0) base[key] = provided[key]
   }
+  // A retry after an interrupted trace write needs the run references it accepted. Fill-only,
+  // like every other field: a recorded result is never rewritten by a later close.
+  if (!Array.isArray(base.runs) && Array.isArray(provided.runs) && provided.runs.length > 0) base.runs = provided.runs
   return base
 }
 
@@ -471,6 +741,72 @@ function fillResult(existing, incoming) {
 function timeline(task, kind, actor, text, extra = {}, limit = 120) {
   const entry = { at: now(), kind, actor, text: String(text).slice(0, 1000), ...extra }
   task.timeline = [...(Array.isArray(task.timeline) ? task.timeline : []), entry].slice(-limit)
+}
+
+/**
+ * THE ROW ONE OPEN JOURNAL TASK RESTORES.
+ *
+ * The journal is durable and the board is its view (CT-RESTORE in docs/ARCHITECTURE.md), so a
+ * TASK opened before the board lost its file is brought back with the journal's own title,
+ * status, objective and task fields. Two fields are the board's, not the journal's: `revision`
+ * is 1 - the board's own write counter, so the panel's compare-and-set still converges because
+ * it re-reads before writing, while a copied journal revision would claim writes this board
+ * never made - and the chat is absent because the journal does not store one, so the row shows
+ * in the workspace scope and only the root (`scope: "workspace"`) or the human (panel) writes it.
+ *
+ * The timeline carries the restore itself: exactly one record per restored row, so the panel and
+ * the owner can see where the row came from. Nothing else is invented: a field the journal omits
+ * keeps the board's empty shape.
+ */
+function restoredTask(record) {
+  const frontmatter = record?.frontmatter ?? {}
+  const at = typeof frontmatter.updatedAt === 'string' && frontmatter.updatedAt !== '' ? frontmatter.updatedAt : now()
+  const createdAt = typeof frontmatter.createdAt === 'string' && frontmatter.createdAt !== '' ? frontmatter.createdAt : at
+  const role = typeof frontmatter.role === 'string' ? frontmatter.role.trim() : ''
+  const owner = frontmatter.owner !== null && typeof frontmatter.owner === 'object' && typeof frontmatter.owner.label === 'string' && frontmatter.owner.label.trim() !== ''
+    ? {
+        kind: frontmatter.owner.kind === 'human' ? 'human' : 'agent',
+        label: frontmatter.owner.label.trim(),
+        ...(typeof frontmatter.owner.sessionId === 'string' && frontmatter.owner.sessionId !== '' ? { sessionId: frontmatter.owner.sessionId } : {}),
+      }
+    : (role === '' ? undefined : { kind: 'agent', label: role })
+  const result = {
+    ...(typeof frontmatter.resultSummary === 'string' && frontmatter.resultSummary.trim() !== '' ? { summary: frontmatter.resultSummary } : {}),
+    ...(strings(frontmatter.resultEvidence).length === 0 ? {} : { evidence: strings(frontmatter.resultEvidence) }),
+    ...(strings(frontmatter.resultArtifacts).length === 0 ? {} : { artifacts: strings(frontmatter.resultArtifacts) }),
+  }
+  const steps = strings(frontmatter.steps, 20)
+  const task = {
+    id: String(frontmatter.boardId),
+    revision: 1,
+    title: String(frontmatter.title ?? '').slice(0, 200),
+    objective: String(record?.body ?? '').slice(0, 4000),
+    scope: strings(frontmatter.scope),
+    nonScope: strings(frontmatter.nonScope),
+    acceptance: acceptance(frontmatter.acceptance),
+    status: String(frontmatter.status),
+    priority: 'normal',
+    ...(role === '' ? {} : { role }),
+    ...(owner === undefined ? {} : { owner }),
+    ...(frontmatter.inline === true ? { inline: true } : {}),
+    ...(role !== '' && typeof frontmatter.preset === 'string' && frontmatter.preset !== '' ? { preset: frontmatter.preset } : {}),
+    caseIds: [],
+    ...(typeof frontmatter.reqId === 'string' && frontmatter.reqId !== '' ? { reqId: frontmatter.reqId } : {}),
+    ...(strings(frontmatter.reqIds, 10).length === 0 ? {} : { reqIds: strings(frontmatter.reqIds, 10) }),
+    ...(steps.length === 0 ? {} : { steps }),
+    ...(steps.length > 0 && Number.isSafeInteger(frontmatter.stepsDone) ? { stepsDone: Math.max(0, Math.min(steps.length, frontmatter.stepsDone)) } : {}),
+    ...(frontmatter.chore === true ? { chore: true } : {}),
+    ...(typeof frontmatter.choreReason === 'string' && frontmatter.choreReason !== '' ? { choreReason: frontmatter.choreReason } : {}),
+    dependsOn: [],
+    childSessionIds: [],
+    children: [],
+    ...(Object.keys(result).length === 0 ? {} : { result }),
+    timeline: [],
+    createdAt,
+    updatedAt: at,
+  }
+  timeline(task, 'restored', 'orchestrator', `Restored from the project journal (${String(frontmatter.id ?? frontmatter.boardId ?? '')})`)
+  return task
 }
 
 /**
@@ -596,7 +932,34 @@ export const INITIAL_STATUSES = ['open', 'blocked']
  * the record of work that finished, and counting them against a cap on WORK IN FLIGHT is
  * what made a 198-row board with almost nothing active refuse a new task.
  */
-const ACTIVE_STATUSES = ['open', 'active', 'paused', 'review', 'blocked']
+/** The checkpoint a pause leaves: what is done, the step, what remains and the result. */
+/** A structured break: question, options and the executor's recommendation with its reason. */
+function breakOf(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  const question = typeof value.question === 'string' ? value.question.trim() : ''
+  const options = (Array.isArray(value.options) ? value.options : [])
+    .map((entry) => typeof entry === 'string' ? entry.trim() : (entry !== null && typeof entry === 'object' && typeof entry.label === 'string' ? entry.label.trim() : ''))
+    .filter((entry) => entry !== '')
+  const recommendation = typeof value.recommendation === 'string' ? value.recommendation.trim() : ''
+  if (question === '' || options.length === 0 || recommendation === '') return null
+  return { question, options, recommendation, ...(typeof value.rationale === 'string' && value.rationale.trim() !== '' ? { rationale: value.rationale.trim() } : {}) }
+}
+
+function checkpointOf(task) {
+  const steps = Array.isArray(task?.steps) ? task.steps : []
+  const step = Number.isSafeInteger(task?.stepsDone) ? Math.max(0, Math.min(steps.length, task.stepsDone)) : 0
+  const result = task?.result !== null && typeof task?.result === 'object' ? task.result : null
+  return {
+    step,
+    total: steps.length,
+    done: steps.slice(0, step),
+    remaining: steps.slice(step),
+    result,
+    at: now(),
+  }
+}
+
+const ACTIVE_STATUSES = ['open', 'active', 'paused', 'review', 'blocked', 'needs-rebrief']
 
 /**
  * The roots the runtime writes on its own (the project ledger and the session scratch directory).
@@ -614,13 +977,6 @@ const RUNTIME_ROOTS = ['state/', '.dsh/']
  * `maxRows` explicitly.
  */
 const NO_ROW_LIMIT = Number.POSITIVE_INFINITY
-
-/**
- * The export size under which an operation still rewrites it, byte as before. A board this small
- * costs a few milliseconds to write, and the panel reads the file directly, so today's behaviour
- * is kept; the journal path exists for the 13 MB board that made a close cost 453 ms.
- */
-const EXPORT_LIVE_LIMIT = 512 * 1024
 
 /** The most ids one batch lifecycle call may carry. A cleanup batch is tens of rows, not thousands. */
 const MAX_BATCH = 100
@@ -646,8 +1002,9 @@ function storeFor(path) {
 }
 
 /**
- * A board read through the store: snapshot plus journal tail, or the export when the workspace
- * has neither (an old board keeps reading as it always did).
+ * A board read through the store: snapshot plus journal tail. The export is DERIVED and may lag,
+ * so it never decides the row a close verifies or the row a caller reads; a workspace with
+ * neither snapshot nor journal still reads its export exactly as before (store.mjs readExport).
  *
  * @param path - Absolute ledger path.
  * @returns The folded board.
@@ -655,12 +1012,11 @@ function storeFor(path) {
 function readBoard(path) {
   let parsed
   try {
-    // A board under EXPORT_LIVE_LIMIT is still written whole on every operation, so its export
-    // IS the current board and it is read exactly as before - the panel, the mirror and the
-    // hash-chained row journal all keep seeing the file they saw. A larger board is read from
-    // the snapshot plus the journal tail, where its export is derived and may lag.
-    const live = existsSync(path) && statSync(path).size <= EXPORT_LIVE_LIMIT
-    parsed = live ? JSON.parse(readFileSync(path, 'utf8')) : storeFor(path).load().board
+    // THE JOURNAL, NOT THE EXPORT, IS THE STATE. Reading the small export because it happens to be
+    // fresh made a lagging export resurrect a row that the journal had already changed (observed:
+    // a close after a rollback would write the old title back). The export is checked against the
+    // journal by the close (exportState), never trusted in its place.
+    parsed = storeFor(path).load().board
   } catch (error) {
     throw new Error(`taskboard: ${path} is not readable: ${error.message}`)
   }
@@ -684,29 +1040,38 @@ function readBoard(path) {
   }
 }
 
-/**
- * Write a board atomically. A crash leaves the previous document, never half of one.
- *
- * NOT LOCKED ON ITS OWN: the read-modify-write in `mutate` holds the file lock around the
- * read AND this write. A direct caller that skips the lock can still lose a concurrent
- * writer's rows, so the exported `writeBoard` takes the lock itself.
- *
- * @param path - Absolute ledger path.
- * @param board - Complete board.
- */
-function writeBoardNow(path, board) {
-  mkdirSync(dirname(path), { recursive: true })
-  const temp = `${path}.${process.pid}.${Date.now()}.tmp`
-  writeFileSync(temp, `${JSON.stringify(board, null, 2)}\n`, 'utf8')
-  renameSync(temp, path)
-}
-
 /** How long a writer waits for another process's lock before it refuses by name. */
 const LOCK_WAIT_MS = 10000
 /** A lock older than this was left by a process that died holding it; it is taken over. */
 const LOCK_STALE_MS = 30000
 /** The pause between two lock attempts. Short: a board write is milliseconds, not seconds. */
 const LOCK_POLL_MS = 10
+/** The owner record inside the lock directory: who holds it, on which host, since when. */
+const LOCK_OWNER_FILE = 'owner.json'
+/** A lock directory without an owner record may be a creator killed mid-creation; this grace is far below any wait. */
+const LOCK_OWNER_GRACE_MS = 500
+
+/** The owner record of a lock, or null when it is absent or unreadable. */
+function lockOwnerOf(lock) {
+  try {
+    const owner = JSON.parse(readFileSync(join(lock, LOCK_OWNER_FILE), 'utf8'))
+    return owner !== null && typeof owner === 'object' && !Array.isArray(owner) ? owner : null
+  } catch {
+    return null
+  }
+}
+
+/** Whether a pid on THIS host still exists: 'alive', 'dead', or 'unknown' when it cannot be told. */
+function pidState(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return 'unknown'
+  try {
+    process.kill(pid, 0)
+    return 'alive'
+  } catch (error) {
+    // EPERM means the process exists but belongs to another user; that is still alive.
+    return error?.code === 'EPERM' ? 'alive' : 'dead'
+  }
+}
 
 /** Sleep without a timer: every ledger operation is synchronous by design. */
 function sleepSync(ms) {
@@ -717,14 +1082,15 @@ function sleepSync(ms) {
  * Run `operation` while holding the cross-process lock of one ledger file.
  *
  * WHY A DIRECTORY. `mkdir` is atomic and fails with EEXIST on every filesystem this kit
- * runs on, which is the O_EXCL primitive Node does not expose for files; the lock is
- * released by `rmdir` in a `finally`, so a thrown operation cannot keep the board locked.
- * A second process WAITS (see LOCK_POLL_MS) instead of writing a board it read before the
- * first process wrote its rows - that lost update is why two servers on one workspace
- * dropped tasks.
+ * runs on, which is the O_EXCL primitive Node does not expose for files; a second process
+ * WAITS (see LOCK_POLL_MS) instead of writing a board it read before the first process wrote
+ * its rows - that lost update is why two servers on one workspace dropped tasks.
  *
- * A lock whose directory is older than `staleMs` is treated as a dead process's leftover
- * and taken over once; the age is the directory's own mtime, so it needs no content.
+ * THE OWNER IS RECORDED INSIDE THE LOCK. A directory alone cannot tell a slow writer from a
+ * dead one: the holder writes `{pid, host, at}` to `<lock>/owner.json`. A waiter that can prove
+ * the owner is gone (same host, pid no longer exists) takes the lock over AT ONCE instead of
+ * waiting out `staleMs`; the age stays as the fallback for an ownerless lock (an older version,
+ * a creator killed between mkdir and the owner write) and for a host whose pids cannot be asked.
  *
  * @param path - Absolute ledger path; the lock lives next to it as `<path>.lock`.
  * @param operation - Synchronous work.
@@ -741,7 +1107,6 @@ function withBoardLock(path, operation, options = {}) {
   while (!held) {
     try {
       mkdirSync(lock)
-      held = true
     } catch (error) {
       // WINDOWS: mkdir can fail with EPERM instead of EEXIST when the other writer is creating or
       // removing the same directory at that instant (measured: a parallel suite run died with
@@ -754,11 +1119,19 @@ function withBoardLock(path, operation, options = {}) {
       } catch {
         continue
       }
-      if (age > staleMs) {
-        // The holder is gone: a write does not take this long. Taking the lock over beats
-        // refusing every write until someone deletes the directory by hand.
+      const owner = lockOwnerOf(lock)
+      const ownerState = owner === null ? 'unknown' : (owner.host === hostname() ? pidState(owner.pid) : 'unknown')
+      const deadOwner = ownerState === 'dead'
+      const ownerless = owner === null && age > LOCK_OWNER_GRACE_MS
+      if (deadOwner || ownerless || age > staleMs) {
+        // Take over only the lock that was just judged: a new owner may have replaced it
+        // between the read and the removal.
+        if (deadOwner) {
+          const confirm = lockOwnerOf(lock)
+          if (confirm === null || confirm.pid !== owner.pid || confirm.host !== owner.host || pidState(confirm.pid) !== 'dead') continue
+        }
         try {
-          rmdirSync(lock)
+          rmSync(lock, { recursive: true, force: true })
         } catch {
           // Somebody else took it over first; the next attempt sees their lock.
         }
@@ -768,13 +1141,27 @@ function withBoardLock(path, operation, options = {}) {
         throw new Error(`taskboard: timed out after ${waitMs} ms waiting for the lock ${lock}; another process is writing this board`)
       }
       sleepSync(LOCK_POLL_MS)
+      continue
     }
+    // The directory exists but is not a lock until its owner is named. A failed owner write
+    // removes it again instead of leaving a directory nobody can attribute.
+    try {
+      writeFileSync(join(lock, LOCK_OWNER_FILE), JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() }), 'utf8')
+    } catch (error) {
+      try {
+        rmSync(lock, { recursive: true, force: true })
+      } catch {
+        // Nothing else to release.
+      }
+      throw error
+    }
+    held = true
   }
   try {
     return operation()
   } finally {
     try {
-      rmdirSync(lock)
+      rmSync(lock, { recursive: true, force: true })
     } catch {
       // The operation may have removed it (a stale-takeover race); nothing to release.
     }
@@ -797,10 +1184,13 @@ function writeBoard(path, board, options = {}) {
     } catch {
       known = []
     }
-    writeBoardNow(path, board)
     const rows = Array.isArray(board?.tasks) ? board.tasks : []
     const ids = new Set(rows.map((task) => task?.id))
     const genesis = !existsSync(store.paths.events) || statSync(store.paths.events).size === 0
+    // THE RECORD GOES IN BEFORE THE DERIVED EXPORT. Publishing the export first meant a refused
+    // append left an export that ran ahead of the journal, and every later close refused a board
+    // that was never written. A failed export write after a written record is only a lagging
+    // projection, which the close accepts.
     store.append({
       at: now(),
       op: genesis ? 'genesis' : 'board',
@@ -810,10 +1200,179 @@ function writeBoard(path, board, options = {}) {
       removed: known.filter((id) => !ids.has(id)),
       agents: Array.isArray(board?.agents) ? board.agents : [],
     })
+    store.writeExport(board)
     store.writeSnapshot(board)
     store.adopt({ version: BOARD_VERSION, revision: Number.isSafeInteger(board?.revision) ? board.revision : 0, tasks: rows, agents: Array.isArray(board?.agents) ? board.agents : [] })
-    scheduleRows(path, board)
+    try {
+      writeRowsNow(path, board)
+    } catch (error) {
+      logger?.warn?.(`taskboard: could not write the panel projection beside ${path}: ${error instanceof Error ? error.message : String(error)}`)
+    }
   }, options)
+}
+
+/**
+ * What the derived export says about the confirmed board, without trusting it in the journal's
+ * place. 'missing' and 'lagging' are harmless (the export is derived); 'ahead' means a recorded
+ * change is missing from the journal, and 'differs' means the export holds a different row at the
+ * confirmed revision - both are refused by the close instead of being confirmed again.
+ */
+function exportState(path, board) {
+  if (!existsSync(path)) return { kind: 'missing', revision: null }
+  let parsed
+  try {
+    parsed = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return { kind: 'unreadable', revision: null }
+  }
+  if (parsed === null || typeof parsed !== 'object') return { kind: 'unreadable', revision: null }
+  const revision = Number.isSafeInteger(parsed.revision) ? parsed.revision : 0
+  if (revision > board.revision) return { kind: 'ahead', revision }
+  if (revision < board.revision) return { kind: 'lagging', revision }
+  return { kind: exportText(parsed) === exportText(board) ? 'ok' : 'differs', revision }
+}
+
+/**
+ * The close's journal gate for ONE row: a damaged record, a broken chain, an export ahead of the
+ * journal or different at the same revision, or a row that changed after its last record all
+ * refuse. `frameOwnsRow` is true when the open batch changed the row: its record is written when
+ * the frame closes, so it is accepted on that pending record. Shared with closeMany, which closes
+ * rows through closeOne inside one frame and must not skip the gate.
+ * @returns The refusal message, or null.
+ */
+function closeRowRefusal(cwd, path, row, frameOwnsRow) {
+  const journalStore = storeFor(path)
+  const state = journalStore.load()
+  if (state.damaged) return state.damageDetail
+  if (state.chainOk === false) return state.chainDetail
+  // The export is DERIVED. Behind the journal it is a harmless lagging projection; at the
+  // journal's revision with different bytes, or ahead of it, it was not written from the
+  // confirmed board. An open batch has written nothing yet, so its in-memory changes do not make
+  // the on-disk export stale: the comparison is valid for every close, batch or single.
+  const derived = exportState(path, state.board)
+  if (derived.kind === 'ahead') return `the derived export is at revision ${derived.revision} but the confirmed journal is at ${state.board.revision}; a recorded change is missing from the journal`
+  if (derived.kind === 'differs') return `the derived export holds a different board at revision ${derived.revision}, the revision the confirmed journal is at; the row was changed by hand`
+  if (derived.kind === 'unreadable') return 'the derived export is not readable, so it cannot be compared with the confirmed journal'
+  if (frameOwnsRow) return null
+  const verdict = journalStore.verify(row)
+  if (verdict.status === 'mismatch' || verdict.status === 'broken') return verdict.detail ?? 'the task does not match its journal'
+  if (verdict.status === 'none') {
+    const legacy = checkJournalRow(cwd, row)
+    if (legacy.status === 'mismatch' || legacy.status === 'broken') return legacy.detail ?? 'the task does not match its journal'
+  }
+  return null
+}
+
+/**
+ * The preset of the CALLING session, from the most reliable source first: the agentPresets
+ * projection (it follows a live switch), the session header the child was created with, then the
+ * legacy agent.preset field. A truly unknown preset stays '' and the shell gate refuses.
+ */
+function executorPreset(ctx, agent) {
+  try {
+    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
+    if (typeof projected === 'string' && projected.trim() !== '') return projected.trim()
+  } catch {
+    // a provider that is not mounted is not a preset
+  }
+  const header = agent?.session?.header?.agentPreset
+  if (typeof header === 'string' && header.trim() !== '') return header.trim()
+  if (typeof agent?.preset === 'string' && agent.preset.trim() !== '') return agent.preset.trim()
+  return ''
+}
+
+/** sha256 of a workspace file, or null when it is gone (the edit is gone with it). */
+function fileHash(cwd, file) {
+  try {
+    return createHash('sha256').update(readFileSync(join(cwd, file))).digest('hex')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The shell-audit gate for one close. A record of a product edit left by a shell refuses while
+ * the file still carries the content the command left: the record stores the sha256 after the
+ * command (proof-guard.mjs), so a file reverted to HEAD stops matching and stops refusing
+ * (proof-guard-resolution AC-1). A record without hashes predates that format and is judged as
+ * before, so a real edit stays refused. A record the area owner resolved no longer refuses (AC-2).
+ * Shared by close and closeMany: no close path may skip it.
+ * @returns `{entry, files}` when refused, null otherwise.
+ */
+/** The owner of a product area: plugins/ is BACKEND, docs/ is DOCS. null when mixed. */
+export function shellAreaOwner(files) {
+  const owners = new Set()
+  for (const file of files) {
+    if (file.startsWith('plugins/')) owners.add('backend')
+    else if (file.startsWith('docs/')) owners.add('docs')
+    else return null
+  }
+  if (owners.size === 0) return null
+  return owners.size === 1 ? [...owners][0] : null
+}
+
+/**
+ * The owner's resolution of a product-shell record. Without it the gate refuses exactly as
+ * before. With it: a non-empty reason and `by` naming the owner of every changed area are
+ * required; the acting preset must be that owner too, unless the actor is the human path.
+ * The resolution is stored on THIS row only, so it never frees another row's violation.
+ */
+function shellResolutionRefusal(files, resolution, actorPreset, actor) {
+  const reason = typeof resolution?.reason === 'string' ? resolution.reason.trim() : ''
+  if (reason === '') {
+    return { ok: false, code: 'shell_resolution_reason_required', message: 'shellResolution needs a non-empty reason: what the owner of the area decided about the changed file(s)' }
+  }
+  const owner = shellAreaOwner(files)
+  const by = typeof resolution?.by === 'string' ? resolution.by.trim().toLowerCase() : ''
+  if (owner === null || by !== owner) {
+    const areas = owner === null ? 'plugins/ is BACKEND and docs/ is DOCS (a mixed record needs each area resolved by its owner)' : owner + ' owns ' + (owner === 'backend' ? 'plugins/' : 'docs/')
+    return { ok: false, code: 'shell_resolution_role_required', message: 'shellResolution.by must be the owner of the changed area(s): ' + areas }
+  }
+  // THE PRESET IS CHECKED EVEN WHEN THE CALLER OMITS IT. A close without actorPreset used to
+  // pass by=backend from the orchestrator: the owner's name was signed by the wrong session.
+  // The human/panel path is the one named exception.
+  if (String(actor ?? '').trim().toLowerCase() === 'human') return null
+  const preset = typeof actorPreset === 'string' ? actorPreset.trim().toLowerCase() : ''
+  if (preset !== by) {
+    return { ok: false, code: 'shell_resolution_role_required', message: 'only the ' + by + ' preset may resolve ' + (by === 'backend' ? 'plugins/' : 'docs/') + '; this session runs as ' + (preset === '' ? '(no preset)' : preset) }
+  }
+  return null
+}
+
+function shellViolationRefusal(cwd, row, child) {
+  let violations = []
+  try {
+    const parsed = JSON.parse(readFileSync(join(cwd, '.dsh', 'proof-guard-violations.json'), 'utf8'))
+    if (Array.isArray(parsed)) violations = parsed
+  } catch {
+    violations = []
+  }
+  const sessions = new Set(Array.isArray(row?.childSessionIds) ? row.childSessionIds.filter((value) => typeof value === 'string') : [])
+  if (child !== '') sessions.add(child)
+  if (typeof row?.parentSessionId === 'string' && row.parentSessionId !== '') sessions.add(row.parentSessionId)
+  const productFiles = (entry) => (Array.isArray(entry.files) ? entry.files.filter((file) => typeof file === 'string' && !RUNTIME_ROOTS.some((root) => file === root.replace(/\/$/, '') || file.startsWith(root))) : [])
+  for (const entry of violations) {
+    if (entry === null || typeof entry !== 'object' || !sessions.has(entry.sessionId)) continue
+    if (entry.resolved !== undefined && entry.resolved !== null) continue
+    const files = productFiles(entry)
+    if (files.length === 0) continue
+    const still = entry.hashes === null || entry.hashes === undefined || typeof entry.hashes !== 'object'
+      ? files
+      : files.filter((file) => typeof entry.hashes[file] === 'string' && entry.hashes[file] === fileHash(cwd, file))
+    if (still.length === 0) continue
+    return { entry, files: still }
+  }
+  return null
+}
+
+/**
+ * The product-shell files that still refuse this row, for the acceptance CLI. It is the same
+ * filter close uses (session lineage, hashes, runtime roots), exposed so the CLI derives the
+ * area owner from the same paths instead of a second rule.
+ */
+export function shellFilesForTask(cwd, task) {
+  const found = shellViolationRefusal(cwd, task, typeof task?.parentSessionId === 'string' ? task.parentSessionId : '')
+  return found === null ? [] : found.files
 }
 
 /** A role row untouched for this long is a tombstone, not an active specialist. */
@@ -914,6 +1473,58 @@ export function reconcileTasks(board, limit = 120, options = {}) {
 }
 
 /**
+ * Release role rows whose recorded child the RUNTIME proves it no longer holds.
+ *
+ * WHY THIS EXISTS. `childEnded` is the live path, and it never fires for a child that died with
+ * its chat or with the Host: the row keeps `status: active` and `currentTaskId`, so the
+ * delegator reads a dead child as a busy socket. Measured 2026-12-02: BACKEND child 65173473
+ * died in a restart without an ending event, its task row stayed `active` and the next
+ * delegation of that task was told the role was still running it.
+ *
+ * WHAT IT MAY DECIDE. Only what the runtime proves: a row is released when the runtime answers
+ * "gone" for its session AND the row still claims work. A child in neither the registry nor the
+ * roster is one the runtime holds no session for, so no `subagent/end` will ever arrive for it.
+ * A runtime that cannot answer (no agents service, a registry without a roster) proves nothing
+ * and every row is left exactly as it was - the ledger never invents a liveness flag.
+ *
+ * WHAT IT CANNOT SEE. A child still running in ANOTHER process on the same workspace is not in
+ * this runtime's registry either, so its row is released here as well - the ledger has no
+ * cross-process view, and `reconcileTasks` above carries the same limitation for task rows.
+ *
+ * HOW IT RELEASES. The way `childEnded` does: `status: sleeping`, `currentTaskId: null`. The
+ * `sessionId` stays, so the role's recorded session is still what a same-task delegation
+ * continues (the reuse rule reads the row, not the runtime).
+ *
+ * @param board - Parsed board; mutated in place.
+ * @param gone - `(childId) => boolean`, true only when the runtime proves it holds no such child.
+ * @returns The released rows as `{sessionId, role, taskId}`, so a caller can quote them.
+ */
+export function releaseGoneAgents(board, gone) {
+  const released = []
+  const rows = Array.isArray(board?.agents) ? board.agents : []
+  for (const agent of rows) {
+    if (agent === null || typeof agent !== 'object') continue
+    const sessionId = typeof agent.sessionId === 'string' ? agent.sessionId : ''
+    if (sessionId === '') continue
+    const taskId = typeof agent.currentTaskId === 'string' ? agent.currentTaskId : ''
+    // A row that claims no work is already free; releasing it would be a write with no news.
+    if (agent.status !== 'active' && taskId === '') continue
+    let vanished = false
+    try {
+      vanished = typeof gone === 'function' && gone(sessionId) === true
+    } catch {
+      vanished = false
+    }
+    if (!vanished) continue
+    released.push({ sessionId, role: typeof agent.role === 'string' ? agent.role : '', taskId })
+    agent.status = 'sleeping'
+    agent.currentTaskId = null
+    agent.updatedAt = now()
+  }
+  return released
+}
+
+/**
  * Mark role rows with what the ledger can actually know.
  *
  * WHY THIS EXISTS. A specialist session belongs to the chat that started it, so after
@@ -971,14 +1582,12 @@ function annotateAgents(board, staleAfterMs = STALE_AFTER_MS) {
  * WHY. The panel reads a workspace file, and a 13 MB board is written whole only on the
  * snapshot threshold, so the file it read lagged behind the journal. This projection carries
  * only the fields the panel renders - no timeline, no scope prose - so it costs a fraction of
- * the board and can be refreshed often without a 13 MB write.
+ * the board. It is DERIVED: written after every confirmed board write and rebuilt from the
+ * journal on load, so a timer window (and a kill inside it) can no longer leave it behind.
  */
 const ROWS_FILE = 'taskboard.rows.json'
-/** The panel's poll interval is 2.5 s; the projection is never written more often than this. */
-const ROWS_WINDOW_MS = 2000
 /** The fields the panel renders: the card, the list row and the filter all read only these. */
-const ROW_FIELDS = ['id', 'chatId', 'title', 'status', 'role', 'preset', 'inline', 'priority', 'owner', 'reason', 'childSessionIds', 'revision', 'updatedAt']
-const rowWrites = new Map()
+const ROW_FIELDS = ['id', 'chatId', 'title', 'status', 'role', 'preset', 'route', 'inline', 'priority', 'class', 'changeClass', 'baseCommit', 'severity', 'classBy', 'checkpoint', 'break', 'owner', 'reason', 'childSessionIds', 'revision', 'updatedAt']
 
 /** The panel's projection of one board: a valid JSON document, one row per line. */
 function rowsText(board) {
@@ -1000,34 +1609,6 @@ function writeRowsNow(path, board) {
   writeFileSync(temp, text, 'utf8')
   renameSync(temp, target)
   return Buffer.byteLength(text, 'utf8')
-}
-
-/**
- * Refresh the projection at most once per ROWS_WINDOW_MS, leading edge: the first operation
- * after an idle window writes at once, a burst costs one more write when it ends. Same shape
- * as scheduleViews, with its own window because the panel polls faster than the views rebuild.
- */
-function scheduleRows(path, board) {
-  let entry = rowWrites.get(path)
-  if (entry === undefined) {
-    entry = { board, lastAt: 0, timer: null }
-    rowWrites.set(path, entry)
-  }
-  entry.board = board
-  if (entry.timer !== null) return
-  const wait = Math.max(0, entry.lastAt + ROWS_WINDOW_MS - Date.now())
-  if (wait === 0) {
-    entry.lastAt = Date.now()
-    try { writeRowsNow(path, board) } catch { /* the board itself is already durable */ }
-    return
-  }
-  const timer = setTimeout(() => {
-    entry.timer = null
-    entry.lastAt = Date.now()
-    try { writeRowsNow(path, entry.board) } catch { /* as above */ }
-  }, wait)
-  if (typeof timer.unref === 'function') timer.unref()
-  entry.timer = timer
 }
 
 /** The array methods that write in place; a nested call through one marks its row. */
@@ -1142,6 +1723,15 @@ function trackBoard(board) {
   })
 
   /** What the callback changed, as the event carries it: full rows, removed ids, agents, order. */
+  /** The ids this frame changed: rows written through the view, plus rows it added. */
+  const changedIds = () => {
+    const ids = new Set(dirty)
+    for (const task of board.tasks) {
+      if (task !== null && typeof task === 'object' && typeof task.id === 'string' && !beforeSet.has(task.id)) ids.add(task.id)
+    }
+    return ids
+  }
+
   const delta = (after) => {
     const ids = after.tasks.map((task) => task?.id)
     const afterSet = new Set(ids)
@@ -1162,7 +1752,7 @@ function trackBoard(board) {
     }
   }
 
-  return { view, delta }
+  return { view, delta, changedIds }
 }
 
 /**
@@ -1260,6 +1850,10 @@ function createService(config, logger, hooks = {}) {
       // file itself is not rewritten (lib/store.mjs migrate()).
       store.migrate()
       const board = readBoard(path)
+      // THE LOADED BOARD IS PRIVATE FROM HERE. The cache serves reads; this operation changes the
+      // board in place, and a write that throws after the change must not leave the changed board
+      // cached for the next operation. adopt() re-caches on success.
+      store.forget()
       const before = board.revision
       const tracker = trackBoard(board)
       const frame = { path, tracker, changed: false }
@@ -1274,27 +1868,42 @@ function createService(config, logger, hooks = {}) {
       if (changed) {
         board.revision = before + 1
         const delta = tracker.delta(board)
+        // THE FIRST CHANGE OF A FRESH BOARD IS ITS GENESIS. Without it the journal alone cannot
+        // rebuild the board: a genesis is what replayAll folds from, and a fresh board has no
+        // export to migrate from. An OLD journal without a genesis is not a fresh board: it is
+        // left as it is (read through its snapshot or its export), never rewritten with a genesis
+        // that would claim the export's rows as confirmed.
+        const fresh = !existsSync(store.paths.events) || statSync(store.paths.events).size === 0
         store.append({
           at: now(),
-          op: 'update',
+          op: fresh ? 'genesis' : 'update',
+          ...(fresh ? { version: BOARD_VERSION } : {}),
           revision: board.revision,
           rows: delta.rows,
           removed: delta.removed,
           ...(delta.agents === undefined ? {} : { agents: delta.agents }),
           ...(delta.order === undefined ? {} : { order: delta.order }),
         })
-        // The export is DERIVED. A board that still fits one screen's worth of JSON is written
-        // on every operation exactly as before, so the panel and outside readers never see it
-        // lag. Past EXPORT_LIVE_LIMIT the export is written only when the tail passed the
-        // threshold, or on the first write of a workspace: that is the 13 MB write an operation
-        // must not pay (measured: 295 ms against 9.9 ms for one event).
+        // THE DERIVED FILES ARE WRITTEN AFTER EVERY CONFIRMED RECORD. Skipping the export past a
+        // size threshold (C1 F1) let a row be confirmed in the journal and absent from
+        // `.dsh/taskboard.json`, which the case gate reads. The snapshot keeps its event
+        // threshold (it is the journal's own base, not a reader's file); the export and the
+        // panel projection are rebuilt here on every write.
         const due = store.tailLength() >= SNAPSHOT_EVERY
-        if (due || !store.hasSnapshot()) store.writeSnapshot(board)
-        if (due || !store.hasSnapshot() || store.exportSize() <= EXPORT_LIVE_LIMIT) store.writeExport(board)
+        // A lost journal starts a new one with this write; the old snapshot covered records that
+        // no longer exist, so it must be replaced or the next cold load would find its offset
+        // beyond the new journal.
+        if (due || fresh || !store.hasSnapshot()) store.writeSnapshot(board)
+        store.writeExport(board)
         store.adopt(board)
-        // The panel's small projection, refreshed at most once per window. A small board also
-        // gets its export written above, so the projection is a no-op improvement there.
-        scheduleRows(path, board)
+        // The panel's projection, synchronously: a kill after this write cannot leave a row the
+        // journal holds outside the file the panel draws (C1 F2). A projection write that fails
+        // is reported, never turned into a refused write the journal already accepted.
+        try {
+          writeRowsNow(path, board)
+        } catch (error) {
+          logger?.warn?.(`taskboard: could not write the panel projection beside ${path}: ${error instanceof Error ? error.message : String(error)}`)
+        }
       }
       return result?.value ?? result
     }, { waitMs: lockWaitMs, staleMs: lockStaleMs })
@@ -1409,6 +2018,17 @@ function createService(config, logger, hooks = {}) {
         skipped.push({ childId, taskId: lease })
         continue
       }
+      // THE ROW ALREADY RECORDS THE RUNTIME'S END. childEnded marks the child sleeping with an
+      // endedAt when subagent/end arrives; that child has no running turn, so a close without the
+      // subagent service (a restarted Host, a proof, a second process) must not be refused as
+      // interrupt_failed. linkChild resets the row to active, so a re-linked child is interrupted
+      // as before.
+      const known = (Array.isArray(task.children) ? task.children : []).find((entry) => entry?.sessionId === childId)
+      const settled = known !== undefined && known.status !== 'active' && known.status !== 'paused' && (known.endedAt !== undefined && known.endedAt !== null)
+      if (settled) {
+        gone.push({ childId, state: 'settled' })
+        continue
+      }
       let live
       try {
         live = liveness(childId)
@@ -1509,20 +2129,67 @@ function createService(config, logger, hooks = {}) {
    * until the result gate and the child stop both pass, so a batch can persist other rows
    * without persisting a half-accepted one.
    */
-  const closeOne = (board, task, input, incoming) => {
+  const closeOne = (cwd, board, task, input, incoming) => {
     const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
     if (!writable(task, chatId, input?.actor, input?.scope)) return { ok: false, code: 'other_chat', chatId: chatOf(task) }
     const from = displayStatus(task.status)
     if (from === 'cancelled') return { ok: false, code: 'cancelled', task }
     if (from === 'done') return { ok: true, task, interrupted: [], errors: [], note: 'already done' }
-    if (from !== 'review') return { ok: false, code: 'needs_review', task }
+    // THE DECLARED CLASS IS RECHECKED AGAINST THE ACTUAL DIFF (ARCH-LANE-1 / B20): a declared
+    // class lighter than the classifier's answer would hide a contract/data change behind L0/L1.
+    const declaredClass = CHANGE_CLASSES.includes(task.changeClass) ? task.changeClass : ''
+    if (declaredClass !== '') {
+      const measured = typeof hooks.classifyChange === 'function' ? hooks.classifyChange(task, cwd) : undefined
+      // A MEASUREMENT THAT REFUSES TO GUESS IS A REFUSAL, NOT A CLASS. An empty scope names
+      // itself here instead of being turned into a heavier class read off the whole tree.
+      if (measured?.refusal !== undefined) {
+        return { ...measured.refusal, declared: declaredClass, actual: measured.class, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [], task }
+      }
+      const actualClass = measured?.class
+      const rank = (value) => CHANGE_CLASSES.indexOf(value)
+      if (CHANGE_CLASSES.includes(actualClass) && rank(actualClass) > rank(declaredClass)) {
+        return { ok: false, code: 'class_mismatch', declared: declaredClass, actual: actualClass, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [], task, message: 'task "' + task.id + '" declared changeClass ' + declaredClass + ' but the actual diff is ' + actualClass + ' (measured by ' + measured.source + '); declare the heavier class before closing' }
+      }
+    }
     const next = fillResult(task.result, incoming)
-    const refusal = acceptanceRefusal(next)
+    const refusal = closeRefusal({ status: from, result: next })
     if (refusal !== null) return { ok: false, code: refusal, task }
+    // THE EVIDENCE IS THE RUNS, NOT THE TEXT. The analysis record owns the trace write; the
+    // board only carries the references and asks first whether they would be refused, so a
+    // refused close changes neither the record nor the row.
+    const runs = Array.isArray(next.runs) ? next.runs : []
+    const analysis = typeof hooks.recordEvidence === 'function' ? hooks.recordEvidence : undefined
+    // THE IMPLEMENTER TRAVELS WITH THE RUNS (CT-INDEPENDENCE): the record needs to know which
+    // preset did the work, and the row is the only place that fact is recorded.
+    const implementerPreset = implementerPresetOf(task)
+    if (analysis !== undefined && runs.length > 0) {
+      const admission = analysis(cwd, { taskId: task.id, runs, implementerPreset, dryRun: true })
+      if (admission !== undefined && admission.ok === false) return { ...admission, task }
+    }
     const { interrupted, errors, skipped, gone } = interruptChildren(task, input?.parentSessionId, board)
     if (errors.length > 0) return { ok: false, code: 'interrupt_failed', task, interrupted, errors }
+    // WRITE THE TRACE BEFORE THE ROW SAYS DONE. A crash between the two leaves the task open
+    // with its evidence already recorded, and the retry applies the same closure (idempotent by
+    // requirement, task, caseId and runId) instead of losing the proof.
+    let evidence
+    if (analysis !== undefined && runs.length > 0) {
+      evidence = analysis(cwd, { taskId: task.id, runs, implementerPreset })
+      if (evidence !== undefined && evidence.ok === false) return { ...evidence, task }
+    }
     const recorded = JSON.stringify(next) !== JSON.stringify(task.result ?? {})
     task.result = Object.keys(next).length > 0 ? next : undefined
+    // THE OWNER'S RESOLUTION IS PART OF THIS ROW'S RECORD (B6-FIX): it names the area owner, the
+    // reason and the files it covers, and it is written to the row's journal event with the
+    // close. Another row's violation is not touched: nothing global is marked resolved.
+    if (input?.shellResolution !== undefined && input.shellResolution !== null) {
+      task.shellResolution = {
+        reason: String(input.shellResolution.reason).trim(),
+        by: String(input.shellResolution.by).trim().toLowerCase(),
+        files: Array.isArray(input.shellResolution.files) ? input.shellResolution.files.slice() : [],
+        at: input.shellResolution.at ?? now(),
+      }
+      timeline(task, 'shell_resolution', task.shellResolution.by, 'Shell violation resolved: ' + task.shellResolution.reason, { files: task.shellResolution.files }, timelineLimit)
+    }
     markChildren(board, task, 'sleeping', 'sleeping')
     task.status = 'done'
     task.revision += 1
@@ -1532,7 +2199,7 @@ function createService(config, logger, hooks = {}) {
     // possible without a force flag.
     const settledNote = gone.length > 0 ? `; child ${gone.map((entry) => entry.childId).join(', ')} had disappeared (${gone[0].state})` : ''
     timeline(task, 'closed', input?.actor === 'human' ? 'human' : 'orchestrator', 'Closed as done' + (recorded ? '; result recorded at acceptance' : '') + settledNote, { sessionIds: interrupted }, timelineLimit)
-    return { ok: true, task, interrupted, errors, skipped, gone, changed: true, resultRecorded: recorded }
+    return { ok: true, task, interrupted, errors, skipped, gone, changed: true, resultRecorded: recorded, ...(evidence === undefined ? {} : { evidence }) }
   }
 
   /**
@@ -1568,6 +2235,7 @@ function createService(config, logger, hooks = {}) {
   const summary = (task) => {
     const assignment = assignmentOf(task)
     const live = withLiveChildren(task)
+    const route = routeOf(task.route)
     return {
       id: task.id,
       chatId: chatOf(task),
@@ -1579,6 +2247,16 @@ function createService(config, logger, hooks = {}) {
       preset: assignment.preset,
       inline: assignment.inline,
       priority: task.priority,
+      class: classOf(task.class),
+      ...(CHANGE_CLASSES.includes(task.changeClass) ? { changeClass: task.changeClass } : {}),
+      ...(typeof task.baseCommit === 'string' && task.baseCommit !== '' ? { baseCommit: task.baseCommit } : {}),
+      ...(task.severity === undefined ? {} : { severity: task.severity }),
+      ...(task.classBy === undefined ? {} : { classBy: task.classBy }),
+      ...(task.checkpoint === undefined ? {} : { checkpoint: task.checkpoint }),
+      ...(task.break === undefined ? {} : { break: task.break }),
+      // The route last measured from the child's request header; absent on a row that never
+      // had one, which the panel draws as "not measured" rather than as a guess.
+      ...(route === null ? {} : { route }),
       owner: task.owner?.label ?? null,
       reason: typeof task.reason === 'string' && task.reason !== '' ? task.reason : null,
       childSessionIds: task.childSessionIds ?? [],
@@ -1608,10 +2286,86 @@ function createService(config, logger, hooks = {}) {
   const reconcileBoard = (cwd) => {
     const out = mutate(cwd, (board) => {
       const result = reconcileTasks(board, timelineLimit, { gone: runtimeGone })
-      return { changed: result.fixed > 0, value: { ok: true, ...result } }
+      // THE ROLE ROW IS THE LEASE, NOT A HISTORY NOTE. `reconcileTasks` settles the TASK; the
+      // row that leased the dead child keeps `currentTaskId` and reads as a busy socket to the
+      // next delegation, so the same load releases it with the same runtime proof.
+      const released = releaseGoneAgents(board, runtimeGone)
+      return { changed: result.fixed > 0 || released.length > 0, value: { ok: true, ...result, released } }
     })
     if (out?.ok === true && Array.isArray(out.ids) && out.ids.length > 0) mirrorByIds(cwd, out.ids)
     return out
+  }
+
+  /**
+   * THE JOURNAL RESTORE. The journal is durable and the board is its view, so a TASK the journal
+   * still holds open while the board has no row is brought back on the load pass (CT-RESTORE in
+   * docs/ARCHITECTURE.md). `hooks.journalTasks` lists the journal's TASK summaries and
+   * `hooks.journalTask` reads the fields of one; the board WRITES nothing back to the journal.
+   *
+   * ONLY MISSING ROWS ARE ADDED, in ONE mutate under the board lock: a row the board already has
+   * is neither overwritten nor resurrected when the journal later says done/cancelled, a TASK
+   * with no `boardId` never had a board row, and done/cancelled TASKs are closed by their own
+   * status. The full record of each missing row is read BEFORE the lock (the journal read is
+   * async and the board lock must not be held across it); inside the lock the presence check is
+   * repeated, so two processes restoring the same workspace add the row once.
+   *
+   * NOTHING TO RESTORE WRITES NOTHING: an empty board stays absent and a second load over a
+   * restored board takes no lock at all.
+   */
+  const restoredPaths = new Map()
+  const restoreOnLoad = (cwd) => {
+    let path
+    try {
+      path = pathFor(cwd)
+    } catch {
+      return undefined
+    }
+    const pending = restoredPaths.get(path)
+    if (pending !== undefined) return pending
+    const run = async () => {
+      let rows = []
+      try {
+        const listed = await hooks.journalTasks?.(cwd)
+        rows = Array.isArray(listed) ? listed : []
+      } catch (error) {
+        logger?.warn?.(`taskboard: could not read the project journal for ${path}: ${error instanceof Error ? error.message : String(error)}`)
+        return { restored: 0 }
+      }
+      const candidates = rows.filter((row) => typeof row?.boardId === 'string' && row.boardId !== '' && RESTORABLE_STATUSES.includes(row.status))
+      if (candidates.length === 0) return { restored: 0 }
+      const present = new Set(readBoard(path).tasks.map((task) => task?.id))
+      const missing = candidates.filter((row) => !present.has(row.boardId))
+      if (missing.length === 0) return { restored: 0 }
+      const records = []
+      for (const row of missing) {
+        const record = await hooks.journalTask?.(cwd, row.id)
+        // A record read after the board key moved is not the row that was listed.
+        if (record === null || record === undefined || record.frontmatter?.boardId !== row.boardId) continue
+        records.push(record)
+      }
+      if (records.length === 0) return { restored: 0 }
+      const result = mutate(cwd, (board) => {
+        const known = new Set(board.tasks.map((task) => task?.id))
+        let added = 0
+        for (const record of records) {
+          const task = restoredTask(record)
+          if (task.id === '' || known.has(task.id)) continue
+          known.add(task.id)
+          board.tasks.push(task)
+          added += 1
+        }
+        return { changed: added > 0, value: { restored: added } }
+      })
+      const restored = Number.isSafeInteger(result?.restored) ? result.restored : 0
+      if (restored > 0) logger?.info?.(`taskboard: restored ${restored} open task row(s) from the project journal into ${path}`)
+      return { restored }
+    }
+    const promise = run().catch((error) => {
+      logger?.warn?.(`taskboard: the journal restore of ${path} failed: ${error instanceof Error ? error.message : String(error)}`)
+      return { restored: 0 }
+    })
+    restoredPaths.set(path, promise)
+    return promise
   }
 
   /**
@@ -1632,10 +2386,27 @@ function createService(config, logger, hooks = {}) {
     }
     if (swept.has(path)) return
     swept.add(path)
+    // THE DERIVED FILES ARE REBUILT FROM THE JOURNAL ON LOAD (C1 F1/F2). A process killed in the
+    // old timer window, or an export skipped past the size threshold, leaves the export and the
+    // panel projection behind the journal; the next reader must not inherit that. The rebuild
+    // runs under the board lock, and a damaged/unchained journal is left alone so the last
+    // readable board is never overwritten by a short one.
+    try {
+      withBoardLock(path, () => {
+        const store = storeFor(path)
+        const state = store.load()
+        if (state.board === null || state.source === 'empty' || state.damaged || state.chainOk === false) return
+        store.writeExport(state.board)
+        writeRowsNow(path, state.board)
+      }, { waitMs: lockWaitMs, staleMs: lockStaleMs })
+    } catch (error) {
+      logger?.warn?.('taskboard: the load-time rebuild of the derived files for ' + path + ' failed: ' + (error instanceof Error ? error.message : String(error)))
+    }
     try {
       reconcileBoard(cwd)
-      // The register check rides the same once-per-process load: it is the half of the mirror
-      // that heals a divergence no retry could see (the write never happened at all).
+      // The restore and the register check ride the same once-per-process load: together they
+      // heal a board that lost rows and a TASK whose last write never reached the journal.
+      restoreOnLoad(cwd)
       hooks.onLoad?.(cwd)
     } catch (error) {
       logger?.warn?.(`taskboard: the load-time sweep of ${path} failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -1645,6 +2416,8 @@ function createService(config, logger, hooks = {}) {
   return {
     file,
     pathFor,
+    /** The close rule over a task-shaped row, without writing; see `closeRefusal`. */
+    closeRefusal: (task) => closeRefusal(task),
     /** One chat's board, or the whole workspace with `all`. */
     list(cwd, options = {}) {
       sweepOnLoad(cwd)
@@ -1653,6 +2426,22 @@ function createService(config, logger, hooks = {}) {
       return readBoard(pathFor(cwd)).tasks
         .filter((task) => all || chatId === '' || chatOf(task) === chatId)
         .map(summary)
+    },
+    /**
+     * Wait for the load-time restore of this workspace, starting the load pass if this process
+     * has not loaded the board yet. The panel's first action after a lost board must find the
+     * row the journal still holds instead of `not_found`, so the `/taskboard` command awaits
+     * this before it applies its operation; a read-only caller may keep the synchronous read
+     * and see the restored rows on its next poll.
+     */
+    async whenRestored(cwd) {
+      try {
+        sweepOnLoad(cwd)
+        const pending = restoredPaths.get(pathFor(cwd))
+        if (pending !== undefined) await pending
+      } catch (error) {
+        logger?.warn?.(`taskboard: waiting for the journal restore failed: ${error instanceof Error ? error.message : String(error)}`)
+      }
     },
     /** Persistent specialists for one workspace, with stale/orphan flags. */
     /**
@@ -1679,6 +2468,11 @@ function createService(config, logger, hooks = {}) {
     findAgent(cwd, role, chatId) {
       const wanted = typeof role === 'string' ? role.trim().toLowerCase() : ''
       if (wanted === '') return undefined
+      // THE DELEGATION IS A LOAD TOO. A delegation can be the first read of a board in a fresh
+      // process, and the row it reads decides reuse: without the sweep a dead child's row still
+      // reads busy and the delegator is told to wait for a session that will never speak again.
+      // The sweep is once per process and path, so this costs one write at most.
+      sweepOnLoad(cwd)
       const rows = annotateAgents(readBoard(pathFor(cwd)), staleAfterMs)
       const scoped = typeof chatId === 'string' && chatId !== ''
       return rows.find((agent) => agent.role.trim().toLowerCase() === wanted
@@ -1838,7 +2632,7 @@ function createService(config, logger, hooks = {}) {
       const chore = input?.chore === true
       const choreReason = typeof input?.choreReason === 'string' ? input.choreReason.trim() : ''
       if (typeof hooks.mirrorActive === 'function' && hooks.mirrorActive() && reqIds.length === 0 && !(chore && choreReason !== '')) {
-        if (input?.waiver === undefined) return { ok: false, code: 'req_required', message: 'a task needs reqIds (the REQs it covers) or reqId (one REQ), or chore:true with a non-empty choreReason; or an explicit waiver {reason, by: "human"}' }
+        if (input?.waiver === undefined) return { ok: false, code: 'req_required', message: 'a task needs reqIds (the REQs it covers) or reqId (one REQ); or chore:true with a non-empty choreReason (side work); or a new requirement with capability and newRequirementWhy through analysis_upsert. Three exits: attach to an existing requirement, record side work with a reason, or justify the new requirement. An explicit waiver {reason, by: "human"} is the last resort.' }
         const waived = waiverRefusal('req_required', input.waiver)
         if (waived !== null) return waived
         if (validWaiver(input?.waiver) && typeof hooks.waive === 'function') hooks.waive(cwd, 'req_required', input.waiver, { title })
@@ -1865,17 +2659,28 @@ function createService(config, logger, hooks = {}) {
         //   401st. maxRows has NO default: the row guard below fires only when the workspace
         //   named a positive limit, because the shipped 1000-row default refused new work the
         //   owner had asked for.
-        const active = board.tasks.filter((task) => ACTIVE_STATUSES.includes(displayStatus(task?.status))).length
-        if (Number.isFinite(maxTasks) && active >= maxTasks) {
+        // INCIDENTS ARE NOT WORK IN FLIGHT (ARCH-INCIDENT-1): the reserved lane bypasses the
+        // work-in-flight cap, but the lane itself is capped below.
+        const active = board.tasks.filter((task) => ACTIVE_STATUSES.includes(displayStatus(task?.status)) && classOf(task?.class, 'committed') !== 'incident').length
+        if (Number.isFinite(maxTasks) && active >= maxTasks && input?.class !== 'incident') {
           return { value: { ok: false, code: 'board_full', active, cap: maxTasks, message: `${active} of ${maxTasks} tasks can still be acted on; close or cancel what is finished, or raise maxTasks` } }
         }
         if (Number.isFinite(maxRows) && board.tasks.length >= maxRows) {
           return { value: { ok: false, code: 'board_rows_full', rows: board.tasks.length, cap: maxRows, message: `the ledger holds ${board.tasks.length} rows (limit ${maxRows}); the file, not the work, is full - nothing is deleted automatically, so raise maxRows or remove it` } }
         }
+        const className = classOf(input?.class)
+        const severity = severityOf(input?.severity)
+        const classBy = classByOf(input?.classBy)
+        const lane = incidentRefusal(board, { className, severity, classBy })
+        if (lane !== null) return { value: lane }
         const task = {
           id: taskId(),
           revision: 1,
           title: title.slice(0, 200),
+          ...(input?.human === undefined ? {} : { human: input.human }),
+          class: className,
+          ...(severity === undefined ? {} : { severity }),
+          ...(classBy === null ? {} : { classBy }),
           objective: typeof input?.objective === 'string' ? input.objective.slice(0, 4000) : '',
           scope: strings(input?.scope),
           nonScope: strings(input?.nonScope),
@@ -1894,6 +2699,7 @@ function createService(config, logger, hooks = {}) {
           // P2: the contract the task is accepted against. A level with no criteria is a claim
           // nobody can check, and the close refuses it by name (see beforeClose).
           ...(verificationOf(input?.verification) === '' ? {} : { verification: verificationOf(input?.verification) }),
+          ...(CHANGE_CLASSES.includes(input?.changeClass) ? { changeClass: input.changeClass } : {}),
           criteria: criteriaOf(input?.criteria),
           ...(batch !== null && batch.length > 0 ? { reviewedTaskIds: batch } : {}),
           ...(strings(input?.constraints).length === 0 ? {} : { constraints: strings(input?.constraints) }),
@@ -1905,6 +2711,9 @@ function createService(config, logger, hooks = {}) {
           ...(chore ? { chore: true } : {}),
           ...(choreReason === '' ? {} : { choreReason: choreReason.slice(0, 1000) }),
           ...(validWaiver(input?.waiver) ? { waiver: { reason: String(input.waiver.reason).slice(0, 1000), by: 'human' } } : {}),
+          // THE BASE OF THE CLOSE DIFF. Recorded when the row is created: HEAD at that moment,
+          // so later commits (including another agent's) are not attributed to this task.
+          ...startBase(cwd),
           ...(chatId === '' ? {} : { chatId }),
           ...(typeof input?.parentSessionId === 'string' && input.parentSessionId !== '' ? { parentSessionId: input.parentSessionId } : {}),
           ...(typeof input?.parentId === 'string' && input.parentId !== '' ? { parentId: input.parentId } : {}),
@@ -1923,7 +2732,8 @@ function createService(config, logger, hooks = {}) {
         return { changed: true, value: task }
       })
       if (created !== undefined && created?.ok !== false) {
-        appendRowEvent(cwd, 'create', created)
+        // The create's own record carries the row's verification hash (lib/store.mjs checkOf):
+        // no second journal is written for a new change.
         hooks.mirror?.(cwd, created)
       }
       return created
@@ -1941,6 +2751,7 @@ function createService(config, logger, hooks = {}) {
           return { value: { ok: false, code: 'stale', task } }
         }
         const patch = input?.patch !== null && typeof input?.patch === 'object' ? input.patch : input
+        if (patch.human !== undefined) task.human = patch.human
         const refusal = transitionRefusal(task, patch, board)
         if (refusal !== null) {
           // dependency_open NAMES THE TASK IT WAITS FOR. A code alone sends the caller
@@ -1962,6 +2773,22 @@ function createService(config, logger, hooks = {}) {
         if (Array.isArray(patch.acceptance)) task.acceptance = acceptance(patch.acceptance, task.acceptance)
         if (target !== undefined && target !== current) task.status = target
         if (patch.priority !== undefined) task.priority = priorityOf(patch.priority)
+        // THE INCIDENT LANE IS THE OWNER'S (ARCH-INCIDENT-1). Only the owner, or an agent
+        // carrying the owner's verbatim words, may set class incident or severity; the lane
+        // stays at two unclosed incidents and one blocker.
+        if (patch.class !== undefined || patch.severity !== undefined || patch.classBy !== undefined) {
+          const nextClass = patch.class !== undefined ? classOf(patch.class) : classOf(task.class)
+          const nextSeverity = patch.severity !== undefined ? severityOf(patch.severity) : severityOf(task.severity)
+          const nextClassBy = patch.classBy !== undefined ? classByOf(patch.classBy) : (classByOf(task.classBy) ?? null)
+          const lane = incidentRefusal(board, { className: nextClass, severity: nextSeverity, classBy: nextClassBy }, task.id)
+          if (lane !== null) return { value: { ...lane, task } }
+          task.class = nextClass
+          if (nextSeverity === undefined) delete task.severity
+          else task.severity = nextSeverity
+          if (nextClassBy === null) delete task.classBy
+          else task.classBy = nextClassBy
+          if (nextClass !== 'incident') delete task.severity
+        }
         // Attaching a delegation to an existing task sets its role: the task was created
         // inline (or without one), and the specialist that takes it defines the specialty.
         // A task carries a role OR is inline, never both.
@@ -1979,6 +2806,16 @@ function createService(config, logger, hooks = {}) {
           delete task.inline
         }
         if (typeof patch.preset === 'string' && patch.preset.trim() !== '') task.preset = patch.preset.trim().slice(0, 80)
+        // THE ROUTE IS WRITTEN BY THE SESSION FEED, NOT BY A FORM. The caller must SAY it
+        // measured (`measured: true`, passed by the orchestrator's `request/header` listener):
+        // `task_update` does not copy the key, and the command/batch path forces the flag off,
+        // so a model or a hand-built command cannot claim a route the machine never ran. A value
+        // that is not a route clears the row back to "not measured" instead of half a route.
+        if (patch.route !== undefined && input?.measured === true) {
+          const route = routeOf(patch.route)
+          if (route === null) delete task.route
+          else task.route = route
+        }
         // The link between a row and its cases. An empty list is a real value: it says the task
         // owes no case, which is different from a row written before the field existed.
         if (patch.caseIds !== undefined) task.caseIds = caseIdsOf(patch.caseIds)
@@ -1988,6 +2825,13 @@ function createService(config, logger, hooks = {}) {
         else task.verification = level
       }
       if (patch.criteria !== undefined) task.criteria = criteriaOf(patch.criteria)
+      // THE DECLARED CLASS IS EDITABLE. The close recomputes it; a row that declared the wrong
+      // class needs the ordinary update path to repair the declaration, not a new row.
+      if (patch.changeClass !== undefined) {
+        const next = String(patch.changeClass ?? '').trim()
+        if (!CHANGE_CLASSES.includes(next)) return { value: { ok: false, code: 'change_class_invalid', task } }
+        task.changeClass = next
+      }
       if (patch.reviewedTaskIds !== undefined) {
         const ids = reviewedTaskIdsOf(patch.reviewedTaskIds)
         const problem = batchRefusal(ids, task.id)
@@ -2073,7 +2917,6 @@ function createService(config, logger, hooks = {}) {
         return { changed: true, value: { ok: true, task } }
       })
       if (updated !== undefined && updated?.ok !== false) {
-        appendRowEvent(cwd, 'update', updated.task)
         hooks.mirror?.(cwd, updated.task)
       }
       return updated
@@ -2092,7 +2935,12 @@ function createService(config, logger, hooks = {}) {
         task.updatedAt = now()
         const origin = input?.scope === 'workspace' && chatId !== '' && chatOf(task) !== chatId ? `[from chat ${chatId}] ` : ''
         timeline(task, 'note', input?.actor === 'human' ? 'human' : 'orchestrator', (origin + text).slice(0, 1000), {}, timelineLimit)
-        return { changed: true, value: { ok: true, task } }
+        // A NOTE CONFIRMS ITSELF, NOT THE WHOLE ROW. The full task (history, baseline, every field)
+        // is what task_get is for; answering with it made one note cost 1.8 MB on a long row.
+        return {
+          changed: true,
+          value: { ok: true, id: task.id, revision: task.revision, status: task.status, updatedAt: task.updatedAt, note: text },
+        }
       })
     },
     /** Link one child session and move the task active. */
@@ -2138,6 +2986,10 @@ function createService(config, logger, hooks = {}) {
           timeline(other, 'note', 'orchestrator', `Child session ${childId} was handed to task ${task.id}; this task no longer owns it and cannot stop it`, { sessionId: childId }, timelineLimit)
           movedFrom.push(other.id)
         }
+        // A ROUTE DESCRIBES ONE CHILD SESSION. A task that now runs a different child has
+        // measured nothing about the new one yet; keeping the old model on the row would claim
+        // a route nobody ran. Re-linking the SAME session keeps it: that route is still its own.
+        if (!task.childSessionIds.includes(childId) && task.route !== undefined) delete task.route
         if (!task.childSessionIds.includes(childId)) task.childSessionIds.push(childId)
         const agent = (board.agents ?? []).find((entry) => entry.sessionId === childId)
         if (agent !== undefined) {
@@ -2252,6 +3104,32 @@ function createService(config, logger, hooks = {}) {
       return reconcileBoard(cwd)
     },
     /** Pause a task and interrupt its linked children; fail closed on interrupt errors. */
+    /**
+     * A STRUCTURED BREAK (EX-3 / REQ-013). The executor stopped instead of choosing for the
+     * owner: the row carries the question, the options and its recommendation, and the status
+     * becomes blocked so the projection and the panel read "waits for a decision".
+     */
+    break(cwd, input) {
+      const id = typeof input?.id === 'string' ? input.id : ''
+      const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
+      const planned = breakOf(input)
+      if (planned === null) return { ok: false, code: 'break_incomplete', message: 'a break needs a question, at least one option and the executor\'s recommendation' }
+      const result = mutate(cwd, (board) => {
+        const task = board.tasks.find((entry) => entry.id === id)
+        if (task === undefined) return { value: { ok: false, code: 'not_found' } }
+        if (!writable(task, chatId, input?.actor, input?.scope)) return otherChat(task)
+        if (['done', 'cancelled'].includes(displayStatus(task.status))) return { value: { ok: false, code: 'closed', task } }
+        task.break = { ...planned, at: now(), sessionId: typeof input?.parentSessionId === 'string' ? input.parentSessionId : null }
+        task.status = 'blocked'
+        task.reason = planned.question
+        task.revision += 1
+        task.updatedAt = now()
+        timeline(task, 'break', 'executor', 'Waits for the owner: ' + planned.question, { options: planned.options, recommendation: planned.recommendation }, timelineLimit)
+        return { changed: true, value: { ok: true, task } }
+      })
+      if (result?.ok === true) mirrorTasks(cwd, [result.task])
+      return result
+    },
     pause(cwd, input) {
       const id = typeof input?.id === 'string' ? input.id : ''
       const requestedParent = typeof input?.parentSessionId === 'string' && input.parentSessionId !== '' ? input.parentSessionId : ''
@@ -2263,11 +3141,12 @@ function createService(config, logger, hooks = {}) {
         if (['done', 'cancelled'].includes(displayStatus(task.status))) return { value: { ok: false, code: 'closed', task } }
         const { interrupted, errors, skipped, gone } = interruptChildren(task, requestedParent, board)
         if (errors.length > 0) return { value: { ok: false, code: 'interrupt_failed', task, interrupted, errors } }
+        task.checkpoint = checkpointOf(task)
         markChildren(board, task, 'paused', 'paused')
         task.status = 'paused'
         task.revision += 1
         task.updatedAt = now()
-        timeline(task, 'paused', input?.actor === 'human' ? 'human' : 'orchestrator', `Paused${interrupted.length === 0 ? '' : `; interrupted ${interrupted.length} child session(s)`}`, { sessionIds: interrupted }, timelineLimit)
+        timeline(task, 'paused', input?.actor === 'human' ? 'human' : 'orchestrator', `Paused${interrupted.length === 0 ? '' : `; interrupted ${interrupted.length} child session(s)`}; checkpoint at step ${task.checkpoint.step}/${task.checkpoint.total}`, { sessionIds: interrupted }, timelineLimit)
         return { changed: true, value: { ok: true, task, interrupted, errors, skipped, gone } }
       })
       if (paused?.ok === true) mirrorTasks(cwd, [paused.task])
@@ -2374,39 +3253,21 @@ function createService(config, logger, hooks = {}) {
       // between them - the close's own write is the `mutate` below, which re-reads under the file
       // lock and still checks the revision (CAS), so this snapshot decides only the REFUSALS.
       const boardSnapshot = readBoard(pathFor(cwd))
-      {
-        let violations = []
-        try {
-          const parsed = JSON.parse(readFileSync(join(cwd, '.dsh', 'proof-guard-violations.json'), 'utf8'))
-          if (Array.isArray(parsed)) violations = parsed
-        } catch {
-          violations = []
-        }
-        const row = boardSnapshot.tasks.find((entry) => entry.id === id)
-        const sessions = new Set(Array.isArray(row?.childSessionIds) ? row.childSessionIds.filter((value) => typeof value === 'string') : [])
-        if (child !== '') sessions.add(child)
-        if (typeof row?.parentSessionId === 'string' && row.parentSessionId !== '') sessions.add(row.parentSessionId)
-        // The project ledger and the session scratch directory are written by the runtime while a
-        // shell runs, not by the role: a record naming only those is not an edit the role made and
-        // must not refuse the row. Same two roots as the proof-guard manifest (RUNTIME_ROOTS in
-        // plugins/proof-guard/proof-guard.mjs); reports/ and docs/ stay in the product surface.
-        const productFiles = (entry) => (Array.isArray(entry.files) ? entry.files.filter((file) => typeof file === 'string' && !RUNTIME_ROOTS.some((root) => file === root.replace(/\/$/, '') || file.startsWith(root))) : [])
-        let hit
-        let hitFiles = []
-        for (const entry of violations) {
-          if (entry === null || typeof entry !== 'object' || !sessions.has(entry.sessionId)) continue
-          const files = productFiles(entry)
-          if (files.length === 0) continue
-          hit = entry
-          hitFiles = files
-          break
-        }
-        if (hit !== undefined) {
+      // THE SHELL-AUDIT GATE, hashed: it refuses while the file still carries the content the
+      // command left, and stops refusing once the file is back (proof-guard-resolution AC-1).
+      const shell = shellViolationRefusal(cwd, boardSnapshot.tasks.find((entry) => entry.id === id), child)
+      let shellResolution
+      if (shell !== null) {
+        if (input?.shellResolution !== undefined && input.shellResolution !== null) {
+          const problem = shellResolutionRefusal(shell.files, input.shellResolution, input.actorPreset, input.actor)
+          if (problem !== null) return problem
+          shellResolution = { reason: String(input.shellResolution.reason).trim(), by: String(input.shellResolution.by).trim().toLowerCase(), files: shell.files, at: now() }
+        } else {
           return {
             ok: false,
             code: 'product_shell_violation',
-            message: `the shell driven by session ${hit.sessionId} changed product file(s) that this role may not edit (${hitFiles.slice(0, 5).join(', ')}); the change is recorded in .dsh/proof-guard-violations.json and the row cannot be accepted on the tester's word - revert it or have the owning role redo it`,
-            files: hitFiles,
+            message: `the shell driven by session ${shell.entry.sessionId} left product file(s) that this role may not edit (${shell.files.slice(0, 5).join(', ')}) and the content is still there; revert it to HEAD, or the owner of the area (DOCS for docs/, BACKEND for plugins/) resolves the record with a reason - the row cannot be accepted on the tester's word`,
+            files: shell.files,
           }
         }
       }
@@ -2430,28 +3291,29 @@ function createService(config, logger, hooks = {}) {
       // legacy close. A linked AUTOMATED case that is not verified stops the acceptance, and the
       // refusal names it, so a red case cannot be closed away.
       // THE JOURNAL, WHEN THE BOARD HAS ONE. A row the journal has seen must still be the row it
-      // saw; a row with no event is legacy (an older tool, a fixture) and closes normally.
-      // INSIDE AN OPEN FRAME the board on disk is one batch behind by design: an operation
-      // earlier in the same batch updated this row and journaled it, and the file is written
-      // only when the outermost frame closes. Read the row from the open frame then, so a close
-      // after an update in one `task_batch` is compared with the row the journal actually saw
-      // instead of with the pre-batch file (observed 2026-11-27: update then close in one batch
-      // was refused TASK_JOURNAL_MISMATCH while the same two calls one by one succeeded).
+      // saw. The verification record is the change event itself (lib/store.mjs): every legitimate
+      // write - child completion, link, note, pause, owner status - carries its row's hash and the
+      // chain, so a row a child completion changed is not mistaken for a hand edit. A row with no
+      // record in the change journal falls back to the legacy row journal, and a row with neither
+      // is legacy and closes normally. A damaged complete record or a broken chain refuses.
+      // INSIDE AN OPEN FRAME the journal on disk is one batch behind by design: the row this frame
+      // changed gets its record when the outermost frame closes, so it is accepted on that pending
+      // record while every other row is still compared with the journal (observed 2026-11-27:
+      // update then close in one batch was refused while the same two calls one by one succeeded).
+      const boardPath = pathFor(cwd)
+      const journalStore = storeFor(boardPath)
+      const journalState = journalStore.load()
+      const insideFrame = openFrame !== null && openFrame.path === boardPath
       let journalRow
-      if (openFrame !== null && openFrame.path === pathFor(cwd)) {
+      if (insideFrame) {
         journalRow = openFrame.tracker.view.tasks.find((entry) => entry.id === id)
       } else {
-        try {
-          journalRow = boardSnapshot.tasks.find((entry) => entry.id === id)
-        } catch {
-          journalRow = undefined
-        }
+        journalRow = boardSnapshot.tasks.find((entry) => entry.id === id)
       }
       if (journalRow !== undefined) {
-        const journal = checkJournalRow(cwd, journalRow)
-        if (journal.status === 'mismatch' || journal.status === 'broken') {
-          return { ok: false, code: 'TASK_JOURNAL_MISMATCH', message: journal.detail ?? 'the task does not match its journal' }
-        }
+        const frameOwnsRow = insideFrame && openFrame.tracker.changedIds().has(id)
+        const refusal = closeRowRefusal(cwd, boardPath, journalRow, frameOwnsRow)
+        if (refusal !== null) return { ok: false, code: 'TASK_JOURNAL_MISMATCH', message: refusal }
       }
       const gate = typeof hooks.beforeClose === 'function' ? hooks.beforeClose(cwd, id) : undefined
       if (gate !== undefined && gate !== null && gate.ok === false) return gate
@@ -2467,7 +3329,7 @@ function createService(config, logger, hooks = {}) {
             return { value: { ok: false, code: 'review_results_missing', missing, task } }
           }
         }
-        const outcome = closeOne(board, task, input, input?.result)
+        const outcome = closeOne(cwd, board, task, shellResolution === undefined ? input : { ...input, shellResolution }, input?.result)
         if (outcome.ok === false) return { value: outcome }
         return {
           changed: outcome.changed === true,
@@ -2484,7 +3346,6 @@ function createService(config, logger, hooks = {}) {
         }
       })
       if (closed?.ok === true) {
-        appendRowEvent(cwd, 'close', closed.task)
         mirrorTasks(cwd, [closed.task])
       }
       return closed
@@ -2584,12 +3445,25 @@ function createService(config, logger, hooks = {}) {
         for (const id of ids) {
           const task = board.tasks.find((entry) => entry.id === id)
           if (task === undefined) { items.push({ id, ok: false, code: 'not_found' }); continue }
+          // THE JOURNAL GATE IS NOT close()'s ALONE. This batch closes through closeOne inside one
+          // frame; without this check a hand-edited row (or a damaged record) was closed here while
+          // the single close refused it.
+          const frameOwnsRow = openFrame !== null && openFrame.path === pathFor(cwd) && openFrame.tracker.changedIds().has(id)
+          const refusal = closeRowRefusal(cwd, pathFor(cwd), task, frameOwnsRow)
+          if (refusal !== null) { items.push({ id, ok: false, code: 'TASK_JOURNAL_MISMATCH', message: refusal }); continue }
+          // THE SHELL-AUDIT GATE IS NOT close()'s ALONE: this batch closes through closeOne inside
+          // one frame, so a surviving product edit must refuse here too.
+          const shell = shellViolationRefusal(cwd, task, typeof input?.parentSessionId === 'string' ? input.parentSessionId : '')
+          if (shell !== null) {
+            items.push({ id, ok: false, code: 'product_shell_violation', files: shell.files, message: `the shell driven by session ${shell.entry.sessionId} left product file(s) that this role may not edit (${shell.files.slice(0, 5).join(', ')}) and the content is still there` })
+            continue
+          }
           const gate = typeof hooks.beforeClose === 'function' ? hooks.beforeClose(cwd, id) : undefined
           if (gate !== undefined && gate !== null && gate.ok === false) {
             items.push({ id, ok: false, code: gate.code ?? 'cases_not_green', message: gate.message, ...(Array.isArray(gate.blockers) ? { blockers: gate.blockers } : {}) })
             continue
           }
-          const outcome = closeOne(board, task, input, perTask.has(id) ? perTask.get(id) : input?.result)
+          const outcome = closeOne(cwd, board, task, input, perTask.has(id) ? perTask.get(id) : input?.result)
           if (outcome.ok === false) {
             items.push({ id, ok: false, code: outcome.code, status: outcome.task?.status, revision: outcome.task?.revision, interrupted: outcome.interrupted, errors: outcome.errors })
             continue
@@ -2612,6 +3486,65 @@ function createService(config, logger, hooks = {}) {
       if (batch?.ok === true) mirrorByIds(cwd, batch.results.filter((entry) => entry.ok === true).map((entry) => entry.id))
       return batch
     },
+    /**
+     * RESOLVE A FALSE SHELL-AUDIT RECORD.
+     *
+     * The shell audit sees the COMMAND WINDOW, not the author: a file another process wrote while
+     * a role's shell ran is recorded against the role's session, even though the role never wrote
+     * it (measured: the orchestrator's edit of docs/adr/BOARD-JOURNAL-AND-SNAPSHOT.md landed in
+     * the tester's record). Nothing removed such a record, so the row could never be closed again.
+     *
+     * The owner of the file's area removes it: DOCS for docs/, BACKEND for plugins/. The reason
+     * and who resolved it are written into the record itself, which is the violation ledger
+     * (.dsh/proof-guard-violations.json), and a resolved record never refuses. A file that still
+     * carries the recorded edit is NOT resolved by this call: it keeps refusing until it is
+     * reverted to HEAD (the record's hash no longer matches, proof-guard-resolution AC-1), or the
+     * owner decides the edit belongs to another role - which is exactly this call, with a reason.
+     *
+     * @returns `{ok, resolved, files}` or a refusal code: reason_required, invalid, area_not_owned,
+     *   not_found.
+     */
+    resolveShellViolation(cwd, input) {
+      const sessionId = typeof input?.sessionId === 'string' ? input.sessionId : ''
+      const reason = typeof input?.reason === 'string' ? input.reason.trim() : ''
+      const role = typeof input?.role === 'string' ? input.role.trim().toUpperCase() : ''
+      const files = Array.isArray(input?.files) ? input.files.filter((file) => typeof file === 'string' && file !== '') : []
+      const ownerOf = (file) => (file.startsWith('docs/') ? 'DOCS' : file.startsWith('plugins/') ? 'BACKEND' : '')
+      if (reason === '') return { ok: false, code: 'reason_required', message: 'resolving a shell-audit record needs a reason' }
+      if (sessionId === '' || files.length === 0) return { ok: false, code: 'invalid', message: 'pass sessionId and the files to resolve' }
+      const foreign = files.filter((file) => ownerOf(file) !== role)
+      if (foreign.length > 0 || (role !== 'DOCS' && role !== 'BACKEND')) {
+        return {
+          ok: false,
+          code: 'area_not_owned',
+          files: foreign,
+          message: 'a shell-audit record is resolved by the owner of the file area: DOCS for docs/, BACKEND for plugins/',
+        }
+      }
+      const path = join(cwd, '.dsh', 'proof-guard-violations.json')
+      let records
+      try {
+        records = JSON.parse(readFileSync(path, 'utf8'))
+      } catch {
+        return { ok: false, code: 'not_found', message: 'no shell-audit record file' }
+      }
+      if (!Array.isArray(records)) return { ok: false, code: 'not_found', message: 'the shell-audit record file is not a list' }
+      const at = now()
+      let resolved = 0
+      for (const entry of records) {
+        if (entry === null || typeof entry !== 'object' || entry.sessionId !== sessionId) continue
+        if (entry.resolved !== undefined && entry.resolved !== null) continue
+        const overlap = (Array.isArray(entry.files) ? entry.files : []).filter((file) => files.includes(file))
+        if (overlap.length === 0) continue
+        entry.resolved = { at, by: role, reason: reason.slice(0, 500), files: overlap }
+        resolved += 1
+      }
+      if (resolved === 0) return { ok: false, code: 'not_found', message: 'no open record for that session names those files' }
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, JSON.stringify(records, null, 2) + '\n')
+      return { ok: true, resolved, files }
+    },
+
     /**
      * Force-stop linked children without changing a task's lifecycle.
      *
@@ -2690,14 +3623,51 @@ function createService(config, logger, hooks = {}) {
       }
       return { ok: errors.length === 0, stopped, errors, ...(errors.length === 0 ? {} : { code: 'interrupt_failed' }) }
     },
-    /** Remove a task from the ledger; linked child sessions keep running. */
-    remove(cwd, input) {
+    /**
+     * Remove a task from the ledger; linked child sessions keep running.
+     *
+     * THE JOURNAL ROW IS CLOSED FIRST. The board is a view of the journal, and the journal has no
+     * deletion - a status is its only vocabulary for the end of a task. Removing only the board
+     * row would make the next load restore the row as if the work were still open. So the TASK
+     * that mirrors this row is written to a terminal status before the row leaves the board: the
+     * row's own `done` when it was accepted, `cancelled` when it is dropped. A TASK that is
+     * already terminal is not rewritten, and a TASK with no open row is nothing to close. A
+     * refused mirror refuses the removal, because removing anyway would resurrect the row.
+     */
+    async remove(cwd, input) {
       const id = typeof input?.id === 'string' ? input.id : ''
       const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
+      const current = readBoard(pathFor(cwd)).tasks.find((entry) => entry?.id === id)
+      if (current === undefined) return { ok: false, code: 'not_found' }
+      if (!writable(current, chatId, input?.actor, input?.scope)) return { ok: false, code: 'other_chat', chatId: chatOf(current) }
+      if (typeof hooks.journalTasks === 'function' && typeof hooks.mirror === 'function') {
+        let open = []
+        try {
+          open = await hooks.journalTasks(cwd)
+        } catch (error) {
+          // The journal decides whether a TASK is still open; when it cannot be read the removal
+          // cannot prove the row is closed, so the failure is reported rather than hidden.
+          logger?.warn?.(`taskboard: could not read the project journal before removing ${id}: ${error instanceof Error ? error.message : String(error)}`)
+          open = []
+        }
+        const register = (Array.isArray(open) ? open : []).find((row) => row?.boardId === id)
+        if (register !== undefined) {
+          const closed = { ...current, status: displayStatus(current.status) === 'done' ? 'done' : 'cancelled' }
+          const mirrored = await hooks.mirror(cwd, closed)
+          if (mirrored !== undefined && mirrored !== null && mirrored.ok === false) {
+            return {
+              ok: false,
+              code: mirrored.code ?? 'mirror_failed',
+              message: `the TASK ${String(register.id ?? '')} could not be closed in the project journal; the task is not removed`,
+              task: current,
+            }
+          }
+        }
+      }
       return mutate(cwd, (board) => {
         const index = board.tasks.findIndex((entry) => entry.id === id)
         if (index === -1) return { value: { ok: false, code: 'not_found' } }
-        if (!writable(board.tasks[index], chatId, input?.actor)) return otherChat(board.tasks[index])
+        if (!writable(board.tasks[index], chatId, input?.actor, input?.scope)) return otherChat(board.tasks[index])
         const [task] = board.tasks.splice(index, 1)
         for (const childId of task.childSessionIds ?? []) {
           const links = (childLinks.get(childId) ?? []).filter((entry) => !(entry.cwd === cwd && entry.id === id))
@@ -2741,7 +3711,10 @@ function createService(config, logger, hooks = {}) {
         if (current === undefined) return { ok: false, code: 'not_found' }
         if (current.revision !== op.expectedRevision) return { ok: false, code: 'stale', task: current }
       }
-      if (kind === 'update') return this.update(cwd, { ...op, chatId, actor })
+      // THE ROUTE IS A MEASUREMENT, NOT AN OP FIELD. A batch/command op is caller-authored JSON,
+      // so the flag that unlocks a route write is forced off here: only the orchestrator's
+      // session listener (a direct service call) may claim one.
+      if (kind === 'update') return this.update(cwd, { ...op, chatId, actor, measured: false })
       if (kind === 'note') return this.note(cwd, { ...op, chatId, actor })
       if (kind === 'link') return this.linkChild(cwd, { ...op, chatId, actor })
       if (kind === 'pause') return this.pause(cwd, { ...op, chatId, parentSessionId: actorSessionId, actor })
@@ -2755,7 +3728,16 @@ function createService(config, logger, hooks = {}) {
       // (it changes no task field) and leaves the status to the runtime's settle event.
       if (kind === 'stop') return this.stop(cwd, { ...op, chatId, parentSessionId: actorSessionId, actor })
       if (kind === 'remove') return this.remove(cwd, { ...op, chatId, actor })
-      if (kind === 'get') return { ok: true, task: this.get(cwd, op.id) }
+      // A GET FOR AN ABSENT ROW IS A REFUSAL, NOT A SUCCESS WITH NO PAYLOAD. It used to answer
+      // `{ok:true}` with the task key dropped by JSON, and every caller then read the missing
+      // field as its own problem: the Project state panel blamed a row with "no revision" for a
+      // row that is not on the board at all (2026-11-28). The CAS path above already answers
+      // `not_found` for the same fact; `get` says the same thing in the same shape.
+      if (kind === 'get') {
+        const task = this.get(cwd, op.id)
+        if (task === undefined) return { ok: false, code: 'not_found', message: `no board row ${String(op.id ?? '')}` }
+        return { ok: true, task }
+      }
       if (kind === 'list') return { ok: true, tasks: this.list(cwd, { chatId, all: op.all === true }) }
       if (kind === 'agents') return { ok: true, agents: this.agents(cwd) }
       // Board-level, so it takes no revision: it acts only on rows whose own children are all
@@ -2798,7 +3780,7 @@ function createService(config, logger, hooks = {}) {
        */
       const resultFields = (op) => {
         const result = {}
-        for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks']) {
+        for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks', 'runs']) {
           const source = 'result' + key.slice(0, 1).toUpperCase() + key.slice(1)
           if (op[source] !== undefined) result[key] = op[source]
         }
@@ -3067,6 +4049,39 @@ export function apply(ctx, config = {}) {
     if (repaired > 0) ctx.logger?.info?.(`taskboard: the startup register check re-mirrored ${repaired} of ${checked} task row(s)`)
     return { checked, repaired }
   }
+  /**
+   * THE JOURNAL AS A READ-ONLY SOURCE FOR THE BOARD'S LOAD PASS (CT-RESTORE). The board is a view
+   * of the journal; when its own file lost the row, the load pass brings the open TASK back.
+   * `journalTasks` lists one summary row per TASK - enough to pick the open ones and to skip the
+   * closed - and `journalTask` reads the fields the board row needs (the objective body, scope,
+   * acceptance, steps, result). A TASK with no `boardId` was never on a board, and a done or
+   * cancelled one is closed by its own status: neither is restorable. Nothing here writes.
+   */
+  const stateOf = (cwd) => {
+    const core = coreOf()
+    if (core === undefined || core === null) return undefined
+    const state = typeof core.open === 'function' ? core.open(cwd) : core
+    return state === null || state === undefined ? undefined : state
+  }
+  const journalTasks = async (cwd) => {
+    const state = stateOf(cwd)
+    if (state === undefined || typeof state.list !== 'function') return []
+    const listed = await state.list('task')
+    return Array.isArray(listed?.rows) ? listed.rows : []
+  }
+  const journalTask = async (cwd, id) => {
+    const state = stateOf(cwd)
+    if (state === undefined || typeof state.get !== 'function') return null
+    try {
+      const record = await state.get(id)
+      if (record === null || record === undefined || record.ok === false) return null
+      const frontmatter = record.frontmatter
+      if (frontmatter === null || typeof frontmatter !== 'object') return null
+      return { frontmatter, body: typeof record.body === 'string' ? record.body : '' }
+    } catch {
+      return null
+    }
+  }
   const service = createService(config, ctx.logger, {
     rootOf,
     /**
@@ -3093,6 +4108,90 @@ export function apply(ctx, config = {}) {
       if (state === null || state === undefined || typeof state.journal !== 'function') return undefined
       return state.journal({ code: 'owner_status_override', by: 'human', ...event })
     },
+    /**
+     * THE CLASS AT CLOSE comes from the same classifier the delegation used; the optional
+     * service keeps the board free of a second list of contract/data paths.
+     *
+     * WHAT IS MEASURED IS THIS ROW'S WORK, NOT THE WORKTREE. The diff against `baseCommit` is
+     * narrowed to files inside the declared scope; when the row recorded a baseline, the files
+     * whose bytes differ from it are the only ones the row changed, so an out-of-scope edit of
+     * this row still raises the class while a file that was already dirty when the row started
+     * (another task's work) is ignored. Without a baseline - a very dirty tree drops it past the
+     * cap - only the scope can attribute a file: in-scope changes set the class, anything outside
+     * cannot raise it, and the row still cannot claim L0 after changing something. An empty scope
+     * is a NAMED outcome (`scope_required`), never a silent L2 read off the whole tree.
+     */
+    classifyChange(task, cwd) {
+      try {
+        const provider = ctx.get('changeClass')
+        if (provider === undefined || provider === null || typeof provider.classify !== 'function') return undefined
+        const base = typeof task?.baseCommit === 'string' ? task.baseCommit : ''
+        // No recorded base, or git cannot answer: the claimed scope is the fallback and its
+        // source is reported, so the refusal says how it was measured.
+        const fromScope = () => ({ class: provider.classify({ scope: task?.scope, files: task?.scope }), source: 'scope', baseCommit: base || null, files: Array.isArray(task?.scope) ? task.scope : [] })
+        if (base === '') return fromScope()
+        const paths = worktreePaths(cwd, base)
+        if (paths === null) return fromScope()
+        const baseline = task?.baseline !== null && typeof task?.baseline === 'object' ? task.baseline : null
+        // THE FILES THIS ROW CHANGED. With a baseline that is every file whose bytes moved since
+        // the row started; without one no file can be attributed beyond the declared scope.
+        const changed = baseline === null
+          ? null
+          : paths.filter((path) => !Object.prototype.hasOwnProperty.call(baseline, path) || hashOfFile(cwd, path) !== baseline[path])
+        const own = taskScopePaths(task?.scope)
+        if (own.length === 0) {
+          // AN EMPTY SCOPE IS A NAMED RESULT, NEVER A WHOLE-TREE L2. A baseline attributes the
+          // work, so those files are measured and the missing scope is named; with no baseline
+          // nothing can be attributed, and a dirty tree is refused by name instead of being read
+          // as if every changed file were this row's (the false L2 this task exists to remove).
+          if (changed !== null) {
+            return {
+              class: changed.length > 0 ? provider.classify({ files: changed }) : 'L0',
+              source: 'scope-empty',
+              baseCommit: base,
+              files: changed,
+              ignored: paths.length - changed.length,
+            }
+          }
+          if (paths.length === 0) {
+            return { class: 'L0', source: 'scope-empty', baseCommit: base, files: [], ignored: 0 }
+          }
+          return {
+            class: 'L1',
+            source: 'scope-empty',
+            baseCommit: base,
+            files: [],
+            ignored: paths.length,
+            refusal: {
+              ok: false,
+              code: 'scope_required',
+              message: `task "${task.id}" names no path in its scope and the worktree differs from ${base.slice(0, 12)}; the board will not guess which changed files are the task's. Declare the scope (task_update scope) so the class is measured over the task's own files.`,
+            },
+          }
+        }
+        if (changed === null) {
+          // ONLY THE SCOPE CAN ATTRIBUTE FILES. The baseline was dropped (the dirty tree was
+          // past its cap), so files outside the scope are foreign: they cannot turn this row
+          // into L2, but a row that changed anything cannot claim L0 either.
+          const scoped = paths.filter((path) => own.some((entry) => pathInScope(path, entry)))
+          const measured = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
+          const actual = measured === 'L0' && paths.length > scoped.length ? 'L1' : measured
+          return { class: actual, source: 'git-base', baseCommit: base, files: scoped, ignored: paths.length - scoped.length }
+        }
+        // THE BASELINE ATTRIBUTES. In-scope files set the class; a file this row changed OUTSIDE
+        // its scope still raises it - writing outside the declared scope is not a lighter change
+        // - while files that were already dirty stay out of the measure.
+        const scoped = changed.filter((path) => own.some((entry) => pathInScope(path, entry)))
+        const outside = changed.filter((path) => !own.some((entry) => pathInScope(path, entry)))
+        const scopedClass = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
+        const outsideClass = outside.length > 0 ? provider.classify({ files: outside }) : 'L0'
+        const rank = (value) => CHANGE_CLASSES.indexOf(value)
+        const actual = rank(outsideClass) > rank(scopedClass) ? outsideClass : scopedClass
+        return { class: actual, source: 'git-baseline', baseCommit: base, files: changed, ignored: paths.length - changed.length, outside: outside.length }
+      } catch {
+        return undefined
+      }
+    },
     mirror: scheduleMirror,
     mirrorActive: () => coreOf() !== undefined,
     // The register check rides the board's own load path, once per workspace and process.
@@ -3101,6 +4200,9 @@ export function apply(ctx, config = {}) {
         ctx.logger?.warn?.(`taskboard: the startup register check failed: ${error instanceof Error ? error.message : String(error)}`)
       })
     },
+    // The load-time restore reads the journal through these; the board never writes it.
+    journalTasks,
+    journalTask,
     /**
      * WHAT THE RUNTIME HOLDS, per linked child: `'running'`, `'idle'`, `'gone'`, or `undefined`
      * when it cannot answer.
@@ -3184,6 +4286,7 @@ export function apply(ctx, config = {}) {
       if (cases === undefined || cases === null || typeof cases.gateForTask !== 'function') return undefined
       let implementerPreset
       let caseIds
+      let caseAuthorOnly = false
       let verification = ''
       let criteria = []
       try {
@@ -3198,12 +4301,15 @@ export function apply(ctx, config = {}) {
         verification = verificationOf(task.verification)
         criteria = Array.isArray(task.criteria) ? task.criteria : []
         if (verification === 'proof' || verification === 'case') return undefined
-        if (typeof task.preset === 'string' && task.preset.trim() !== '') implementerPreset = task.preset.trim()
-        else if (task.inline === true || typeof task.role !== 'string' || task.role.trim() === '') implementerPreset = 'orchestrator'
+        implementerPreset = implementerPresetOf(task) || undefined
         // THE ROW OWNS THE LINK. An array (even an empty one) is passed as the truth about which
         // cases this task owes; an absent field is a row written before the link existed, and the
         // case library falls back to its scan by linkedTaskId.
         if (Array.isArray(task.caseIds)) caseIds = task.caseIds
+        // The narrow case-author exception: every scope path is a case-library path. A product
+        // file anywhere keeps the ordinary independence rule.
+        const scopePaths = taskScopePaths(task.scope)
+        caseAuthorOnly = scopePaths.length > 0 && scopePaths.every((path) => path === 'docs/cases' || path.startsWith('docs/cases/'))
       } catch {
         implementerPreset = undefined
         caseIds = undefined
@@ -3215,6 +4321,7 @@ export function apply(ctx, config = {}) {
           ...(caseIds === undefined ? {} : { caseIds }),
           ...(verification === '' ? {} : { verification }),
           ...(criteria.length === 0 ? {} : { criteria }),
+          ...(caseAuthorOnly ? { caseAuthorOnly: true } : {}),
         })
       } catch (error) {
         return { ok: false, code: 'cases_unreadable', message: `the case library could not be read: ${error?.message ?? error}` }
@@ -3256,9 +4363,52 @@ export function apply(ctx, config = {}) {
         evidence: Array.isArray(gate.evidence) ? gate.evidence : [],
       }
     },
+    /**
+     * The accepted run references travel to the Analysis Record, the ONE writer of
+     * `trace[].tasks[].evidence` (ARCH-EVIDENCE-1). The board never writes that field itself
+     * and never turns text into evidence. Without the analysis row this is a no-op, so a
+     * composition that keeps board-only tasks behaves exactly as before.
+     */
+    recordEvidence(cwd, { taskId, runs, dryRun, implementerPreset } = {}) {
+      let analysis
+      try {
+        analysis = ctx.get('analysis')
+      } catch {
+        analysis = undefined
+      }
+      if (analysis === undefined || analysis === null || typeof analysis.recordEvidence !== 'function') return undefined
+      try {
+        return analysis.recordEvidence(cwd, { taskId, runs, ...(typeof implementerPreset === 'string' && implementerPreset !== '' ? { implementerPreset } : {}), ...(dryRun === true ? { dryRun: true } : {}) })
+      } catch (error) {
+        return { ok: false, code: 'evidence_unreadable', message: `the Analysis Record could not be read: ${error instanceof Error ? error.message : String(error)}` }
+      }
+    },
   })
+  /**
+   * The analysis side of the same drain: a close that PROVED a requirement schedules the REQ
+   * mirror (state/req + views) right after the trace write. Awaiting it here is what lets the
+   * close tool answer only when the register row matches the record.
+   */
+  const flushAnalysis = async (cwd) => {
+    let analysis
+    try {
+      analysis = ctx.get('analysis')
+    } catch {
+      analysis = undefined
+    }
+    if (analysis === undefined || analysis === null || typeof analysis.whenMirrored !== 'function') return undefined
+    return analysis.whenMirrored(cwd)
+  }
   service.flushMirror = async (cwd, options = {}) => {
     await (mirrorQueue.get(cwd) ?? Promise.resolve())
+    // THE REGISTER ROW IS PART OF THE CLOSE. The analysis mirror runs after the trace write;
+    // draining it here means a caller that awaits flushMirror sees the REQ status the record
+    // just proved, not the one from before the close.
+    try {
+      await flushAnalysis(cwd)
+    } catch (error) {
+      ctx.logger?.warn?.(`taskboard: the analysis mirror drain failed: ${error instanceof Error ? error.message : String(error)}`)
+    }
     // The default keeps the old contract: a caller that drained the mirror sees the projections
     // of its own write. The model tools pass `views: false` and let the coalescer decide.
     if (options.views !== false) await flushViews(cwd)
@@ -3300,6 +4450,7 @@ export function apply(ctx, config = {}) {
     description: 'Create one workspace task with an objective, scope, non-scope and acceptance. The taskboard is the workspace ledger for work in flight: open a task for EVERY change you make, whether you do it inline or delegate it, and keep it moving through open/active/review/done. Delegation is one way to run a task, not the reason to create one. Every task carries a specialist role (with its preset) or is inline: pass role, or inline: true when you do the work yourself; a task with neither is refused with needs_role_or_inline. Returns the full task, including its id and revision.',
     parameters: {
       title: { type: 'string', required: true, description: 'Short task title.' },
+      human: { type: 'object', additionalProperties: false, description: 'Human layer required on a new task or a change of a task that has it: {what, why, status, fromYou}; at most 500 characters together; linted against the generated language rules.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
       objective: { type: 'string', description: 'The outcome in one paragraph.' },
       scope: { type: 'array', items: { type: 'string' }, description: 'What the work may touch.' },
       nonScope: { type: 'array', items: { type: 'string' }, description: 'What the work must not touch, with the reason.' },
@@ -3309,12 +4460,16 @@ export function apply(ctx, config = {}) {
       inline: { type: 'boolean', description: 'true when the caller does this work itself, with no specialist role. Required unless role is given.' },
       parentId: { type: 'string', description: 'Optional parent task id.' },
       priority: { type: 'string', enum: PRIORITIES, description: 'low | normal | high.' },
+      class: { type: 'string', enum: TASK_CLASSES, description: 'incident | committed | improvement | invariant. incident bypasses board_limit and holds the reserved lane; only the owner (classBy.by owner) or an agent with the owner\'s verbatim quote may set it.' },
+      severity: { type: 'string', enum: TASK_SEVERITIES, description: 'blocker | major | minor; only with class incident, and only one unclosed blocker may hold the lane.' },
+      classBy: { type: 'object', additionalProperties: false, description: 'Who set the class: {by: "owner"} or {by: "agent", quote: <the owner\'s verbatim words>}.', properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } } },
       reqId: { type: 'string', description: 'The REQ this task implements (REQ-001). Required with the project-state core, unless reqIds or chore+choreReason is given.' },
       reqIds: { type: 'array', items: { type: 'string' }, description: 'Several REQs this one task covers (a batch). The requirement gate accepts a non-empty reqIds.' },
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver of a lifecycle gate: {reason, by: "human"}. Both fields are required; the waiver is written to the state journal.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
       steps: { type: 'array', items: { type: 'string' }, description: 'The steps of the batch, in order; the board shows how many are done.' },
       stepsDone: { type: 'integer', description: 'How many of steps are done (0..steps.length).' },
       verification: { type: 'string', enum: ['proof', 'case', 'independent'], description: 'P2 verification level. proof: run the product and quote it (L0 local edit, no case, no tester). case: proof plus one case when the behaviour is worth pinning (L1). independent: another preset writes and runs the acceptance case against a wrong-product red, and EVERY criterion must be covered by a case (L2, or a risk trigger: contract, data, architecture, security, money, migration, concurrency). Omit it only for a row that predates P2.' },
+      changeClass: { type: 'string', enum: CHANGE_CLASSES, description: 'The declared change class L0/L1/L2. The close recomputes it from the task scope and refuses class_mismatch when the declared class is lighter than the actual one.' },
       criteria: { type: 'array', items: { type: 'object', properties: { id: { type: 'string', description: 'Stable id, for example AC-1 or REQ-12-C01.' }, text: { type: 'string', description: 'One checkable sentence.' } }, additionalProperties: false, description: 'Acceptance criteria with stable ids. A bare string gets AC-n. A case names one by criterionId, and an independent task closes only when every criterion has an acceptable case.' } },
       constraints: { type: 'array', items: { type: 'string' }, description: 'Standing rules the work must obey (no new dependency, no schema change, keep the public CLI).' },
       reviewedTaskIds: { type: 'array', items: { type: 'string' }, description: 'Batch review: the 2-8 task ids ONE review task covers. The reviewer returns a verdict per id and closes none of them; the orchestrator closes each one itself.' },
@@ -3326,6 +4481,8 @@ export function apply(ctx, config = {}) {
     output: out(),
     async execute(args, exec) {
       const cwd = workingDir(exec.agent)
+      const human = humanFieldProblem(args.human, cwd)
+      if (!human.ok) return human
       const task = service.create(cwd, { ...args, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id) }, 'orchestrator')
       if (task !== undefined && task?.ok !== false) {
         const taskMirror = await service.flushMirror(cwd, { views: false })
@@ -3389,11 +4546,19 @@ export function apply(ctx, config = {}) {
     parameters: {
       id: { type: 'string', required: true, description: 'Task id.' },
       expectedRevision: { type: 'integer', required: true, description: 'Task revision you read.' },
-      status: { type: 'string', enum: EDITABLE_STATUSES, description: 'New status: open | active | review | blocked | cancelled. Use task_pause/task_resume/task_close for paused/done. open->active needs a role+owner or an inline task; ->review needs a result summary and evidence; blocked needs a reason; done and cancelled are terminal.' },
+      human: { type: 'object', additionalProperties: false, description: 'Human layer required when the task already has one: {what, why, status, fromYou}; at most 500 characters; linted against the generated language rules.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
+      status: { type: 'string', enum: EDITABLE_STATUSES, description: 'New status: open | active | review | blocked | cancelled | needs-rebrief. Use task_pause/task_resume/task_close for paused/done. open->active needs a role+owner or an inline task; ->review needs a result summary and evidence; blocked needs a reason; needs-rebrief parks OPEN work until a new brief; done and cancelled are terminal.' },
       reason: { type: 'string', description: 'Why the task is blocked. Required when moving it to blocked, and a BLANK reason on a blocked task is refused (needs_reason) - omit the field to keep the current one.' },
       title: { type: 'string', description: 'New title.' },
       objective: { type: 'string', description: 'New objective.' },
-      scope: { type: 'array', items: { type: 'string' }, description: 'New scope list.' },
+      // ONE KEY, TWO SHAPES, AND THE KEY IS NAMED ONCE. The list is the column; the string
+      // 'workspace' is the root's widening route to another chat's task (the same word
+      // task_note/task_cancel/task_close take). Declared as oneOf so the two meanings share
+      // one declaration instead of two keys where the later one silently shadowed the array.
+      scope: {
+        oneOf: [{ type: 'array', items: { type: 'string' } }, { type: 'string', enum: ['workspace'] }],
+        description: 'New scope list. The string "workspace" instead lets a ROOT agent write a task another chat created (the ledger is one per workspace); refused for child sessions.',
+      },
       nonScope: { type: 'array', items: { type: 'string' }, description: 'New non-scope list.' },
       acceptance: { type: 'array', items: { type: 'string' }, description: 'New acceptance list.' },
       resultSummary: { type: 'string', description: 'Result summary.' },
@@ -3402,11 +4567,15 @@ export function apply(ctx, config = {}) {
       resultDecisions: { type: 'array', items: { type: 'string' }, description: 'Decisions worth carrying forward.' },
       resultRisks: { type: 'array', items: { type: 'string' }, description: 'Known risks or unknowns.' },
       priority: { type: 'string', enum: PRIORITIES, description: 'low | normal | high.' },
+      class: { type: 'string', enum: TASK_CLASSES, description: 'incident | committed | improvement | invariant. Changing class is an owner decision; class incident needs the owner or an agent quoting the owner.' },
+      severity: { type: 'string', enum: TASK_SEVERITIES, description: 'blocker | major | minor; only with class incident.' },
+      classBy: { type: 'object', additionalProperties: false, description: 'Who set the class: {by: "owner"} or {by: "agent", quote: <the owner\'s verbatim words>}.', properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } } },
       reqIds: { type: 'array', items: { type: 'string' }, description: 'Several REQs this task covers; a batch edits the list in place instead of creating another task.' },
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver: {reason, by: "human"} for a lifecycle refusal (steps_incomplete, req_required).', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
       steps: { type: 'array', items: { type: 'string' }, description: 'The steps of the batch, in order.' },
       stepsDone: { type: 'integer', description: 'How many steps are done (0..steps.length); the board shows the progress.' },
       verification: { type: 'string', enum: ['proof', 'case', 'independent'], description: 'P2 verification level. proof: run the product and quote it. case: proof plus one case when worthwhile. independent: every criterion needs another preset to write and run the acceptance case against a wrong-product red. Change it before work starts; the close reads it.' },
+      changeClass: { type: 'string', enum: CHANGE_CLASSES, description: 'The declared change class L0/L1/L2. The close recomputes it from the task scope and refuses class_mismatch when the declared class is lighter than the actual one.' },
       criteria: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' } }, additionalProperties: false, description: 'Acceptance criteria with stable ids; a bare string gets AC-n. An independent task closes only when every criterion is covered by an acceptable case.' } },
       constraints: { type: 'array', items: { type: 'string' }, description: 'Standing rules the work must obey.' },
       reviewedTaskIds: { type: 'array', items: { type: 'string' }, description: 'Batch review: the 2-8 task ids this ONE review task covers.' },
@@ -3414,7 +4583,6 @@ export function apply(ctx, config = {}) {
       reviewResults: { type: 'array', items: { type: 'object', properties: { taskId: { type: 'string' }, verdict: { type: 'string', enum: ['pass', 'fail'] }, findings: { type: 'array', items: { type: 'string' } }, evidence: { type: 'array', items: { type: 'string' } } }, additionalProperties: false, description: 'The per-task verdict of a batch review: one entry for every reviewedTaskIds entry. The review task closes only when every reviewed task has a verdict.' } },
       caseIds: { type: 'array', items: { type: 'string' }, description: 'The case ids this task owes for acceptance. Use it to attach a case that case_record could not link (no taskboard mounted at write time) or to detach one. An empty list means the task owes no case.' },
       chore: { type: 'boolean' }, choreReason: { type: 'string' },
-      scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent write a task another chat created (the ledger is one per workspace). Refused for child sessions." },
     },
     output: out(),
     async execute(args, exec) {
@@ -3422,6 +4590,9 @@ export function apply(ctx, config = {}) {
       if (widened.refused !== undefined) return Promise.resolve(widened.refused)
       const patch = {}
       for (const key of TASK_UPDATE_FIELDS) {
+        // `scope` is the list (a column) or the widening string (a permission). Only the array
+        // is a column value; the string travelled to workspaceScope above.
+        if (key === 'scope' && args[key] !== undefined && !Array.isArray(args[key])) continue
         if (args[key] !== undefined) patch[key] = args[key]
       }
       if (args.resultSummary !== undefined || args.resultEvidence !== undefined || args.resultArtifacts !== undefined || args.resultDecisions !== undefined || args.resultRisks !== undefined) {
@@ -3434,6 +4605,8 @@ export function apply(ctx, config = {}) {
         }
       }
       const cwd = workingDir(exec.agent)
+      const human = humanFieldProblem(args.human, cwd)
+      if (!human.ok) return human
       const result = service.update(cwd, { id: args.id, expectedRevision: args.expectedRevision, patch, scope: widened.scope, chatId: rootOf(exec.agent?.id) })
       if (result !== undefined && result?.ok !== false) {
         const taskMirror = await service.flushMirror(cwd, { views: false })
@@ -3445,7 +4618,7 @@ export function apply(ctx, config = {}) {
 
   ctx.tools.register(defineTool({
     name: 'task_note',
-    description: 'Append one note to a task timeline without changing its structured fields.',
+    description: 'Append one note to a task timeline without changing its structured fields. Answers with a compact confirmation (id, revision, status, updatedAt, the note), not the whole task: read the full row with task_get when you need it.',
     parameters: {
       id: { type: 'string', required: true, description: 'Task id.' },
       text: { type: 'string', required: true, description: 'The note.' },
@@ -3531,6 +4704,22 @@ export function apply(ctx, config = {}) {
   }))
 
   ctx.tools.register(defineTool({
+    name: 'task_break',
+    description: 'Stop on an ambiguity and put a structured break on the row instead of choosing for the owner: a question, at least one option and the executor recommendation. The task becomes blocked and the break (question/options/recommendation/rationale) is visible in the task row and projection.',
+    parameters: {
+      id: { type: 'string', required: true, description: 'Task id.' },
+      question: { type: 'string', required: true, description: 'The ambiguity the owner must decide.' },
+      options: { type: 'array', items: { type: 'string' }, required: true, description: 'The choices, at least one.' },
+      recommendation: { type: 'string', required: true, description: 'The option the executor recommends.' },
+      rationale: { type: 'string', description: 'Why that option.' },
+    },
+    output: out(),
+    execute(args, exec) {
+      return Promise.resolve(service.break(workingDir(exec.agent), { ...args, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' }))
+    },
+  }))
+
+  ctx.tools.register(defineTool({
     name: 'task_pause',
     description: 'Pause a task and interrupt its linked child sessions. The task moves to paused; the return lists the interrupted children and any errors. A child that has already settled is an accepted no-op.',
     parameters: { id: { type: 'string', required: true, description: 'Task id.' } },
@@ -3558,10 +4747,13 @@ export function apply(ctx, config = {}) {
       ids: { type: 'array', items: { type: 'string' }, description: 'Task ids for a batch cancel: one ledger write, per-task results, partial by design.' },
       reason: { type: 'string', description: 'Why the work is being dropped, in one line. Shared by a batch and kept on every result and timeline.' },
       force: { type: 'boolean', description: 'Skip the child interrupt and mark linked children settled; only for a row whose sessions no longer exist (artifact cleanup). The owner asserts the work is dropped.' },
+      scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent cancel a task another chat created (the ledger is one per workspace). Refused for child sessions." },
     },
     output: out(),
     execute(args, exec) {
-      const base = { parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' }
+      const widened = workspaceScope(args, exec)
+      if (widened.refused !== undefined) return Promise.resolve(widened.refused)
+      const base = { parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator', ...(widened.scope === undefined ? {} : { scope: widened.scope }) }
       if (Array.isArray(args.ids)) {
         return Promise.resolve(service.cancelMany(workingDir(exec.agent), { ...base, ids: args.ids, reason: args.reason }))
       }
@@ -3578,6 +4770,19 @@ export function apply(ctx, config = {}) {
       ids: { type: 'array', items: { type: 'string' }, description: 'Task ids for a batch close: one ledger write, per-task results, partial by design.' },
       resultSummary: { type: 'string', description: 'What was achieved. Used only where the task has no summary yet; an existing summary is never rewritten.' },
       resultEvidence: { type: 'array', items: { type: 'string' }, description: 'At least one command, output, file or observation proving the result. Used only where the task has no evidence yet.' },
+      resultRuns: {
+        type: 'array',
+        description: 'The accepted case runs this close hands to the Analysis Record, as references (not text): each names the case, the run the case library measured, and the requirement criteria that run covered. The Analysis Record writes trace[].tasks[].evidence from them; a run it cannot admit is not written and proves nothing.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            caseId: { type: 'string', required: true, description: 'The case the run belongs to.' },
+            runId: { type: 'string', required: true, description: 'The measured run in that case.' },
+            coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'The requirement criterion ids the run covered.' },
+          },
+        },
+      },
       resultArtifacts: { type: 'array', items: { type: 'string' }, description: 'Handoff or artifact paths.' },
       resultDecisions: { type: 'array', items: { type: 'string' }, description: 'Decisions worth carrying forward.' },
       resultRisks: { type: 'array', items: { type: 'string' }, description: 'Known risks or unknowns.' },
@@ -3594,14 +4799,39 @@ export function apply(ctx, config = {}) {
             artifacts: { type: 'array', items: { type: 'string' }, description: 'Artifact paths for this task.' },
             decisions: { type: 'array', items: { type: 'string' }, description: 'Decisions for this task.' },
             risks: { type: 'array', items: { type: 'string' }, description: 'Risks for this task.' },
+            runs: {
+              type: 'array',
+              description: 'The accepted case runs for this task, as {caseId, runId, coveredCriterionIds} references.',
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                  caseId: { type: 'string', required: true },
+                  runId: { type: 'string', required: true },
+                  coveredCriterionIds: { type: 'array', items: { type: 'string' } },
+                },
+              },
+            },
           },
+        },
+      },
+      scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent close a task another chat created (the ledger is one per workspace). Refused for child sessions." },
+      shellResolution: {
+        type: 'object',
+        additionalProperties: false,
+        description: 'The owner of the changed area resolving a product_shell_violation on THIS row: {reason, by}. by is backend for plugins/ and docs for docs/; the session preset must match. Without it the shell gate refuses as before.',
+        properties: {
+          reason: { type: 'string', description: 'What the area owner decided about the changed file(s); required and non-empty.' },
+          by: { type: 'string', enum: ['backend', 'docs'], description: 'The owner of the area: backend (plugins/) or docs (docs/).' },
         },
       },
     },
     output: out(),
     execute(args, exec) {
+      const widened = workspaceScope(args, exec)
+      if (widened.refused !== undefined) return Promise.resolve(widened.refused)
       const result = {}
-      for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks']) {
+      for (const key of ['summary', 'evidence', 'artifacts', 'decisions', 'risks', 'runs']) {
         const source = 'result' + key.slice(0, 1).toUpperCase() + key.slice(1)
         if (args[source] !== undefined) result[key] = args[source]
       }
@@ -3609,14 +4839,31 @@ export function apply(ctx, config = {}) {
         parentSessionId: exec.agent?.id,
         chatId: rootOf(exec.agent?.id),
         actor: 'orchestrator',
+        ...(widened.scope === undefined ? {} : { scope: widened.scope }),
         ...(Object.keys(result).length === 0 ? {} : { result }),
         ...(Array.isArray(args.results) ? { results: args.results } : {}),
+        ...(args.shellResolution === undefined ? {} : { shellResolution: args.shellResolution }),
+        actorPreset: executorPreset(ctx, exec.agent),
       }
-      if (Array.isArray(args.ids)) return Promise.resolve(service.closeMany(workingDir(exec.agent), { ...input, ids: args.ids }))
+      const cwd = workingDir(exec.agent)
+      if (Array.isArray(args.ids)) {
+        return Promise.resolve(service.closeMany(cwd, { ...input, ids: args.ids })).then(async (outcome) => {
+          if (outcome?.ok !== true) return outcome
+          const taskMirror = await service.flushMirror(cwd, { views: false })
+          return { ...outcome, ...(taskMirror === null ? {} : { taskMirror }) }
+        })
+      }
       if (typeof args.id !== 'string' || args.id === '') return Promise.resolve({ ok: false, code: 'invalid', message: 'pass id or ids' })
       const single = Array.isArray(args.results) ? args.results.find((entry) => entry?.id === args.id) : undefined
       const singleResult = single === undefined ? (Object.keys(result).length === 0 ? undefined : result) : single
-      return Promise.resolve(service.close(workingDir(exec.agent), { ...input, id: args.id, ...(singleResult === undefined ? {} : { result: singleResult }) }))
+      // THE ANSWER WAITS FOR THE REGISTER. The trace write is synchronous; the REQ row it proves
+      // is a projection written right after. Draining it here means a close that returns an
+      // accepted result already has the matching state/req row, without a second analysis_upsert.
+      return Promise.resolve(service.close(cwd, { ...input, id: args.id, ...(singleResult === undefined ? {} : { result: singleResult }) })).then(async (outcome) => {
+        if (outcome?.ok !== true) return outcome
+        const taskMirror = await service.flushMirror(cwd, { views: false })
+        return { ...outcome, ...(taskMirror === null ? {} : { taskMirror }) }
+      })
     },
   }))
 
@@ -3655,10 +4902,18 @@ export function apply(ctx, config = {}) {
       } catch {
         return { kind: 'error', text: 'taskboard: expected a JSON operation' }
       }
+      const cwd = workingDir(invocation.agent)
       try {
+        // THE FIRST ACTION AFTER A LOST BOARD FINDS ITS ROW: the load-time restore is awaited,
+        // so `get`/`update` do not answer not_found for a row the journal still holds.
+        await service.whenRestored(cwd)
         // `owner-status` mirrors the row and writes the state journal before it answers, so
         // this one op is awaited; the others keep their synchronous result.
-        const result = await service.applyOp(workingDir(invocation.agent), op, 'human', invocation.agent?.id)
+        const result = await service.applyOp(cwd, op, 'human', invocation.agent?.id)
+        // A CLOSE THAT PROVED A REQUIREMENT HAS A REGISTER ROW TO CATCH UP. The trace write is
+        // synchronous and the REQ mirror is scheduled right after it; the panel reads
+        // state/req/<REQ>.md for its card, so this door waits for the same drain the tool does.
+        if (op?.op === 'close' || op?.op === 'batch') await service.flushMirror(cwd, { views: false })
         if (result?.ok === false) {
           const details = []
           if (result.code) details.push(result.code)

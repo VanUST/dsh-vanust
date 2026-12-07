@@ -12,6 +12,12 @@
  *   --kit <dir>       kit root (default: the parent of this script's directory)
  *   --home <dir>      DSH_HOME (default: env DSH_HOME, else <userhome>/.npm/dsh)
  *   --profile <name>  profile to converge (default: "web")
+ *   --profile-hash    print the profile fingerprint the launcher exports as
+ *                     DSH_LOADED_PROFILE_HASH and exit; --json adds the installed
+ *                     plugin versions (the comparable side of ARCH-DRIFT-1)
+ *   --tailnet-row     write the machine's tailnet name (tailscale status --json,
+ *                     Self.DNSName without its trailing dot) into the installed
+ *                     profile's connection row and exit; install.ps1/install.sh call it
  *   --port <n>        the profile's TCP port for the live-server watchdog
  *                     (default: env PORT, else 3080)
  *   --check           report drift only; write nothing (default when no flag)
@@ -43,6 +49,8 @@
  *               home is not reported here, and it still blocks a harness
  *               replacement (see `convergeHarness`).
  *               `backup` is the stamped directory `--apply` kept, or null.
+ *               The state record also carries `profileHash` and `pluginVersions`: the
+ *               installed side the running server's drift is compared with.
  *
  * KEYWORDS
  *   dsh-kit, drift, convergence, idempotent, profile, plugin tarball, pnpm
@@ -78,7 +86,7 @@
 
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { request as httpRequest } from 'node:http'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -110,6 +118,18 @@ const USAGE = `kit-update — converge an installed machine onto this kit
   --kit <dir>   kit checkout (default: the parent of this script's directory)
   --home <dir>  harness home (default: $DSH_HOME, else <userhome>/.npm/dsh)
   --profile     profile to converge (default: web)
+  --profile-hash
+                print the profile fingerprint the launcher exports as
+                DSH_LOADED_PROFILE_HASH, then exit; reads nothing else
+  --install-launcher
+                write <home>/bin/dsh from the kit wrapper (the same copy --apply
+                installs) with @KIT_DIR@ baked in, then exit; install.sh calls it
+  --tailnet-row write the machine's tailnet name (tailscale status --json,
+                Self.DNSName without its trailing dot) into the connection row
+                of the installed profile, keeping the row's other settings and
+                every other row, then exit; a machine without a verified name
+                is left valid and the reason is printed. install.ps1/install.sh
+                call it after the first profile copy; --apply does the same
   --port <n>    the profile's port for the live-server watchdog (default: $PORT,
                 else 3080). A server that answers HTTP there, or a "dsh web --port <n>"
                 process, is reported as server.running in --json and blocks a
@@ -146,6 +166,9 @@ function parseArgs(argv) {
     keepModelConfig: false,
     port: Number(process.env.PORT) || 3080,
     restore: null,
+    profileHash: false,
+    installLauncher: false,
+    tailnetRow: false,
     help: false,
   }
   for (let i = 0; i < argv.length; i += 1) {
@@ -173,6 +196,9 @@ function parseArgs(argv) {
         break
       }
       case '--restore': opts.restore = next(); opts.mode = 'restore'; break
+      case '--profile-hash': opts.profileHash = true; break
+      case '--install-launcher': opts.installLauncher = true; break
+      case '--tailnet-row': opts.tailnetRow = true; break
       case '--help': case '-h': opts.help = true; break
       default: throw new Error(`unknown argument: ${arg}`)
     }
@@ -327,6 +353,97 @@ function runToolVisible(name, args, options = {}) {
 function hashFile(path) {
   if (!existsSync(path)) return null
   return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+/**
+ * THE PROFILE FILES THE LAUNCH LOADS, and their fingerprint.
+ *
+ * The same list and the same canonical JSON are used by the launcher (dsh-wrapper.sh calls
+ * this file with --profile-hash before exec) and by the state record written after --apply.
+ * A missing file is hashed as null, never skipped: absent is part of the composition.
+ */
+const profileFileList = (profile) => [
+  join('profiles', profile, 'cordis.patch.yml'),
+  join('profiles', profile, 'package.json'),
+  join('profiles', profile, 'pnpm-workspace.yaml'),
+  'mcp-servers.json',
+]
+
+function profileFingerprint(home, profile) {
+  const rows = profileFileList(profile).map((relative) => ({
+    path: relative.split('\\').join('/'),
+    sha256: hashFile(join(home, relative)),
+  }))
+  rows.sort((left, right) => left.path.localeCompare(right.path))
+  return createHash('sha256').update(JSON.stringify(rows)).digest('hex')
+}
+
+/**
+ * The versions of the plugins installed in this profile, by package name. Only a package
+ * whose own manifest can be read counts: a declared dependency that was never installed is
+ * not a loaded plugin, and the running side will not name it either.
+ */
+/**
+ * The plugin versions the installation actually MOUNTS. A dependency is not a plugin: the
+ * profile may keep a library that no loader row names (`@cc/dsh-work-modes` was one: the row
+ * is deliberately absent), and counting it made every restart report one phantom removed
+ * plugin after the running side started listing its loaded plugins honestly. A package is a
+ * plugin when the profile's patch names it in a row; without a readable patch every installed
+ * dependency is kept, because dropping them silently would be the worse answer.
+ */
+/**
+ * Install the launcher copy into the machine's bin. The kit's scripts/dsh-wrapper.sh is the
+ * source; the installed copy is a DERIVATIVE with @KIT_DIR@ baked in. Both install.sh (first
+ * install) and --apply (every convergence) call this one function, so the copy cannot lag the
+ * source: an apply that rewrites the profile but not the wrapper boots an old launcher that does
+ * not export DSH_LOADED_PLUGINS, and drift stays unknown forever.
+ *
+ * Windows uses scripts/dsh-wrapper.ps1 and writes UTF-8 WITH a BOM (PowerShell 5.1 reads a
+ * BOM-less file with the ANSI code page); POSIX uses dsh and mode 755.
+ *
+ * @returns {string|null} the installed path, or null when the kit has no wrapper.
+ */
+export function installLauncher(home, kit) {
+  const windows = process.platform === 'win32'
+  const source = join(kit, 'scripts', windows ? 'dsh-wrapper.ps1' : 'dsh-wrapper.sh')
+  if (!existsSync(source)) return null
+  const destination = join(home, 'bin', windows ? 'dsh.ps1' : 'dsh')
+  mkdirSync(dirname(destination), { recursive: true })
+  const text = readFileSync(source, 'utf8').replaceAll('@KIT_DIR@', kit)
+  writeFileSync(destination, windows ? '\uFEFF' + text : text)
+  if (!windows) chmodSync(destination, 0o755)
+  if (windows) {
+    // cmd.exe cannot execute .ps1: without this shim a cmd user resolves the npm global
+    // dsh.cmd and bypasses the kit entirely. The shim calls the kit wrapper beside it.
+    writeFileSync(join(home, 'bin', 'dsh.cmd'), '@echo off\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0dsh.ps1" %*\r\n')
+  }
+  return destination
+}
+
+function installedPluginVersions(home, profile) {
+  const profileDir = join(home, 'profiles', profile)
+  const manifest = readJson(join(profileDir, 'package.json'))
+  const dependencies = manifest !== null && typeof manifest.dependencies === 'object' && manifest.dependencies !== null ? manifest.dependencies : {}
+  const mounted = rowNamesOf(join(profileDir, 'cordis.patch.yml'))
+  const versions = {}
+  for (const name of Object.keys(dependencies).sort()) {
+    if (mounted !== null && mounted.size > 0 && !mounted.has(name)) continue
+    const installed = readJson(join(profileDir, 'node_modules', name, 'package.json'))
+    if (installed !== null && typeof installed.version === 'string' && installed.version.trim() !== '') versions[name] = installed.version.trim()
+  }
+  return versions
+}
+
+/** The `name:` values of the profile patch rows, or null when the patch cannot be read. */
+function rowNamesOf(path) {
+  try {
+    const text = readFileSync(path, 'utf8')
+    const names = new Set()
+    for (const match of text.matchAll(/^\s*name:\s*['"]?([^'"\s]+)['"]?\s*$/gm)) names.add(match[1])
+    return names
+  } catch {
+    return null
+  }
 }
 
 /** Filenames (sorted) directly inside a directory, or [] when it is absent. */
@@ -488,15 +605,158 @@ function installFiles({ items, home, profile }) {
  * provider, the model or the reasoning effort - a cost decision, not a kit
  * artefact.
  */
-function readModelConfigRow(patchPath) {
+function readPatchRowText(patchPath, id) {
   if (!existsSync(patchPath)) return null
   const lines = readFileSync(patchPath, 'utf8').split('\n')
-  const start = lines.findIndex((line) => /^- id: agent-default-model$/.test(line))
+  const start = lines.findIndex((line) => line === `- id: ${id}`)
   if (start === -1) return null
   let end = start + 1
   while (end < lines.length && !/^- /.test(lines[end])) end += 1
   while (end > start + 1 && lines[end - 1].trim() === '') end -= 1
   return lines.slice(start, end).join('\n')
+}
+
+function readModelConfigRow(patchPath) {
+  return readPatchRowText(patchPath, 'agent-default-model')
+}
+
+// ── the machine's tailnet name in the installed profile (ARCH-PHONE-1) ─────
+
+/**
+ * The tailnet name Tailscale assigns THIS machine, or the named reason there is none.
+ *
+ * WHY THE MACHINE ANSWERS. The name lives in Tailscale, not in the kit: the kit's profile is
+ * shared by every machine, and a placeholder would need the same substitution anyway. `Self`
+ * in `tailscale status --json` is this node, and its `DNSName` is the FQDN with a trailing
+ * dot; the browser's Host has no dot. The shape is verified before the name is written, so a
+ * half-initialised tailnet ("BackendState: NeedsLogin") cannot put a wrong host in trustedHosts.
+ */
+export function tailnetAddress(runner = spawnSync) {
+  const result = runner('tailscale', ['status', '--json'], { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] })
+  if (result?.error !== undefined && result?.error !== null) {
+    const missing = result.error.code === 'ENOENT'
+    return { ok: false, reason: missing ? 'tailscale is not installed or not on PATH' : `tailscale could not run (${result.error.code ?? result.error.message})` }
+  }
+  if (result?.status !== 0) return { ok: false, reason: `tailscale status exited ${result?.status ?? 'without a status'}; tailscale is off or not logged in` }
+  let status
+  try {
+    status = JSON.parse(result.stdout ?? '')
+  } catch {
+    return { ok: false, reason: 'tailscale status printed no JSON' }
+  }
+  const backend = typeof status?.BackendState === 'string' ? status.BackendState : ''
+  if (backend !== 'Running') return { ok: false, reason: `tailscale backend is ${backend === '' ? 'unknown' : backend}, not Running` }
+  const reported = typeof status?.Self?.DNSName === 'string' ? status.Self.DNSName.trim() : ''
+  const name = reported.replace(/\.$/, '')
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.ts\.net$/.test(name)) {
+    return { ok: false, reason: `tailscale reported no verified self DNS name (Self.DNSName=${JSON.stringify(reported)})` }
+  }
+  return { ok: true, name }
+}
+
+const TRUSTED_EXPANSION = '...ctx.webStartup.trustedHosts'
+const TAILNET_ROW_ID = '- id: connection'
+
+/** The canonical row written when the installed profile has no connection row yet. */
+function canonicalConnectionRow(name) {
+  return [
+    '# ── phone over Tailscale: the tailnet name is the authority the browser uses ──',
+    '# Tailscale owns the DNS name of this machine; convergence keeps it in trustedHosts and',
+    '# keeps the launch-time hosts from ctx.webStartup.trustedHosts. Other rows of this profile',
+    '# come from the kit.',
+    TAILNET_ROW_ID,
+    '  config:',
+    `    trustedHosts: !!js "['${name}', ${TRUSTED_EXPANSION}]"`,
+    '    cookieMaxAgeDays: 3650',
+  ].join('\n')
+}
+
+/**
+ * One connection row with the machine's name first in trustedHosts.
+ *
+ * The rest of the row is kept verbatim: the address is the only setting convergence owns. A
+ * previous tailnet name is replaced (Tailscale owns it), other hosts stay, and the
+ * `...ctx.webStartup.trustedHosts` expansion stays when the row had it - a config override
+ * replaces the row's whole config, so dropping it would silently discard `--trusted-host`.
+ * A trustedHosts written in a form this function does not parse is left alone with a reason.
+ */
+export function tailnetRowText(existingText, name) {
+  if (existingText === null || existingText === undefined || existingText.trim() === '') return { text: canonicalConnectionRow(name) }
+  const lines = existingText.split('\n')
+  const at = lines.findIndex((line) => /^\s*trustedHosts:/.test(line))
+  if (at === -1) {
+    const configAt = lines.findIndex((line) => /^\s*config:\s*$/.test(line))
+    const entry = `    trustedHosts: !!js "['${name}', ${TRUSTED_EXPANSION}]"`
+    if (configAt === -1) return { text: [...lines, '  config:', entry].join('\n') }
+    return { text: [...lines.slice(0, configAt + 1), entry, ...lines.slice(configAt + 1)].join('\n') }
+  }
+  if (!/^\s*trustedHosts:\s*!!js\s*"/.test(lines[at])) {
+    return { reason: 'the connection row states trustedHosts in a form this convergence does not rewrite' }
+  }
+  const value = lines[at].replace(/^\s*trustedHosts:\s*/, '')
+  const expansion = value.includes(TRUSTED_EXPANSION)
+  const current = [...value.matchAll(/'([^']*)'/g)].map((match) => match[1])
+  const kept = current.filter((entry) => entry !== name && !/\.ts\.net$/i.test(entry))
+  const items = [name, ...kept].map((entry) => `'${entry}'`)
+  if (expansion) items.push(TRUSTED_EXPANSION)
+  lines[at] = lines[at].replace(/^(\s*)trustedHosts:.*$/, (_line, indent) => `${indent}trustedHosts: !!js "[${items.join(', ')}]"`)
+  return { text: lines.join('\n') }
+}
+
+/**
+ * Write that row into an installed patch file. Idempotent: the same name over the same row
+ * changes nothing. A duplicate connection row (an invalid profile) is collapsed to one, and the
+ * first row is the one kept.
+ */
+export function writeTailnetRow(patchPath, name, baseText = undefined) {
+  const text = readFileSync(patchPath, 'utf8')
+  const lines = text.split('\n')
+  const starts = []
+  for (let at = 0; at < lines.length; at += 1) if (lines[at] === TAILNET_ROW_ID) starts.push(at)
+  const spans = starts.map((start, index) => {
+    const limit = index + 1 < starts.length ? starts[index + 1] : lines.length
+    let end = start + 1
+    while (end < limit && !/^- /.test(lines[end])) end += 1
+    while (end > start + 1 && lines[end - 1].trim() === '') end -= 1
+    return { start, end }
+  })
+  const existing = baseText !== undefined && baseText !== null
+    ? baseText
+    : (spans.length === 0 ? null : lines.slice(spans[0].start, spans[0].end).join('\n'))
+  const built = tailnetRowText(existing, name)
+  if (built.reason !== undefined) return { ok: false, reason: built.reason }
+  const next = [...lines]
+  for (const span of spans.slice(1).reverse()) next.splice(span.start, span.end - span.start)
+  if (spans.length === 0) {
+    let last = next.length
+    while (last > 0 && next[last - 1].trim() === '') last -= 1
+    next.splice(last, 0, '', ...built.text.split('\n'))
+  } else {
+    next.splice(spans[0].start, spans[0].end - spans[0].start, ...built.text.split('\n'))
+  }
+  const output = next.join('\n')
+  if (output === text) return { ok: true, action: 'kept' }
+  writeFileSync(patchPath, output)
+  return { ok: true, action: 'written' }
+}
+
+/**
+ * Ensure the installed profile of `home` names the machine's tailnet address, once.
+ *
+ * Never throws and never fails convergence: an absent Tailscale, a machine that is not logged in
+ * or a row in an unknown shape leaves the profile valid and the reason is what the caller logs.
+ * `address` is injectable so the rule can be exercised without a tailnet.
+ */
+export function convergeTailnetRow({ home, profile, address = undefined, baseRow = null }) {
+  const resolved = address ?? tailnetAddress()
+  if (resolved?.ok !== true) return { ok: true, action: 'skipped', reason: resolved?.reason ?? 'no tailnet address' }
+  const patchPath = join(home, 'profiles', profile, 'cordis.patch.yml')
+  if (!existsSync(patchPath)) return { ok: true, action: 'skipped', reason: `no installed profile patch at ${patchPath}` }
+  // baseRow is the connection row the machine had before the kit copy replaced the file: its
+  // other settings are the machine's, and only the trustedHosts entry belongs to convergence.
+  const result = writeTailnetRow(patchPath, resolved.name, baseRow ?? undefined)
+  if (result.ok !== true) return { ok: true, action: 'skipped', reason: result.reason }
+  return { ok: true, action: result.action, name: resolved.name, path: patchPath }
 }
 
 /** Replace the kit's model row in a freshly written patch with the machine's own. */
@@ -1030,17 +1290,54 @@ function inspectIdentityGuard(kit, mode = '--check') {
   }
 }
 
+/** Ask the web-token patch where the installed web app stands. */
+function inspectWebToken(kit, mode = '--check') {
+  const script = join(kit, 'scripts', 'harness-web-token.mjs')
+  if (!existsSync(script)) return { state: 'script-missing', script }
+  const result = spawnSync(process.execPath, [script, mode, '--json'], { cwd: kit, encoding: 'utf8' })
+  try {
+    return JSON.parse((result.stdout ?? '').trim())
+  } catch {
+    const detail = (result.stderr || result.stdout || '').trim().split('\n').filter(Boolean).slice(-1)[0]
+    return { state: 'error', detail: detail ?? 'no output' }
+  }
+}
+
+/** Ask the deepseek-flash compaction patch where the four harness presets stand. */
+function inspectCompactionFlash(kit, arguments_ = ['--check']) {
+  const script = join(kit, 'scripts', 'harness-compaction-flash.mjs')
+  if (!existsSync(script)) return { state: 'script-missing', script }
+  const result = spawnSync(process.execPath, [script, ...arguments_, '--json'], { cwd: kit, encoding: 'utf8' })
+  try {
+    return JSON.parse((result.stdout ?? '').trim())
+  } catch {
+    const detail = (result.stderr || result.stdout || '').trim().split('\n').filter(Boolean).slice(-1)[0]
+    return { state: 'error', detail: detail ?? 'no output' }
+  }
+}
+
 /** Build the state record written after a successful apply. */
-function buildState({ items, kit, repo, harness }) {
+export function buildState({ items, kit, repo, harness, home, profile }) {
   return {
     unit: 'dsh-kit-state',
     version: 1,
     appliedAt: new Date().toISOString(),
     kit,
+    // The project root the launcher and the state core resolve when the server starts outside
+    // the project directory (ARCH-LOCATION-1 source 3).
+    projectRoot: kit,
     appliedHead: repo?.head ?? null,
     profile: Object.fromEntries(items.profile.filter((i) => i.hash).map((i) => [i.id, i.hash])),
     rules: Object.fromEntries(items.rules.filter((i) => i.hash).map((i) => [i.id, i.hash])),
     plugins: Object.fromEntries(items.plugins.map((p) => [p.id, p.hash])),
+    // THE COMPARABLE SIDE OF ARCH-DRIFT-1, next to the kit-vs-state hashes above. The
+    // fingerprint is of the installed destination files the launch actually loads; the
+    // versions are those of the packages installed in the profile. Both are additive fields:
+    // an older reader ignores them, and their absence means "not measured", never "equal".
+    ...(home === undefined || profile === undefined ? {} : {
+      profileHash: profileFingerprint(home, profile),
+      pluginVersions: installedPluginVersions(home, profile),
+    }),
     harness,
   }
 }
@@ -1059,6 +1356,47 @@ async function main(argv) {
   JSON_MODE = opts.json
   const kit = resolve(opts.kit)
   const home = resolve(opts.home)
+  // THE LAUNCHER'S MEASUREMENT. `dsh-wrapper.sh` asks for this immediately before exec and
+  // exports the answer, so the running server records the bytes that launch is about to load,
+  // not whatever an install writes later. Nothing else is read or written here; --json also
+  // names the installed plugin versions, the other half of the comparison.
+  if (opts.profileHash) {
+    const profileHash = profileFingerprint(home, opts.profile)
+    if (JSON_MODE) emit({ ok: true, home, profile: opts.profile, profileHash, pluginVersions: installedPluginVersions(home, opts.profile) })
+    else process.stdout.write(`${profileHash}\n`)
+    return 0
+  }
+  // THE LAUNCHER COPY IS A DERIVATIVE OF THE KIT. install.sh and --apply both write it
+  // through installLauncher, so an apply cannot converge the profile while leaving an old
+  // launcher that does not export DSH_LOADED_PLUGINS.
+  if (opts.installLauncher) {
+    const launcher = installLauncher(home, kit)
+    if (launcher === null) {
+      const message = `the kit has no launcher source at ${join(kit, 'scripts')}`
+      if (JSON_MODE) emit({ ok: false, error: message })
+      else process.stderr.write(`error: ${message}\n`)
+      return 1
+    }
+    if (JSON_MODE) emit({ ok: true, home, launcher })
+    else process.stdout.write(`${launcher}\n`)
+    return 0
+  }
+
+  // THE MACHINE'S TAILNET NAME, WRITTEN WITHOUT CONVERGING ANYTHING ELSE (ARCH-PHONE-1).
+  // install.ps1/install.sh call this after the first profile copy; --apply does the same on
+  // every convergence. It never fails the caller: an absent Tailscale leaves a valid profile
+  // and the reason travels back to the operator.
+  if (opts.tailnetRow) {
+    const tailnet = convergeTailnetRow({ home, profile: opts.profile })
+    if (JSON_MODE) {
+      emit({ ok: true, home, profile: opts.profile, tailnet })
+    } else if (tailnet.action === 'skipped') {
+      process.stderr.write(`tailnet: the connection row was left as it is - ${tailnet.reason}\n`)
+    } else {
+      process.stdout.write(`tailnet: ${tailnet.name} ${tailnet.action === 'written' ? 'written to' : 'already in'} ${tailnet.path}\n`)
+    }
+    return 0
+  }
 
   // Node >= 24 is a hard prerequisite. Checked before anything is read or written,
   // because the failure it prevents is a silent one: pnpm 11's Corepack and the
@@ -1163,6 +1501,18 @@ async function main(argv) {
   if (identityGuard.state === 'unpatched') plan.push({ action: 'patch-harness-identity', items: [identityGuard.path] })
   log('harness.identity-guard', { state: identityGuard.state ?? 'unknown', sha256: identityGuard.sha256 ?? 'none' })
 
+  // The web token patch makes the server write its one-time URL for the phone even when it was
+  // started outside the kit launcher; a harness upgrade replaces the file, so it is kit state.
+  const webToken = inspectWebToken(kit)
+  if (webToken.state === 'unpatched') plan.push({ action: 'patch-harness-web-token', items: [webToken.path] })
+  log('harness.web-token', { state: webToken.state ?? 'unknown', sha256: webToken.sha256 ?? 'none' })
+
+  // The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
+  // writes 0.5; a harness upgrade restores the presets, so it is kit state too.
+  const compactionFlash = inspectCompactionFlash(kit)
+  if (compactionFlash.state === 'unpatched') plan.push({ action: 'patch-harness-compaction-flash', items: [compactionFlash.path] })
+  log('harness.compaction-flash', { state: compactionFlash.state ?? 'unknown', path: compactionFlash.path ?? 'none' })
+
   if (!drift && plan.length === 0) {
     log('kit.current', { state: statePath(home) })
     // An apply that finds nothing to do still records the head it verified, or the
@@ -1171,12 +1521,22 @@ async function main(argv) {
     // grows with every scripts-only or documentation commit. Only `--apply` writes —
     // `--check` promises to write nothing, and a check that mutated the state would be
     // the one thing a caller runs it to avoid.
+    const keepApplied = []
     if (opts.mode === 'apply') {
-      const settled = buildState({ items, kit, repo, harness: harnessPin })
+      // Even an apply with no profile drift rewrites the launcher: the kit wrapper is the
+      // source and the installed copy is a derivative, so they are converged together.
+      installLauncher(home, kit)
+      // And it keeps the machine's tailnet name in the connection row: the name belongs to
+      // Tailscale, not to the kit, so an apply with nothing else to do still converges it.
+      const tailnet = convergeTailnetRow({ home, profile: opts.profile })
+      if (tailnet.action === 'written') { keepApplied.push('write-tailnet-row'); log('tailnet.row-written', { path: tailnet.path, name: tailnet.name }) }
+      else if (tailnet.action === 'skipped') log('tailnet.skipped', { reason: tailnet.reason })
+      else log('tailnet.current', { name: tailnet.name })
+      const settled = buildState({ items, kit, repo, harness: harnessPin, home, profile: opts.profile })
       writeFileSync(statePath(home), `${JSON.stringify(settled, null, 2)}\n`)
       log('kit.state-written', { path: statePath(home), actions: [] })
     }
-    emit({ ok: true, kit, home, profile: opts.profile, drift: null, plan, applied: [], harness: harnessPin, repo, server: serverView(server, opts.port) })
+    emit({ ok: true, kit, home, profile: opts.profile, drift: null, plan, applied: keepApplied, harness: harnessPin, repo, server: serverView(server, opts.port) })
     return 0
   }
 
@@ -1200,10 +1560,28 @@ async function main(argv) {
   const applied = []
   const patchPath = join(home, 'profiles', opts.profile, 'cordis.patch.yml')
   const modelRow = opts.keepModelConfig ? readModelConfigRow(patchPath) : null
+  // The machine's own connection row, read before the kit copy overwrites the file: the kit
+  // profile carries no tailnet name, so this row is the only record of the machine's settings.
+  const machineConnectionRow = readPatchRowText(patchPath, 'connection')
   const writtenFiles = installFiles({ items, home, profile: opts.profile })
+  const launcherCopy = installLauncher(home, kit)
+  if (launcherCopy !== null) {
+    applied.push('write-launcher')
+    log('launcher.installed', { path: launcherCopy })
+  }
   if (modelRow && keepModelConfigRow(patchPath, modelRow)) {
     applied.push('keep-model-config')
     log('files.model-config-kept', { row: 'agent-default-model' })
+  }
+  // ARCH-PHONE-1: the tailnet name is the machine's, so it is converged after the kit copy.
+  const tailnet = convergeTailnetRow({ home, profile: opts.profile, baseRow: machineConnectionRow })
+  if (tailnet.action === 'written') {
+    applied.push('write-tailnet-row')
+    log('tailnet.row-written', { path: tailnet.path, name: tailnet.name })
+  } else if (tailnet.action === 'skipped') {
+    log('tailnet.skipped', { reason: tailnet.reason })
+  } else {
+    log('tailnet.current', { name: tailnet.name })
   }
   if (writtenFiles.length) applied.push('write-profile-files')
   log('files.installed', { items: writtenFiles })
@@ -1231,6 +1609,26 @@ async function main(argv) {
       log('harness.identity-guarded', { path: guarded.path, sha256: guarded.sha256 })
     } else {
       warn(`Harness identity guard did not apply (state: ${guarded.state ?? guarded.detail ?? 'unknown'}); a message without an id would block its whole session again`)
+    }
+  }
+
+  if (webToken.state !== 'absent' && webToken.state !== 'script-missing' && webToken.state !== 'error') {
+    const patchedToken = inspectWebToken(kit, '--apply')
+    if (patchedToken.state === 'patched') {
+      applied.push('patch-harness-web-token')
+      log('harness.web-token-patched', { path: patchedToken.path, sha256: patchedToken.sha256 })
+    } else {
+      warn('Web token patch did not apply (state: ' + (patchedToken.state ?? patchedToken.detail ?? 'unknown') + '); the phone may get an authentication page after a restart')
+    }
+  }
+
+  if (compactionFlash.state !== 'absent' && compactionFlash.state !== 'script-missing' && compactionFlash.state !== 'error') {
+    const patchedFlash = inspectCompactionFlash(kit, ['--apply', '--in-place'])
+    if (patchedFlash.state === 'patched') {
+      applied.push('patch-harness-compaction-flash')
+      log('harness.compaction-flash-patched', { path: patchedFlash.path })
+    } else {
+      warn('Deepseek-flash compaction patch did not apply (state: ' + (patchedFlash.state ?? patchedFlash.detail ?? 'unknown') + '); the harness presets keep thresholdRatio 0.8')
     }
   }
 
@@ -1326,7 +1724,7 @@ async function main(argv) {
     log('mcp.synced', { report: sync.split('\n').filter(Boolean).slice(-6) })
   }
 
-  const next = buildState({ items, kit, repo, harness: harnessPin })
+  const next = buildState({ items, kit, repo, harness: harnessPin, home, profile: opts.profile })
   writeFileSync(statePath(home), `${JSON.stringify(next, null, 2)}\n`)
   log('kit.state-written', { path: statePath(home) })
   log('kit.applied', { actions: applied, restart: 'required — the profile is composed at boot' })

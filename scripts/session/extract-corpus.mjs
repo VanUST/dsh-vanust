@@ -21,7 +21,9 @@
  *   per-turn records (wall time, prompt character length, tool calls, steps, and a
  *   160-character preview of the ask), per-tool-call records (name, error flag,
  *   result bytes, call-argument bytes), per-step usage (prompt/billed/cached/output/
- *   reasoning) and per-tool-name counts. On an unreadable file the session is
+ *   reasoning, plus the record's `time` so a request can be priced at the provider's
+ *   peak or off-peak rate), the `retryEvents` and `compactionEvents` that explain a
+ *   billed request, and per-tool-name counts. On an unreadable file the session is
  *   skipped into `parseErrors` and the remaining files still contribute; an empty
  *   file set writes a corpus with zero sessions and exits 1 so an empty corpus is
  *   never mistaken for a clean one.
@@ -119,6 +121,12 @@ for (const file of files) {
     const callErrorCounts = {}
     const kindCounts = {}
     const retryCodes = {}
+    // A retry record names the (turn, step) whose request the provider failed, and a
+    // compaction summary names the turn it summarized; both are what the analysis needs
+    // to say WHY a request was billed fresh input, so the events are kept, not just totals.
+    const retryEvents = []
+    const compactionEvents = []
+    const compactionTurnById = new Map()
     const agentPresets = []
     const childSessions = []
     let records = 0
@@ -270,10 +278,12 @@ for (const file of files) {
       if (type === 'llm/retry' || type === 'llm/retry-started') {
         const code = d.failure?.code ?? d.failure?.message ?? '(unknown)'
         retryCodes[code] = (retryCodes[code] ?? 0) + 1
+        retryEvents.push({ turn: d.turn ?? null, step: d.step ?? null, time: Number.isFinite(r.time) ? r.time : null, code })
         continue
       }
       if (type.startsWith('compaction')) {
         compactions += 1
+        if ((type === 'compaction/start' || type === 'compaction/end') && d.compactionId) compactionTurnById.set(d.compactionId, d.turn ?? null)
         // A compaction summary is a real model call whose prompt is the context being
         // summarized (measured 2026-11-09: up to 792K tokens, 44.6M billed across 119
         // summaries). The per-step usage series never sees it, so skipping it here made
@@ -283,6 +293,15 @@ for (const file of files) {
           compactionBilled += d.usage.inputTokens ?? 0
           compactionCached += d.usage.cacheReadTokens ?? 0
           compactionOutput += d.usage.outputTokens ?? 0
+          // Its own prompt is the history being summarized, billed in full at the moment
+          // the compaction ran, so the event carries that moment and the turn it belongs to.
+          compactionEvents.push({
+            turn: compactionTurnById.get(d.compactionId) ?? d.turn ?? null,
+            time: Number.isFinite(r.time) ? r.time : null,
+            billed: d.usage.inputTokens ?? 0,
+            cached: d.usage.cacheReadTokens ?? 0,
+            output: d.usage.outputTokens ?? 0,
+          })
         }
         continue
       }
@@ -349,12 +368,14 @@ for (const file of files) {
       lowCacheSteps: usage.filter((u) => u.prompt > 0 && u.cached / u.prompt < 0.5).length,
       retries: Object.values(retryCodes).reduce((a, b) => a + b, 0),
       retryCodes,
+      retryEvents,
       todoWrites,
       compactions,
       compactionSummaries,
       compactionBilled,
       compactionCached,
       compactionOutput,
+      compactionEvents,
       textChars,
       reasoningChars,
       assistantMessages: kindCounts['assistant/message'] ?? 0,
@@ -364,7 +385,7 @@ for (const file of files) {
       callNameCounts,
       kindCounts,
       usage: usage.map((u) => ({
-        turn: u.turn, step: u.step, prompt: u.prompt, cached: u.cached,
+        turn: u.turn, step: u.step, time: u.time, prompt: u.prompt, cached: u.cached,
         billed: u.billed, output: u.output ?? 0, reasoning: u.reasoning ?? 0,
       })),
       turns,

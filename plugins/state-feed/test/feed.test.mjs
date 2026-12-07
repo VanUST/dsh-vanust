@@ -7,7 +7,9 @@ Behavior: a root session receives L1 exactly once as a model-visible message con
   1200 bytes, and never twice in the same turn even when the state changes more than once.
   Both the first message and the delta name the active task count and list the open tasks
   (open, active and review; each count is that status's own) from state/views/board.md, at most
-  twelve titles with a "+N more" line, and say "no open tasks" when there are none.
+  twelve titles with a "+N more" line, and say "no open tasks" when there are none. The L2
+  counts block carries the snapshot's - DEBT: line when the workspace has the analysis row, and
+  says nothing about debt when it does not.
 Fails when: L1 repeats, a worker or a stateless workspace receives an injection, L2 fires on an
   unchanged hash, a second change inside one turn produces a second delta, the pre-step
   participant writes the session itself (agent.inject() inside the hook, which parks the delta
@@ -24,10 +26,15 @@ import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createStateService } from '../../project-state/lib/core.mjs'
-import { L1_HEADER, L2_HEADER, L2_LIMIT_BYTES, composeL1, composeL2, readState, stateMessage } from '../lib/feed.mjs'
+import { ARCHITECTURE_LIMIT_BYTES, ARCHITECTURE_PATH, L1_HEADER, L2_HEADER, L2_LIMIT_BYTES, composeL1, composeL2, readState, stateMessage } from '../lib/feed.mjs'
 import { apply, isRootAgent } from '../index.mjs'
 
 const clock = () => '2026-01-03T00:00:00.000Z'
+/** The negative control: the harness sets this to prove the case can fail at all. */
+const NEGATIVE_CONTROL = process.env.CASE_NEGATIVE_CONTROL
+
+/** The architecture page a test workspace carries unless a test asks for an absent one. */
+const ARCH_PROBE = '# Architecture probe\n\nThe feed reads projections; the architecture section is bounded.\n'
 
 /** A fake host: collects handlers and every injected message. */
 function host() {
@@ -74,13 +81,17 @@ function agentOf(cwd, { id = 'root-1', depth = 0, parent } = {}) {
   return { agent, injected }
 }
 
-async function workspace() {
+async function workspace({ architecture = true } = {}) {
   const cwd = await mkdtemp(join(tmpdir(), 'state-feed-'))
   const state = createStateService({ cwd, now: clock })
   const req = await state.create('req', { title: 'State feed', criteria: ['L1 once', 'L2 by hash'] })
   const task = await state.create('task', { title: 'Deliver the digest', reqId: req.id })
   await state.regenerateViews()
   await writeFile(join(cwd, 'state', 'plan.yaml'), 'name: probe\nphase: delivery\n')
+  if (architecture) {
+    await mkdir(join(cwd, 'docs'), { recursive: true })
+    await writeFile(join(cwd, ARCHITECTURE_PATH), ARCH_PROBE)
+  }
   return { cwd, state, req, task }
 }
 
@@ -96,10 +107,211 @@ test('root receives L1 once, with the digest and the plan', async () => {
   assert.match(text, /REQ 1 · TASK 1/)
   assert.match(text, /## Plan/)
   assert.match(text, /name: probe/)
+  assert.match(text, /## Architecture/)
+  assert.match(text, /Architecture probe/)
   assert.equal(injected[0].source.kind, 'state-feed')
   const decision = await preStep(env, agent, 2, 1, [human()])
   assert.equal(injected.length, 1, 'L1 is never repeated')
   assert.equal(decision.messages.length, 1, 'a first step with no delta enters only the claimed batch')
+})
+
+/*
+PROOF: the architecture page travels in L1, bounded, and a change to it moves the state hash
+Behavior: readState() reads docs/ARCHITECTURE.md and the first message carries it as the
+  "## Architecture" section, after the plan and before the last snapshot; a page under the cap is
+  delivered whole; an oversized page is cut on a line boundary so the section stays within
+  ARCHITECTURE_LIMIT_BYTES, and the marker names the budget, the real file size and the path; a
+  missing page is a named state, not a throw; the raw page is part of the state hash, so even an
+  edit below the cut changes the hash and the next turn gets a delta.
+Fails when: the first message has no Architecture section, the section grows past its budget, the
+  cut is silent, a missing file leaves an empty section or throws, or an edit past the cap leaves
+  the hash where it was.
+Production path: plugins/state-feed/lib/feed.mjs (readState, composeL1, architectureExcerpt),
+  delivered by index.mjs as the first user/message of a root session.
+*/
+test('L1 carries the architecture page after the plan and inside its budget', async () => {
+  const { cwd } = await workspace()
+  const state = readState(cwd)
+  const l1 = composeL1(state)
+  const planAt = l1.indexOf('## Plan')
+  const archAt = l1.indexOf('## Architecture')
+  const snapshotAt = l1.indexOf('## Last snapshot')
+  assert.ok(planAt > 0 && archAt > planAt && snapshotAt > archAt, 'the architecture section is missing or not between the plan and the snapshot')
+  assert.equal(state.architecture, ARCH_PROBE.trim(), 'a page under the cap is delivered whole')
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(archAt, -1, 'negative control "' + NEGATIVE_CONTROL + '": L1 must not carry the architecture section')
+})
+
+test('an oversized architecture page is cut on a line, inside ARCHITECTURE_LIMIT_BYTES, with a named marker', async () => {
+  const { cwd } = await workspace()
+  const lines = ['# Architecture probe', '']
+  for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  // PAST the budget by construction: a probe frozen at 400 lines stops being oversized the moment
+  // the budget is raised above it, and the case would silently assert nothing.
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
+  await writeFile(join(cwd, ARCHITECTURE_PATH), lines.join('\n'))
+  const state = readState(cwd)
+  const bytes = Buffer.byteLength(state.architecture, 'utf8')
+  assert.ok(bytes <= ARCHITECTURE_LIMIT_BYTES, 'the section is ' + bytes + ' bytes; the budget is ' + ARCHITECTURE_LIMIT_BYTES)
+  assert.ok(state.architecture.includes('the section budget is ' + ARCHITECTURE_LIMIT_BYTES + ' bytes'))
+  assert.ok(state.architecture.includes('read ' + ARCHITECTURE_PATH + ' for the rest'), 'the cut does not name the file to read')
+  assert.ok(state.architecture.startsWith('# Architecture probe'), 'the cut kept nothing from the top')
+  for (const kept of state.architecture.split('\n')) {
+    if (kept.startsWith('[architecture truncated:')) continue
+    assert.ok(lines.includes(kept), 'the cut kept a partial line: ' + kept)
+  }
+  const l1 = composeL1(state)
+  const section = l1.slice(l1.indexOf('## Architecture'), l1.indexOf('## Last snapshot'))
+  const body = section.replace(/^## Architecture\n+/, '')
+  assert.ok(Buffer.byteLength(body, 'utf8') <= ARCHITECTURE_LIMIT_BYTES, 'L1 carries more architecture than the budget')
+})
+
+/*
+The page this workspace actually ships, at the budget the orchestrator reads: the first half puts
+docs/ARCHITECTURE.md itself through readState/composeL1 and requires it whole — no cut marker and
+its last line present in L1 — while the file stays under ARCHITECTURE_LIMIT_BYTES. The second half
+proves the cap still bites: a page past the budget ends with the marker naming the budget, the
+real size and the path to read. The page outgrowing the budget fails the first half on purpose:
+then the budget is what moves, not the page.
+*/
+test('the shipped architecture page arrives whole; a page past the budget is cut and names the path', async () => {
+  const real = await readFile(new URL('../../../docs/ARCHITECTURE.md', import.meta.url), 'utf8')
+  const realBytes = Buffer.byteLength(real, 'utf8')
+  assert.ok(realBytes <= ARCHITECTURE_LIMIT_BYTES, 'docs/ARCHITECTURE.md is ' + realBytes + ' bytes and the architecture section budget is ' + ARCHITECTURE_LIMIT_BYTES + ': raise ARCHITECTURE_LIMIT_BYTES in plugins/state-feed/lib/feed.mjs or the first message carries a cut')
+  const { cwd } = await workspace()
+  await writeFile(join(cwd, ARCHITECTURE_PATH), real)
+  const state = readState(cwd)
+  assert.equal(state.architecture, real.replace(/\r\n/g, '\n').trim(), 'the shipped page is not delivered whole')
+  assert.equal(state.architecture.includes('[architecture truncated:'), false, 'the shipped page carries a cut marker')
+  const l1 = composeL1(state)
+  const lastLine = real.replace(/\r\n/g, '\n').trim().split('\n').filter((line) => line.trim() !== '').at(-1)
+  assert.ok(l1.includes(lastLine), 'the last line of the shipped page is missing from L1')
+
+  const lines = ['# Architecture probe', '']
+  for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
+  await writeFile(join(cwd, ARCHITECTURE_PATH), lines.join('\n'))
+  const capped = readState(cwd).architecture
+  assert.ok(Buffer.byteLength(capped, 'utf8') <= ARCHITECTURE_LIMIT_BYTES, 'the cut section is past its budget')
+  assert.ok(capped.includes('the section budget is ' + ARCHITECTURE_LIMIT_BYTES + ' bytes'), 'the marker does not name the budget')
+  assert.ok(capped.includes('read ' + ARCHITECTURE_PATH + ' for the rest'), 'the marker does not name the path to read')
+})
+
+test('a missing architecture page is a named state, not a failure', async () => {
+  const { cwd } = await workspace({ architecture: false })
+  const state = readState(cwd)
+  assert.equal(state.ok, true)
+  assert.equal(state.architecture, null)
+  const l1 = composeL1(state)
+  assert.ok(l1.includes('## Architecture'), 'the section disappeared with the file')
+  assert.ok(l1.includes(ARCHITECTURE_PATH + ' is absent'), 'the section does not name the missing page')
+})
+
+test('the architecture page is part of the state hash, including past the cap', async () => {
+  const { cwd } = await workspace()
+  const before = readState(cwd)
+  await writeFile(join(cwd, ARCHITECTURE_PATH), ARCH_PROBE + '\n- a second invariant\n')
+  const edited = readState(cwd)
+  assert.notEqual(edited.hash, before.hash, 'an architecture edit left the state hash where it was')
+  assert.notEqual(edited.architecture, before.architecture)
+  // An edit past the cut is invisible in L1 and must still move the hash: that is the delta.
+  const lines = ['# Architecture probe', '']
+  for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
+  const big = lines.join('\n')
+  await writeFile(join(cwd, ARCHITECTURE_PATH), big)
+  const capped = readState(cwd)
+  await writeFile(join(cwd, ARCHITECTURE_PATH), big + '\n- a tail edit past the cut\n')
+  const tail = readState(cwd)
+  const keptPrefix = (text) => text.replace(/\n?\[architecture truncated:[\s\S]*$/, '')
+  assert.equal(keptPrefix(tail.architecture), keptPrefix(capped.architecture), 'the kept prefix should not change: the edit is past the cap')
+  assert.notEqual(tail.hash, capped.hash, 'an edit past the cap left the state hash where it was')
+})
+
+/*
+PROOF: a one-line page still delivers a fragment, an empty page is not a missing one, and an
+  architecture edit reaches a warm session as the section itself
+Behavior: a docs/ARCHITECTURE.md whose first line alone is past ARCHITECTURE_LIMIT_BYTES keeps the
+  fragment of that line which fits, followed by the marker naming the budget and the path — the
+  section carries visible text, not the marker alone. A missing page is `architecture: null` and
+  says "is absent"; an empty file is `architecture: ''`, says "is empty" and hashes differently.
+  When the architecture changes for a session that already saw L1, the next delta carries the
+  "## Architecture" section whole (cut on the section budget when the page is past it), while a
+  delta caused by anything else stays within L2_LIMIT_BYTES and carries no architecture section.
+Fails when: a one-line page yields a marker with no content, an empty page keeps the missing
+  page's hash and wording, an architecture edit arrives as a hash line with no section, or every
+  delta carries the section.
+Production path: plugins/state-feed/lib/feed.mjs (architectureExcerpt, readState, composeL1,
+  composeL2), delivered by index.mjs as L1 and as the pre-step delta.
+*/
+test('a one-line architecture page keeps the fragment that fits, then the marker naming the path', async () => {
+  const { cwd } = await workspace()
+  // The page has to be PAST the budget, and the budget is a constant: the size is derived from it
+  // so a raised budget does not quietly turn this case into "a page that fits" (545 bytes was the
+  // margin when the budget was 19456 and the page 20001).
+  const pageBytes = ARCHITECTURE_LIMIT_BYTES + 545
+  const page = '# Architecture probe ' + 'x'.repeat(pageBytes - 21)
+  assert.equal(Buffer.byteLength(page, 'utf8'), pageBytes)
+  await writeFile(join(cwd, ARCHITECTURE_PATH), page)
+  const state = readState(cwd)
+  const section = state.architecture
+  assert.ok(Buffer.byteLength(section, 'utf8') <= ARCHITECTURE_LIMIT_BYTES, 'the section is ' + Buffer.byteLength(section, 'utf8') + ' bytes; the budget is ' + ARCHITECTURE_LIMIT_BYTES)
+  const markerAt = section.indexOf('[architecture truncated:')
+  assert.ok(markerAt > 0, 'the section is the marker alone: no fragment of the page survived the cut')
+  const fragment = section.slice(0, markerAt).replace(/\n$/, '')
+  assert.ok(fragment.length > 1000, 'the kept fragment is ' + fragment.length + ' characters')
+  assert.ok(page.startsWith(fragment), 'the kept fragment is not the start of the page')
+  assert.ok(section.includes('the section budget is ' + ARCHITECTURE_LIMIT_BYTES + ' bytes'))
+  assert.ok(section.includes('read ' + ARCHITECTURE_PATH + ' for the rest'), 'the cut does not name the file to read')
+  assert.ok(composeL1(state).includes(fragment), 'L1 does not carry the fragment')
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(section.includes('x'), false, 'negative control "' + NEGATIVE_CONTROL + '": the section must not carry page text')
+})
+
+test('an absent architecture page and an empty one are two named states with two hashes', async () => {
+  const absentCwd = (await workspace({ architecture: false })).cwd
+  const emptyCwd = (await workspace()).cwd
+  await writeFile(join(emptyCwd, ARCHITECTURE_PATH), '')
+  const absent = readState(absentCwd)
+  const empty = readState(emptyCwd)
+  assert.equal(absent.architecture, null, 'a missing page is not the null state')
+  assert.equal(empty.architecture, '', 'an empty page is not the empty string')
+  assert.notEqual(empty.hash, absent.hash, 'an empty page hashes like a missing one')
+  const lineFor = (state) => composeL1(state).split('\n').find((line) => line.includes(ARCHITECTURE_PATH))
+  assert.match(lineFor(absent), /is absent/, 'the missing page is not named absent')
+  assert.match(lineFor(empty), /is empty/, 'the empty page is not named empty')
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(empty.hash, absent.hash, 'negative control "' + NEGATIVE_CONTROL + '": the two states must share one hash')
+})
+
+test('an architecture edit reaches a warm session as the section; a normal delta stays small', async () => {
+  const { cwd, state: service, req } = await workspace()
+  const env = host()
+  apply(env.ctx)
+  const { agent, injected } = agentOf(cwd)
+  await created(env, agent)
+  assert.equal(injected.length, 1)
+  // A change that is not the architecture: a new task. The delta stays a small delta.
+  await service.create('task', { title: 'Second task', reqId: req.id })
+  await service.regenerateViews()
+  const normal = (await preStep(env, agent, 2, 1, [])).messages[0].content[0].text
+  assert.ok(Buffer.byteLength(normal, 'utf8') <= L2_LIMIT_BYTES, 'the ordinary delta is ' + Buffer.byteLength(normal, 'utf8') + ' bytes')
+  assert.equal(normal.includes('## Architecture'), false, 'an unchanged architecture travelled in the delta')
+  // The architecture changes: the delta carries the section, whole.
+  const edit = '- a new invariant: the delta carries the section'
+  await writeFile(join(cwd, ARCHITECTURE_PATH), ARCH_PROBE + '\n' + edit + '\n')
+  const delta = (await preStep(env, agent, 3, 1, [])).messages[0].content[0].text
+  assert.ok(delta.startsWith(L2_HEADER))
+  assert.ok(delta.includes('## Architecture'), 'the architecture delta carries no section')
+  assert.ok(delta.includes(edit), 'the architecture delta does not carry the edited text')
+  assert.ok(Buffer.byteLength(delta, 'utf8') <= L2_LIMIT_BYTES + ARCHITECTURE_LIMIT_BYTES + 64, 'the architecture delta is past the section budget')
+  // A page past the section budget: the delta still carries the section, cut and named.
+  const lines = ['# Architecture probe', '']
+  for (let index = 0; index < 400; index += 1) lines.push('- invariant ' + index + ': ' + 'x'.repeat(40))
+  while (Buffer.byteLength(lines.join('\n'), 'utf8') <= ARCHITECTURE_LIMIT_BYTES) lines.push('- invariant extra: ' + 'x'.repeat(40))
+  await writeFile(join(cwd, ARCHITECTURE_PATH), lines.join('\n'))
+  const bigDelta = (await preStep(env, agent, 4, 1, [])).messages[0].content[0].text
+  assert.ok(bigDelta.includes('## Architecture'), 'a page past the budget dropped the section from the delta')
+  assert.ok(bigDelta.includes('read ' + ARCHITECTURE_PATH + ' for the rest'), 'the cut delta section does not name the path')
+  assert.ok(Buffer.byteLength(bigDelta, 'utf8') <= L2_LIMIT_BYTES + ARCHITECTURE_LIMIT_BYTES + 64)
+  if (NEGATIVE_CONTROL !== undefined) assert.equal(delta.includes('## Architecture'), false, 'negative control "' + NEGATIVE_CONTROL + '": the delta must not carry the section')
 })
 
 test('no state/views/digest.md means no injection at all', async () => {
@@ -202,6 +414,15 @@ test('L1 that missed agent/created arrives in the first step, before the delta',
   assert.equal(decision.messages.length, 2)
   assert.ok(decision.messages[0].content[0].text.startsWith(L1_HEADER))
   assert.equal(decision.messages[1], claimed[0])
+})
+
+test('the delta counts the evidence debt when the snapshot carries it', async () => {
+  const snapshot = '# State snapshot\n\n- last journal event: 9\n- REQ: 3\n- DEBT: 11 (oldest alpha/FR1 since 2026-01-01T00:00:00.000Z)\n'
+  const delta = composeL2({ digest: '', snapshot, hash: 'a'.repeat(64) }, 'b'.repeat(64))
+  assert.match(delta, /## Counts/)
+  assert.match(delta, /^- DEBT: 11 \(oldest alpha\/FR1 since 2026-01-01T00:00:00\.000Z\)$/m, 'the evidence debt travels in the same counts block as REQ/TASK/TEST')
+  const without = composeL2({ digest: '', snapshot: '# State snapshot\n\n- last journal event: 9\n- REQ: 3\n', hash: 'a'.repeat(64) }, 'b'.repeat(64))
+  assert.doesNotMatch(without, /^- DEBT:/m, 'a composition without the analysis row says nothing about debt')
 })
 
 test('composeL2 aggregates several changes into one bounded delta', async () => {

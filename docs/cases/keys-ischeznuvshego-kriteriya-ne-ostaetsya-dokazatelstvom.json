@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "id": "keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom",
+  "title": "Кейс исчезнувшего критерия не остаётся доказательством",
+  "requirement": "B17 AC-3: кейс, чей критерий исчез или изменился, не остаётся доказательством.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b17.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b17.mjs",
+  "steps": [
+    "Запись с доказательством CASE-1, покрывающим AC-1 и AC-2",
+    "change: AC-1 изменён; прочитать требование и trace",
+    "Проверить статус unverified, evidence [], invalidatedCases"
+  ],
+  "expected": "Драйвер B17: 17 из 17, exit 0; требование FR1 возвращено в unverified; доказательство CASE-1 по исчезнувшему AC-1 снято (evidence []); CASE-1 назван в invalidatedCases. На версии до B17 (b462f00) — exit 1.",
+  "tags": [
+    "b17",
+    "analysis",
+    "change"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "fe59ba49bc7bd3332e2a74f4d41b1fef5cbfc9704738130ebc4ed85a0b75bcd7"
+    },
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "4ca79ce3ed7b4bb3d65aeb9a8af2d95ac3f038460db778fd7623ccc07827337d"
+    }
+  ],
+  "linkedTaskId": "task-mx7y4gxy-likmrs",
+  "criterionId": "AC-3",
+  "reqId": "W-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "9ef5d68a1a7699e3635a870d374839109c91fef8d9637d59db5d7f1c6b90b510",
+  "failsWhen": "Кейс исчезнувшего или изменённого критерия остаётся доказательством: evidence не снят, кейс не назван invalidated, требование не возвращено в unverified.",
+  "trigger": "service.change с изменением AC-1; чтение требования и trace.",
+  "oracle": "B17 AC-3: изменение критериев возвращает в unverified и снимает evidence по исчезнувшим критериям; кейс назван в invalidatedCases; деградация кейса в библиотеке — за пределами операции (названное ограничение).",
+  "realism": "Ограничение реализатора: кейсы в библиотеке не обновляются самой операцией — она возвращает invalidatedCases; деградация не выполняется. Кейс проверяет снятие evidence и отчёт, не статус кейса в библиотеке. B17 реализована; tests/b17 2/2.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:33:00.000Z",
+  "checks": [
+    {
+      "name": "all 17 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 17
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T19:31:01.262Z",
+  "updatedAt": "2026-12-06T16:05:46.676Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:31:21.882Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:31:25.003Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.676Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7yadna-y91xo-1",
+      "at": "2026-12-03T19:31:21.881Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7y4gxy-likmrs"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 136,
+      "commandSha256": "7cae996f87c17210398f2a1c13c64ecb94da26e04c3b48d25bd4148172ff1697",
+      "cwd": "/tmp/b17-wrong-product",
+      "cwdRelative": "../../../../tmp/b17-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yadna-y91xo-1/stdout.log",
+      "stderr": "docs/cases/runs/keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yadna-y91xo-1/stderr.log",
+      "summary": "docs/cases/runs/keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yadna-y91xo-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 17,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7yafz1-s4mzh-1",
+      "at": "2026-12-03T19:31:25.002Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7y4gxy-likmrs"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 226,
+      "commandSha256": "7cae996f87c17210398f2a1c13c64ecb94da26e04c3b48d25bd4148172ff1697",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yafz1-s4mzh-1/stdout.log",
+      "stderr": "docs/cases/runs/keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yafz1-s4mzh-1/stderr.log",
+      "summary": "docs/cases/runs/keys-ischeznuvshego-kriteriya-ne-ostaetsya-dokazatelstvom/mx7yafz1-s4mzh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 17,
+        "pass": 17,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 17,
+          "threshold": 17,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:31:21.882Z",
+    "runId": "mx7yadna-y91xo-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b17.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b17-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7y4gxy-likmrs"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:31:25.003Z",
+    "command": "node docs/cases/drivers/t-live-b17.mjs",
+    "exitCode": 0,
+    "runId": "mx7yafz1-s4mzh-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7y4gxy-likmrs"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.676Z",
+    "changedFiles": [
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+  }
+}

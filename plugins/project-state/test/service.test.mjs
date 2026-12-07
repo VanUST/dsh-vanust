@@ -10,6 +10,7 @@ Production path: plugins/project-state/index.mjs (apply), used by the host profi
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -46,6 +47,17 @@ test('apply publishes ccProjectState once and disposes it through ctx.effect', a
   assert.equal(missing.code, 'not_found')
   const verdict = await service.verify(cwd)
   assert.equal(verdict.ok, true, JSON.stringify(verdict.findings))
+})
+
+test('the published service answers the project root, so a launch outside it can ask', async () => {
+  const provided = []
+  const service = apply({ logger: { warn() {} }, provide: (name, value) => { provided.push(name); return value }, effect: (fn) => fn() }, {})
+  assert.equal(typeof service.projectRoot, 'function', 'ccProjectState must publish projectRoot')
+  const root = await mkdtemp(join(tmpdir(), 'project-state-root-'))
+  mkdirSync(join(root, 'state'), { recursive: true })
+  mkdirSync(join(root, 'profile'), { recursive: true })
+  mkdirSync(join(root, 'nested'), { recursive: true })
+  assert.equal(service.projectRoot(join(root, 'nested')), root)
 })
 
 test('the service exposes journal() so a consumer can leave a waiver event', async () => {

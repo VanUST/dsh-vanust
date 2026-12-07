@@ -19,9 +19,18 @@
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DSH_VERSION="0.2.2-rc.3"        # pinned harness version
+# THE HARNESS PIN HAS ONE OWNER: the `$DSH_VERSION` line of install.ps1. kit-update.mjs reads
+# that same declaration and scripts/check-documentation.mjs compares every document with it, so
+# this installer DERIVES the value instead of carrying a copy: a bump is one edit and the two
+# installers cannot disagree. An empty result stops the install here instead of installing
+# whatever npm resolves.
+DSH_VERSION="$(sed -n "s/^[[:space:]]*\$DSH_VERSION[[:space:]]*=[[:space:]]*'\([^']*\)'.*/\1/p" "${KIT_DIR}/install.ps1" | head -n 1)"
+if [ -z "${DSH_VERSION}" ]; then
+  echo "ERROR: install.ps1 declares no \$DSH_VERSION — this installer will not guess a harness version." >&2
+  exit 1
+fi
 PNPM_VERSION="11.7.0"           # matches the harness workspace toolchain
-DSH_HOME="${DSH_HOME:-$HOME/.npm/dsh}"
+DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
 
 echo "== dsh-kit installer (harness ${DSH_VERSION}) =="
 
@@ -71,7 +80,26 @@ case ":$PATH:" in
      ;;
 esac
 
+# The web app writes the phone's token file itself; reapply the patch after every harness install.
+if [ -f "${KIT_DIR}/scripts/harness-web-token.mjs" ]; then
+  node "${KIT_DIR}/scripts/harness-web-token.mjs" --apply --json \
+    || echo "   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch." >&2
+fi
+
+# The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
+# writes 0.5; a harness upgrade restores the presets, so reapply it after every install.
+if [ -f "${KIT_DIR}/scripts/harness-compaction-flash.mjs" ]; then
+  node "${KIT_DIR}/scripts/harness-compaction-flash.mjs" --apply --in-place --json \
+    || echo "   WARN: the deepseek-flash compaction patch was not applied; the harness presets keep thresholdRatio 0.8." >&2
+fi
+
 # 3. Web profile from the canonical kit files.
+# The home is data, not installer state: snapshot it before anything below writes a
+# profile. restore-latest at every launch returns any log a later step or process loses.
+if [ -f "${KIT_DIR}/scripts/session-backup.mjs" ]; then
+  node "${KIT_DIR}/scripts/session-backup.mjs" snapshot --home "${DSH_HOME}" --backup "${KIT_DIR}/.cache/session-backups" --quiet || true
+fi
+
 mkdir -p "${DSH_HOME}/profiles/web"
 if [ -f "${DSH_HOME}/profiles/web/cordis.patch.yml" ] &&
    ! diff -q "${KIT_DIR}/profile/cordis.patch.yml" "${DSH_HOME}/profiles/web/cordis.patch.yml" >/dev/null 2>&1; then
@@ -86,6 +114,12 @@ else
 fi
 cp "${KIT_DIR}/profile/package.json" "${DSH_HOME}/profiles/web/package.json"
 cp "${KIT_DIR}/profile/pnpm-workspace.yaml" "${DSH_HOME}/profiles/web/pnpm-workspace.yaml"
+
+# The tailnet name of THIS machine belongs to Tailscale, not to the kit: write it into the
+# profile's connection row now, so the phone's Host is admitted on the first install. Best
+# effort: without a verified name the profile stays valid and the reason is printed.
+node "${KIT_DIR}/scripts/kit-update.mjs" --tailnet-row --home "${DSH_HOME}" --profile web \
+  || echo "   WARN: the tailnet row was not written; the profile stays valid (see the reason above)." >&2
 
 # 4. Plugin tarballs (pnpm writes machine-local absolute paths into the
 #    profile's package.json — the kit file stays canonical with no deps).
@@ -117,8 +151,9 @@ fi
 #    boot; editing the patch under a live server disposes live plugins). The
 #    machine's agent-default-model row is preserved; opt out with DSH_KIT_BOOT=0.
 mkdir -p "${DSH_HOME}/bin"
-sed "s|@KIT_DIR@|${KIT_DIR}|g" "${KIT_DIR}/scripts/dsh-wrapper.sh" > "${DSH_HOME}/bin/dsh"
-chmod +x "${DSH_HOME}/bin/dsh"
+# The copy is a derivative of the kit wrapper and is written by the same function --apply
+# uses, so a later convergence cannot leave it behind.
+node "${KIT_DIR}/scripts/kit-update.mjs" --install-launcher --home "${DSH_HOME}"
 echo "   wrapper: ${DSH_HOME}/bin/dsh (converges the kit on every boot)"
 case ":$PATH:" in
   *":${DSH_HOME}/bin:"*) ;;

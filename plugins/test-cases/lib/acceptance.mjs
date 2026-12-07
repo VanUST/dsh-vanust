@@ -201,7 +201,9 @@ export function acceptanceOf(record, options = {}) {
   const found = new Set()
   if (record.automated !== true || record.degraded === true) found.add('DEGRADED')
   if (artifact?.code === 'RUN_ARTIFACT_MISSING') found.add('RUN_ARTIFACT_MISSING')
-  if (artifact?.code === 'RUN_MISMATCH') found.add('RUN_MISMATCH')
+  // A case-author task's run is the measurement OF THE CASE; it need not name the task it is
+  // later used for. Product tasks keep RUN_MISMATCH: a run of another task is not their evidence.
+  if (artifact?.code === 'RUN_MISMATCH' && options.caseAuthorOnly !== true) found.add('RUN_MISMATCH')
   if (hashes.recorded !== null && !hashes.ok) found.add('TEST_CHANGED')
   if (record.status === 'stale' || drift.status === 'stale') found.add('STALE')
   // FR6: THE RED THAT COUNTS. A negative-control red proves the CHECK can fail; only a failure
@@ -232,7 +234,10 @@ export function acceptanceOf(record, options = {}) {
   const signedBy = text(record.realismReviewedBy)
   const signedAt = text(record.realismReviewedAt)
   if (options.requireRealismSignoff === true && (signedBy === null || signedAt === null || (authorPreset !== null && signedBy.toLowerCase() === authorPreset.toLowerCase()))) found.add('REALISM_UNSIGNED')
-  if (authorPreset !== null && implementerPreset !== null && authorPreset === implementerPreset) found.add('SELF_AUTHORED')
+  // A CASE-AUTHOR TASK is the one narrow exception: its whole product is docs/cases/, so its own
+  // measured case is the work, not a self-signature over product code. The flag is set by the
+  // taskboard ONLY when every scope path is under docs/cases/; product tasks keep the rule.
+  if (authorPreset !== null && implementerPreset !== null && authorPreset === implementerPreset && options.caseAuthorOnly !== true) found.add('SELF_AUTHORED')
   if (runPreset !== null && implementerPreset !== null && runPreset === implementerPreset) found.add('SELF_RUN')
   if (lastVerified === null || lastVerified.source !== 'runner') found.add('NOT_MEASURED')
   if ((authorPreset !== null && !known.has(authorPreset)) || (runPreset !== null && !known.has(runPreset))) found.add('UNKNOWN_PRESET')
@@ -273,6 +278,62 @@ export function acceptanceOf(record, options = {}) {
 
 
 /**
+ * CT-INDEPENDENCE: the provenance verdict for ONE exact run, read from the library record and the
+ * run's own artifact.
+ *
+ * WHY IT IS NOT acceptanceOf WITH ANOTHER NAME. acceptanceOf answers "may this case close this
+ * task"; the analysis record asks a narrower question - "is THIS run, for THIS task and case, the
+ * independent measurement it claims to be". So the exact run must be the one the case verified
+ * (`lastVerified.runId`): a green run that is not that one is `RUN_MISMATCH`, never substituted.
+ * Everything else - author and runner against the implementer, the wrong-product control, the
+ * artifact, the test hash, the surface drift - is the ONE rule in acceptanceOf, not a copy.
+ *
+ * @returns `{ok, independent, code, reasons, caseId, runId, taskId, implementerPreset, runBy}`;
+ *   `independent: true` only when the case is acceptable AND it verified this exact run.
+ */
+export function runVerdictOf(cwd, options = {}) {
+  const workspace = text(options.workspace) ?? text(cwd) ?? process.cwd()
+  const library = text(options.dir) === null ? join(workspace, 'docs', 'cases') : resolve(workspace, options.dir)
+  const caseId = text(options.caseId)
+  const runId = text(options.runId)
+  const taskId = text(options.taskId)
+  const base = { ok: true, independent: false, caseId, runId, taskId, implementerPreset: text(options.implementerPreset), reasons: [] }
+  if (caseId === null) return { ...base, code: 'CASE_MISSING', reasons: ['CASE_MISSING'] }
+  let record
+  try {
+    record = JSON.parse(readFileSync(join(library, `${caseId}.json`), 'utf8'))
+  } catch {
+    return { ...base, code: 'CASE_MISSING', reasons: ['CASE_MISSING'] }
+  }
+  if (record === null || typeof record !== 'object' || record.id !== caseId) {
+    return { ...base, code: 'CASE_MISSING', reasons: ['CASE_MISSING'] }
+  }
+  if (runId === null) return { ...base, code: 'RUN_ARTIFACT_MISSING', reasons: ['RUN_ARTIFACT_MISSING'] }
+  const verdict = acceptanceOf(record, {
+    workspace,
+    dir: library,
+    implementerPreset: options.implementerPreset,
+    knownPresets: options.knownPresets,
+    ...(taskId === null ? {} : { taskId }),
+    ...(typeof options.hash === 'function' ? { hash: options.hash } : {}),
+  })
+  const verifiedRun = text(record.lastVerified?.runId)
+  const exact = verifiedRun !== null && verifiedRun === runId
+  const reasons = [...new Set([...(exact ? [] : ['RUN_MISMATCH']), ...verdict.reasons])]
+  const independent = exact && verdict.blocked === false
+  return {
+    ...base,
+    independent,
+    code: independent ? undefined : (reasons[0] ?? 'NOT_MEASURED'),
+    reasons,
+    runBy: verdict.runBy,
+    authorPreset: verdict.authorPreset,
+    source: verdict.source,
+    redSource: verdict.redSource,
+  }
+}
+
+/**
  * The verdict for a task or a case, from the library rows.
  *
  * TWO WAYS TO KNOW WHICH CASES A TASK OWES, and the difference is deliberate:
@@ -292,7 +353,7 @@ export function gateRows(rows, options = {}) {
   const taskId = text(options.taskId) ?? undefined
   const id = text(options.id) ?? undefined
   const implementerPreset = text(options.implementerPreset)
-  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
+  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, caseAuthorOnly: options.caseAuthorOnly === true, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
   const rowsById = new Map()
   for (const row of rows) {
     const rowId = row.record === undefined ? row.id : row.record.id
@@ -335,10 +396,15 @@ export function gateRows(rows, options = {}) {
       if (taskId !== undefined) {
         const own = typeof record.linkedTaskId === 'string' && record.linkedTaskId !== '' ? record.linkedTaskId : null
         if (own === null) {
-          blockers.push({ id: caseId, status: record.status, reason: 'CASE_UNLINKED', reasons: ['CASE_UNLINKED'], linkedTaskId: null, questionTaskId: taskId })
-          continue
+          if (options.caseAuthorOnly === true) {
+            // A case-author task may name its own case even when the library row has no task link:
+            // the case is the deliverable, and the measured run + covered criteria still decide.
+          } else {
+            blockers.push({ id: caseId, status: record.status, reason: 'CASE_UNLINKED', reasons: ['CASE_UNLINKED'], linkedTaskId: null, questionTaskId: taskId })
+            continue
+          }
         }
-        if (own !== taskId) {
+        if (own !== null && own !== taskId) {
           blockers.push({ id: caseId, status: record.status, reason: 'CASE_FOREIGN', reasons: ['CASE_FOREIGN'], linkedTaskId: own, questionTaskId: taskId })
           continue
         }

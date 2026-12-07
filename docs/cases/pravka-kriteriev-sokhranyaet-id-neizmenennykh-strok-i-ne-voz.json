@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "id": "pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz",
+  "title": "Правка критериев сохраняет id неизменённых строк и не возвращает удалённый",
+  "requirement": "REQ-354 (R-2 panel-owner-view): правка критериев требования сохраняет id каждой неизменённой строки, новая строка получает свободный id в стиле записи, а id удалённой строки не достаётся новой.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-criteria-ids.mjs",
+  "runCommand": "node docs/cases/drivers/pv-criteria-ids.mjs",
+  "human": {
+    "what": "Правка критериев сохраняет id неизменённых строк, новый критерий получает свободный id, удалённый id не возвращается.",
+    "why": "Иначе покрытие требования переезжает на другой критерий при правке соседней строки.",
+    "status": "поверхность — компонент панели; успешный прогон снят заново",
+    "fromYou": "владелец: правка критериев не должна двигать покрытие соседних строк"
+  },
+  "steps": [
+    "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+    "Строка требования с критериями PA-AC-1..3: правка criteria со вставкой строки в начало — ожидает PA-AC-4 для новой и PA-AC-1..3 для прежних",
+    "Правка текста второй строки — ожидает, что ids первой и третьей не изменились, переписанная строка не вернула свой прежний id, ids уникальны",
+    "Удаление второй строки и добавление новой — ожидает AC-1, AC-3, AC-4 (удалённый AC-2 не возвращается)",
+    "Смена набора ids даёт предупреждение unverified",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущем дереве драйвер печатает 8 проверок, 0 провалов, exit 0: вставленная перед остальными строка получает свободный id PA-AC-4, а прежние сохраняют PA-AC-1..3; правка текста второй строки оставляет ids первой и третьей (PA-AC-1, PA-AC-3), переписанная строка не возвращает свой прежний id, ids уникальны; после удаления второй строки новая строка получает AC-4, а удалённый AC-2 не возвращается; смена набора ids даёт предупреждение unverified. На копии client.js из HEAD драйвер падает на четырёх проверках ids — exit 1.",
+  "fixture": "Запись анализа init-panel с требованием P-1, у которого критерии несут явные ids (PA-AC-1..3 и AC-1..3); всё в памяти, живой дом и сервер не используются.",
+  "tags": [
+    "panel",
+    "criteria",
+    "REQ-354"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "8a11eee1e47a3f109bca41ada87a1c8d61dc2aaa29cd7c67b55cd95355610833"
+    }
+  ],
+  "linkedTaskId": "task-mxc53tir-h5wgzg",
+  "criterionId": "PV-AC-3",
+  "coveredCriterionIds": [
+    "PV-AC-3",
+    "PV-AC-4"
+  ],
+  "reqId": "REQ-354",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "12f8cf326b91e7a2d6b7b7f93628dcf7c4912ed74af6f47a6499057ec3bd9f9b",
+  "failsWhen": "Сохранение критериев перенумеровывает их по позиции (AC-1..N), поэтому правка одной строки переносит покрытие соседа на другой id, а удалённый id возвращается новой строке.",
+  "trigger": "Сохранение критериев требования из карточки: вставка строки перед существующими, правка текста одной строки, удаление строки с добавлением новой.",
+  "oracle": "docs/analysis/panel-owner-view.json R-2 (REQ-354), PV-AC-3..4 и docs/OWNER-BRIEF.md (sha256 39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d): неизменённый критерий сохраняет id, новая строка получает свободный id, удалённый id не возвращается.",
+  "realism": "Критерии с явными ids — это то, на что ссылается покрытие (coveredCriterionIds в coverage.json); перенумерация по позиции ломает связь кейса с критерием, что и было жалобой владельца на перенос доказательства.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T19:25:00.000Z",
+  "checks": [
+    {
+      "name": "все 8 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 8
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 5,
+  "createdAt": "2026-12-06T19:25:08.180Z",
+  "updatedAt": "2026-12-06T19:30:00.812Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T19:25:43.577Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T19:25:43.577Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Правка критериев сохраняет id неизменённых строк и не возвращает удалённый",
+        "requirement": "REQ-354 (R-2 panel-owner-view): правка критериев требования сохраняет id каждой неизменённой строки, новая строка получает свободный id в стиле записи, а id удалённой строки не достаётся новой.",
+        "expected": "На текущем дереве драйвер печатает 8 проверок, 0 провалов, exit 0: вставленная перед остальными строка получает свободный id PA-AC-4, а прежние сохраняют PA-AC-1..3; правка текста второй строки оставляет ids первой и третьей (PA-AC-1, PA-AC-3), переписанная строка не возвращает свой прежний id, ids уникальны; после удаления второй строки новая строка получает AC-4, а удалённый AC-2 не возвращается; смена набора ids даёт предупреждение unverified. На копии client.js из HEAD драйвер падает на четырёх проверках ids — exit 1.",
+        "steps": [
+          "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+          "Строка требования с критериями PA-AC-1..3: правка criteria со вставкой строки в начало — ожидает PA-AC-4 для новой и PA-AC-1..3 для прежних",
+          "Правка текста второй строки — ожидает, что ids первой и третьей не изменились, переписанная строка не вернула свой прежний id, ids уникальны",
+          "Удаление второй строки и добавление новой — ожидает AC-1, AC-3, AC-4 (удалённый AC-2 не возвращается)",
+          "Смена набора ids даёт предупреждение unverified",
+          "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-criteria-ids.mjs",
+        "runCommand": "node docs/cases/drivers/pv-criteria-ids.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "все 8 проверок прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 8
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxc53tir-h5wgzg"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T19:29:55.516Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T19:30:00.812Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc8eo2o-q1xik-1",
+      "at": "2026-12-06T19:25:42.751Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc53tir-h5wgzg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 65,
+      "commandSha256": "a98024cd91dad73b33f35dc0b97984098813cc59a3a804bd341d4925c92c6312",
+      "testHash": "12f8cf326b91e7a2d6b7b7f93628dcf7c4912ed74af6f47a6499057ec3bd9f9b",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/",
+          "sha256": "f869eb6bebee9f3d0eee9188f63f4c1f324d8a7ca191f864d303e74903e9af4e"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8eo2o-q1xik-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8eo2o-q1xik-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8eo2o-q1xik-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PV-AC-3",
+        "PV-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 8 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc8k338-r2ssg-1",
+      "at": "2026-12-06T19:29:55.506Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc53tir-h5wgzg"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 65,
+      "commandSha256": "a98024cd91dad73b33f35dc0b97984098813cc59a3a804bd341d4925c92c6312",
+      "testHash": "12f8cf326b91e7a2d6b7b7f93628dcf7c4912ed74af6f47a6499057ec3bd9f9b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "d54b7c97b1fe96d9683f1dc13a6d8e9e7cfd329b2d8a41b9c3348480551d4594"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pv-red-head",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/pv-red-head",
+      "head": "ba017508bd3cd128979226c1eddb7939bd774745",
+      "dirty": false,
+      "stdout": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8k338-r2ssg-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8k338-r2ssg-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8k338-r2ssg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 4,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "PV-AC-3",
+        "PV-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 8 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 8,
+          "pass": false,
+          "reason": "4 is not >= 8"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc8k778-ypzj8-1",
+      "at": "2026-12-06T19:30:00.807Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxc53tir-h5wgzg"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 60,
+      "commandSha256": "a98024cd91dad73b33f35dc0b97984098813cc59a3a804bd341d4925c92c6312",
+      "testHash": "12f8cf326b91e7a2d6b7b7f93628dcf7c4912ed74af6f47a6499057ec3bd9f9b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "8a11eee1e47a3f109bca41ada87a1c8d61dc2aaa29cd7c67b55cd95355610833"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8k778-ypzj8-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8k778-ypzj8-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz/mxc8k778-ypzj8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PV-AC-3",
+        "PV-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 8 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T19:30:00.812Z",
+    "command": "node docs/cases/drivers/pv-criteria-ids.mjs",
+    "exitCode": 0,
+    "runId": "mxc8k778-ypzj8-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc53tir-h5wgzg"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-06T19:29:55.516Z",
+    "runId": "mxc8k338-r2ssg-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-criteria-ids.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pv-red-head",
+    "head": "ba017508bd3cd128979226c1eddb7939bd774745",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxc53tir-h5wgzg"
+    }
+  }
+}

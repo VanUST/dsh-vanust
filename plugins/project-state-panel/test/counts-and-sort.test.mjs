@@ -181,11 +181,11 @@ async function violations() {
   if (!/'Role'/.test(source)) found.push('the task list has no Role column')
   if (!/relativeLabel\(row\.updatedAt\)/.test(source)) found.push('the list shows a wall clock instead of elapsed time')
   const nowMs = Date.parse('2026-11-18T12:00:00Z')
-  check('relativeLabel minutes', api.relativeLabel('2026-11-18T11:55:00Z', nowMs), '5 мин назад')
-  check('relativeLabel hours', api.relativeLabel('2026-11-18T10:00:00Z', nowMs), '2 ч назад')
-  check('relativeLabel days', api.relativeLabel('2026-11-15T12:00:00Z', nowMs), '3 дн назад')
-  check('relativeLabel just now', api.relativeLabel('2026-11-18T11:59:50Z', nowMs), 'сейчас')
-  check('relativeLabel future', api.relativeLabel('2026-11-18T12:05:00Z', nowMs), 'через 5 мин')
+  check('relativeLabel minutes', api.relativeLabel('2026-11-18T11:55:00Z', nowMs), '5 min ago')
+  check('relativeLabel hours', api.relativeLabel('2026-11-18T10:00:00Z', nowMs), '2 h ago')
+  check('relativeLabel days', api.relativeLabel('2026-11-15T12:00:00Z', nowMs), '3 d ago')
+  check('relativeLabel just now', api.relativeLabel('2026-11-18T11:59:50Z', nowMs), 'now')
+  check('relativeLabel future', api.relativeLabel('2026-11-18T12:05:00Z', nowMs), 'in 5 min')
   if (!/ps-tablewrap/.test(source)) found.push('the task list has no horizontal-scroll wrapper for narrow panels')
   if (!/running > 0/.test(source)) found.push('the task row does not distinguish a running subagent from an idle one')
   if (!/'uiWorkspace'/.test(source)) found.push('the panel does not inject the uiWorkspace navigation service')
@@ -259,17 +259,18 @@ async function violations() {
     check('a build without a command transport is named', refusedTransport.code, 'command_unavailable')
   }
   if (/workspaceFiles\.write/.test(source)) found.push('the panel declares a workspaceFiles.write call')
-  // TWO COMMAND CALL SITES, ONE WRITE: designmap's read-only views and the board's owner-status.
-  // TWO call sites are allowed, and each is named below: the owner's two writes - the
-  // taskboard's `owner-status` and the state core's `/state` edit. The design map is no longer
-  // one of them: v2 P2 mounts the designmap PAGE EDITOR, which speaks to the host through its
-  // own bridge (@cc/dsh-designmap client), so a `/designmap` command here would be a second
-  // transport for the same store. A third call site means a new write path appeared.
+  // THREE COMMAND CALL SITES, EACH THE OWNER'S WRITE THROUGH THE SERVICE THAT OWNS THE DATA:
+  // the taskboard's `owner-status`, the state core's `/state` edit for TASK and TEST, and the
+  // Analysis Record's `/analysis` upsert for a requirement (DEC-PANEL-1: the record is the
+  // writer, the REQ mirror is not edited by hand). The design map is still not one of them: v2
+  // P2 mounts the designmap PAGE EDITOR, which speaks to the host through its own bridge
+  // (@cc/dsh-designmap client). A fourth call site means a new write path appeared.
   const commandCalls = source.match(/commands\.execute\(/g) ?? []
-  if (commandCalls.length !== 2) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status and the state edit are allowed`)
+  if (commandCalls.length !== 3) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status, the state edit and the analysis requirement write are allowed`)
   if (/\/designmap /.test(source)) found.push('the panel still sends designmap commands itself; the page editor owns that transport')
   if (!/\/taskboard /.test(source)) found.push('the taskboard owner-status command is missing')
   if (!/\/state /.test(source)) found.push('the state edit command is missing')
+  if (!/\/analysis /.test(source)) found.push('the analysis requirement write is missing')
   if (!/buildEditPatch/.test(source)) found.push('the Edit tab builds no patch')
   if (!/'owner-status'/.test(source)) found.push('the owner-status op is never sent')
   if (!/onChangeStatus/.test(source)) found.push('the board card has no status control')
@@ -279,7 +280,7 @@ async function violations() {
   if (/TaskStatusEditor/.test(source) || /ps-statusform/.test(source)) found.push('a second status control duplicates the badge')
   if (!/function TaskStatusBadge\(/.test(source)) found.push('the drawer badge carries no optional reason field')
   if (!/function TaskListTable\(\{ rows, onOpenTask, onChangeStatus/.test(source)) found.push('the task list has no owner status control (the list is the default view)')
-  if (!/owner edits via the core/.test(source)) found.push('the header badge does not say the owner edits through the core')
+  if (!/owner edits through the services/.test(source)) found.push('the header badge does not say the owner edits through the services')
   if (!/Hide chores \(\$\{choreCount\}\)/.test(source)) found.push('the board subbar has no hide-chores toggle')
   if (!/'aria-pressed': hideChores === true/.test(source)) found.push('the hide-chores toggle does not reflect its state through aria-pressed')
   if (!/const visible = hideChores === true/.test(source)) found.push('the board/list does not filter chore tasks from the view')

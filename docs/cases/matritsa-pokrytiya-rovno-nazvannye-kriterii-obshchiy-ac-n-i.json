@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 1,
+  "id": "matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i",
+  "title": "Матрица покрытия: ровно названные критерии, общий AC-n и требование без кейса",
+  "requirement": "R-5/R5-AC-1: общий кейс покрывает ровно названные критерии, одинаковый номер критерия не связывает чужие требования, требование без кейса остаётся видимым.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-accept-coverage.mjs",
+  "runCommand": "node docs/cases/drivers/t-accept-coverage.mjs",
+  "human": {
+    "what": "Независимый кейс на матрицу покрытия",
+    "why": "Проверить §5: ровно названные критерии и видимое требование без кейса",
+    "status": "в работе",
+    "fromYou": "HARNESS-REVIEW.md содержит предложения по изменению харнесса"
+  },
+  "steps": [],
+  "expected": "coverageProjection на фикстуре: кейс своей пары отмечает только AC-1 и AC-2, а AC-3 остаётся непокрытым; общий id AC-1, объявленный двумя требованиями, не отмечается покрытым у чужого требования; однозначный чужой критерий X-9 даёт строку criterion link только для своей пары; требование без кейса остаётся строкой uncovered с reason no active case; решение D-1 видно в строке. Exit 0.",
+  "tags": [
+    "harness-review",
+    "coverage"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/",
+      "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+    }
+  ],
+  "linkedTaskId": "task-mxbowb6y-spjf2s",
+  "criterionId": "R5-AC-1",
+  "coveredCriterionIds": [
+    "R5-AC-1"
+  ],
+  "reqId": "REQ-350",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+  "purpose": "acceptance",
+  "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+  "failsWhen": "Кейс получает покрытие критериев, которых не называл, общий AC-n связывает чужое требование, требование без кейса исчезает из матрицы, либо решение не видно в строке.",
+  "trigger": "Построение матрицы покрытия по записи анализа с общим кейсом, критерием AC-1 у двух требований и требованием без кейса.",
+  "oracle": "docs/analysis/harness-review.json R5-AC-1 и HARNESS-REVIEW.md §5: общий кейс покрывает ровно названные критерии, одинаковый AC-1 не связывает чужие требования, требование без кейса остаётся видимым.",
+  "realism": "В прежнем разборе панели общий кейс терял критерий I-2, а одинаковый AC-1 связывал чужие требования (HARNESS-REVIEW.md §5); кейс воспроизводит эту форму данных.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T10:53:35.000Z",
+  "checks": [
+    {
+      "name": "failed checks",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "expect-fail",
+  "revision": 7,
+  "createdAt": "2026-12-06T10:53:39.352Z",
+  "updatedAt": "2026-12-06T16:10:15.191Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T10:53:52.722Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T10:53:57.978Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T11:00:37.904Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T12:18:50.349Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T14:23:08.106Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:10:15.191Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxbq4g1c-9mcwb-1",
+      "at": "2026-12-06T10:53:52.712Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 90,
+      "commandSha256": "347631a53c75b158ece07680ab42ecd758c1724f2ed70dbbd4c2ce3bfa016b45",
+      "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "2210117efabe20c338f41e3d4286b158c390f973655e03857bda47b9ca0151ec"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbq4g1c-9mcwb-1/stdout.log",
+      "stderr": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbq4g1c-9mcwb-1/stderr.log",
+      "summary": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbq4g1c-9mcwb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 7,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbq4k30-7p4ym-1",
+      "at": "2026-12-06T10:53:57.963Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 85,
+      "commandSha256": "347631a53c75b158ece07680ab42ecd758c1724f2ed70dbbd4c2ce3bfa016b45",
+      "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "c035322cdab6ec01333c07dda327a6299fe7fb8eb42833f66e16796e344bdce8"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-base-wt",
+      "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+      "dirty": false,
+      "stdout": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbq4k30-7p4ym-1/stdout.log",
+      "stderr": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbq4k30-7p4ym-1/stderr.log",
+      "summary": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbq4k30-7p4ym-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 1,
+        "fail": 7
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 7,
+          "threshold": 0,
+          "pass": false,
+          "reason": "7 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbqd4ob-kpj58-1",
+      "at": "2026-12-06T11:00:37.894Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 85,
+      "commandSha256": "347631a53c75b158ece07680ab42ecd758c1724f2ed70dbbd4c2ce3bfa016b45",
+      "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "77b46a4bfb765f346cab59b0142f514312c86f2da257bbbe4675c8d02a637fec"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbqd4ob-kpj58-1/stdout.log",
+      "stderr": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbqd4ob-kpj58-1/stderr.log",
+      "summary": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbqd4ob-kpj58-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbt5per-fkcdq-1",
+      "at": "2026-12-06T12:18:50.341Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 68,
+      "commandSha256": "347631a53c75b158ece07680ab42ecd758c1724f2ed70dbbd4c2ce3bfa016b45",
+      "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbt5per-fkcdq-1/stdout.log",
+      "stderr": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbt5per-fkcdq-1/stderr.log",
+      "summary": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbt5per-fkcdq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbxljuq-yqtf2-1",
+      "at": "2026-12-06T14:23:08.096Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 67,
+      "commandSha256": "347631a53c75b158ece07680ab42ecd758c1724f2ed70dbbd4c2ce3bfa016b45",
+      "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbxljuq-yqtf2-1/stdout.log",
+      "stderr": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbxljuq-yqtf2-1/stderr.log",
+      "summary": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxbxljuq-yqtf2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc1fb0y-bgo1u-1",
+      "at": "2026-12-06T16:10:15.187Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 69,
+      "commandSha256": "347631a53c75b158ece07680ab42ecd758c1724f2ed70dbbd4c2ce3bfa016b45",
+      "testHash": "f6ace30826d418de5e0b6e0db60ac4d5ed18e4d889e97d34d01d728be138973f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxc1fb0y-bgo1u-1/stdout.log",
+      "stderr": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxc1fb0y-bgo1u-1/stderr.log",
+      "summary": "docs/cases/runs/matritsa-pokrytiya-rovno-nazvannye-kriterii-obshchiy-ac-n-i/mxc1fb0y-bgo1u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T16:10:15.191Z",
+    "command": "node docs/cases/drivers/t-accept-coverage.mjs",
+    "exitCode": 0,
+    "runId": "mxc1fb0y-bgo1u-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+      "taskId": "task-mxbowb6y-spjf2s"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-06T10:53:57.978Z",
+    "runId": "mxbq4k30-7p4ym-1",
+    "exitCode": 1,
+    "control": "expect-fail",
+    "command": "node docs/cases/drivers/t-accept-coverage.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
+    "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbowb6y-spjf2s"
+    }
+  }
+}

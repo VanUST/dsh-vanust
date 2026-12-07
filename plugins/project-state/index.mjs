@@ -29,7 +29,7 @@
  *   migration; `lockTimeoutMs`/`lockStaleMs` are passed through to the core.
  */
 
-import { createStateService } from './lib/core.mjs'
+import { createStateService, resolveProjectRoot } from './lib/core.mjs'
 
 export const name = '@cc/dsh-project-state'
 /** The row owns no MODEL tool; it needs the command Remote for the panel's one write. */
@@ -39,6 +39,63 @@ export const inject = ['commands']
 function workingDir(agent) {
   const cwd = agent?.session?.header?.cwd
   return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
+}
+
+/**
+ * A TASK's status is a board transition, not a state field.
+ *
+ * The state command used to accept `status` as a hand-editable TASK field, so
+ * `/state {"op":"edit",...,"patch":{"status":"done"}}` closed a task the board's `task_close`
+ * would refuse (needs_review / needs_result / needs_evidence). The rule is the board's own
+ * `closeRefusal`: the command asks the taskboard service for it, the same function `closeOne`
+ * uses. A row that would pass is still refused with `task_status_board_only`, because a
+ * state-only status write would desync the mirror; the board owns the write.
+ *
+ * @returns {{code: string, message: string}|null} the refusal, or null when this is not a TASK
+ *   status edit (the caller then proceeds normally).
+ */
+function taskStatusRefusal(ctx, task, patch) {
+  if (typeof patch?.status !== 'string') return null
+  if (patch.status !== 'done') {
+    return {
+      code: 'task_status_board_only',
+      message: 'a TASK status is changed by the taskboard, not the state command; use /taskboard task_update (or task_close) so the transition passes the board checks',
+    }
+  }
+  const board = (() => {
+    try {
+      return ctx.get?.('taskboard')
+    } catch {
+      return undefined
+    }
+  })()
+  if (typeof board?.closeRefusal !== 'function') {
+    return {
+      code: 'taskboard_unavailable',
+      message: 'the taskboard service is not mounted, so the board close checks cannot run; a TASK is closed by the board, not by the state command',
+    }
+  }
+  const summary = typeof patch.resultSummary === 'string' && patch.resultSummary.trim() !== ''
+    ? patch.resultSummary
+    : (typeof task.resultSummary === 'string' ? task.resultSummary : '')
+  const evidence = Array.isArray(patch.resultEvidence)
+    ? patch.resultEvidence
+    : (Array.isArray(task.resultEvidence) ? task.resultEvidence : [])
+  const code = board.closeRefusal({ status: task.status, result: { summary, evidence } })
+  if (typeof code === 'string' && code !== '') {
+    const why = code === 'needs_review'
+      ? 'a task closes only from review'
+      : code === 'needs_result'
+        ? 'the task has no result summary; a close needs one (needs_result)'
+        : code === 'needs_evidence'
+          ? 'the task has no evidence; a close needs at least one item (needs_evidence)'
+          : 'the board refuses this close'
+    return { code, message: `${why}; the state command cannot close a TASK - use /taskboard task_close so the board performs and checks the transition` }
+  }
+  return {
+    code: 'task_status_board_only',
+    message: 'this close would pass the board checks, but a TASK status is changed by the taskboard, not the state command; use /taskboard task_close',
+  }
 }
 
 /**
@@ -58,7 +115,22 @@ export function apply(ctx, config = {}) {
         stateDir: dirName,
         lockTimeoutMs: config.lockTimeoutMs,
         lockStaleMs: config.lockStaleMs,
+        now: config.now,
         logger: ctx.logger,
+        // THE DEBT COMES FROM ITS OWNER. The Analysis Record counts the unproven requirements
+        // (debt(cwd)); the state core only projects that answer. Asking the service keeps the
+        // boundary: project-state never imports the analysis store, and a composition without
+        // the analysis row gets no debt in the projections.
+        debtSource: (cwd) => {
+          const analysis = (() => {
+            try {
+              return ctx.get('analysis')
+            } catch {
+              return undefined
+            }
+          })()
+          return typeof analysis?.debt === 'function' ? analysis.debt(cwd) : undefined
+        },
       }))
     }
     return cores.get(root)
@@ -72,11 +144,19 @@ export function apply(ctx, config = {}) {
   }
   const service = {
     open,
+    // THE THREE-SOURCE ANSWER, published so a launch outside the project can ask before it
+    // opens a ledger. Without this delegate state-feed sees no projectRoot and writes the start
+    // event into the launch directory again.
+    projectRoot: (cwd) => resolveProjectRoot(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()),
     create: delegate('create'),
     get: delegate('get'),
     list: delegate('list'),
     update: delegate('update'),
     link: delegate('link'),
+    // A wrong link is a journal fact, not a hand edit: `update` ignores `links`, the panel
+    // refuses it as `field_not_editable`, and `link` only appends. Without this delegate the
+    // operation exists in the core and is invisible to the panel and every other consumer.
+    unlink: delegate('unlink'),
     issueId: delegate('issueId'),
     claim: delegate('claim'),
     release: delegate('release'),
@@ -95,7 +175,7 @@ export function apply(ctx, config = {}) {
   if (typeof ctx.commands?.register === 'function') {
     ctx.commands.register({
       name: 'state',
-      description: 'Edit one state entity by hand (used by the Project state panel): {"op":"edit","id":"REQ-001","expectedRevision":3,"patch":{...},"release":[...]}. The core writes it, the journal records origin human, and the projections are regenerated.',
+      description: 'The Project state panel\'s command. {"op":"edit","id":"REQ-001","expectedRevision":3,"patch":{...},"release":[...]} edits one entity by hand: the core writes it, the journal records origin human, and the projections are regenerated. {"op":"regenerate"} regenerates the projections and answers {ok, fresh, wrote, journal, seq, previousSeq, lag, generatedAt, files}; without new journal events it writes nothing and says fresh.',
       recordInput: false,
       handler: async (invocation) => {
         let op
@@ -106,7 +186,19 @@ export function apply(ctx, config = {}) {
         }
         const cwd = workingDir(invocation.agent)
         try {
-          if (op?.op !== 'edit') return { kind: 'error', text: `state: unknown op "${op?.op ?? ''}"; the panel sends "edit"` }
+          // THE PANEL'S REFRESH. It runs the same command, from the same agent, with the same
+          // permission path as an edit; only the projections are written, and a repeat without
+          // new journal events writes nothing at all.
+          if (op?.op === 'regenerate') {
+            const views = await service.regenerateViews(cwd, { skipIfFresh: true })
+            if (views?.ok === false) {
+              const details = [views.code ?? 'views_failed']
+              if (typeof views.message === 'string' && views.message !== '') details.push(views.message)
+              return { kind: 'error', text: `state: ${details.join('; ')}` }
+            }
+            return { kind: 'success', text: JSON.stringify(views) }
+          }
+          if (op?.op !== 'edit') return { kind: 'error', text: `state: unknown op "${op?.op ?? ''}"; the panel sends "edit" or "regenerate"` }
           const id = typeof op.id === 'string' ? op.id.trim() : ''
           if (id === '') return { kind: 'error', text: 'state: edit needs id' }
           // THE REVISION IS REQUIRED, never defaulted: a panel that lost track of the file must
@@ -121,6 +213,15 @@ export function apply(ctx, config = {}) {
           }
           if (typeof op.body === 'string') patch.body = op.body
           if (Array.isArray(op.release)) patch.release = op.release
+          // ONE DOOR FOR A TASK TRANSITION. A human edit may touch a TASK's title, scope or
+          // result; its status is the board's, and the board's close rule answers first.
+          if (typeof patch.status === 'string') {
+            const current = await service.get(cwd, id)
+            if (current?.ok !== false && current?.frontmatter?.kind === 'task') {
+              const refusal = taskStatusRefusal(ctx, current.frontmatter, patch)
+              if (refusal !== null) return { kind: 'error', text: `state: ${refusal.code}; ${refusal.message}` }
+            }
+          }
           const result = await service.update(cwd, id, patch)
           if (result?.ok === false) {
             const details = [result.code]

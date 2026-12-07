@@ -6,7 +6,10 @@
 #   a harness pin changed in the kit otherwise waits for someone to remember a
 #   manual step.
 # INPUTS
-#   $env:DSH_HOME  harness home (default %USERPROFILE%\.npm\dsh)
+#   $env:DSH_HOME  harness home (default %USERPROFILE%\.npm\dsh). A `dsh web` started
+#                  without this variable uses %USERPROFILE%\.dsh instead; point this at
+#                  that home when the server already runs there, or the boot finds another
+#                  profile and another session store (see docs\GUIDE.md section 5.5).
 #   $env:PORT      listen port (default 3080)
 #   $env:SESSION_STORE  set to 0 to boot without the session-store guard
 #   -NoUpdate      boot without checking the kit
@@ -20,7 +23,9 @@
 # OUTPUTS
 #   Exit code of `dsh web` (0 when it exits cleanly), or 1 when the kit check
 #   fails or a server already answers on the profile port. The update decision,
-#   the composed plugin rows and the token URL are printed to the console.
+#   the composed plugin rows and the token URL are printed to the console, and the
+#   token URL is also left in $DSH_HOME\web-url.txt for another device (see
+#   scripts\phone-connect.mjs); the token dies with the process that printed it.
 # KEYWORDS
 #   dsh-kit, startup, convergence, DSH_HOME, port, token URL
 #
@@ -43,7 +48,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not $env:DSH_HOME) { $env:DSH_HOME = Join-Path $env:USERPROFILE '.npm\dsh' }
+# ONE HOME, ALWAYS THE SAME PATH: $env:DSH_HOME as the explicit override, otherwise
+# ~/.dsh. There is no existence test and no legacy fallback: a missing home is recreated
+# at this path, never silently replaced by another directory.
+if (-not $env:DSH_HOME) {
+  $env:DSH_HOME = Join-Path $env:USERPROFILE '.dsh'
+}
 $port = if ($env:PORT) { $env:PORT } else { '3080' }
 $kit = Split-Path -Parent $MyInvocation.MyCommand.Path
 $updater = Join-Path $kit 'scripts\kit-update.mjs'
@@ -104,6 +114,22 @@ if ($env:SESSION_STORE -ne '0' -and (Test-Path $SessionStoreScript)) {
   & node $SessionStoreScript ensure --quiet --home $env:DSH_HOME
 }
 
+# The panel's login URL is printed once, at boot, and the server keeps that token only in memory;
+# another device (a phone over ADB, see scripts\phone-connect.mjs) cannot log in without it. The boot
+# therefore leaves the URL in $env:DSH_HOME\web-url.txt: the token dies with this process, and the
+# next boot overwrites the file, so it never grants access to a server that is gone.
+$urlFile = Join-Path $env:DSH_HOME 'web-url.txt'
+Remove-Item $urlFile -Force -ErrorAction SilentlyContinue
 $openArgs = if ($Open) { @() } else { @('--no-open') }
-& dsh web --port $port @openArgs
-exit $LASTEXITCODE
+$previousAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& dsh web --port $port @openArgs 2>> (Join-Path $env:DSH_HOME 'server-stderr.log') | ForEach-Object {
+  $line = [string]$_
+  Write-Host $line
+  if ($line -match '^dsh web: (http\S+)') {
+    Set-Content -Path $urlFile -Value $matches[1] -NoNewline -Encoding ascii
+  }
+}
+$code = $LASTEXITCODE
+$ErrorActionPreference = $previousAction
+exit $code

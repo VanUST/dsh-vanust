@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "id": "polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal",
+  "title": "Поломка ловится упавшим кейсом, зелёный её не поймал",
+  "requirement": "E4 AC-1: кейс, оставшийся зелёным на внесённой поломке, помечается «не поймал»; упавший — «поймал».",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-e4.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-e4.mjs",
+  "steps": [
+    "runMutation с поломкой value.txt: команда node check.mjs падает — caught true, exitCode 1",
+    "runMutation с runCommand true: зелёная — caught false, exitCode 0",
+    "Проверить рабочее дерево и удаление копии; поломка sh -c false — applied false"
+  ],
+  "expected": "Драйвер E4: 10 из 10, exit 0; поломка, на которой команда кейса падает, — caught true, exitCode 1; зелёная команда — caught false, exitCode 0; рабочее дерево не тронуто, копия удалена; неисполнимая поломка — applied false, caught null. На названной неверной реализации 3c17276 (зелёный считается поймавшим) — exit 1, 5 из 10.",
+  "tags": [
+    "e4",
+    "mutation",
+    "convergence"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases/lib/mutation.mjs",
+      "sha256": "c5f18d5fddd32ffd19f8741f3cace1331002c1f92eabc4b715ea8d5a801cc92b"
+    },
+    {
+      "path": "plugins/test-cases/test-cases.mjs",
+      "sha256": "e5667e80707676931f5410e2bd1e6308e6446556705b02b884e80417ef142cc6"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "65327f844b6ccd1c91618f5e9100c2280d93ab9a8f75d1582f3b7cd60e6f3ed0"
+    },
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+    }
+  ],
+  "linkedTaskId": "task-mx7zbl7o-23ob3k",
+  "criterionId": "AC-1",
+  "reqId": "REQ-014",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "553e051e569370bdd4fe0965736878ae89ec93a3fa0f8e449475110bcf7cff97",
+  "failsWhen": "Кейс, оставшийся зелёным на внесённой поломке, помечается «поймал»; упавший — «не поймал»; либо поломка применяется в рабочем дереве, а не в копии.",
+  "trigger": "runMutation({workspace, runCommand, mutation}) на поломке и на зелёной команде.",
+  "oracle": "E4 AC-1: runMutation копирует дерево, применяет mutation в копии, запускает runCommand кейса; caught true только если команда упала; рабочее дерево не трогается, копия удаляется.",
+  "realism": "Ограничение: живой case_mutate через harness не прогонялся; живая панель не наблюдалась; проверены runMutation/mutationProjection/renderIndex и исходник. E4 реализована; tests/e4/mutation.test.mjs 2/2.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:07:00.000Z",
+  "checks": [
+    {
+      "name": "all 10 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T20:05:41.778Z",
+  "updatedAt": "2026-12-06T16:05:46.916Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:05:47.520Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:05:50.466Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.916Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs, plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7zinem-fk0u2-1",
+      "at": "2026-12-03T20:05:47.518Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7zbl7o-23ob3k"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 212,
+      "commandSha256": "bd5209bd17aa30fe70b0dbea7d3af9b4c2476c6d27b337353879eceeadd91014",
+      "cwd": "/tmp/e4-wrong-product",
+      "cwdRelative": "../../../../tmp/e4-wrong-product",
+      "head": "3c17276e859034405221299dc0ba98ff70136df3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zinem-fk0u2-1/stdout.log",
+      "stderr": "docs/cases/runs/polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zinem-fk0u2-1/stderr.log",
+      "summary": "docs/cases/runs/polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zinem-fk0u2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 5,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 10,
+          "pass": false,
+          "reason": "5 is not >= 10"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7zippy-wyi9p-1",
+      "at": "2026-12-03T20:05:50.465Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7zbl7o-23ob3k"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 203,
+      "commandSha256": "bd5209bd17aa30fe70b0dbea7d3af9b4c2476c6d27b337353879eceeadd91014",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zippy-wyi9p-1/stdout.log",
+      "stderr": "docs/cases/runs/polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zippy-wyi9p-1/stderr.log",
+      "summary": "docs/cases/runs/polomka-lovitsya-upavshim-keysom-zelenyy-ee-ne-poymal/mx7zippy-wyi9p-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:05:47.520Z",
+    "runId": "mx7zinem-fk0u2-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-e4.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e4-wrong-product",
+    "head": "3c17276e859034405221299dc0ba98ff70136df3",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7zbl7o-23ob3k"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T20:05:50.466Z",
+    "command": "node docs/cases/drivers/t-live-e4.mjs",
+    "exitCode": 0,
+    "runId": "mx7zippy-wyi9p-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7zbl7o-23ob3k"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.916Z",
+    "changedFiles": [
+      "plugins/test-cases/test-cases.mjs",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/project-state-panel/client.js"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs, plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
+  }
+}

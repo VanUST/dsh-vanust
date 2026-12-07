@@ -31,7 +31,7 @@ const logger = { warn() {}, info() {}, error() {} }
 const service = createService({ file: join(dir, '.dsh', 'taskboard.json'), linksFile, lockWaitMs: 15000 }, logger)
 
 for (let index = 0; index < count; index += 1) {
-  const created = service.create(dir, { title: `${prefix}-${index}`, role: 'BACKEND', chatId: 'chat-1' })
+  const created = service.create(dir, { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, title: `${prefix}-${index}`, role: 'BACKEND', chatId: 'chat-1' })
   if (created?.ok === false) {
     process.stderr.write(`${prefix}: create ${index} refused: ${created.code}\n`)
     process.exit(2)

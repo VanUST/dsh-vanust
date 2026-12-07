@@ -91,14 +91,11 @@ test('negative control expect-pre-fix keeps the read-only panel shape', () => {
   assert.doesNotMatch(readFileSync(join(ROOT, PANEL), 'utf8'), /ps-dtab-edit/)
 })
 
-test('the draft reads every field of the kind, and a TASK merges reqId with reqIds', () => {
+test('the draft reads every field of a TASK, and merges reqId with reqIds', () => {
   const helpers = api()
   assert.notEqual(helpers, null, 'the panel exports its __test helpers')
-  const req = helpers.initialDraft(REQ_ENTITY, 'req')
-  assert.equal(req.title, 'A title')
-  assert.equal(req.source, 'agent')
-  assert.equal(req.criteria, 'first\nsecond')
-  assert.equal(req.body, 'The requirement text.')
+  // A REQ has no state-core Edit tab any more: its card writes the analysis record, covered by
+  // requirement-record.test.mjs.
   const task = helpers.initialDraft(TASK_ENTITY, 'task')
   assert.equal(task.reqIds, 'REQ-001\nREQ-002', 'the primary reqId and the batch are one list')
   assert.equal(task.stepsDone, '1')

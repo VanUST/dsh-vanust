@@ -1,0 +1,1059 @@
+{
+  "schemaVersion": 1,
+  "id": "panel-owner-view",
+  "rev": 39,
+  "status": "ready",
+  "createdAt": "2026-12-06T17:52:33.356Z",
+  "updatedAt": "2026-12-06T20:05:18.620Z",
+  "updatedBy": "agent",
+  "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
+  "human": {
+    "fromYou": "1) даю согласие",
+    "status": "принято",
+    "what": "Запись снова готова к работе.",
+    "why": "Влияние правки учтено."
+  },
+  "requestedSolution": "Карточка требования получает строку проекции state/views/coverage.json по паре initiative+requirementId и показывает state, последний прогон, runState и причину устаревания. Правка критериев сохраняет id неизменённых строк и выдаёт новый id только новой строке вместо перенумерации AC-1..N.",
+  "businessOutcome": {
+    "problem": "Владелец не видит у требования, действует ли доказательство сейчас: карточка читает только запись анализа и не знает, что кейс устарел или сборка неизвестна. Правка критериев из панели перенумеровывает их по позиции, поэтому покрытие может уехать на чужой id.",
+    "outcome": "Владелец по карточке требования решает, можно ли опираться на прогон, и правит критерии, не теряя связь с уже измеренными прогонами.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-PANEL-NOW",
+        "name": "Доказательство ищут в другом месте",
+        "actors": [
+          "владелец",
+          "панель"
+        ],
+        "steps": [
+          "карточка показывает объект доказательства из записи анализа",
+          "устаревание кейса и неизвестная сборка видны только в матрице",
+          "правка критериев перенумеровывает их по позиции",
+          "связь покрытия с прогонами теряется"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-PANEL-T",
+        "name": "Доказательство читается там, где решение",
+        "actors": [
+          "владелец",
+          "панель",
+          "проекция матрицы"
+        ],
+        "steps": [
+          "панель один раз читает coverage.json",
+          "карточка показывает состояние доказательства и причину устаревания",
+          "правка критериев сохраняет id неизменённых строк",
+          "новый критерий получает свободный id"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "FR",
+      "text": "Владелец видит у требования, действует ли его доказательство сейчас: принятый прогон, устаревший кейс и неизвестная сборка различимы в карточке требования.",
+      "acceptance": [
+        "Карточка требования показывает состояние доказательства из coverage.json: uncovered, verified, stale или другую строку проекции.",
+        "Для устаревшего кейса названа причина и дата последнего прогона; для неизвестной сборки — что отпечаток неизвестен.",
+        "Если проекция недоступна или неполна, карточка говорит «не измерено», а не показывает пустоту как доказательство."
+      ],
+      "status": "proven",
+      "capability": "Владелец решает, опираться ли на доказательство требования, не открывая журнал, кейсы и проекции.",
+      "tier": "must",
+      "source": {
+        "by": "owner",
+        "quote": "Сейчас я вижу там в некоторых местах не очень понятный интерфейс и отсутствие функционала работы над требованиями\\планом.",
+        "kind": "document",
+        "specHash": "8bdd5c6a354686bc0584d2e51ddb84a5ffc2389c08e29a90ef1810759d1dba06",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Панель состояния"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "207fc84947210a133097f64911870f64500a86ef1630b26d51980dd4414cb504"
+      },
+      "provenAt": "2026-12-06T19:29:51.327Z",
+      "criteriaHash": "4426b41398997f323be64a68cd4ff99b6449e71d2c4d6f06d14c7a98cbe88aa8",
+      "criteria": [
+        {
+          "id": "PV-AC-1",
+          "text": "Карточка требования показывает состояние доказательства из coverage.json и причину устаревания."
+        },
+        {
+          "id": "PV-AC-2",
+          "text": "Недоступная или неполная проекция читается как «не измерено», не как пустое доказательство."
+        }
+      ]
+    },
+    {
+      "id": "R-2",
+      "kind": "FR",
+      "text": "Правка критериев из панели сохраняет id неизменённых критериев и связь с уже измеренными прогонами.",
+      "acceptance": [
+        "Строка критерия, текст которой не изменился, сохраняет свой id после сохранения.",
+        "Новая строка получает id, которого нет в требовании; удалённая строка id не воскрешает.",
+        "Если набор id изменился, панель предупреждает, что доказательство возвращается в unverified."
+      ],
+      "status": "proven",
+      "capability": "Владелец правит критерии, не разрушая покрытие, которое уже измерено кейсами.",
+      "tier": "must",
+      "source": {
+        "by": "owner",
+        "quote": "Сейчас я вижу там в некоторых местах не очень понятный интерфейс и отсутствие функционала работы над требованиями\\планом.",
+        "kind": "document",
+        "specHash": "ac06e14c32f6210fa64d00786964cae021390dd6513f2aafbfe499e80b4385c2",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Панель состояния"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "e9209a5be8ac714b129f242444c270252fd03db55c5cbdecefc6ce445519dda8"
+      },
+      "provenAt": "2026-12-06T19:30:00.807Z",
+      "criteriaHash": "f6af101ffe933bc30de462ca230c2254e40a81b3ef136534f7b6383f5fbc6cf7",
+      "criteria": [
+        {
+          "id": "PV-AC-3",
+          "text": "Неизменённый критерий сохраняет id после правки текста соседнего критерия."
+        },
+        {
+          "id": "PV-AC-4",
+          "text": "Новый критерий получает свободный id, а удалённый не возвращается."
+        }
+      ]
+    },
+    {
+      "id": "R-3",
+      "kind": "FR",
+      "text": "Владелец правит требование и работает с планом на одном экране: текст, вес и критерии сохраняются одним действием, подписи на его языке, а список и план не перекрыты модальной карточкой.",
+      "acceptance": [
+        "Текст, вес и критерии требования правятся в одном проходе, с одним сохранением и одним отказом от правки.",
+        "Экран требования и плана не перекрывает список и не обрезает поля на окне 1499×1126 и уже: длинное содержимое прокручивается внутри своей области.",
+        "Подписи и сообщения на русском, идентификаторы и коды — дословно; один и тот же смысл назван одинаково в строке, карточке и плане."
+      ],
+      "status": "proven",
+      "capability": "Владелец правит требование и работает с планом на одном экране, без лишних открытий и отдельных кнопок на каждое поле.",
+      "newRequirementWhy": "R-1 и R-2 — про чтение доказательства и сохранение id; R-3 — про сам экран: как владелец правит требование и работает с планом, без лишних переходов и на своём языке.",
+      "tier": "must",
+      "source": {
+        "by": "owner",
+        "quote": "Мне еще совершенно не нравится интерфейс требований и плана - его надо задебажить и визуально доработать. Добавить возможность удобного редактирования без кучи лишних переходов\\нажатий.",
+        "kind": "document",
+        "specHash": "cdd5ed5eb27ab963e4732d3e52505af99b86f2707f74cea6ef3ef6a78f60482d",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Панель состояния"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "e628f67bc132d563ae38166a722e9da0797d26898f0bc5d366dbd5473cd5b86e"
+      },
+      "provenAt": "2026-12-06T19:30:14.474Z",
+      "criteriaHash": "9395025ee8e25156520ecf247ddb3582c98201c4c63f7281d2fc27a5bc14c00c",
+      "criteria": [
+        {
+          "id": "PX-AC-1",
+          "text": "Правка трёх полей требования — один проход и одно сохранение."
+        },
+        {
+          "id": "PX-AC-2",
+          "text": "На 1499×1126 и 1280 px ни одно поле не обрезано и список не перекрыт."
+        },
+        {
+          "id": "PX-AC-3",
+          "text": "Подписи и сообщения экрана — на русском, идентификаторы — как есть."
+        }
+      ]
+    },
+    {
+      "id": "R-4",
+      "kind": "FR",
+      "text": "Владелец видит в строке задачи, какая модель, маршрут и бюджет рассуждений исполняют работу, и замечает смену маршрута без отдельных запросов.",
+      "acceptance": [
+        "Строка задачи показывает под пресетом провайдера, модель и бюджет рассуждений исполняющего ребёнка.",
+        "Значения берутся из фактической сессии ребёнка (заголовок запроса), а не из профиля.",
+        "Задача без запущенного ребёнка показывает «не измерено», а не выдуманную модель; смена маршрута видна без перезагрузки страницы."
+      ],
+      "status": "proven",
+      "capability": "Владелец видит на доске, кто именно исполняет задачу и с каким бюджетом, и замечает смену маршрута.",
+      "newRequirementWhy": "R-1..R-3 — про экран панели требований; R-4 — про строку задачи в таскборде: какой моделью и с каким бюджетом рассуждений исполняется работа.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "в таскборде так же указывать под пресетом еще и используемую модель с бюджетом рассуждений",
+        "kind": "document",
+        "specHash": "4d0ceb9eae9c22741278ea7583e3e179399f851b71194d229d820efc81a4d4ce",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Таскборд: модель и бюджет рассуждений"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "18b02b62ad50dc0daef8adb25ba8611d5e7630b83dfd60f568f5b12bb45d5c64"
+      },
+      "provenAt": "2026-12-06T20:00:25.501Z",
+      "criteriaHash": "f9838f8d0eb30a7f92b7ce461219b0eba3d5e63cddd2b0113cdee8edd05f6ec0",
+      "criteria": [
+        {
+          "id": "TB-AC-1",
+          "text": "Строка задачи показывает провайдера, модель и бюджет под названием пресета."
+        },
+        {
+          "id": "TB-AC-2",
+          "text": "Маршрут берётся из заголовка запроса сессии ребёнка; старая задача без маршрута пишет «не измерено»."
+        },
+        {
+          "id": "TB-AC-3",
+          "text": "Смена маршрута у работающего ребёнка видна без перезагрузки страницы."
+        }
+      ]
+    },
+    {
+      "id": "R-5",
+      "kind": "FR",
+      "text": "Владелец заводит требование, начинает по нему работу и видит историю прямо в панели, без перехода в другие инструменты.",
+      "acceptance": [
+        "Из панели можно добавить требование-черновик; подтверждение проходит только при основании, которое запись может проверить, иначе панель показывает отказ.",
+        "Из панели можно начать работу: задача создаётся со ссылкой на требование и видимой ревизией записи; при конфликте панель сохраняет ввод и показывает обе ревизии.",
+        "Карточка показывает историю записи по этому требованию, включая старые события без связи."
+      ],
+      "status": "proven",
+      "capability": "Владелец заводит требование, начинает по нему работу и видит историю, не переходя в другие инструменты.",
+      "newRequirementWhy": "R-3 — про правку одного требования на экране; R-5 — про три действия записи: создать требование, начать работу, увидеть историю.",
+      "tier": "must",
+      "source": {
+        "by": "owner",
+        "quote": "Добавить возможность удобного редактирования без кучи лишних переходов\\нажатий.",
+        "kind": "document",
+        "specHash": "3338fcce604d22f08dfb73b5270488f845ae00b2f043a09f6daaa7bffa890ca4",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Панель состояния"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "635b3f5370a651b85ef8d419ab0222e732f233fc7a8fdafa0c1d1385db72e31c"
+      },
+      "provenAt": "2026-12-06T19:53:47.535Z",
+      "criteriaHash": "2e60da2ec4283193795b1c03c1658656d6eee52e0252023258dc1b8aa273ae9a",
+      "criteria": [
+        {
+          "id": "OA-AC-1",
+          "text": "Добавление требования из панели создаёт черновик и показывает отказ, если основание не проверяемо."
+        },
+        {
+          "id": "OA-AC-2",
+          "text": "Начало работы создаёт задачу со ссылкой на требование и прочитанной ревизией записи."
+        },
+        {
+          "id": "OA-AC-3",
+          "text": "История записи видна в карточке, старые события без связи показаны как история записи."
+        }
+      ]
+    },
+    {
+      "id": "R-6",
+      "kind": "FR",
+      "text": "Класс изменения задачи считается по объявленному scope задачи, а чужие незакоммиченные файлы не меняют оценку.",
+      "acceptance": [
+        "Грязное дерево с незакоммиченными файлами чужих задач не поднимает класс L1.",
+        "Изменение за пределами объявленного scope по-прежнему поднимает класс.",
+        "При пустом scope отказ называет, что класс не измерить, а не повышает молча."
+      ],
+      "status": "unverified",
+      "capability": "Оркестратор закрывает L1-задачи без ручного повышения класса, а чужие незакоммиченные файлы не меняют оценку.",
+      "newRequirementWhy": "R-1..R-5 — про отображение и действия; R-6 — про оценку класса изменения самой задачи, без неё любая L1-задача требует ручного повышения.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Делегируй фиксы всех найденных и не исправленных багов",
+        "kind": "document",
+        "specHash": "0d55d2ec4355c072a71cad5ffc8d9002d789e219baa324a130cd37f090884020",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Порядок работы"
+        }
+      },
+      "criteria": [
+        {
+          "id": "CLS-AC-1",
+          "text": "Чужие незакоммиченные файлы не поднимают класс L1-задачи."
+        },
+        {
+          "id": "CLS-AC-2",
+          "text": "Изменение за пределами scope поднимает класс."
+        },
+        {
+          "id": "CLS-AC-3",
+          "text": "Пустой scope даёт названный результат, а не молчаливое повышение."
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "C-PANEL",
+        "name": "Панель состояния",
+        "responsibility": "рисует требования, план и матрицу; три записи владельца идут через службы",
+        "owner": "plugins/project-state-panel/",
+        "owns": [
+          "D-VIEW"
+        ],
+        "dependsOn": [
+          "C-COVERAGE",
+          "C-ANALYSIS"
+        ]
+      },
+      {
+        "id": "C-COVERAGE",
+        "name": "Проекция матрицы покрытия",
+        "responsibility": "собирает coverage.json из записей анализа, зеркал и кейсов",
+        "owner": "plugins/project-state/ (lib/views.mjs)",
+        "owns": [
+          "D-COVERAGE"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ANALYSIS",
+        "name": "Запись анализа",
+        "responsibility": "хранит требование и его критерии; нормализует явные id критериев",
+        "owner": "plugins/analysis/",
+        "owns": [
+          "D-ANALYSIS2"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-COVERAGE",
+      "name": "Матрица покрытия",
+      "owner": "project-state",
+      "ownerComponentId": "C-COVERAGE",
+      "description": "state/views/coverage.json: строка на пару запись+требование с state, case, reason, run, runState, fingerprint"
+    },
+    {
+      "id": "D-VIEW",
+      "name": "Экран панели",
+      "owner": "panel",
+      "ownerComponentId": "C-PANEL",
+      "description": "состояние режимов и открытой карточки в клиенте"
+    },
+    {
+      "id": "D-ANALYSIS2",
+      "name": "Критерии требования",
+      "owner": "analysis",
+      "ownerComponentId": "C-ANALYSIS",
+      "description": "requirements[].criteria в docs/analysis/*.json с явными id"
+    }
+  ],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "DEC-PANEL-EVIDENCE",
+      "decision": "Карточка требования читает строку state/views/coverage.json, а не собирает доказательство из записи анализа и кейсов.",
+      "rationale": "Проекция уже несёт state, run, runState, fingerprint и причину; второй сборщик в клиенте разошёлся бы с матрицей.",
+      "alternatives": [
+        "Считать покрытие в клиенте из кейсов и записей: второй источник правила покрытия."
+      ],
+      "requirementIds": [
+        "R-1"
+      ]
+    },
+    {
+      "id": "ARCH-PANEL-PLAN-1",
+      "decision": "План строит только ядро состояния (planSections); панель читает полный машинный вид state/views/plan.json, а ядро по-прежнему выпускает plan.md для чтения человеком и plan.yaml для ленты. Экран сохраняет инициативы, группы «что делать дальше», фильтры и карточки, но не считает их; при несовместимой проекции интерактивный план отключается со ссылкой на plan.md, а не пересчитывается в браузере.",
+      "rationale": "Один владелец плана устраняет вторую производную; полный машинный вид не теряет требований и не зависит от текстового оформления.",
+      "alternatives": [
+        "Разбирать текстовый plan.md в клиенте: экран привязан к оформлению.",
+        "Читать краткую сводку state/plan.yaml: часть требований скрыта из-за ограничения объёма.",
+        "Оставить расчёт групп в браузере: расхождение с ядром сохраняется."
+      ],
+      "requirementIds": [
+        "R-3"
+      ]
+    },
+    {
+      "id": "ARCH-PANEL-ACTIONS-1",
+      "decision": "Три действия владельца: (1) добавление требования — новая операция /analysis intake (draft|confirm), вызывающая ту же службу, что analysis_intake, и подтверждающая только проверяемое основание; (2) начало работы — существующий /taskboard create со ссылкой на требование и прочитанной ревизией записи анализа, успех после обеих записей, при конфликте задача остаётся заблокированной и повтор завершает привязку, а не создаёт вторую; (3) история — карточка читает record.history, новые события записывают затронутые requirementIds, старые без связи показываются как история записи. При несовпадении ревизий панель сохраняет ввод и показывает обе ревизии.",
+      "rationale": "Данными владеют те же службы, что и сегодня: запись анализа — требованиями и трассировкой, таскборд — задачами; панель только вызывает и показывает.",
+      "alternatives": [
+        "Прямая запись через общий upsert или зеркало REQ: приём уже проверяет основание, обход потерял бы проверку.",
+        "Обычное создание задачи без записи трассировки: задача не связана с требованием.",
+        "Разбор текста старых событий истории: он не всегда называет требование."
+      ],
+      "requirementIds": [
+        "R-3"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "правка внутри клиента панели; контракт и владелец данных не меняются"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-1",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-COVERAGE"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc53tir-h5wgzg",
+          "role": "BACKEND",
+          "at": "2026-12-06T17:53:25.838Z",
+          "evidence": [
+            {
+              "runId": "mxc8jzve-cttb3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "207fc84947210a133097f64911870f64500a86ef1630b26d51980dd4414cb504"
+              },
+              "finishedAt": "2026-12-06T19:29:51.327Z",
+              "exitCode": 0,
+              "caseId": "kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j",
+              "coveredCriterionIds": [
+                "PV-AC-1",
+                "PV-AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc8a1n8-ggx0et",
+          "role": "TESTER",
+          "at": "2026-12-06T19:22:14.973Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8iwb7-ya9xev",
+          "role": "TESTER",
+          "at": "2026-12-06T19:29:11.068Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8mglh-dh7vfx",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:31:54.930Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8sh7i-rlkp4d",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:36:00.000Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-2",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-ANALYSIS2"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc53tir-h5wgzg",
+          "role": "BACKEND",
+          "at": "2026-12-06T17:53:25.838Z",
+          "evidence": [
+            {
+              "runId": "mxc8k778-ypzj8-1",
+              "build": {
+                "kind": "tree",
+                "hash": "e9209a5be8ac714b129f242444c270252fd03db55c5cbdecefc6ce445519dda8"
+              },
+              "finishedAt": "2026-12-06T19:30:00.807Z",
+              "exitCode": 0,
+              "caseId": "pravka-kriteriev-sokhranyaet-id-neizmenennykh-strok-i-ne-voz",
+              "coveredCriterionIds": [
+                "PV-AC-3",
+                "PV-AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc8a1n8-ggx0et",
+          "role": "TESTER",
+          "at": "2026-12-06T19:22:14.973Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8iwb7-ya9xev",
+          "role": "TESTER",
+          "at": "2026-12-06T19:29:11.068Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8mglh-dh7vfx",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:31:54.930Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-3",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEW"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc5kivn-suxycm",
+          "role": "UX/UI",
+          "at": "2026-12-06T18:06:24.682Z",
+          "evidence": [
+            {
+              "runId": "mxc8khqm-r8rwb-1",
+              "build": {
+                "kind": "tree",
+                "hash": "e628f67bc132d563ae38166a722e9da0797d26898f0bc5d366dbd5473cd5b86e"
+              },
+              "finishedAt": "2026-12-06T19:30:14.474Z",
+              "exitCode": 0,
+              "caseId": "tri-polya-trebovaniya-sokhranyayutsya-odnim-zaprosom-plan-ri",
+              "coveredCriterionIds": [
+                "PX-AC-1",
+                "PX-AC-2",
+                "PX-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc616l8-qkq67k",
+          "role": "UX/UI",
+          "at": "2026-12-06T18:19:22.315Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc67a17-6a9s25",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:24:06.036Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc69lfm-h2i2w7",
+          "role": "ARCHITECT",
+          "at": "2026-12-06T18:26:00.737Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc6eizn-g2zj9r",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:29:52.550Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc6qnh5-96diwn",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:39:18.060Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc75tpd-g30akk",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:50:59.533Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8a1n8-ggx0et",
+          "role": "TESTER",
+          "at": "2026-12-06T19:22:14.973Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8gvh3-79stwk",
+          "role": "ARCHITECT",
+          "at": "2026-12-06T19:27:36.423Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8iwb7-ya9xev",
+          "role": "TESTER",
+          "at": "2026-12-06T19:29:11.068Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8mglh-dh7vfx",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:31:54.930Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-4",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEW"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc8ta8a-xkotbg",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:37:15.275Z",
+          "evidence": [
+            {
+              "runId": "mxc9nauj-am3kn-1",
+              "build": {
+                "kind": "tree",
+                "hash": "18b02b62ad50dc0daef8adb25ba8611d5e7630b83dfd60f568f5b12bb45d5c64"
+              },
+              "finishedAt": "2026-12-06T20:00:25.501Z",
+              "exitCode": 0,
+              "caseId": "stroka-zadachi-pokazyvaet-model-i-byudzhet-iz-zagolovka-zapr",
+              "coveredCriterionIds": [
+                "TB-AC-1",
+                "TB-AC-2",
+                "TB-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc9bpia-na9ymv",
+          "role": "TESTER",
+          "at": "2026-12-06T19:51:34.389Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc9f7bo-q6ht2f",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:54:17.816Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc9more-gvmiaw",
+          "role": "TESTER",
+          "at": "2026-12-06T20:00:05.385Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-5",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEW"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc8tjds-tiophi",
+          "role": "UX/UI",
+          "at": "2026-12-06T19:37:15.275Z",
+          "evidence": [
+            {
+              "runId": "mxc9es1y-jek8p-1",
+              "build": {
+                "kind": "tree",
+                "hash": "635b3f5370a651b85ef8d419ab0222e732f233fc7a8fdafa0c1d1385db72e31c"
+              },
+              "finishedAt": "2026-12-06T19:53:47.535Z",
+              "exitCode": 0,
+              "caseId": "tri-deystviya-vladeltsa-sobirayut-po-odnoy-komande-i-pokazyv",
+              "coveredCriterionIds": [
+                "OA-AC-1",
+                "OA-AC-2",
+                "OA-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc9bpia-na9ymv",
+          "role": "TESTER",
+          "at": "2026-12-06T19:51:34.389Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc9f7bo-q6ht2f",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:54:17.816Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-6",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "in_progress",
+      "tasks": [
+        {
+          "taskId": "task-mxc9sl38-fzk5hd",
+          "role": "BACKEND",
+          "at": "2026-12-06T20:04:31.555Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "9a25481f038c2a5f0acca553be685d5ed383b8f4b776f22bc5dad8bae1f5f424",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T17:52:33.356Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T17:52:41.190Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T17:53:25.838Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc53tir-h5wgzg -> R-1, R-2"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T18:05:47.609Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-3 added; impacts: 2"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T18:05:52.857Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T18:06:24.682Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc5kivn-suxycm -> R-3"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T18:17:14.371Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc5kivn-suxycm -> R-3"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T18:19:22.315Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc616l8-qkq67k -> R-3"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T18:22:48.018Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc616l8-qkq67k -> R-3"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-06T18:24:06.036Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc67a17-6a9s25 -> R-3"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-06T18:26:00.737Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc69lfm-h2i2w7 -> R-3"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-06T18:29:02.186Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-06T18:29:07.427Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-06T18:29:52.550Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc6eizn-g2zj9r -> R-3"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-06T18:39:18.060Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc6qnh5-96diwn -> R-3"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-06T18:50:59.533Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc75tpd-g30akk -> R-3"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-06T19:22:14.973Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8a1n8-ggx0et -> R-1, R-2, R-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-06T19:27:36.423Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8gvh3-79stwk -> R-3"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-06T19:28:39.816Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-06T19:29:11.068Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8iwb7-ya9xev -> R-1, R-2, R-3"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-06T19:31:54.930Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8mglh-dh7vfx -> R-1, R-2, R-3"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-06T19:32:19.525Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-1, R-2, R-3"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-06T19:32:23.015Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-06T19:35:46.284Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-4 added, R-5 added; impacts: 2"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-06T19:35:50.268Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-06T19:36:37.439Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8sh7i-rlkp4d -> R-1"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-06T19:38:06.603Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-06T19:38:12.792Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8ta8a-xkotbg -> R-4"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-06T19:38:14.211Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8tjds-tiophi -> R-5"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-06T19:51:34.389Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc9bpia-na9ymv -> R-4, R-5"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-06T19:54:17.816Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc9f7bo-q6ht2f -> R-4, R-5"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-06T19:56:52.201Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-5"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-06T20:00:05.385Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc9more-gvmiaw -> R-4"
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-06T20:00:46.489Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc9f7bo-q6ht2f -> R-4"
+    },
+    {
+      "revision": 35,
+      "at": "2026-12-06T20:01:17.814Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-4"
+    },
+    {
+      "revision": 36,
+      "at": "2026-12-06T20:04:23.217Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: R-6 added; impacts: 1"
+    },
+    {
+      "revision": 37,
+      "at": "2026-12-06T20:05:05.626Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 38,
+      "at": "2026-12-06T20:05:13.573Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 39,
+      "at": "2026-12-06T20:05:18.620Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc9sl38-fzk5hd -> R-6"
+    }
+  ]
+}

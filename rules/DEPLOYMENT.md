@@ -14,7 +14,7 @@ unless the `DSH_HOME` environment variable overrides it.
 
 ## 1. What this deployment is
 
-The upstream harness plus 29 plugins, all pinned and installed from one kit repository:
+The upstream harness plus 30 plugins, all pinned and installed from one kit repository:
 
 | Piece | What it does |
 |---|---|
@@ -22,9 +22,9 @@ The upstream harness plus 29 plugins, all pinned and installed from one kit repo
 | `@cc/dsh-image-window` | keeps only the newest N images in a session's request by offloading the one that falls out of the window as a new image arrives — a *tail* rewrite, so a caching provider re-bills the new batch instead of the whole context. It exists because the harness satisfies a route's image budget reactively: an adapter rejects the request, `@deepseek-ai/dsh-compaction-image-offload` removes the **oldest** occurrences and retries, and that head rewrite re-billed 1,783,829 of 2,260,222 fresh tokens in one measured session (2026-11-10, `session-1cb0708d`, kimi-coding, 532K context). The harness plugin stays mounted as the safety net for a single image larger than the whole byte budget. `keepImages: 1` by default; raise it when a task compares several images |
 | `@cc/dsh-tail-pruner` | holds a session under a token budget by pruning the **newest** over-sized tool results first, so the point where a provider's prefix cache breaks stays at the tail. The harness's own pruner runs only after the context crossed the compaction threshold and rewrites every result over 8192 characters from the **oldest**, which re-bills almost the whole context: measured 2026-11-20 over three days (22 938 steps, 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the 48.2 M fresh tokens. Budget = context window x `budgetRatio` (0.45, under the 0.5 compaction threshold of a 1M window), `protectResults: 3` keeps the newest inputs intact, per-route overrides via `routes`. Writes the same durable pair the harness writes (`compaction/prune` + a `tool/result` replacement citing the shadowed node), so replay stays exact; the harness pruner stays mounted as the safety net |
 | `@cc/dsh-diagrams` | one tool, `diagram`, that renders a JSON diagram spec into a standalone HTML file whose SVG is inline: flow and state (flowcharts, algorithm illustrations), layered architecture, and sequence diagrams. The agent describes nodes and relationships and the plugin computes the geometry — layered ranking with cycle breaking, edge routing with detours, and label placement — in a dependency-free engine. The Sidebar document preview displays it, so the file the user prints is the file the agent wrote |
-| `@cc/dsh-presentation` | two tools over one style system: `presentation` renders a JSON deck spec into a standalone HTML deck and `dashboard` renders a JSON board spec into a KPI board. The document carries its CSS, charts and player inline — no `src=`, no `@import`, no `url(` — so the sandboxed preview, the browser and the PDF printer show the same thing. Five themes are one token layer; motion is CSS plus `requestAnimationFrame` (150–320 ms ease-out, fragments on advance, count-up numbers, drawn chart lines); a deck prints one slide per page and the board prints as one page. The survey of the libraries it does NOT vendor (`openmotion` is a Next.js runtime, `motion` would add ~190 KB per deck, `reveal.js`/`slidev`/`mermaid` are heavier than the renderers the kit already has) is `docs/PRESENTATION-TOOLCHAIN.md`, measured 2026-11-20 |
+| `@cc/dsh-presentation` | two tools over one style system: `presentation` renders a JSON deck spec into a standalone HTML deck and `dashboard` renders a JSON board spec into a KPI board. The document carries its CSS, charts and player inline — no `src=`, no `@import`, no `url(` — so the sandboxed preview, the browser and the PDF printer show the same thing. Five themes are one token layer; motion is CSS plus `requestAnimationFrame` (150–320 ms ease-out, fragments on advance, count-up numbers, drawn chart lines); a deck prints one slide per page and the board prints as one page. The survey of the libraries it does NOT vendor (`openmotion` is a Next.js runtime, `motion` would add ~190 KB per deck, `reveal.js`/`slidev`/`mermaid` are heavier than the renderers the kit already has) is `docs/ARCHITECTURE.md` §6; the survey and the numbers are in git history |
 | `@cc/dsh-designmap` | **M4 redesign, replaces `@cc/dsh-design-map`** (retired and deleted in 1f811c3 on 2026-11-16). A page is one Excalidraw scene, `designmap/pages/<slug>.excalidraw`; the page is the whole document - there is no model, view, overlay, annotation or manifest file behind it. Five host tools gated to the **orchestrator** and **architect** presets: `map_list`, `map_read`, `map_lint`, `map_edit`, `map_render`. `map_edit` draws a whole scheme with the `diagram` op and `map_lint` names every readability defect with a repair; a headless Excalidraw run renders a page to a clean PNG/SVG. The human edits the same page in **Project state → Map**, an editor that fills the panel and goes full screen, and every button calls the host operation the agent tool calls. Package packed by `scripts/pack-plugin.mjs --dir plugins/designmap`; the host half ships pre-bundled (`dist/`, with the pinned `elkjs`/`yaml`/`zod` inlined and no runtime `dependencies`), so installing the tarball needs no npm registry and a `dsh web` boot stays offline — with real dependencies the boot spent 1m22s in pnpm retries and could leave the profile with no plugin set. Mounted in the live web profile |
-| `@cc/dsh-test-cases` | the observed test-case library in `docs/cases/`, which now EXECUTES: twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one schema-validated JSON file per case. `case_run` invokes the STORED `runCommand` through `ctx.shell` when the host mounts it (sandbox, caps, timeout) and records the measurement: exit code, duration, `commandSha256`, `head`/`dirty`, the driver's `CASE_SUMMARY` metrics/hashes/artifacts under `docs/cases/runs/`, and the case's declared `checks` (`{metric, op, threshold}`; a missing metric FAILS; `baseline: true` is a ratchet seeded only from a passing run; `runs` keeps median/p95 and records a mixed outcome as `flaky`). A green run with no recorded red is a measurement, not a verification: the measured red is `case_run {mode:'red'}` with a driver negative control (`CASE_NEGATIVE_CONTROL` must exit non-zero), while `case_verify` is the manual report stamped `source:manual`. `case_suite` runs a filtered set and writes a report; `case_gate` and the `cases` service expose the verdict, and the taskboard refuses `task_close` with `cases_not_green` when a linked automated case is not verified. Compare-and-set on `revision` with `history`; `case_drift` rehashes recorded surface files and degrades a missing test, but only `verified`/`failing`/`flaky` can go `stale`. The surface is per preset: the `orchestrator` gets intake plus `case_gate`; `backend`, which owns the case, also gets `case_update` and `case_verify`; `reviewer` gets `case_verify` but never `case_update`; `critic` reads and runs only; `ux`, `research` and `docs` cite cases; a preset not listed - and a session with no preset - gets all twelve. CLI: `node plugins/test-cases/bin/cases.mjs`, `make cases` |
+| `@cc/dsh-test-cases` | the observed test-case library in `docs/cases/`, which now EXECUTES: twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one schema-validated JSON file per case. `case_run` invokes the STORED `runCommand` through `ctx.shell` when the host mounts it (sandbox, caps, timeout) and records the measurement: exit code, duration, `commandSha256`, `head`/`dirty`, the driver's `CASE_SUMMARY` metrics/hashes/artifacts under `docs/cases/runs/`, and the case's declared `checks` (`{metric, op, threshold}`; a missing metric FAILS; `baseline: true` is a ratchet seeded only from a passing run; `runs` keeps median/p95 and records a mixed outcome as `flaky`). A green run with no recorded red is a measurement, not a verification: the measured red is `case_run {mode:'red'}` with a driver negative control (`CASE_NEGATIVE_CONTROL` must exit non-zero), while `case_verify` is the manual report stamped `source:manual`. `case_suite` runs a filtered set and writes a report; `case_gate` and the `cases` service expose the verdict, and the taskboard refuses `task_close` with `cases_not_green` when a linked automated case is not verified. Compare-and-set on `revision` with `history`; `case_drift` rehashes recorded surface files and degrades a missing test, but only `verified`/`failing`/`flaky` can go `stale`. The surface is per preset: the `orchestrator` gets `case_record`, `case_update`, `case_list`, `case_get`, `case_drift` and `case_gate` — it repairs its OWN records but never retires a case (`case_deprecate` stays the library owner's); `backend`, which owns the case, also gets `case_verify`, `case_run` and `case_suite`; `reviewer` gets `case_verify` but never `case_update`; `critic` reads and runs only; `ux`, `research` and `docs` cite cases; a preset not listed - and a session with no preset - gets all twelve. CLI: `node plugins/test-cases/bin/cases.mjs`, `make cases` |
 | `@cc/dsh-analysis` | analysis before decomposition. One repo-tracked `docs/analysis/<initiative>.json` per initiative, written with compare-and-set `expectedRev` and temp-file + rename, carrying the business outcome **separate** from the requested solution, the process, BR/FR/NFR with acceptance, architecture and data ownership, contract impact, invariants, decisions, open questions, the design-map revision and a requirement → process → component → task → evidence trace. Four root-only tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`); the checker looks past JSON shape (missing acceptance, component/data ownership, contract impact, unresolved trace, proven-without-evidence, deferred-without-reason, design drift, a hand-edited fingerprint) and `analysis_impact` marks a mid-work change stale. `delegate_task` reads the service through `ctx.get('analysis')` rather than `inject`, so an absent row keeps legacy delegation: L0 passes without a record, L1/L2 are refused `analysis_required` without a ready one and `analysis_stale` after an affected change or a moved design map. A read-only preset (`RESEARCH`/`REVIEWER`/`CRITIC`) and a `taskId` attach with explicit `legacyAttach:true` are exempt (the role label never exempts a write-capable preset); a monotonic completion guard refuses `task_close` for the last outstanding task of a still-planned requirement or a proven task without evidence, fails closed on an unreadable record, and refuses `update_goal action:"complete"` while a linked `goalId`/`goalHistory` record is incomplete; batches are atomic; adding/removing a requirement, a process/architecture edit, a bare `designRef` bump or a hand edit (until `acceptHandEdit`) reopens or refuses the record. The trace lives only in the record; the taskboard schema and the design-map layout are unchanged |
 | `@cc/dsh-project-rules` | one workspace file, `.dsh/rules.md` (gitignored), rendered as the single prompt section `project:rules` at order 12 on every agent and subagent. The **Rules** panel edits it - **the human only**: a `tools/pre-execute` guard refuses an agent's `write`/`edit` of the resolved path and a `bash`/`pwsh` command naming it, both with the code `rules_human_only`, while the panel's command path is untouched. Guardrail, not jail: a shell command can spell a path the string match cannot follow, so the boundary is enforced by the guard where it can be and by review where it cannot. Typing is local React state, Save writes the file atomically through `/project-rules`, and the save deliberately does not touch the in-memory section. Each agent re-reads the file only at its own `turn/start` and **keeps the previous string when the bytes are unchanged**; an empty file renders no section. That is what makes the editor cache-safe: a dirty draft, a keystroke or a save mid-turn cannot change the system prompt of the turn already in flight, and an untouched file cannot churn the prefix between turns |
 | `@cc/dsh-work-modes` | **not mounted** since 2026-11-05. It refused a third concurrent `subagent` child per session (its default limit is 2, which was the cap an operator hit). The cap was removed deliberately; the package and its tarball stay in the kit and `plugins/inventory.json` records `mounted: false`, so re-enabling it is one profile row. The ceiling now comes from the harness pool: the `subagent` row in `profile/cordis.patch.yml` sets `maxActiveSubagents: 64` (the harness default is 8) and leaves `maxDepth` at 1 |
@@ -38,7 +38,7 @@ The upstream harness plus 29 plugins, all pinned and installed from one kit repo
 | `@cc/dsh-tool-families` | one `agent/created` listener: expands the row's per-preset ALLOW list against the tool names the agent can see and calls the registry's agent-scoped `tools.restrict` with the complement, so a family the row does not name (e.g. `mcp__playwright__*` for backend) leaves the request header. Explicit `deny`/`projectDeny` still subtract, and a `projectDeny` family is kept only where its marker (`project.godot` for `mcp__godot__*`) exists in the session cwd; `standard` and any preset without a row keep everything. Hindsight is root-only and read-only (D4); Playwright only ux. `tools.restrict()` masks GLOBAL tools only — a PRESET-scoped tool (`bash`, `read`, `*_goal`, `ask_user_question`, `todo_write`, `web_*`, `present`) is outside the policy and stays in the header (D11). A tool that a kit plugin registers into the AGENT's own layer (`analysis_*`, `case_*`, `delegation_*`, `diagram`) asks `toolFamilies.allows()` before registering, so the row owns those too; before 2026-11-18 they bypassed it (measured: 54 tools in the root header including 8 the row never named) |
 | `@cc/dsh-designmap`, `@cc/dsh-diagrams`, `@cc/dsh-papers`, `@cc/dsh-test-cases` | these five host plugins gate their tools by the preset IN FORCE: the resolver is the `toolFamilies.presetFor` service (projection → remembered `agent-preset/selected` → creation header, the last fallback), and the registration is deferred — on `agent/created` and again on the root `agent-preset/selected` event the previous set is disposed through the `tools.register` disposers before the new one is registered, so a seat chosen on a blank session is honoured before the first request header. A gate never throws: an exception in `agent/created` cancels the session creation. `analysis_*` and `delegate_task` stay gated by the root lineage, not by preset. |
 | `@cc/dsh-proof-guard` | one `tools/pre-execute` waterfall on `write`/`edit`. A path matching the test conventions needs a `PROOF:` header (`Behavior:`, `Fails when:`, `Production path:`); a legacy file that already carries one is allowed. `mode: deny` is the default, `warn` the trial. Friction, not proof: a shell write and a fake header are outside it |
-| `@cc/dsh-state-feed` | L1/L2 delivery of the project state. At `agent/created` of a ROOT session with `state/views/digest.md` it injects one user message (`digest.md`, `plan.yaml`, `snapshot.md`); at `agent/pre-step` of step 1 it injects one aggregated delta (≤ 1200 B) only when the sha256 of digest+board+snapshot changed, never twice in one turn. A delegated worker (depth > 0 / parentSession / origin subagent) and a workspace without `state/` get nothing. `agent.inject()` makes the message a journal `user/message` with `source.kind: state-feed`; it does not wake an idle driver and is lost on cancel. Tests: `node --test plugins/state-feed/test/*.test.mjs`. |
+| `@cc/dsh-state-feed` | L1/L2 delivery of the project state. At `agent/created` of a ROOT session with `state/views/digest.md` it injects one user message (`digest.md`, `plan.yaml`, the architecture page capped at 12288 B, `snapshot.md`); at `agent/pre-step` of step 1 it injects one aggregated delta (≤ 1200 B, or the architecture section when that changed) only when the state hash (digest+board+snapshot+plan+the raw architecture page, tagged `.absent`/`.empty`) changed, never twice in one turn. A delegated worker (depth > 0 / parentSession / origin subagent) and a workspace without `state/` get nothing. `agent.inject()` makes the message a journal `user/message` with `source.kind: state-feed`; it does not wake an idle driver and is lost on cancel. Tests: `node --test plugins/state-feed/test/*.test.mjs`. |
 | `@cc/dsh-project-state` | the state core, published as `ccProjectState` (no model tool). It is the single writer of `state/`: REQ/DECISION/TASK/TEST markdown with YAML frontmatter, typed IDs allocated under `state/.lock`, links storing the sha256 of their target, CAS transitions (`revision_conflict` on a stale `expectedRevision`, nothing written), append-only `state/events.jsonl` with `replay()` comparing bytes, `snapshot()` and a read-only `verify()` (`frontmatter_invalid`, `link_broken`, `link_stale`, `req_criteria_missing`, `task_req_missing` unless chore+reason, `orphan`, `status_invalid`, `id_mismatch`, `id_duplicate`). Tests: `node --test plugins/project-state/test/*.test.mjs`. |
 | `@cc/dsh-project-state-panel` | one **read-only** panel, four modes over one selection: business requirements, the task board, the design map and tests/traceability. It reads `state/views/index.json` for the link contract and `state/<kind>/<ID>.md` frontmatter only for title/criteria/body/command/revision — never the markdown projections. Selecting a requirement filters Board and Tests; a task shows its requirement and tests; a test shows its requirement and evidence references; a map node shows the requirements traced to its analysis `componentId`, and following one switches to Requirements. The map is designmap's exported `SceneCanvas` (React Flow, scene geometry untouched); the panel's own badge overlay is positioned from the scene's node coordinates. It executes no write command (designmap's read-only `views` op only) and has no create/close/run action. Client-only host row; package packed by `scripts/pack-plugin.mjs --dir plugins/project-state-panel`. |
 | `scripts/state-migrate.mjs` | fills `state/` from `docs/analysis/*.json` (→ REQ), `.dsh/taskboard.json` (→ TASK) and `docs/cases/*.json` (→ TEST), then regenerates the projections. Read-only on the sources; idempotent by source key (`analysisRef`, `boardId`, `caseId`), so a second run creates nothing and leaves `state/` byte-identical (`--dry-run` reports the plan). A TASK without `reqId` stays without one and is reported as `task_req_missing`; no justification is invented. `--refresh-tasks` is the surgical companion: it fills the EXISTING TASKs with the concrete task fields (`scope`, `nonScope`, `acceptance`, role/owner, `sessions`, the result) from the same ledger, creates nothing, leaves title/status/body and `updatedAt` alone, and a second run changes nothing. `--sync-status` reconciles title/status of the same rows against the board by `boardId` (the board is the source for a row that names its board), creates nothing, preserves `updatedAt`, and is idempotent; it is how a state row closed in another session stops reading as `active`. |
@@ -399,7 +399,7 @@ the row as JSON and preserves it; if a boot lands between install and sync, repa
 `$DSH_HOME/cordis.patch.yml`; to disable it without uninstalling, add a profile/home patch
 row `- id: hindsight disabled: true`.
 
-Pinned harness version: **`0.2.2-rc.3`**. Node ≥ 24. The kit is the only source of the
+Pinned harness version: **`0.2.2-rc.5`**. Node ≥ 24. The kit is the only source of the
 deployment's own files; Hindsight is the documented third-party exception above, and a
 machine is otherwise a projection of the kit.
 
@@ -528,6 +528,24 @@ Measured with the shipped policy over the stored logs: 5.56% of all tool-result 
 `node plugins/run-code-projection/proof/proof.mjs` — 18 checks, exit 0. The stored-log
 measurement above (5.56%) was taken with the `run_code`-only policy; the tool list broadens the
 seam, it does not change the per-result rule.
+
+**Read once — a repeated read of an unchanged file returns a reference line
+(`@cc/dsh-read-once`).** Measured over the week 2026-11-23..30 on this deployment: 1 441
+`read` calls, 951 of them a path the same session had already read, 7,3 MB of `read` output —
+the largest single source of tool text after `run_code`. On the same `tools/post-execute`
+seam the projection uses, a `read` whose path AND body this session already received is
+replaced by one line naming the path of the earlier text, written under
+`<cwd>/.dsh/spill/read-once-<hash>.txt` BEFORE the line is returned. The first read, a changed
+file, an error, a read of a spill file, a blocked or replaced call and a session without a
+workspace pass through untouched. Memory is bounded (`maxEntries` 64, `maxTextBytes` 4 MiB);
+an evicted path is simply read in full again. **The profile row must stay AFTER
+`run-code-projection`** — a listener registered later sees the raw result, so the projection
+sees the short line and leaves it alone; the reverse order would project a body that is about
+to be deduplicated. Proof: `node plugins/read-once/proof/proof.mjs` — 27 checks, exit 0, and
+`node plugins/read-once/proof/negative-control.mjs` removes the rule and shows 7 red rows.
+Risk: the reference line is ~250 characters, so for a very small file it can be longer than
+the body it replaces; the rule is unconditional on size on purpose, because a size floor would
+leave the common 1-4 KB repeat in place.
 
 **PTC — the rollback, the upstream fix, and the first wave (`@deepseek-ai/dsh-tool-executor-ptc`).**
 Under `mode: ptc` the model sees one `run_code` transport plus a generated SDK instead of every
@@ -846,7 +864,7 @@ cd ~/dsh-kit
 ```
 
 `install.sh` / `install.ps1` are idempotent: Node check → pinned `npm i -g
-@deepseek-ai/dsh@0.2.2-rc.3` → profile files under `$DSH_HOME/profiles/web` → every
+@deepseek-ai/dsh@0.2.2-rc.5` → profile files under `$DSH_HOME/profiles/web` → every
 `plugins/*.tgz` installed into that profile → `$DSH_HOME/DEPLOYMENT.md`.
 
 Every MANDATORY step in that list is followed by an exit-code check, because Windows
@@ -936,6 +954,39 @@ keeps the environment it was started with, so a change needs a restart.
 
 `$KIT` is the clone's directory. If you do not know it, read it from
 `$DSH_HOME/.dsh-kit-state.json` (`kit`), or ask: `node <kit>/scripts/kit-update.mjs --help`.
+
+### 3.1 Who may push: one repository-scoped token in the profile's secret store
+
+The remote is HTTPS (`https://github.com/VanUST/dsh-vanust`), and this machine writes to it
+with a **fine-grained token limited to that one repository**, permission `Contents: Read and
+write`. The token lives OUTSIDE every working tree, in `$HOME/.dsh/secrets/git-credentials`
+(mode 600), as one line `https://x-access-token:<token>@github.com`; git reaches it through one
+**profile-wide** helper, so every repository of this profile uses it and no project carries a
+credential of its own:
+
+```bash
+mkdir -p ~/.dsh/secrets && chmod 700 ~/.dsh/secrets
+read -rs -p 'GitHub token: ' T && printf 'https://x-access-token:%s@github.com\n' "$T" \
+  > ~/.dsh/secrets/git-credentials && unset T
+chmod 600 ~/.dsh/secrets/git-credentials
+git config --global credential.helper 'store --file=/home/<you>/.dsh/secrets/git-credentials'
+```
+
+- **Check it before blaming rights:** `printf 'protocol=https\nhost=github.com\n\n' | git
+  credential fill | cut -d= -f1` must list `protocol host username password`. A pasted command,
+  stray spaces or a pasted multi-line block leave the file in a shape the helper silently does
+  not answer, and git then asks a terminal that is not there: `fatal: could not read Username`.
+- **A local helper overrides the global one**, and a per-repository setting is exactly what this
+  arrangement avoids; `git config --local --get credential.helper` must be empty.
+- **Rotation:** the token expires; re-running the two write lines replaces the file and nothing
+  else changes. Deleting the file revokes this machine's write access.
+- **One credential, shared.** Several people work in one OS profile here, so the token is one
+  credential for all of them — a deliberate choice, not an oversight. Commits therefore carry the
+  shared `user.name`/`user.email` unless a caller passes `-c user.name=… -c user.email=…`.
+  Separate OS accounts would need `--system` on the helper plus a file owned by a shared group,
+  or one token per person; the profile-wide form above is correct only while the profile is shared.
+- **Never commit it and never print it.** The file sits outside the tree, and a value pasted into
+  a chat, a task note or a report is persisted in the session journal for good.
 
 ## 4. Rollback the installation («Откат»)
 
@@ -1096,3 +1147,217 @@ written — both are fixed by re-installing the profile files (§3).
 | An update broke the machine | roll back to the previous kit commit, then prove no drift (§4.1); a single overwritten file comes back with `--restore <stamp>` (§4.2) |
 | A command you read here no longer exists | the kit moved on: `node $KIT/scripts/check-documentation.mjs` fails on a named script or plugin that is missing, so run it before trusting the prose |
 | A non-Flash model is dispatched for a delegated child | `@cc/dsh-flash-guard` should rewrite or refuse it; check that the row is active and that the child is going through DSH's LLM. An external ACP/SDK/Claude Code provider bypasses `agent/request` by design. The root agent is deliberately not forced (`enforceRoot: false`) |
+| A chat fails on every turn with `ENOENT … session.v4.jsonl.zstd` | the home that server uses does not hold that chat's log, and the harness never recreates a log on resume — so the chat stays dead. `node scripts/session-backup.mjs check` names every log the live home lacks; when a snapshot holds it, `restore <stamp> --apply` puts it back (§8.1). A chat no snapshot holds is gone: start a new one. If the home itself vanished, also confirm the deletion guard is running and read `.cache\guard\session-guard.log` |
+
+### 8.1 When the chats are gone: one home, a deletion guard, and snapshots
+
+The harness keeps one log per chat under `%USERPROFILE%\.dsh\sessions\<workspace>\<session>\session.v<N>.jsonl.zstd`.
+The kit names that one path in [install.ps1](../install.ps1), [start.ps1](../start.ps1) and
+[scripts/dsh-wrapper.ps1](dsh-wrapper.ps1). There is no existence test and no legacy `~/.npm/dsh`
+fallback: a missing home is recreated at the same path instead of a fresh one being adopted
+elsewhere. `$env:DSH_HOME` remains only as the explicit override for an isolated run.
+
+The persistence seam never deletes a log and never recreates one that vanished — a resume whose
+log is absent fails the turn with `ENOENT`. Two independent controls now stand in front of that.
+
+**1. Deletion guard.** [scripts/session-guard.ps1](session-guard.ps1) holds a read handle on every
+`session.v*.jsonl*` and every snapshot **without delete sharing**. The harness can still append
+(measured: node `appendFileSync` succeeds); `DeleteFile` and rename fail with a sharing violation
+for every process (measured: `Remove-Item -Recurse` and `fs.rmSync` leave the file in place).
+A recursive delete of the home therefore stops at the first held log instead of erasing the chats.
+The wrapper starts the guard before every `dsh web`; its log is `.cache\guard\session-guard.log`
+in the kit. `DSH_KIT_GUARD=0` disables it only to reproduce the unprotected behaviour.
+
+Check it is alive:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
+  Where-Object { $_.CommandLine -like '*session-guard.ps1*' } |
+  Select-Object ProcessId, CommandLine
+```
+
+**2. Snapshots outside the profile.** [scripts/session-backup.mjs](session-backup.mjs) writes to
+`<kit>\.cache\session-backups` (seven kept; an unchanged log is hard-linked, not copied). The
+wrapper runs `check` and then `snapshot` against that vault before every launch, so the launch
+that switches the home is also the one that names what the live store lacks.
+
+```bash
+node scripts/session-backup.mjs list                     # snapshots, oldest first
+node scripts/session-backup.mjs check                    # every log the live home lacks, with the restore line
+node scripts/session-backup.mjs restore <stamp> --apply  # copy back ONLY the missing logs; a live log is never overwritten
+```
+
+`--home` and `--backup` point the script elsewhere. A launch through
+`npx @deepseek-ai/dsh web` bypasses the wrapper and therefore the guard and the snapshot, so
+prefer `dsh web` or `$DSH_HOME\bin\dsh.ps1`.
+
+Measured 2026-12-06 19:19:58: the home was recreated under the running server, taking both live
+logs and the profile-local snapshot folder with it; no copy existed. That is the failure the two
+controls above are built against.
+
+**Linux.** The handle guard is Windows-only: POSIX allows unlink of an open file, so
+`scripts/session-guard.ps1` has no equivalent there. Instead `scripts/dsh-wrapper.sh` runs the
+same `restore-latest`, `check` and `snapshot` against `<kit>/.cache/session-backups`, then
+starts `scripts/session-watch.mjs`. The watcher copies back any log the live home loses within
+two seconds and refreshes the snapshot every 60 seconds, so a harness update or a restart opens
+the restored log; only the messages since the last snapshot are at risk, never the chat. Check it:
+
+```bash
+pgrep -af 'session-watch.mjs'
+tail -n 20 <kit>/.cache/watch/session-watch.lock 2>/dev/null || true
+```
+
+`install.sh` pins `~/.dsh` (no `~/.npm/dsh` fallback) and takes a snapshot before it writes a
+profile, so updating the harness on a Linux device leaves `sessions/` untouched and recoverable.
+
+
+### 8.2 Destructive actions: the one home and the rules that keep it
+
+These are operating rules, not advice. Every one of them exists because a process removed
+the harness home twice on 2026-12-06.
+
+1. **The home is data, not build output.** `%USERPROFILE%\.dsh` (Linux: `~/.dsh`), its
+   `sessions/`, `storages/` and `.credentials.yaml` are the user's data. Installers,
+   `kit-update`, uninstallers and profisioning touch `profiles/`, `bin/` and the rules copy at
+   most. A missing log is returned with `session-backup restore-latest`; a fresh home is never
+   an acceptable repair.
+2. **Never assign to an automatic variable.** `$home` is `$HOME` (the user profile), `$pwd`,
+   `$pid`, `$args`, `$input` and `$error` are read-only or automatic too. A PowerShell
+   assignment to one fails, the variable keeps its old value, and the next delete runs against
+   the old target. Use a name that says what it is: `$testHome`, `$dshHomePath`.
+3. **A destructive command prints its resolved path and checks its root.** Before
+   `Remove-Item`, `rm`, `mv`, `rd` or `Move-Item`, print the absolute target and refuse when it
+   is not under the declared root:
+
+   ```powershell
+   $testRoot = 'C:\dsh-kit\.tmp'
+   $target = [IO.Path]::GetFullPath((Join-Path $testRoot 'fixture'))
+   if (-not $target.StartsWith($testRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "outside $testRoot" }
+   ```
+
+   ```bash
+   case "$target" in "$KIT/.tmp/"*) ;; *) echo "outside $KIT/.tmp" >&2; exit 1 ;; esac
+   ```
+
+4. **Tests never use the live home.** A test target comes from `mkdtemp` under the OS temp
+   directory (or `C:\dsh-kit\.tmp`), and the assertion that the target is inside that root runs
+   before the first write. `session-backup.test.mjs` and `session-watch.test.mjs` are the pattern.
+5. **The vault is outside the home and outside the profile.** Snapshots live in
+   `<kit>/.cache/session-backups`; `session-backup.mjs` defaults there, and the launcher heals
+   from it before the harness opens the store. `DSH_SESSION_BACKUPS` points it at another disk
+   when the kit directory is disposable; never put it back inside the home.
+6. **Updates are stop, snapshot, apply, start — in that order.** Stop the server, take a
+   snapshot, run `install.ps1`/`install.sh` or `kit-update --apply`, then start through the
+   wrapper. The wrapper runs `restore-latest`, `check`, `snapshot`, starts the guard/watcher and
+   only then execs the harness.
+7. **The guard and the watcher are the last resort, not the plan.** The guard
+   (`session-guard.ps1`, Windows) makes a log undeletable while the server runs; the watcher
+   (`session-watch.mjs`, every platform) puts a deleted log back within two seconds and snapshots
+   every 60 seconds. They do not replace rule 1: they buy the seconds in which a wrong command is
+   noticed. On Windows the Startup entry
+   `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\dsh-session-protection.cmd`
+   starts both at login (the guard takes one lock per home, so a launcher and the entry do not
+   stack handles); remove that file to disable the startup copy. On Linux the launcher starts
+   the watcher on every boot; a systemd user unit or an XDG autostart entry does the same at
+   login.
+9. **The tool layer refuses the call first.** The orchestrator registers a monotonic
+   `tools.guard` for every agent, root or child (`plugins/orchestrator/destructive-guard.mjs`):
+   a shell, `run_code` (filesystem or shell execution), `write` or `edit` call that targets the home, its `sessions/`,
+   `storages/`, credentials, the vault or an ancestor of them is denied with a reason before the
+   tool body runs; a literal path under the workspace `.tmp` or the OS temp directory is allowed.
+   It is policy, not a sandbox: the handle guard and the watcher remain the fallback for a path
+   nobody could resolve.
+8. **Linux cannot block unlink.** On Linux the guard has no equivalent; the watcher and the vault
+   are the control, and the launcher heals before boot. Do not run `git clean -fdx` in the kit
+   while the vault is under `.cache`: move `DSH_SESSION_BACKUPS` outside the checkout first.
+
+### 8.3 Phone over Tailscale: the path survives a restart
+
+The phone reaches the harness through Tailscale Serve. `tailscale serve status` shows
+`https://<machine>.<tailnet>.ts.net -> http://127.0.0.1:3080`; that configuration lives in
+tailscaled's state and is restored when the service starts. The kit does not rewrite it.
+
+What the kit owns:
+
+- **The host name is refreshed on every boot.** The installed profile's `connection` row names the
+  machine's current tailnet name in `trustedHosts`. Both launchers run
+  `node scripts/kit-update.mjs --tailnet-row --home <home> --profile web` before the server
+  composes (Windows [dsh-wrapper.ps1](dsh-wrapper.ps1), Linux [dsh-wrapper.sh](dsh-wrapper.sh)),
+  so a reboot, a node rename or a Tailscale reinstall cannot leave an old host name.
+  `install.ps1`/`install.sh` and `kit-update --apply` do the same.
+- **Windows starts the harness after Tailscale is up.** [start-harness-at-login.ps1](start-harness-at-login.ps1)
+  waits up to 90 seconds for `BackendState: Running`, refreshes the row, and starts
+  the `dsh web` wrapper hidden when port 3080 is free (the same command the owner types). The Startup entry
+  `dsh-session-protection.cmd` calls it together with the session guard and watcher.
+- **The token is written by the launcher and by the web app itself.** The panel token exists
+  only in the server process. Both the `dsh web` wrapper and `start.ps1` pipe the boot line into
+  `$DSH_HOME/web-url.txt` (the Linux wrapper does the same), and the pinned web app writes the
+  same file at the moment it prints the line ([scripts/harness-web-token.mjs](harness-web-token.mjs),
+  re-applied by `kit-update` after every harness upgrade). An empty file means no token, never a
+  stale one. `~/.dsh/bin/dsh.cmd` is the cmd.exe shim into the same wrapper. If the phone gets 401 after a restart, take the `?token=` query from the current
+  `web-url.txt` (or the `dsh web: …` console line) and open it on the tailnet authority, then use
+  the base tailnet URL. `web-url.txt` carries the loopback authority; opening it on the phone
+  points at the phone itself. The cookie lasts 30 days; the token does not.
+- **The cookie is the credential.** `harness-cookie-samesite --check` must report
+  `SameSite=Lax: 1`. The login cookie lives 30 days and survives harness restarts; the token URL in
+  `web-url.txt` is only the first entry point. On the phone, open the base
+  `https://<machine>.<tailnet>.ts.net/` after the first login, not a saved token URL.
+
+Verify without a reboot:
+
+```bash
+tailscale serve status
+curl -k --resolve <machine>.<tailnet>.ts.net:443:<tailscale-ip> https://<machine>.<tailnet>.ts.net/
+node scripts/kit-update.mjs --tailnet-row --home "$HOME/.dsh" --profile web
+```
+
+The curl returns 401 or 302 (reachable, authentication required), never 000. A local
+"Tailscale failed to set DNS configuration" warning means this machine cannot resolve its own
+MagicDNS name; the phone uses its own tailnet DNS, and the `--resolve` test separates that local
+failure from the serve path.
+
+Linux: the wrapper refreshes the row at every boot; for the server to survive a reboot as well,
+add a systemd user unit or an XDG autostart entry that runs `dsh web` at login. The serve
+configuration is restored by tailscaled on both platforms.
+
+## 9. Checking a candidate harness version, isolated
+
+A harness upgrade is decided on measured behaviour of the candidate, never on its version string
+or on a green source check. Everything below runs beside the live profile: the running server, its
+home and its global installation are not part of the experiment. The live change and its undo stay
+in section 4; this section only produces the evidence that justifies asking for it.
+
+1. **Mark the baseline.** `git -C <kit> rev-parse HEAD`; record `git status --porcelain -- profile
+   plugins rules` (expect empty). Record the installed version and the identity-guard sha256.
+2. **Take a kit snapshot, not the live checkout.** `git -C <kit> worktree add <tmp> <baseline>` (or
+   `git archive`). In the snapshot set `DSH_VERSION` in `install.ps1` and `install.sh` to the
+   candidate, and update the pin where `check-documentation` requires it (README, GUIDE, this
+   procedure). Never edit the live checkout to test a candidate.
+3. **Install in isolation.** Use a disposable system, or a separate npm installation with its own
+   `DSH_HOME`. Do not change the global installation that serves the running server. Invoke the
+   candidate executable directly so the kit wrapper cannot mount or patch the live profile. Check
+   the actual target path in every result: a probe that resolved the global install is not
+   candidate evidence.
+4. **Measure behaviour before patching.** Run `node scripts/harness-identity-guard.mjs --install
+   <candidate-root> --probe --json`; read `load` and `write`, not the presence of our source
+   markers. Reopen a synthetic legacy session as well, and check child access to the expected
+   Hindsight tools when that is enabled. Only when the candidate lacks the behaviour, apply the
+   relevant patch to the isolated install and repeat the same check: for the identity guard, the
+   same `--install` with `--apply`. A moved anchor (`unrecognized`, exit 1) needs new review, not
+   a forced write. A patch is retired only after the unpatched candidate passes its behaviour
+   checks.
+5. **Repeat the section 5 checks against the candidate snapshot.** Verify pin, schemas and
+   packaging; compare installed files with the source using the candidate's runtime and home. A
+   schema check that imported modules from the pinned installation, or a check that saw no
+   sessions, does not count as candidate evidence.
+6. **Prove runtime behaviour.** Start the candidate on a free port with its throwaway home. Check
+   the roster, the effective model route and tool declarations of the first real request, a
+   permitted and a refused write inside a disposable workspace, a synthetic session reopen, and one
+   delegate → settle → close sequence. Observe the composition in the web client. Record
+   expected/actual, command, version and exit code (or the browser observation), and tear down only
+   the temporary process. The `scripts/*-proof.mjs` checks are useful prechecks, but they use
+   fixtures in place of the live composition and do not replace this step.
+7. **Decide, then update.** A candidate is accepted on the recorded evidence and the owner's
+   approval. The live change, its schedule and its rollback go through section 4; after the
+   restart, repeat the affected runtime observations on the live deployment. A green source check
+   never says what the live process loaded.

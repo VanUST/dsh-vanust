@@ -4,9 +4,10 @@
  *   once) and L2 (the small delta for a turn boundary whose state hash changed).
  *
  * WHAT IS READ
- *   Only the projections the project-state core generated: `state/views/digest.md`,
+ *   The projections the project-state core generated: `state/views/digest.md`,
  *   `state/views/board.md`, `state/views/snapshot.md`, plus `state/plan.yaml` when it exists.
- *   Nothing here writes state, and nothing parses the projections back into an entity model.
+ *   Also `docs/ARCHITECTURE.md` — the architecture page the orchestration must see — hard-capped
+ *   for L1. Nothing here writes state, and nothing parses the projections back into an entity model.
  *
  * DETERMINISM
  *   The text is a pure function of those files (no clock), so the content hash is a stable
@@ -21,6 +22,21 @@ export const L1_HEADER = 'STATE (L1, generated — do not edit the projections):
 export const L2_HEADER = 'STATE (L2, delta): the project state changed since the last turn.'
 export const L2_LIMIT_BYTES = 1200
 
+/** The architecture page L1 carries, relative to the workspace. */
+export const ARCHITECTURE_PATH = 'docs/ARCHITECTURE.md'
+/**
+ * Hard cap of the architecture section. The page travels inside L1, so it must stay a few
+ * kilobytes; over the cap the section keeps whole lines within the budget and ends with a
+ * marker that names the file, the budget and the real size — a visible cut, not a silent one.
+ *
+ * Raised three times: 19456 (19 KiB) cut the page at 21295 bytes, 22528 (22 KiB) carried it,
+ * then 23040 (22.5 KiB) carried 22674. The page is now 24318 bytes because the five contracts
+ * CT-RESTORE, CT-DEBT, CT-REQUIREMENT, CT-DRIFT and the coverage matrix were added after the
+ * last review without a budget review; 24576 (24 KiB) carries it with 258 bytes to spare. A page
+ * past this is still cut and marked, never silently truncated.
+ */
+export const ARCHITECTURE_LIMIT_BYTES = 24576
+
 const utf8 = (text) => Buffer.byteLength(text ?? '', 'utf8')
 
 const readIf = (path) => {
@@ -29,6 +45,67 @@ const readIf = (path) => {
   } catch {
     return null
   }
+}
+
+/**
+ * The architecture page's state as one comparable word: `absent` (no file), `empty` (the file
+ * exists and carries no text) or `text:<16 hex of the raw bytes>`. The two no-content states are
+ * named apart because they mean different things to the reader, and a hash built from the raw
+ * bytes alone would give both the same value and hide the difference.
+ */
+function tagOfPage(raw) {
+  if (raw === null) return 'absent'
+  if (raw.trim() === '') return 'empty'
+  return `text:${createHash('sha256').update(raw, 'utf8').digest('hex').slice(0, 16)}`
+}
+
+/** The architecture tag `readState` appended to a state hash (`<sha256>.<tag>`), or null. */
+function tagOfHash(hash) {
+  const text = String(hash ?? '')
+  const at = text.indexOf('.')
+  return at < 0 ? null : text.slice(at + 1)
+}
+
+/** The longest prefix of `text` whose UTF-8 length is at most `budget` bytes. */
+function prefixBytes(text, budget) {
+  if (budget <= 0) return ''
+  const buffer = Buffer.from(text, 'utf8')
+  // A byte cut through a multibyte character decodes to U+FFFD, three bytes, and can push the
+  // prefix back past the budget (Node's UTF-8 decoder replaces invalid data: buffer.html,
+  // "Buffer and character encodings"), so the cut steps back to a character boundary.
+  let prefix = buffer.subarray(0, Math.min(buffer.length, budget)).toString('utf8')
+  while (utf8(prefix) > budget) prefix = prefix.slice(0, -1)
+  return prefix
+}
+
+/**
+ * The architecture text as L1 carries it: whole lines within `limit` bytes, or the kept prefix
+ * followed by a marker naming the cut. A file under the cap is returned unchanged (trimmed), so
+ * a small architecture page is delivered whole.
+ *
+ * @param {string} raw - the architecture file's text.
+ * @param {number} [limit] - the section budget, marker included.
+ * @returns {string}
+ */
+export function architectureExcerpt(raw, limit = ARCHITECTURE_LIMIT_BYTES) {
+  const source = String(raw)
+  // The marker reports the file's own size, so it counts the bytes on disk, not the trimmed text.
+  const total = utf8(source)
+  const text = source.replace(/\r\n/g, '\n').trim()
+  if (utf8(text) <= limit) return text
+  const marker = `\n[architecture truncated: the section budget is ${limit} bytes and the file is ${total}; read ${ARCHITECTURE_PATH} for the rest]`
+  const budget = limit - utf8(marker)
+  const kept = []
+  for (const line of text.split('\n')) {
+    const candidate = `${kept.join('\n')}${kept.length > 0 ? '\n' : ''}${line}`
+    if (utf8(candidate) > budget) break
+    kept.push(line)
+  }
+  // A page whose first line alone is past the budget has no line boundary to cut on. The section
+  // then keeps the fragment of that line which fits, so it carries visible text and the marker
+  // that names the cut — never the marker alone over an empty section.
+  if (kept.length === 0) return `${prefixBytes(text, budget)}${marker}`
+  return `${kept.join('\n')}${marker}`
 }
 
 /** Read the projection set; `ok: false` means there is no state to deliver. */
@@ -40,17 +117,46 @@ export function readState(cwd) {
   const board = readIf(join(views, 'board.md')) ?? ''
   const snapshot = readIf(join(views, 'snapshot.md')) ?? ''
   const plan = readIf(join(cwd, 'state', 'plan.yaml'))
-  const hash = createHash('sha256').update(`${digest}\u0000${board}\u0000${snapshot}`, 'utf8').digest('hex')
-  return { ok: true, digest, board, snapshot, plan, hash }
+  // The architecture page is not a projection, but the orchestration must see it in L1. The RAW
+  // file joins the hash, not the capped excerpt: an edit past the cap still moves the hash, so the
+  // next turn gets a delta instead of missing a change L1 could not show. A missing file is a
+  // named state (`architecture: null`), a file with no text is another (`architecture: ''`):
+  // composeL1 names the one it is, and the hash keeps them apart (see `tagOfPage`).
+  const architectureRaw = readIf(join(cwd, ARCHITECTURE_PATH))
+  const architecture = architectureRaw === null ? null : architectureExcerpt(architectureRaw)
+  const architectureTag = tagOfPage(architectureRaw)
+  // The plan is part of the state: `regenerateViews` writes `state/plan.yaml` from the analysis
+  // records, and an initiative that changed stage without moving a task moves only the plan. The
+  // plan therefore joins the hash, so its change is a delta, not a silent edit the session misses.
+  // The architecture tag rides at the END of the hash: the digest says the state moved, the tag
+  // says which architecture state it moved to, so a delta can carry the section itself.
+  const hash = `${createHash('sha256').update(`${digest}\u0000${board}\u0000${snapshot}\u0000${plan ?? ''}\u0000${architectureRaw ?? ''}`, 'utf8').digest('hex')}.${architectureTag}`
+  return { ok: true, digest, board, snapshot, plan, architecture, architectureTag, hash }
 }
 
-/** L1: header + digest + open tasks + plan + last snapshot. One message, composed once. */
+/**
+ * The body of the `## Architecture` section, shared by L1 and by the delta an architecture change
+ * produces. A page with text is delivered as it is (already cut by `architectureExcerpt`); the
+ * two states without text name the file and say which one it is.
+ */
+function architectureBody(state) {
+  if (typeof state.architecture === 'string' && state.architecture.trim() !== '') return state.architecture.trim()
+  if (state.architecture === '') return `${ARCHITECTURE_PATH} is empty: the file exists and carries no text to deliver.`
+  return `${ARCHITECTURE_PATH} is absent: this workspace has no architecture page to deliver.`
+}
+
+/** L1: header + digest + open tasks + plan + architecture + last snapshot. Composed once. */
 export function composeL1(state) {
   const parts = [L1_HEADER, '', state.digest.trim()]
   if (typeof state.board === 'string' && state.board.trim() !== '') parts.push('', ...openTaskLines(state.board, state.snapshot))
   if (typeof state.plan === 'string' && state.plan.trim() !== '') {
     parts.push('', '## Plan', '', state.plan.trim())
   }
+  // After the plan and before the last snapshot: the architecture says what the project is, the
+  // snapshot says where it is now. A page that is not deliverable keeps its section and names the
+  // path, so the reader learns the page is missing (or empty) instead of assuming the state feed
+  // never carries one.
+  parts.push('', '## Architecture', '', architectureBody(state))
   if (state.snapshot.trim() !== '') {
     parts.push('', '## Last snapshot', '', state.snapshot.trim())
   }
@@ -152,7 +258,7 @@ function openWork(digest) {
 
 /** The counts block of the snapshot (`- REQ: …` …), for a compact delta. */
 function counts(snapshot) {
-  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|last journal event):/.test(line.trim())).map((line) => line.trim())
+  return snapshot.split('\n').filter((line) => /^- (REQ|DECISION|TASK|TEST|DEBT|DRIFT|last journal event):/.test(line.trim())).map((line) => line.trim())
 }
 
 /**
@@ -195,20 +301,43 @@ function cap(text, limit) {
 }
 
 /**
- * L2: one aggregated delta for a turn, never more than `limit` bytes.
+ * L2: one aggregated delta for a turn, never more than `limit` bytes — except the delta an
+ * architecture change produces, which appends the `## Architecture` section (itself already cut
+ * to `ARCHITECTURE_LIMIT_BYTES`) after that budget. The section is the one thing a warm session
+ * cannot get from the projections: a hash line alone says the page moved but not how.
  *
- * @param {{snapshot: string, digest: string, board: string, hash: string}} state - the state NOW.
+ * The architecture section is appended after `cap`, not inside it, so the delta budget can never
+ * cut it and leave a heading with no rows behind.
+ *
+ * @param {{snapshot: string, digest: string, board: string, hash: string, architecture?: string|null, architectureTag?: string}} state - the state NOW.
  * @param {string} previousHash - the hash the session already saw.
  */
 export function composeL2(state, previousHash) {
-  const parts = [L2_HEADER, '', `views hash: ${String(previousHash).slice(0, 8)} -> ${state.hash.slice(0, 8)}`]
-  const countsLines = counts(state.snapshot)
-  if (countsLines.length > 0) parts.push('', '## Counts', '', ...countsLines)
-  const bullets = openWork(state.digest)
-  if (bullets.length > 0) parts.push('', '## Open work', '', ...bullets)
-  if (typeof state.board === 'string' && state.board.trim() !== '') parts.push('', ...openTaskLines(state.board, state.snapshot))
+  const parts = [L2_HEADER]
+  const hasBoard = typeof state.board === 'string' && state.board.trim() !== ''
+  // With a board, the delta carries only the counters a reader acts on; the full status table
+  // lives in the snapshot and the open list needs the byte budget. Without a board there is no
+  // open list, so the full counts table is kept.
+  const countLines = counts(state.snapshot).filter((line) => !hasBoard || /^- (TASK|DEBT|DRIFT):/.test(line))
+  if (countLines.length > 0) parts.push('', '## Counts', '', ...countLines)
+  // THE BOARD IS THE OPEN-WORK LIST WHEN IT EXISTS. The digest's bullets are the same tasks;
+  // carrying both duplicated every title and pushed the second copy past the byte cap, cutting
+  // the tail of the real open list. Keep the digest bullets only when there is no board.
+  if (!hasBoard) {
+    const bullets = openWork(state.digest)
+    if (bullets.length > 0) parts.push('', '## Open work', '', ...bullets)
+  }
+  if (hasBoard) parts.push('', ...openTaskLines(state.board, state.snapshot))
   if (parts.length <= 4) parts.push('', 'state/views changed; read state/views/digest.md for the current summary.')
-  return cap(parts.join('\n'), L2_LIMIT_BYTES)
+  const delta = cap(parts.join('\n'), L2_LIMIT_BYTES)
+  // A hash without a tag came from somewhere else than `readState` (a test fixture, an older
+  // caller): nothing says the architecture moved, so the delta stays the ordinary small one.
+  const previousTag = tagOfHash(previousHash)
+  const architectureMoved = previousTag !== null
+    && typeof state.architectureTag === 'string'
+    && state.architectureTag !== previousTag
+  if (!architectureMoved) return delta
+  return `${delta}\n\n## Architecture\n\n${architectureBody(state)}`
 }
 
 /**

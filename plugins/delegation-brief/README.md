@@ -5,9 +5,11 @@ Two root-only tools make a delegation brief a product of the project state inste
 - **`delegation_brief`** — for an ACCEPTED REQ it renders the brief: the requirement and its
   acceptance criteria **verbatim** (each criterion gets a stable `REQ-…-C01` id), the related
   decisions, the tests that must pass with their commands/paths/evidence, the caller's
-  non-scope, and the return format. It returns the text and `briefHash` (sha256 of the bytes).
-  The same request and the same state give the same bytes.
-- **`delegation_return`** — takes the `briefHash`, the same `reqId`/`role`/`nonScope` and the
+  non-scope, the required-output sections of the worker's `preset` (the map lives once in
+  `lib/required-output.mjs`; an unknown or absent preset renders the general form), and the
+  return format. It returns the text and `briefHash` (sha256 of the bytes). The same request
+  and the same state give the same bytes.
+- **`delegation_return`** — takes the `briefHash`, the same `reqId`/`role`/`preset`/`nonScope` and the
   worker's `{status: done|blocked|design_problem, criteria:[{id,pass,evidence}], questions:[]}`.
   It rerenders the brief from the CURRENT state and refuses:
   - `brief_stale` — the criteria changed after the brief was rendered;

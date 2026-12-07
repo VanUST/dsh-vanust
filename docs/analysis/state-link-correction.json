@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "state-link-correction",
+  "rev": 5,
+  "status": "ready",
+  "createdAt": "2026-11-28T14:53:13.940Z",
+  "updatedAt": "2026-12-06T14:43:36.214Z",
+  "updatedBy": "agent",
+  "title": "Исправление связи в журнале: снятие связи",
+  "human": {
+    "fromYou": "И еще у тебя долг в 8 требований и 15 задач - надо закрывать",
+    "status": "отложено со сроком проверки",
+    "what": "Влияние закрыто, запись возвращена в ready.",
+    "why": "Требование читается как отложенное со сроком."
+  },
+  "requestedSolution": "Добавить операцию снятия связи с записью события и поддержкой при переигрывании; затем перевесить решение на принятое требование.",
+  "businessOutcome": {
+    "problem": "Связь в журнале можно только добавить: у ядра нет операции снятия, update молча игнорирует поле links, ручная правка запрещена. Ошибка в связи неисправима без расхождения файла и журнала.",
+    "outcome": "Ошибочная связь исправляется штатной операцией, а не остаётся до конца жизни журнала.",
+    "successMetrics": [
+      "Связь снимается операцией ядра и переживает переигрывание журнала.",
+      "Файл и журнал после снятия связи согласованы.",
+      "Слияние не возвращает снятую связь."
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CURRENT",
+        "name": "Исправление связи",
+        "actors": [
+          "ядро"
+        ],
+        "steps": [
+          "Связь добавляется.",
+          "Ошибочную снять нельзя.",
+          "Ручная правка отвергается."
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-TARGET",
+        "name": "Исправление связи",
+        "actors": [
+          "ядро"
+        ],
+        "steps": [
+          "Связь снимается операцией под блокировкой.",
+          "Событие unlink применяется при переигрывании.",
+          "Файл и журнал согласованы."
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "kind": "FR",
+      "text": "Ошибочная связь исправляется штатной операцией ядра, журнал и файл остаются согласованными.",
+      "acceptance": [
+        "AC-1: Операция снятия связи доступна ядру, пишет событие и снимает связь из файла сущности.",
+        "AC-2: Переигрывание журнала даёт то же состояние связей, что и файлы; снятая связь не возвращается при replay.",
+        "AC-3: Решение DEC-004 перевязано на принятое требование и вид показывает его инициативу."
+      ],
+      "status": "deferred",
+      "capability": "Ошибочная связь в журнале исправляется штатной операцией ядра, а файл и журнал остаются согласованными и после переигрывания.",
+      "reason": "Выполнено и проверено: тест ядра 43/43, негативный контроль красный, replay 3449 событий без расхождений, кейс verified, make verify 89/89. В реестре нет пары красный→зелёный, привязанной к REQ-304, поэтому требование отложено, а не подтверждено. Срок проверки — 2027-01-15: к этому времени либо появится пара в реестре, либо владелец решит иначе.",
+      "expiresAt": "2027-01-15T00:00:00.000Z"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-STATE",
+        "name": "ядро состояния",
+        "responsibility": "Единственный писатель журнала: сущности, связи, события, переигрывание.",
+        "owner": "plugins/project-state",
+        "owns": [
+          "D-LINKS"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-LINKS",
+      "name": "связи сущностей",
+      "owner": "kit",
+      "ownerComponentId": "C-STATE",
+      "description": "Связи сущностей в frontmatter и события link/unlink в журнале."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-UNLINK",
+      "name": "операция снятия связи",
+      "between": [],
+      "change": "additive",
+      "register": "behaviour",
+      "description": ""
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I-REPLAY",
+      "text": "Переигрывание журнала даёт то же состояние связей, что и файлы на диске.",
+      "scope": "journal"
+    }
+  ],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": []
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R1",
+      "processId": "P-TARGET",
+      "componentId": "C-STATE",
+      "contractIds": [
+        "CT-UNLINK"
+      ],
+      "dataIds": [
+        "D-LINKS"
+      ],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mx0j5npt-nial4i",
+          "role": "BACKEND",
+          "at": "2026-11-28T14:56:00.000Z",
+          "evidence": [
+            "unlink с событием и replay; перевязка DEC-004 на REQ-298; replay 3449 событий 0 mismatch; тесты 43/43, негативный контроль красный; make verify 89/89; кейс verified."
+          ]
+        }
+      ],
+      "reason": "Тест и кейс есть, но пара красный→зелёный не привязана к REQ-304 в реестре."
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "19f7836dc659460f1236b067ded062c0316b9b7a5bcdd5e4521f71f1ccaff23e",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-28T14:53:13.940Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-28T14:53:23.953Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx0j5npt-nial4i -> R1"
+    },
+    {
+      "revision": 3,
+      "at": "2026-11-28T14:56:30.507Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "requirements: R1 changed; impacts: 1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T14:43:32.210Z",
+      "editedBy": "agent",
+      "action": "migrate",
+      "status": "draft",
+      "summary": "migrated the 0.1.29 semantic fingerprint to the current schema; impacts: 1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T14:43:36.214Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    }
+  ]
+}

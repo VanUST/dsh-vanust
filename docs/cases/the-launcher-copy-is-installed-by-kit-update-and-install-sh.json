@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "id": "the-launcher-copy-is-installed-by-kit-update-and-install-sh",
+  "title": "the launcher copy is installed by kit-update and install.sh from the kit wrapper",
+  "requirement": "The launcher copy the machine boots is written by the same function as the profile convergence, so it cannot lag the kit and drop the measured plugin composition.",
+  "kind": "regression",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b2/launcher.test.mjs",
+  "runCommand": "node --test tests/b2/launcher.test.mjs",
+  "steps": [
+    "Create a temp home; call installLauncher(home, KIT) with the real kit.",
+    "Read <home>/bin/dsh: no @KIT_DIR@ placeholder, content equals the kit wrapper with KIT baked in, DSH_LOADED_PLUGINS present, mode has execute bits.",
+    "Write a stale copy, call installLauncher again: the stale content is replaced.",
+    "Run node scripts/kit-update.mjs --install-launcher --home <temp> --kit KIT: it prints the path and writes the same bytes.",
+    "Read install.sh: it calls --install-launcher and no longer copies dsh-wrapper.sh with sed."
+  ],
+  "expected": "kit-update --install-launcher and install.sh write <home>/bin/dsh from scripts/dsh-wrapper.sh with @KIT_DIR@ substituted, mode 755, replacing a stale copy; --apply calls the same function alongside the profile files, so the installed launcher cannot lag the kit and DSH_LOADED_PLUGINS reaches the start event.",
+  "tags": [
+    "b2",
+    "drift",
+    "launcher"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/kit-update.mjs",
+      "sha256": "453361cfb33fb8a6276c898d312b20338bf9a6c8cae946f2c63b54448ad8595d"
+    },
+    {
+      "path": "install.sh",
+      "sha256": "2541c45d56c37cbdac2aa71f84aa3e0eec08bda28d56baed3c3b9209a1914300"
+    },
+    {
+      "path": "scripts/dsh-wrapper.sh",
+      "sha256": "169943b701b42f8afe85e059cee15accb946be72c31805021bce278183533a7f"
+    }
+  ],
+  "linkedTaskId": "task-mx6bj828-katk9u",
+  "reqId": "REQ-003",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+  "purpose": "implementation",
+  "testHash": "c373409b738971084a13b71b61582947a768145b89c5de8d86b02ff64ddb2a94",
+  "revision": 5,
+  "createdAt": "2026-12-02T20:00:31.321Z",
+  "updatedAt": "2026-12-06T16:05:47.083Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T20:00:31.321Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "the launcher copy is installed by kit-update and install.sh from the kit wrapper",
+        "requirement": "The launcher copy the machine boots is written by the same function as the profile convergence, so it cannot lag the kit and drop the measured plugin composition.",
+        "expected": "kit-update --install-launcher and install.sh write <home>/bin/dsh from scripts/dsh-wrapper.sh with @KIT_DIR@ substituted, mode 755, replacing a stale copy; --apply calls the same function alongside the profile files, so the installed launcher cannot lag the kit and DSH_LOADED_PLUGINS reaches the start event.",
+        "steps": [
+          "Create a temp home; call installLauncher(home, KIT) with the real kit.",
+          "Read <home>/bin/dsh: no @KIT_DIR@ placeholder, content equals the kit wrapper with KIT baked in, DSH_LOADED_PLUGINS present, mode has execute bits.",
+          "Write a stale copy, call installLauncher again: the stale content is replaced.",
+          "Run node scripts/kit-update.mjs --install-launcher --home <temp> --kit KIT: it prints the path and writes the same bytes.",
+          "Read install.sh: it calls --install-launcher and no longer copies dsh-wrapper.sh with sed."
+        ],
+        "automated": true,
+        "testPath": "tests/b2/launcher.test.mjs",
+        "runCommand": "node --test tests/b2/launcher.test.mjs",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T20:00:43.385Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T20:00:46.446Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:47.083Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, install.sh, scripts/dsh-wrapper.sh"
+    }
+  ],
+  "evidence": {},
+  "lastVerified": {
+    "at": "2026-12-02T20:00:46.446Z",
+    "command": "node --test tests/b2/launcher.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6jwceb-8424x-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+      "taskId": "task-mx6bj828-katk9u"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "runs": [
+    {
+      "runId": "mx6jwa4j-km9od-1",
+      "at": "2026-12-02T20:00:43.383Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 244,
+      "commandSha256": "60376fc30ac6d0789627ec37d8a599124435ec9df9bbd2e2ed4d0525f6f6f73d",
+      "cwd": "/tmp/b2-launcher-bug",
+      "cwdRelative": "../../../../tmp/b2-launcher-bug",
+      "head": "e475a6da375edd1abb9d44718f8f7a6f60577a5a",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-launcher-copy-is-installed-by-kit-update-and-install-sh/mx6jwa4j-km9od-1/stdout.log",
+      "stderr": "docs/cases/runs/the-launcher-copy-is-installed-by-kit-update-and-install-sh/mx6jwa4j-km9od-1/stderr.log",
+      "summary": "docs/cases/runs/the-launcher-copy-is-installed-by-kit-update-and-install-sh/mx6jwa4j-km9od-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6jwceb-8424x-1",
+      "at": "2026-12-02T20:00:46.445Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 365,
+      "commandSha256": "60376fc30ac6d0789627ec37d8a599124435ec9df9bbd2e2ed4d0525f6f6f73d",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-launcher-copy-is-installed-by-kit-update-and-install-sh/mx6jwceb-8424x-1/stdout.log",
+      "stderr": "docs/cases/runs/the-launcher-copy-is-installed-by-kit-update-and-install-sh/mx6jwceb-8424x-1/stderr.log",
+      "summary": "docs/cases/runs/the-launcher-copy-is-installed-by-kit-update-and-install-sh/mx6jwceb-8424x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T20:00:43.385Z",
+    "runId": "mx6jwa4j-km9od-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b2/launcher.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b2-launcher-bug",
+    "head": "e475a6da375edd1abb9d44718f8f7a6f60577a5a",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "7f70a59e-c738-43ad-b269-50da65f3534b",
+      "taskId": "task-mx6bj828-katk9u"
+    }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.083Z",
+    "changedFiles": [
+      "scripts/kit-update.mjs",
+      "install.sh",
+      "scripts/dsh-wrapper.sh"
+    ],
+    "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, install.sh, scripts/dsh-wrapper.sh"
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "id": "d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu",
+  "title": "D-1: реестр живых документов и гейт записи — отказ эфемерному документу",
+  "requirement": "D-1 (REQ-018): документ проекта либо зарегистрирован и живой, либо это проекция и журнал — реестр называет тип, владельца и срок жизни, а гейт не пускает незарегистрированную и эфемерную запись.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-docs.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-docs.mjs",
+  "steps": [],
+  "expected": "Один прогон драйвера: tests/b20/registry-gate.test.mjs проходит (незарегистрированный отклонён, зарегистрированный доменный проходит, битая ссылка даёт stale, эфемерный не создаётся), --registry-only exit 0, --propose docs/plan-d1-probe.md даёт document_ephemeral и exit 1, файл не создан; CASE_SUMMARY называет REQ-018-C01..C04; exit 0. На копии HEAD d83fa9be без реестра и гейта тесты падают, exit 1.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/package.json",
+      "sha256": "9370f89d8b4a45b6bef0198700441d571fc0c97ed71033e7d15c569ccbef117b"
+    },
+    {
+      "path": "plugins/test-cases/package.json",
+      "sha256": "2562118ae6cf8e1b219c4a25df774eb5ff913737a908f7f40ba388de4b4a2954"
+    },
+    {
+      "path": "plugins/taskboard/package.json",
+      "sha256": "c2d038ef68ce5d24b3271c4e8a32cd6a74329f3fa974710db98a67eb22ce313a"
+    }
+  ],
+  "linkedTaskId": "task-mx99lg10-gv9njo",
+  "criterionId": "REQ-018-C01",
+  "coveredCriterionIds": [
+    "REQ-018-C01",
+    "REQ-018-C02",
+    "REQ-018-C03",
+    "REQ-018-C04"
+  ],
+  "reqId": "REQ-018",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "2ee049d7fecc3c2b2a21705de600a9e4dc1dbf19319d73e1735061ea10b1f5f0",
+  "failsWhen": "Документ проекта не зарегистрирован и не отклоняется гейтом, зарегистрированный доменный документ не проходит, битая ссылка не даёт stale, либо эфемерный документ создаётся или принимается.",
+  "trigger": "Записать документ без регистрации в docs/ или корень; зарегистрированный доменный документ; битую ссылку; --propose эфемерного plan-*, отчёта, снимка или документа с датой/ id задачи.",
+  "oracle": "state/req/REQ-018.md, критерии D-1; tests/b20/registry-gate.test.mjs; scripts/check-documentation.mjs --registry-only и --propose; state/views/docs.json",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T17:39:50.000Z: запись документа без регистрации, доменный документ, битая ссылка и эфемерный план — реальные пути владельца; копия HEAD d83fa9be воспроизводит отказ.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T17:39:50.000Z",
+  "revision": 7,
+  "createdAt": "2026-12-04T17:40:31.958Z",
+  "updatedAt": "2026-12-06T16:05:46.604Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T17:40:38.740Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T17:40:43.287Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T17:40:43.287Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "D-1: реестр живых документов и гейт записи — отказ эфемерному документу",
+        "requirement": "D-1 (REQ-018): документ проекта либо зарегистрирован и живой, либо это проекция и журнал — реестр называет тип, владельца и срок жизни, а гейт не пускает незарегистрированную и эфемерную запись.",
+        "expected": "Один прогон драйвера: tests/b20/registry-gate.test.mjs проходит (незарегистрированный отклонён, зарегистрированный доменный проходит, битая ссылка даёт stale, эфемерный не создаётся), --registry-only exit 0, --propose docs/plan-d1-probe.md даёт document_ephemeral и exit 1, файл не создан; CASE_SUMMARY называет REQ-018-C01..C04; exit 0. На копии HEAD d83fa9be без реестра и гейта тесты падают, exit 1.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-docs.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-docs.mjs",
+        "status": "failing",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx99lg10-gv9njo"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T17:41:18.638Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T17:41:21.770Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:05:46.604Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/test-cases/package.json, plugins/taskboard/package.json"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx99rsm8-6taac-1",
+      "at": "2026-12-04T17:40:38.738Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx99lg10-gv9njo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2548,
+      "commandSha256": "e99d70d3d1de6cd13662b27cb3ca92e0adc17c5695dbd4fa5c64dc961a2e07b0",
+      "testHash": "0b953fa24c604229ea264ead3b0babca4db2881857150c5a513794113c951abb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "0dbbe4ba8ae3dbb4908113ebf768558dfb6e50bf0a16c1f0bc84622d92d04a47"
+        },
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "3a6d7a2c38b147189185a65e189a7fb3b17bb93ef78dd1ab6fdb774fdae022da"
+        }
+      ],
+      "cwd": "/tmp/docs-old",
+      "cwdRelative": "../../../../tmp/docs-old",
+      "head": "ee34b1831883161efcc40fa7b9e4274ab755b1f0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99rsm8-6taac-1/stdout.log",
+      "stderr": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99rsm8-6taac-1/stderr.log",
+      "summary": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99rsm8-6taac-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 0,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "REQ-018-C01",
+        "REQ-018-C02",
+        "REQ-018-C03",
+        "REQ-018-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx99rwer-k41so-1",
+      "at": "2026-12-04T17:40:43.286Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx99lg10-gv9njo"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2166,
+      "commandSha256": "e99d70d3d1de6cd13662b27cb3ca92e0adc17c5695dbd4fa5c64dc961a2e07b0",
+      "testHash": "0b953fa24c604229ea264ead3b0babca4db2881857150c5a513794113c951abb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "9370f89d8b4a45b6bef0198700441d571fc0c97ed71033e7d15c569ccbef117b"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "2562118ae6cf8e1b219c4a25df774eb5ff913737a908f7f40ba388de4b4a2954"
+        },
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "c2d038ef68ce5d24b3271c4e8a32cd6a74329f3fa974710db98a67eb22ce313a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99rwer-k41so-1/stdout.log",
+      "stderr": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99rwer-k41so-1/stderr.log",
+      "summary": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99rwer-k41so-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 2,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "REQ-018-C01",
+        "REQ-018-C02",
+        "REQ-018-C03",
+        "REQ-018-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx99snc6-0470a-1",
+      "at": "2026-12-04T17:41:18.637Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx99lg10-gv9njo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2620,
+      "commandSha256": "e99d70d3d1de6cd13662b27cb3ca92e0adc17c5695dbd4fa5c64dc961a2e07b0",
+      "testHash": "2ee049d7fecc3c2b2a21705de600a9e4dc1dbf19319d73e1735061ea10b1f5f0",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "0dbbe4ba8ae3dbb4908113ebf768558dfb6e50bf0a16c1f0bc84622d92d04a47"
+        },
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "3a6d7a2c38b147189185a65e189a7fb3b17bb93ef78dd1ab6fdb774fdae022da"
+        }
+      ],
+      "cwd": "/tmp/docs-old",
+      "cwdRelative": "../../../../tmp/docs-old",
+      "head": "16f2602559cdb43c71f5958c8b14e9099e9e57fc",
+      "dirty": false,
+      "stdout": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99snc6-0470a-1/stdout.log",
+      "stderr": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99snc6-0470a-1/stderr.log",
+      "summary": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99snc6-0470a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 0,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "REQ-018-C01",
+        "REQ-018-C02",
+        "REQ-018-C03",
+        "REQ-018-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx99sr2t-f1shx-1",
+      "at": "2026-12-04T17:41:21.769Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx99lg10-gv9njo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 904,
+      "commandSha256": "e99d70d3d1de6cd13662b27cb3ca92e0adc17c5695dbd4fa5c64dc961a2e07b0",
+      "testHash": "2ee049d7fecc3c2b2a21705de600a9e4dc1dbf19319d73e1735061ea10b1f5f0",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "9370f89d8b4a45b6bef0198700441d571fc0c97ed71033e7d15c569ccbef117b"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "2562118ae6cf8e1b219c4a25df774eb5ff913737a908f7f40ba388de4b4a2954"
+        },
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "c2d038ef68ce5d24b3271c4e8a32cd6a74329f3fa974710db98a67eb22ce313a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99sr2t-f1shx-1/stdout.log",
+      "stderr": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99sr2t-f1shx-1/stderr.log",
+      "summary": "docs/cases/runs/d-1-reestr-zhivykh-dokumentov-i-geyt-zapisi-otkaz-efemernomu/mx99sr2t-f1shx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-018-C01",
+        "REQ-018-C02",
+        "REQ-018-C03",
+        "REQ-018-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-04T17:41:21.770Z",
+    "command": "node docs/cases/drivers/t-live-docs.mjs",
+    "exitCode": 0,
+    "runId": "mx99sr2t-f1shx-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx99lg10-gv9njo"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-04T17:41:18.638Z",
+    "runId": "mx99snc6-0470a-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-docs.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/docs-old",
+    "head": "16f2602559cdb43c71f5958c8b14e9099e9e57fc",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx99lg10-gv9njo"
+    }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.604Z",
+    "changedFiles": [
+      "plugins/project-state/package.json",
+      "plugins/test-cases/package.json",
+      "plugins/taskboard/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/test-cases/package.json, plugins/taskboard/package.json"
+  }
+}

@@ -13,6 +13,8 @@ Production path: plugins/taskboard/taskboard.mjs (apply -> hooks.beforeClose, de
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -103,7 +105,7 @@ test('an empty caseIds list is passed as an empty list: the task owes no case', 
 
 test('a NEW task states its links even when it has none, so it is not a legacy row', () => {
   const { dir, service } = harness({ role: 'BACKEND', preset: 'backend' })
-  const created = service.create(dir, { title: 'Fresh work', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const created = service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'Fresh work', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
   assert.equal(typeof created.id, 'string', JSON.stringify(created))
   const row = service.get(dir, created.id)
   assert.deepEqual(row.caseIds, [], 'a new task without a case must still carry an explicit empty list')
@@ -164,4 +166,18 @@ test('a close without a case gate keeps the legacy behaviour, and a missing task
   assert.equal(missing.ok, false)
   assert.equal(missing.code, 'not_found', JSON.stringify(missing))
   assert.equal(asked.length, 1, 'the gate was asked about a task that does not exist')
+})
+
+test('a task whose scope is only docs/cases/ tells the gate it is the case author', () => {
+  const { dir, asked, service } = harness({ scope: ['docs/cases/'], role: 'TESTER', preset: 'tester' }, { answer: () => ({ ok: true, blockers: [] }) })
+  const closed = service.close(dir, closeArgs(dir))
+  assert.equal(asked.length, 1)
+  assert.equal(asked[0].context.caseAuthorOnly, true, 'the case-author task did not reach the gate as such')
+  assert.equal(closed.ok, true, JSON.stringify(closed))
+})
+
+test('a product task does not get the case-author exception', () => {
+  const { dir, asked, service } = harness({ scope: ['plugins/x.mjs'], role: 'TESTER', preset: 'tester' }, { answer: () => ({ ok: true, blockers: [] }) })
+  service.close(dir, closeArgs(dir))
+  assert.equal(asked[0].context.caseAuthorOnly, undefined)
 })

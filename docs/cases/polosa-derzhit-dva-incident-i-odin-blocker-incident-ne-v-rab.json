@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "id": "polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab",
+  "title": "Полоса держит два incident и один blocker, incident не в работе",
+  "requirement": "B5 AC-3: incident проходит мимо board_limit при превышении потолка, improvement — нет; одновременно не больше двух incident, один из них blocker.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b5.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b5.mjs",
+  "steps": [
+    "Создать первый incident blocker, второй blocker → incident_blocker_busy",
+    "Второй incident без severity → принят, третий → incident_lane_full",
+    "Доска maxTasks 1: committed, второй committed → board_full, incident → принят"
+  ],
+  "expected": "Драйвер taskboard: 9 из 9, exit 0; второй blocker — incident_blocker_busy, третий incident — incident_lane_full, incident при maxTasks 1 проходит, committed — board_full; на f994167 — 1 из 9, exit 1.",
+  "tags": [
+    "b5",
+    "taskboard",
+    "incident"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "b8ed9c1a88a93759abbfa78d779d05617e1c2f87dc5a156bcddfac0a0d99ba25"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "51b53d84db096aa777e49fbf2ae2c5797cc8304fcd549446427427d8d90aa08f"
+    }
+  ],
+  "linkedTaskId": "task-mx6m19np-m73yna",
+  "criterionId": "AC-3",
+  "reqId": "W-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "8530983a1661f465df3cb2344e3b468f02cace3c5d5f80a4aeb95a45437f6a26",
+  "failsWhen": "Полоса держит больше двух incident одновременно или второй blocker, либо incident считается работой в полёте и не проходит мимо потолка доски.",
+  "trigger": "service.create() incident-строк на доске maxTasks 1 и заполненной полосе.",
+  "oracle": "ARCH-INCIDENT-1 и критерий B5 AC-3; коды incident_lane_full, incident_blocker_busy, board_full.",
+  "realism": "ARCH-INCIDENT-1: зарезервированная полоса не больше двух incident, один blocker; incident не считается работой в полёте.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T18:50:00.000Z",
+  "checks": [
+    {
+      "name": "all 9 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 9
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-03T18:29:20.175Z",
+  "updatedAt": "2026-12-06T16:05:46.923Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T18:29:34.213Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T18:29:36.607Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T18:48:18.476Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.923Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7w2wta-84nsr-1",
+      "at": "2026-12-03T18:29:34.212Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6m19np-m73yna"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 166,
+      "commandSha256": "969c106ed1e33bf2fb62b83842f732f4d65608461e7b726bc152b965cca3a6bf",
+      "cwd": "/tmp/b5-wrong-product",
+      "cwdRelative": "../../../../tmp/b5-wrong-product",
+      "head": "f994167a0bc6280039ac15ab9f59fb30f1539aad",
+      "dirty": true,
+      "stdout": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7w2wta-84nsr-1/stdout.log",
+      "stderr": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7w2wta-84nsr-1/stderr.log",
+      "summary": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7w2wta-84nsr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 1,
+        "fail": 8
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 9,
+          "pass": false,
+          "reason": "1 is not >= 9"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7w2ynl-hmkux-1",
+      "at": "2026-12-03T18:29:36.607Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6m19np-m73yna"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 162,
+      "commandSha256": "969c106ed1e33bf2fb62b83842f732f4d65608461e7b726bc152b965cca3a6bf",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7w2ynl-hmkux-1/stdout.log",
+      "stderr": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7w2ynl-hmkux-1/stderr.log",
+      "summary": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7w2ynl-hmkux-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 9,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7wr091-sljin-1",
+      "at": "2026-12-03T18:48:18.475Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6m19np-m73yna"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 225,
+      "commandSha256": "969c106ed1e33bf2fb62b83842f732f4d65608461e7b726bc152b965cca3a6bf",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7wr091-sljin-1/stdout.log",
+      "stderr": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7wr091-sljin-1/stderr.log",
+      "summary": "docs/cases/runs/polosa-derzhit-dva-incident-i-odin-blocker-incident-ne-v-rab/mx7wr091-sljin-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 9,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T18:29:34.213Z",
+    "runId": "mx7w2wta-84nsr-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b5.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b5-wrong-product",
+    "head": "f994167a0bc6280039ac15ab9f59fb30f1539aad",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6m19np-m73yna"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T18:48:18.476Z",
+    "command": "node docs/cases/drivers/t-live-b5.mjs",
+    "exitCode": 0,
+    "runId": "mx7wr091-sljin-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6m19np-m73yna"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.923Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
+  }
+}

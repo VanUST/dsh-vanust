@@ -113,10 +113,11 @@ export function apply(ctx, config = {}) {
 
   const briefTool = defineTool({
     name: 'delegation_brief',
-    description: 'Render the delegation brief for an accepted REQ from the project state register. Returns the brief text and its briefHash; the REQ and its acceptance criteria are verbatim, the related decisions and the tests that must pass (with commands) are included, and the return format is spelled out. Deterministic: the same request and the same state give the same bytes. Refusals: cold_start_required (no state register), feature_required (no such REQ or not accepted), criteria_missing (the REQ has no criteria).',
+    description: 'Render the delegation brief for an accepted REQ from the project state register. Returns the brief text and its briefHash; the REQ and its acceptance criteria are verbatim, the related decisions and the tests that must pass (with commands) are included, the required-output sections of the worker preset are named (general form when the preset is unknown), and the return format is spelled out. Deterministic: the same request and the same state give the same bytes. Refusals: cold_start_required (no state register), feature_required (no such REQ or not accepted), criteria_missing (the REQ has no criteria).',
     parameters: {
       reqId: { type: 'string', required: true, description: 'The REQ to brief (REQ-001).' },
       role: { type: 'string', description: 'Optional role label the brief is addressed to (BACKEND, REVIEWER, …).' },
+      preset: { type: 'string', description: 'Optional preset of the worker this brief addresses (backend, tester, …). The brief names the sections that preset must report; an unknown or absent preset renders the general form.' },
       nonScope: { type: 'array', items: { type: 'string' }, description: 'What the worker must not touch, rendered verbatim.' },
     },
     output: out(),
@@ -125,7 +126,7 @@ export function apply(ctx, config = {}) {
         const cwd = cwdOf(exec.agent)
         const loaded = await loadBrief(coreOf(ctx), { cwd, reqId: args.reqId, role: args.role, nonScope: args.nonScope })
         if (loaded.ok === false) return loaded
-        const rendered = renderBrief({ req: loaded.req, decisions: loaded.decisions, tests: loaded.tests, nonScope: args.nonScope ?? [], role: args.role ?? '' })
+        const rendered = renderBrief({ req: loaded.req, decisions: loaded.decisions, tests: loaded.tests, nonScope: args.nonScope ?? [], role: args.role ?? '', preset: args.preset ?? '' })
         if (rendered.ok === false) return rendered
         return { ok: true, reqId: loaded.req.id, briefHash: rendered.briefHash, criteria: rendered.criteria, text: rendered.text }
       } catch (error) {
@@ -141,6 +142,7 @@ export function apply(ctx, config = {}) {
       reqId: { type: 'string', required: true, description: 'The REQ the brief was rendered for.' },
       briefHash: { type: 'string', required: true, description: 'The briefHash returned by delegation_brief.' },
       role: { type: 'string' },
+      preset: { type: 'string', description: 'The same preset the brief was rendered for; the brief is re-rendered to compare its hash, so a missing preset makes a preset brief stale.' },
       nonScope: { type: 'array', items: { type: 'string' } },
       returned: { type: 'object', required: true, additionalProperties: true, description: '{status, criteria:[{id,pass,evidence}], questions:[]}' },
     },
@@ -150,7 +152,7 @@ export function apply(ctx, config = {}) {
         const cwd = cwdOf(exec.agent)
         const loaded = await loadBrief(coreOf(ctx), { cwd, reqId: args.reqId, role: args.role, nonScope: args.nonScope })
         if (loaded.ok === false) return loaded
-        const rendered = renderBrief({ req: loaded.req, decisions: loaded.decisions, tests: loaded.tests, nonScope: args.nonScope ?? [], role: args.role ?? '' })
+        const rendered = renderBrief({ req: loaded.req, decisions: loaded.decisions, tests: loaded.tests, nonScope: args.nonScope ?? [], role: args.role ?? '', preset: args.preset ?? '' })
         if (rendered.ok === false) return rendered
         const parsed = parseReturn({ brief: rendered, briefHash: String(args.briefHash ?? ''), returned: args.returned })
         if (parsed.ok === false) return parsed

@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet",
+  "title": "Один прогон EX-1 покрывает набор роли, ключ и бюджет",
+  "requirement": "EX-1: каждая роль получает набор инструментов по своей работе, инструмент без ключа доступа не монтируется, а бюджет промпта не растёт.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/v1-run.mjs",
+  "runCommand": "node docs/cases/drivers/v1-run.mjs EX-1",
+  "steps": [
+    "node docs/cases/drivers/v1-run.mjs EX-1",
+    "t-live-e1: deriveRoleTools (набор = работа роли), checkPresetTools/audit, omits/validate для ключевых инструментов"
+  ],
+  "expected": "Один прогон node docs/cases/drivers/v1-run.mjs EX-1: 11 проверок, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — набор роли из её работы (посторонний не смонтирован, бюджет промпта — только инструменты роли); инструмент без сервиса/ключа не монтируется и валидатор/аудит называют роль; композиция даёт role_tool_missing. На названной неверной реализации f4f2251 — exit 1, fail > 0.",
+  "tags": [
+    "v1",
+    "one-run",
+    "ex-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/role-tools.mjs",
+      "sha256": "738b9dc6f048b9d46cf36997dd9027711b8b9adf15a2e8311c4cde25c6544e34"
+    },
+    {
+      "path": "scripts/audit-preset-composition.mjs",
+      "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+    }
+  ],
+  "linkedTaskId": "task-mx80ihq0-l3ageo",
+  "criterionId": "AC-1",
+  "reqId": "EX-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+  "failsWhen": "Хотя бы один из трёх критериев EX-1 не измерен или не выполнен: роль получает посторонний инструмент, бюджет промпта растёт, инструмент без ключа монтируется, проверка композиции молчит.",
+  "trigger": "node docs/cases/drivers/v1-run.mjs EX-1 — один прогон, покрывающий все три критерия EX-1.",
+  "oracle": "EX-1 (три критерия acceptance): у каждой роли свой allow-list, посторонний инструмент не смонтирован; без ключа доступа инструмент не монтируется и роль работает запасным путём; бюджет промпта не превышен.",
+  "realism": "Один прогон вместо прогонов по критериям: под-драйвер t-live-e1 (E1) в одном процессе. Ограничение: живой delegate_task с проекцией не прогонялся; живой сервер не трогали. tests/e1 4/4.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:42:00.000Z",
+  "checks": [
+    {
+      "name": "no sub-check fails",
+      "metric": "fail",
+      "op": "<=",
+      "threshold": 0
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-03T20:37:51.365Z",
+  "updatedAt": "2026-12-06T16:05:46.802Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:38:09.860Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:38:16.599Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T08:50:27.032Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T08:50:27.032Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон EX-1 покрывает набор роли, ключ и бюджет",
+        "requirement": "EX-1: каждая роль получает набор инструментов по своей работе, инструмент без ключа доступа не монтируется, а бюджет промпта не растёт.",
+        "expected": "Один прогон node docs/cases/drivers/v1-run.mjs EX-1: 11 проверок, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — набор роли из её работы (посторонний не смонтирован, бюджет промпта — только инструменты роли); инструмент без сервиса/ключа не монтируется и валидатор/аудит называют роль; композиция даёт role_tool_missing. На названной неверной реализации f4f2251 — exit 1, fail > 0.",
+        "steps": [
+          "node docs/cases/drivers/v1-run.mjs EX-1",
+          "t-live-e1: deriveRoleTools (набор = работа роли), checkPresetTools/audit, omits/validate для ключевых инструментов"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/v1-run.mjs",
+        "runCommand": "node docs/cases/drivers/v1-run.mjs EX-1",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx80ihq-l3ageo"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T08:52:44.259Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:05:46.802Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx80oa73-pfm6x-1",
+      "at": "2026-12-03T20:38:09.859Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 229,
+      "commandSha256": "1fc7e902fdb3c85c5d6a7d1f513b4d8732b61b1480d6a0ba54209d41e355abc8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/role-tools.mjs",
+          "sha256": "46f8fb49c6fb412701e1040baf74974c0c50e3d2da801f6561fde65553de4324"
+        },
+        {
+          "path": "scripts/audit-preset-composition.mjs",
+          "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+        }
+      ],
+      "cwd": "/tmp/e1-wrong-product",
+      "cwdRelative": "../../../../tmp/e1-wrong-product",
+      "head": "f4f2251405ba0ed493c66e7dc4980c1c5c4df4e6",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx80oa73-pfm6x-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx80oa73-pfm6x-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx80oa73-pfm6x-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 6,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 5,
+          "threshold": 0,
+          "pass": false,
+          "reason": "5 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx80ofdg-606yt-1",
+      "at": "2026-12-03T20:38:16.598Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 244,
+      "commandSha256": "1fc7e902fdb3c85c5d6a7d1f513b4d8732b61b1480d6a0ba54209d41e355abc8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/role-tools.mjs",
+          "sha256": "738b9dc6f048b9d46cf36997dd9027711b8b9adf15a2e8311c4cde25c6544e34"
+        },
+        {
+          "path": "scripts/audit-preset-composition.mjs",
+          "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx80ofdg-606yt-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx80ofdg-606yt-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx80ofdg-606yt-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qu0c4-c8dyx-1",
+      "at": "2026-12-04T08:50:27.031Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 253,
+      "commandSha256": "1fc7e902fdb3c85c5d6a7d1f513b4d8732b61b1480d6a0ba54209d41e355abc8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/role-tools.mjs",
+          "sha256": "738b9dc6f048b9d46cf36997dd9027711b8b9adf15a2e8311c4cde25c6544e34"
+        },
+        {
+          "path": "scripts/audit-preset-composition.mjs",
+          "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qu0c4-c8dyx-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qu0c4-c8dyx-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qu0c4-c8dyx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qwy90-8h215-1",
+      "at": "2026-12-04T08:52:44.256Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "accept-task-p1b",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 234,
+      "commandSha256": "1fc7e902fdb3c85c5d6a7d1f513b4d8732b61b1480d6a0ba54209d41e355abc8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/role-tools.mjs",
+          "sha256": "738b9dc6f048b9d46cf36997dd9027711b8b9adf15a2e8311c4cde25c6544e34"
+        },
+        {
+          "path": "scripts/audit-preset-composition.mjs",
+          "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qwy90-8h215-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qwy90-8h215-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mx8qwy90-8h215-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:38:09.860Z",
+    "runId": "mx80oa73-pfm6x-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/v1-run.mjs EX-1",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e1-wrong-product",
+    "head": "f4f2251405ba0ed493c66e7dc4980c1c5c4df4e6",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx80ihq-l3ageo"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T08:52:44.259Z",
+    "command": "node docs/cases/drivers/v1-run.mjs EX-1",
+    "exitCode": 0,
+    "runId": "mx8qwy90-8h215-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "accept-task-p1b",
+      "taskId": "task-mx80ihq0-l3ageo"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.802Z",
+    "changedFiles": [
+      "plugins/orchestrator/role-tools.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs"
+  }
+}

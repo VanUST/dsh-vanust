@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "id": "r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy",
+  "title": "R-1: запуск из любого каталога — корень проекта и установленный запускатор",
+  "requirement": "R-1 (REQ-022): запуск сервера из любого каталога работает — журнал, проекции и расхождение принадлежат проекту: событие старта пишется в журнал проекта, корень определяется по трём источникам в объявленном порядке, при отсутствии всех трёх — явное сообщение, два проекта не смешиваются.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-project-root.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-project-root.mjs",
+  "human": {
+    "what": "Сервер, запущенный из любого каталога, пишет в журнал проекта, находит корень по трём источникам и не смешивает два проекта; start.sh берёт установленный запускатор из DSH_HOME.",
+    "why": "Владелец запускает сервер откуда удобно и должен видеть записи своего проекта, а не случайного каталога.",
+    "status": "измерено на текущем дереве и на копии до правки",
+    "fromYou": "требование R-1: корень проекта и запускатор"
+  },
+  "steps": [],
+  "expected": "Один прогон драйвера: tests/b22/project-root.test.mjs проходит (три источника корня в порядке, пустой мир сообщает, ребёнок пишет в корень проекта, два корня не смешиваются, state-feed пишет в проект, start.sh берёт DSH_BIN), start.sh содержит DSH_HOME по умолчанию ~/.dsh и DSH_BIN=${DSH_HOME}/bin/dsh, установленный запускатор существует и исполняем; CASE_SUMMARY называет R-1-C01..C03; exit 0. На дереве до правки (8bac98d^ = d83fa9be) тесты падают и start.sh берёт dsh из PATH, exit 1.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/package.json",
+      "sha256": "7e73d78b95cdc8b824e7fc36abc2f879782788f7706a772a37c7be94c517a19b"
+    },
+    {
+      "path": "plugins/state-feed/package.json",
+      "sha256": "2d74ae53512f04714334df2b84f62735b142f4abf09785807a5d938e89aed2f5"
+    },
+    {
+      "path": "plugins/orchestrator/package.json",
+      "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+    }
+  ],
+  "linkedTaskId": "task-mx9c61n5-chddhv",
+  "criterionId": "R-1-C01",
+  "coveredCriterionIds": [
+    "R-1-C01",
+    "R-1-C02",
+    "R-1-C03"
+  ],
+  "reqId": "REQ-022",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "f9316fe2360b0bf5b2c48e002027507e79c83b43099cadff39953a24a570361b",
+  "failsWhen": "Запуск из чужого каталога пишет событие старта не в журнал проекта; корень не находится по трём источникам в объявленном порядке или при отсутствии всех трёх пишется в случайный каталог; два проекта смешиваются; start.sh берёт dsh из PATH, а не из DSH_HOME.",
+  "trigger": "Запустить сервер из домашнего и чужого каталога; задать DSH_PROJECT_ROOT, ближайший предок с state/ и profile/, projectRoot из .dsh-kit-state.json; два временных корня; start.sh с DSH_HOME/DSH_BIN.",
+  "oracle": "docs/analysis/init-location.json (R-1), зеркало REQ-022; tests/b22/project-root.test.mjs; start.sh и установленный $DSH_HOME/bin/dsh",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T19:35:24.000Z: запуск из домашнего и чужого каталога, два временных корня, установленный запускатор — реальные пути владельца; копия до правки (8bac98d^ = d83fa9be) воспроизводит отказ.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T19:35:24.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-04T19:36:41.130Z",
+  "updatedAt": "2026-12-06T16:05:46.980Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T19:36:46.469Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T19:36:49.773Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.980Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/orchestrator/package.json"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx9dx6r7-iwrmk-1",
+      "at": "2026-12-04T19:36:46.467Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9c61n5-chddhv"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 213,
+      "commandSha256": "599319c7795eae3164be303a69e104351ae96a42942d09b7da8eb29786160d88",
+      "testHash": "f9316fe2360b0bf5b2c48e002027507e79c83b43099cadff39953a24a570361b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/state-feed/package.json",
+          "sha256": "4d4db3ccab5d62ff9f863fb840a9178660bd2f0cf4f32ea335148ddd559e792c"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/r1-old",
+      "cwdRelative": "../../../../tmp/r1-old",
+      "head": "1db38e56449352bb6ea1bf60ad666628a7f790ce",
+      "dirty": false,
+      "stdout": "docs/cases/runs/r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx6r7-iwrmk-1/stdout.log",
+      "stderr": "docs/cases/runs/r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx6r7-iwrmk-1/stderr.log",
+      "summary": "docs/cases/runs/r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx6r7-iwrmk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 0,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "R-1-C01",
+        "R-1-C02",
+        "R-1-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9dx966-x3074-1",
+      "at": "2026-12-04T19:36:49.772Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9c61n5-chddhv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 365,
+      "commandSha256": "599319c7795eae3164be303a69e104351ae96a42942d09b7da8eb29786160d88",
+      "testHash": "f9316fe2360b0bf5b2c48e002027507e79c83b43099cadff39953a24a570361b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "7e73d78b95cdc8b824e7fc36abc2f879782788f7706a772a37c7be94c517a19b"
+        },
+        {
+          "path": "plugins/state-feed/package.json",
+          "sha256": "2d74ae53512f04714334df2b84f62735b142f4abf09785807a5d938e89aed2f5"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "bb78046085ee910bc7f6e8253fd5da1d81a88560",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx966-x3074-1/stdout.log",
+      "stderr": "docs/cases/runs/r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx966-x3074-1/stderr.log",
+      "summary": "docs/cases/runs/r-1-zapusk-iz-lyubogo-kataloga-koren-proekta-i-ustanovlennyy/mx9dx966-x3074-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R-1-C01",
+        "R-1-C02",
+        "R-1-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T19:36:46.469Z",
+    "runId": "mx9dx6r7-iwrmk-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-project-root.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/r1-old",
+    "head": "1db38e56449352bb6ea1bf60ad666628a7f790ce",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx9c61n5-chddhv"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T19:36:49.773Z",
+    "command": "node docs/cases/drivers/t-live-project-root.mjs",
+    "exitCode": 0,
+    "runId": "mx9dx966-x3074-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx9c61n5-chddhv"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.980Z",
+    "changedFiles": [
+      "plugins/project-state/package.json",
+      "plugins/orchestrator/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/orchestrator/package.json"
+  }
+}

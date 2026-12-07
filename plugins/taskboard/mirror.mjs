@@ -20,6 +20,9 @@ const STATUS = {
   done: 'done',
   cancelled: 'cancelled',
   paused: 'blocked',
+  // A row waiting for a new brief is still OPEN work: the register keeps it as open so the
+  // restore after a lost board brings it back (CT-RESTORE); cancelled stays closed.
+  'needs-rebrief': 'open',
 }
 
 /** What the register calls one board status. Exported: the startup check compares with it. */
@@ -42,7 +45,7 @@ export function reqRefusal() {
   return {
     ok: false,
     code: 'req_required',
-    message: 'a task needs a reqId (the REQ it implements) or chore:true with a non-empty choreReason; link it to a requirement first (analysis_upsert mirrors requirements into REQ)',
+    message: 'a task needs a reqId (the REQ it implements); or chore:true with a non-empty choreReason (side work); or a new requirement with capability and newRequirementWhy through analysis_upsert. Three exits: attach the work to an existing requirement, record it as side work with a reason, or justify the new requirement and let analysis_upsert mirror it into REQ.',
   }
 }
 

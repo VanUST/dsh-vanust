@@ -45,10 +45,12 @@ endif
 
 # The session corpus and the statistics cut from it. Under .cache/ because both are derived and
 # large (the corpus is ~65 MB): regenerable from the logs, never a source of truth themselves.
+DAYS     ?= 7
+MINUTES  ?= 90
 CORPUS   ?= .cache/session-analysis/corpus.json
 ANALYSIS ?= .cache/session-analysis/analysis.json
 
-.PHONY: help usage usage-check usage-gate session-corpus session-analysis notify-selftest session-doctor session-identity harness-guard harness-guard-apply verify test cases pull
+.PHONY: help usage usage-check usage-gate session-corpus session-analysis token-reasons-check notify-selftest session-doctor session-identity harness-guard harness-guard-apply verify test cases pull
 
 help:
 	@echo "make usage                    - newest usage export in ~/Downloads, write and open the report"
@@ -59,12 +61,14 @@ help:
 	@echo "  EXPORT=<path.zip>, MAX_PEAK_SHARE=<0..1>, MAX_LEGACY_PREMIUM=<usd>"
 	@echo "make session-corpus           - one pass over every session log -> $(CORPUS) (~2 min)"
 	@echo "make session-analysis         - the corpus, then the behaviour and cost figures cut from it"
+	@echo "make token-reasons-check      - the fresh-token breakdown check: four causes, their shares, the priced bill"
 	@echo "make session-doctor           - report session logs the OS refuses to read (the UI shows no history)"
 	@echo "make session-identity         - report stored messages with no identity (they refuse the whole session)"
 	@echo "make harness-guard            - check the harness patch that makes that class impossible (3 = unpatched)"
 	@echo "make verify                   - run every check the kit ships (they READ the tree)"
 	@echo "  check-role-table            - the README role table must name exactly DEFAULT_ROLE_TOOLS"
 	@echo "  check-prompt-playbooks      - every preset keeps its two-direction playbook and CHILD_POLICY stays current"
+	@echo "  surface-lint                - a persona promise with no allow entry fails; a global tool no allow names is dead"
 	@echo "make test                     - run the tests that RUN the kit: plugin tests, then proof scripts"
 	@echo "  ONLY=<substring>            - run only the test and proof paths containing it"
 	@echo "make cases                    - execute the automated cases in docs/cases; exit 1 when one is not verified"
@@ -89,6 +93,20 @@ usage-check:
 # Fails today: that export carries a 41.6% peak share and $19.81 of retired-name premium.
 usage-gate:
 	@$(NODE) scripts/usage-analytics.mjs $(EXPORT_ARG) $(GATE_ARG)
+
+# The context-budget proof, by replay of the recorded sessions: what the shipped read-once
+# listener and the shipped tail-pruner would have kept out of the prompt, with the "before"
+# configuration (0.45/8192, no read-once) and the "off" control next to it. It reads the
+# session logs, so it is NOT part of verify: a clone with no sessions has nothing to replay.
+#   make context-replay            after / before / off
+#   make context-replay DAYS=14
+context-live:
+	@$(NODE) scripts/context-budget-live.mjs --minutes $(MINUTES)
+
+context-replay:
+	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config after
+	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config before
+	@$(NODE) scripts/context-budget-replay.mjs --days $(DAYS) --config off
 
 
 # The other reason the UI can look wiped when every byte is on disk: dsh aborts the whole
@@ -139,12 +157,16 @@ design-audit:
 
 verify:
 	node scripts/check-portability.mjs
+	node scripts/check-boundaries.mjs --check
 	node scripts/check-documentation.mjs
+	node scripts/check-prompt-budget.mjs
 	node scripts/check-glossary.mjs
 	node scripts/check-role-table.mjs
 	node scripts/check-prompt-playbooks.mjs
 	node scripts/schema-lint.mjs
 	node scripts/check-preset-configs.mjs
+	node scripts/lint-case-surfaces.mjs
+	node scripts/audit-preset-composition.mjs --surface-lint
 	node scripts/context-budget.mjs
 	node scripts/harness-identity-guard.mjs --check
 
@@ -190,3 +212,11 @@ session-corpus:
 session-analysis: session-corpus
 	@$(NODE) scripts/session/analyse-corpus.mjs --corpus "$(CORPUS)" --json "$(ANALYSIS)"
 	@echo "analysis: $(ANALYSIS)"
+
+# The fresh-token breakdown's own check. It builds a small corpus whose four causes, peak-hour
+# edges and token amounts are known in advance, runs the analysis over it, and refuses a report
+# whose four causes share one counter. Offline and fast, so it needs neither the session store
+# nor a corpus under .cache: that is why it is not part of `session-analysis`, and why it can be
+# the stored command of the acceptance case for this breakdown.
+token-reasons-check:
+	@$(NODE) scripts/session/check-token-reasons.mjs

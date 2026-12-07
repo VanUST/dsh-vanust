@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "id": "board-and-panel-extras",
+  "rev": 11,
+  "status": "ready",
+  "createdAt": "2026-12-06T20:10:21.361Z",
+  "updatedAt": "2026-12-06T20:27:05.086Z",
+  "updatedBy": "agent",
+  "title": "Доска и панель: задачи других чатов и реестр документов",
+  "human": {
+    "fromYou": "Сделай 2 и 3",
+    "status": "работа идёт",
+    "what": "Задача слияния привязана к R-3, запись готова.",
+    "why": "Без строки трассы делегирование отказывает."
+  },
+  "requestedSolution": "Доска показывает задачи других чатов с пометкой и даёт корню закрыть их явным workspace-доступом. Панель получает режим реестра документов: путь, дата, открытие содержимого.",
+  "businessOutcome": {
+    "problem": "Задача, созданная в другом чате, видна только там; реестра доков в панели нет.",
+    "outcome": "Владелец видит и закрывает задачи всех чатов из одного места и видит реестр живых документов проекта в панели.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-NOW",
+        "name": "Задачи разбросаны по чатам",
+        "actors": [
+          "владелец"
+        ],
+        "steps": [
+          "задача чужого чата видна только там",
+          "реестр доков не виден"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-T",
+        "name": "Одно место",
+        "actors": [
+          "владелец",
+          "таскборд",
+          "панель"
+        ],
+        "steps": [
+          "доска показывает задачи всех чатов с пометкой",
+          "корень закрывает чужую задачу",
+          "панель показывает реестр живых доков"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "FR",
+      "text": "Владелец видит в доске задачи всех чатов и закрывает их из корневой сессии, не переключая чат.",
+      "acceptance": [
+        "Задача, созданная другим чатом, видна в общем списке с пометкой чата.",
+        "Корень закрывает и правит чужую задачу с явным workspace-доступом; ребёнок получает отказ.",
+        "После закрытия чужая задача не воскресает."
+      ],
+      "status": "proven",
+      "capability": "Владелец видит и закрывает задачи всех чатов из одного места, не переключая чат.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Закрой оставшиеся пункты",
+        "kind": "document",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Порядок работы"
+        },
+        "specHash": "fee6fcfe809cf1b7858b16a5a20ba4e951e79a1d8e67a6a278982cfe70bac0e7"
+      },
+      "criteria": [
+        {
+          "id": "XC-AC-1",
+          "text": "Чужая задача видна в доске с пометкой чата."
+        },
+        {
+          "id": "XC-AC-2",
+          "text": "Корень закрывает чужую задачу; ребёнок получает отказ."
+        },
+        {
+          "id": "XC-AC-3",
+          "text": "Закрытая чужая задача не восстанавливается как открытая."
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "803d7ac89f5e4d246c5ece189f96e2e24797adaced7ee55378a8226fa4914d8f"
+      },
+      "provenAt": "2026-12-06T20:21:21.699Z",
+      "criteriaHash": "d2839079c3f59d54859998866c8e0345b0e6998b21bea21d6847c5cdf689e1d7"
+    },
+    {
+      "id": "R-2",
+      "kind": "FR",
+      "text": "Владелец видит в панели реестр живых документов проекта и может открыть документ, не обходя дерево.",
+      "acceptance": [
+        "Панель показывает список живых документов проекта с путём и датой изменения.",
+        "Документ без реестровой записи не выдумывается: панель говорит, что реестр не измерен.",
+        "Клик по документу открывает его содержимое или говорит, что открыть нельзя, и почему."
+      ],
+      "status": "proven",
+      "capability": "Владелец видит, какие документы проекта живы, не обходя дерево вручную.",
+      "newRequirementWhy": "R-1 — про задачи между чатами; R-2 — про реестр документов в панели.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Закрой оставшиеся пункты",
+        "kind": "document",
+        "specHash": "0e565dd5d24b369250a937cfd7a77fad664f53e51f433df7f0b7c4e0250549b1",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Порядок работы"
+        }
+      },
+      "criteria": [
+        {
+          "id": "DOC-AC-1",
+          "text": "Панель показывает живые документы с путём и датой."
+        },
+        {
+          "id": "DOC-AC-2",
+          "text": "Неизмеренный реестр читается как «не измерено», а не как пустота."
+        },
+        {
+          "id": "DOC-AC-3",
+          "text": "Открытие документа показывает его содержимое или названную причину отказа."
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "fe67f262e986b9ba44efd3ad8aa19042d33f4e5a3e75eb076e1183b1d3a02dd1"
+      },
+      "provenAt": "2026-12-06T20:21:25.638Z",
+      "criteriaHash": "3255a71a128ab77e6582ff6fd77bb2ac7e777a5175cfabc01af20f69de960163"
+    },
+    {
+      "id": "R-3",
+      "kind": "FR",
+      "text": "Запись анализа сливает требования и трассу по id: правка одного требования не требует присылать все и не теряет связи задач.",
+      "acceptance": [
+        "Патч, называющий одно требование, сохраняет остальные и их связи задач в трассе.",
+        "Патч, называющий одну строку трассы, сохраняет остальные строки и их задачи.",
+        "Неназванное требование больше не удаляется молча; вывод — только статусом."
+      ],
+      "status": "unverified",
+      "capability": "Оркестратор правит одно требование, не переписывая всю запись и не теряя связи задач.",
+      "newRequirementWhy": "R-1 и R-2 — про доску и панель; R-3 — про запись анализа, её слияние массивов.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Закрой оставшиеся пункты",
+        "kind": "document",
+        "specHash": "2e38f7be87d209e00589b1897eeb18adaa99ada46ee814993253b4f8193547bb",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Порядок работы"
+        }
+      },
+      "criteria": [
+        {
+          "id": "MRG-AC-1",
+          "text": "Патч одного требования сохраняет остальные и их связи."
+        },
+        {
+          "id": "MRG-AC-2",
+          "text": "Патч одной строки трассы сохраняет остальные строки."
+        },
+        {
+          "id": "MRG-AC-3",
+          "text": "Неназванное требование не удаляется молча."
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "C-TASKS",
+        "name": "Таскборд",
+        "responsibility": "хранит строки задач и их закрытие",
+        "owner": "plugins/taskboard/",
+        "owns": [
+          "D-TASKS"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-PANEL",
+        "name": "Панель состояния",
+        "responsibility": "показывает требования, доки и историю",
+        "owner": "plugins/project-state-panel/",
+        "owns": [
+          "D-DOCS"
+        ],
+        "dependsOn": [
+          "C-TASKS"
+        ]
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-TASKS",
+      "name": "Строки задач",
+      "owner": "taskboard",
+      "ownerComponentId": "C-TASKS",
+      "description": "state/task/*.md и .dsh/taskboard.rows.json"
+    },
+    {
+      "id": "D-DOCS",
+      "name": "Реестр документов",
+      "owner": "panel",
+      "ownerComponentId": "C-PANEL",
+      "description": "docs/ реестр живых доков в панели"
+    }
+  ],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "два независимых расширения внутри существующих компонентов"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-1",
+      "processId": "P-T",
+      "componentId": "C-TASKS",
+      "contractIds": [],
+      "dataIds": [
+        "D-TASKS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxca0tml-t58n4n",
+          "role": "BACKEND",
+          "at": "2026-12-06T20:10:55.868Z",
+          "evidence": [
+            {
+              "runId": "mxcae85c-ky90r-1",
+              "build": {
+                "kind": "tree",
+                "hash": "803d7ac89f5e4d246c5ece189f96e2e24797adaced7ee55378a8226fa4914d8f"
+              },
+              "finishedAt": "2026-12-06T20:21:21.699Z",
+              "exitCode": 0,
+              "caseId": "chuzhaya-zadacha-vidna-s-nazvaniem-chata-zakryvaetsya-kornem",
+              "coveredCriterionIds": [
+                "XC-AC-1",
+                "XC-AC-2",
+                "XC-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxcabk22-nkaosi",
+          "role": "TESTER",
+          "at": "2026-12-06T20:18:00.000Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxcakguo-xtptrc",
+          "role": "BACKEND",
+          "at": "2026-12-06T20:26:24.336Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-2",
+      "processId": "P-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-DOCS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxca11qu-q1wovx",
+          "role": "UX/UI",
+          "at": "2026-12-06T20:11:06.389Z",
+          "evidence": [
+            {
+              "runId": "mxcaebgc-00sv9-1",
+              "build": {
+                "kind": "tree",
+                "hash": "fe67f262e986b9ba44efd3ad8aa19042d33f4e5a3e75eb076e1183b1d3a02dd1"
+              },
+              "finishedAt": "2026-12-06T20:21:25.638Z",
+              "exitCode": 0,
+              "caseId": "rezhim-dokumenty-pokazyvaet-reestr-s-putem-i-datoy-neizmeren",
+              "coveredCriterionIds": [
+                "DOC-AC-1",
+                "DOC-AC-2",
+                "DOC-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxcabk22-nkaosi",
+          "role": "TESTER",
+          "at": "2026-12-06T20:18:00.000Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxcakguo-xtptrc",
+          "role": "BACKEND",
+          "at": "2026-12-06T20:26:24.336Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-3",
+      "processId": "P-T",
+      "componentId": "C-TASKS",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "in_progress",
+      "tasks": [
+        {
+          "taskId": "task-mxcac9df-rsidqx",
+          "role": "BACKEND",
+          "at": "2026-12-06T20:19:49.491Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "ba4bcb4aa791985895f3e19f69f9a62037b26d33258cffc66bc44aafe59ec9a1",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T20:10:21.361Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T20:11:20.616Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T20:11:24.612Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T20:11:41.773Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxca0tml-t58n4n -> R-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T20:11:43.568Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxca11qu-q1wovx -> R-2"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T20:19:26.216Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxcabk22-nkaosi -> R-1, R-2"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T20:19:42.782Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-2 changed, R-3 added; impacts: 2"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T20:20:03.220Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T20:20:08.743Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxcac9df-rsidqx -> R-3"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-06T20:26:24.336Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxcakguo-xtptrc -> R-1, R-2"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-06T20:27:05.086Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-1, R-2"
+    }
+  ]
+}

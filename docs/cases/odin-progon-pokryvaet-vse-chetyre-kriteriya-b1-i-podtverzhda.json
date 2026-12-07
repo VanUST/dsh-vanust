@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda",
+  "title": "Один прогон покрывает все четыре критерия B1 и подтверждает BR-1/BR-2",
+  "requirement": "Один допустимый зелёный прогон покрывает все действующие критерии BR-1 и BR-2 (AC-1..AC-4), чтобы закрытие B1 могло подтвердить требование по ARCH-EVIDENCE-1.",
+  "kind": "regression",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b1/acceptance-batch.test.mjs",
+  "runCommand": "node --test tests/b1/acceptance-batch.test.mjs",
+  "steps": [],
+  "expected": "Один прогон `node --test tests/b1/acceptance-batch.test.mjs` исполняет ac1..ac4; все четыре дочерних прогона exit 0; CASE_SUMMARY несёт coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"]; закрытие B1 с этим runId и покрытием всех четырёх критериев подтверждает BR-1 и BR-2.",
+  "tags": [
+    "b1",
+    "batch"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b1/acceptance-batch.test.mjs",
+      "sha256": "b93c65843f6322180be4be37cc6fb6fc0a092b6f64350639ed63bf3af88d5ce8"
+    },
+    {
+      "path": "tests/b1/ac1-evidence-on-close.test.mjs",
+      "sha256": "277b872975f0f858accba9cc523da4dd44a010f4d2f9248b992032d45bd52b35"
+    },
+    {
+      "path": "tests/b1/ac2-inadmissible-runs.test.mjs",
+      "sha256": "0a82af5f13cd98d39981c6e255367c055e3e835bbdddcccce1b1462d98bd7d5c"
+    },
+    {
+      "path": "tests/b1/ac3-debt-statuses.test.mjs",
+      "sha256": "e8f75011eaa5850f4382b6ce3225df3b3f7c84562c6da4e555efcbe83f3426a8"
+    },
+    {
+      "path": "tests/b1/ac4-deferral-and-criterion-link.test.mjs",
+      "sha256": "0b8c3689c751c84cab98ba531db5c03aa25775d2af61885ad6b821952aeb9f16"
+    },
+    {
+      "path": "tests/b1/harness.mjs",
+      "sha256": "c5592720160ed95402d36429d380dbe65dd8a15184c6d05ee1aae7bb43cf6ed0"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    }
+  ],
+  "linkedTaskId": "task-mx6bimt5-xhj0zy",
+  "criterionId": "AC-1",
+  "reqId": "REQ-001",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "b93c65843f6322180be4be37cc6fb6fc0a092b6f64350639ed63bf3af88d5ce8",
+  "failsWhen": "Ни один прогон не исполняет все четыре критерия BR-1/BR-2, поэтому закрытие не может подтвердить требование одним допустимым прогоном.",
+  "trigger": "Один `node --test tests/b1/acceptance-batch.test.mjs`, который исполняет ac1..ac4 и пишет покрытие AC-1..AC-4; затем закрытие B1 с result.runs = [{caseId, runId, coveredCriterionIds:[\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"]}].",
+  "oracle": "ARCH-EVIDENCE-1: proven только по одному допустимому прогону, покрывающему все действующие критерии; ids AC-1..AC-4 берутся из criteriaOf(requirement) записи docs/analysis/init-truth.json (позиции acceptance).",
+  "realism": "Живое закрытие B1 на сборке волны 1: BR-1 и BR-2 имеют по четыре acceptance-пункта, их ids AC-1..AC-4, и сервис записи анализа требует один прогон, покрывающий все.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T19:30:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T19:29:23.937Z",
+  "updatedAt": "2026-12-06T16:05:46.846Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T19:29:42.626Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T19:29:46.214Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.846Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/acceptance-batch.test.mjs, tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6isdjo-1t8nb-1",
+      "at": "2026-12-02T19:29:42.622Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1291,
+      "commandSha256": "6e4ade63847d4bd58a5dd56b7bdcf719197c3d9cd84a6a2ed6a127d978d0b0a3",
+      "cwd": "/tmp/b1-wrong-product",
+      "cwdRelative": "../../../../tmp/b1-wrong-product",
+      "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isdjo-1t8nb-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isdjo-1t8nb-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isdjo-1t8nb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "criteriaCovered": 4,
+        "files": 4
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isdjo-1t8nb-1/batch.json",
+          "sha256": "36f74fb6e04e56743b0eb145b4608bd8bf2a435d21ec81fabc7ceb39bc2c0bc6",
+          "bytes": 7870
+        }
+      ]
+    },
+    {
+      "runId": "mx6isgb4-8ybbl-1",
+      "at": "2026-12-02T19:29:46.213Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1286,
+      "commandSha256": "6e4ade63847d4bd58a5dd56b7bdcf719197c3d9cd84a6a2ed6a127d978d0b0a3",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isgb4-8ybbl-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isgb4-8ybbl-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isgb4-8ybbl-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "criteriaCovered": 4,
+        "files": 4
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/odin-progon-pokryvaet-vse-chetyre-kriteriya-b1-i-podtverzhda/mx6isgb4-8ybbl-1/batch.json",
+          "sha256": "21bcb5453940bff67aa2062f58a100436ce66dd760cb7eac4723d8a920c39d9b",
+          "bytes": 2495
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T19:29:42.626Z",
+    "runId": "mx6isdjo-1t8nb-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b1/acceptance-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b1-wrong-product",
+    "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:29:46.214Z",
+    "command": "node --test tests/b1/acceptance-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6isgb4-8ybbl-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.846Z",
+    "changedFiles": [
+      "tests/b1/acceptance-batch.test.mjs",
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/acceptance-batch.test.mjs, tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "id": "novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s",
+  "title": "Новая делегация без цели отказывает oracle_required до строки",
+  "requirement": "E2 AC-2: новая делегация без oracle, acceptance и criteria отказывает oracle_required до создания строки; attach не ломается.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-e2.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-e2.mjs",
+  "steps": [
+    "oracleRefusal({}, {acceptance:[]}) — oracle_required",
+    "oracleRefusal с acceptance, с oracle и с criteria — null",
+    "Исходник delegate_task: needsOracle = true, гейт до taskboard.create, attachId === '' в условии"
+  ],
+  "expected": "Драйвер E2: 13 из 13, exit 0; новая задача без oracle/acceptance/criteria — {ok:false, code:'oracle_required'}; с acceptance, с oracle и с criteria — гейт пропускает; в исходнике needsOracle = true, гейт до taskboard.create, attach исключён. На версии до E2 (b462f00) — exit 1.",
+  "tags": [
+    "e2",
+    "oracle",
+    "brief"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "9841b95f2d43e5aadbea733d1162e8f0a70a2ef5d460ace2c3976d98a03c3088"
+    }
+  ],
+  "linkedTaskId": "task-mx7z1nra-kacp4b",
+  "criterionId": "AC-2",
+  "reqId": "REQ-012",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "979df87fa8feebf66beb8ecadc8540e8599c5486c2bec3b6d26547f39d0eff09",
+  "failsWhen": "Новая делегация без oracle/acceptance/criteria не отказывает oracle_required до создания строки, либо attach ломается (гейт применяется к attach).",
+  "trigger": "oracleRefusal на новой задаче без oracle/acceptance/criteria; delegate_task с attach.",
+  "oracle": "E2 AC-2: новая задача без oracle/acceptance/criteria → oracle_required до создания строки и ребёнка; attach (taskId) исключён.",
+  "realism": "Ограничение: живой delegate_task на сервере не прогонялся (сервер не перезапускается); кейс проверяет oracleRefusal и шов delegate_task по исходнику. E2 реализована; tests/e2 3/3.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:57:00.000Z",
+  "checks": [
+    {
+      "name": "all 13 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 13
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T19:55:36.826Z",
+  "updatedAt": "2026-12-06T16:05:46.785Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:55:48.119Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:55:51.004Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.785Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7z5sz2-lso9d-1",
+      "at": "2026-12-03T19:55:48.117Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7z1nra-kacp4b"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 144,
+      "commandSha256": "eadf7c1f74a3408a7aa40bcddedae1ac4b71057e885be2e7995165b96d3fc1bc",
+      "cwd": "/tmp/e2-wrong-product",
+      "cwdRelative": "../../../../tmp/e2-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5sz2-lso9d-1/stdout.log",
+      "stderr": "docs/cases/runs/novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5sz2-lso9d-1/stderr.log",
+      "summary": "docs/cases/runs/novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5sz2-lso9d-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 13,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7z5v7p-pdz36-1",
+      "at": "2026-12-03T19:55:51.004Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7z1nra-kacp4b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 147,
+      "commandSha256": "eadf7c1f74a3408a7aa40bcddedae1ac4b71057e885be2e7995165b96d3fc1bc",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5v7p-pdz36-1/stdout.log",
+      "stderr": "docs/cases/runs/novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5v7p-pdz36-1/stderr.log",
+      "summary": "docs/cases/runs/novaya-delegatsiya-bez-tseli-otkazyvaet-oracle-required-do-s/mx7z5v7p-pdz36-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:55:48.119Z",
+    "runId": "mx7z5sz2-lso9d-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-e2.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e2-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7z1nra-kacp4b"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:55:51.004Z",
+    "command": "node docs/cases/drivers/t-live-e2.mjs",
+    "exitCode": 0,
+    "runId": "mx7z5v7p-pdz36-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7z1nra-kacp4b"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.785Z",
+    "changedFiles": [
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs"
+  }
+}

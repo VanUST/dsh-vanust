@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "id": "c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi",
+  "title": "C03: последний измеренный прогон и отпечаток, контроль отличим, отказ до запуска не заменяет",
+  "requirement": "REQ-015-C03: показан именно последний измеренный прогон и его отпечаток (сохранённая сборка, иначе отпечаток измеренных файлов при полном наборе хэшей, иначе неизвестность); контрольный красный отличим от отказа продукта; отказ до запуска не заменяет прогон; принятые доказательства и статус не меняются.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b11.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b11.mjs",
+  "steps": [],
+  "expected": "На панели State → Tests & trace в строке кейса виден именно последний измеренный прогон и его полный отпечаток; контрольный красный и отказ продукта различаются по ячейке состояния; отказ до запуска не заменяет настоящий прогон; сохранённые принятые доказательства и статус не меняются. На прежней сборке exit 1 по отсутствию матрицы, не ошибка запуска.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/package.json",
+      "sha256": "99f2a6f7adaceede436f2db7bc605938a3ca18ae15b3bd244f3ac00bd62fdd58"
+    },
+    {
+      "path": "plugins/analysis/package.json",
+      "sha256": "526767c53dc4a1c32b302f655b63b03b16cca1ccc025e0808d7ed6c2074aa367"
+    }
+  ],
+  "linkedTaskId": "task-mx8umwpl-gcqwpz",
+  "criterionId": "REQ-015-C03",
+  "coveredCriterionIds": [
+    "REQ-015-C01",
+    "REQ-015-C02",
+    "REQ-015-C03",
+    "REQ-015-C04"
+  ],
+  "reqId": "REQ-015",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+  "failsWhen": "Панель показывает не последний измеренный прогон или не его отпечаток, не отличает контрольный красный от отказа продукта, либо отказ до запуска (refused) заменяет реальный прогон в строке матрицы.",
+  "trigger": "Открыть State → Tests & trace на дереве с сохранёнными прогонами: последний отказ, контрольный красный и отказ до запуска после настоящего зелёного.",
+  "oracle": "state/req/REQ-015.md, критерий REQ-015-C03; docs/ARCHITECTURE.md:46–48, решение ARCH-COVERAGE-1",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T10:47:35.253Z: последний измеренный прогон, отпечаток и отказ до запуска — реальные состояния кейса, которые владелец видит на панели; сборка d83fa9be его воспроизводит.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T10:47:35.253Z",
+  "negativeControl": "b11-matrix-missing",
+  "revision": 4,
+  "createdAt": "2026-12-04T16:24:30.485Z",
+  "updatedAt": "2026-12-06T16:05:46.593Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T16:25:15.851Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"b11-matrix-missing\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T16:25:21.406Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.593Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/analysis/package.json"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx971zu5-l9lo8-1",
+      "at": "2026-12-04T16:25:15.850Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx8umwpl-gcqwpz"
+      },
+      "control": "b11-matrix-missing",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42564,
+      "commandSha256": "04334b34ac9fcd63b94945afdca3341524a42b46af76a0eac7767204161c856d",
+      "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        }
+      ],
+      "cwd": "/tmp/b11-wrong-product",
+      "cwdRelative": "../../../../tmp/b11-wrong-product",
+      "head": "bfecaf4702456e8c0bf117a4f802bc8a536eeb84",
+      "dirty": true,
+      "stdout": "docs/cases/runs/c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx971zu5-l9lo8-1/stdout.log",
+      "stderr": "docs/cases/runs/c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx971zu5-l9lo8-1/stderr.log",
+      "summary": "docs/cases/runs/c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx971zu5-l9lo8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 39,
+        "pass": 16,
+        "fail": 23
+      },
+      "coveredCriterionIds": [
+        "REQ-015-C01",
+        "REQ-015-C02",
+        "REQ-015-C03",
+        "REQ-015-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx972ydl-8a0sr-1",
+      "at": "2026-12-04T16:25:21.404Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx8umwpl-gcqwpz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3341,
+      "commandSha256": "04334b34ac9fcd63b94945afdca3341524a42b46af76a0eac7767204161c856d",
+      "testHash": "78b8f8b3f47ddcdfd23cda285db525a9a0e40fb3a01764fac534ef8e41f37502",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "99f2a6f7adaceede436f2db7bc605938a3ca18ae15b3bd244f3ac00bd62fdd58"
+        },
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "526767c53dc4a1c32b302f655b63b03b16cca1ccc025e0808d7ed6c2074aa367"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx972ydl-8a0sr-1/stdout.log",
+      "stderr": "docs/cases/runs/c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx972ydl-8a0sr-1/stderr.log",
+      "summary": "docs/cases/runs/c03-posledniy-izmerennyy-progon-i-otpechatok-kontrol-otlichi/mx972ydl-8a0sr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 38,
+        "pass": 38,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-015-C01",
+        "REQ-015-C02",
+        "REQ-015-C03",
+        "REQ-015-C04"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T16:25:15.851Z",
+    "runId": "mx971zu5-l9lo8-1",
+    "exitCode": 1,
+    "control": "b11-matrix-missing",
+    "command": "node docs/cases/drivers/t-live-b11.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b11-wrong-product",
+    "head": "bfecaf4702456e8c0bf117a4f802bc8a536eeb84",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx8umwpl-gcqwpz"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T16:25:21.406Z",
+    "command": "node docs/cases/drivers/t-live-b11.mjs",
+    "exitCode": 0,
+    "runId": "mx972ydl-8a0sr-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx8umwpl-gcqwpz"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.593Z",
+    "changedFiles": [
+      "plugins/project-state/package.json",
+      "plugins/analysis/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state/package.json, plugins/analysis/package.json"
+  }
+}

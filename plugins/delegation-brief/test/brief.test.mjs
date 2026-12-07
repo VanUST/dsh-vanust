@@ -7,8 +7,11 @@ Behavior: delegation_brief renders a PLANNED REQ (the status the register actual
   finished (`done`) or rejected REQ refuses feature_required and a REQ without criteria
   refuses criteria_missing; delegation_return maps a valid return and refuses
   brief_stale, return_unmapped and return_invalid; a worker session gets neither tool.
+  The brief also carries the required-output sections of the worker's preset (one owner:
+  lib/required-output.mjs) and an unknown or absent preset renders the general form.
 Fails when: the brief paraphrases a criterion, two renders differ, a refusal comes back ok, a
-  stale/unmapped return is accepted, or a worker receives the tools.
+  stale/unmapped return is accepted, a worker receives the tools, or a preset brief loses its
+  sections.
 Production path: plugins/delegation-brief/index.mjs (apply) with lib/brief.mjs, reading
   ccProjectState of @cc/dsh-project-state.
 */
@@ -195,3 +198,34 @@ test('a worker preset gets neither tool nor section', async () => {
   assert.equal(tools.size, 0)
   assert.equal(sections.length, 0)
 })
+
+test('the required output is the worker preset\'s sections; an unknown preset degrades to the general form', async () => {
+  const ctx = await harness()
+  const tool = ctx.tools.get('delegation_brief')
+  const backend = await tool.execute({ reqId: ctx.req.id, role: 'BACKEND', preset: 'backend' }, { agent: ctx.agent })
+  assert.equal(backend.ok, true, JSON.stringify(backend))
+  for (const section of ['CHANGE', 'CAUSE', 'PROOF (command·output·exit)', 'CASE (id·red·green)', 'ARCH-BLOCK', 'NOT VERIFIED']) {
+    assert.ok(backend.text.includes(`- ${section}`), section)
+  }
+  assert.doesNotMatch(backend.text, /1\. Summary — at most ten lines/)
+  const unknown = await tool.execute({ reqId: ctx.req.id, preset: 'no-such-preset' }, { agent: ctx.agent })
+  assert.match(unknown.text, /1\. Summary — at most ten lines/)
+  const absent = await tool.execute({ reqId: ctx.req.id, role: 'BACKEND' }, { agent: ctx.agent })
+  assert.match(absent.text, /1\. Summary — at most ten lines/)
+})
+
+test('delegation_return rerenders with the same preset: a preset brief returned without it is stale', async () => {
+  const ctx = await harness()
+  const brief = await ctx.tools.get('delegation_brief').execute({ reqId: ctx.req.id, preset: 'backend' }, { agent: ctx.agent })
+  const returned = {
+    status: 'done',
+    criteria: brief.criteria.map((criterion) => ({ id: criterion.id, pass: true, evidence: 'node --test: 5 passed' })),
+    questions: [],
+  }
+  const same = await ctx.tools.get('delegation_return').execute({ reqId: ctx.req.id, preset: 'backend', briefHash: brief.briefHash, returned }, { agent: ctx.agent })
+  assert.equal(same.ok, true, JSON.stringify(same))
+  const missing = await ctx.tools.get('delegation_return').execute({ reqId: ctx.req.id, briefHash: brief.briefHash, returned }, { agent: ctx.agent })
+  assert.equal(missing.ok, false)
+  assert.equal(missing.code, 'brief_stale')
+})
+

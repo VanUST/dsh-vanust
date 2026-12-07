@@ -1,190 +1,185 @@
 # @cc/dsh-project-state-panel — the Project state panel
 
-One panel with four modes over one selection, plus an **Edit** tab in every entity drawer. It is a
-LENS over files the state core already writes; it owns neither a store nor a gate, and it writes
-no file itself. The owner's TWO writes go through commands: a task status goes to the taskboard
-(`/taskboard owner-status`, because the board owns that row), and any field of a REQ, TASK or TEST
-goes to the state core (`/state`, which checks the revision, journals `origin: human` and marks
-the field as the owner's own). Nothing else in the panel writes.
+One panel over one workspace, with five modes: **Requirements**, **Plan**, **Board**,
+**Design map**, **Tests & trace**. It is a LENS: it writes no file itself. Its three
+writes are the owner's, and each goes through the service that owns the data — a requirement
+through the Analysis Record (/analysis), a task status through the taskboard (/taskboard), a
+TASK/TEST field through the state core (/state).
 
 | mode | reads | answers |
 |---|---|---|
-| Requirements | `state/views/index.json` `reqs[]`, `state/req/*.md` frontmatter | what the business asks for, its criteria, and which links are missing |
-| Board | `index.json` `tasks[]` (first paint), `state/task/*.md` on a card | where the work is, which requirement each task belongs to, which tests link it, which subagents run now |
-| Design map | `designmap/pages/*.excalidraw` through the `/designmap` command | the system map as an always-editable Excalidraw page: the editor fills the panel body, has a Full screen control, a readability Check and a Tidy/Render pair; every write is the designmap command, never the panel |
-| Tests & trace | `index.json` `tests[]` + `reqs[]` | each test's requirement and evidence, and the REQ × TASK/TEST/DECISION matrix with its gaps |
+| Requirements | docs/analysis/*.json, state/views/index.json (debt) | what each requirement is, why it exists, its status and evidence, what the owner must do |
+| Plan | state/views/plan.json (the machine plan), docs/analysis/*.json only for the expanded line's editor | what to do next, grouped by the core (no invented stages, no group rule in the panel) |
+| Board | index.json.tasks[], state/task/*.md on a card | where the work is, including "needs a new brief" |
+| Design map | designmap/pages/*.excalidraw through the page editor | the system map, always editable |
+| Tests & trace | index.json.tests[] + reqs[] | tests, their requirement and the REQ x TASK/TEST matrix |
 
-## Decisions are not a second register
+## Requirements: the analysis record is the source (DEC-PANEL-1)
 
-The panel shows **no** DEC badges, no Decisions column and no `no decision` gaps. A DECISION
-entity exists in the state core (an ADR-style record with a rationale and a named successor),
-but nothing writes it in this workflow: the decisions that explain a feature already live in
-`docs/analysis/<initiative>.json` as `decisions[]` (decision, rationale, alternatives), which is
-the durable record. Duplicating them as per-requirement DEC rows added noise without a link
-rule, so the panel does not promote the kind; the core keeps it for compatibility.
+A requirement row is built from the Analysis Record, not from the REQ mirror row:
+
+- status — unverified, proven, violated, deferred, withdrawn, superseded, shown as a word and a
+  dot; the legacy planned reads as unverified, an unknown word is shown as it is with "the status
+  is not recognized".
+- tier — must, normal, backlog (the weight).
+- source — {by: owner|agent, quote?}.
+- criteria with stable ids (AC-1, ...): explicit ids when the record has them, otherwise the
+  acceptance list by position, with "Covered / Not covered" from the evidence's
+  coveredCriterionIds.
+- the evidence OBJECT of the latest accepted or failed run: runId, build {kind, hash},
+  finishedAt, exitCode, caseId, coveredCriterionIds.
+- the deferral (reason, UTC date, owner quote) or the replacing requirement.
+- "In debt" comes from index.debt.items; the panel never recounts debt.
+
+Every row and the card answer four questions: **What it is** (text), **Why** (capability),
+**Status** (word, explanation, evidence), **What the owner needs** (one sentence derived from the
+status and the weight). The card adds Criteria, Origin (by, quote, criteria hash) and "What you
+can change".
+
+The screen keeps the version-A row: the REQ type chip, the analysis status word, the title, up
+to four criteria with ids, the task/test counters (or the "no task"/"no test" gaps) and Details,
+which opens the requirement card. The card carries the weight, origin, criteria coverage, the
+evidence object and "What the owner needs"; the row does not repeat the need, so the version-A
+look is unchanged. Filters in the same row: search (id, text, capability), **Status** (all,
+unverified, violated, proven, deferred, withdrawn, superseded), **Weight** (all, must, normal,
+backlog), **Only debt**, order (oldest first, must first, by status) and Reset. A live line says
+"Showing N of M, hidden K"; the legend explains every status and that backlog and a future
+deferral are not debt.
+
+### The owner's edits
+
+The card writes the whole requirements array through /analysis {op:"upsert", initiative,
+expectedRev, patch:{requirements}} — one compare-and-set on the revision the panel read. The
+Analysis Record service applies the same store rules as analysis_upsert and mirrors the REQ row.
+
+| edit | what is written | rule |
+|---|---|---|
+| Text | text | not empty |
+| Weight | tier | must to backlog records source.by: owner |
+| Criteria | acceptance (or explicit criteria) | a proven requirement returns to unverified, with a warning before the save |
+| Defer | status: deferred, reason, expiresAt (UTC), ownerQuote | reason, date and owner quote are required; a Must is deferred only by the owner |
+| Withdraw | status: withdrawn, ownerQuote | the owner's quote is required |
+| Replace | status: superseded, by: <requirement id>, ownerQuote | the replacement must exist in the record |
+
+proven and violated are NOT choices: only an accepted run writes them, and the /analysis command
+refuses a hand-set transition (owner_status_forbidden). The REQ mirror is never edited from the
+panel; the entity drawer of a REQ opens this card instead of an Edit tab.
+
+## Debt (CT-DEBT)
+
+Debt is not a corner counter and has no window: it is the **Only debt** filter on the
+Requirements screen, where each row carries its status, weight and deferral date. Debt is
+unverified (including the legacy planned), violated, and a deferred requirement whose date has
+passed; proven, withdrawn, superseded, rejected, tier backlog and a deferral still in the future
+are not debt. The filter's rows explain why a requirement is in debt; when the projection has no
+debt answer the panel says "not measured — the count is unknown", never 0. The session State
+badge keeps the Analysis Record's number as a plain indicator.
+
+## Plan: the screen draws the machine plan, the core owns it (ARCH-PANEL-PLAN-1)
+
+The Plan screen draws `state/views/plan.json`, written by the state core's `renderPlanJson`.
+The core owns the derivation and the panel owns none of it: the initiatives arrive in plan.md's
+order with their id, title and status, their counters, the owner's groups with their Russian
+labels and every requirement already placed in exactly one group, plus the plan-wide counters
+(confirmed, in debt, proven, unverified, violated, deferred, backlog, closed, the nearest
+deferral), the flat open-task list, the live decisions, and the drafts and auto-archive as
+separate lists that are in no total.
+
+The screen draws that file: the counters line, the group chips (totals of the rows the file lists),
+the breadcrumbs "All initiatives (N) › <initiative>", the by-stage / by-progress / by-title order,
+the initiative list with a progress bar, and the right pane of the selected initiative's
+requirement rows, "Open tasks (N)" and "Decisions (N)". A requirement belongs to exactly one group,
+and because the placement is the core's rule the panel cannot list one twice. `inDebt` null reads
+«неизвестно», never 0: the Analysis Record is not mounted and the plan does not know the debt. The
+by-activity order is gone with the derivation: the machine plan carries no per-initiative activity
+timestamp, so the screen does not invent one.
+
+A line with no loaded analysis record draws its own fields from the projection — status, weight,
+criterion count and the proof state the file measured — and says so when expanded. A line whose
+record is loaded expands into the record's inline editor, because that editor writes the record,
+and the record owns the text, the criteria and the deferral.
+
+When the file is missing, incomplete (`complete: false`, with its `problems` named) or written by
+another schema, the screen says «План не измерен» with that reason and offers the human plan
+`state/views/plan.md` (read when opened). It builds no plan of its own.
+
+## Build drift (CT-DRIFT)
+
+A LINE AND A SECTION IN THE LEFT COLUMN, not a mode: **Build: in sync**, **Build: behind (30)**
+or **Build: not measured**, then a collapsible **Build drift** section with status, count, the
+measured changes, running (run, pid, time, profile, plugin count, source) and installed (applied
+at, profile, plugin count). The corner repeats the one-word sentence beside the number of tasks
+waiting for a new brief; it is not clickable. index.json.drift carries {status, count, changes, unmeasured,
+running:{profileHash, plugins, pluginsSource, startedAt}, installed:{profileHash, plugins,
+appliedAt}}: the panel reads it and never recomputes. in-sync means both sides were measured and
+the profile and plugin versions match (count 0); behind counts measured changes only (one per
+mismatched profile plus one per added, removed or version-changed plugin) and can be partial when
+`unmeasured` is non-empty; no measurement is "not measured" with count null, because an unknown
+number is not zero.
 
 ## Loading
 
-The first paint reads **`state/views/index.json` only** and draws the requirements, the board,
-the list and the test tables from its rows. The read asks for the gateway's maximum 5 000-line page; the index is compact JSON (one line),
-so it arrives in **one** round trip (it used to be three at a 2 000-line page cap, and before
-the index rewrite one read per entity, ~430). Every later open paints the last index
-of the session from `sessionStorage` at once and replaces it with the fresh one
-(stale-while-revalidate): a cold open costs one read, a warm open costs none before the paint.
-The 5-second header counter uses the same one-page read. Opening a card fetches that one entity file for the drawer's
-body and details (criteria, scope, acceptance, result); the Design map lists and opens
-`designmap/pages` through the `/designmap` command. A legacy index whose rows carry no
-`title` falls back to reading the entity files of exactly those rows, so an old workspace shows
-its titles again instead of ids.
+The first paint reads state/views/index.json (one compact JSON line, one page) and
+state/views/coverage.json. state/views/plan.json is read once with the panel too, so opening Plan
+costs no request. The analysis records are read when the Requirements, Plan or Design map mode
+opens, in one directory listing plus one read per record (up to 40), and re-read after a
+requirement save so the record's new bytes are what the screen shows; on the Plan screen they are
+what an expanded line edits, not what the plan is.
 
-## Hiding chore tasks
+**The 5-second header counters read their own projection**, `state/views/counters.json`: the
+unfinished/active task counts, the evidence debt's count and oldest date, the requirement counters,
+the build drift and `lastSeq`. It is a few hundred bytes instead of the whole index (463 017 B and
+growing on this workspace), and it is written by the core in the same pass from the same
+derivation, so its numbers are the index's numbers. A workspace written by an older build has no
+counters.json: the badge then reads `index.json` ONCE, keeps those numbers, and keeps looking for
+counters.json on later ticks — the big file is never polled.
 
-The board subbar carries one toggle, `Hide chores (N)`, in both views (board grid and list). `N` is
-the number of chore tasks in the current requirement filter, so the control says what it would hide
-before it is pressed. Pressing it removes chore tasks from the list and from the board columns, and
-the subbar count follows the visible rows; pressing it again brings them back. The top header keeps
-the projection counts (REQ/TASK/TEST) and does not change.
-
-It is a VIEW setting only: `state/views/index.json`, `state/task/` and `.dsh/taskboard.json` are not
-written, and it is off by default, so the board looks exactly as before until the owner presses it.
-If a requirement filter leaves only chore tasks, the panel says so and offers `Show chores` instead
-of drawing an empty board. A chore is the task's `chore: true` in the index row or, for an older
-TASK, in its frontmatter — one predicate (`isChoreTask`) answers for both.
-
-## The contract it reads
-
-`state/views/index.json` is the machine contract: `schemaVersion`, `lastSeq`, `counts`,
-`reqs[].tasks/tests/decisions`, `tasks[].reqId/chore`, `tests[].reqId/evidenceRefs`. The panel
-never parses `digest.md`, `board.md` or `traceability.md`: those are the human projections. It
-reads `state/<kind>/<ID>.md` only for the fields `index.json` does not carry — title, criteria,
-body, command, authorRole, revision — through the state entity format (`plugins/project-state/lib/format.mjs`).
-
-The design map is no longer linked to requirements through `index.json` or an analysis-record
-component: since design-map v2 a page is a DRAWING, and an Analysis Record may name a page in its
-prose rather than point at a node. The panel therefore shows the map as its own mode and does not
-invent a link between a box and a REQ; the missing link it still reports is the REQ → TASK/TEST
-one from `index.json`.
+Entity files (state/<kind>/<ID>.md) are read on demand for a card; a legacy index whose rows
+have no title falls back to those files for exactly those rows.
 
 ## The owner's status control
 
-**The status badge itself is the control.** There is no second plaque repeating the state: the
-tone-coloured badge in the task list, on the board card and in the task drawer is a native
-`<select>` wearing the chip (a CSS caret, not a second element), so clicking the status opens the
-list and choosing one writes it. Native select keeps keyboard, screen-reader and touch behaviour
-without a custom menu; the click stops at the badge so the row does not open the drawer. In the
-drawer a small optional `why?` field travels with the next pick.
+**A requirement's status is always the analysis record's.** The REQ mirror's proposed/done word
+is the register's own vocabulary and is never drawn as the requirement status: the requirement
+rows, the trace matrix and the REQ drawer all resolve it through analysisRef, and a REQ whose
+record is not loaded shows no status instead of the mirror word.
 
-Choosing a status applies it to the panel's data FIRST (the badge is a controlled select, so the
-owner sees the choice on the next paint), then sends `/taskboard {op: "owner-status", id:
-<boardId>, expectedRevision, status, reason?}` — one compare-and-set against the row the panel
-just read — and a refusal puts the previous value back with its code. The write also raises
-`dsh:project-state-changed`, so the session-header counters re-read immediately instead of on
-their five-second poll, and a reload no longer repaints the cached pre-write index over live
-data. The board does the rest:
-it stops the linked children for `done`/`cancelled`, mirrors the TASK, regenerates the projections
-and writes a `waiver` event with code `owner_status_override` into `state/events.jsonl`. Then the
-panel re-reads `index.json` and paints the new status. The change overrides the lifecycle rules on
-purpose: it is the owner's door, and it is not exposed to the agent. A refusal is quoted with its
-code (`stale`, `needs_revision`, `not_found`, `no_board_row`, `command_unavailable`) in the panel's
-notice line, and a `stale` refusal triggers one re-read so the next attempt carries the new
-revision. A TASK with no `boardId` cannot be changed here (`no_board_row`); without a command
-transport the badge renders as the read-only chip.
+The task list gives the status control room: the seven columns keep their widths (status 108px,
+Task at least 160px, table at least 880px), so the needs-rebrief select cannot paint over the
+TASK id, and the cells align on their middle line. The table's own wrapper scrolls horizontally
+when the panel is narrower than the table; the page does not, so the Updated column and the
+steps hint cannot leave the window at 1280 or 1737 px. The steps sentence is the cell's
+accessible name, not a native tooltip that would paint past the edge.
 
-A task linked through a batch (`reqIds`, no `reqId`) shows **every** requirement in the card, the
-drawer, the filter and the header count; `reqId` and `reqIds` are folded by one helper
-(`requirementIdsOf`), so the four views cannot disagree.
+**The status badge itself is the control**: the tone-coloured badge in the task list, on the
+board card and in the drawer is a native select; choosing a status applies it to the panel data
+first, then sends /taskboard {op:"owner-status", id, expectedRevision, status, reason?}. A refusal
+restores the previous value with its code. The status list includes needs-rebrief, which the
+register maps to open, so the board's "Needs a new brief" column is a real state and not a fresh
+task. A TASK without boardId cannot be changed here; without a command transport the badge is the
+read-only chip. The write raises dsh:project-state-changed so the header counters re-read
+immediately.
+
+## Hiding chore tasks
+
+The board subbar carries Hide chores (N) in both views; N is the number in the current filter. It
+is a VIEW setting: no file is written and it is off by default. A chore is chore: true in the
+index row or in an older TASK's frontmatter (isChoreTask).
 
 ## What it does not do
 
-- No second write of its own: the panel's own writes are the owner's status command and the
-  state core's entity edit. The Design map mode mounts designmap's page editor, which writes
-  the page file through the `/designmap` command (`save`, `tidy-page`, `render-page`, `lint`,
-  `edit`) — the same command the agent's tools use, and the page file is its only store. The
-  header badge reads `read-only · status by owner` and the source-level check refuses any
-  other command call site.
-- No second geometry owner: the canvas is `@cc/dsh-designmap`'s `PageEditor`; the panel gives it
-  the whole body (`.ps-main-map`) and nothing else. The panel draws no node, edge or label.
-- No other edit affordance in the state modes: no drag, no palette, no label editor in
-  Requirements, Board or Tests & trace. The Design map mode is the exception by design — it is
-  the editor, with the canvas's own drag/palette/text tools and the page editor's
-  Check/Tidy/Render/Full screen controls. Gaps elsewhere are clickable to navigate to the mode
-  where the link is missing; the fix happens in the owner panel or the state core.
-- No stale banner for links: `index.json` v1 carries no stale flag, so the panel does not
-  invent one; `verify()` in the state core is the authority.
-- No History tab: v1 shows `revision`, `createdAt` and `updatedAt` from the entity frontmatter.
-  A journal-backed history is a later decision.
-
-## The task card and session navigation
-
-Opening a TASK in Board shows the concrete task the entity carries: role/owner, steps with
-progress, `scope`, `nonScope`, `acceptance` with its done marks, the linked sessions and the
-accepted result, then the body under **Objective**. A TASK written before those fields existed
-says `not recorded` instead of drawing an empty section — the panel never invents a value.
-
-**Steps are a plan and a counter, not a progress bar derived from work.** `steps` is the ordered
-list the task was created with (or edited to); `stepsDone` is an integer the task's owner writes
-with `task_update` (the Tasks panel and the agent both go through it). Nothing advances it
-automatically — a child finishing a command, a file changing or a test passing does not move the
-number. The card prints `N of M done` and lists the plan with the first N steps marked done; the
-note beside the list says where the counter comes from, so a stuck `0 of 4` reads as "nobody
-updated it", not as "no work happened". To track a task, update `stepsDone` at each step
-boundary; the register mirrors the same list and counter into `state/task/`.
-
-**Subagents** lists the sessions the TASK recorded (`sessions` in the frontmatter, written by
-the taskboard mirror from the one-child-one-task lease). Each row carries the live status:
-`running` comes from the session snapshot, otherwise the status recorded at write time. The
-**Open** button calls `uiWorkspace.openSession(sessionId)`, the shell's navigation service — a
-service that also serves a sleeping child's transcript. It is navigation, not a write: it sends
-no command and touches neither `state/` nor `.dsh/taskboard.json`. A shell without that service
-keeps the row and says `Open unavailable`.
-
-**The list carries the assignment.** Columns: Status, Task, **Role** (role + preset, or
-`inline`), Requirement, Progress, Subagents, Updated — and Updated reads as elapsed time
-(`сейчас`, `5 мин назад`, `2 ч назад`, `3 дн назад`; older than a month drops to a date), with
-the full timestamp in the cell's title. The drawer footer does the same for updated/created. The right column exists only while a card
-is open — the always-on evidence rail was removed on the owner's request, so the board gets the
-full width; a task's details open in the drawer and close with it.
-
-**A task being `active` does not mean a child is working.** The task stays active until it is
-accepted, while its child may be idle, finished or gone. The Board list therefore has a
-**Subagents** column and each card a liveness line: `N running` with a green dot, or `N idle`.
-The number comes from the same live session snapshot as the drawer, never from the task status;
-a task with no recorded session shows `—`.
-
-The frontmatter reader is the same small line parser as the state writer, extended for a list of
-maps (`acceptance`, `sessions`) and for a comma inside a quoted inline item; the panel still
-never parses `digest.md`, `board.md` or `traceability.md`.
-
-## The owner's Edit mode
-
-Every REQ, TASK and TEST drawer has an Edit tab. The form is built from the kind's schema
-(`EDIT_FIELDS` in `client.js`): text and number inputs, list textareas (one item per line), a
-status select, a checkbox for the chore mark, and the entity's own text as a large textarea. Only
-changed fields are sent, so saving never takes ownership of a field the owner left alone.
-
-Save runs `/state {"op":"edit","id":…,"expectedRevision":<the revision on screen>,"patch":{…}}`.
-The core writes the file and the panel reads it back, so the form shows what the core wrote
-rather than what the panel sent. A refusal keeps the core's code in the notice
-(`revision_conflict`, `status_invalid`, `field_not_editable`), and a stale revision re-reads the
-index so the next attempt is current.
-
-A field the owner changed carries a badge (`правит человек`) and a release action on its own row.
-Release sends the same command with `release:[field]`, which hands the field back: the next
-mirror write sets it again. The `Owned by the core` block at the bottom of the form lists the keys
-the editor will not touch — the mirror's row keys (`analysisRef`, `boardId`, `caseId`), the
-revision and the derived hashes — with one sentence saying why.
-
-## Cross-selection
-
-Selecting a requirement filters Board, Tests and the map highlight. From a task the drawer
-shows its requirement and tests; from a test it shows its requirement and evidence references;
-from a map node it shows the requirements traced to that component, and following one switches
-to Requirements with the filter set. From a task, **Open** switches to the subagent's
-conversation. The drawer is one component for every entity, with Overview and Links; Escape
-closes it and focus returns to the opener.
+- No file write of its own: the three writes above are commands; the panel never calls
+  workspaceFiles.write.
+- No second geometry owner: the Design map mode mounts @cc/dsh-designmap's page editor; the panel
+  draws no node, edge or label.
+- No second debt counter and no state/req mirror write for a requirement: the record is the
+  source, the mirror follows it.
+- No history tab; the entity's revision, createdAt and updatedAt are shown where they exist.
 
 ## Registration
 
-The package declares `dsh.client` with `external: ["@cc/dsh-designmap"]`, so the loader
-materializes designmap's exports before this bundle and the map renderer is the installed one.
-The host half is an empty row: the panel has no tool, no service and no prompt section.
+index.mjs is a host row with no tool, no provide and no inject; it exists so the profile can mount
+the client bundle declared in package.json (dsh.client). The client registers the main panel and
+the session-header State badge (PanelTrigger), which counts unfinished tasks, active tasks and
+live subagents in this chat — the first three from `state/views/counters.json`, the subagents from
+the live session list.

@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "id": "reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z",
+  "title": "Реестр документов зелёный и по-прежнему ловит пропавшую зависимость",
+  "requirement": "R-5/R5-AC-3: проверка документации не сообщает прежнюю ошибку реестра и по-прежнему замечает действительно пропавшую зависимость.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-accept-docs.mjs",
+  "runCommand": "node docs/cases/drivers/t-accept-docs.mjs",
+  "human": {
+    "what": "Независимый кейс на реестр документов",
+    "why": "Проверить §5: зелёная проверка и пропавшая зависимость",
+    "status": "в работе",
+    "fromYou": "HARNESS-REVIEW.md содержит предложения по изменению харнесса"
+  },
+  "steps": [],
+  "expected": "node scripts/check-documentation.mjs --registry-only на текущем дереве печатает documentation ok и выходит с кодом 0; на фикстурном корне (--root) с существующей зависимостью — тоже 0; после удаления файла-зависимости — код 1 и находка document_link_broken с путём docs/B.md. Exit 0.",
+  "tags": [
+    "harness-review",
+    "docs-registry"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/check-documentation.mjs",
+      "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+    },
+    {
+      "path": "plugins/project-state/",
+      "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+    }
+  ],
+  "linkedTaskId": "task-mxbowb6y-spjf2s",
+  "criterionId": "R5-AC-3",
+  "coveredCriterionIds": [
+    "R5-AC-3"
+  ],
+  "reqId": "REQ-350",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+  "purpose": "acceptance",
+  "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+  "failsWhen": "Реестр документов снова сообщает ошибку строки (пропавший документ или изменённую зависимость) на текущем дереве, либо проверка перестаёт замечать действительно удалённый файл-зависимость.",
+  "trigger": "Запуск node scripts/check-documentation.mjs --registry-only на рабочем дереве и на фикстурном корне, у которого удалён зарегистрированный файл-зависимость.",
+  "oracle": "docs/analysis/harness-review.json R5-AC-3 и HARNESS-REVIEW.md §5: проверка не сообщает прежнюю ошибку и по-прежнему замечает пропавшую зависимость.",
+  "realism": "Прежний разбор зафиксировал, что реестр ссылался на отсутствующий PLAN.md, а проверка документации этого не ловила; в базовой версии dab9b36 --registry-only падает с document_stale rules/DEPLOYMENT.md (изменённая зависимость install.sh).",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T10:52:00.000Z",
+  "checks": [
+    {
+      "name": "failed checks",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "expect-fail",
+  "revision": 7,
+  "createdAt": "2026-12-06T10:51:51.444Z",
+  "updatedAt": "2026-12-06T14:23:12.917Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T10:52:04.770Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T10:52:29.795Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T10:52:35.448Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T11:00:51.847Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T12:18:55.179Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T14:23:12.917Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxbq244j-75jh2-1",
+      "at": "2026-12-06T10:52:04.761Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 887,
+      "commandSha256": "b8b9c0e7bc7867037368404d28029ecf87bdb040326ef328ff3138eb6910a7aa",
+      "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+      "surfaceFiles": [
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "2210117efabe20c338f41e3d4286b158c390f973655e03857bda47b9ca0151ec"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq244j-75jh2-1/stdout.log",
+      "stderr": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq244j-75jh2-1/stderr.log",
+      "summary": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq244j-75jh2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbq2ndh-6a7he-1",
+      "at": "2026-12-06T10:52:29.765Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "control": "expect-fail",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 938,
+      "commandSha256": "b8b9c0e7bc7867037368404d28029ecf87bdb040326ef328ff3138eb6910a7aa",
+      "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+      "surfaceFiles": [
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "fcbf0e95022daf41cfb0dfdc76d8a9595c8161abfb0fd429c9ca9480eafe4b90"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-docs",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-wrong-docs",
+      "head": "76768ff1cf471731722450b1fca7022728de2674",
+      "dirty": false,
+      "stdout": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq2ndh-6a7he-1/stdout.log",
+      "stderr": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq2ndh-6a7he-1/stderr.log",
+      "summary": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq2ndh-6a7he-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 2,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbq2rsf-6r163-1",
+      "at": "2026-12-06T10:52:35.440Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 883,
+      "commandSha256": "b8b9c0e7bc7867037368404d28029ecf87bdb040326ef328ff3138eb6910a7aa",
+      "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+      "surfaceFiles": [
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "2210117efabe20c338f41e3d4286b158c390f973655e03857bda47b9ca0151ec"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq2rsf-6r163-1/stdout.log",
+      "stderr": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq2rsf-6r163-1/stderr.log",
+      "summary": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbq2rsf-6r163-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbqdenj-xnb3y-1",
+      "at": "2026-12-06T11:00:51.838Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1096,
+      "commandSha256": "b8b9c0e7bc7867037368404d28029ecf87bdb040326ef328ff3138eb6910a7aa",
+      "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+      "surfaceFiles": [
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "77b46a4bfb765f346cab59b0142f514312c86f2da257bbbe4675c8d02a637fec"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbqdenj-xnb3y-1/stdout.log",
+      "stderr": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbqdenj-xnb3y-1/stderr.log",
+      "summary": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbqdenj-xnb3y-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbt5smn-0mg7p-1",
+      "at": "2026-12-06T12:18:55.169Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 720,
+      "commandSha256": "b8b9c0e7bc7867037368404d28029ecf87bdb040326ef328ff3138eb6910a7aa",
+      "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+      "surfaceFiles": [
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbt5smn-0mg7p-1/stdout.log",
+      "stderr": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbt5smn-0mg7p-1/stderr.log",
+      "summary": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbt5smn-0mg7p-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxbxln2a-n00m1-1",
+      "at": "2026-12-06T14:23:12.912Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 714,
+      "commandSha256": "b8b9c0e7bc7867037368404d28029ecf87bdb040326ef328ff3138eb6910a7aa",
+      "testHash": "69df9410346b903e48bb91999ecc01fde7b6e268a25a381da70f30a17201e46e",
+      "surfaceFiles": [
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbxln2a-n00m1-1/stdout.log",
+      "stderr": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbxln2a-n00m1-1/stderr.log",
+      "summary": "docs/cases/runs/reestr-dokumentov-zelenyy-i-po-prezhnemu-lovit-propavshuyu-z/mxbxln2a-n00m1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T14:23:12.917Z",
+    "command": "node docs/cases/drivers/t-accept-docs.mjs",
+    "exitCode": 0,
+    "runId": "mxbxln2a-n00m1-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbowb6y-spjf2s"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-06T10:52:29.795Z",
+    "runId": "mxbq2ndh-6a7he-1",
+    "exitCode": 1,
+    "control": "expect-fail",
+    "command": "node docs/cases/drivers/t-accept-docs.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-wrong-docs",
+    "head": "76768ff1cf471731722450b1fca7022728de2674",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "taskId": "task-mxbowb6y-spjf2s"
+    }
+  }
+}

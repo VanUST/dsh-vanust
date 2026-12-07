@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "id": "skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily",
+  "title": "Сходимость держит адрес tailnet в строке connection профиля и не дублирует её",
+  "requirement": "R-1 (REQ-352, ARCH-PHONE-1, INV-PHONE-1): сходимость кита записывает в строку connection установленного профиля web адрес tailnet этой машины, взятый из `tailscale status --json` (Self.DNSName без завершающей точки); повторная сходимость не дублирует строку и не портит остальные настройки, а без tailscale сходимость завершается кодом 0 и оставляет профиль прежним.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pa-tailnet-row.mjs",
+  "runCommand": "node docs/cases/drivers/pa-tailnet-row.mjs",
+  "human": {
+    "what": "Сходимость кита держит адрес tailnet этой машины в строке connection установленного профиля и не дублирует её.",
+    "why": "Иначе после каждой сходимости адрес, который публикует tailscale serve, выпадает из trustedHosts и телефон получает отказ панели.",
+    "status": "измерено: 25 из 25 на текущем дереве, красный — на dab9b36",
+    "fromYou": "владелец: доступ с телефона должен переживать перезагрузки харнесса, ПК и сходимости"
+  },
+  "steps": [
+    "Драйвер собирает шим tailscale.exe на C# во временном каталоге %TEMP% (в каталоге репозитория Windows не даёт запускать свежий exe — EPERM) и ставит его первым в PATH; шим печатает {\"BackendState\":\"Running\",\"Self\":{\"DNSName\":\"host.tailnet.ts.net.\"}}",
+    "Проверки подготовки: шим собран, `tailscale status --json` в этом PATH печатает адрес шима, а PATH без шима и без каталога Tailscale даёт ENOENT",
+    "Дом A (свежая установка, строки connection нет): node scripts/kit-update.mjs --tailnet-row --home <temp> --profile web — ожидается exit 0, одна строка connection, адрес без точки, остальные строки целы",
+    "Второй такой же прогон по дому A: exit 0, строка одна, файл байт в байт прежний",
+    "Дом B (профиль с прежним адресом desktop-k5s01e5.taild9efe4.ts.net и расширением ...ctx.webStartup.trustedHosts): прогон заменяет адрес, старый адрес исчезает, остальные строки целы; второй прогон файл не меняет",
+    "Дом C: тот же вызов в PATH без tailscale — exit 0, причина названа в stderr, профиль байт в байт прежний",
+    "PA-AC-4 без перезагрузки: `tailscale serve status` опубликован на https с именем этой машины и проксирует 127.0.0.1:3080",
+    "Красный: копия дерева коммита dab9b36 (git archive в %TEMP%, байты scripts/kit-update.mjs сверены с blob), драйвер скопирован туда, тот же вызов — exit 1, строка не появляется"
+  ],
+  "expected": "На текущем дереве драйвер печатает 25 проверок, 0 провалов, exit 0: в свежем профиле появляется ровно одна строка connection с адресом host.tailnet.ts.net без точки и с расширением ...ctx.webStartup.trustedHosts; второй прогон оставляет файл байт в байт; в профиле с прежним адресом desktop-k5s01e5.taild9efe4.ts.net адрес заменён, остальные строки и настройки целы; вызов без tailscale в PATH даёт exit 0, называет причину и не меняет профиль; `tailscale serve status` публикует https://desktop-k5s01e5.taild9efe4.ts.net → 127.0.0.1:3080. На копии scripts/kit-update.mjs из dab9b36 — exit 1: прежняя версия отказывает входу `error: unknown argument: --tailnet-row`, строка не появляется и прежний адрес остаётся.",
+  "fixture": "Временный дом в %TEMP% с profiles/web/cordis.patch.yml двух форм: без строки connection и с прежним адресом desktop-k5s01e5.taild9efe4.ts.net плюс ...ctx.webStartup.trustedHosts. Шим tailscale.exe собирается драйвером на C# в отдельном каталоге %TEMP% и удаляется вместе с домами после прогона.",
+  "tags": [
+    "phone",
+    "tailnet",
+    "kit-update",
+    "REQ-352"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/kit-update.mjs",
+      "sha256": "3ed25835da92fceda1b35e06f4bd4ba3e8cb56d0fd5d05739f7b79114120d01c"
+    }
+  ],
+  "linkedTaskId": "task-mxbyvyi9-ru9ksi",
+  "criterionId": "PA-AC-1",
+  "coveredCriterionIds": [
+    "PA-AC-1",
+    "PA-AC-2",
+    "PA-AC-3",
+    "PA-AC-4"
+  ],
+  "reqId": "REQ-352",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+  "purpose": "acceptance",
+  "testHash": "9efc0e2b982fe32829b9053b3cf2a0d2ba97a2aa002cd4232a95be6843c60870",
+  "failsWhen": "Сходимость не записывает адрес tailnet в строку connection установленного профиля (или дублирует строку, или теряет остальные настройки), поэтому адрес, который публикует tailscale serve, выпадает из trustedHosts и телефон с Tailscale получает отказ панели после каждой сходимости.",
+  "trigger": "node scripts/kit-update.mjs --tailnet-row --home <временный дом> --profile web дважды подряд: на профиле без строки connection и на профиле с прежним адресом, при шиме tailscale в PATH; затем тот же вызов, когда tailscale в PATH нет.",
+  "oracle": "docs/analysis/phone-access.json: R-1, PA-AC-1..4, ARCH-PHONE-1 и INV-PHONE-1 — имя берётся из Self.DNSName без завершающей точки, строка connection ровно одна, остальные строки и ...ctx.webStartup.trustedHosts сохранены, без проверенного имени кит называет причину и оставляет профиль прежним. Ожидаемое имя задаёт сам драйвер в шиме, а не текст kit-update.mjs.",
+  "realism": "Требование владельца: доступ с телефона должен переживать сходимости кита (цитата владельца в docs/analysis/phone-access.json, R-1.source). Установленный профиль этой машины уже несёт строку connection с адресом tailnet (C:\\Users\\1\\.dsh\\profiles\\web\\cordis.patch.yml:2617), а установщик и лаунчеры вызывают тот же режим (install.ps1:151-156, scripts/dsh-wrapper.ps1:384-388, scripts/start-harness-at-login.ps1:29-30). dab9b36 — коммит до изменения: на нём драйвер падает, потому что режима ещё нет.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-06T17:45:00.000Z",
+  "checks": [
+    {
+      "name": "все 25 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 25
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 7,
+  "createdAt": "2026-12-06T17:34:55.851Z",
+  "updatedAt": "2026-12-06T19:22:26.335Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T17:35:02.844Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T17:35:19.097Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T17:35:23.902Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T17:35:53.556Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T17:36:47.763Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts/kit-update.mjs"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T19:22:26.335Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxc4gca2-tt9jp-1",
+      "at": "2026-12-06T17:35:02.838Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxbyvyi9-ru9ksi"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 589,
+      "commandSha256": "0533342fd1bd5a5f7fd152e756d1478d9a081d9820747643bf610b3c08c10a7c",
+      "testHash": "9efc0e2b982fe32829b9053b3cf2a0d2ba97a2aa002cd4232a95be6843c60870",
+      "surfaceFiles": [
+        {
+          "path": "scripts/kit-update.mjs",
+          "sha256": "edeede3ca3457f1201af1a767cbed814affc4cd0e3f070f11fad9484849612c7"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "67fab63036130265693c3459976243e95d141a06",
+      "dirty": true,
+      "stdout": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gca2-tt9jp-1/stdout.log",
+      "stderr": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gca2-tt9jp-1/stderr.log",
+      "summary": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gca2-tt9jp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 26,
+        "pass": 25,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "PA-AC-1",
+        "PA-AC-2",
+        "PA-AC-3",
+        "PA-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 25 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 25,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc4gow4-p6bbf-1",
+      "at": "2026-12-06T17:35:19.093Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxbyvyi9-ru9ksi"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 498,
+      "commandSha256": "0533342fd1bd5a5f7fd152e756d1478d9a081d9820747643bf610b3c08c10a7c",
+      "testHash": "9efc0e2b982fe32829b9053b3cf2a0d2ba97a2aa002cd4232a95be6843c60870",
+      "surfaceFiles": [
+        {
+          "path": "scripts/kit-update.mjs",
+          "sha256": "3bab96833147fb9341287af5c86e8e3424a6eee3439f80e5bf1c1db274c33ebc"
+        }
+      ],
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pa-red-dab9b36",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/pa-red-dab9b36",
+      "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gow4-p6bbf-1/stdout.log",
+      "stderr": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gow4-p6bbf-1/stderr.log",
+      "summary": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gow4-p6bbf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 25,
+        "pass": 11,
+        "fail": 14
+      },
+      "coveredCriterionIds": [
+        "PA-AC-1",
+        "PA-AC-2",
+        "PA-AC-3",
+        "PA-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 25 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 25,
+          "pass": false,
+          "reason": "11 is not >= 25"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 14,
+          "threshold": 0,
+          "pass": false,
+          "reason": "14 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc4gsj5-o9xfz-1",
+      "at": "2026-12-06T17:35:23.899Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxbyvyi9-ru9ksi"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 589,
+      "commandSha256": "0533342fd1bd5a5f7fd152e756d1478d9a081d9820747643bf610b3c08c10a7c",
+      "testHash": "9efc0e2b982fe32829b9053b3cf2a0d2ba97a2aa002cd4232a95be6843c60870",
+      "surfaceFiles": [
+        {
+          "path": "scripts/kit-update.mjs",
+          "sha256": "edeede3ca3457f1201af1a767cbed814affc4cd0e3f070f11fad9484849612c7"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "67fab63036130265693c3459976243e95d141a06",
+      "dirty": true,
+      "stdout": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gsj5-o9xfz-1/stdout.log",
+      "stderr": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gsj5-o9xfz-1/stderr.log",
+      "summary": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4gsj5-o9xfz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 25,
+        "pass": 25,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PA-AC-1",
+        "PA-AC-2",
+        "PA-AC-3",
+        "PA-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 25 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 25,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc4hfez-m0dn3-1",
+      "at": "2026-12-06T17:35:53.552Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxbyvyi9-ru9ksi"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 587,
+      "commandSha256": "0533342fd1bd5a5f7fd152e756d1478d9a081d9820747643bf610b3c08c10a7c",
+      "testHash": "9efc0e2b982fe32829b9053b3cf2a0d2ba97a2aa002cd4232a95be6843c60870",
+      "surfaceFiles": [
+        {
+          "path": "scripts/kit-update.mjs",
+          "sha256": "aa8dfd998d359a0ba7a077b3d1fc54984b55a058eddcd017930c0a9b65081f78"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "67fab63036130265693c3459976243e95d141a06",
+      "dirty": true,
+      "stdout": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4hfez-m0dn3-1/stdout.log",
+      "stderr": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4hfez-m0dn3-1/stderr.log",
+      "summary": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc4hfez-m0dn3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 25,
+        "pass": 25,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PA-AC-1",
+        "PA-AC-2",
+        "PA-AC-3",
+        "PA-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 25 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 25,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc8ag3m-pyl5b-1",
+      "at": "2026-12-06T19:22:26.333Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+        "taskId": "task-mxbyvyi9-ru9ksi"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 609,
+      "commandSha256": "0533342fd1bd5a5f7fd152e756d1478d9a081d9820747643bf610b3c08c10a7c",
+      "testHash": "9efc0e2b982fe32829b9053b3cf2a0d2ba97a2aa002cd4232a95be6843c60870",
+      "surfaceFiles": [
+        {
+          "path": "scripts/kit-update.mjs",
+          "sha256": "3ed25835da92fceda1b35e06f4bd4ba3e8cb56d0fd5d05739f7b79114120d01c"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc8ag3m-pyl5b-1/stdout.log",
+      "stderr": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc8ag3m-pyl5b-1/stderr.log",
+      "summary": "docs/cases/runs/skhodimost-derzhit-adres-tailnet-v-stroke-connection-profily/mxc8ag3m-pyl5b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 25,
+        "pass": 25,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PA-AC-1",
+        "PA-AC-2",
+        "PA-AC-3",
+        "PA-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 25 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 25,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-06T17:35:19.097Z",
+    "runId": "mxc4gow4-p6bbf-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pa-tailnet-row.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pa-red-dab9b36",
+    "head": "dab9b364b4a9d8bbe06dccc07bfffc4bad69bc6d",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxbyvyi9-ru9ksi"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-06T19:22:26.335Z",
+    "command": "node docs/cases/drivers/pa-tailnet-row.mjs",
+    "exitCode": 0,
+    "runId": "mxc8ag3m-pyl5b-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
+      "taskId": "task-mxbyvyi9-ru9ksi"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  }
+}

@@ -231,6 +231,16 @@
       "mounted": true
     },
     {
+      "id": "read-once",
+      "package": "@cc/dsh-read-once",
+      "tarballPrefix": "cc-dsh-read-once",
+      "provenance": "in-repo",
+      "source": "plugins/read-once",
+      "pack": "scripts/pack-plugin.mjs",
+      "mounted": true,
+      "note": "a repeated read of an unchanged file returns a reference line instead of the body again"
+    },
+    {
       "id": "tool-families",
       "package": "@cc/dsh-tool-families",
       "tarballPrefix": "cc-dsh-tool-families",

@@ -75,26 +75,91 @@
  *     without claiming a regression, and the requirement stays.
  */
 
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+
+const LANGUAGE_RULES = JSON.parse(readFileSync(new URL('./language-rules.json', import.meta.url), 'utf8'))
+const HUMAN_PARTS = ['what', 'why', 'status', 'fromYou']
+const HUMAN_PLACEHOLDER = /^(?:todo|tbd|n\/a|na|—|-|\.{2,})$/i
+const humanEscape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function humanExplained(text, name) {
+  return new RegExp(humanEscape(name) + '\\s*(?:\\(|—|:|\\s-\\s)', 'i').test(text)
+}
+function humanFieldProblem(human, cwd) {
+  if (human === undefined || human === null) return { ok: false, code: 'human_required', message: 'human {what, why, status, fromYou} is required for a new or changed record' }
+  if (typeof human !== 'object' || Array.isArray(human)) return { ok: false, code: 'human_invalid', message: 'human must be an object with what, why, status, fromYou' }
+  const value = {}
+  for (const part of HUMAN_PARTS) {
+    const text = typeof human[part] === 'string' ? human[part].trim() : ''
+    if (text === '' || HUMAN_PLACEHOLDER.test(text)) return { ok: false, code: 'human_placeholder', message: 'human.' + part + ' is empty or a placeholder (TODO, —, n/a)' }
+    value[part] = text
+  }
+  const all = HUMAN_PARTS.map((part) => value[part]).join(' ')
+  if (all.length > 500) return { ok: false, code: 'human_too_long', message: 'human is ' + all.length + ' characters; the limit is 500' }
+  for (const rule of LANGUAGE_RULES.rules.forbiddenSubstitutes) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.term) + '(?=\\W|$)', 'i').test(all)) return { ok: false, code: 'human_jargon', message: 'human uses "' + rule.term + '"; say "' + rule.say + '"' }
+  }
+  for (const rule of LANGUAGE_RULES.rules.internalNames) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.name) + '(?=\\W|$)', 'i').test(all) && !humanExplained(all, rule.name)) return { ok: false, code: 'human_name_unexplained', message: 'internal name "' + rule.name + '" needs its human explanation: ' + rule.fact }
+  }
+  for (const id of LANGUAGE_RULES.rules.identifiersRequiringGlossaryRow) {
+    if (all.includes(id) && !humanExplained(all, id)) return { ok: false, code: 'human_identifier_unglossed', message: 'identifier "' + id + '" needs a human explanation or a glossary row' }
+  }
+  const warnings = []
+  for (const match of all.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = match[1]
+    if (/^(?:https?:|mailto:|#)/i.test(target)) continue
+    if (!existsSync(join(cwd, target))) warnings.push({ code: 'human_link_broken', target })
+  }
+  return { ok: true, value, warnings }
+}
+
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { acceptanceOf, gateRows, isAcceptanceCase, purposeOf } from './lib/acceptance.mjs'
+import { acceptanceOf, gateRows, isAcceptanceCase, purposeOf, runVerdictOf } from './lib/acceptance.mjs'
 import { appendCaseEvent, checkCase } from './lib/journal.mjs'
 import { driftFor, fileHash, slugify, testHashOf, testHashState, textHash } from './lib/schema.mjs'
 import { normalizeChecks } from './lib/checks.mjs'
 import { gitState, recordRun, runAttempts, shellExec, spawnExec } from './lib/runner.mjs'
 import { mirrorCase } from './mirror.mjs'
 import { CLOSED, Refusal, appendAudit, deprecateCase, libraryDir, readCase, readCases, removeCaseFile, safeCaseId, writeCase } from './lib/store.mjs'
+import { runMutation } from './lib/mutation.mjs'
+import { assertPublicSurfaces } from './lib/surface.mjs'
 
 export { driftFor, slugify, safeCaseId, readCase, writeCase }
+
+/**
+ * The surface entries of a case, hashed now.
+ *
+ * A DECLARED SURFACE MUST BE HASHABLE. An unreadable path used to be stored as `sha256: ''`,
+ * which made the surface inert: the case stayed verified after the product changed. That empty
+ * hash is exactly how a stale install hid a new tree hash, so the write refuses instead.
+ */
+function surfaceEntries(paths, workspace) {
+  const entries = []
+  for (const path of Array.isArray(paths) ? paths : []) {
+    if (typeof path !== 'string' || path === '') continue
+    const sha256 = fileHash(join(workspace, path))
+    if (typeof sha256 !== 'string' || sha256 === '') {
+      throw new Refusal('SURFACE_HASH_UNAVAILABLE', `the declared surface "${path}" cannot be read in ${workspace}; an empty hash would never invalidate the case`)
+    }
+    entries.push({ path, sha256 })
+  }
+  return entries
+}
 
 export const name = 'test-cases'
 export const inject = ['tools', 'systemPrompt', 'commands']
 
 /** Tools every tester role gets: the full library, including execution and evidence. */
-export const ALL_TOOLS = ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_remove', 'case_drift']
-/** The root intake set: record a human requirement, read the library and check the gate; never claim a run. */
-export const INTAKE_TOOLS = ['case_record', 'case_list', 'case_get', 'case_drift', 'case_gate']
+export const ALL_TOOLS = ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_remove', 'case_drift', 'case_mutate']
+/**
+ * The root set: record a human requirement, read the library, check the gate, and REPAIR THE
+ * ORCHESTRATOR'S OWN RECORDS - retarget the requirement and change the purpose. Retirement
+ * (case_deprecate) is the LIBRARY OWNER'S power, not the author's: an author who can retire a case
+ * can remove the proof that judges them, so the tester keeps that verb. The author rule in
+ * case_update still refuses a foreign record (AUTHOR_ONLY), and the set never claims a run.
+ */
+export const INTAKE_TOOLS = ['case_record', 'case_update', 'case_list', 'case_get', 'case_drift', 'case_gate']
 
 /**
  * Per-preset tool policy.
@@ -225,13 +290,13 @@ function installCaseGate(ctx, { policy, tools, showSection }) {
 // map - gatherer included - gets NO case tools.
 export const DEFAULT_ROLE_TOOLS = {
   orchestrator: INTAKE_TOOLS,
-  backend: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_get', 'case_list'],
+  backend: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_get', 'case_list', 'case_mutate'],
   reviewer: ['case_get', 'case_list', 'case_run', 'case_gate', 'case_verify'],
   critic: ['case_get', 'case_list', 'case_run'],
   // The independent acceptance tester: it authors and runs cases and never edits the case it
   // judged against its own implementation. The full set minus removal: a case is superseded, not
   // deleted, and the tester is not the one who forgets evidence.
-  tester: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate'],
+  tester: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_mutate'],
   ux: ['case_record', 'case_list'],
   research: ['case_get', 'case_list'],
   docs: ['case_record', 'case_list', 'case_get'],
@@ -544,6 +609,7 @@ export function gateForTask(cwd, taskId, context = {}) {
     // P1 residual (S4): an INDEPENDENT task counts only a case whose realism an independent party
     // signed; a proof/case task does not ask for that judgement.
     ...(typeof context?.verification === 'string' && context.verification === 'independent' ? { requireRealismSignoff: true } : {}),
+    ...(context?.caseAuthorOnly === true ? { caseAuthorOnly: true } : {}),
   })
   // A hand-edited case is refused as evidence for an INDEPENDENT task (the level whose acceptance
   // rests on the library) and reported for every other question: a proof task's close must not
@@ -588,7 +654,14 @@ export function gateForTask(cwd, taskId, context = {}) {
   const blockedIds = new Set(blockers.map((blocker) => blocker?.id).filter((id) => typeof id === 'string'))
   const acceptable = evidence.map((entry) => entry?.id).filter((id) => typeof id === 'string' && !blockedIds.has(id))
   const coverage = criteria.map((criterion) => {
-    const covering = acceptable.find((caseId) => caseById.get(caseId)?.criterionId === criterion.id)
+    const covering = acceptable.find((caseId) => {
+      const record = caseById.get(caseId)
+      if (record === undefined || record === null) return false
+      // THE CASE'S OWN DECLARATION, THE SAME ONE THE ANALYSIS RECORD READS: criterionId is the
+      // primary criterion and coveredCriterionIds names the rest of a multi-criterion case.
+      const declared = Array.isArray(record.coveredCriterionIds) ? record.coveredCriterionIds.map((id) => String(id)) : []
+      return record.criterionId === criterion.id || declared.includes(criterion.id)
+    })
     return { id: criterion.id, text: criterion.text, covered: covering !== undefined, caseId: covering ?? null }
   })
   const uncovered = coverage.filter((entry) => entry.covered !== true)
@@ -600,7 +673,7 @@ export function gateForTask(cwd, taskId, context = {}) {
     verification,
     code: 'CRITERIA_UNCOVERED',
     coverage,
-    message: `not every acceptance criterion is covered by an acceptable case: ${described.join(', ')}; a case covers a criterion only when it names it (criterionId) and it is acceptable evidence (measured, independent, not stale). Record a case for each missing criterion`,
+    message: `not every acceptance criterion is covered by an acceptable case: ${described.join(', ')}; a case covers a criterion only when it names it (criterionId or coveredCriterionIds) and it is acceptable evidence (measured, independent, not stale). Record a case for each missing criterion`,
   }
 }
 
@@ -653,6 +726,7 @@ export function createTools(config = {}, env = {}) {
       authorRole: { type: 'string', description: 'The role that authored the test (orchestrator for acceptance tests, backend for implementation tests). Required: the author of an acceptance test must not be its implementer.' },
       authorPreset: { type: 'string', description: 'The preset that authors the case. An agent should OMIT it: the plugin takes the calling session\'s preset and refuses a different value (AUTHOR_IMMUTABLE). A human using the panel may name the author.' },
       purpose: { type: 'string', enum: ['acceptance', 'implementation'], description: 'acceptance (default) is evidence for closing a task; implementation is the implementer\'s own test and never closes one.' },
+      human: { type: 'object', additionalProperties: false, description: 'Human layer required on a new case: {what, why, status, fromYou}; at most 500 characters together; linted against the generated language rules.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver of test_req_required: {reason, by: "human"}; written to the state journal.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
       checks: {
         type: 'array',
@@ -682,6 +756,7 @@ export function createTools(config = {}, env = {}) {
       realismReviewedBy: { type: 'string', description: 'Who confirmed that the scenario is real (a preset id other than the author, or "human"). Required for an automated acceptance case; a self-sign-off is refused.' },
       realismReviewedAt: { type: 'string', description: 'ISO time of that confirmation, recorded with the case.' },
       criterionId: { type: 'string', description: 'The acceptance criterion this case covers (the id from the task, for example AC-1). An independent task closes only when every criterion has an acceptable case that names it.' },
+      coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'All criterion ids this case measures (CASE_SUMMARY.coveredCriterionIds). criterionId stays the first for old readers; a run refreshes this set from the driver summary.' },
       realism: { type: 'string', description: 'Required for an automated acceptance case: the source that makes the scenario real - a bug report, a user path, production-shaped data, a contract, a domain invariant.' },
     },
     output: OUTPUT,
@@ -760,6 +835,12 @@ export function createTools(config = {}, env = {}) {
       }
       const dir = dirFor(exec.agent)
       const workspace = workingDir(exec.agent)
+      const human = humanFieldProblem(args.human, workspace)
+      if (!human.ok) throw new Refusal(human.code, human.message)
+      // THE SURFACE IS PUBLIC OR THE CASE IS NOT WRITTEN (ARCH-CASE-1 / W-3). One resolver also
+      // serves the library lint; an implementation file would test a refactor detail.
+      const publicSurface = assertPublicSurfaces(surfaces, workspace)
+      if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message + ' (' + publicSurface.path + ')')
       const testHash = automated ? testHashOf({ automated, testPath: args.testPath }, workspace) : null
       const id = slugify(args.title)
       if (existsSync(join(dir, `${id}.json`))) throw new Refusal('CASE_EXISTS', `case "${id}" already exists; update it with case_update or give a different title`)
@@ -774,13 +855,15 @@ export function createTools(config = {}, env = {}) {
         source,
         automated,
         ...(automated ? { testPath: args.testPath, runCommand: args.runCommand } : { reason: args.reason }),
+        human: human.value,
         steps: Array.isArray(args.steps) ? args.steps.filter((step) => typeof step === 'string' && step !== '') : [],
         expected: args.expected.trim(),
         ...(typeof args.fixture === 'string' && args.fixture !== '' ? { fixture: args.fixture } : {}),
         tags: Array.isArray(args.tags) ? args.tags.filter((tag) => typeof tag === 'string' && tag !== '') : [],
-        surfaceFiles: (Array.isArray(args.surfaceFiles) ? args.surfaceFiles : []).filter((path) => typeof path === 'string' && path !== '').map((path) => ({ path, sha256: fileHash(join(workspace, path)) ?? '' })),
+        surfaceFiles: surfaceEntries(args.surfaceFiles, workspace),
         ...(typeof args.linkedTaskId === 'string' && args.linkedTaskId !== '' ? { linkedTaskId: args.linkedTaskId } : {}),
         ...(typeof args.criterionId === 'string' && args.criterionId.trim() !== '' ? { criterionId: args.criterionId.trim().slice(0, 40) } : {}),
+        ...(Array.isArray(args.coveredCriterionIds) && args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').length > 0 ? { coveredCriterionIds: [...new Set(args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim().slice(0, 40)))] } : {}),
         reqId,
         authorRole,
         authorPreset: caller.authorPreset,
@@ -840,6 +923,7 @@ export function createTools(config = {}, env = {}) {
   const CASE_UPDATE_PARAMS = {
       id: { type: 'string', required: true },
       expectedRevision: { type: 'number', required: true, description: 'The revision you read. A mismatch is refused.' },
+      human: { type: 'object', additionalProperties: false, description: 'Human layer required when the case already has one: {what, why, status, fromYou}; at most 500 characters; linted against the generated language rules.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
       title: { type: 'string' }, requirement: { type: 'string' }, expected: { type: 'string' },
       steps: { type: 'array', items: { type: 'string' } },
       automated: { type: 'boolean' }, testPath: { type: 'string' }, runCommand: { type: 'string' }, reason: { type: 'string' },
@@ -914,6 +998,9 @@ export function createTools(config = {}, env = {}) {
         }
       }
       const next = { ...existing }
+      const human = humanFieldProblem(args.human, workingDir(exec.agent))
+      if (!human.ok && (existing.human !== undefined || args.human !== undefined)) throw new Refusal(human.code, human.message)
+      if (human.ok) next.human = human.value
       for (const field of ['title', 'requirement', 'expected', 'testPath', 'runCommand', 'reason', 'fixture', 'failsWhen', 'trigger', 'oracle', 'realism']) {
         if (typeof args[field] === 'string') next[field] = args[field]
       }
@@ -922,7 +1009,15 @@ export function createTools(config = {}, env = {}) {
         if (next.steps.length === 0) throw new Refusal('INVALID_CASE', '`steps` must not be empty')
       }
       if (Array.isArray(args.tags)) next.tags = args.tags.filter((tag) => typeof tag === 'string')
-      if (Array.isArray(args.surfaceFiles)) next.surfaceFiles = args.surfaceFiles.filter((path) => typeof path === 'string').map((path) => ({ path, sha256: fileHash(join(workspace, path)) ?? '' }))
+      if (Array.isArray(args.coveredCriterionIds)) {
+        const covered = [...new Set(args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim().slice(0, 40)))]
+        if (covered.length > 0) next.coveredCriterionIds = covered
+      }
+      if (Array.isArray(args.surfaceFiles)) {
+        const publicSurface = assertPublicSurfaces(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
+        if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message + ' (' + publicSurface.path + ')')
+        next.surfaceFiles = surfaceEntries(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
+      }
       if (Array.isArray(args.checks)) next.checks = normalizeChecks(args.checks)
       if (typeof args.negativeControl === 'string') {
         if (args.negativeControl === '') delete next.negativeControl
@@ -1564,7 +1659,45 @@ export function createTools(config = {}, env = {}) {
     }),
   })
 
-  return { case_record: record, case_update: update, case_verify: verify, case_run: run, case_suite: suite, case_gate: gate, case_list: list, case_get: get, case_supersede: supersede, case_deprecate: deprecate, case_remove: remove, case_drift: drift }
+  const mutate = defineTool({
+    name: 'case_mutate',
+    description: 'MEASURE whether a case catches a regression: copy the workspace to a disposable directory, apply a mutation command there, run the case stored command, and record the measurement on the case. caught=true when the case failed on the mutation; caught=false when it stayed green (the case did not catch it). The working tree is untouched.',
+    parameters: {
+      id: { type: 'string', required: true },
+      expectedRevision: { type: 'number', required: true, description: 'The revision you read; the measurement is compare-and-set.' },
+      mutation: { type: 'string', required: true, description: 'Shell command that introduces the break in the disposable copy, e.g. sed -i ... or a small node script.' },
+      timeoutMs: { type: 'number', description: 'Per-command timeout in ms (default 120000).' },
+    },
+    output: OUTPUT,
+    execute: (args, exec) => guarded(async () => {
+      requireStrings(args, ['id', 'mutation'])
+      const dir = dirFor(exec.agent)
+      const workspace = workingDir(exec.agent)
+      const { record } = readCase(dir, args.id)
+      checkRevision(record, args.expectedRevision)
+      if (record.automated !== true || typeof record.runCommand !== 'string' || record.runCommand.trim() === '') {
+        throw new Refusal('NOT_AUTOMATED', 'mutation measurement needs an automated case with a stored runCommand')
+      }
+      const result = runMutation({ workspace, runCommand: record.runCommand, mutation: args.mutation, timeoutMs: Number.isInteger(args.timeoutMs) ? args.timeoutMs : 120000 })
+      if (result.applied !== true) throw new Refusal('MUTATION_FAILED', 'the mutation command failed in the disposable copy, so nothing was measured')
+      const measurement = {
+        at: new Date().toISOString(),
+        by: exec.actor === 'human' ? 'human' : 'agent',
+        mutation: args.mutation,
+        mutationExit: result.mutationExit,
+        exitCode: result.exitCode,
+        caught: result.caught === true,
+        output: String(result.output ?? '').slice(-4000),
+      }
+      record.mutations = [...(Array.isArray(record.mutations) ? record.mutations : []), measurement]
+      record.revision += 1
+      record.updatedAt = measurement.at
+      writeCase(dir, record)
+      return { ok: true, caught: measurement.caught, measurement, revision: record.revision }
+    }),
+  })
+
+  return { case_record: record, case_update: update, case_verify: verify, case_run: run, case_suite: suite, case_gate: gate, case_list: list, case_get: get, case_supersede: supersede, case_deprecate: deprecate, case_remove: remove, case_drift: drift, case_mutate: mutate }
 }
 
 /**
@@ -1768,6 +1901,17 @@ export function apply(ctx, config = {}) {
   const knownPresets = Object.keys(policy)
   const providedCases = ctx.provide('cases', {
     gateForTask: (cwd, taskId, context) => gateForTask(cwd, taskId, { ...config, knownPresets, ...(context ?? {}) }),
+    // CT-INDEPENDENCE: the analysis record's door to the ONE provenance rule. It names the exact
+    // task, case and run; the implementer is the one the caller recorded, or the taskboard's row
+    // for that task when the caller only knows the task.
+    runVerdict: (cwd, query = {}) => runVerdictOf(cwd, {
+      ...query,
+      dir: libraryDir(cwd, config),
+      knownPresets,
+      implementerPreset: typeof query.implementerPreset === 'string' && query.implementerPreset !== ''
+        ? query.implementerPreset
+        : taskPresetFor(cwd, query.taskId),
+    }),
     flushMirror: async (cwd) => { await (mirrorQueue.get(cwd) ?? Promise.resolve()) },
   })
   if (typeof ctx.effect === 'function') ctx.effect(() => providedCases)

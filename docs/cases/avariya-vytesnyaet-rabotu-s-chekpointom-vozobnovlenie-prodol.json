@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol",
+  "title": "Авария вытесняет работу с чекпоинтом, возобновление продолжает без потерь",
+  "requirement": "B6 (W-1): авария вытесняет активную работу, и вытесненная задача несёт чекпоинт (шаг, сделано, осталось); возобновление продолжает с чекпоинта без потери шагов и результата; кооперативный путь при отсутствии паузы сессии идёт через существующий шов, без обхода.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b6.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b6.mjs",
+  "steps": [
+    "Собрать временную доску: активная строка с шагами one/two/three (stepsDone 2, result), incident-строка, review-строка",
+    "Вызвать preemptActiveWork(taskboard, cwd, {chatId, parentSessionId, incidentId}) и прочитать строки",
+    "Проверить: активная строка paused с чекпоинтом, incident/review не тронуты",
+    "service.resume и проверить шаги, stepsDone, result и чекпоинт",
+    "Проверить шов: preemptActiveWork в ветке incident, нет pauseSession, pause пишет checkpoint и идёт через interruptChildren, harness-seam не изменён"
+  ],
+  "expected": "Драйвер B6: 16 из 16 проверок, exit 0; вытесненная активная строка paused с чекпоинтом {step 2/3, done, remaining, result, at}; resume сохраняет шаги, stepsDone и результат; incident и review не тронуты; на версии до B6 (b462f00) — exit 1, preemptActiveWork отсутствует.",
+  "tags": [
+    "b6",
+    "preemption",
+    "checkpoint"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "48433d263648305054cb55eb483ca0e82947feb2b9d8af4f865cfdf1a1cdeaa2"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "73d9c9e911402323b48bd9d72d0ee861499da5a88237a213f0f2e7bf9eda9546"
+    },
+    {
+      "path": "plugins/orchestrator/harness-seam.mjs",
+      "sha256": "072b15862cb8a5075a3fad2fb256c2e22d4e07473f779d81fc78e67470bd1cf4"
+    }
+  ],
+  "linkedTaskId": "task-mx7wsp3c-9qiawf",
+  "criterionId": "AC-1",
+  "reqId": "W-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "52ee3ffd82ff110c554dc5173a716b2039d99e91b79234dd677d768019848cd9",
+  "failsWhen": "Пауза не пишет чекпоинт, возобновление теряет шаги или результат, вытеснение задевает incident/review или не останавливает активную строку, либо путь идёт мимо шва (новая форма паузы или паузы сессии).",
+  "trigger": "preemptActiveWork(taskboard, cwd, {chatId, parentSessionId, incidentId}) по активной строке с шагами, затем service.resume.",
+  "oracle": "ARCH-LANE-1 и критерии B6 AC-1..AC-3: pause пишет checkpoint {step,total,done,remaining,result,at}; resume сохраняет steps/stepsDone/result и чекпоинт; preemptActiveWork вытесняет только активные не-incident строки; путь — taskboard.pause через существующий interruptChildren, без pauseSession.",
+  "realism": "B6 реализована: checkpointOf/pause/resume в taskboard, preemptActiveWork в orchestrator; тесты tests/b6/preemption.test.mjs 3/3; авария забирает полосу, вытесненная работа продолжается с чекпоинта.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T18:55:00.000Z",
+  "checks": [
+    {
+      "name": "all 16 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 16
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T18:53:25.968Z",
+  "updatedAt": "2026-12-06T16:05:46.510Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T18:53:30.144Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T18:53:32.574Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.510Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7wxoti-e594g-1",
+      "at": "2026-12-03T18:53:30.141Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7wsp3c-9qiawf"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 124,
+      "commandSha256": "3d342366837f72f5b962ddddd46ce2933b40da3938f5106df457ec33bb9d73f8",
+      "cwd": "/tmp/b6-wrong-product",
+      "cwdRelative": "../../../../tmp/b6-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol/mx7wxoti-e594g-1/stdout.log",
+      "stderr": "docs/cases/runs/avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol/mx7wxoti-e594g-1/stderr.log",
+      "summary": "docs/cases/runs/avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol/mx7wxoti-e594g-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 16 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 16,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7wxqn4-n8yyd-1",
+      "at": "2026-12-03T18:53:32.572Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7wsp3c-9qiawf"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 176,
+      "commandSha256": "3d342366837f72f5b962ddddd46ce2933b40da3938f5106df457ec33bb9d73f8",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol/mx7wxqn4-n8yyd-1/stdout.log",
+      "stderr": "docs/cases/runs/avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol/mx7wxqn4-n8yyd-1/stderr.log",
+      "summary": "docs/cases/runs/avariya-vytesnyaet-rabotu-s-chekpointom-vozobnovlenie-prodol/mx7wxqn4-n8yyd-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 16,
+        "pass": 16,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 16 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 16,
+          "threshold": 16,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T18:53:30.144Z",
+    "runId": "mx7wxoti-e594g-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b6.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b6-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7wsp3c-9qiawf"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T18:53:32.574Z",
+    "command": "node docs/cases/drivers/t-live-b6.mjs",
+    "exitCode": 0,
+    "runId": "mx7wxqn4-n8yyd-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7wsp3c-9qiawf"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.510Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
+  }
+}

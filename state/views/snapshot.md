@@ -2,16 +2,15 @@
 
 GENERATED — DO NOT EDIT.
 
-- last journal event: 2542
-- REQ: 280
-- DECISION: 0
-- TASK: 383
-- TEST: 104
+- last journal event: 7489
+- REQ: 351
+- DECISION: 4
+- TASK: 897
+- TEST: 234
+- DRIFT: unknown; unmeasured: plugins, profile
 - active agents: 0
 
 ## Tasks by status
 
-- blocked: 1
-- cancelled: 88
-- done: 293
-- review: 1
+- cancelled: 139
+- done: 758

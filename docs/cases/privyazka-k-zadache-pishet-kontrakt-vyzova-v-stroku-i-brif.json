@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "id": "privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif",
+  "title": "привязка к задаче пишет контракт вызова в строку и бриф",
+  "requirement": "delegate_task with taskId must write the call's title, objective, acceptance, scope, non-scope and constraints onto the task row, so the brief the specialist receives is the contract of this call and not the previous one; the done flag of an unchanged criterion survives the update (REQ-348).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/orchestrator/test/session-reuse.test.mjs",
+  "runCommand": "node --test plugins/orchestrator/test/session-reuse.test.mjs",
+  "human": {
+    "what": "Привязка делегации к открытой задаче пишет в строку название, цель, критерии, что можно и нельзя менять и ограничения из вызова; бриф специалиста собирается из строки.",
+    "why": "Раньше писались только статус и роль, бриф собирался из старой строки, и специалист отвечал о прошлой работе.",
+    "status": "Проверено на настоящих доске задач и оркестраторе: 13 из 13 после правки, 11 из 13 падали до неё.",
+    "fromYou": "Владелец: привязка с номером задачи выбрасывает контракт вызова, специалист получает прошлый бриф."
+  },
+  "steps": [
+    "The row TASK-SAME already holds title \"interrupted work\", the old objective and two criteria, the first marked done.",
+    "delegate_task is called with taskId and a different title, objective and criteria (one text unchanged, one new).",
+    "The test asserts the patch written by the attach branch, the row read back, and the brief text captured at sendMessage/startActivation."
+  ],
+  "expected": "The row carries the call title, objective, scope, non-scope and constraints; the unchanged criterion keeps done:true and the new one starts open; the child prompt contains the new title and objective and not the previous objective.",
+  "tags": [
+    "orchestrator",
+    "delegate_task",
+    "attach",
+    "brief"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "3ec52450fb69f1c6e9e1c01cee8c5e8cff3f0449f57eb3d5ea941bf2ec7cca58"
+    }
+  ],
+  "linkedTaskId": "task-mxc6izr2-17jnd6",
+  "criterionId": "REUSE-AC-1",
+  "coveredCriterionIds": [
+    "REUSE-AC-1",
+    "REUSE-AC-2",
+    "REUSE-AC-3"
+  ],
+  "reqId": "REQ-348",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "ab9b8135-411c-4aff-bf08-ec405e2b680d",
+  "purpose": "implementation",
+  "testHash": "ad7bcd2dc433bf75f44d7f0fd11180dbec1d04e71c169baa6c2c226b2f3d4fec",
+  "failsWhen": "The attach branch writes only status/role/preset/priority/owner to the row, so the brief is rendered from the previous title and objective and the specialist answers the previous work.",
+  "trigger": "A root calls delegate_task with taskId for a row it already opened, passing a new title, objective and acceptance criteria.",
+  "oracle": "The task row read back through taskboard.get (title, objective, acceptance with done flags) and the brief text the child receives; both come from the requirement REQ-348, not from the implementation.",
+  "realism": "Reported by the owner: a specialist re-attached to a task received the previous brief. Measured on the real taskboard and the real orchestrator in .dsh/tmp/attach-contract-proof.mjs: 11 of 13 checks failed before the fix.",
+  "revision": 5,
+  "createdAt": "2026-12-06T18:38:33.210Z",
+  "updatedAt": "2026-12-06T18:42:04.582Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T18:39:38.751Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T18:40:23.902Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Wrong-product red taken in a detached git worktree at HEAD (8014bde) with the new test copied in and the untracked plugins/orchestrator/lib helper copied in; case_run wrong-product refused because the product change is uncommitted, and case_mutate cannot symlink node_modules on this Windows host (EPERM)."
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T18:40:58.867Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T18:42:04.582Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/orchestrator/test/session-reuse.test.mjs",
+      "output": "5 tests, 5 pass, 0 fail; exit code 0 (also recorded by case_run runId mxc6rfa4-0lp0e-1)",
+      "exitCode": 0,
+      "at": "2026-12-06T18:40:23.901Z",
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "redFirst": {
+      "command": "node --test plugins/orchestrator/test/session-reuse.test.mjs",
+      "output": "✖ an attach writes the call's contract onto the row and briefs the child with it (2.831ms)\n  AssertionError [ERR_ASSERTION]: the call title is written to the row\n  + actual - expected\n  + undefined\n  - 'the new contract'\nℹ tests 5\nℹ pass 4\nℹ fail 1\nℹ exit code 1",
+      "exitCode": 1,
+      "at": "2026-12-06T18:40:23.902Z",
+      "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-attach-red-wt",
+      "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-attach-red-wt",
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxc6rfa4-0lp0e-1",
+      "at": "2026-12-06T18:39:38.747Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "ab9b8135-411c-4aff-bf08-ec405e2b680d",
+        "taskId": "task-mxc6izr2-17jnd6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 153,
+      "commandSha256": "49eafdd37b593a92096fab4cc4c41bbdedc7f301bb1889e1d9d64dad121dc789",
+      "testHash": "ad7bcd2dc433bf75f44d7f0fd11180dbec1d04e71c169baa6c2c226b2f3d4fec",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "046c2d2a4c6abf6ff15fb58e93f0e9eb64d4a85f154fde4c8113fb976344d5a0"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6rfa4-0lp0e-1/stdout.log",
+      "stderr": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6rfa4-0lp0e-1/stderr.log",
+      "summary": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6rfa4-0lp0e-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc6t541-kr7g6-1",
+      "at": "2026-12-06T18:40:58.863Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "ab9b8135-411c-4aff-bf08-ec405e2b680d",
+        "taskId": "task-mxc6izr2-17jnd6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 144,
+      "commandSha256": "49eafdd37b593a92096fab4cc4c41bbdedc7f301bb1889e1d9d64dad121dc789",
+      "testHash": "ad7bcd2dc433bf75f44d7f0fd11180dbec1d04e71c169baa6c2c226b2f3d4fec",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "0cf62d27730519cc61f61433a607df28ab5575d3fb7849be8b533caec09f0ac2"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6t541-kr7g6-1/stdout.log",
+      "stderr": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6t541-kr7g6-1/stderr.log",
+      "summary": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6t541-kr7g6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxc6ujtc-ifvak-1",
+      "at": "2026-12-06T18:42:04.579Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "ab9b8135-411c-4aff-bf08-ec405e2b680d",
+        "taskId": "task-mxc6izr2-17jnd6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 150,
+      "commandSha256": "49eafdd37b593a92096fab4cc4c41bbdedc7f301bb1889e1d9d64dad121dc789",
+      "testHash": "ad7bcd2dc433bf75f44d7f0fd11180dbec1d04e71c169baa6c2c226b2f3d4fec",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3ec52450fb69f1c6e9e1c01cee8c5e8cff3f0449f57eb3d5ea941bf2ec7cca58"
+        }
+      ],
+      "cwd": "C:\\dsh-kit",
+      "cwdRelative": ".",
+      "head": "8014bded394e17313836696a70c43a60097287be",
+      "dirty": true,
+      "stdout": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6ujtc-ifvak-1/stdout.log",
+      "stderr": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6ujtc-ifvak-1/stderr.log",
+      "summary": "docs/cases/runs/privyazka-k-zadache-pishet-kontrakt-vyzova-v-stroku-i-brif/mxc6ujtc-ifvak-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-06T18:42:04.582Z",
+    "command": "node --test plugins/orchestrator/test/session-reuse.test.mjs",
+    "exitCode": 0,
+    "runId": "mxc6ujtc-ifvak-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "ab9b8135-411c-4aff-bf08-ec405e2b680d",
+      "taskId": "task-mxc6izr2-17jnd6"
+    },
+    "cwd": "C:\\dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "command": "node --test plugins/orchestrator/test/session-reuse.test.mjs",
+    "output": "✖ an attach writes the call's contract onto the row and briefs the child with it (2.831ms)\n  AssertionError [ERR_ASSERTION]: the call title is written to the row\n  + actual - expected\n  + undefined\n  - 'the new contract'\nℹ tests 5\nℹ pass 4\nℹ fail 1\nℹ exit code 1",
+    "exitCode": 1,
+    "at": "2026-12-06T18:40:23.902Z",
+    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-attach-red-wt",
+    "cwdRelative": "../Users/1/AppData/Local/Temp/dsh-attach-red-wt",
+    "source": "manual"
+  }
+}

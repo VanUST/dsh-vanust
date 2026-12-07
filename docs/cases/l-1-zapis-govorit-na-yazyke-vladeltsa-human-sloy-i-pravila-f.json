@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f",
+  "title": "L-1: запись говорит на языке владельца — human-слой и правила формулировок",
+  "requirement": "L-1 (REQ-017): запись проекта говорит на языке владельца — запись без human-формулировки и с термином не из глоссы отвергается линтом, человеческая формулировка видна первой в панели и в плане, внутреннее имя идёт после факта, отчёт ребёнка содержит human-секцию и шаблон enforce-ится.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-language.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-language.mjs",
+  "steps": [],
+  "expected": "Один прогон драйвера: tests/b14/human.test.mjs проходит (запись без human и с термином вне глоссы отвергается, пояснённый термин проходит, старая запись читается с пометкой, human-формулировка первая, отчёт с human-секцией), scripts/emit-language-rules.mjs --check проходит; CASE_SUMMARY называет REQ-017-C01..C03; exit 0. На копии HEAD d83fa9be без human-слоя human-тест падает, exit 1.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/package.json",
+      "sha256": "e72d4b0de73f82103483bf44224f87a6345f0459feec2977c0259677b9df6d1b"
+    },
+    {
+      "path": "plugins/test-cases/package.json",
+      "sha256": "2562118ae6cf8e1b219c4a25df774eb5ff913737a908f7f40ba388de4b4a2954"
+    },
+    {
+      "path": "plugins/taskboard/package.json",
+      "sha256": "c2d038ef68ce5d24b3271c4e8a32cd6a74329f3fa974710db98a67eb22ce313a"
+    }
+  ],
+  "linkedTaskId": "task-mx98plux-8t0gg8",
+  "criterionId": "REQ-017-C01",
+  "coveredCriterionIds": [
+    "REQ-017-C01",
+    "REQ-017-C02",
+    "REQ-017-C03"
+  ],
+  "reqId": "REQ-017",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "07a62f2db07583bdb9a122f70f327f4153c904c0c1783fece374e24614bc7e81",
+  "failsWhen": "Запись проекта не говорит на языке владельца: human-формулировка отсутствует или стоит не первой, жаргон без глоссы принимается, отчёт ребёнка без human-секции не отвергается, или копии правил языка расходятся.",
+  "trigger": "Записать требование или кейс без human и с термином вне глоссы; открыть панель и план; собрать отчёт ребёнка без human-секции; проверить копии правил языка.",
+  "oracle": "state/req/REQ-017.md, критерии L-1; tests/b14/human.test.mjs; scripts/emit-language-rules.mjs --check",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T17:28:00.000Z: запись требования/кейса без human, жаргон без глоссы, отчёт ребёнка и копии правил — реальные пути, которые видит владелец; копия HEAD d83fa9be воспроизводит отказ.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T17:28:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-04T17:28:24.565Z",
+  "updatedAt": "2026-12-06T16:05:46.710Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T17:28:27.853Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T17:28:30.866Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.710Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/test-cases/package.json, plugins/taskboard/package.json"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx99c6gi-bvm5j-1",
+      "at": "2026-12-04T17:28:27.851Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx98plux-8t0gg8"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 247,
+      "commandSha256": "ef53442abef58f37676a9ca8f9a57614d6bdf71f909b3bcf3876647e3c91866e",
+      "testHash": "07a62f2db07583bdb9a122f70f327f4153c904c0c1783fece374e24614bc7e81",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "0dbbe4ba8ae3dbb4908113ebf768558dfb6e50bf0a16c1f0bc84622d92d04a47"
+        },
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "3a6d7a2c38b147189185a65e189a7fb3b17bb93ef78dd1ab6fdb774fdae022da"
+        }
+      ],
+      "cwd": "/tmp/lang-old",
+      "cwdRelative": "../../../../tmp/lang-old",
+      "head": "a4d538760ff88c6b724e160e273571aab8570620",
+      "dirty": false,
+      "stdout": "docs/cases/runs/l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f/mx99c6gi-bvm5j-1/stdout.log",
+      "stderr": "docs/cases/runs/l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f/mx99c6gi-bvm5j-1/stderr.log",
+      "summary": "docs/cases/runs/l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f/mx99c6gi-bvm5j-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 0,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "REQ-017-C01",
+        "REQ-017-C02",
+        "REQ-017-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx99c8nj-zn30l-1",
+      "at": "2026-12-04T17:28:30.865Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx98plux-8t0gg8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 382,
+      "commandSha256": "ef53442abef58f37676a9ca8f9a57614d6bdf71f909b3bcf3876647e3c91866e",
+      "testHash": "07a62f2db07583bdb9a122f70f327f4153c904c0c1783fece374e24614bc7e81",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "e72d4b0de73f82103483bf44224f87a6345f0459feec2977c0259677b9df6d1b"
+        },
+        {
+          "path": "plugins/test-cases/package.json",
+          "sha256": "2562118ae6cf8e1b219c4a25df774eb5ff913737a908f7f40ba388de4b4a2954"
+        },
+        {
+          "path": "plugins/taskboard/package.json",
+          "sha256": "c2d038ef68ce5d24b3271c4e8a32cd6a74329f3fa974710db98a67eb22ce313a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f/mx99c8nj-zn30l-1/stdout.log",
+      "stderr": "docs/cases/runs/l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f/mx99c8nj-zn30l-1/stderr.log",
+      "summary": "docs/cases/runs/l-1-zapis-govorit-na-yazyke-vladeltsa-human-sloy-i-pravila-f/mx99c8nj-zn30l-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "REQ-017-C01",
+        "REQ-017-C02",
+        "REQ-017-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T17:28:27.853Z",
+    "runId": "mx99c6gi-bvm5j-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-language.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/lang-old",
+    "head": "a4d538760ff88c6b724e160e273571aab8570620",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx98plux-8t0gg8"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T17:28:30.866Z",
+    "command": "node docs/cases/drivers/t-live-language.mjs",
+    "exitCode": 0,
+    "runId": "mx99c8nj-zn30l-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx98plux-8t0gg8"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.710Z",
+    "changedFiles": [
+      "plugins/analysis/package.json",
+      "plugins/test-cases/package.json",
+      "plugins/taskboard/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/test-cases/package.json, plugins/taskboard/package.json"
+  }
+}

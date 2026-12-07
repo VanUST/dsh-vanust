@@ -11,6 +11,8 @@ Production path: plugins/test-cases/test-cases.mjs (case_record/case_update/case
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -37,6 +39,7 @@ async function harness() {
 }
 
 const baseCase = (overrides = {}) => JSON.parse(JSON.stringify({
+  human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
   title: 'The gate refuses a closing REQ without evidence',
   requirement: 'A REQ cannot become done without a passed red→green pair',
   expected: 'analysis_upsert returns evidence_required',
@@ -122,7 +125,7 @@ test('a case with reqId and authorRole becomes one TEST with a frozen hash', asy
 test('case_update rewrites the same TEST instead of adding one', async () => {
   const { cwd, tools, exec } = await harness()
   const created = await tools.case_record.execute(baseCase(), exec)
-  const updated = await tools.case_update.execute({ id: created.case.id, expectedRevision: created.case.revision, expected: 'analysis_upsert returns evidence_required and writes nothing' }, exec)
+  const updated = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: created.case.id, expectedRevision: created.case.revision, expected: 'analysis_upsert returns evidence_required and writes nothing' }, exec)
   assert.equal(updated.ok, true, JSON.stringify(updated))
   const files = await readdir(join(cwd, 'state', 'test'))
   assert.deepEqual(files, ['TEST-001.md'])

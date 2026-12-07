@@ -52,7 +52,7 @@ export const PAGE_TOOL_SPECS = [
   },
   {
     name: 'map_lint',
-    description: 'Check how readable one page is, before and after drawing it. Returns a score (100 clean; below 60 broken), a verdict, and every finding with the ids it measured, the measured value and a `repair` you can send to map_edit unchanged: node_overlap, label_overflow (the text does not fit the shape\'s inscribed area), edge_label_on_node, edge_crosses_node, edge_crossing, node_too_close, edge_unbound, edge_without_label, node_without_label, isolated_node, duplicate_label, page_too_tall, off_canvas. A low score is a report, never a refusal: a crowded page still opens and still saves.',
+    description: 'Check how readable one page is, before and after drawing it. Returns a score (100 clean; below 60 broken), a verdict, and findings for overlapping elements, labels that do not fit, crossing arrows and other readability problems. A finding names the affected ids, a measurement and a repair hint. Send its `repair` to map_edit unchanged if it is not null. A low score is a report, never a refusal: a crowded page still opens and still saves.',
     parameters: {
       page: string('Page name to check.', true),
       severity: enums(['high', 'medium', 'low'], 'Only findings of this severity or worse.'),

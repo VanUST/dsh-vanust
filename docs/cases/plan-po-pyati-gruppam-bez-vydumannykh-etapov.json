@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-po-pyati-gruppam-bez-vydumannykh-etapov",
+  "title": "План по пяти группам без выдуманных этапов",
+  "requirement": "План группирует требования по «требует решения / отсрочено / доказано / снято и заменено / задел», без выдуманных этапов из статусов кейсов.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-panel-0178.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-panel-0178.mjs",
+  "steps": [
+    "Открыть панель 0.1.78 на 3082, режим Plan.",
+    "Проверить Long-term plan, счётчики 9 needs a decision / 1 deferred / 4 proven.",
+    "Выбрать INIT-WAVE3 и проверить группы Deferred · 1 и Needs a decision · 2, W-2/W-3.",
+    "Проверить отсутствие дублей и этапов из статусов кейсов.",
+    "Красный — named wrong implementation e2429e5: драйвер падает на фильтрах, 7/40; зелёный — 40/40."
+  ],
+  "expected": "0.1.78: план группирует по requires decision / deferred / proven / withdrawn and replaced / backlog; счётчики 9 needs a decision, 1 deferred, 4 proven; нет этапов из статусов кейсов.",
+  "tags": [
+    "b3",
+    "panel",
+    "0178",
+    "ac4"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "104f9fd48937a21529a6e4bf4668e8f2ba25e80d4bd2a78d474e33c8f2b0a544"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/analysis/analysis.mjs",
+      "sha256": "378fdac5323ba698c693d53594e34526633304df2eea8e2d8bd6cdda70754255"
+    }
+  ],
+  "linkedTaskId": "task-mx6ewmq4-crx1r7",
+  "criterionId": "AC-4",
+  "reqId": "REQ-006",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "4dbc12450b70f2492367e3dcf5721787a2e6caa5457e600a0da8ebac9b06f7e0",
+  "failsWhen": "План не группирует по пяти группам или содержит выдуманные этапы из статусов кейсов.",
+  "trigger": "Открыть Plan, прочитать счётчики и группы, выбрать INIT-WAVE3.",
+  "oracle": "Критерий B3 AC-4; решение владельца о плане: группировка «требует решения / отсрочено / доказано / снято и заменено / задел», работающая задача — атрибут строки, без выдуманных этапов.",
+  "realism": "0.1.78 — копия живого дерева и данных; отсрочки W-2/W-3; путь владельца к плану.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T21:10:00.000Z",
+  "checks": [
+    {
+      "name": "all 40 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 40
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-02T21:07:51.530Z",
+  "updatedAt": "2026-12-06T16:05:46.910Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T21:12:31.166Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T21:23:46.033Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T21:29:22.543Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.910Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/project-state/lib/views.mjs, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6mewqg-0jrk2-1",
+      "at": "2026-12-02T21:12:31.165Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79684,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6mewqg-0jrk2-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6mewqg-0jrk2-1/stderr.log",
+      "summary": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6mewqg-0jrk2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6mu6dr-8o8yz-1",
+      "at": "2026-12-02T21:23:46.032Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 42231,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-red",
+      "cwdRelative": "../../../../tmp/dsh-panel-red",
+      "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6mu6dr-8o8yz-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6mu6dr-8o8yz-1/stderr.log",
+      "summary": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6mu6dr-8o8yz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 7,
+        "fail": 5
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 40,
+          "pass": false,
+          "reason": "7 is not >= 40"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6n0l6t-kca6e-1",
+      "at": "2026-12-02T21:29:22.543Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6ewmq4-crx1r7"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 79591,
+      "commandSha256": "e91bb984b6b491fb876c972d6c682f29ef846b09fab43bd24e09749e5561bc75",
+      "cwd": "/tmp/dsh-panel-p",
+      "cwdRelative": "../../../../tmp/dsh-panel-p",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6n0l6t-kca6e-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6n0l6t-kca6e-1/stderr.log",
+      "summary": "docs/cases/runs/plan-po-pyati-gruppam-bez-vydumannykh-etapov/mx6n0l6t-kca6e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 40,
+        "pass": 40,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 40 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 40,
+          "threshold": 40,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-02T21:29:22.543Z",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "exitCode": 0,
+    "runId": "mx6n0l6t-kca6e-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    },
+    "cwd": "/tmp/dsh-panel-p",
+    "cwdRelative": "../../../../tmp/dsh-panel-p"
+  },
+  "redFirst": {
+    "at": "2026-12-02T21:23:46.033Z",
+    "runId": "mx6mu6dr-8o8yz-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-panel-0178.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/dsh-panel-red",
+    "head": "e2429e50760c8a7f2af544b11a1df67b58c01ae7",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6ewmq4-crx1r7"
+    }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.910Z",
+    "changedFiles": [
+      "plugins/project-state-panel/client.js",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/analysis/analysis.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/project-state-panel/client.js, plugins/project-state/lib/views.mjs, plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+  }
+}

@@ -31,12 +31,45 @@
 $ErrorActionPreference = 'Stop'
 
 $Kit = if ($env:DSH_KIT_DIR) { $env:DSH_KIT_DIR } else { '@KIT_DIR@' }
-$dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.npm\dsh' }
+# ONE HOME, ALWAYS THE SAME PATH. The kit names it, the harness defaults to it, and no
+# branch here may choose another one because the directory is missing: after the second
+# loss (2026-12-06 19:19:58) a missing home must be restored at this path, never replaced
+# by a fresh one elsewhere. $env:DSH_HOME stays as the explicit override for an isolated
+# run (the tests use it); it is not a fallback and is never selected by existence.
+$dshHome = if ($env:DSH_HOME) {
+  $env:DSH_HOME
+} else {
+  Join-Path $env:USERPROFILE '.dsh'
+}
+if ($dshHome.TrimEnd('\') -eq $env:USERPROFILE.TrimEnd('\')) {
+  [Console]::Error.WriteLine("dsh: DSH_HOME is the user profile ($dshHome); set it to the harness home, e.g. $env:USERPROFILE\.dsh")
+  exit 1
+}
 $port = if ($env:PORT) { [string]$env:PORT } else { '3080' }
 for ($i = 0; $i -lt $args.Count - 1; $i++) {
   if ($args[$i] -eq '--port') { $port = [string]$args[$i + 1] }
 }
 $log = Join-Path $dshHome 'kit-boot.log'
+New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
+$vault = Join-Path (Join-Path $Kit '.cache') 'session-backups'
+
+# DELETION GUARD FIRST: start it before the update step can touch anything, so the session
+# logs and the snapshots are already un-deletable while the launcher converges the kit.
+$guard = Join-Path (Join-Path $Kit 'scripts') 'session-guard.ps1'
+if ((Test-Path $guard) -and $env:DSH_KIT_GUARD -ne '0') {
+  $running = Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like '*session-guard.ps1*' -and $_.CommandLine -like ('*' + $dshHome + '*') }
+  if (-not $running) {
+    try {
+      $guardHome = '"' + $dshHome + '"'
+      $guardVault = '"' + $vault + '"'
+      Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $guard, '-DshHome', $guardHome, '-Vault', $guardVault) | Out-Null
+      Add-Content -Path $log -Value 'session-guard: started'
+    } catch {
+      Add-Content -Path $log -Value ('session-guard: failed: ' + $_.Exception.Message)
+    }
+  }
+}
 $update = Join-Path $Kit 'scripts\kit-update.mjs'
 $isWeb = ($args.Count -gt 0 -and [string]$args[0] -eq 'web')
 
@@ -336,5 +369,72 @@ if ($isWeb -and $env:DSH_KIT_BOOT -ne '0' -and (Test-Path $update)) {
 
 if ($isWeb -and $env:DSH_KIT_BOOT -ne '0') { Sync-HarnessPin }
 
-& node $entry @args
-exit $LASTEXITCODE
+# Session-store safety net and deletion guard, before the harness opens anything.
+#
+# WHY: on 2026-12-06 19:19:58 the home C:\Users\1\.dsh was recreated under the running
+# server; the chats and the snapshot folder died with it. Nothing in the harness deletes a
+# log, so the removal came from outside. Two independent controls now stand in front of it:
+#   - session-guard.ps1 holds a read handle on every log and snapshot WITHOUT delete
+#     sharing: the harness can still append, while DeleteFile and rename fail with a
+#     sharing violation for any process;
+#   - snapshots are written outside the profile, under the kit (.cache\session-backups),
+#     and check names every chat the live store lacks before the server starts.
+# Neither step may cost the launch: a failure is a line in the log, never an exit.
+if ($isWeb) {
+  # The tailnet name is machine state: refresh it on every boot, not only when the kit drifts.
+  # A reboot, a node rename or a Tailscale reinstall must not leave trustedHosts naming the old host.
+  $tailnetRow = Join-Path (Join-Path $Kit 'scripts') 'kit-update.mjs'
+  if (Test-Path $tailnetRow) {
+    try { & node $tailnetRow --tailnet-row --home $dshHome --profile web *>> $log } catch { Add-Content -Path $log -Value ('tailnet-row: skipped: ' + $_.Exception.Message) }
+  }
+  New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $Kit '.cache') | Out-Null
+  $vault = Join-Path (Join-Path $Kit '.cache') 'session-backups'
+  $sessionBackup = Join-Path (Join-Path $Kit 'scripts') 'session-backup.mjs'
+  if (Test-Path $sessionBackup) {
+    $sessionPreference = $ErrorActionPreference
+    try {
+      $ErrorActionPreference = 'Continue'
+      & node $sessionBackup restore-latest --home $dshHome --backup $vault --quiet *>> $log
+      & node $sessionBackup check --home $dshHome --backup $vault --quiet *>> $log
+      & node $sessionBackup snapshot --home $dshHome --backup $vault --quiet *>> $log
+    } catch {
+      Add-Content -Path $log -Value ("session-backup: skipped: " + $_.Exception.Message)
+    } finally {
+      $ErrorActionPreference = $sessionPreference
+    }
+  }
+  $watcher = Join-Path (Join-Path $Kit 'scripts') 'session-watch.mjs'
+  if ((Test-Path $watcher) -and $env:DSH_KIT_WATCH -ne '0') {
+    $watchRunning = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -like '*session-watch.mjs*' }
+    if (-not $watchRunning) {
+      try {
+        $nodeExe = (Get-Command node -ErrorAction Stop).Source
+        Start-Process $nodeExe -WindowStyle Hidden -ArgumentList @($watcher, '--home', ('"' + $dshHome + '"'), '--backup', ('"' + $vault + '"')) | Out-Null
+        Add-Content -Path $log -Value 'session-watch: started'
+      } catch {
+        Add-Content -Path $log -Value ('session-watch: failed: ' + $_.Exception.Message)
+      }
+    }
+  }
+}
+
+# The phone needs the one-time token line the server prints at boot. The wrapper is the
+# launcher the human actually types, so it writes the URL here; start.ps1 does the same for the
+# explicit script path. An empty file means no token, never a stale one.
+$urlFile = Join-Path $dshHome 'web-url.txt'
+Set-Content -LiteralPath $urlFile -Value '' -Encoding ascii
+# stderr from the server and its MCP children is data, not a terminating error: with
+# ErrorActionPreference=Stop and 2>&1 the first log line aborted the wrapper and killed the
+# harness (measured 2026-12-06 20:49). Keep the error action permissive and read stdout only.
+$previousAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& node $entry @args 2>> (Join-Path $dshHome 'server-stderr.log') | ForEach-Object {
+  $line = [string]$_
+  Write-Host $line
+  if ($line -match '^dsh web: (http\S+)') { Set-Content -LiteralPath $urlFile -Value $matches[1] -NoNewline -Encoding ascii }
+}
+$code = $LASTEXITCODE
+$ErrorActionPreference = $previousAction
+exit $code

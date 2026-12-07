@@ -20,16 +20,43 @@
  */
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** Lowercase hex sha256 of a file, or null when it is absent. */
+/**
+ * Lowercase hex sha256 of a file OR a directory tree, or null when it is absent.
+ *
+ * A DIRECTORY IS THE WHOLE COMPONENT (ARCH-SURFACE-1). A case names a public component as a
+ * directory when it must go stale on any change under it; a file hash on a directory returned
+ * null, so the surface was empty and the change was invisible. The tree hash is deterministic:
+ * every regular file's relative path (forward slashes) and the sha256 of its bytes, in sorted
+ * order, no timestamps or filesystem order. An empty directory hashes as the empty tree.
+ */
 export function fileHash(path) {
   try {
+    if (statSync(path).isDirectory()) return directoryHash(path)
     return createHash('sha256').update(readFileSync(path)).digest('hex')
   } catch {
     return null
   }
+}
+
+/** sha256 of one directory: `relpath\\0filehash\\n` per file, sorted; subdirectories recurse. */
+function directoryHash(dir, prefix = '') {
+  const hash = createHash('sha256')
+  const names = readdirSync(dir).sort()
+  for (const name of names) {
+    const full = join(dir, name)
+    const rel = prefix === '' ? name : `${prefix}/${name}`
+    let stat
+    try { stat = statSync(full) } catch { continue }
+    if (stat.isDirectory()) {
+      hash.update(`${rel}/\0${directoryHash(full, rel)}\n`)
+    } else if (stat.isFile()) {
+      hash.update(`${rel}\0${createHash('sha256').update(readFileSync(full)).digest('hex')}\n`)
+    }
+  }
+  return hash.digest('hex')
 }
 
 /**

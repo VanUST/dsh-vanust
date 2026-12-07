@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa",
+  "title": "Один прогон покрывает NFR-4: потеря C1, перезапуск и два писателя",
+  "requirement": "Один прогон покрывает NFR-4: обрыв процесса не теряет подтверждённую строку (сценарий C1), перезапуск восстанавливает открытые и не восстанавливает закрытые, одновременные писатели не теряют подтверждённую строку.",
+  "kind": "regression",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b4/nfr4-batch.test.mjs",
+  "runCommand": "node --test tests/b4/nfr4-batch.test.mjs",
+  "steps": [],
+  "expected": "Один прогон: C1-воспроизведения печатают NOT REPRODUCED (в экспорте victimInExport:true и гейт exit 0; проекция равна журналу и в момент kill, и после перезапуска); перезапуск сохраняет открытые строки и не воскрешает закрытую; два одновременных писателя и kill -9 не теряют ни одной подтверждённой строки (HELD). CASE_SUMMARY несёт coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+  "tags": [
+    "b4",
+    "batch"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b4/nfr4-batch.test.mjs",
+      "sha256": "75353ef24deab12a8a4eb78e7aa75417b6a1a31597f8643cddf286e9a480770b"
+    },
+    {
+      "path": "tests/b4/harness.mjs",
+      "sha256": "5469be4c56eebe6a2a65dafee5e43e36feb9777fc0c115e9d29c47895124b470"
+    },
+    {
+      "path": "reports/c1/repro-export-loss.mjs",
+      "sha256": "76900de9c1b87816883ea333a55f07d02072805a47f0958cd19b1cf29e7f2979"
+    },
+    {
+      "path": "reports/c1/repro-panel-projection.mjs",
+      "sha256": "e0d916697ba67fa9b841b9646ff6c2b43045a1bd690e658146e349b8e8cacf13"
+    },
+    {
+      "path": "reports/c1/held-crash-concurrency.mjs",
+      "sha256": "a6c7e90eb76583fa12df6219ef7da4c254ec39fd404d6e2e1285889d2936ea38"
+    },
+    {
+      "path": "reports/c1/flood-writer.mjs",
+      "sha256": "e2d737571ff2bdb85df8898ecc4a671b25591acf5f9f4f2800d142cc38065f86"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    },
+    {
+      "path": "plugins/taskboard/lib/store.mjs",
+      "sha256": "1fe011fcc76064a5e4a1c70893a6829bc42083e549c37568aed76c3a2833b40b"
+    }
+  ],
+  "linkedTaskId": "task-mx6c55yv-xahiw6",
+  "criterionId": "AC-1",
+  "reqId": "REQ-004",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "75353ef24deab12a8a4eb78e7aa75417b6a1a31597f8643cddf286e9a480770b",
+  "failsWhen": "C1-потеря подтверждённой строки воспроизводится (проекция/экспорт отстают от журнала), перезапуск теряет открытую строку или воскрешает закрытую, либо одновременные писатели теряют подтверждённую строку.",
+  "trigger": "Один `node --test tests/b4/nfr4-batch.test.mjs`, исполняющий оба C1-воспроизведения, проверку перезапуска и held-crash-concurrency; затем закрытие B4 с resultRuns = [{caseId, runId, coveredCriterionIds:[\"AC-1\",\"AC-2\",\"AC-3\"]}].",
+  "oracle": "Подтверждённое ARCH-STATUS-1/CT-RESTORE и воспроизведение C1: NFR-4 AC-1 (обрыв не теряет строку), AC-2 (перезапуск открытых, не закрытых), AC-3 (одновременные писатели).",
+  "realism": "Воспроизведения C1 на копии прошлой версии, путь доски и панели: repro-export-loss.mjs, repro-panel-projection.mjs и held-crash-concurrency.mjs на одноразовой копии продукта.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T19:34:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-02T19:33:15.017Z",
+  "updatedAt": "2026-12-06T16:05:46.839Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T19:33:21.314Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T19:33:30.563Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.839Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: reports/c1/repro-export-loss.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/held-crash-concurrency.mjs, reports/c1/flood-writer.mjs, plugins/taskboard/taskboard.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6ix0lm-opwe7-1",
+      "at": "2026-12-02T19:33:21.312Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3466,
+      "commandSha256": "71983acc80a0d97c2502cbaea9f9d253a7a8e0a7f52a1c63188cb3cc05127f13",
+      "cwd": "/tmp/b4-wrong-product",
+      "cwdRelative": "../../../../tmp/b4-wrong-product",
+      "head": "f14de16e08f021585779067207abf1fa32276e4e",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix0lm-opwe7-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix0lm-opwe7-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix0lm-opwe7-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ix512-s3e36-1",
+      "at": "2026-12-02T19:33:30.561Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6c55yv-xahiw6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 6974,
+      "commandSha256": "71983acc80a0d97c2502cbaea9f9d253a7a8e0a7f52a1c63188cb3cc05127f13",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix512-s3e36-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix512-s3e36-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix512-s3e36-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "criteriaCovered": 3,
+        "checks": 4
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/odin-progon-pokryvaet-nfr-4-poterya-c1-perezapusk-i-dva-pisa/mx6ix512-s3e36-1/nfr4-batch.json",
+          "sha256": "cc38bae3b48f4ccf9a7a4421b305c498115c16f4e3083acfddb05b99aa8d2b9b",
+          "bytes": 3136
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T19:33:21.314Z",
+    "runId": "mx6ix0lm-opwe7-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b4/nfr4-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b4-wrong-product",
+    "head": "f14de16e08f021585779067207abf1fa32276e4e",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:33:30.563Z",
+    "command": "node --test tests/b4/nfr4-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6ix512-s3e36-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6c55yv-xahiw6"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.839Z",
+    "changedFiles": [
+      "reports/c1/repro-export-loss.mjs",
+      "reports/c1/repro-panel-projection.mjs",
+      "reports/c1/held-crash-concurrency.mjs",
+      "reports/c1/flood-writer.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: reports/c1/repro-export-loss.mjs, reports/c1/repro-panel-projection.mjs, reports/c1/held-crash-concurrency.mjs, reports/c1/flood-writer.mjs, plugins/taskboard/taskboard.mjs"
+  }
+}

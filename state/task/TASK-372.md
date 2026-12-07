@@ -2,10 +2,10 @@
 id: TASK-372
 kind: task
 title: "Задержка отправки и размер контекста: есть ли связь"
-status: blocked
-revision: 4
+status: cancelled
+revision: 9
 createdAt: 2026-11-27T17:15:02.612Z
-updatedAt: 2026-11-27T17:17:58.568Z
+updatedAt: 2026-11-29T10:45:09.988Z
 boardId: task-mwz8rwwt-rxsapw
 chore: true
 choreReason: "Измерение по вопросу владельца: почему отправка сообщения в длинной сессии занимает секунды, а в короткой нет."

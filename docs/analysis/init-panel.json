@@ -1,0 +1,726 @@
+{
+  "schemaVersion": 1,
+  "id": "init-panel",
+  "rev": 20,
+  "status": "ready",
+  "createdAt": "2026-12-02T17:40:46.899Z",
+  "updatedAt": "2026-12-05T20:25:37.059Z",
+  "updatedBy": "agent",
+  "title": "INIT-PANEL: панель состояния показывает требования, долг, план и расхождение по новой модели",
+  "requestedSolution": "Переделать панель состояния по проекту reports/panel-review-2026-12-02.md и решениям владельца: экран требований по записи анализа с четырьмя ответами; правка через сервис записи анализа; долг с причиной и сроком; план по статусу и долгу; отдельный раздел расхождения; неизвестное как неизвестное; подписи английские, содержание на языке автора.",
+  "businessOutcome": {
+    "problem": "Панель показывает строки зеркала REQ вместо требований записи анализа: статус, вес, происхождение, критерии с id и доказательство не видны, форма правит state/req/*.md, долг подписан старым словарём, расхождения нет, а план выдумывает шесть этапов и складывает отсроченное и снятое в «не начато».",
+    "outcome": "Владелец видит по каждому требованию четыре ответа (что, зачем, статус, что нужно от него), правит текст, критерии, вес и отсрочку через запись анализа, видит долг с причиной и сроком, план по статусу и долгу и расхождение сборки отдельным разделом.",
+    "successMetrics": [
+      "доля требований, у которых на экране есть статус, вес, происхождение и доказательство",
+      "число правок из панели, которые не дошли до записи анализа (цель 0)",
+      "число элементов долга на экране без причины и срока (цель 0)"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-PANEL",
+        "name": "Панель по строке зеркала",
+        "actors": [
+          "плагин project-state-panel"
+        ],
+        "steps": [
+          "панель читает index.json и state/req/*.md",
+          "показывает статус строки REQ вместо статуса требования",
+          "форма правит state/req/*.md"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-PANEL-T",
+        "name": "Панель по записи анализа",
+        "actors": [
+          "плагин project-state-panel",
+          "плагин analysis",
+          "ядро состояния"
+        ],
+        "steps": [
+          "панель читает только проекции",
+          "показывает статус, вес, происхождение, критерии и доказательство из записи анализа",
+          "правит требование через сервис записи анализа",
+          "план группирует по статусу и долгу, расхождение — отдельный раздел"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "P-1",
+      "kind": "BR",
+      "text": "Владелец видит по требованию статус из записи анализа, вес, происхождение, критерии с id и доказательство и правит требование через запись анализа, а не через зеркало реестра.",
+      "acceptance": [
+        "строка и карточка требования показывают status, tier, source, критерии с id и доказательство из записи анализа",
+        "правка текста, критериев и веса сохраняется в записи анализа и видна после перезагрузки",
+        "попытка выставить proven или violated руками недоступна или отклоняется"
+      ],
+      "status": "proven",
+      "capability": "владелец управляет требованиями из панели, и панель с записью анализа говорят одно и то же",
+      "build": {
+        "kind": "tree",
+        "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+      },
+      "provenAt": "2026-12-03T18:34:29.743Z",
+      "criteriaHash": "ec8bcb4733ecbd3b9e4b4f4394ac2ecd6fd584ad6f8c8ca5faa143c000f347ee"
+    },
+    {
+      "id": "P-2",
+      "kind": "FR",
+      "text": "Долг и план объясняют, почему требование в долге и до какого срока, что нужно от владельца; план группирует по статусу и долгу без выдуманных этапов.",
+      "acceptance": [
+        "элемент долга несёт статус, вес и срок отсрочки; виден ближайший срок",
+        "план группирует по «требует решения», «отсрочено», «доказано», «снято и заменено», «задел»; работа — атрибут строки",
+        "отсроченное и снятое не показываются как неначатые"
+      ],
+      "status": "proven",
+      "capability": "владелец понимает, что делать дальше, не читая код и файлы записей",
+      "build": {
+        "kind": "tree",
+        "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+      },
+      "provenAt": "2026-12-03T18:34:29.743Z",
+      "criteriaHash": "54a1f02c4fb379e9947355bb629e8e091c0193e51851c79496321f0f4698a9ed"
+    },
+    {
+      "id": "P-3",
+      "kind": "FR",
+      "text": "Владелец видит расхождение работающей сборки с установкой отдельным разделом и словом в шапке, а неизвестное показано как неизвестное, не как ноль.",
+      "acceptance": [
+        "раздел показывает status, count, changes, running и installed",
+        "в шапке слово «совпадает», «отстаёт» или «не измерено» совпадает с разделом",
+        "при отсутствии данных — «не измерено» и null, а не 0"
+      ],
+      "status": "proven",
+      "capability": "владелец видит, на какой сборке работает сервер, до того как поверит доказательству",
+      "build": {
+        "kind": "tree",
+        "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+      },
+      "provenAt": "2026-12-03T18:34:29.743Z",
+      "criteriaHash": "27c97c40e9a6aa14016f774caf52459916221db32afbca624be5010b7b8e09aa"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-PANEL",
+        "name": "Панель состояния",
+        "responsibility": "показывает требования, план, доску и расхождение; правит требование через сервис записи анализа",
+        "owner": "плагин project-state-panel (кит)",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ANALYSIS",
+        "name": "Запись анализа",
+        "responsibility": "требования, статусы, критерии, доказательство и долг",
+        "owner": "плагин analysis (кит)",
+        "owns": [
+          "D-ANALYSIS"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-STATE",
+        "name": "Ядро состояния",
+        "responsibility": "проекции index.json, snapshot.md, plan.md, board.md",
+        "owner": "ядро состояния (кит)",
+        "owns": [
+          "D-VIEWS"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-ANALYSIS",
+      "name": "Записи анализа",
+      "owner": "плагин analysis",
+      "ownerComponentId": "C-ANALYSIS",
+      "description": "docs/analysis/<initiative>.json: требования, критерии, доказательство"
+    },
+    {
+      "id": "D-VIEWS",
+      "name": "Проекции состояния",
+      "owner": "ядро состояния",
+      "ownerComponentId": "C-STATE",
+      "description": "state/views/: index.json, snapshot.md, plan.md, board.md — единственный вход панели"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-REQUIREMENT",
+      "name": "Контракт требования и задачи",
+      "between": [
+        "C-ANALYSIS",
+        "C-PANEL"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "панель становится вызывающим сервиса записи анализа; писатель требования остаётся один — сервис записи анализа"
+    },
+    {
+      "id": "CT-DEBT",
+      "name": "Контракт долга доказательств",
+      "between": [
+        "C-STATE",
+        "C-PANEL"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "элемент долга в проекции несёт status, tier и expiresAt, а сама проекция — nextExpiry"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-P1",
+      "text": "Панель не пишет зеркало REQ и не пересчитывает долг: число и состав долга даёт запись анализа, панель читает проекцию.",
+      "scope": "panel, analysis"
+    },
+    {
+      "id": "INV-P2",
+      "text": "Неизвестное показывается как неизвестное, а не как ноль: пустая проекция и отсутствие измерения — отдельные состояния.",
+      "scope": "panel"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-PANEL-1",
+      "decision": "Панель читает только проекции и правит требование только через сервис записи анализа; писатель требования остаётся один, зеркало REQ руками не правится.",
+      "rationale": "корень «странных состояний» — панель строила экран из строки зеркала и писала зеркало; источник и вид расходятся.",
+      "alternatives": [
+        "править state/req/*.md и ждать следующего analysis_upsert — отвергнуто: правка не доходит до источника и два текста расходятся"
+      ]
+    },
+    {
+      "id": "DEC-PANEL-2",
+      "decision": "Решения владельца 2026-12-02: расхождение — отдельный раздел плюс слово в шапке; проекция долга расширяется status/tier/expiresAt/nextExpiry; владелец правит текст, критерии (правка критериев возвращает в unverified), вес, отсрочку (причина, срок, цитата), снятие и замену, а proven/violated ставит только прогон; план группируется по статусу и долгу без выдуманных этапов, работа — атрибут строки; подписи интерфейса английские, содержание — на любом языке.",
+      "rationale": "это пять ответов владельца на чекпоинт проекта панели; дизайн — reports/panel-review-2026-12-02.md, прототип — reports/panel-prototype.html.",
+      "alternatives": [
+        "оставить английские подписи — отвергнуто владельцем",
+        "перевести содержание требований — не требуется: содержание на языке автора"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "трогает панель, проекцию долга и путь правки через запись анализа",
+      "меняет то, что владелец видит и чем управляет",
+      "вводит вызов сервиса записи анализа из панели"
+    ]
+  },
+  "designRef": null,
+  "goalId": "goal-d1cf24fa-7578-45d5-aa56-569a5a167e3c",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "P-1",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [
+        "D-ANALYSIS",
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6ewmq4-crx1r7",
+          "role": "BACKEND",
+          "at": "2026-12-02T17:41:12.010Z",
+          "evidence": [
+            {
+              "runId": "mx6m42lr-npgkc-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:04:05.699Z",
+              "exitCode": 0,
+              "caseId": "panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx6mwxdx-oq8uv-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:26:31.993Z",
+              "exitCode": 0,
+              "caseId": "pravka-trebovaniya-cherez-kartochku-vidna-posle-perezagruzki",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx6myrkd-s6riq-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:27:57.534Z",
+              "exitCode": 0,
+              "caseId": "element-dolga-neset-status-ves-srok-i-nextexpiry",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6h670m-eoxyjt",
+          "role": "BACKEND",
+          "at": "2026-12-02T18:44:52.446Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6i0aqf-0hhbr6",
+          "role": "BACKEND",
+          "at": "2026-12-02T19:08:53.339Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6ib2i7-r2skqt",
+          "role": "BACKEND",
+          "at": "2026-12-02T19:16:26.713Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:35:51.895Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7vqnqw-k272zw",
+          "role": "TESTER",
+          "at": "2026-12-03T18:20:08.565Z",
+          "evidence": [
+            {
+              "runId": "mx7w7gqw-e277z-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-03T18:34:29.743Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxauemd5-jetqht",
+          "role": "TESTER",
+          "at": "2026-12-05T20:06:10.516Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxav3jor-iyb85g",
+          "role": "TESTER",
+          "at": "2026-12-05T20:25:37.059Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "P-2",
+      "processId": "P-PANEL-T",
+      "componentId": "C-STATE",
+      "contractIds": [
+        "CT-DEBT"
+      ],
+      "dataIds": [
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6ewmq4-crx1r7",
+          "role": "BACKEND",
+          "at": "2026-12-02T17:41:12.010Z",
+          "evidence": [
+            {
+              "runId": "mx6m42lr-npgkc-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:04:05.699Z",
+              "exitCode": 0,
+              "caseId": "panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx6mwxdx-oq8uv-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:26:31.993Z",
+              "exitCode": 0,
+              "caseId": "pravka-trebovaniya-cherez-kartochku-vidna-posle-perezagruzki",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx6myrkd-s6riq-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:27:57.534Z",
+              "exitCode": 0,
+              "caseId": "element-dolga-neset-status-ves-srok-i-nextexpiry",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6h670m-eoxyjt",
+          "role": "BACKEND",
+          "at": "2026-12-02T18:44:52.446Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6i0aqf-0hhbr6",
+          "role": "BACKEND",
+          "at": "2026-12-02T19:08:53.339Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6ib2i7-r2skqt",
+          "role": "BACKEND",
+          "at": "2026-12-02T19:16:26.713Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:35:51.895Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7vqnqw-k272zw",
+          "role": "TESTER",
+          "at": "2026-12-03T18:20:08.565Z",
+          "evidence": [
+            {
+              "runId": "mx7w7gqw-e277z-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-03T18:34:29.743Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxauemd5-jetqht",
+          "role": "TESTER",
+          "at": "2026-12-05T20:06:10.516Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxav3jor-iyb85g",
+          "role": "TESTER",
+          "at": "2026-12-05T20:25:37.059Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "P-3",
+      "processId": "P-PANEL-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx6ewmq4-crx1r7",
+          "role": "BACKEND",
+          "at": "2026-12-02T17:41:12.010Z",
+          "evidence": [
+            {
+              "runId": "mx6m42lr-npgkc-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:04:05.699Z",
+              "exitCode": 0,
+              "caseId": "panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mx6mwxdx-oq8uv-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:26:31.993Z",
+              "exitCode": 0,
+              "caseId": "pravka-trebovaniya-cherez-kartochku-vidna-posle-perezagruzki",
+              "coveredCriterionIds": [
+                "AC-2"
+              ]
+            },
+            {
+              "runId": "mx6myrkd-s6riq-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-02T21:27:57.534Z",
+              "exitCode": 0,
+              "caseId": "element-dolga-neset-status-ves-srok-i-nextexpiry",
+              "coveredCriterionIds": [
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx6h670m-eoxyjt",
+          "role": "BACKEND",
+          "at": "2026-12-02T18:44:52.446Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx6fz7bd-eb1zsd",
+          "role": "TESTER",
+          "at": "2026-12-02T19:35:51.895Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx7vqnqw-k272zw",
+          "role": "TESTER",
+          "at": "2026-12-03T18:20:08.565Z",
+          "evidence": [
+            {
+              "runId": "mx7w7gqw-e277z-1",
+              "build": {
+                "kind": "tree",
+                "hash": "5669dcce2b69f05969c3cc60d4fb8765d449a5286d7fdb6ad7805464e7934419"
+              },
+              "finishedAt": "2026-12-03T18:34:29.743Z",
+              "exitCode": 0,
+              "caseId": "odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxauemd5-jetqht",
+          "role": "TESTER",
+          "at": "2026-12-05T20:06:10.516Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "27c59e8c99906becfb929d933e1be929e35c05554ac74eef132cc7b0f197d389",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T17:40:46.899Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T17:41:12.010Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6ewmq4-crx1r7 -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T18:44:52.446Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6h670m-eoxyjt -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T18:51:17.340Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6h670m-eoxyjt -> P-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T19:08:53.339Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6i0aqf-0hhbr6 -> P-1, P-2"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T19:16:26.713Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6ib2i7-r2skqt -> P-1, P-2"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-02T19:35:51.895Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-02T19:54:21.843Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6ewmq4-crx1r7 -> P-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-02T20:02:19.515Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6ewmq4-crx1r7 -> P-1, P-2"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-02T20:19:53.643Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6ewmq4-crx1r7 -> P-1, P-2"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-02T20:36:39.071Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-02T20:53:21.973Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-02T21:05:56.423Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx6fz7bd-eb1zsd -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-02T21:32:40.167Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m42lr-npgkc-1 -> P-1, pravka-trebovaniya-cherez-kartochku-vidna-posle-perezagruzki/mx6mwxdx-oq8uv-1 -> P-1, element-dolga-neset-status-ves-srok-i-nextexpiry/mx6myrkd-s6riq-1 -> P-1, panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m42lr-npgkc-1 -> P-2, pravka-trebovaniya-cherez-kartochku-vidna-posle-perezagruzki/mx6mwxdx-oq8uv-1 -> P-2, element-dolga-neset-status-ves-srok-i-nextexpiry/mx6myrkd-s6riq-1 -> P-2, panel-0-1-78-filtry-plan-po-gruppam-i-raskhozhdenie-izmereny/mx6m42lr-npgkc-1 -> P-3, pravka-trebovaniya-cherez-kartochku-vidna-posle-perezagruzki/mx6mwxdx-oq8uv-1 -> P-3, element-dolga-neset-status-ves-srok-i-nextexpiry/mx6myrkd-s6riq-1 -> P-3"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-03T18:20:08.565Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7vqnqw-k272zw -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-03T18:30:19.086Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx7vqnqw-k272zw -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-03T18:47:40.499Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-1, odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-2, odin-progon-paneli-pokryvaet-kriterii-p-1-p-2-p-3-ac-1-ac-3/mx7w7gqw-e277z-1 -> P-3; proven: init-panel/P-1, init-panel/P-2, init-panel/P-3"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-05T20:06:10.516Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxauemd5-jetqht -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-05T20:14:23.487Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxauemd5-jetqht -> P-1, P-2, P-3"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-05T20:25:37.059Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxav3jor-iyb85g -> P-1, P-2"
+    }
+  ]
+}

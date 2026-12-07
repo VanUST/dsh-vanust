@@ -5,10 +5,21 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
+Дата проверки: 2026-12-06
+
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
-`docs/TERMINOLOGY.md` (the words a report must use). The rest of `docs/` owns one contract each
-(see §2.3).
+`docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
+`docs/TERMINOLOGY.md` (the words a report must use). `docs/` holds this GUIDE, ARCHITECTURE and
+TERMINOLOGY, plus `docs/INDEX.md`, the registry that lists every live document with its type,
+owner and review date; registered domain documents are allowed and listed there (see §2.3).
+
+Where the work stands: the panel's **Plan** tab groups the requirements of the analysis records by
+the owner's next action — needs a decision, deferred, proven, withdrawn or replaced, backlog — and
+shows a working task as an attribute of its requirement row. It reads no generated plan view and
+invents no stage; the requirement rows come from `docs/analysis/*.json`, the debt flag from
+`state/views/index.json`. `state/views/plan.md` remains a generated human projection of the journal
+(initiatives and open tasks), regenerated with the other views and never edited by hand.
 
 ## 1. What dsh-kit is
 
@@ -19,7 +30,7 @@ the kit's own, no database, and no build step. The artefacts are:
 
 - `profile/cordis.patch.yml` — the profile patch: host rows, one `preset-*` declaration per role, the
   tool-family allow lists and budgets, the model routes.
-- `plugins/inventory.json` — the single source of truth for which plugins ship: 29 plugins; the
+- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins; the
   mounted profile rows are 36 (some kit rows mount two plugins, some are host rows).
 - `plugins/cc-dsh-*.tgz` — the packed tarballs the profile installs. One per package, latest version.
 - `rules/DEPLOYMENT.md` — the procedure the operator follows; `make verify` reads it.
@@ -42,9 +53,12 @@ is chosen, which is why `@cc/dsh-tool-families` (a host row with per-preset allo
 seam that can take them away from a role.
 
 The system prompt is assembled from sections each plugin registers (persona, project instructions
-from `AGENTS.md`, the root or child policy, the skill catalog, the state digest, the memory guide).
-The root policy is rendered per session and frozen for a turn — a prompt change needs a new session
-or a restart to be observed.
+from `AGENTS.md`, and the root or child policy). The project state feed is not a system-prompt
+section; it appends messages to the root session's history. See
+[section 2 of the architecture](ARCHITECTURE.md#2-запрос-к-модели-и-кэш) for where the other request
+inputs are assembled and what is visible in the provider's usage counters; the measured numbers
+stay in the analysis record that section cites. The root policy is rendered per
+session and frozen for a turn — a prompt change needs a new session or a restart to be observed.
 
 
 ## 2. Map of the repository
@@ -64,13 +78,14 @@ or a restart to be observed.
 | `state/` | the project ledger: `req/`, `task/`, `test/`, `views/`, `events.jsonl`. Generated views are not edited by hand. |
 | `reports/` | agent evidence artifacts (gitignored); never a contract. |
 | `tests/` | acceptance tests and drivers run by `make test` and the case library. |
+| `.tools/` | the driver-side browser stack a driver script imports: `playwright-core`, `axe-core`, `@axe-core/playwright`, `pixelmatch`; its `node_modules` is gitignored, `package.json` is not. |
 | `.dsh/` | the workspace's runtime: `taskboard.json`, `rules.md`, session caches (gitignored except the board). |
 | `Makefile` | `verify`, `test`, `cases`, `pull`, `provision*`, `session*`, `harness-guard*`. |
 
 ### 2.2 Commands you will actually use
 
 ```bash
-make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, budget, identity
+make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity
 make test                    # every plugin test, acceptance file and proof script (stops at the first failure)
 make test ONLY=taskboard     # one plugin's tests
 make cases                   # run the case library (TAG=..., ARGS=...)
@@ -81,11 +96,12 @@ make pull                    # git pull + merge the ledger (state-merge.mjs); ne
 make provision               # check the pinned external binaries; make provision-apply installs them
 ```
 
-Measurement and repair tools (none is wired into a gate; each is documented here so it has an
-owner):
+Measurement and repair tools (each is documented here so it has an owner; only the surface
+lint is a gate — `make verify` runs it in its `--surface-lint` mode):
 
 ```bash
 node scripts/audit-preset-composition.mjs   # per-preset composition: stated task, granted tools, first-request bytes
+node scripts/audit-preset-composition.mjs --surface-lint   # the gate: a persona promise the allow list does not grant (class A), or a global tool no allow list names (class B, dead); exit 2 with a reason on a profile it cannot lint
 node scripts/tail-pruner-savings.mjs [days] # what the tail pruner would have saved on the recorded sessions
 node scripts/normalize-eol.mjs [--check]    # repair CRLF in shipped source (check-portability detects it)
 node scripts/taskboard-flake-probe.mjs [n]  # rerun the taskboard suite in parallel and name a flaky test
@@ -105,23 +121,32 @@ to the owner, not to a new page.**
 |---|---|---|
 | `README.md` | what the kit is, install, the per-plugin catalog, the doc map | procedures, proofs, dates |
 | `docs/GUIDE.md` (this) | how to work here: layout, commands, tools, presets, deployment/verification principles, traps | per-plugin specs, dated results |
-| `rules/DEPLOYMENT.md` | the normative operating procedure: fresh machine, update, rollback, checks, the rules of operating | per-plugin catalog |
+| `docs/INDEX.md` | the registry: every live document's path, type, owner, purpose, next review and links; stale is computed, not stored | prose, specs, procedures |
+| `PLAN.md` | the owner's consolidated plan for the "Честное состояние" programme: waves, tasks and the owner quotes that authorise them | live state (it belongs to `state/views/`), general rules |
+| `rules/DEPLOYMENT.md` | the normative operating procedure: fresh machine, update, rollback, the isolated checks of a candidate harness version, the command set, the rules of operating | per-plugin catalog |
 | `docs/TERMINOLOGY.md` | the words a report uses (Russian/English) | technical specs |
-| `docs/PRESET-PLAYBOOKS.md` | the per-preset playbook texts and the anti-pattern classes | deployment procedure |
-| `docs/CASE-LIBRARY-BEHAVIOUR-DESIGN.md` | the case library contract: record, run, red/green, gates, provenance | deployment procedure |
-| `docs/DESIGNMAP-V2.md` | the design map: page format, tools, panel, editing rules | plans and evidence |
-| `docs/PRESENTATION-TOOLCHAIN.md` | the presentation/dashboard/diagram toolchain and its contract | everything else |
+| `docs/ARCHITECTURE.md` | the subsystem boundaries and invariants, the order of the long-term results, the design map as a drawing, the presentation toolchain, the preset playbooks, the harness seam contract, the case library contract, the board journal decision and its proof boundary | layout, commands, procedures |
 | `docs/analysis/<initiative>.json` | the design record and evidence trail per initiative | general rules |
 | `docs/cases/<id>.json` | the observed acceptance cases | general rules |
 
-**Versions in force:** harness pin `@deepseek-ai/dsh@0.2.2-rc.3` · Node ≥ 24 · pnpm 11.7
+### Документы: реестр и язык
+
+The old "three documents" rule is retired. `docs/INDEX.md` is the one registry: every live document has a path, type, owner, purpose, next-review date, last review and links. The registry is written by the orchestrator; the owner confirms the purpose and term when a document is added, moved or reviewed. A registered domain document is allowed; an unregistered author `.md` in the root or under `docs/` is refused, and an ephemeral name (`plan-*`, `report-*`, `measure-*`, `snapshot-*`, a date or a task id) is redirected to `docs/cases/`, the journal or `state/views/` — a registry row does not legalise it. Stale is computed, never stored: a broken local link, a missed review date or a dependency changed after the review is one reason in the registry and in `state/views/docs.json`; a projection under `state/views/` is not a source and cannot make a document stale. Do not move or delete an existing document without the owner's confirmation (B21).
+
+**One-day documents are not documents.** Versions, counters, task lists, per-stage plans and diaries live in the journal, the analysis records and the projections; a historical report stays a record. When a change makes a document false — a boundary, an owner, a contract, an invariant, a term or a command — correct it in the same task or name it in the report; a stale copy beside the real one is the failure.
+
+**Words and the human layer.** The vocabulary is `docs/TERMINOLOGY.md`; one concept, one name. Every analysis record, case and task row carries `human {what, why, status, fromYou}` (at most 500 characters together): it is written on create and updated on close, shown before the identifier in the panel and plan, and it never changes the machine status or replaces evidence. Old records without it read with a `human_missing` warning. The language rules are generated from the glossary by `node scripts/check-glossary.mjs --emit-language-rules`; the packages carry byte-equal copies and do not keep a second list.
+
+**Versions in force:** harness pin `@deepseek-ai/dsh@0.2.2-rc.5` · Node ≥ 24 · pnpm 11.7
 (corepack). The installers and `rules/DEPLOYMENT.md` carry the same pin; `make verify` fails when
 they disagree.
 
-**Runtime records are not documentation.** Dated audits, handoffs, proofs, plans, measurement
-reports and session reviews are deleted from the tree: their evidence lives in the case library
+**Runtime records are not documentation.** Dated audits, handoffs, proofs, measurement reports
+and session reviews are not live documents: their evidence lives in the case library
 (`docs/cases/`), the analysis records (`docs/analysis/`), `reports/` (gitignored) and git history.
-A page whose truth expires in a week does not belong in `docs/`.
+A page whose truth expires in a week does not belong in `docs/`. A plan the owner keeps as the
+programme's source — `PLAN.md` — is a registered domain document, not a runtime record; the
+current state of the work lives in `state/views/`, not in the page.
 
 ## 3. Tools the harness gives an agent
 
@@ -175,7 +200,7 @@ preset (`ROLE_PRESETS`). Twelve declarations exist: `orchestrator` plus eleven w
 | `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
 | `reviewer` | REVIEWER | judges a diff, runs it | yes | case gate, no write/edit tools |
 | `critic` | CRITIC | attacks a running behaviour on a disposable copy | yes | no browser, no fix |
-| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write |
+| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write; no browser tool — the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) |
 | `docs` | DOCS | keeps documentation true | yes | write/edit, web, cases |
 
 Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
@@ -226,11 +251,83 @@ session it hosts; prove composition on a second server on a spare port with a co
 shell command (the pattern matches the shell itself). `script -qec "node ... --no-open" /tmp/log`
 gives the process a TTY so the launch URL is printed; without one the URL never reaches the log.
 
+### 5.5 The harness from a phone
+
+The panel is the same web app in a phone browser. `scripts/phone-connect.mjs` forwards the phone's own
+`:3080` to this machine's `:3080` over the ADB cable (`adb reverse tcp:3080 tcp:3080`): no firewall
+rule, no rebind to a LAN address. **The tunnel is loopback-only on this machine, not on the phone** —
+the phone-side listener binds every interface (`::`), so a device on the phone's Wi-Fi can reach the
+port too and gets `401` without the session cookie. Keep the phone off untrusted networks while the
+tunnel is up, and treat the port as open on that network.
+
+```bash
+node scripts/phone-connect.mjs      # tunnel + open the panel on the phone
+adb reverse --remove tcp:3080       # undo; unplugging the cable does the same
+```
+
+The panel admits a browser only through the token URL `dsh web` prints at boot. That URL is the
+login, not a per-visit step: the server answers it with a signed cookie (`cookieMaxAgeDays`, 30 days
+by default) that survives a server restart, so the phone stays in and can keep the plain address on
+its home screen. `start.ps1` leaves the running process's URL in `$DSH_HOME\web-url.txt`, which is
+where the script reads it first; when that file is missing or stale (a server booted without
+`start.ps1`), the newest `?token=` URL in the browser history is the fallback, and `--url` overrides
+both. A URL from an earlier process is refused by name instead of being opened into a 401 page. The
+tunnel dies with the cable, so the script is what to run after plugging the phone back in. A tab the
+script opens from another app is a cross-site navigation, and a `SameSite=Strict` cookie is not sent
+on it: if the browser shows the login text, one reload fixes it.
+
+Revoking the phone's access: delete or replace the `client-connection/browser-session` record in
+`$DSH_HOME\.credentials.yaml` (the next activation of the connection reloads it), clear the phone
+browser's data, and revoke USB debugging on the phone (Developer options → Revoke USB debugging
+authorizations); deleting `%USERPROFILE%\.android\adbkey` also drops this machine's adb key. USB
+debugging grants any process on this machine a shell on the phone — switch it off when the cable is
+not in use.
+
+Installing the panel as an app: the frontend ships the manifest and icons but no service worker, and a
+browser offers that install (a home-screen icon that opens without browser chrome) only to a page
+whose worker answers a navigation. `node scripts/phone-pwa.mjs --apply` writes a pass-through worker
+into the installed frontend and registers it from `index.html`; it caches nothing, so the panel is
+never served stale. The patch lives in the installed package, not in the kit: a harness upgrade
+replaces it, `--check` says whether it is still there, and `--remove` takes it out.
+
+The installed icon and the `am start` intent both open a page from `401` until one more harness patch
+is in place: the session cookie is set with `SameSite=Strict`, which a browser withholds from a
+navigation started by another app — the icon is such a launch. `node scripts/harness-cookie-samesite.mjs
+--apply` changes that attribute to `Lax`, which is sent on a top-level GET navigation and still
+withheld from cross-site subresources and POSTs; it takes effect at the next boot of `dsh web`, because
+a running server keeps the module it loaded. Same lifecycle as the worker patch: installed package,
+replaced by a harness upgrade, `--check` reports the state.
+
+Reaching the panel from another network: `tailscale serve --bg --https=443 http://127.0.0.1:3080`
+publishes it at `https://<machine>.<tailnet>.ts.net/` **inside the tailnet only** — nothing is open to
+the internet and the harness keeps listening on loopback. The harness must know that address, or its
+`/api` browser-trust fence refuses the page's own calls (`403 forbidden` while a same-origin request
+gets `401 unauthorized`): the address goes in the profile layer as the `trustedHosts` of the
+`connection` row, because a restart from the panel passes no `--trusted-host` flag and the address
+would be missing exactly when the remote page loads. **Edit the profile of the home the server
+actually reads.** One rule, one home: `$env:DSH_HOME`, else `~/.dsh` when it exists (the harness
+default), else the legacy `~/.npm/dsh` — `install.ps1`, `start.ps1` and the launcher wrapper
+(`scripts/dsh-wrapper.ps1`) resolve it exactly this way, so the profile they converge is the profile
+the server reads, and a home equal to the user profile is refused. A second home's profile changes
+nothing and looks exactly like a rule that did not apply; `sessions/` under the home is the tell: the
+live one has files written now, and `node scripts/session-backup.mjs check` names what the live store
+has lost. The
+phone joins the tailnet, opens `https://<machine>.<tailnet>.ts.net/?token=…` once — `node
+scripts/phone-connect.mjs --remote <machine>.<tailnet>.ts.net` rewrites the login URL for the device —
+and installs the panel from that origin as an app (Chrome's install item, `org.chromium.webapk.*`); that
+icon works on any network and keeps its session as a cookie signed with the durable secret.
+
 ## 6. The taskboard — the ledger of work
 
 - Every change is a task: `task_create` (objective, scope, non-scope, acceptance, `steps`, `reqIds`
   or `reqId`), `active`, then `review` and `task_close` with `resultSummary` + `resultEvidence`.
-  The close is refused without both, and refuses a task that is not in `review`.
+  The close is refused without both, and refuses a task that is not in `review`. A close that
+  accepts measured case runs also passes `resultRuns` (`{caseId, runId, coveredCriterionIds}`):
+  the Analysis Record writes `trace[].tasks[].evidence` from those references and can prove the
+  requirement, and the same close refreshes the requirement's `state/req` row — see
+  [plugins/analysis/README.md](../plugins/analysis/README.md).
+- `needs-rebrief` is open work whose brief no longer fits: it stays on the board until a new brief
+  and is `cancelled` only as a terminal decision.
 - A task's **scope is a file claim**: entries that start with a path token (a file with its
   extension, a directory with its trailing slash) are checked; `delegate_task` refuses
   `scope_overlap` when an ACTIVE task claims the same file or a containing directory. Prose entries
@@ -244,6 +341,20 @@ gives the process a TTY so the launch URL is printed; without one the URL never 
 - Acceptance evidence is the command, its output and the exit code (or one browser observation),
   not a child's summary. `task_close` on a child's word is how the board starts lying.
 
+### 6.1 The order of the long-term results
+
+Results are built in order; each depends on the ones before it. The order changes on evidence, never
+on the number of closed tasks. The state of each initiative is the generated view `state/views/plan.md`.
+
+| # | Result | Depends on | Done when |
+|---|---|---|---|
+| 1 | The board write loses no confirmed row and passes no forgery | — | acceptance cases green on the accepted bytes, red on the previous version; the version is deployed |
+| 2 | The shell check record is resolvable and honest about authorship | 1 | a false record is cleared by the area owner with a reason; a surviving edit still refuses |
+| 3 | A subagent start knows both activation shapes and lives in one place | 2 | the orchestrator carries no form fields; both shapes are checked; the seam contract is written down |
+| 4 | The request is measured through a harness session, not by guesswork | 3 | one step shows which section changed and where the sent bytes first diverged; a comparison changes one factor |
+| 5 | Context rules change only on measurement | 4 | every change has a before/after measurement and behaviour did not regress |
+| 6 | An architecture-conformance check runs on one pilot | 3 | a change that breaks an accepted boundary does not reach acceptance; moving a block on the map does not stop work |
+
 ## 7. Acceptance: analysis, cases, and what counts as proof
 
 ### 7.1 The Analysis Record and its gates
@@ -254,11 +365,22 @@ acceptance), architecture (components with an owner, contract impact), data, con
 decisions, trace. `analysis_check` must pass before `delegate_task` accepts a delegation with
 `changeClass` + `analysisId` + `requirementIds` (the FR/NFR ids, not the REQ ids).
 
+**An architecture change is consulted before it starts.** Set `architectureImpact: true` when the
+change adds a component, changes a contract, changes who owns data, or brings a new external
+dependency. `delegate_task` then refuses `architect_consult_required` unless the record holds an
+`ARCH-` decision in `decisions[]`, and refuses `analysis_required` when the record names no component;
+`analysis_impact` names the requirements, components, contracts and tasks the change touches and
+reopens the record as `draft`.
+
 The record mirrors every requirement into the project ledger as a `REQ` row with criteria. A
-requirement can be marked `proven` only when a `TEST` row covering it carries a passed red and
-green run (`<runId>:red:fail` + `<runId>:green:pass`) — a green-only measurement is not a
-verification. If the case surface is not mounted in your session, delegate the case to TESTER
-rather than hand-editing the ledger.
+requirement becomes `proven` in one of two ways, and neither accepts a text claim: a
+`task_close` hands the record the accepted case runs (`resultRuns`), and the analysis service
+writes the evidence object and proves the requirement only when ONE run covers every current
+criterion and the case carries its saved wrong-product red; or a direct `analysis_upsert` to
+`proven` is refused unless a `TEST` row covering the REQ carries a passed red and green run
+(`<runId>:red:fail` + `<runId>:green:pass`). A green-only measurement is not a verification.
+If the case surface is not mounted in your session, delegate the case to TESTER rather than
+hand-editing the ledger.
 
 ### 7.2 The case library
 
@@ -347,6 +469,21 @@ the next one — they are the reason §8 points at the rules instead of restatin
     every row, keep the task links, and prove per milestone.
 15. **`task_update` to `review` is refused `steps_incomplete`** unless `stepsDone` equals the
     number of `steps`. Rule: set `stepsDone` to the full count, then close.
+16. **A normalization change broke the record's own fingerprint.** The raw file matched, the
+    normalized one did not, and every `task_close` refused `analysis_stale`. Rule: recognise
+    legacy forms by form version, and re-measure after touching normalization.
+17. **The task class at close counted a sibling workstream's edits.** Rule: write the baseline of
+    dirty files when the row is created, and count only the files this row changed.
+18. **A refused delegation wrote the row before the service check.** A half-written row broke board
+    reads. Rule: a gate refusal writes nothing; if it wrote, that is the defect, not a detail.
+19. **A running session cannot accept a change in its own tree.** The process runs the build loaded
+    at start; acceptance is a separate process: `node scripts/accept-task.mjs --id <taskId> --run
+    <caseId>:<runId>` (or `--require <req>=<case>:<run>[:AC-1]`), with no server restart.
+20. **The map readability lint does not count notes.** A page scored 100/100 while two notes
+    overlapped and one was clipped. Rule: read the page by eye; the score counts nodes and arrows.
+21. **An open `review` row cannot be closed by a separate process on its own.** It needs its own
+    run, the area owner's `shellResolution`, or the child's stop; do not fake the class or borrow
+    someone else's run. Rule: name the blocker and resolve it through the owner.
 
 ## 10. Orchestrator proposals for this class of defect
 

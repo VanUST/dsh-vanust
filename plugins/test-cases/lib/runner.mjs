@@ -237,6 +237,12 @@ export async function runAttempt({ workspace, cwd, dir, record, runId, timeoutMs
     timedOut: outcome.timedOut === true,
     durationMs: Number.isFinite(outcome.durationMs) ? outcome.durationMs : null,
     commandSha256: commandHash(record.runCommand),
+    // THE BYTES THE RUN MEASURED (B10): the test file and every surface file, hashed at run
+    // time in the tree the command ran in. A later change to any of them invalidates the run.
+    testHash: typeof record.testPath === 'string' && record.testPath !== '' ? fileHash(join(runCwd, record.testPath)) : null,
+    surfaceFiles: (Array.isArray(record.surfaceFiles) ? record.surfaceFiles : [])
+      .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.path === 'string' && entry.path !== '')
+      .map((entry) => ({ path: entry.path, sha256: fileHash(join(runCwd, entry.path)) })),
     cwd: runCwd,
     cwdRelative: relative(workspace, runCwd).split('\\').join('/') || '.',
     head: git.head,
@@ -246,6 +252,7 @@ export async function runAttempt({ workspace, cwd, dir, record, runId, timeoutMs
     summary: relative(workspace, summaryPath).split('\\').join('/'),
     summaryError: summary.error,
     metrics: summary.metrics,
+    ...(Array.isArray(summary.coveredCriterionIds) && summary.coveredCriterionIds.length > 0 ? { coveredCriterionIds: summary.coveredCriterionIds } : {}),
     checks: checks.results,
     passed: checks.passed,
     artifacts,
@@ -314,6 +321,10 @@ export function recordRun(record, { workspace, attempt, mode = 'green', at = new
   next.revision = (Number.isInteger(record.revision) ? record.revision : 0) + 1
   const history = Array.isArray(record.history) ? [...record.history] : []
   const last = runs[runs.length - 1]
+  if (mode === 'green' && Array.isArray(last.coveredCriterionIds) && last.coveredCriterionIds.length > 0) {
+    next.coveredCriterionIds = [...last.coveredCriterionIds]
+    if (typeof next.criterionId !== 'string' || next.criterionId === '') next.criterionId = last.coveredCriterionIds[0]
+  }
   if (mode === 'red') {
     next.redFirst = {
       at,

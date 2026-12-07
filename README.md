@@ -1,6 +1,6 @@
 # dsh-kit
 
-Portable setup for **DeepSeek Harness (dsh)** plus the 29 plugins this
+Portable setup for **DeepSeek Harness (dsh)** plus the 30 plugins this
 deployment needs beyond upstream, across all your machines (2× Linux, 1× Windows).
 `plugins/inventory.json` is the single source of truth for the set:
 
@@ -12,9 +12,9 @@ deployment needs beyond upstream, across all your machines (2× Linux, 1× Windo
 | work in the repository: layout, tools, presets, deployment, verification, traps | [docs/GUIDE.md](docs/GUIDE.md) |
 | install, update, roll back or operate a machine | [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) |
 | write a report or a task in the project's words | [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md) |
-| know what a preset is supposed to prove | [docs/PRESET-PLAYBOOKS.md](docs/PRESET-PLAYBOOKS.md) |
-| record or run an acceptance case | [docs/CASE-LIBRARY-BEHAVIOUR-DESIGN.md](docs/CASE-LIBRARY-BEHAVIOUR-DESIGN.md) |
-| draw or read the system design map | [docs/DESIGNMAP-V2.md](docs/DESIGNMAP-V2.md) |
+| know what a preset is supposed to prove | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §7 |
+| record or run an acceptance case | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §9, [docs/cases/README.md](docs/cases/README.md) |
+| draw or read the system design map | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §5 |
 
 New machine in one line: `./install.sh` then `./start.sh`. Before the first change in this
 repository, read `docs/GUIDE.md` §8-9: where the working rules live, and the traps that already
@@ -33,8 +33,11 @@ cost a retry.
   rewrites every result over 8192 characters from the *oldest*: measured 2026-11-20 over three
   days (22 938 steps, 5.56 B tokens of prompt, 99.13% cached), 53 prune passes paid 12.2 M of the
   48.2 M fresh tokens, and replaying the recorded sessions under the tail policy keeps 3.4% of
-  that re-bill. `budgetRatio` (0.45, under the 0.5 compaction threshold of a 1M window) and
-  `protectResults: 3` are the knobs; the harness pruner and compaction stay mounted as the net.
+  that re-bill. `budgetRatio` (0.40 since 2026-11-30 — 419 430 tokens of a 1M window, a ~420K
+  ceiling under the 0.5 compaction threshold; 0.38 claimed 400K but a live session sat
+  8–36K above it, because the protected results cannot be pruned), `thresholdChars` (4096, so a read at the recorded
+  median of 4 112 characters — not the 5 KB an earlier note claimed — shrinks to 2 599) and `protectResults: 3` are the knobs; the harness pruner and compaction stay
+  mounted as the net.
 - **`@cc/dsh-notify`** — a desktop notification when an agent finishes a turn and when it asks
   the user a question: `notify-send` on Linux, a WinRT toast (with a tray-balloon fallback)
   through `powershell.exe` on Windows, `osascript` on macOS. The notifier is spawned detached
@@ -56,7 +59,7 @@ cost a retry.
   (`ember`, `graphite`, `aurora`, `mono`, `paper`); the motion is CSS plus
   `requestAnimationFrame` — 150–320 ms ease-out, fragments on advance, count-up numbers,
   drawn chart lines — because a vendored animation library would add ~190 KB to every deck
-  for the same effect (`docs/PRESENTATION-TOOLCHAIN.md` has the survey). The deck player
+  for the same effect (`docs/ARCHITECTURE.md` §6 has the decision; the survey is in git history). The deck player
   gives arrows/space, full screen, an overview grid, speaker notes and one printed slide
   per page; a click advances the slide, which is also how the previewed frame takes the
   keyboard.
@@ -70,7 +73,7 @@ cost a retry.
   no model, view, overlay, annotation or manifest behind it. The five tools are gated to the
   orchestrator and architect presets, so a delegated specialist cannot rewrite the design it
   was asked to work inside.
-- **`@cc/dsh-test-cases`** — the observed test-case library in `docs/cases/`. Twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one JSON file per case: compare-and-set edits keep history, an automated case records its test path, exact run command and the observed red/green runs, a documented-only case keeps steps, expected behaviour and the reason it cannot be a test. `case_run` executes the stored command through the host shell and records the measurement (exit code, duration, the declared checks evaluated over the driver's `CASE_SUMMARY`); a green run with no recorded red is a measurement, not a verification — the measured red is `case_run` with `mode:'red'` and a negative control. A changed surface file or a missing test marks a case stale instead of deleting the requirement; `case_gate` and the taskboard refuse to close a task whose linked automated case is not verified; the orchestrator gets only the intake subset (record a human requirement as unverified, read the library). The rule is observe first, then persist — no speculative tests.
+- **`@cc/dsh-test-cases`** — the observed test-case library in `docs/cases/`. Twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one JSON file per case: compare-and-set edits keep history, an automated case records its test path, exact run command and the observed red/green runs, a documented-only case keeps steps, expected behaviour and the reason it cannot be a test. `case_run` executes the stored command through the host shell and records the measurement (exit code, duration, the declared checks evaluated over the driver's `CASE_SUMMARY`); a green run with no recorded red is a measurement, not a verification — the measured red is `case_run` with `mode:'red'` and a negative control. A changed surface file or a missing test marks a case stale instead of deleting the requirement; `case_gate` and the taskboard refuse to close a task whose linked automated case is not verified; the orchestrator gets the intake subset — `case_record`, `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — so it records a human requirement, repairs its OWN records and reads the library, but never claims a verification and never retires a case: `case_deprecate` stays the library owner's. The rule is observe first, then persist — no speculative tests.
 - **`@cc/dsh-analysis`** — analysis before decomposition. One repo-tracked
   `docs/analysis/<initiative>.json` per initiative keeps the business outcome **separate**
   from the requested solution, names the process, BR/FR/NFR with acceptance, architecture
@@ -285,6 +288,14 @@ invent a justification.
   is one `read` away instead of on every request. Errors, media, short results, already-projected
   text and a result another policy replaced pass through untouched, and a failed write returns the
   original result with one log line.
+- **`@cc/dsh-read-once`** — a repeated read of an unchanged file costs one line instead of the
+  body again. On the same `tools/post-execute` seam, a `read` whose path AND content this
+  session already received becomes one line naming `<cwd>/.dsh/spill/read-once-<hash>.txt`,
+  written before the line is returned; the first read, a changed file, an error, a read of a
+  spill file and a session without a workspace are untouched. Measured 2026-11-23..30: 951 of
+  1 441 `read` calls re-read a path the session already had, 7,3 MB of output. The row must stay
+  AFTER `run-code-projection`: a listener registered later sees the raw result and leaves the
+  short line alone. `maxEntries` (64) and `maxTextBytes` (4 MiB) bound the memory.
 - **`@cc/dsh-skill-evolve`** — makes the skill library grow instead of rot: `skill_evolve`
   writes a validated `SKILL.md` under `$DSH_HOME/skills` (keeping the previous body under
   `.history/`, and refusing to overwrite a human-authored skill without explicit consent),
@@ -295,7 +306,7 @@ invent a justification.
 
 **Third-party add-on: Hindsight memory.** `@vectorize-io/hindsight-coding-agents@0.8.2`
 is installed separately by its own command (`npx @vectorize-io/hindsight-coding-agents install dsh`),
-not from this repository, and is therefore not one of the 29 in-repo plugins. It writes a
+not from this repository, and is therefore not one of the 30 in-repo plugins. It writes a
 row into `$DSH_HOME/cordis.patch.yml` (the home layer, shared by every profile) and a
 companion skill into `~/.agents/skills/hindsight-coding-agent`. Its settings live in
 `~/.hindsight/coding-agent.json`; this machine's file is enabled with `serverMode: daemon`
@@ -341,13 +352,13 @@ cd dsh-vanust               # the repository is dsh-vanust; the kit it contains 
 ```
 
 **What a clone alone gives you, stated exactly.** Everything the deployment
-installs is in the repository: the 29 plugin tarballs, the canonical profile, the
+installs is in the repository: the 30 plugin tarballs, the canonical profile, the
 procedure and the pinned version in both installers. Every plugin's source is here
 too — `plugins/notify/`, `plugins/diagrams/`,
 `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
 `plugins/proof-guard/`, `plugins/taskboard/` and `plugins/orchestrator/`. Two things come from
 outside it, and both are steps the installer performs rather than files a clone could
-carry: the harness itself (`npm i -g @deepseek-ai/dsh@0.2.2-rc.3`, so npm must be
+carry: the harness itself (`npm i -g @deepseek-ai/dsh@0.2.2-rc.5`, so npm must be
 reachable) and your API credentials (per machine, configured at first run — never in
 the repository). The kit's own checks read the checkout only, so they run on a fresh
 clone with nothing else installed.
@@ -367,7 +378,7 @@ dsh-kit/
 │                              #   session-analysis`: every session, in seconds per question)
 ├── scripts/kit-update.mjs     # update path: hash drift check + convergence for an existing machine
 ├── plugins/inventory.json     # the shipped plugin set (the source of truth)
-├── plugins/*.tgz              # plugin tarballs: 29 packages, including notify, diagrams, presentation,
+├── plugins/*.tgz              # plugin tarballs: 30 packages, including notify, diagrams, presentation,
 │                              #                  work-modes, godot-mcp, skills, flash-guard, role-model,
 │                              #                  proof-guard, taskboard, orchestrator
 ├── plugins/notify/            # source of @cc/dsh-notify (desktop notifications; packed above)
@@ -396,7 +407,7 @@ dsh-kit/
 ├── scripts/check-portability.mjs  # platform, packaging and inventory checks
 ├── scripts/check-documentation.mjs # the pin, the named scripts and the plugin set
 ├── docs/GUIDE.md              # how to work here: layout, tools, presets, deployment, verification, traps
-└── docs/                      # durable contracts (TERMINOLOGY, PRESET-PLAYBOOKS, CASE-LIBRARY, DESIGNMAP-V2)
+└── docs/                      # durable contracts (GUIDE, ARCHITECTURE, TERMINOLOGY)
 ```
 
 **Machine-local, never synced:** `$DSH_HOME/sessions`, `$DSH_HOME/storages`,
@@ -439,14 +450,12 @@ verified on and the procedure for reproducing that verification are `rules/DEPLO
   `plugins/proof-guard/`, `plugins/taskboard/`, `plugins/orchestrator/`,
   `plugins/papers/`.
   `plugins/inventory.json` is the set.
-- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 29 plugins and the
+- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 30 plugins and the
   12 presets with their tool sets, the deployment and verification principles, the working rules
   and the traps measured here. It is the page a session reads before changing anything.
-- **Durable contracts** — `docs/TERMINOLOGY.md` (the words), `docs/PRESET-PLAYBOOKS.md` (what each
-  preset must prove), `docs/CASE-LIBRARY-BEHAVIOUR-DESIGN.md` (how an acceptance case is recorded
-  and closed), `docs/DESIGNMAP-V2.md` (the design map), `docs/PRESENTATION-TOOLCHAIN.md` (the
-  visualisation tools). `docs/analysis/` holds the design record per initiative and `docs/cases/`
-  the observed acceptance cases. Runtime records (dated audits, handoffs, proofs, plans) are not
+- **Durable contracts** — `docs/ARCHITECTURE.md` (boundaries, invariants and the decisions that
+  constrain work), `docs/TERMINOLOGY.md` (the words). `docs/analysis/` holds the design record per
+  initiative and `docs/cases/` the observed acceptance cases. Runtime records (dated audits, handoffs, proofs, plans) are not
   kept in `docs/`: their evidence lives in those two stores, in `reports/`, or in git history.
 - **Enforcement** — `node scripts/check-portability.mjs` (platform + packaging + plugin
   inventory) and `node scripts/check-documentation.mjs` (the pin, the named scripts, the
@@ -470,6 +479,6 @@ candidate and rebuild the plugins against its checkout first:
 for each plugin, and only then touch the live profile. Details: **`rules/DEPLOYMENT.md`**
 §3–4 (the short version).
 
-**Versions:** harness pin `0.2.2-rc.3` · Node ≥ 24 · pnpm 11.7 (corepack).
+**Versions:** harness pin `0.2.2-rc.5` · Node ≥ 24 · pnpm 11.7 (corepack).
 
 **License:** MIT (see `LICENSE`); third-party attributions in `NOTICE`.

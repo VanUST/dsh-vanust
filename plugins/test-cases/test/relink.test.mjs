@@ -11,6 +11,8 @@ Production path: plugins/test-cases/test-cases.mjs (CASE_UPDATE_PARAMS, the link
 */
 
 import { test } from 'node:test'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -74,7 +76,7 @@ const CASE = {
 test('a relink moves the case to the implementing task, drops the old verification and keeps the red', async () => {
   const cwd = workspace()
   const tools = createTools({ dir: 'docs/cases' }, { taskPresetFor: () => 'backend' })
-  const created = await tools.case_record.execute({ ...CASE, linkedTaskId: 'task-a' }, exec(cwd, 'orchestrator'))
+  const created = await tools.case_record.execute({ human: HUMAN_FIXTURE, ...CASE, linkedTaskId: 'task-a' }, exec(cwd, 'orchestrator'))
   assert.equal(created.ok, true, JSON.stringify(created))
 
   const wrong = makeWrongTree(cwd)
@@ -87,7 +89,7 @@ test('a relink moves the case to the implementing task, drops the old verificati
   assert.equal(verified.case.status, 'verified')
   assert.equal(verified.case.lastVerified.runBy.taskId, 'task-a')
 
-  const relinked = await tools.case_update.execute({ id: created.case.id, expectedRevision: verified.case.revision, linkedTaskId: 'task-b' }, exec(cwd, 'orchestrator'))
+  const relinked = await tools.case_update.execute({ human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, human: HUMAN_FIXTURE, id: created.case.id, expectedRevision: verified.case.revision, linkedTaskId: 'task-b' }, exec(cwd, 'orchestrator'))
   assert.equal(relinked.ok, true, 'case_update must accept linkedTaskId: ' + JSON.stringify(relinked))
   assert.equal(relinked.case.linkedTaskId, 'task-b')
   assert.equal(relinked.case.status, 'stale', 'the recorded green named task-a')

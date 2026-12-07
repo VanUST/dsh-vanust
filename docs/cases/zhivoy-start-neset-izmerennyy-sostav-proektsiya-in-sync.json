@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "id": "zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync",
+  "title": "Живой старт несёт измеренный состав, проекция in-sync",
+  "requirement": "Живой запуск сервера пишет событие start с отпечатком загруженного профиля и измеренным составом плагинов, а проекция показывает in-sync 0, а не unknown или behind.",
+  "kind": "regression",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b2.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b2.mjs",
+  "steps": [
+    "Прочитать последнее событие start из state/events.jsonl.",
+    "Проверить plugins (29 записей), pluginsSource=launcher, profileHash, startedAt, pid.",
+    "Прочитать state/views/index.json: drift.status=in-sync, count=0, unmeasured=[], running.runId/profileHash совпадают с событием, running.plugins=29.",
+    "Проверить drift.installed.profileHash и число плагинов против running.",
+    "Проверить строку state/views/snapshot.md «- DRIFT: in-sync (0 changes)».",
+    "Записать metrics в файл CASE_SUMMARY (если он задан), чтобы проверки case_run прочитали plugins/inSync/count.",
+    "Сравнить живое событие с предыдущим seq 333/255 при регрессе; красный — копия прошлой версии."
+  ],
+  "expected": "Последнее событие start: seq 377, profileHash 3b27d88a…, 29 плагинов, pluginsSource launcher, startedAt, pid. state/views/index.json: drift.status in-sync, count 0, unmeasured [], running.runId/profileHash/плагины совпадают с событием, installed.profileHash и плагины совпадают с running. snapshot.md: «- DRIFT: in-sync (0 changes)».",
+  "tags": [
+    "b2",
+    "live",
+    "drift"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts/kit-update.mjs",
+      "sha256": "453361cfb33fb8a6276c898d312b20338bf9a6c8cae946f2c63b54448ad8595d"
+    },
+    {
+      "path": "scripts/dsh-wrapper.sh",
+      "sha256": "169943b701b42f8afe85e059cee15accb946be72c31805021bce278183533a7f"
+    },
+    {
+      "path": "plugins/project-state/lib/core.mjs",
+      "sha256": "156e7d1f99f4b986f610d47024b40e0c2e13fbfc92272925be48cd566c2e6e39"
+    },
+    {
+      "path": "plugins/project-state/lib/views.mjs",
+      "sha256": "b558a01d3b8dc809772c053cd3ab2904676bca8d97c25996e0115322460d052b"
+    },
+    {
+      "path": "plugins/state-feed/index.mjs",
+      "sha256": "75e0c190b8bafe372d4cee61727a315a270b697370149fe594f131700af70f40"
+    }
+  ],
+  "linkedTaskId": "task-mx6bj828-katk9u",
+  "criterionId": "AC-1",
+  "reqId": "REQ-003",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "58769c6c4e5b0cda498b72cae2d8467482b22d6dbfeb9eea33686e7ff45d7b8e",
+  "failsWhen": "Последнее событие start несёт plugins=null, {} или пустой объект без pluginsSource launcher, либо при измеренных обеих сторонах проекция не in-sync 0.",
+  "trigger": "Перезапуск сервера на сборке волны 1: ядро состояния пишет событие start и пересобирает state/views/index.json.",
+  "oracle": "CT-DRIFT в docs/ARCHITECTURE.md §2 и ARCH-DRIFT-2 в docs/analysis/init-truth.json: состав измеряет запускатор, plugins=null при неизмеренном, in-sync только при полном измерении и равенстве, count только по измеренному.",
+  "realism": "Измеренное прошлое: seq 333 (plugins null, проекция unknown «unmeasured: plugins») и seq 226/236/255 (behind 29); живой перезапуск seq 377 — путь владельца после D1.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T20:29:33.000Z",
+  "checks": [
+    {
+      "name": "29 measured plugins",
+      "metric": "plugins",
+      "op": ">=",
+      "threshold": 29
+    },
+    {
+      "name": "projection in-sync",
+      "metric": "inSync",
+      "op": ">=",
+      "threshold": 1
+    },
+    {
+      "name": "drift count 0",
+      "metric": "count",
+      "op": "<=",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "b2-plugins-null",
+  "revision": 8,
+  "createdAt": "2026-12-02T20:32:13.090Z",
+  "updatedAt": "2026-12-06T16:05:47.117Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T20:32:15.849Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T20:32:15.849Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Живой старт несёт измеренный состав, проекция in-sync",
+        "requirement": "Живой запуск сервера пишет событие start с отпечатком загруженного профиля и измеренным составом плагинов, а проекция показывает in-sync 0, а не unknown или behind.",
+        "expected": "Последнее событие start: seq 377, profileHash 3b27d88a…, 29 плагинов, pluginsSource launcher, startedAt, pid. state/views/index.json: drift.status in-sync, count 0, unmeasured [], running.runId/profileHash/плагины совпадают с событием, installed.profileHash и плагины совпадают с running. snapshot.md: «- DRIFT: in-sync (0 changes)».",
+        "steps": [
+          "Прочитать последнее событие start из state/events.jsonl.",
+          "Проверить plugins (29 записей), pluginsSource=launcher, profileHash, startedAt, pid.",
+          "Прочитать state/views/index.json: drift.status=in-sync, count=0, unmeasured=[], running.runId/profileHash совпадают с событием, running.plugins=29.",
+          "Проверить drift.installed.profileHash и число плагинов против running.",
+          "Проверить строку state/views/snapshot.md «- DRIFT: in-sync (0 changes)»."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b2.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b2.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "29 measured plugins",
+            "metric": "plugins",
+            "op": ">=",
+            "threshold": 29
+          },
+          {
+            "name": "projection in-sync",
+            "metric": "inSync",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "name": "drift count 0",
+            "metric": "count",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "b2-plugins-null",
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T20:32:35.708Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-02T20:33:47.619Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"b2-plugins-null\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-02T20:33:47.619Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Живой старт несёт измеренный состав, проекция in-sync",
+        "requirement": "Живой запуск сервера пишет событие start с отпечатком загруженного профиля и измеренным составом плагинов, а проекция показывает in-sync 0, а не unknown или behind.",
+        "expected": "Последнее событие start: seq 377, profileHash 3b27d88a…, 29 плагинов, pluginsSource launcher, startedAt, pid. state/views/index.json: drift.status in-sync, count 0, unmeasured [], running.runId/profileHash/плагины совпадают с событием, installed.profileHash и плагины совпадают с running. snapshot.md: «- DRIFT: in-sync (0 changes)».",
+        "steps": [
+          "Прочитать последнее событие start из state/events.jsonl.",
+          "Проверить plugins (29 записей), pluginsSource=launcher, profileHash, startedAt, pid.",
+          "Прочитать state/views/index.json: drift.status=in-sync, count=0, unmeasured=[], running.runId/profileHash совпадают с событием, running.plugins=29.",
+          "Проверить drift.installed.profileHash и число плагинов против running.",
+          "Проверить строку state/views/snapshot.md «- DRIFT: in-sync (0 changes)».",
+          "Записать metrics в файл CASE_SUMMARY (если он задан), чтобы проверки case_run прочитали plugins/inSync/count."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b2.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b2.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "29 measured plugins",
+            "metric": "plugins",
+            "op": ">=",
+            "threshold": 29
+          },
+          {
+            "name": "projection in-sync",
+            "metric": "inSync",
+            "op": ">=",
+            "threshold": 1
+          },
+          {
+            "name": "drift count 0",
+            "metric": "count",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "b2-plugins-null",
+        "linkedTaskId": "task-mx6bj828-katk9u"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-02T20:34:15.216Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T16:05:47.117Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, scripts/dsh-wrapper.sh, plugins/project-state/lib/core.mjs, plugins/project-state/lib/views.mjs, plugins/state-feed/index.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6l0uhu-sen6s-1",
+      "at": "2026-12-02T20:32:15.847Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 88,
+      "commandSha256": "8020c604a12ed9d778828b285df59c984625d10bae439a433d471148bf3cffb5",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l0uhu-sen6s-1/stdout.log",
+      "stderr": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l0uhu-sen6s-1/stderr.log",
+      "summary": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l0uhu-sen6s-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "29 measured plugins",
+          "metric": "plugins",
+          "op": ">=",
+          "measured": null,
+          "threshold": 29,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"plugins\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "projection in-sync",
+          "metric": "inSync",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"inSync\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "drift count 0",
+          "metric": "count",
+          "op": "<=",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"count\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6l19tg-clf7z-1",
+      "at": "2026-12-02T20:32:35.707Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 86,
+      "commandSha256": "8020c604a12ed9d778828b285df59c984625d10bae439a433d471148bf3cffb5",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l19tg-clf7z-1/stdout.log",
+      "stderr": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l19tg-clf7z-1/stderr.log",
+      "summary": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l19tg-clf7z-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plugins": 29,
+        "inSync": 1,
+        "count": 0,
+        "seq": 377
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "29 measured plugins",
+          "metric": "plugins",
+          "op": ">=",
+          "measured": 29,
+          "threshold": 29,
+          "pass": true
+        },
+        {
+          "name": "projection in-sync",
+          "metric": "inSync",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "drift count 0",
+          "metric": "count",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6l2tb9-nn7e2-1",
+      "at": "2026-12-02T20:33:47.618Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "control": "b2-plugins-null",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 82,
+      "commandSha256": "8020c604a12ed9d778828b285df59c984625d10bae439a433d471148bf3cffb5",
+      "cwd": "/tmp/b2-wrong-product",
+      "cwdRelative": "../../../../tmp/b2-wrong-product",
+      "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l2tb9-nn7e2-1/stdout.log",
+      "stderr": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l2tb9-nn7e2-1/stderr.log",
+      "summary": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l2tb9-nn7e2-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "29 measured plugins",
+          "metric": "plugins",
+          "op": ">=",
+          "measured": null,
+          "threshold": 29,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"plugins\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "projection in-sync",
+          "metric": "inSync",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"inSync\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "drift count 0",
+          "metric": "count",
+          "op": "<=",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"count\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6l3el0-k6x0u-1",
+      "at": "2026-12-02T20:34:15.215Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bj828-katk9u"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 100,
+      "commandSha256": "8020c604a12ed9d778828b285df59c984625d10bae439a433d471148bf3cffb5",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l3el0-k6x0u-1/stdout.log",
+      "stderr": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l3el0-k6x0u-1/stderr.log",
+      "summary": "docs/cases/runs/zhivoy-start-neset-izmerennyy-sostav-proektsiya-in-sync/mx6l3el0-k6x0u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plugins": 29,
+        "inSync": 1,
+        "count": 0,
+        "seq": 377
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "29 measured plugins",
+          "metric": "plugins",
+          "op": ">=",
+          "measured": 29,
+          "threshold": 29,
+          "pass": true
+        },
+        {
+          "name": "projection in-sync",
+          "metric": "inSync",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "drift count 0",
+          "metric": "count",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-02T20:34:15.216Z",
+    "command": "node docs/cases/drivers/t-live-b2.mjs",
+    "exitCode": 0,
+    "runId": "mx6l3el0-k6x0u-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bj828-katk9u"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-02T20:33:47.619Z",
+    "runId": "mx6l2tb9-nn7e2-1",
+    "exitCode": 1,
+    "control": "b2-plugins-null",
+    "command": "node docs/cases/drivers/t-live-b2.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b2-wrong-product",
+    "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bj828-katk9u"
+    }
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:47.117Z",
+    "changedFiles": [
+      "scripts/kit-update.mjs",
+      "scripts/dsh-wrapper.sh",
+      "plugins/project-state/lib/core.mjs",
+      "plugins/project-state/lib/views.mjs",
+      "plugins/state-feed/index.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: scripts/kit-update.mjs, scripts/dsh-wrapper.sh, plugins/project-state/lib/core.mjs, plugins/project-state/lib/views.mjs, plugins/state-feed/index.mjs"
+  }
+}

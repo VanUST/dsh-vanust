@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "id": "nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre",
+  "title": "Неполный, неуспешный или чужой прогон не подтверждает требование и не снимает долг",
+  "requirement": "Прогон, покрывающий только часть действующих критериев требования, прогон с неуспешным кодом возврата и чужой или несуществующий runId не подтверждают требование: оно остаётся unverified и остаётся в долге.",
+  "kind": "regression",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/b1/ac2-inadmissible-runs.test.mjs",
+  "runCommand": "node --test tests/b1/ac2-inadmissible-runs.test.mjs",
+  "steps": [],
+  "expected": "Частичный прогон: требование с двумя критериями, закрытие с coveredCriterionIds ['AC-1'] — в трассировку пишется объект доказательства только с покрытым критерием, требование не становится proven и остаётся в debt (count 1). Прогон с exitCode 1 не пишется как доказательство, требование не proven и в долге. Несуществующий runId и runId другого кейса не пишутся как доказательство, требование не proven и в долге.",
+  "tags": [
+    "b1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "tests/b1/ac2-inadmissible-runs.test.mjs",
+      "sha256": "0a82af5f13cd98d39981c6e255367c055e3e835bbdddcccce1b1462d98bd7d5c"
+    },
+    {
+      "path": "tests/b1/harness.mjs",
+      "sha256": "c5592720160ed95402d36429d380dbe65dd8a15184c6d05ee1aae7bb43cf6ed0"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "bc7d96e10d12d8a69a7bbcea8a7c2015753d273d934088b39e4f13b49dedfd3e"
+    }
+  ],
+  "linkedTaskId": "task-mx6bimt5-xhj0zy",
+  "criterionId": "AC-2",
+  "reqId": "REQ-001",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "0a82af5f13cd98d39981c6e255367c055e3e835bbdddcccce1b1462d98bd7d5c",
+  "failsWhen": "Неполный прогон подтверждает требование, прогон с неуспешным кодом или чужой/несуществующий runId попадает в доказательство, либо требование уходит из долга.",
+  "trigger": "task_close (service.close) с result.runs, где coveredCriterionIds покрывают часть критериев, runId указывает на прогон с exitCode 1, либо runId не существует или принадлежит другому кейсу.",
+  "oracle": "Подтверждённое решение ARCH-EVIDENCE-1 и критерий AC-2 задачи B1: частичное покрытие записывается, но не подтверждает; неуспешный и чужой прогон доказательством не являются.",
+  "realism": "Подтверждённый контракт ARCH-EVIDENCE-1/ARCH-STATUS-1, путь закрытия задачи и путь долга; частичное покрытие и чужой прогон — реальные входы пути закрытия.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-02T16:20:00.000Z",
+  "revision": 5,
+  "createdAt": "2026-12-02T16:16:09.421Z",
+  "updatedAt": "2026-12-06T16:05:46.755Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-02T16:16:28.063Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-02T16:47:12.981Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-02T19:17:19.588Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T16:05:46.755Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx6bvvvf-n5xh8-1",
+      "at": "2026-12-02T16:16:28.063Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 349,
+      "commandSha256": "cdb599538118460704b092e1d0b6e8e08b44634b389d2653fb3b497624af802c",
+      "cwd": "/tmp/b1-wrong-product",
+      "cwdRelative": "../../../../tmp/b1-wrong-product",
+      "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6bvvvf-n5xh8-1/stdout.log",
+      "stderr": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6bvvvf-n5xh8-1/stderr.log",
+      "summary": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6bvvvf-n5xh8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6czfe1-rosis-1",
+      "at": "2026-12-02T16:47:12.980Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 357,
+      "commandSha256": "cdb599538118460704b092e1d0b6e8e08b44634b389d2653fb3b497624af802c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6czfe1-rosis-1/stdout.log",
+      "stderr": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6czfe1-rosis-1/stderr.log",
+      "summary": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6czfe1-rosis-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx6ich04-ldzer-1",
+      "at": "2026-12-02T19:17:19.587Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx6bimt5-xhj0zy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 262,
+      "commandSha256": "cdb599538118460704b092e1d0b6e8e08b44634b389d2653fb3b497624af802c",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6ich04-ldzer-1/stdout.log",
+      "stderr": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6ich04-ldzer-1/stderr.log",
+      "summary": "docs/cases/runs/nepolnyy-neuspeshnyy-ili-chuzhoy-progon-ne-podtverzhdaet-tre/mx6ich04-ldzer-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-02T16:16:28.063Z",
+    "runId": "mx6bvvvf-n5xh8-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/b1/ac2-inadmissible-runs.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b1-wrong-product",
+    "head": "fe08a3c61d26fbc6fcab4f61485dbadc4015c8d0",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-02T19:17:19.588Z",
+    "command": "node --test tests/b1/ac2-inadmissible-runs.test.mjs",
+    "exitCode": 0,
+    "runId": "mx6ich04-ldzer-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx6bimt5-xhj0zy"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.755Z",
+    "changedFiles": [
+      "tests/b1/harness.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: tests/b1/harness.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "id": "init-intake",
+  "rev": 15,
+  "status": "ready",
+  "createdAt": "2026-12-04T17:50:12.233Z",
+  "updatedAt": "2026-12-04T18:44:16.278Z",
+  "updatedBy": "agent",
+  "title": "INIT-INTAKE: приём требования из сообщения владельца и автоархив",
+  "human": {
+    "fromYou": "Продолжай по плану",
+    "status": "в работе",
+    "what": "Приём требования из одного сообщения владельца: черновик с цитатой, подтверждение владельцем и автоархив протухших требований",
+    "why": "Требования сейчас заводятся вручную и висят в долге без срока; владелец хочет, чтобы одно его сообщение давало черновик, а брошенное требование уходило в архив с видимым списком"
+  },
+  "requestedSolution": "Авто-черновик требования из одного сообщения владельца: цитата прикрепляется дословно, владелец подтверждает одной операцией; достыковка гейта цитаты; автоархив протухших planned с видимым списком.",
+  "businessOutcome": {
+    "problem": "Требование заводится вручную: цитата владельца теряется или пишется по памяти, черновик и действующее требование неразличимы, а старые недоделанные требования висят в долге годами и искажают число.",
+    "outcome": "Одно сообщение владельца превращается в черновик требования с его цитатой; без подтверждения владельца черновик не становится действующим; требование, которое месяцами не двигалось, уходит в архив, а владелец видит список ушедших.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-INTAKE-P",
+        "name": "Требования заводятся вручную",
+        "actors": [
+          "владелец",
+          "оркестратор"
+        ],
+        "steps": [
+          "владелец пишет сообщение",
+          "оркестратор вручную формулирует требование и пересказывает цитату",
+          "недоделанное требование висит без срока"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-INTAKE-T",
+        "name": "Требование из сообщения",
+        "actors": [
+          "владелец",
+          "система",
+          "оркестратор"
+        ],
+        "steps": [
+          "владелец пишет сообщение",
+          "система готовит черновик с дословной цитатой",
+          "владелец подтверждает или отклоняет",
+          "давно не двигавшееся требование уходит в видимый архив"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "I-1",
+      "kind": "FR",
+      "text": "Одно сообщение владельца превращается в черновик требования с его дословной цитатой; без подтверждения владельца черновик не становится действующим.",
+      "acceptance": [
+        "одно сообщение владельца даёт черновик требования с дословной цитатой и статусом черновика",
+        "без подтверждения владельца черновик не становится действующим и не попадает в план",
+        "подтверждение одной операцией делает черновик требованием с цитатой и зеркалом REQ"
+      ],
+      "status": "proven",
+      "capability": "владелец пишет одно сообщение, и его слова остаются дословно привязанными к требованию: меньше ручной работы и меньше пересказов",
+      "source": {
+        "by": "owner",
+        "quote": "Продолжай по плану — пункт B13: авто-черновик требования из одного сообщения владельца (цитата прикрепляется, владелец подтверждает)"
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "72f30bd6fc20ce8c865858527fe60cdd8c621670071f95afcdf832ca89ccccd9"
+      },
+      "provenAt": "2026-12-04T17:56:48.858Z",
+      "criteriaHash": "f7df3367fa7c5c1a4243a3bc21db0353d942704270344ef7e02f8e01427ad6b9",
+      "criteria": [
+        {
+          "id": "I-1-C01",
+          "text": "одно сообщение владельца даёт черновик требования с дословной цитатой и статусом черновика"
+        },
+        {
+          "id": "I-1-C02",
+          "text": "без подтверждения владельца черновик не становится действующим и не попадает в план"
+        },
+        {
+          "id": "I-1-C03",
+          "text": "подтверждение одной операцией делает черновик требованием с цитатой и зеркалом REQ"
+        }
+      ]
+    },
+    {
+      "id": "I-2",
+      "kind": "FR",
+      "text": "Требование, которое долго не двигалось, уходит в автоархив с видимым списком, не исчезая из истории.",
+      "acceptance": [
+        "требование, которое не двигалось дольше объявленного срока, уходит в автоархив с датой и причиной",
+        "ушедшие видны отдельным списком и не исчезают из истории",
+        "действующее и доказанное требование автоархив не трогает"
+      ],
+      "status": "proven",
+      "capability": "владелец видит, что именно брошено, и долг доказательств не растёт от брошенных черновиков",
+      "source": {
+        "by": "owner",
+        "quote": "Продолжай по плану — пункт B13: … авто-архив протухших planned с видимым списком"
+      },
+      "criteria": [
+        {
+          "id": "I-2-C01",
+          "text": "требование без движения дольше объявленного срока уходит в автоархив с датой и причиной"
+        },
+        {
+          "id": "I-2-C02",
+          "text": "ушедшие видны отдельным списком и не исчезают из истории"
+        },
+        {
+          "id": "I-2-C03",
+          "text": "действующее и доказанное требование автоархив не трогает"
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "141dc73f96c65015a0eb4956b8b07c23ed16c186507afe532ec86fee77bf11b4"
+      },
+      "provenAt": "2026-12-04T18:43:52.499Z",
+      "criteriaHash": "f5487da885645093d79e6f808e0c475fe185c46ecf197a8802342f4ed7d0d0c8"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-INTAKE",
+        "name": "Приём требования",
+        "responsibility": "черновик требования из сообщения владельца, прикреплённая цитата, подтверждение, автоматический архив протухших",
+        "owner": "плагин analysis (запись и чтение), таскборд (ссылка на строку)",
+        "owns": [
+          "D-INTAKE"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-INTAKE",
+      "name": "Черновики требований",
+      "owner": "плагин analysis",
+      "ownerComponentId": "C-INTAKE",
+      "description": "черновик требования с цитатой владельца и датой бездействия в docs/analysis/*.json и state/req/"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-INTAKE",
+      "name": "Контракт приёма требования",
+      "between": [
+        "C-INTAKE",
+        "C-PANEL"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "черновик требования хранит цитату владельца и не считается действующим, пока владелец не подтвердил; панель показывает черновики отдельно от действующих требований и список автоархивированных"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-INTAKE-1",
+      "text": "Черновик без цитаты владельца не становится действующим требованием; проверка — кейс приёма (сообщение без цитаты отклоняется, с цитатой проходит).",
+      "scope": "intake"
+    },
+    {
+      "id": "INV-INTAKE-2",
+      "text": "Автоархив не стирает требование: оно видно в списке ушедших с датой и причиной; проверка — кейс автоархива (протухшее planned уходит, остальное остаётся).",
+      "scope": "intake"
+    }
+  ],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "меняет контракт записи требования",
+      "трогает запись анализа и панель",
+      "вводит автоматическое архивирование"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "I-1",
+      "processId": "P-INTAKE-T",
+      "componentId": "C-INTAKE",
+      "contractIds": [
+        "CT-INTAKE"
+      ],
+      "dataIds": [
+        "D-INTAKE"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx9a4h9y-5w06qi",
+          "role": "BACKEND",
+          "at": "2026-12-04T17:50:28.520Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9a9r44-avvrqw",
+          "role": "BACKEND",
+          "at": "2026-12-04T17:54:34.507Z",
+          "evidence": [
+            {
+              "runId": "mx9acmyj-ynooc-1",
+              "build": {
+                "kind": "tree",
+                "hash": "72f30bd6fc20ce8c865858527fe60cdd8c621670071f95afcdf832ca89ccccd9"
+              },
+              "finishedAt": "2026-12-04T17:56:48.858Z",
+              "exitCode": 0,
+              "caseId": "i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher",
+              "coveredCriterionIds": [
+                "I-1-C01",
+                "I-1-C02",
+                "I-1-C03",
+                "I-2-C01",
+                "I-2-C02",
+                "I-2-C03"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx9abpu9-n5hmpk",
+          "role": "TESTER",
+          "at": "2026-12-04T17:56:06.144Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "I-2",
+      "processId": "P-INTAKE-T",
+      "componentId": "C-INTAKE",
+      "contractIds": [
+        "CT-INTAKE"
+      ],
+      "dataIds": [
+        "D-INTAKE"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx9a4h9y-5w06qi",
+          "role": "BACKEND",
+          "at": "2026-12-04T17:50:28.520Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9abpu9-n5hmpk",
+          "role": "TESTER",
+          "at": "2026-12-04T17:56:06.144Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9b94hp-0g8v7v",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:22:04.981Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9baeml-b5fwrk",
+          "role": "TESTER",
+          "at": "2026-12-04T18:23:04.693Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9bberv-b9fvge",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:23:51.513Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9bd1e5-qpn2oj",
+          "role": "DEVOPS",
+          "at": "2026-12-04T18:25:07.493Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9bf5o5-j5jek2",
+          "role": "BACKEND",
+          "at": "2026-12-04T18:26:46.368Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9bw4ua-scs04y",
+          "role": "DEVOPS",
+          "at": "2026-12-04T18:39:58.486Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mx9bz65z-ez0fkd",
+          "role": "TESTER",
+          "at": "2026-12-04T18:42:20.149Z",
+          "evidence": [
+            {
+              "runId": "mx9c15nr-84nmz-1",
+              "build": {
+                "kind": "tree",
+                "hash": "141dc73f96c65015a0eb4956b8b07c23ed16c186507afe532ec86fee77bf11b4"
+              },
+              "finishedAt": "2026-12-04T18:43:52.499Z",
+              "exitCode": 0,
+              "caseId": "i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher",
+              "coveredCriterionIds": [
+                "I-1-C01",
+                "I-1-C02",
+                "I-1-C03",
+                "I-2-C01",
+                "I-2-C02",
+                "I-2-C03"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx9c0uc7-g0hdk9",
+          "role": "TESTER",
+          "at": "2026-12-04T18:43:38.249Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "24d808eea3a9cc5af5c76ced411a811b8a5d19e27e1c5ffd298a37f3a5dbd963",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T17:50:12.233Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T17:50:16.282Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T17:50:28.520Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9a4h9y-5w06qi -> I-1, I-2"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T17:54:34.507Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9a9r44-avvrqw -> I-1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T17:56:06.144Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9abpu9-n5hmpk -> I-1, I-2"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T17:57:11.098Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9acmyj-ynooc-1 -> I-1 (failed); proven: init-intake/I-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-04T18:22:04.981Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9b94hp-0g8v7v -> I-2"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-04T18:23:04.693Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9baeml-b5fwrk -> I-2"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-04T18:23:51.513Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9bberv-b9fvge -> I-2"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-04T18:25:07.493Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9bd1e5-qpn2oj -> I-2"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-04T18:26:46.368Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9bf5o5-j5jek2 -> I-2"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-04T18:39:58.486Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9bw4ua-scs04y -> I-2"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-04T18:42:20.149Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9bz65z-ez0fkd -> I-2"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-04T18:43:38.249Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9c0uc7-g0hdk9 -> I-2"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-04T18:44:16.278Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c15nr-84nmz-1 -> I-2 (failed); proven: init-intake/I-2"
+    }
+  ]
+}

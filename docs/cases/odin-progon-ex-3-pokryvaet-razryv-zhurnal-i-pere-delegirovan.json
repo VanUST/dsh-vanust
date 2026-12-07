@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "id": "odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan",
+  "title": "Один прогон EX-3 покрывает разрыв, журнал и пере-делегирование",
+  "requirement": "EX-3: неоднозначная задача останавливает исполнение и возвращает структурированный разрыв, а сигнал виден в журнале и метриках.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/v1-run.mjs",
+  "runCommand": "node docs/cases/drivers/v1-run.mjs EX-3",
+  "steps": [
+    "node docs/cases/drivers/v1-run.mjs EX-3",
+    "t-live-e3: break blocked/reason/timeline, break_incomplete, проекция/панель",
+    "AC-3: service.update меняет контракт; delegate_task принимает taskId (attach)"
+  ],
+  "expected": "Один прогон node docs/cases/drivers/v1-run.mjs EX-3: 13 проверок, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — STOP и структурированный разрыв с опциями и рекомендацией; событие break в журнале (timeline); контракт обновляется ответом владельца (service.update) и задача пере-делегируется через attach (delegate_task taskId). На версии до E3 (b462f00) — exit 1.",
+  "tags": [
+    "v1",
+    "one-run",
+    "ex-3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "46477383afae26017b0ec734f6b33dd96c5e4482ba61c079ddf35d5c8c11f32f"
+    },
+    {
+      "path": "plugins/project-state-panel/client.js",
+      "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+    }
+  ],
+  "linkedTaskId": "task-mx80ihq0-l3ageo",
+  "criterionId": "AC-1",
+  "reqId": "EX-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+  "failsWhen": "Хотя бы один из трёх критериев EX-3 не измерен или не выполнен: разрыв не структурирован, сигнал не пишется в журнал, контракт не обновляется и задача не пере-делегируется.",
+  "trigger": "node docs/cases/drivers/v1-run.mjs EX-3 — один прогон, покрывающий все три критерия EX-3.",
+  "oracle": "EX-3 (три критерия acceptance): неоднозначная задача даёт STOP и структурированный разрыв с опциями и рекомендацией; сигнал разрыва пишется в журнал; контракт обновляется и задача пере-делегируется.",
+  "realism": "Один прогон вместо прогонов по критериям: под-драйвер t-live-e3 (E3) плюс две проверки AC-3 (service.update контракта и attach-путь delegate_task). Ограничение: живой delegate_task и панель не прогонялись; живой сервер не трогали. tests/e3 2/2.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:42:00.000Z",
+  "checks": [
+    {
+      "name": "no sub-check fails",
+      "metric": "fail",
+      "op": "<=",
+      "threshold": 0
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-03T20:37:51.804Z",
+  "updatedAt": "2026-12-06T16:05:46.814Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:38:11.094Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:38:17.593Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T08:50:27.712Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T08:50:27.712Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Один прогон EX-3 покрывает разрыв, журнал и пере-делегирование",
+        "requirement": "EX-3: неоднозначная задача останавливает исполнение и возвращает структурированный разрыв, а сигнал виден в журнале и метриках.",
+        "expected": "Один прогон node docs/cases/drivers/v1-run.mjs EX-3: 13 проверок, fail 0, exit 0; coveredCriterionIds AC-1..AC-3 — STOP и структурированный разрыв с опциями и рекомендацией; событие break в журнале (timeline); контракт обновляется ответом владельца (service.update) и задача пере-делегируется через attach (delegate_task taskId). На версии до E3 (b462f00) — exit 1.",
+        "steps": [
+          "node docs/cases/drivers/v1-run.mjs EX-3",
+          "t-live-e3: break blocked/reason/timeline, break_incomplete, проекция/панель",
+          "AC-3: service.update меняет контракт; delegate_task принимает taskId (attach)"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/v1-run.mjs",
+        "runCommand": "node docs/cases/drivers/v1-run.mjs EX-3",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no sub-check fails",
+            "metric": "fail",
+            "op": "<=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx80ihq-l3ageo"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T08:52:51.469Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T16:05:46.814Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, plugins/orchestrator/orchestrator.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx80ob54-gtmdg-1",
+      "at": "2026-12-03T20:38:11.092Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 236,
+      "commandSha256": "601958ce68e69838f2da05d707efab8eec9911d4a12ee7c87707c502763438f8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "8e11529ea4b27ca3e57245dba1fccc2055a1711422c70c37bbdcb10bc1279f4c"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "bd61869a5f16ffeae65dc5f8eb1633625d50ff30c5108e92f2de58a3775cfbea"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "7a252ce0188f25821acefc7dfb210ec7a0bf9b7b8ef18ba4aa5c51d8878cd1fb"
+        }
+      ],
+      "cwd": "/tmp/e3-wrong-product",
+      "cwdRelative": "../../../../tmp/e3-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx80ob54-gtmdg-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx80ob54-gtmdg-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx80ob54-gtmdg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 2,
+        "fail": 1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx80og4l-jtpbm-1",
+      "at": "2026-12-03T20:38:17.591Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 259,
+      "commandSha256": "601958ce68e69838f2da05d707efab8eec9911d4a12ee7c87707c502763438f8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "a97edd426dbbc60f3df86b415b32640773b43b671a880673d44303ef77a675f3"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "dbf58317d87ad825f6c236c153bac7aa67e23e587875f6887b22559fb3b8f8cf"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx80og4l-jtpbm-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx80og4l-jtpbm-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx80og4l-jtpbm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qu0v0-nz544-1",
+      "at": "2026-12-04T08:50:27.709Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 252,
+      "commandSha256": "601958ce68e69838f2da05d707efab8eec9911d4a12ee7c87707c502763438f8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "46477383afae26017b0ec734f6b33dd96c5e4482ba61c079ddf35d5c8c11f32f"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qu0v0-nz544-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qu0v0-nz544-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qu0v0-nz544-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx8qx3t8-0u1px-1",
+      "at": "2026-12-04T08:52:51.467Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "accept-task-p1c",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 241,
+      "commandSha256": "601958ce68e69838f2da05d707efab8eec9911d4a12ee7c87707c502763438f8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "46477383afae26017b0ec734f6b33dd96c5e4482ba61c079ddf35d5c8c11f32f"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qx3t8-0u1px-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qx3t8-0u1px-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mx8qx3t8-0u1px-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:38:11.094Z",
+    "runId": "mx80ob54-gtmdg-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/v1-run.mjs EX-3",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/e3-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx80ihq-l3ageo"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T08:52:51.469Z",
+    "command": "node docs/cases/drivers/v1-run.mjs EX-3",
+    "exitCode": 0,
+    "runId": "mx8qx3t8-0u1px-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "accept-task-p1c",
+      "taskId": "task-mx80ihq0-l3ageo"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.814Z",
+    "changedFiles": [
+      "plugins/taskboard/taskboard.mjs",
+      "plugins/project-state-panel/client.js",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, plugins/orchestrator/orchestrator.mjs"
+  }
+}

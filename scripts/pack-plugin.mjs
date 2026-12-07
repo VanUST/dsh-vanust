@@ -51,6 +51,7 @@ import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from
 import { createHash } from 'node:crypto'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { fingerprintCopyProblems } from './run-fingerprint-copies.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const KIT = resolve(HERE, '..')
@@ -181,6 +182,18 @@ try {
 }
 if (typeof manifest.name !== 'string' || manifest.name.length === 0) {
   process.stderr.write(`pack-plugin: ${manifestPath} declares no package name\n`)
+  process.exit(1)
+}
+
+// THE SHARED FINGERPRINT has one source and two byte-equal copies. Packing a drifted copy
+// would ship a package whose matrix disagrees with the case library, so the comparison runs
+// before the version bump and before any tarball is written.
+const copyProblems = fingerprintCopyProblems(KIT)
+if (copyProblems.length > 0) {
+  process.stderr.write(
+    'pack-plugin: the shared run fingerprint copies drifted; run scripts/run-fingerprint-copies.mjs --write and review the diff:\n' +
+      copyProblems.map((problem) => `  ${problem}\n`).join(''),
+  )
   process.exit(1)
 }
 

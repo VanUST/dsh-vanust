@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "id": "init-audit",
+  "rev": 7,
+  "status": "ready",
+  "createdAt": "2026-12-04T17:57:26.785Z",
+  "updatedAt": "2026-12-04T18:00:18.093Z",
+  "updatedBy": "agent",
+  "title": "INIT-AUDIT: сигнал «непонятно» и аудит понятности",
+  "human": {
+    "fromYou": "Продолжай по плану",
+    "status": "в работе",
+    "what": "Сигнал владельца «непонятно» и выборочный аудит записей на понятность",
+    "why": "Владелец сейчас молча продирается через внутренние имена или бросает чтение; нужно место, куда сигнал падает, и отчёт, который показывает, что именно переписать"
+  },
+  "requestedSolution": "Выборочный аудит холодного читателя и журнал сигнала «непонятно»: владелец помечает запись, сигнал остаётся в журнале, аудит выдаёт список записей на переписывание.",
+  "businessOutcome": {
+    "problem": "Владелец читает внутренние имена и молчит, а сигнал «непонятно» нигде не оседает: исправить нечего и некому, аудита нет.",
+    "outcome": "Владелец говорит «непонятно» одним действием, сигнал остаётся в журнале с адресом записи, а выборочный аудит возвращает список записей, которые надо переписать человеческим языком.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-AUDIT-P",
+        "name": "Непонятное не оседает",
+        "actors": [
+          "владелец"
+        ],
+        "steps": [
+          "владелец читает запись",
+          "не понимает и молчит",
+          "запись остаётся как была"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-AUDIT-T",
+        "name": "Сигнал и аудит",
+        "actors": [
+          "владелец",
+          "система"
+        ],
+        "steps": [
+          "владелец говорит «непонятно» про конкретную запись",
+          "сигнал записан с адресом и цитатой",
+          "аудит выдаёт список того, что переписать"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "A-1",
+      "kind": "FR",
+      "text": "Сигнал владельца «непонятно» попадает в журнал с адресом записи, а выборочный аудит возвращает список того, что нужно переписать.",
+      "acceptance": [
+        "сигнал «непонятно» пишется в журнал с адресом записи и дословной цитатой владельца",
+        "выборочный аудит возвращает список записей без человеческой формулировки или с непонятным текстом, с адресами",
+        "сигнал не меняет статус требования и не закрывает задачу"
+      ],
+      "status": "proven",
+      "capability": "владелец оставляет сигнал одним действием, и этот сигнал превращается в список того, что надо переписать человеческим языком",
+      "source": {
+        "by": "owner",
+        "quote": "Продолжай по плану — пункт B16: выборочный аудит холодного читателя + журнал сигнала «непонятно»"
+      },
+      "criteria": [
+        {
+          "id": "A-1-C01",
+          "text": "сигнал «непонятно» пишется в журнал с адресом записи и дословной цитатой владельца"
+        },
+        {
+          "id": "A-1-C02",
+          "text": "выборочный аудит возвращает список записей без человеческой формулировки или с непонятным текстом, с адресами"
+        },
+        {
+          "id": "A-1-C03",
+          "text": "сигнал не меняет статус требования и не закрывает задачу"
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "031461728770b1d4b802ef67a5b519b392b0a283761194b976db85659232c15f"
+      },
+      "provenAt": "2026-12-04T17:59:52.716Z",
+      "criteriaHash": "7632646f9435e3b5f45583913d5bed88cbd60b43712cd779e17b4d41b9112a1a"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "additive",
+    "components": [
+      {
+        "id": "C-AUDIT",
+        "name": "Аудит понятности",
+        "responsibility": "журнал сигналов владельца о непонятной записи и выборочный отчёт о записях без человеческой формулировки",
+        "owner": "плагин analysis (запись сигнала) и scripts (аудит)",
+        "owns": [
+          "D-SIGNAL"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-SIGNAL",
+      "name": "Сигналы непонятности",
+      "owner": "плагин analysis",
+      "ownerComponentId": "C-AUDIT",
+      "description": "append-only журнал наблюдений state/clarity.ndjson: строки {at, kind:\"clarity\", address, quote, by}; отдельный от state/events.jsonl (seq) и docs/cases/journal.ndjson (цепочка хешей), чтобы не нарушать их инварианты"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-AUDIT",
+      "name": "Контракт сигнала непонятности",
+      "between": [
+        "C-AUDIT",
+        "C-PANEL"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "сигнал непонятности хранится в журнале с адресом записи и цитатой владельца; аудит возвращает список адресов без human или с непонятным текстом и ничего не меняет в статусах"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-AUDIT-1",
+      "text": "Сигнал «непонятно» не меняет статус требования, не закрывает задачу и не считается доказательством; проверка — кейс (статус до и после сигнала совпадает).",
+      "scope": "audit"
+    }
+  ],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "новый сигнал в журнале и новый отчёт",
+      "меняет контракт записи сигнала, не трогая статусы"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "A-1",
+      "processId": "P-AUDIT-T",
+      "componentId": "C-AUDIT",
+      "contractIds": [
+        "CT-AUDIT"
+      ],
+      "dataIds": [
+        "D-SIGNAL"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mx9adr23-eya51a",
+          "role": "BACKEND",
+          "at": "2026-12-04T17:57:41.106Z",
+          "evidence": [
+            {
+              "runId": "mx9agkq7-5fbu0-1",
+              "build": {
+                "kind": "tree",
+                "hash": "031461728770b1d4b802ef67a5b519b392b0a283761194b976db85659232c15f"
+              },
+              "finishedAt": "2026-12-04T17:59:52.716Z",
+              "exitCode": 0,
+              "caseId": "a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat",
+              "coveredCriterionIds": [
+                "A-1-C01",
+                "A-1-C02",
+                "A-1-C03"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mx9afwgk-5kdsos",
+          "role": "TESTER",
+          "at": "2026-12-04T17:59:21.438Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "8761b99287328345e5ef617bdf6ee4cc7c9318c87e02329fef63ecc7efe69fec",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T17:57:26.785Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T17:57:34.645Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T17:57:41.106Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9adr23-eya51a -> A-1"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T17:59:12.986Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T17:59:16.083Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T17:59:21.438Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mx9afwgk-5kdsos -> A-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-04T18:00:18.093Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: a-1-signal-neponyatno-i-vyborochnyy-audit-signal-spisok-stat/mx9agkq7-5fbu0-1 -> A-1 (failed); proven: init-audit/A-1"
+    }
+  ]
+}

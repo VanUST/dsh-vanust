@@ -53,3 +53,16 @@ test('a task with no result claims nothing beyond its contract', () => {
   assert.doesNotMatch(block, /Result \(the implementer's claim\)/)
   assert.doesNotMatch(block, /Evidence \(the implementer's\)/)
 })
+test('the block names the base version and the command that opens the actual changes', () => {
+  const block = reviewTargetBlock(target({ baseCommit: 'abc1234' }))
+  assert.match(block, /Base version: abc1234/)
+  assert.match(block, /git diff abc1234 -- src\/sum\.mjs/)
+  assert.match(block, /git log --oneline abc1234\.\.HEAD/)
+  assert.match(block, /report below is the implementer's claim, not the change/)
+})
+
+test('without a baseCommit the block says so instead of implying a diff', () => {
+  const block = reviewTargetBlock(target())
+  assert.match(block, /Base version: NOT RECORDED/)
+  assert.doesNotMatch(block, /git diff/)
+})

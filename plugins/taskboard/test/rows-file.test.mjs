@@ -1,14 +1,17 @@
 /**
- * PROOF: the plugin keeps a small projection of the rows the panel draws, at most once per 2 s.
+ * PROOF: the plugin keeps a small projection of the rows the panel draws, rebuilt after every
+ *   confirmed write and from the journal on load.
  * Behavior: after an operation .dsh/taskboard.rows.json holds every task id with only the
- *   fields a card draws, the board document is not rewritten, and a burst of operations costs
- *   at most one more write when the window closes.
- * Fails when: the projection misses a row, carries the timeline again (the 13 MB problem), is
- *   written per operation, or the board file changes instead.
- * Production path: taskboard.mjs scheduleRows()/writeRowsNow() called from mutate(), and
- *   client.js readBoard() reading the projection first.
+ *   fields a card draws; a second confirmed write is visible in the projection at once, because
+ *   a timer window is exactly what let a kill leave a confirmed row out of the panel (C1 F2).
+ * Fails when: the projection misses a row, carries the timeline again (the 13 MB problem), or
+ *   the board file changes instead.
+ * Production path: taskboard.mjs writeRowsNow() called from mutate() and the load-time rebuild,
+ *   and client.js readBoard() reading the projection first.
  */
 import assert from 'node:assert/strict'
+
+const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -43,7 +46,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms))
 
 test('an operation writes the projection with the fields a card draws, not the timeline', async () => {
   const { dir, service, rows } = workspace()
-  const created = service.create(dir, { title: 'Row one', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const created = service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'Row one', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
   assert.equal(typeof created.id, 'string', JSON.stringify(created))
   await wait(200)
   assert.ok(existsSync(rows), 'the projection was not written')
@@ -57,19 +60,14 @@ test('an operation writes the projection with the fields a card draws, not the t
   assert.equal(row.objective, undefined)
 })
 
-test('a burst of operations does not rewrite the projection for every operation', async () => {
+test('every confirmed write is in the projection at once', async () => {
   const { dir, service, rows } = workspace()
-  service.create(dir, { title: 'First', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
-  await wait(150)
-  const firstText = readFileSync(rows, 'utf8')
-  const firstAt = statSync(rows).mtimeMs
-  service.create(dir, { title: 'Second', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
-  await wait(300)
-  assert.equal(readFileSync(rows, 'utf8'), firstText, 'the second operation rewrote the projection inside the window')
-  assert.equal(statSync(rows).mtimeMs, firstAt)
-  await wait(2100)
-  const later = JSON.parse(readFileSync(rows, 'utf8'))
-  assert.deepEqual(later.tasks.map((task) => task.title), ['First', 'Second'], 'the window never closed on the second row')
+  service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'First', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const afterFirst = JSON.parse(readFileSync(rows, 'utf8'))
+  assert.deepEqual(afterFirst.tasks.map((task) => task.title), ['First'], 'the first confirmed row is not in the projection')
+  service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'Second', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  const afterSecond = JSON.parse(readFileSync(rows, 'utf8'))
+  assert.deepEqual(afterSecond.tasks.map((task) => task.title), ['First', 'Second'], 'a confirmed write waited for a timer window')
 })
 
 test('the projection is far smaller than the board it summarises', async () => {
@@ -77,7 +75,7 @@ test('the projection is far smaller than the board it summarises', async () => {
   const tasks = Array.from({ length: 50 }, (_, at) => ({ id: `task-${at}`, title: `Title ${at}`, status: 'open', revision: 1, timeline, acceptance: [{ text: 'x'.repeat(400), done: false }] }))
   const { dir, rows, file } = workspace({ version: 1, revision: 1, tasks, agents: [] })
   const service = apply(dir, file)
-  service.create(dir, { title: 'After', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
+  service.create(dir, { human: HUMAN_FIXTURE, human: HUMAN_FIXTURE, title: 'After', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
   await wait(200)
   const boardBytes = statSync(file).size
   const rowBytes = statSync(rows).size

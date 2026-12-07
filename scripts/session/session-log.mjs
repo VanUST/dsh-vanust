@@ -15,8 +15,10 @@
  *   `resolveHome()` → absolute harness home.
  *   `sessionFiles(home)` → every `session.*.jsonl.zstd` path, newest first.
  *   `decodeSession(bytes)` → the log's text.
- *   `usageSeries(text)` → one entry per billed request: `{turn, step, billed,
- *   cached, prompt, output, reasoning}`.
+ *   `usageSeries(text)` → one entry per billed request: `{turn, step, time,
+ *   billed, cached, prompt, output, reasoning}`, where `time` is the record's
+ *   epoch milliseconds (null when the record carries none) so a caller can price
+ *   a request against the provider's peak-hour tariff without a second scan.
  *   `recordTimeline(text)` → one entry per timestamped record, `{time, type}`,
  *   in file order, which is what a caller measures elapsed or concurrent agent
  *   time from.
@@ -28,8 +30,12 @@
  *
  * BEHAVIOUR ON EDGE CASES
  *   - A file that is not zstd (an older plain JSON Lines log) is returned as text.
- *   - A frame that fails to decompress is skipped, because a four-byte magic can
- *     occur inside compressed data; the surrounding frames still decode.
+ *   - A frame that fails to decompress, or whose size the format walk cannot bound,
+ *     is skipped, because a four-byte magic can occur inside compressed data; the
+ *     surrounding frames still decode. Each frame is decompressed from its own byte
+ *     slice: decompressing every suffix of the file kept N overlapping copies of the
+ *     remaining text (quadratic memory) and made the decoded text a repetition of the
+ *     log instead of the log.
  *   - A line that is not valid JSON is skipped; one damaged record never hides a
  *     whole session.
  *   - A message without a `usage` object contributes no entry, so callers can
@@ -100,10 +106,17 @@ export function decodeSession(bytes) {
   const chunks = []
   let cursor = bytes.indexOf(MAGIC, 0)
   while (cursor >= 0 && cursor < bytes.length) {
-    try {
-      chunks.push(zstdDecompressSync(bytes.subarray(cursor)))
-    } catch {
-      // A magic sequence inside compressed payload: skip it and keep scanning.
+    const end = frameEnd(bytes, cursor)
+    // Decompress THIS frame only. The previous shape decompressed every suffix of the file
+    // (`bytes.subarray(cursor)`), so a log of N append-frames kept N overlapping copies of the
+    // remaining text: quadratic in both time and memory (measured 2026-12-02: a 2.7 MB session
+    // with 1 970 frames grew context-budget to 12.5 GB RSS and the kernel killed it).
+    if (end > cursor && end <= bytes.length) {
+      try {
+        chunks.push(zstdDecompressSync(bytes.subarray(cursor, end)))
+      } catch {
+        // A magic sequence inside compressed payload: skip it and keep scanning.
+      }
     }
     cursor = bytes.indexOf(MAGIC, cursor + MAGIC.length)
   }
@@ -111,13 +124,62 @@ export function decodeSession(bytes) {
 }
 
 /**
+ * The end offset of the zstd frame that starts at `start`, or -1 when its header is not one we
+ * can bound.
+ *
+ * WHY A FORMAT WALK. A one-shot decompression of a multi-frame buffer returns only the frames
+ * after the offset it is given (a suffix), and the stream API behaves the same for a Buffer
+ * handed to `end()`; the frame has no length field, so
+ * the only dependency-free way to give each frame its own slice is to walk the format: magic,
+ * frame header, then 3-byte block headers until the last-block flag, then the optional checksum.
+ * The walk reads sizes only; the bytes are decompressed by the caller.
+ *
+ * @param bytes - The file's bytes.
+ * @param start - Offset of a frame magic.
+ * @returns Offset just past the frame, or -1 when the bytes there are not a boundable frame.
+ */
+export function frameEnd(bytes, start) {
+  let at = start + MAGIC.length
+  if (at >= bytes.length) return -1
+  const descriptor = bytes[at]
+  at += 1
+  // Frame_Header_Descriptor: bits 7-6 FCS flag, 5 single-segment, 4 unused, 3 reserved,
+  // 2 content checksum, 1-0 dictionary-id flag.
+  if (((descriptor >> 3) & 1) !== 0) return -1
+  const fcsFlag = descriptor >> 6
+  const singleSegment = (descriptor >> 5) & 1
+  const checksum = (descriptor >> 2) & 1
+  const dictFlag = descriptor & 3
+  if (singleSegment === 0) at += 1
+  at += [0, 1, 2, 4][dictFlag]
+  at += fcsFlag === 0 ? (singleSegment === 1 ? 1 : 0) : fcsFlag === 1 ? 2 : fcsFlag === 2 ? 4 : 8
+  if (at > bytes.length) return -1
+  for (;;) {
+    if (at + 3 > bytes.length) return -1
+    const header = bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16)
+    at += 3
+    const last = header & 1
+    const blockType = (header >> 1) & 3
+    const blockSize = header >>> 3
+    // Block type 3 is reserved; an RLE block stores one byte whatever its decompressed size says.
+    if (blockType === 3) return -1
+    at += blockType === 1 ? 1 : blockSize
+    if (at > bytes.length) return -1
+    if (last === 1) break
+  }
+  at += checksum === 1 ? 4 : 0
+  return at > bytes.length ? -1 : at
+}
+
+/**
  * Extract the per-request usage series from a decoded session log.
  *
  * @param text - Decoded session text.
  * @returns One entry per `assistant/message` carrying usage:
- *   `{turn, step, billed, cached, prompt, output, reasoning}` where `billed` is
- *   provider-reported uncached input, `cached` is cache-read input, and `prompt`
- *   is their sum — the prompt size that request actually sent.
+ *   `{turn, step, time, billed, cached, prompt, output, reasoning}` where `billed`
+ *   is provider-reported uncached input, `cached` is cache-read input, `prompt` is
+ *   their sum — the prompt size that request actually sent — and `time` is the
+ *   record's epoch milliseconds, null when it has none.
  */
 export function usageSeries(text) {
   const series = []
@@ -137,6 +199,7 @@ export function usageSeries(text) {
     series.push({
       turn: record.data?.turn,
       step: record.data?.step,
+      time: Number.isFinite(record.time) ? record.time : null,
       billed,
       cached,
       prompt: billed + cached,

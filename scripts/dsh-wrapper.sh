@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # dsh wrapper (installed by dsh-kit): pin the Node 24 runtime and make a plain
 # `dsh web` the ONLY command a human needs - it converges the machine on the kit,
 # refuses to boot a stale profile, and restarts on request.
@@ -33,10 +33,40 @@
 #     profile after a failed apply is a silent stale start, not a rescue.
 #   - Every decision is appended to <DSH_HOME>/kit-boot.log, so a refused or
 #     skipped boot leaves a record instead of a mystery.
+# The kit's node and npm prefix when the machine has them, else the node and the npm global
+# bin this shell resolves. A hardcoded ~/.npm/node made this file unrunnable on a machine whose
+# node comes from nvm: the path the installer wrote never existed, so every launch died at the
+# exec below with "not found" before any convergence could happen.
 NODE="$HOME/.npm/node/bin/node"
-ENTRY="$(readlink -f "$HOME/.npm/node/bin/dsh")"
+[ -x "$NODE" ] || NODE="$(command -v node 2>/dev/null || true)"
+if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
+  echo "dsh: Node.js not found - install Node >= 24.9.0 first." >&2
+  exit 1
+fi
 KIT="${DSH_KIT_DIR:-@KIT_DIR@}"
-HOME_DIR="${DSH_HOME:-$HOME/.npm/dsh}"
+HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
+# The harness ENTRY is the JavaScript file behind the npm shim named dsh. Never call that name
+# here: this file is installed as dsh and would recurse. The shim sits next to node when node
+# belongs to the npm prefix; otherwise take the first dsh on PATH that is not this file.
+ENTRY="$(readlink -f "$(dirname "$NODE")/dsh" 2>/dev/null || true)"
+if [ -z "$ENTRY" ] || [ ! -f "$ENTRY" ]; then
+  SELF="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+  OLD_IFS="$IFS"
+  IFS=:
+  for dir in $PATH; do
+    [ -n "$dir" ] || continue
+    candidate="$dir/dsh"
+    [ -f "$candidate" ] || continue
+    [ "$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")" = "$SELF" ] && continue
+    ENTRY="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
+    break
+  done
+  IFS="$OLD_IFS"
+fi
+if [ -z "$ENTRY" ] || [ ! -f "$ENTRY" ]; then
+  echo "dsh: cannot find the installed harness - run install.sh first." >&2
+  exit 1
+fi
 LOG="$HOME_DIR/kit-boot.log"
 
 log_line() {
@@ -79,7 +109,18 @@ for arg in "$@"; do
 done
 
 if [ "${DSH_KIT_BOOT:-1}" = "0" ] || [ "$SUBCOMMAND" != "web" ] || [ ! -f "$KIT/scripts/kit-update.mjs" ]; then
-  exec "$NODE" "$ENTRY" "$@"
+  # The phone needs the one-time token line the server prints at boot; write it where
+# start.ps1/start.sh write it, from the launcher the human actually types.
+URL_FILE="$HOME_DIR/web-url.txt"
+: > "$URL_FILE"
+"$NODE" "$ENTRY" "$@" 2>&1 | while IFS= read -r line; do
+  printf '%s\n' "$line"
+  case "$line" in
+    "dsh web: "*) printf '%s' "${line#dsh web: }" > "$URL_FILE" ;;
+  esac
+done
+code=${PIPESTATUS[0]}
+exit "$code"
 fi
 
 # Every launch leaves a line before it does anything else. Refusals were logged, launches
@@ -200,7 +241,7 @@ if [ "$SERVER" = "up" ]; then
   fi
   # Already running and already converged: this launch has nothing to do. Log it once per
   # few seconds, not once per retry, so a supervisor loop cannot fill the log or the disk.
-  REFUSAL_STAMP="${DSH_HOME:-$HOME/.npm/dsh}/kit-boot.last-served"
+  REFUSAL_STAMP="${DSH_HOME:-$HOME/.dsh}/kit-boot.last-served"
   NOW=$(date +%s)
   LAST=0
   [ -f "$REFUSAL_STAMP" ] && LAST=$(cat "$REFUSAL_STAMP" 2>/dev/null || echo 0)
@@ -266,6 +307,62 @@ if [ -f "$EGRESS_ENV_FILE" ]; then
     . "$EGRESS_ENV_FILE"
     set +a
   fi
+fi
+
+# THE LAUNCH FACTS THE STATE CORE RECORDS (ARCH-DRIFT-1). The profile fingerprint is measured
+# HERE, before exec, from the files this launch is about to load: an install that lands later
+# changes the disk, not this process's record. kit-update owns that fingerprint so the installer
+# and the launcher cannot disagree about what it covers. The same DSH_HOME the wrapper converged
+# is exported, because the harness's own default home is not this file's default.
+DSH_HOME="$HOME_DIR"
+DSH_LAUNCH_CWD="${DSH_LAUNCH_CWD:-$PWD}"
+# The state ledger belongs to the kit, not to the directory the human happened to stand in.
+DSH_PROJECT_ROOT="${DSH_PROJECT_ROOT:-$KIT}"
+DSH_LAUNCH_STARTED_AT="${DSH_LAUNCH_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+# THE SURFACE IS DECLARED HERE, NOT RE-PARSED. The harness rewrites `web` into `--profile web`
+# before the profile composes, so the application's command line no longer carries it (D1).
+# This block runs only on the `web` path above, so the launcher states what it started.
+DSH_LAUNCH_SURFACE="${DSH_LAUNCH_SURFACE:-web}"
+# One measurement, two exports: the same kit-update call yields the profile fingerprint and the
+# versions of the plugin rows the profile mounts. The process never asks the loader (it does not
+# expose the composition at readiness); a launch outside this wrapper leaves both unset and the
+# start event records null on both fields.
+if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ] || [ -z "${DSH_LOADED_PLUGINS:-}" ]; then
+  LAUNCH_STATE=$("$NODE" "$KIT/scripts/kit-update.mjs" --profile-hash --json --home "$HOME_DIR" --profile "${DSH_PROFILE:-web}" 2>/dev/null || true)
+  if [ -n "$LAUNCH_STATE" ]; then
+    if [ -z "${DSH_LOADED_PROFILE_HASH:-}" ]; then
+      DSH_LOADED_PROFILE_HASH=$(printf '%s' "$LAUNCH_STATE" | "$NODE" -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const v=JSON.parse(s).profileHash;if(typeof v==="string"&&v!=="")process.stdout.write(v)}catch{}})')
+    fi
+    if [ -z "${DSH_LOADED_PLUGINS:-}" ]; then
+      DSH_LOADED_PLUGINS=$(printf '%s' "$LAUNCH_STATE" | "$NODE" -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const v=JSON.parse(s).pluginVersions;if(v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length>0)process.stdout.write(JSON.stringify(v))}catch{}})')
+    fi
+  fi
+fi
+export DSH_HOME DSH_PROJECT_ROOT DSH_LAUNCH_CWD DSH_LAUNCH_STARTED_AT DSH_LAUNCH_SURFACE
+if [ -n "${DSH_LOADED_PROFILE_HASH:-}" ]; then export DSH_LOADED_PROFILE_HASH; fi
+if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
+
+# SESSION VAULT BEFORE THE HARNESS OPENS THE STORE.
+# A harness update or a restart stops the server, and this is the only moment the
+# launcher can read the store without a writer. restore-latest puts back every log
+# the live home lacks, check names anything no snapshot holds, snapshot records the
+# state this boot starts from. The watcher then covers deletion while the server
+# runs: on POSIX unlink succeeds against an open file, so a handle lock (the Windows
+# guard) cannot stop it; the copy outside the home can.
+# The tailnet name is machine state: refresh it on every boot, not only on drift.
+if [ -f "$KIT/scripts/kit-update.mjs" ]; then
+  "$NODE" "$KIT/scripts/kit-update.mjs" --tailnet-row --home "$HOME_DIR" --profile web >>"$LOG" 2>&1 || true
+fi
+VAULT="$KIT/.cache/session-backups"
+SESSION_BACKUP="$KIT/scripts/session-backup.mjs"
+if [ -f "$SESSION_BACKUP" ]; then
+  "$NODE" "$SESSION_BACKUP" restore-latest --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true
+  "$NODE" "$SESSION_BACKUP" check --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true
+  "$NODE" "$SESSION_BACKUP" snapshot --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true
+fi
+SESSION_WATCH="$KIT/scripts/session-watch.mjs"
+if [ -f "$SESSION_WATCH" ] && [ "${DSH_KIT_WATCH:-1}" != "0" ]; then
+  ( nohup "$NODE" "$SESSION_WATCH" --home "$HOME_DIR" --backup "$VAULT" >>"$LOG" 2>&1 & ) || true
 fi
 
 exec "$NODE" "$ENTRY" "$@"

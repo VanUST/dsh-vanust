@@ -13,11 +13,11 @@ a golden hash) is part of the durable case; the measurement is part of the run.
 
 | Preset | Tools |
 |---|---|
-| `orchestrator` | `case_record`, `case_list`, `case_get`, `case_drift`, `case_gate` — intake and the gate, never a claimed verification |
-| `backend` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_get`, `case_list` — the role that owns the case repairs its text and records the observation |
+| `orchestrator` | `case_record`, `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — intake, the gate, and the repair of its OWN records (retarget the requirement, change the purpose; a foreign case stays AUTHOR_ONLY; retirement stays the library owner's), never a claimed verification |
+| `backend` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_get`, `case_list`, `case_mutate` — the role that owns the case repairs its text and records the observation |
 | `reviewer` | `case_get`, `case_list`, `case_run`, `case_gate`, `case_verify` — records an observation, never edits the case it judges |
 | `critic` | `case_get`, `case_list`, `case_run` |
-| `tester` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate` — the independent acceptance tester: authors the cases, measures the red and the green, never edits product code |
+| `tester` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_mutate` — the independent acceptance tester: authors the cases, measures the red and the green, never edits product code |
 | `ux` | `case_record`, `case_list` |
 | `research` | `case_get`, `case_list` |
 | `docs` | `case_record`, `case_list`, `case_get` |

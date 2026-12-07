@@ -14,6 +14,7 @@ import {
   apply,
   applyPrune,
   budgetRatioFor,
+  resolveBudgets,
   measureContent,
   planPrune,
   pruneContent,
@@ -78,10 +79,12 @@ function meterFor(session, totalTokens) {
 }
 
 // ── 1. configuration ────────────────────────────────────────────────────────
-check('defaults are 0.45 / 8192 / 4096 / 1024 / 3', DEFAULTS.budgetRatio === 0.45 && DEFAULTS.protectResults === 3)
+check('defaults are 0.45 / 400k / 100k / 8192 / 4096 / 1024 / 3', DEFAULTS.budgetRatio === 0.45 && DEFAULTS.budgetTokens === 400000 && DEFAULTS.marginTokens === 100000 && DEFAULTS.protectResults === 3)
 check('unknown config key is rejected', (() => { try { resolveConfig({ nope: 1 }); return false } catch { return true } })())
 check('budgetRatio outside (0,1) is rejected', (() => { try { resolveConfig({ budgetRatio: 1 }); return false } catch { return true } })())
 check('head+marker+tail above threshold is rejected', (() => { try { resolveConfig({ thresholdChars: 4000 }); return false } catch { return true } })())
+check('marginTokens at or above budgetTokens is rejected', (() => { try { resolveConfig({ budgetTokens: 200000, marginTokens: 200000 }); return false } catch { return true } })())
+check('a non-positive budgetTokens is rejected', (() => { try { resolveConfig({ budgetTokens: 0 }); return false } catch { return true } })())
 check('route override wins for its provider', budgetRatioFor(resolveConfig({ routes: [{ provider: 'openai-codex', budgetRatio: 0.75 }] }), { provider: 'openai-codex', model: 'gpt-6-astra' }) === 0.75)
 check('route override is ignored for another provider', budgetRatioFor(resolveConfig({ routes: [{ provider: 'openai-codex', budgetRatio: 0.75 }] }), { provider: 'deepseek-official' }) === 0.45)
 
@@ -109,6 +112,42 @@ const headFirst = nodes.slice(0, nodes.length - 3)
 check('negative control: an oldest-first plan fails the newest-first predicate', !headFirst.every((entry, index) => index === 0 || headFirst[index - 1].seq > entry.seq))
 const emptyPlan = planPrune({ nodes, totalTokens: total, budget: total + 1, protectResults: 3, config, estimateMessage: estimate })
 check('no budget pressure means no plan', emptyPlan.length === 0)
+
+
+// ── 6. absolute budgets: policy in tokens, ratio only caps the window ───────
+const absoluteConfig = resolveConfig({
+  budgetRatio: 0.40,
+  budgetTokens: 400000,
+  marginTokens: 100000,
+  routes: [{ provider: 'openai-codex', budgetRatio: 0.75, budgetTokens: 200000, marginTokens: 50000 }],
+})
+const deepseek = resolveBudgets(absoluteConfig, { provider: 'deepseek-official', model: 'deepseek-flash' }, 1048576)
+const codex = resolveBudgets(absoluteConfig, { provider: 'openai-codex', model: 'gpt-6.2-sol' }, 272000)
+const tiny = resolveBudgets(absoluteConfig, { provider: 'other', model: 'small' }, 128000)
+check('1M route gets the absolute 400 000 budget and a 300 000 floor', deepseek.budget === 400000 && deepseek.floor === 300000, JSON.stringify(deepseek))
+check('272K Codex route gets 200 000 and a 150 000 floor', codex.budget === 200000 && codex.floor === 150000, JSON.stringify(codex))
+check('a small window keeps the ratio cap instead of the absolute budget', tiny.budget === 51200 && tiny.floor === 25600, JSON.stringify(tiny))
+check('no window means no budgets', resolveBudgets(absoluteConfig, { provider: 'x' }, 0) === null)
+
+// ── 7. hysteresis: one pass frees a margin, so the next step stays quiet ────
+const hyster = fakeSession([20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000])
+const hysterNodes = [...hyster.session.surface.nodes].map((seq) => {
+  const message = hyster.session.deriveEventMessage(hyster.session.eventAt(seq))
+  return { seq, message, tokens: estimate(message) }
+})
+const hysterTotal = hysterNodes.reduce((sum, node) => sum + node.tokens, 0)
+const hysterBudget = hysterTotal - 5000
+const hysterFloor = hysterTotal - 30000
+const stopAtBudget = planPrune({ nodes: hysterNodes, totalTokens: hysterTotal, budget: hysterBudget, protectResults: 3, config, estimateMessage: estimate })
+const stopAtFloor = planPrune({ nodes: hysterNodes, totalTokens: hysterTotal, budget: hysterBudget, floor: hysterFloor, protectResults: 3, config, estimateMessage: estimate })
+const leftOld = hysterTotal - stopAtBudget.reduce((sum, entry) => sum + entry.freed, 0)
+const leftNew = hysterTotal - stopAtFloor.reduce((sum, entry) => sum + entry.freed, 0)
+check('without a floor the pass stops just under the budget', stopAtBudget.length > 0 && leftOld <= hysterBudget && leftOld > hysterFloor, String(leftOld))
+check('with a floor the pass keeps pruning down to the margin', stopAtFloor.length > stopAtBudget.length && leftNew <= hysterFloor, String(leftNew))
+const grewNew = planPrune({ nodes: hysterNodes, totalTokens: leftNew + 5000, budget: hysterBudget, floor: hysterFloor, protectResults: 3, config, estimateMessage: estimate })
+const grewOld = planPrune({ nodes: hysterNodes, totalTokens: leftOld + 5000, budget: hysterBudget, floor: hysterBudget, protectResults: 3, config, estimateMessage: estimate })
+check('a step that only crosses the budget again re-prunes (old crawl)', grewOld.length > 0, String(leftOld + 5000))
+check('after a floored pass the same growth stays quiet', grewNew.length === 0, String(leftNew + 5000))
 
 // ── 4. the durable pair is replay-safe ─────────────────────────────────────
 const applied = fakeSession([20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000])

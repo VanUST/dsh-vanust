@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-role-model",
-  "version": "0.1.11",
+  "version": "0.1.14",
   "description": "Give one role its own model route: select it before a fresh session's first request, and switch to the configured fallback when the provider reports the quota is gone, retrying the step instead of failing the turn. No tool, prompt section or service.",
   "type": "module",
   "main": "role-model.mjs",

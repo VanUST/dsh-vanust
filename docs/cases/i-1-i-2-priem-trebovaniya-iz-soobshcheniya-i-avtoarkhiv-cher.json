@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "id": "i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher",
+  "title": "I-1/I-2: приём требования из сообщения и автоархив — черновик, подтверждение, архив",
+  "requirement": "I-1 и I-2: одно сообщение владельца превращается в черновик требования с дословной цитатой, без подтверждения не становится действующим, подтверждение одной операцией создаёт требование с цитатой и зеркалом; требование, которое долго не двигалось, уходит в автоархив с датой и причиной, ушедшие видны отдельным списком, действующее и доказанное автоархив не трогает.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-intake.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-intake.mjs",
+  "human": {
+    "what": "Кейс приёма: сообщение владельца даёт черновик, подтверждение делает требование, старое уходит в автоархив.",
+    "why": "Кейс защищает требование I-2, и его прогон должен принадлежать задаче, которая смотрит на I-2 (TASK-151), иначе запись анализа не засчитывает доказательство.",
+    "status": "связь с TASK-151, прогон на текущем дереве",
+    "fromYou": "требование I-2"
+  },
+  "steps": [],
+  "expected": "Один прогон драйвера: tests/b13/intake.test.mjs проходит (цитата и отказ без неё, подтверждение, границы автоархива, показ в плане, allow-list корня), profile/cordis.patch.yml содержит allow-запись analysis_intake; CASE_SUMMARY называет I-1-C01..C03 и I-2-C01..C03; exit 0. На копии HEAD d83fa9be без intake и allow-записи тесты падают, exit 1.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/package.json",
+      "sha256": "620478c6660982edff1b7afb2b87ccbbec7907ee66be4281603dd56057fd92e6"
+    },
+    {
+      "path": "plugins/project-state/package.json",
+      "sha256": "356e143f23db76e603290c5a3271dfa76c113ae0123113e0863068a2d1a9ee84"
+    },
+    {
+      "path": "plugins/orchestrator/package.json",
+      "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+    }
+  ],
+  "linkedTaskId": "task-mx9bz65z-ez0fkd",
+  "criterionId": "I-1-C01",
+  "coveredCriterionIds": [
+    "I-1-C01",
+    "I-1-C02",
+    "I-1-C03",
+    "I-2-C01",
+    "I-2-C02",
+    "I-2-C03"
+  ],
+  "reqId": "REQ-019",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "2afdea39-da30-456b-9370-7588f948b694",
+  "purpose": "acceptance",
+  "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+  "failsWhen": "Одно сообщение владельца не даёт черновик требования с дословной цитатой; без подтверждения черновик становится действующим и попадает в план; подтверждение не создаёт требование с цитатой и зеркалом; старое требование не уходит в автоархив с датой и причиной; ушедшие не видны списком; действующее или доказанное требование архивируется; инструмент analysis_intake не разрешён в allow-list.",
+  "trigger": "Отправить одно сообщение владельца с требованием; подтвердить или не подтвердить черновик; пропустить объявленный срок; открыть план и список архива; проверить profile allow-list на analysis_intake.",
+  "oracle": "docs/analysis/init-intake.json (I-1, I-2), зеркала REQ-019/REQ-020; tests/b13/intake.test.mjs; profile/cordis.patch.yml",
+  "realism": "Сценарий подтверждён оркестратором 2026-12-04T17:56:00.000Z: сообщение владельца с требованием, подтверждение, старый черновик и автоархив — реальные пути владельца; копия HEAD d83fa9be воспроизводит отказ.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-04T17:56:00.000Z",
+  "revision": 9,
+  "createdAt": "2026-12-04T17:56:42.324Z",
+  "updatedAt": "2026-12-06T16:05:46.641Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T17:56:46.688Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T17:56:48.859Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T18:42:35.273Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T18:42:38.377Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-04T18:42:38.377Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "I-1/I-2: приём требования из сообщения и автоархив — черновик, подтверждение, архив",
+        "requirement": "I-1 и I-2: одно сообщение владельца превращается в черновик требования с дословной цитатой, без подтверждения не становится действующим, подтверждение одной операцией создаёт требование с цитатой и зеркалом; требование, которое долго не двигалось, уходит в автоархив с датой и причиной, ушедшие видны отдельным списком, действующее и доказанное автоархив не трогает.",
+        "expected": "Один прогон драйвера: tests/b13/intake.test.mjs проходит (цитата и отказ без неё, подтверждение, границы автоархива, показ в плане, allow-list корня), profile/cordis.patch.yml содержит allow-запись analysis_intake; CASE_SUMMARY называет I-1-C01..C03 и I-2-C01..C03; exit 0. На копии HEAD d83fa9be без intake и allow-записи тесты падают, exit 1.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-intake.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-intake.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx9a9r44-avvrqw"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-04T18:43:49.239Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-04T18:43:52.501Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T16:05:46.641Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/project-state/package.json, plugins/orchestrator/package.json"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx9aclc3-k2ezn-1",
+      "at": "2026-12-04T17:56:46.685Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9a9r44-avvrqw"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 185,
+      "commandSha256": "5a5bb680c02dd7be9911124429ef1abf923b279eb1e0b47f1e25bb759fee8d4a",
+      "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        },
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/intake-old",
+      "cwdRelative": "../../../../tmp/intake-old",
+      "head": "b683aa1c106bdd53e620439e95c023befd209a64",
+      "dirty": false,
+      "stdout": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9aclc3-k2ezn-1/stdout.log",
+      "stderr": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9aclc3-k2ezn-1/stderr.log",
+      "summary": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9aclc3-k2ezn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 0,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "I-1-C01",
+        "I-1-C02",
+        "I-1-C03",
+        "I-2-C01",
+        "I-2-C02",
+        "I-2-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9acmyj-ynooc-1",
+      "at": "2026-12-04T17:56:48.858Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9a9r44-avvrqw"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 245,
+      "commandSha256": "5a5bb680c02dd7be9911124429ef1abf923b279eb1e0b47f1e25bb759fee8d4a",
+      "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "b30a2e34ccb7f9b3d388d8d7581b2a4fd7463337897831eace5bb556b858c028"
+        },
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "356e143f23db76e603290c5a3271dfa76c113ae0123113e0863068a2d1a9ee84"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9acmyj-ynooc-1/stdout.log",
+      "stderr": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9acmyj-ynooc-1/stderr.log",
+      "summary": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9acmyj-ynooc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "I-1-C01",
+        "I-1-C02",
+        "I-1-C03",
+        "I-2-C01",
+        "I-2-C02",
+        "I-2-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9bzi5g-mjad9-1",
+      "at": "2026-12-04T18:42:35.270Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9a9r44-avvrqw"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 200,
+      "commandSha256": "5a5bb680c02dd7be9911124429ef1abf923b279eb1e0b47f1e25bb759fee8d4a",
+      "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        },
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/intake-old",
+      "cwdRelative": "../../../../tmp/intake-old",
+      "head": "b683aa1c106bdd53e620439e95c023befd209a64",
+      "dirty": false,
+      "stdout": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9bzi5g-mjad9-1/stdout.log",
+      "stderr": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9bzi5g-mjad9-1/stderr.log",
+      "summary": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9bzi5g-mjad9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 0,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "I-1-C01",
+        "I-1-C02",
+        "I-1-C03",
+        "I-2-C01",
+        "I-2-C02",
+        "I-2-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9bzkgs-brs2k-1",
+      "at": "2026-12-04T18:42:38.376Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9a9r44-avvrqw"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 290,
+      "commandSha256": "5a5bb680c02dd7be9911124429ef1abf923b279eb1e0b47f1e25bb759fee8d4a",
+      "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "620478c6660982edff1b7afb2b87ccbbec7907ee66be4281603dd56057fd92e6"
+        },
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "356e143f23db76e603290c5a3271dfa76c113ae0123113e0863068a2d1a9ee84"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9bzkgs-brs2k-1/stdout.log",
+      "stderr": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9bzkgs-brs2k-1/stderr.log",
+      "summary": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9bzkgs-brs2k-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "I-1-C01",
+        "I-1-C02",
+        "I-1-C03",
+        "I-2-C01",
+        "I-2-C02",
+        "I-2-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9c136i-pcahn-1",
+      "at": "2026-12-04T18:43:49.236Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9bz65z-ez0fkd"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 231,
+      "commandSha256": "5a5bb680c02dd7be9911124429ef1abf923b279eb1e0b47f1e25bb759fee8d4a",
+      "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "0496e6d6b4a0a57e41a0aaf33488375d5bd87ab95cc891cfb3b63d7d8194f4f9"
+        },
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "d3666834614cac6efb26a66ee8125d453c5342c0859a4c0ff268792669bae09e"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "fcfc33be72ebe16ccbee8387da136e26ee71e057977200058e1a1b33c5d21363"
+        }
+      ],
+      "cwd": "/tmp/intake-old",
+      "cwdRelative": "../../../../tmp/intake-old",
+      "head": "b683aa1c106bdd53e620439e95c023befd209a64",
+      "dirty": false,
+      "stdout": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c136i-pcahn-1/stdout.log",
+      "stderr": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c136i-pcahn-1/stderr.log",
+      "summary": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c136i-pcahn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 0,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "I-1-C01",
+        "I-1-C02",
+        "I-1-C03",
+        "I-2-C01",
+        "I-2-C02",
+        "I-2-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx9c15nr-84nmz-1",
+      "at": "2026-12-04T18:43:52.499Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+        "taskId": "task-mx9bz65z-ez0fkd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 288,
+      "commandSha256": "5a5bb680c02dd7be9911124429ef1abf923b279eb1e0b47f1e25bb759fee8d4a",
+      "testHash": "cb6aec8487fff623625f08ccd4e850d5c85acc0b24967c2ddbd7f1df54075af7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/package.json",
+          "sha256": "620478c6660982edff1b7afb2b87ccbbec7907ee66be4281603dd56057fd92e6"
+        },
+        {
+          "path": "plugins/project-state/package.json",
+          "sha256": "356e143f23db76e603290c5a3271dfa76c113ae0123113e0863068a2d1a9ee84"
+        },
+        {
+          "path": "plugins/orchestrator/package.json",
+          "sha256": "a2a519b6bd683e3abb59610f6fec21e257e3ea7d31e681c3a73ee7a991b29d9a"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c15nr-84nmz-1/stdout.log",
+      "stderr": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c15nr-84nmz-1/stderr.log",
+      "summary": "docs/cases/runs/i-1-i-2-priem-trebovaniya-iz-soobshcheniya-i-avtoarkhiv-cher/mx9c15nr-84nmz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "I-1-C01",
+        "I-1-C02",
+        "I-1-C03",
+        "I-2-C01",
+        "I-2-C02",
+        "I-2-C03"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-04T18:43:49.239Z",
+    "runId": "mx9c136i-pcahn-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-intake.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/intake-old",
+    "head": "b683aa1c106bdd53e620439e95c023befd209a64",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx9bz65z-ez0fkd"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-04T18:43:52.501Z",
+    "command": "node docs/cases/drivers/t-live-intake.mjs",
+    "exitCode": 0,
+    "runId": "mx9c15nr-84nmz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "2afdea39-da30-456b-9370-7588f948b694",
+      "taskId": "task-mx9bz65z-ez0fkd"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.641Z",
+    "changedFiles": [
+      "plugins/analysis/package.json",
+      "plugins/project-state/package.json",
+      "plugins/orchestrator/package.json"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/package.json, plugins/project-state/package.json, plugins/orchestrator/package.json"
+  }
+}

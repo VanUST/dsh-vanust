@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "id": "child-wait-control",
+  "rev": 12,
+  "status": "ready",
+  "createdAt": "2026-12-06T18:04:14.948Z",
+  "updatedAt": "2026-12-06T19:28:59.301Z",
+  "updatedBy": "agent",
+  "title": "Ожидание делегированной задачи: прерывание и сообщение ребёнку",
+  "human": {
+    "fromYou": "разрешаю сделать - после этого продолжай работу по завершению всех названных задач",
+    "status": "закрываю",
+    "what": "Подтверждаю R-1/R-2 перепрогоном на текущем дереве.",
+    "why": "Основание-документ записано; прогон 28/28 успешный."
+  },
+  "requestedSolution": "waitForTask принимает AbortSignal и возвращает текущее состояние сразу после прерывания; task_wait передаёт exec.signal и получает необязательный параметр message, который отправляется работающему ребёнку через ctx.subagents.sendMessage перед ожиданием.",
+  "businessOutcome": {
+    "problem": "task_wait висит до тайм-аута до 600 секунд и не смотрит на прерывание: владелец может только остановить весь ход. Дослать специалисту уточнение во время работы нечем — сообщение отправляется только при старте.",
+    "outcome": "Владелец прерывает ожидание, не теряя работу ребёнка, и досылает ему сообщение, не запуская второго специалиста.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-WAIT-NOW",
+        "name": "Ожидание без управления",
+        "actors": [
+          "оркестратор",
+          "ребёнок"
+        ],
+        "steps": [
+          "delegate_task запускает ребёнка",
+          "task_wait ждёт до тайм-аута и не видит прерывания",
+          "сообщение ребёнку можно отправить только на старте"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-WAIT-T",
+        "name": "Ожидание под контролем владельца",
+        "actors": [
+          "оркестратор",
+          "ребёнок"
+        ],
+        "steps": [
+          "task_wait слушает exec.signal и возвращает состояние сразу после прерывания",
+          "task_wait с message доставляет текст ребёнку и продолжает ждать",
+          "работа ребёнка и его результат сохраняются"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "FR",
+      "text": "Владелец может прервать ожидание делегированной задачи, не останавливая ход целиком: ожидание возвращает текущее состояние сразу после прерывания.",
+      "acceptance": [
+        "Прерывание во время ожидания завершает вызов и возвращает состояние задания, а не висит до тайм-аута.",
+        "Работа ребёнка после прерывания ожидания не останавливается и её результат потом читается.",
+        "Ответ после прерывания — валидный JSON без undefined, с полем, называющим прерывание."
+      ],
+      "status": "proven",
+      "capability": "Владелец управляет ожиданием делегированной задачи и не платит токенами и временем за висящий вызов.",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Так же заметил что task_wait нельзя принудительно прервать или дослать сообщение - этот баг надо пофиксить",
+        "kind": "document",
+        "specHash": "4b264f0ff995b860174fd01fd27e2420d559c980ba1deca871722913ea8a62e0",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Ожидание делегированной задачи"
+        }
+      },
+      "criteria": [
+        {
+          "id": "CW-AC-1",
+          "text": "Прерванное ожидание возвращает текущее состояние сразу."
+        },
+        {
+          "id": "CW-AC-2",
+          "text": "После прерывания ожидания ребёнок продолжает работу, и его результат читается."
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "b0d3b7198c2720d5eb312e2c2092cc25657fdc4ee388c73a235ffe65ae6701ab"
+      },
+      "provenAt": "2026-12-06T19:22:21.260Z",
+      "criteriaHash": "0c377f37db65d04c6f6cbb6a51201fe6ceb4c79571accd14699a6c470f41a13f"
+    },
+    {
+      "id": "R-2",
+      "kind": "FR",
+      "text": "Владелец может дослать работающей задаче сообщение, не запуская второго специалиста и не теряя её контекст.",
+      "acceptance": [
+        "task_wait с непустым message доставляет текст ребёнку и продолжает ожидание.",
+        "Отправка сообщения видна в истории задания как отдельное событие.",
+        "Пустой message и задание без работающего ребёнка получают названный отказ, а не молчаливое игнорирование."
+      ],
+      "status": "proven",
+      "capability": "Владелец уточняет задачу работающему специалисту, не начиная её заново.",
+      "tier": "must",
+      "source": {
+        "by": "owner",
+        "quote": "Так же заметил что task_wait нельзя принудительно прервать или дослать сообщение - этот баг надо пофиксить",
+        "kind": "document",
+        "specHash": "5e613719eb6428357a6bdaab7b7217d38b7a0f2a0f5c07b24d46b3507f6120fb",
+        "document": {
+          "path": "docs/OWNER-BRIEF.md",
+          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "section": "## Ожидание делегированной задачи"
+        }
+      },
+      "criteria": [
+        {
+          "id": "CW-AC-3",
+          "text": "Сообщение доставлено работающему ребёнку и записано в историю задания."
+        },
+        {
+          "id": "CW-AC-4",
+          "text": "Пустое сообщение или отсутствие работающего ребёнка дают названный отказ."
+        }
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "b0d3b7198c2720d5eb312e2c2092cc25657fdc4ee388c73a235ffe65ae6701ab"
+      },
+      "provenAt": "2026-12-06T19:22:21.260Z",
+      "criteriaHash": "0051f8dc1f573397e87a8c57360f8f6cc70fe361118d9aeda7662bf38dc25d76"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "C-ORCH",
+        "name": "Оркестратор",
+        "responsibility": "делегирование, ожидание, приёмка; регистрирует task_wait и task_stop",
+        "owner": "plugins/orchestrator/",
+        "owns": [
+          "D-WAIT"
+        ],
+        "dependsOn": [
+          "C-TASKBOARD",
+          "C-SUBAGENT"
+        ]
+      },
+      {
+        "id": "C-TASKBOARD",
+        "name": "Таскборд",
+        "responsibility": "строки задач и их история",
+        "owner": "plugins/taskboard/",
+        "owns": [
+          "D-TASK"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-SUBAGENT",
+        "name": "Реестр субагентов",
+        "responsibility": "сессии детей и доставка им сообщений",
+        "owner": "харнесс (ctx.subagents)",
+        "owns": [
+          "D-CHILD"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-WAIT",
+      "name": "Ожидание задачи",
+      "owner": "orchestrator",
+      "ownerComponentId": "C-ORCH",
+      "description": "состояние вызова task_wait: прерывание, тайм-аут, отправленное сообщение"
+    },
+    {
+      "id": "D-TASK",
+      "name": "Строка задачи",
+      "owner": "taskboard",
+      "ownerComponentId": "C-TASKBOARD",
+      "description": "задача, её childSessionIds и история"
+    },
+    {
+      "id": "D-CHILD",
+      "name": "Сессия ребёнка",
+      "owner": "harness",
+      "ownerComponentId": "C-SUBAGENT",
+      "description": "sessionId ребёнка, которому доставляется сообщение"
+    }
+  ],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "правка внутри оркестратора: необязательное поведение существующего инструмента, без нового инструмента и смены владельца данных"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-1",
+      "processId": "P-WAIT-T",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [
+        "D-WAIT"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc5ie00-tds5es",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:04:46.327Z",
+          "evidence": [
+            {
+              "runId": "mxc5xaq2-i65nq-1",
+              "build": {
+                "kind": "tree",
+                "hash": "8df25e4feac5ce28007768a3032c38554dec21871056ae9dfc6543beebc055e7"
+              },
+              "finishedAt": "2026-12-06T18:16:13.151Z",
+              "exitCode": 0,
+              "caseId": "prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk",
+              "coveredCriterionIds": [
+                "CW-AC-1",
+                "CW-AC-2",
+                "CW-AC-3",
+                "CW-AC-4"
+              ]
+            },
+            {
+              "runId": "mxc8aciq-s79wm-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b0d3b7198c2720d5eb312e2c2092cc25657fdc4ee388c73a235ffe65ae6701ab"
+              },
+              "finishedAt": "2026-12-06T19:22:21.260Z",
+              "exitCode": 0,
+              "caseId": "prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk",
+              "coveredCriterionIds": [
+                "CW-AC-1",
+                "CW-AC-2",
+                "CW-AC-3",
+                "CW-AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc5s345-yhq8u7",
+          "role": "TESTER",
+          "at": "2026-12-06T18:12:17.496Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc7t2hk-l15eel",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:09:04.624Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxc8ga8r-a392zq",
+          "role": "BACKEND",
+          "at": "2026-12-06T19:27:07.249Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-2",
+      "processId": "P-WAIT-T",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [
+        "D-TASK",
+        "D-CHILD"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxc5ie00-tds5es",
+          "role": "BACKEND",
+          "at": "2026-12-06T18:04:46.327Z",
+          "evidence": [
+            {
+              "runId": "mxc5xaq2-i65nq-1",
+              "build": {
+                "kind": "tree",
+                "hash": "8df25e4feac5ce28007768a3032c38554dec21871056ae9dfc6543beebc055e7"
+              },
+              "finishedAt": "2026-12-06T18:16:13.151Z",
+              "exitCode": 0,
+              "caseId": "prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk",
+              "coveredCriterionIds": [
+                "CW-AC-1",
+                "CW-AC-2",
+                "CW-AC-3",
+                "CW-AC-4"
+              ]
+            },
+            {
+              "runId": "mxc8aciq-s79wm-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b0d3b7198c2720d5eb312e2c2092cc25657fdc4ee388c73a235ffe65ae6701ab"
+              },
+              "finishedAt": "2026-12-06T19:22:21.260Z",
+              "exitCode": 0,
+              "caseId": "prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk",
+              "coveredCriterionIds": [
+                "CW-AC-1",
+                "CW-AC-2",
+                "CW-AC-3",
+                "CW-AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxc5s345-yhq8u7",
+          "role": "TESTER",
+          "at": "2026-12-06T18:12:17.496Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "686f6e5ed3c7db014cc7622171e7875a6a8be10b9d2765c9aadae843f966f252",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-06T18:04:14.948Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-06T18:04:23.135Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T18:04:46.327Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc5ie00-tds5es -> R-1, R-2"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-06T18:12:17.496Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc5s345-yhq8u7 -> R-1, R-2"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-06T18:16:44.045Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5xaq2-i65nq-1 -> R-1 (failed), prervannoe-ozhidanie-zadachi-otvechaet-srazu-soobshchenie-uk/mxc5xaq2-i65nq-1 -> R-2 (failed)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-06T19:08:33.716Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T19:09:04.624Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc7t2hk-l15eel -> R-1"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-06T19:26:27.929Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T19:26:38.326Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-06T19:27:07.249Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxc8ga8r-a392zq -> R-1"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-06T19:28:59.294Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-06T19:28:59.301Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-1, R-2"
+    }
+  ]
+}

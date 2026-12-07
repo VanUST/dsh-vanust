@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "id": "klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae",
+  "title": "Класс изменения считается по заявленному scope и сверяется с объявленным",
+  "requirement": "B7 AC-1: класс изменения считается по составу работ (scope/файлы и architectureImpact) и сверяется с объявленным; расхождение — отказ change_class_mismatch с declared/computed.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b7.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b7.mjs",
+  "steps": [
+    "computeChangeClass на заявленных scope: один файл, два файла, каталог, docs/ARCHITECTURE.md, docs/analysis/, package.json, state/, architectureImpact",
+    "Проверить, что исходник delegate_task считает класс и отказывает change_class_mismatch с declared/computed"
+  ],
+  "expected": "Драйвер B7: 17 из 17, exit 0; один локальный файл — L0, два файла и каталог — L1, docs/ARCHITECTURE.md, docs/analysis/, package.json, state/ — L2, architectureImpact — L2; исходник delegate_task сравнивает объявленный класс с посчитанным и отказывает change_class_mismatch с declared/computed. На версии до B7 (b462f00) — exit 1, computeChangeClass отсутствует.",
+  "tags": [
+    "b7",
+    "classifier",
+    "light-lane"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "a136adc7bac0334225485f60926cfa4ea2993e23e1b871f48ddc1c324ff0b94c"
+    },
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "f6087a4eb5a057e1cd5a13ca7404e1ed740c4aeb3aca1ba0a00ddd6b4bcc3d5e"
+    },
+    {
+      "path": "plugins/taskboard/taskboard.mjs",
+      "sha256": "48433d263648305054cb55eb483ca0e82947feb2b9d8af4f865cfdf1a1cdeaa2"
+    }
+  ],
+  "linkedTaskId": "task-mx7x9t6u-4tuw5f",
+  "criterionId": "AC-1",
+  "reqId": "W-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "ce1225ce391937c08714cb6b006f7e4f281d066dd20dd91e369c710320c3b917",
+  "failsWhen": "Класс считается не по заявленному scope/architectureImpact (L0/L1/L2 перепутаны), либо объявленный класс не сравнивается с посчитанным и расхождение не отказывает change_class_mismatch с declared/computed.",
+  "trigger": "computeChangeClass({scope, architectureImpact}) на заявленном составе работ; delegate_task с declared changeClass.",
+  "oracle": "B7 AC-1: computeChangeClass({scope, files, architectureImpact}) — L2 при пути из контракта/архитектуры/данных или architectureImpact, L0 ровно один локальный файл, L1 остальное; delegate_task сравнивает объявленный класс и отказывает change_class_mismatch.",
+  "realism": "Ограничение реализатора: класс считается по заявленному scope, а не по фактическому git diff; кейс проверяет заявленный scope и шов (compute/gate/taskboard), фактический diff не проверяется. B7 реализована в orchestrator 0.1.105; tests/b7/change-class.test.mjs 3/3.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T19:08:00.000Z",
+  "checks": [
+    {
+      "name": "all 17 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 17
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T19:06:38.019Z",
+  "updatedAt": "2026-12-06T16:05:46.684Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:06:42.974Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:06:45.464Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.684Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7xeoj7-kys4w-1",
+      "at": "2026-12-03T19:06:42.971Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7x9t6u-4tuw5f"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 146,
+      "commandSha256": "4b4beaab30f5b62c786a7530295cadebb2334d4185e0ce6f4c00c3d25c6f25a7",
+      "cwd": "/tmp/b7-wrong-product",
+      "cwdRelative": "../../../../tmp/b7-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeoj7-kys4w-1/stdout.log",
+      "stderr": "docs/cases/runs/klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeoj7-kys4w-1/stderr.log",
+      "summary": "docs/cases/runs/klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeoj7-kys4w-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 17,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7xeqfc-xh5z8-1",
+      "at": "2026-12-03T19:06:45.463Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7x9t6u-4tuw5f"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 169,
+      "commandSha256": "4b4beaab30f5b62c786a7530295cadebb2334d4185e0ce6f4c00c3d25c6f25a7",
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeqfc-xh5z8-1/stdout.log",
+      "stderr": "docs/cases/runs/klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeqfc-xh5z8-1/stderr.log",
+      "summary": "docs/cases/runs/klass-izmeneniya-schitaetsya-po-zayavlennomu-scope-i-sveryae/mx7xeqfc-xh5z8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 17,
+        "pass": 17,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 17,
+          "threshold": 17,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T19:06:42.974Z",
+    "runId": "mx7xeoj7-kys4w-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b7.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b7-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7x9t6u-4tuw5f"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T19:06:45.464Z",
+    "command": "node docs/cases/drivers/t-live-b7.mjs",
+    "exitCode": 0,
+    "runId": "mx7xeqfc-xh5z8-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7x9t6u-4tuw5f"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.684Z",
+    "changedFiles": [
+      "plugins/orchestrator/orchestrator.mjs",
+      "plugins/analysis/store.mjs",
+      "plugins/taskboard/taskboard.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs, plugins/analysis/store.mjs, plugins/taskboard/taskboard.mjs"
+  }
+}

@@ -40,6 +40,19 @@ window.__ModuleLoader__.load({
     // without a reload).
     const STATE_CHANGED_EVENT = 'dsh:project-state-changed'
     const INDEX_PATH = 'state/views/index.json'
+    // THE BADGE'S OWN PROJECTION. The session header polls it every five seconds; index.json is
+    // the panel's first paint, not a five-second tax (463 017 B on this workspace).
+    const COUNTERS_PATH = 'state/views/counters.json'
+    // The coverage matrix is its own projection: it is read on its own, never folded into
+    // index.json or cases.json (their formats stay as they are).
+    const COVERAGE_PATH = 'state/views/coverage.json'
+    // THE MACHINE PLAN the Plan screen draws (ARCH-PANEL-PLAN-1). The core derives the groups and
+    // the counters; the screen reads this file once with the panel and never groups anything.
+    const PLAN_PATH = 'state/views/plan.json'
+    // The human plan beside it: what the screen points at when the machine plan is not measured.
+    const PLAN_MD_PATH = 'state/views/plan.md'
+    // THE DOCUMENT REGISTRY: one row per live document with its path, review date and size.
+    const DOCS_PATH = 'state/views/docs.json'
     const ANALYSIS_DIR = 'docs/analysis'
     const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision' }
     const KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' }
@@ -50,6 +63,7 @@ window.__ModuleLoader__.load({
     const TASK_COLUMNS = [
       { id: 'open', label: 'Open', statuses: ['open'] },
       { id: 'active', label: 'Active', statuses: ['active'] },
+      { id: 'needs-rebrief', label: 'Needs a new brief', statuses: ['needs-rebrief'] },
       { id: 'review', label: 'Review', statuses: ['review'] },
       { id: 'blocked', label: 'Blocked', statuses: ['blocked'] },
       { id: 'done', label: 'Done', statuses: ['done', 'cancelled'] },
@@ -63,10 +77,11 @@ window.__ModuleLoader__.load({
       { id: 'status', label: 'Status', title: 'Status name A–Z, newest update, id' },
       { id: 'title', label: 'Title', title: 'Task title A–Z, id' },
     ]
-    // THE OWNER'S STATUS CONTROL offers the six statuses the TASK registry holds. `paused` is a
-    // board state the register maps to blocked (the mirror's STATUS table), so offering it here
-    // would show a status the panel cannot read back.
-    const TASK_STATUS_CHOICES = ['open', 'active', 'review', 'blocked', 'done', 'cancelled']
+    // THE OWNER'S STATUS CONTROL offers the statuses the TASK registry holds, including the one
+    // that used to be invisible: `needs-rebrief` (the board maps it to open in the register, and
+    // the panel showed that as a fresh task). `paused` is a board state the register maps to
+    // blocked, so offering it here would show a status the panel cannot read back.
+    const TASK_STATUS_CHOICES = ['open', 'active', 'needs-rebrief', 'review', 'blocked', 'done', 'cancelled']
 
     function statusRank(status) {
       return Object.prototype.hasOwnProperty.call(STATUS_RELEVANCE, status) ? STATUS_RELEVANCE[status] : 6
@@ -151,6 +166,7 @@ window.__ModuleLoader__.load({
         id: task.id,
         status: task.status,
         title: titleOf(entity, typeof task.title === 'string' && task.title !== '' ? task.title : task.id),
+        human: task.human ?? fm.human,
         reqIds,
         chore: task.chore === true || fm.chore === true,
         steps,
@@ -268,8 +284,15 @@ window.__ModuleLoader__.load({
       const got = await runTaskboard(remote, sessionId, { op: 'get', id: plan.boardId })
       if (got.ok !== true) return got
       const boardTask = got.payload.task
-      if (boardTask === null || typeof boardTask !== 'object' || !Number.isSafeInteger(boardTask.revision)) {
-        return { ok: false, code: 'command_result_invalid', message: 'the board row carries no revision' }
+      // TWO FACTS, TWO CODES. A TASK whose `boardId` is not on the board has no row to compare a
+      // revision against, and blaming "no revision" sent the owner looking for a stale row that
+      // was never there. The board answers `not_found` for that case now; this branch keeps a
+      // server that still answers `{ok:true}` from reading as a revision problem.
+      if (boardTask === null || typeof boardTask !== 'object') {
+        return { ok: false, code: 'no_board_row', message: `the board has no row ${plan.boardId}, so the panel cannot change this status` }
+      }
+      if (!Number.isSafeInteger(boardTask.revision)) {
+        return { ok: false, code: 'command_result_invalid', message: `the board row ${plan.boardId} carries no revision` }
       }
       const applied = await runTaskboard(remote, sessionId, {
         op: 'owner-status',
@@ -453,6 +476,253 @@ window.__ModuleLoader__.load({
       return runStateCommand(remote, sessionId, op)
     }
 
+    /** One /analysis reply: {kind:'success'|'error'}, errors as 'analysis: CODE; message'. */
+    function parseAnalysisReply(result) {
+      if (result === null || result === undefined) return { ok: false, code: 'command_failed', message: 'the analysis command returned no result' }
+      if (result.ok !== true) return { ok: false, code: result?.error?.code ?? 'command_failed', message: errorText(result?.error) }
+      const outcome = result.value?.result
+      if (outcome === null || outcome === undefined) return { ok: false, code: 'command_result_invalid', message: 'the analysis command returned no result' }
+      if (outcome.kind === 'error') {
+        const text = String(outcome.text ?? '')
+        const match = /^analysis:\s*([A-Za-z0-9_-]+)\s*(?:[;:]\s*)?([\s\S]*)$/.exec(text)
+        if (match === null) return { ok: false, code: 'command_failed', message: text }
+        return { ok: false, code: match[1], message: match[2] }
+      }
+      if (outcome.kind !== 'success') return { ok: false, code: 'command_failed', message: 'the analysis command returned an unexpected result' }
+      let payload
+      try {
+        payload = JSON.parse(outcome.text)
+      } catch (error) {
+        return { ok: false, code: 'command_result_invalid', message: errorText(error) }
+      }
+      if (payload === null || typeof payload !== 'object') return { ok: false, code: 'command_result_invalid', message: 'the analysis command returned no payload' }
+      if (payload.ok !== true) return { ok: false, code: payload.code ?? 'command_result_invalid', message: payload.message ?? 'the analysis command refused the change' }
+      return { ok: true, payload }
+    }
+
+    async function runAnalysisCommand(remote, sessionId, op) {
+      if (remote?.commands === undefined || typeof remote.commands.execute !== 'function') {
+        return { ok: false, code: 'command_unavailable', message: 'this build has no command transport, so a requirement cannot be edited' }
+      }
+      let result
+      try {
+        result = await remote.commands.execute(sessionId, '/analysis ' + JSON.stringify(op), [])
+      } catch (error) {
+        return { ok: false, code: 'command_failed', message: errorText(error) }
+      }
+      return parseAnalysisReply(result)
+    }
+
+    /** The intake operation the panel sends; the service owns the quote and authority rules. */
+    function intakeDraftRequest({ initiative, text, quote, source }) {
+      return { op: 'intake', action: 'draft', initiative, text, quote, ...(source === undefined ? {} : { source }) }
+    }
+
+    function intakeConfirmRequest({ initiative, id, approval }) {
+      return { op: 'intake', action: 'confirm', initiative, id, ...(approval === undefined ? {} : { approval }) }
+    }
+
+    async function runAnalysisIntake(remote, sessionId, op) {
+      return runAnalysisCommand(remote, sessionId, op)
+    }
+
+    /**
+     * Start work from a requirement: one /taskboard create that links the task to the mirror
+     * REQ and records the Analysis Record revision it was started from. The taskboard ignores
+     * unknown fields, so the revision also travels in constraints where a reader can see it.
+     */
+    function taskStartRequest(row, form = {}) {
+      const reqId = row?.reqId === null || row?.reqId === undefined ? '' : String(row.reqId)
+      const title = String(form.title ?? '').trim() || String(row?.title ?? row?.id ?? '')
+      const role = String(form.role ?? '').trim() || 'ORCHESTRATOR'
+      const revision = row?.record?.rev
+      return {
+        op: 'create',
+        task: {
+          title,
+          objective: String(row?.text ?? ''),
+          role,
+          priority: 'normal',
+          verification: 'proof',
+          ...(reqId === '' ? {} : { reqId, reqIds: [reqId] }),
+          constraints: [String(row?.initiative ?? '') + '@rev:' + String(revision ?? '')],
+          analysisId: String(row?.initiative ?? ''),
+          analysisRev: Number.isInteger(revision) ? revision : null,
+        },
+      }
+    }
+
+    async function startRequirementWork(remote, sessionId, row, form) {
+      return runTaskboard(remote, sessionId, taskStartRequest(row, form))
+    }
+
+    /**
+     * Save one requirement through the Analysis Record service (DEC-PANEL-1): the patch carries
+     * the FULL requirements array because an analysis patch replaces the array, with only the
+     * edited requirement changed. expectedRev is the revision the panel read; a refusal keeps
+     * its code (revision_conflict, deferral_expires_required, owner_status_forbidden, ...).
+     */
+    async function editAnalysisRequirement(remote, sessionId, { initiative, expectedRev, requirements }) {
+      if (typeof initiative !== 'string' || initiative === '') return { ok: false, code: 'initiative_required', message: 'the requirement has no initiative' }
+      if (!Number.isInteger(expectedRev)) return { ok: false, code: 'revision_required', message: 'the record has no revision; re-read it and retry' }
+      if (!Array.isArray(requirements)) return { ok: false, code: 'patch_required', message: 'the edit has no requirements to write' }
+      return runAnalysisCommand(remote, sessionId, { op: 'upsert', initiative, expectedRev, patch: { requirements } })
+    }
+
+    /** The full requirements array after one requirement is changed; every other row is kept. */
+    function requirementsAfterEdit(record, requirementId, changes) {
+      const rows = Array.isArray(record?.requirements) ? record.requirements : []
+      return rows.map((row) => (String(row?.id ?? '') === String(requirementId) ? { ...row, ...changes } : row))
+    }
+
+    /**
+     * THE CRITERIA KEEP THEIR IDS. A criteria save maps the edited lines back onto the
+     * requirement's own ids: a line whose text is unchanged keeps its id, a new or rewritten
+     * line takes an unused id in the same style (PA-AC-4 after PA-AC-1..3, AC-4 after AC-1..3),
+     * and the id of a line the owner removed is not handed to a new line. The next number is
+     * one past the highest live id, so a gap left by a removed line is never filled again.
+     */
+    function criteriaWithStableIds(criteria, texts) {
+      const kept = new Set()
+      const rows = texts.map((text) => {
+        const at = criteria.findIndex((criterion, index) => !kept.has(index) && String(criterion.text ?? '').trim() === text)
+        if (at === -1) return null
+        kept.add(at)
+        return { id: String(criteria[at].id), text }
+      })
+      const used = new Set(criteria.map((criterion) => String(criterion.id)))
+      let prefix = 'AC-'
+      let width = 1
+      const first = criteria.find((criterion) => /^(.*?\D)(\d+)$/.test(String(criterion.id)))
+      if (first !== undefined) {
+        prefix = /^(.*?\D)(\d+)$/.exec(String(first.id))[1]
+        const suffixes = criteria
+          .map((criterion) => String(criterion.id))
+          .filter((id) => id.startsWith(prefix))
+          .map((id) => id.slice(prefix.length))
+          .filter((suffix) => /^\d+$/.test(suffix))
+        width = suffixes.reduce((longest, suffix) => Math.max(longest, suffix.length), 1)
+      }
+      let next = criteria.reduce((max, criterion) => {
+        const id = String(criterion.id)
+        if (!id.startsWith(prefix)) return max
+        const suffix = id.slice(prefix.length)
+        return /^\d+$/.test(suffix) ? Math.max(max, Number(suffix)) : max
+      }, 0)
+      for (let at = 0; at < rows.length; at += 1) {
+        if (rows[at] !== null) continue
+        let id
+        do {
+          next += 1
+          id = prefix + String(next).padStart(width, '0')
+        } while (used.has(id))
+        used.add(id)
+        rows[at] = { id, text: texts[at] }
+      }
+      return rows
+    }
+
+    /** True when two criterion lists do not name the same set of ids. */
+    function criterionIdsChanged(before, after) {
+      const left = new Set(before.map((criterion) => String(criterion.id)))
+      const right = new Set(after.map((criterion) => String(criterion.id)))
+      if (left.size !== right.size) return true
+      for (const id of left) if (!right.has(id)) return true
+      return false
+    }
+
+    /**
+     * The change one owner action sends for a requirement, and the warning the owner must see.
+     * A criteria edit returns the requirement to unverified by the store's own rule; the card
+     * warns before the save, and the rule stays in the writer, not in the panel.
+     */
+    function requirementEditChanges(row, edit) {
+      const raw = row?.raw ?? {}
+      const kind = String(edit?.kind ?? '')
+      const source = raw.source !== null && typeof raw.source === 'object' ? raw.source : undefined
+      if (kind === 'text') {
+        const text = String(edit.text ?? '').trim()
+        if (text === '') return { ok: false, code: 'text_required', message: 'текст требования не может быть пустым' }
+        return { ok: true, changes: { text } }
+      }
+      if (kind === 'combined') {
+        // ONE SAVE FOR THE THREE FIELDS THE INLINE ROW EDITS. The criteria branch is reused so
+        // stable ids and the unverified warning stay in one place; text and tier travel in the
+        // same patch, so the caller makes one /analysis upsert.
+        const text = String(edit.text ?? '').trim()
+        if (text === '') return { ok: false, code: 'text_required', message: 'текст требования не может быть пустым' }
+        const tier = String(edit.tier ?? '')
+        if (!['must', 'normal', 'backlog'].includes(tier)) return { ok: false, code: 'tier_invalid', message: 'вес — одно из значений: must, normal, backlog' }
+        const changes = { text, tier }
+        if (row.tier === 'must' && tier === 'backlog') changes.source = { ...(source ?? {}), by: 'owner' }
+        let warning = null
+        if (edit.criteria !== undefined) {
+          const criteriaChange = requirementEditChanges(row, { kind: 'criteria', criteria: edit.criteria })
+          if (criteriaChange.ok !== true) return criteriaChange
+          Object.assign(changes, criteriaChange.changes)
+          warning = criteriaChange.warning ?? null
+        }
+        return { ok: true, changes, ...(warning === null ? {} : { warning }) }
+      }
+      if (kind === 'criteria') {
+        const texts = (Array.isArray(edit.criteria) ? edit.criteria : []).map((entry) => String(entry)).map((entry) => entry.trim()).filter((entry) => entry !== '')
+        if (texts.length === 0) return { ok: false, code: 'criteria_required', message: 'a requirement without acceptance criteria cannot be verified' }
+        const before = (Array.isArray(row?.criteria) ? row.criteria : []).map((criterion) => ({ id: String(criterion.id), text: String(criterion.text ?? '') }))
+        // The record keeps its own shape: explicit criteria travel with ids, a legacy acceptance
+        // list travels as texts and the store numbers it by position.
+        const explicit = Array.isArray(raw.criteria)
+        const next = explicit
+          ? criteriaWithStableIds(before, texts)
+          : texts.map((text, at) => ({ id: 'AC-' + (at + 1), text }))
+        const warning = row.status === 'proven'
+          ? 'Saving the criteria returns this requirement to unverified: the old proof covered the old set.'
+          : criterionIdsChanged(before, next)
+            ? 'Saving the criteria changes the criterion ids: the requirement returns to unverified and the old proof no longer covers the new set.'
+            : null
+        const changes = explicit ? { criteria: next, criteriaHash: undefined } : { acceptance: texts, criteriaHash: undefined }
+        return { ok: true, changes, ...(warning === null ? {} : { warning }) }
+      }
+      if (kind === 'tier') {
+        const tier = String(edit.tier ?? '')
+        if (!['must', 'normal', 'backlog'].includes(tier)) return { ok: false, code: 'tier_invalid', message: 'the weight is one of must, normal, backlog' }
+        const changes = { tier }
+        if (row.tier === 'must' && tier === 'backlog') changes.source = { ...(source ?? {}), by: 'owner' }
+        return { ok: true, changes }
+      }
+      if (kind === 'defer') {
+        const reason = String(edit.reason ?? '').trim()
+        const quote = String(edit.quote ?? '').trim()
+        const date = String(edit.expiresAt ?? '').trim()
+        if (reason === '') return { ok: false, code: 'deferral_reason_required', message: 'a deferral needs the reason it cannot be verified now' }
+        if (quote === '') return { ok: false, code: 'deferral_owner_quote_required', message: "a deferral needs the owner's own words" }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return { ok: false, code: 'deferral_expires_required', message: 'a deferral needs a date (UTC)' }
+        return {
+          ok: true,
+          changes: {
+            status: 'deferred',
+            reason,
+            expiresAt: date + 'T23:59:59.000Z',
+            ownerQuote: quote,
+            source: { ...(source ?? {}), by: 'owner', quote },
+          },
+        }
+      }
+      if (kind === 'withdraw') {
+        const quote = String(edit.quote ?? '').trim()
+        if (quote === '') return { ok: false, code: 'withdrawal_owner_only', message: "a withdrawal needs the owner's quote" }
+        return { ok: true, changes: { status: 'withdrawn', ownerQuote: quote, source: { ...(source ?? {}), by: 'owner', quote } } }
+      }
+      if (kind === 'supersede') {
+        const quote = String(edit.quote ?? '').trim()
+        const replacement = String(edit.replacement ?? '').trim()
+        if (quote === '') return { ok: false, code: 'supersession_owner_required', message: "a replacement needs the owner's quote" }
+        if (replacement === '' || replacement === row.id) return { ok: false, code: 'supersession_owner_required', message: 'a replacement must name the requirement that replaces this one' }
+        const known = (Array.isArray(row.record?.requirements) ? row.record.requirements : []).some((entry) => String(entry?.id ?? '') === replacement)
+        if (!known) return { ok: false, code: 'supersession_owner_required', message: 'the replacing requirement ' + replacement + ' is not in this record' }
+        return { ok: true, changes: { status: 'superseded', by: replacement, ownerQuote: quote, source: { ...(source ?? {}), by: 'owner', quote } } }
+      }
+      return { ok: false, code: 'edit_unknown', message: 'the panel does not know this edit' }
+    }
     /**
      * Elapsed time, not a wall clock: a board is read to see what is fresh, and
      * `2026-11-18 18:20` makes the reader do the subtraction. The full timestamp stays in the
@@ -463,10 +733,10 @@ window.__ModuleLoader__.load({
       if (!Number.isFinite(time)) return '—'
       const delta = nowMs - time
       const abs = Math.abs(delta)
-      if (abs < 45_000) return 'сейчас'
-      if (abs < 3_600_000) return `${delta < 0 ? 'через ' : ''}${Math.max(1, Math.round(abs / 60_000))} мин ${delta < 0 ? '' : 'назад'}`.trim()
-      if (abs < 86_400_000) return `${delta < 0 ? 'через ' : ''}${Math.max(1, Math.round(abs / 3_600_000))} ч ${delta < 0 ? '' : 'назад'}`.trim()
-      if (abs < 30 * 86_400_000) return `${delta < 0 ? 'через ' : ''}${Math.max(1, Math.round(abs / 86_400_000))} дн ${delta < 0 ? '' : 'назад'}`.trim()
+      if (abs < 45_000) return 'now'
+      if (abs < 3_600_000) return `${delta < 0 ? 'in ' : ''}${Math.max(1, Math.round(abs / 60_000))} min ${delta < 0 ? '' : 'ago'}`.trim()
+      if (abs < 86_400_000) return `${delta < 0 ? 'in ' : ''}${Math.max(1, Math.round(abs / 3_600_000))} h ${delta < 0 ? '' : 'ago'}`.trim()
+      if (abs < 30 * 86_400_000) return `${delta < 0 ? 'in ' : ''}${Math.max(1, Math.round(abs / 86_400_000))} d ${delta < 0 ? '' : 'ago'}`.trim()
       try {
         return new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short' }).format(new Date(time))
       } catch {
@@ -532,9 +802,20 @@ window.__ModuleLoader__.load({
   --ps-surface-2: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-base));
   --ps-surface-3: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, var(--dsw-alias-bg-base));
   --ps-open: #93C5FD;
+  /* THE TWO SMALL-TEXT INKS. --ps-open and --ps-ok stay the accent colours for dots, borders and
+     card edges, where no contrast minimum applies; as 10.5-11 px text they read at 1.8:1 and
+     4.3:1 on the light theme (axe: color-contrast). Each ink is the same colour mixed with the
+     theme ink, so it darkens on light and lightens on dark and keeps following the shell theme
+     instead of pinning a hex. */
+  --ps-open-ink: color-mix(in srgb, var(--ps-open) 50%, var(--ps-ink));
+  --ps-violet-ink: color-mix(in srgb, var(--ps-violet) 50%, var(--ps-ink));
+  --ps-ok-ink: color-mix(in srgb, var(--ps-ok) 85%, var(--ps-ink));
   --ps-violet: #C4B5FD;
   --ps-ink: var(--dsw-alias-label-primary);
   --ps-muted: var(--dsw-alias-label-secondary);
+  /* THE TRACK IS A TOKEN, not a mix picked for one theme: 45 % ink on the light surface, 30 % on
+     the dark one, so the 3:1 floor holds after a theme swap. */
+  --ps-track: color-mix(in srgb, var(--ps-ink) 50%, var(--ps-surface));
   --ps-line: var(--dsw-alias-border-l1);
   --ps-line-strong: var(--dsw-alias-border-l2);
   --ps-accent: var(--dsw-alias-brand-primary);
@@ -562,12 +843,23 @@ window.__ModuleLoader__.load({
 .ps-mode[aria-selected="true"] { background: var(--ps-surface); color: var(--ps-ink); box-shadow: 0 0 0 1px var(--ps-line); }
 .ps-mode:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
 .ps-spacer { flex: 1; }
-.ps-ro { display: inline-flex; align-items: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--ps-ok) 38%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 8%, transparent); color: var(--ps-ok); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.ps-ro { display: inline-flex; align-items: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--ps-ok) 38%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 8%, transparent); color: var(--ps-ok-ink); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
 .ps-ro:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .ps-meta { color: var(--ps-muted); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ps-counts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ps-count { display: inline-flex; align-items: center; gap: 4px; color: var(--ps-muted); font-size: 11px; white-space: nowrap; }
 .ps-count b { color: var(--ps-ink); font-variant-numeric: tabular-nums; }
+  .ps-count.debt { border: 0; background: transparent; padding: 0; font: inherit; color: var(--ps-muted); cursor: pointer; }
+  .ps-count.debt b { color: var(--ps-ink); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+  .ps-count.debt:hover b, .ps-count.debt:focus-visible b { text-decoration-style: solid; }
+  .ps-debt { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .35); }
+  .ps-debtcard { width: min(760px, 100%); max-height: min(80vh, 720px); overflow: auto; background: var(--ps-surface-1, var(--ps-surface-2)); border: 1px solid var(--ps-line); border-radius: 10px; padding: 16px 18px 22px; box-shadow: 0 18px 48px rgba(0, 0, 0, .3); }
+  .ps-debtcard h2 { font-size: 16px; margin: 0 0 4px; }
+  .ps-debtcard ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .ps-debtcard li { border-top: 1px solid var(--ps-line); padding-top: 10px; }
+  .ps-debtcard li:first-child { border-top: 0; padding-top: 0; }
+  .ps-debtrow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ps-debttext { margin: 3px 0 0; color: var(--ps-muted); }
 .ps-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .ps-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; }
 .ps-btn:hover { background: var(--ps-surface-3); }
@@ -579,7 +871,7 @@ window.__ModuleLoader__.load({
 .ps-filterbar .ps-gap { margin-left: 0; }
 .ps-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .ps-body.with-drawer { grid-template-columns: minmax(0, 1fr) 390px; }
-.ps-main { min-width: 0; min-height: 0; overflow: auto; padding: 12px 14px 28px; scrollbar-width: thin; }
+.ps-main { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 14px 28px; scrollbar-width: thin; }
 .ps-drawer { border-left: 1px solid var(--ps-line); background: var(--ps-surface-2); min-height: 0; overflow: auto; padding: 12px 14px 28px; scrollbar-width: thin; }
 @container (max-width: 760px) {
   .ps-body.with-drawer { grid-template-columns: minmax(0, 1fr); }
@@ -601,28 +893,35 @@ window.__ModuleLoader__.load({
 .ps-status.warn { color: var(--ps-warn); border-color: color-mix(in srgb, var(--ps-warn) 35%, var(--ps-line)); background: color-mix(in srgb, var(--ps-warn) 8%, transparent); }
 .ps-status.info { color: var(--ps-accent); border-color: color-mix(in srgb, var(--ps-accent) 35%, var(--ps-line)); background: color-mix(in srgb, var(--ps-accent) 8%, transparent); }
 .ps-status.muted { color: var(--ps-muted); border-style: dashed; }
-.ps-status.open { color: var(--ps-open); border-color: color-mix(in srgb, var(--ps-open) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-open) 10%, transparent); }
-.ps-status.proposed { color: var(--ps-violet); border-color: color-mix(in srgb, var(--ps-violet) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-violet) 10%, transparent); }
-.ps-status.unverified { color: var(--ps-open); border-color: color-mix(in srgb, var(--ps-open) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-open) 10%, transparent); }
+.ps-status.open { color: var(--ps-open-ink); border-color: color-mix(in srgb, var(--ps-open) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-open) 10%, transparent); }
+.ps-status.proposed { color: var(--ps-violet-ink); border-color: color-mix(in srgb, var(--ps-violet) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-violet) 10%, transparent); }
+.ps-status.unverified { color: var(--ps-open-ink); border-color: color-mix(in srgb, var(--ps-open) 40%, var(--ps-line)); background: color-mix(in srgb, var(--ps-open) 10%, transparent); }
 .ps-status.active, .ps-status.running { color: var(--ps-accent); border-color: color-mix(in srgb, var(--ps-accent) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-accent) 12%, transparent); }
 .ps-status.review, .ps-status.stale { color: var(--ps-warn); border-color: color-mix(in srgb, var(--ps-warn) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-warn) 10%, transparent); }
 .ps-status.blocked, .ps-status.failing, .ps-status.rejected { color: var(--ps-bad); border-color: color-mix(in srgb, var(--ps-bad) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); }
-.ps-status.done, .ps-status.verified, .ps-status.accepted { color: var(--ps-ok); border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); }
+.ps-status.done, .ps-status.verified, .ps-status.accepted { color: var(--ps-ok-ink); border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); }
 .ps-status.cancelled, .ps-status.superseded, .ps-status.dropped { color: var(--ps-muted); border-style: dashed; }
 .ps-gap { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; border: 1px dashed color-mix(in srgb, var(--ps-warn) 55%, var(--ps-line)); background: color-mix(in srgb, var(--ps-warn) 6%, transparent); color: var(--ps-ink); border-radius: 6px; padding: 3px 6px; font: 11px/1.55 inherit; font-weight: 600; cursor: pointer; }
 .ps-gap:before { content: "△"; color: var(--ps-warn); font-size: 10px; }
 .ps-gap:hover { background: color-mix(in srgb, var(--ps-warn) 12%, transparent); }
 .ps-gap.static { cursor: default; }
-.ps-reqlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ps-reqrow { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--ps-line); background: var(--ps-surface-2); border-radius: 10px; padding: 9px 11px; }
-.ps-reqrow.sel { border-color: var(--ps-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ps-accent) 45%, transparent); background: color-mix(in srgb, var(--ps-accent) 5%, var(--ps-surface-2)); }
-.ps-reqrow .body { flex: 1; min-width: 0; }
-.ps-rowbtn { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
-.ps-rowbtn:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 2px; border-radius: 4px; }
-.ps-rowtitle { font-size: 13.5px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
-.ps-rowmeta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+/* THE REQUIREMENT CARD, from the approved prototype: title and id, the status/tier/debt chips
+   with the meta line, and what the owner needs. Requirements and the Plan groups share it. */
+.ps-reqlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ps-reqrow { display: block; width: 100%; box-sizing: border-box; text-align: left; border: 1px solid var(--ps-line); background: var(--ps-surface-2); border-radius: 10px; padding: 10px 12px; color: inherit; font: inherit; cursor: pointer; }
+.ps-reqrow:hover { border-color: var(--ps-line-strong); }
+.ps-reqrow:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
+.ps-reqrow.sel { border-color: var(--ps-accent); box-shadow: inset 3px 0 0 var(--ps-accent); }
+.ps-reqline1 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ps-reqtitle { font-weight: 600; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.ps-reqid { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--ps-muted); }
+.ps-reqline2 { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 6px; font-size: 12px; color: var(--ps-muted); }
+.ps-reqsep { color: var(--ps-line-strong); }
+.ps-reqneed { display: block; margin-top: 7px; font-size: 13px; line-height: 1.4; color: var(--ps-ink); }
+.ps-reqneed b { font-weight: 600; }
 .ps-criteria { margin: 6px 0 0; padding: 0 0 0 18px; color: var(--ps-muted); font-size: 12px; }
 .ps-criteria li { margin: 1px 0; }
+.ps-rowmeta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
 .ps-board { display: flex; gap: 8px; align-items: flex-start; overflow-x: auto; padding-bottom: 6px; }
 .ps-col { flex: 1 0 186px; min-width: 186px; border: 1px solid var(--ps-line); border-radius: 10px; background: var(--ps-surface-2); padding: 8px; min-height: 120px; }
 .ps-col h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); font-weight: 700; }
@@ -660,7 +959,7 @@ window.__ModuleLoader__.load({
 .ps-input:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
 .ps-reason { width: 170px; font-size: 11px; padding: 2px 6px; }
 .ps-notice { border: 1px solid var(--ps-line); border-radius: 8px; padding: 6px 9px; margin-bottom: 10px; font-size: 12px; line-height: 1.4; }
-.ps-notice.ok { border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); color: var(--ps-ok); }
+.ps-notice.ok { border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); color: var(--ps-ok-ink); }
 .ps-notice.bad { border-color: color-mix(in srgb, var(--ps-bad) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); color: var(--ps-bad); }
 .ps-notice code { font-weight: 700; }
 .ps-card .t { font-size: 12.4px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
@@ -677,16 +976,182 @@ window.__ModuleLoader__.load({
 .ps-table th:nth-child(2), .ps-table td:nth-child(2) { width: 25%; }
 .ps-table th:nth-child(3), .ps-table td:nth-child(3) { width: 16%; }
 .ps-table th:nth-child(4), .ps-table td:nth-child(4) { width: 22%; }
-.ps-tablewrap { overflow-x: auto; max-width: 100%; }
+.ps-tablewrap { overflow-x: auto; max-width: 100%; width: 100%; overscroll-behavior-x: contain; }
+.ps-tablewrap:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 2px; }
+/* The coverage matrix is wide by nature: the scroll is on its own wrapper and the table keeps
+   eight readable columns. The fingerprint is a full 64-hex string, wrapped rather than cut. */
+.ps-table.ps-coverage-table { table-layout: auto; min-width: 1040px; }
+.ps-table.ps-coverage-table th:nth-child(n), .ps-table.ps-coverage-table td:nth-child(n) { width: auto; }
+.ps-table.ps-coverage-table td[data-field="fingerprint"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; overflow-wrap: anywhere; }
+.ps-table.ps-coverage-table tbody tr, .ps-table.ps-unresolved-table tbody tr { cursor: default; }
+.ps-table.ps-unresolved-table { table-layout: auto; min-width: 360px; }
+.ps-table.ps-unresolved-table th:nth-child(n), .ps-table.ps-unresolved-table td:nth-child(n) { width: auto; }
+.ps-coverage-region + .ps-coverage-region { margin-top: 18px; }
+.ps-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.ps-planh { margin: 2px 0 6px; font-size: 16px; line-height: 1.3; }
+.ps-plansec { margin: 16px 0 0; }
+.ps-plansec h3 { margin: 0 0 6px; }
+.ps-planlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ps-planlist li { border-bottom: 1px solid var(--ps-line); padding-bottom: 6px; }
+/* THE PLAN READS AS THREE LEVELS: a card (initiative), a row (requirement), a monospace line
+   (case). Rhythm is 8 px; metadata is smaller and dimmer than the title it sits under. */
+.ps-plan { display: grid; gap: 8px; align-content: start; }
+.ps-planlead { margin: 0 0 8px; }
+.ps-igrid { display: grid; gap: 8px; }
+.ps-icard { border: 1px solid var(--ps-line); border-radius: 10px; background: var(--ps-surface); padding: 12px 12px 8px; display: grid; gap: 8px; }
+.ps-ititle { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 650; white-space: normal; overflow-wrap: anywhere; }
+.ps-imetro { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ps-iid { font-size: 10.5px; color: var(--ps-muted); }
+.ps-iprog { display: flex; align-items: center; gap: 8px; }
+.ps-iprog-n { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ps-bar { flex: 1; max-width: 220px; height: 6px; border-radius: 999px; background: var(--ps-surface-3); overflow: hidden; }
+.ps-bar i { display: block; height: 100%; background: var(--ps-accent); border-radius: 999px; }
+.ps-ibtn { justify-self: start; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); border-radius: 8px; padding: 4px 10px; min-height: 28px; font: inherit; font-size: 11.5px; cursor: pointer; }
+.ps-ibtn:hover { background: var(--ps-surface-3); }
+.ps-ibody { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--ps-line); }
+.ps-rrow { border-bottom: 1px solid var(--ps-line); }
+.ps-rbtn { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 8px 4px; cursor: pointer; border-radius: 6px; }
+.ps-rbtn:hover { background: var(--ps-surface-2); }
+.ps-rtitle { display: block; font-size: 12.5px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
+.ps-rmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 5px; }
+.ps-rid { font-size: 10.5px; color: var(--ps-muted); }
+.ps-countchip { border: 1px solid var(--ps-line); border-radius: 999px; padding: 0 6px; font-size: 10.5px; line-height: 1.5; color: var(--ps-muted); }
+.ps-noproof { font-size: 10.5px; font-weight: 650; color: var(--ps-bad); }
+
+/* THE TWO PANES: a table of contents that scrolls on its own and one initiative to read. */
+.ps-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); }
+.ps-crumb { border: 0; background: transparent; color: var(--ps-ink); font: inherit; font-size: 11.5px; padding: 2px 4px; border-radius: 6px; cursor: pointer; text-align: left; white-space: normal; }
+.ps-crumb:hover { background: var(--ps-surface-2); }
+.ps-crumb-current { font-size: 11.5px; color: var(--ps-ink); }
+/* BALANCE: the table of contents takes at least 45 % of the frame; the content gets the rest
+   with a floor wide enough to wrap text, never to clip it. */
+.ps-navframe { display: grid; grid-template-columns: minmax(220px, 47fr) minmax(320px, 53fr); gap: 12px; height: min(72vh, 760px); min-height: 320px; min-width: 0; }
+.ps-navpane { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
+.ps-sortbar { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.ps-sortbtn { border: 1px solid transparent; background: transparent; color: var(--ps-muted); font: inherit; font-size: 10.5px; padding: 2px 6px; border-radius: 999px; cursor: pointer; }
+.ps-sortbtn:hover { background: var(--ps-surface-2); color: var(--ps-ink); }
+.ps-sortbtn.on { border-color: var(--ps-line-strong); background: var(--ps-surface-2); color: var(--ps-ink); }
+.ps-navlist { overflow: auto; display: block; border: 1px solid var(--ps-line); border-radius: 10px; padding: 6px; background: var(--ps-surface); }
+.ps-navgroupwrap { display: block; }
+.ps-navgrouprows { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; align-content: start; gap: 2px 6px; }
+.ps-navitem { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(2.7em, auto) auto; gap: 2px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: 8px; border-radius: 8px; cursor: pointer; text-align: left; }
+.ps-navtitle { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+/* ONE METADATA LINE: the stage word gives way with an ellipsis, N/M and the track keep their
+   length, so every row has the same rhythm. */
+.ps-navmeta { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: 11.5px; min-width: 0; }
+.ps-navstage { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ps-muted); }
+.ps-navmeta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+/* THE TRACK IS VISIBLE AT ZERO TOO: 4 px, a solid rule colour, the same width in every row; the
+   fill is the accent. N/M sits right before the track, so the pair reads as one value. */
+.ps-navbar { flex: 0 0 64px; width: 64px; height: 4px; border-radius: 999px; background: var(--ps-track); overflow: hidden; }
+.ps-navbar i { display: block; height: 100%; background: var(--ps-accent); border-radius: 999px; }
+.ps-navmeta .ps-navcount { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ps-muted); }
+.ps-navgroup { position: sticky; top: -6px; z-index: 2; margin: 8px 0 2px; padding: 3px 4px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); background: var(--ps-surface); }
+.ps-navitem > .ps-navmeta .ps-navcount { color: var(--ps-muted); }
+.ps-navitem:hover { background: var(--ps-surface-2); }
+/* THE RING IS PAINTED INSIDE THE ROW: the browser outline drew a heavy frame that escaped the
+   row's edges on the screenshot, so it is removed and 2 px of inset shadow replace it. */
+.ps-navitem:focus, .ps-navitem:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ps-accent); }
+.ps-navitem.sel:focus, .ps-navitem.sel:focus-visible { box-shadow: inset 0 0 0 2px var(--ps-accent), inset 0 0 0 1px var(--ps-line-strong); }
+.ps-navitem.sel { background: color-mix(in srgb, var(--ps-accent) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 40%, transparent); }
+.ps-navcount { flex: 0 0 auto; font-variant-numeric: tabular-nums; color: var(--ps-muted); font-size: 10px; }
+.ps-navitem.sel .ps-navcount, .ps-navitem.sel .ps-navstage { color: var(--ps-ink); }
+/* DARK THEME: the track keeps its 3:1 floor and the chip keeps its 4.5:1 floor on the dark
+   surface, both by token rather than by eye. Measured in .tmp/plan-balance (chip 5.16,
+   metadata 15.03, track 4.18 with these values). */
+body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink) 50%, var(--ps-surface)); }
+.ps-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ps-muted); display: inline-block; }
+.ps-dot-broken { background: var(--ps-bad); }
+.ps-dot-in-work { background: var(--ps-accent); }
+.ps-dot-waiting { background: var(--ps-warn); }
+.ps-dot-verified { background: var(--ps-ok); }
+.ps-dot-proposed { background: var(--ps-violet); }
+.ps-dot-none { background: var(--ps-line-strong); }
+.ps-planbody { overflow-y: auto; overflow-x: hidden; min-width: 0; max-width: 100%; border: 1px solid var(--ps-line); border-radius: 10px; padding: 12px; background: var(--ps-surface); }
+.ps-planbody-h { margin: 0 0 6px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.ps-bodyhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; min-width: 0; }
+.ps-rrow, .ps-rbtn, .ps-rtitle, .ps-rmeta, .ps-planlist li { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.ps-rbody { overflow-wrap: anywhere; }
+/* AN EMPTY STATE INSIDE A REQUIREMENT BODY IS A LINE OR TWO: .ps-empty pads 26 px for a
+   full-pane placeholder, which left ~52 px of dead height between the heading and the text. */
+.ps-rbody .ps-empty { padding: 0 4px; margin: 0; }
+/* 8 px rhythm inside the body: the default h5 margin left 19 px between a heading and its text. */
+.ps-rbody h5 { margin: 12px 0 4px; }
+.ps-rbody h5:first-child { margin-top: 0; }
+.ps-rbody .ps-empty + .ps-empty { margin-top: 4px; }
+/* THE RETURNED-PROOF LINE WRAPS: it inherits .ps-meta's nowrap and a case id is a long token, so
+   the line used to run past the pane's right edge. */
+/* THE PANEL BODY WRAPS ITS METADATA. .ps-meta is nowrap by default (short labels in a
+   row), and a case note inside a requirement body inherited it: the paragraph's min-content
+   width became the row's floor (554 px), so the row could not shrink and the pane scrolled.
+   Inside the plan body every meta paragraph wraps, and long identifiers break. */
+.ps-planbody .ps-meta { white-space: normal; overflow-wrap: anywhere; }
+.ps-planbody .ps-meta code { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
+.ps-returned { white-space: normal; overflow-wrap: anywhere; }
+.ps-returned code { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
+.ps-planbody .ps-meta, .ps-planbody p { overflow-wrap: anywhere; }
+.ps-bodyhead .ps-iprog-n { font-size: 14px; font-variant-numeric: tabular-nums; }
+.ps-fold { border-top: 1px solid var(--ps-line); padding: 6px 0 0; margin: 8px 0 0; }
+.ps-fold summary { cursor: pointer; font-size: 11.5px; color: var(--ps-muted); }
+.ps-stagecount-quiet { color: var(--ps-muted); }
+.ps-stagecount-quiet b { font-size: 15px; font-weight: 500; color: var(--ps-muted); }
+.ps-stagecount-quiet { color: color-mix(in srgb, var(--ps-muted) 80%, var(--ps-ink)); }
+.ps-stagecount.on { border-radius: 8px; background: var(--ps-surface-2); box-shadow: inset 0 0 0 1px var(--ps-line-strong); }
+.ps-stagecount { border: 1px solid transparent; background: transparent; font: inherit; padding: 2px 8px 2px 4px; border-radius: 8px; cursor: pointer; color: var(--ps-muted); font-size: 11.5px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
+.ps-stages { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font-size: 11.5px; color: var(--ps-muted); min-width: 0; max-width: 100%; }
+.ps-stagecount-broken b { color: var(--ps-bad); }
+.ps-stagecount b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ps-ink); margin-right: 4px; }
+.ps-stagechip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 0 7px; font-size: 10.5px; line-height: 1.6; font-weight: 650; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); }
+.ps-stage-in-work { border-color: color-mix(in srgb, var(--ps-accent) 45%, var(--ps-line)); color: var(--ps-accent); background: color-mix(in srgb, var(--ps-accent) 10%, transparent); }
+.ps-stage-not-started { color: var(--ps-muted); border-color: var(--ps-line-strong); background: transparent; }
+.ps-stage-waiting { border-color: color-mix(in srgb, var(--ps-warn) 45%, var(--ps-line)); color: var(--ps-warn); background: color-mix(in srgb, var(--ps-warn) 10%, transparent); }
+.ps-stage-broken { border-color: color-mix(in srgb, var(--ps-bad) 50%, var(--ps-line)); color: var(--ps-bad); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); }
+.ps-stage-verified { border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); color: var(--ps-ok-ink); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); }
+.ps-stage-proposed { color: var(--ps-violet-ink); border-color: color-mix(in srgb, var(--ps-violet) 45%, var(--ps-line)); }
+.ps-casetitle { display: block; }
+.ps-casemeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.ps-rbody { padding: 0 0 8px 8px; }
+.ps-caselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ps-case { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.5; border-bottom: 1px solid var(--ps-line); padding-bottom: 4px; overflow-wrap: anywhere; }
+.ps-plansec h5 { margin: 8px 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); }
+.ps-root .ps-plansec .ps-meta, .ps-root .ps-icard .ps-meta { font-size: 10.5px; }
+.ps-searchbar { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.ps-searchbar .ps-input { flex: 1; min-width: 0; }
+.ps-hrow { border-bottom: 1px solid var(--ps-line); }
+.ps-hbtn { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 7px 4px; cursor: pointer; border-radius: 6px; }
+.ps-hbtn:hover { background: var(--ps-surface-2); }
+.ps-hbtn[aria-expanded="true"] { background: var(--ps-surface-2); }
+.ps-node { padding: 4px 4px 10px 16px; border-left: 2px solid var(--ps-line-strong); margin: 0 0 6px 4px; }
+.ps-node h4, .ps-plansec h3 { margin: 12px 0 5px; }
+.ps-node h4 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ps-muted); }
+.ps-run { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 650; }
+.ps-run.ok { color: var(--ps-ok-ink); }
+.ps-run.bad { color: var(--ps-bad); }
+.ps-linkbtn { border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); border-radius: 6px; font: inherit; font-size: 11px; padding: 0 5px; cursor: pointer; }
+.ps-planinit th:nth-child(1), .ps-planinit td:nth-child(1) { width: 58%; }
+.ps-planinit th:nth-child(2), .ps-planinit td:nth-child(2) { width: 14%; }
+.ps-planinit th:nth-child(3), .ps-planinit td:nth-child(3) { width: 28%; }
 /* The list must FIT the panel: fixed px widths for the narrow columns, the rest to Task. */
-.ps-table.ps-tasklist { min-width: 690px; }
-.ps-table.ps-tasklist th:nth-child(1), .ps-table.ps-tasklist td:nth-child(1) { width: 84px; }
-.ps-table.ps-tasklist th:nth-child(2), .ps-table.ps-tasklist td:nth-child(2) { width: auto; }
-.ps-table.ps-tasklist th:nth-child(3), .ps-table.ps-tasklist td:nth-child(3) { width: 96px; }
+/* The list has SEVEN columns; 690 px left the Task column ~80 px and the 84 px status
+   column narrower than the needs-rebrief select, so the select painted over the TASK id
+   (the owner saw "ASK-008") and every cell wrapped into its neighbour. The status column now
+   fits the longest status, the Task column gets the remaining width, and the cells align on
+   their middle line. */
+/* Seven columns fit the wider panel; when the panel is narrower than the table the wrap
+   scrolls LOCALLY and the main area never scrolls horizontally, so the last column and its
+   hint cannot leave the window. */
+.ps-table.ps-tasklist { min-width: 880px; }
+.ps-table.ps-tasklist th:nth-child(1), .ps-table.ps-tasklist td:nth-child(1) { width: 108px; }
+.ps-table.ps-tasklist th:nth-child(2), .ps-table.ps-tasklist td:nth-child(2) { width: auto; min-width: 160px; }
+.ps-table.ps-tasklist th:nth-child(3), .ps-table.ps-tasklist td:nth-child(3) { width: 100px; }
 .ps-table.ps-tasklist th:nth-child(4), .ps-table.ps-tasklist td:nth-child(4) { width: 140px; }
-.ps-table.ps-tasklist th:nth-child(5), .ps-table.ps-tasklist td:nth-child(5) { width: 78px; }
-.ps-table.ps-tasklist th:nth-child(6), .ps-table.ps-tasklist td:nth-child(6) { width: 92px; }
-.ps-table.ps-tasklist th:nth-child(7), .ps-table.ps-tasklist td:nth-child(7) { width: 120px; }
+.ps-table.ps-tasklist th:nth-child(5), .ps-table.ps-tasklist td:nth-child(5) { width: 76px; }
+.ps-table.ps-tasklist th:nth-child(6), .ps-table.ps-tasklist td:nth-child(6) { width: 90px; }
+.ps-table.ps-tasklist th:nth-child(7), .ps-table.ps-tasklist td:nth-child(7) { width: 104px; }
+.ps-table.ps-tasklist td { vertical-align: middle; }
+.ps-table.ps-tasklist td:nth-child(1) { white-space: nowrap; }
+.ps-statuswrap, .ps-status.ps-statusselect { max-width: 100%; box-sizing: border-box; }
 .ps-rolecell { display: flex; flex-direction: column; gap: 1px; font-size: 11.5px; overflow-wrap: anywhere; }
 .ps-rolecell b { font-weight: 650; }
 .ps-table.ps-tasklist .ps-updated { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 11px; color: var(--ps-muted); }
@@ -849,6 +1314,142 @@ window.__ModuleLoader__.load({
 .ps-edit-readonly { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; font-size: 11px; color: var(--ps-muted); margin: 0; }
 .ps-edit-readonly dt { white-space: nowrap; }
 .ps-edit-readonly dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* ── requirements from the analysis record ───────────────────────────────────────────────
+   The row is a button; the editor opens in the list. Labels on the Requirements and Plan
+   screens are Russian (the owner's language); the requirement's own words stay as written. */
+.ps-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 0 0 8px; }
+.ps-field { display: grid; gap: 3px; font-size: 11px; color: var(--ps-muted); }
+.ps-field > span { letter-spacing: .04em; text-transform: uppercase; }
+.ps-field input[type="search"], .ps-field input[type="date"], .ps-field input[type="text"], .ps-field select, .ps-field textarea {
+  padding: 5px 8px; border-radius: 8px; border: 1px solid var(--ps-line);
+  background: var(--ps-surface); color: var(--ps-ink); font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.ps-field textarea { resize: vertical; width: 100%; box-sizing: border-box; }
+.ps-check { grid-auto-flow: column; align-items: center; gap: 5px; }
+.ps-check input { accent-color: var(--ps-accent); }
+.ps-summary { color: var(--ps-muted); font-size: 11.5px; margin: 0 0 8px; }
+.ps-legend { margin: 0 0 10px; font-size: 12px; }
+.ps-legend summary { cursor: pointer; color: var(--ps-muted); }
+.ps-legend ul { margin: 6px 0 4px; padding-left: 18px; }
+.ps-legend li { margin: 2px 0; }
+
+.ps-tier { display: inline-flex; align-items: center; padding: 0 6px; border-radius: 999px; font-size: 10px; letter-spacing: .03em; border: 1px solid var(--ps-line); color: var(--ps-ink); }
+.ps-tier.must { border-color: color-mix(in srgb, #F97316 55%, var(--ps-line)); }
+.ps-tier.backlog { opacity: .8; }
+.ps-debtchip { display: inline-flex; align-items: center; padding: 0 6px; border-radius: 999px; font-size: 10px; border: 1px solid color-mix(in srgb, #EF4444 55%, var(--ps-line)); color: #EF4444; }
+.ps-need { color: var(--ps-muted); font-size: 12px; }
+.ps-need b { color: var(--ps-ink); font-weight: 600; }
+.ps-status.proven { color: #22C55E; }
+.ps-status.violated { color: #EF4444; }
+.ps-status.deferred { color: #F59E0B; }
+.ps-status.withdrawn { color: #94A3B8; }
+.ps-status.superseded { color: #A78BFA; }
+.ps-status.attention { color: #F97316; }
+.ps-count.attention b { color: #F97316; }
+.ps-count.drift b { color: #A78BFA; }
+/* THE REQUIREMENT EDITOR IS IN THE LIST, NOT IN A DIALOG. The row keeps its place, the
+   editor opens under it, and the page scrolls as one column; nothing is clipped by a viewport. */
+.ps-reqitem { display: grid; min-width: 0; }
+.ps-reqitem.open .ps-reqrow { border-radius: 10px 10px 0 0; border-bottom-color: transparent; }
+.ps-reqeditor { border: 1px solid var(--ps-accent); border-top: 0; border-radius: 0 0 10px 10px; background: var(--ps-surface); padding: 12px 14px 14px; min-width: 0; max-height: calc(100vh - 270px); overflow: auto; overscroll-behavior: contain; }
+.ps-reqeditor-head { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.ps-reqeditor-head h2 { margin: 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; flex: 1 1 320px; }
+.ps-reqeditor-head .ps-kicker { margin: 0; flex-basis: 100%; }
+.ps-reqeditor-head .ps-btn { margin-left: auto; flex: 0 0 auto; }
+.ps-reqeditor-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 0; }
+.ps-reqeditor .ps-sec { margin: 12px 0 0; min-width: 0; }
+.ps-reqeditor .ps-sec h3 { margin: 0 0 6px; font-size: 13px; }
+.ps-reqeditor .ps-sec h4 { margin: 8px 0 4px; font-size: 12px; color: var(--ps-muted); }
+.ps-autogrow { width: 100%; min-height: 72px; max-height: 320px; resize: vertical; overflow: auto; }
+.ps-criteria-edit { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ps-criterion-edit { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) max-content; gap: 6px; align-items: center; min-width: 0; }
+.ps-criterion-edit input { min-width: 0; width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--ps-line); background: var(--ps-surface-2); color: var(--ps-ink); font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ps-criterion-edit .ps-cover { white-space: nowrap; justify-self: start; width: max-content; }
+.ps-reqeditor-two { display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.ps-reqeditor-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding: 10px 0 4px; border-top: 1px solid var(--ps-line); position: sticky; bottom: 0; background: var(--ps-surface); z-index: 1; }
+.ps-reqeditor-foot .ps-meta { margin-left: auto; }
+.ps-reqchevron { margin-left: auto; color: var(--ps-muted); font-size: 12px; }
+.ps-reqactions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
+.ps-intake { display: grid; gap: 8px; border: 1px solid var(--ps-line); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: var(--ps-surface-2); }
+.ps-intake .ps-rowbtns { margin-top: 2px; }
+.ps-history, .ps-startwork { margin-top: 14px; border-top: 1px solid var(--ps-line); padding-top: 8px; }
+.ps-history > summary, .ps-startwork > summary { cursor: pointer; font-weight: 600; }
+.ps-history-list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; font-size: 12px; }
+.ps-history-list p { margin: 2px 0 0; }
+.ps-startwork form { display: grid; gap: 8px; margin-top: 8px; }
+.ps-draftchip { display: inline-flex; padding: 0 6px; border-radius: 999px; border: 1px dashed var(--ps-warn); color: var(--ps-warn); font-size: 11px; font-weight: 600; }
+.ps-decision { margin-top: 14px; border-top: 1px solid var(--ps-line); padding-top: 8px; }
+.ps-decision > summary { cursor: pointer; font-weight: 600; }
+.ps-answer { white-space: pre-wrap; }
+.ps-defs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 4px 0 0; font-size: 12px; }
+.ps-defs dt { color: var(--ps-muted); white-space: nowrap; }
+.ps-defs dd { margin: 0; overflow-wrap: anywhere; }
+.ps-ownbox { border-left: 3px solid var(--ps-accent); padding: 6px 10px; background: color-mix(in srgb, var(--ps-accent) 7%, transparent); border-radius: 6px; }
+.ps-cid { font-size: 11px; color: var(--ps-muted); }
+.ps-cover.yes { color: #22C55E; font-size: 11px; }
+.ps-cover.no { color: var(--ps-muted); font-size: 11px; }
+.ps-editgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 6px; }
+.ps-fieldblock { display: grid; gap: 6px; align-content: start; }
+.ps-fieldblock.wide { grid-column: 1 / -1; }
+.ps-editblock { margin-top: 8px; border-top: 1px solid var(--ps-line); padding-top: 8px; }
+.ps-editblock summary { cursor: pointer; font-weight: 600; }
+.ps-rowbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ps-plangroup { margin-top: 14px; }
+.ps-plangroup h3 { font-size: 13px; margin: 0 0 6px; }
+.ps-drift-head { display: flex; gap: 10px; align-items: baseline; margin: 4px 0; }
+.ps-drift-num { font-size: 30px; font-weight: 700; line-height: 1; }
+.ps-changes { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.ps-tag { display: inline-flex; padding: 0 6px; margin-right: 6px; border-radius: 999px; border: 1px solid var(--ps-line); font-size: 10px; color: var(--ps-muted); }
+.ps-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+@media (max-width: 720px) {
+  .ps-criterion-edit { grid-template-columns: max-content minmax(0, 1fr); }
+  .ps-criterion-edit .ps-cid { grid-column: 1; }
+  .ps-criterion-edit .ps-cover { grid-column: 2; justify-self: start; }
+  .ps-criterion-edit input { grid-column: 1 / -1; }
+  .ps-criterion-edit .ps-criterion-remove { grid-column: 1 / -1; justify-self: start; }
+  .ps-reqeditor-two { grid-template-columns: minmax(0, 1fr); }
+  .ps-reqeditor-foot .ps-meta { margin-left: 0; }
+  .ps-filters { gap: 6px 8px; }
+  .ps-defs { grid-template-columns: minmax(0, 1fr); }
+  .ps-defs dt { margin-top: 4px; }
+}
+
+
+/* ── the build line and the corner of B3-FIX ───────────────────────────────────────────── */
+.ps-buildline { margin: 2px 0 0; font-size: 11.5px; color: var(--ps-muted); }
+.ps-driftsec { margin: 4px 0 0; font-size: 11px; }
+.ps-driftsec summary { cursor: pointer; color: var(--ps-muted); }
+.ps-driftdl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 8px; margin: 5px 0 0; }
+.ps-driftdl dt { color: var(--ps-muted); white-space: nowrap; }
+.ps-driftdl dd { margin: 0; overflow-wrap: anywhere; }
+.ps-driftchanges { margin: 0; padding-left: 14px; }
+.ps-navcounts { margin: 4px 0 0; font-size: 11px; color: var(--ps-muted); }
+.ps-count.build { color: var(--ps-muted); }
+
+
+/* The Requirements and Plan screens keep the panel's pre-B3 rows (.ps-reqrow, .ps-plansec);
+   only the shared toolbar and the plan action tag are new. */
+.ps-reqbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 0 0 8px; }
+.ps-search input { width: 200px; }
+.ps-planaction { font-size: 10.5px; color: var(--ps-muted); white-space: nowrap; }
+.ps-docs { max-width: 1100px; }
+.ps-doclist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.ps-docrow { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; gap: 10px; align-items: center; width: 100%; border: 1px solid var(--ps-line); border-radius: 9px; background: var(--ps-surface-2); color: var(--ps-ink); padding: 8px 10px; font: inherit; text-align: left; cursor: pointer; }
+.ps-docrow:hover { border-color: var(--ps-line-strong); }
+.ps-docrow:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 1px; }
+.ps-docrow.sel { border-color: var(--ps-accent); box-shadow: inset 3px 0 0 var(--ps-accent); }
+.ps-docpath { font-size: 12px; overflow-wrap: anywhere; }
+.ps-docdate, .ps-docsize { font-size: 11px; color: var(--ps-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ps-docstale { justify-self: start; border: 1px dashed var(--ps-warn); color: var(--ps-warn); border-radius: 999px; padding: 0 6px; font-size: 10.5px; }
+.ps-docview { margin-top: 14px; border: 1px solid var(--ps-line); border-radius: 10px; padding: 10px 12px; background: var(--ps-surface); }
+.ps-docview-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ps-docview-head h3 { margin: 0; font-size: 13px; overflow-wrap: anywhere; flex: 1 1 320px; }
+.ps-docview-head .ps-btn { margin-left: auto; }
+.ps-docpre { max-height: 60vh; overflow: auto; margin: 10px 0 0; padding: 10px; border: 1px solid var(--ps-line); border-radius: 8px; background: var(--ps-surface-2); color: var(--ps-ink); white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (max-width: 760px) { .ps-docrow { grid-template-columns: minmax(0, 1fr) max-content; } .ps-docdate { grid-column: 1 / -1; } }
+
+
 `
 
     /* ---------- read + parse helpers (read-only) ---------- */
@@ -1029,6 +1630,142 @@ window.__ModuleLoader__.load({
       return null
     }
 
+    /**
+     * The counters projection the badge is willing to draw. A missing file is the OLD BUILD and
+     * the caller falls back to one index read; a broken or older-schema file is "not measured",
+     * never a zero.
+     *
+     * @returns {string|null} the first problem, or null when the projection is complete.
+     */
+    function validateCounters(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return 'counters.json is not an object'
+      if (value.schemaVersion !== 1) return `unsupported counters schemaVersion ${String(value.schemaVersion)}; this panel reads version 1`
+      if (value.tasks === null || typeof value.tasks !== 'object') return 'counters.json has no task counters'
+      if (!Number.isInteger(value.tasks.unfinished) || !Number.isInteger(value.tasks.active)) return 'counters.json has no unfinished/active task count'
+      if (value.requirements === null || typeof value.requirements !== 'object') return 'counters.json has no requirement counters'
+      for (const key of ['unverified', 'proven', 'violated', 'deferred']) {
+        if (!Number.isInteger(value.requirements[key])) return `counters.json has no ${key} requirement count`
+      }
+      if (!(value.debt === null || (typeof value.debt === 'object' && Number.isInteger(value.debt.count)))) return 'counters.json has no debt answer'
+      if (!(value.drift === null || typeof value.drift === 'object')) return 'counters.json has no drift answer'
+      if (!Number.isInteger(value.lastSeq)) return 'counters.json has no lastSeq'
+      return null
+    }
+
+    /** The badge's numbers from the counters projection: one small file, no index read. */
+    function badgeCountsOfCounters(value) {
+      return {
+        phase: 'ready',
+        source: 'counters',
+        unfinished: value.tasks.unfinished,
+        active: value.tasks.active,
+        debt: value.debt !== null && typeof value.debt === 'object' && Number.isInteger(value.debt.count) ? value.debt.count : null,
+      }
+    }
+
+    /** The same numbers from a full index.json: the old build's ONE read, never a poll. */
+    function badgeCountsOfIndex(index) {
+      const next = taskCounts(index.tasks)
+      return {
+        phase: 'ready',
+        source: 'index',
+        unfinished: next.unfinished,
+        active: next.active,
+        debt: index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count) ? index.debt.count : null,
+      }
+    }
+
+    /**
+     * The coverage projection the panel is willing to draw. A missing, syntactically broken or
+     * structurally incomplete document is UNAVAILABLE, never an empty matrix: the caller shows
+     * that word instead of "no cases". The optional analysis records let the panel check that
+     * every (initiative, requirementId) pair of the current records has its row.
+     *
+     * @returns {string|null} the first problem, or null when the projection is complete.
+     */
+    function validateCoverage(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return 'coverage.json is not an object'
+      if (value.schemaVersion !== 1) return `unsupported coverage schemaVersion ${String(value.schemaVersion)}`
+      if (value.complete !== true) return 'coverage.json is marked incomplete'
+      if (value.inputs === null || typeof value.inputs !== 'object' || Array.isArray(value.inputs)) return 'coverage.json has no input digests'
+      for (const key of ['analysis', 'cases', 'mirrors']) {
+        if (typeof value.inputs[key] !== 'string' || value.inputs[key] === '') return `coverage.json input ${key} is empty`
+      }
+      for (const key of ['requirements', 'rows', 'unresolved']) {
+        if (!Array.isArray(value[key])) return `coverage.json has no ${key} array`
+      }
+      const pairKey = (initiative, requirementId) => String(initiative) + '#' + String(requirementId)
+      const declared = new Set()
+      for (const row of value.requirements) {
+        if (row === null || typeof row !== 'object' || typeof row.initiative !== 'string' || typeof row.requirementId !== 'string') return 'coverage.json has a requirement row without a pair'
+        declared.add(pairKey(row.initiative, row.requirementId))
+      }
+      const covered = new Set()
+      for (const row of value.rows) {
+        if (row === null || typeof row !== 'object') return 'coverage.json has a row that is not an object'
+        for (const field of ['initiative', 'requirementId', 'state']) {
+          if (typeof row[field] !== 'string' || row[field] === '') return `coverage.json has a row without ${field}`
+        }
+        for (const field of ['case', 'run', 'runState', 'fingerprint', 'reason']) {
+          if (typeof row[field] !== 'string') return `coverage.json has a row without ${field}`
+        }
+        covered.add(pairKey(row.initiative, row.requirementId))
+      }
+      for (const key of declared) if (!covered.has(key)) return `coverage.json is incomplete: no row for ${key}`
+      for (const row of value.unresolved) {
+        if (row === null || typeof row !== 'object' || typeof row.case !== 'string' || row.case === '' || typeof row.reason !== 'string' || row.reason === '') return 'coverage.json has an unresolved row without a case and a reason'
+      }
+      // Completeness is decided from the projection alone: every requirement the projection
+      // declares must have its row. The panel does not reconstruct links or re-read the
+      // analysis records here, so a concurrent analysis write cannot pin an old pair list and
+      // turn a good matrix into a false "unavailable".
+      return null
+    }
+
+    /**
+     * The machine plan the panel is willing to draw. A missing, syntactically broken, older
+     * schema or incomplete document is UNAVAILABLE, never an empty plan: the screen names the
+     * reason and points at plan.md. The panel checks the shape the screen draws and the one rule
+     * it must not silently accept - a requirement listed twice.
+     *
+     * @returns {string|null} the first problem, or null when the plan is complete.
+     */
+    function validatePlan(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return 'plan.json is not an object'
+      if (value.schemaVersion !== 1) return `unsupported plan schemaVersion ${String(value.schemaVersion)}; this panel reads version 1`
+      if (value.complete !== true) {
+        const problems = Array.isArray(value.problems) ? value.problems.map(String).filter((problem) => problem !== '') : []
+        return 'plan.json is marked incomplete' + (problems.length === 0 ? '' : ': ' + problems.join('; '))
+      }
+      if (value.counts === null || typeof value.counts !== 'object' || Array.isArray(value.counts)) return 'plan.json has no counters'
+      if (!Array.isArray(value.initiatives)) return 'plan.json has no initiatives array'
+      for (const key of ['openTasks', 'decisions', 'drafts', 'archived']) {
+        if (!Array.isArray(value[key])) return `plan.json has no ${key} array`
+      }
+      for (const initiative of value.initiatives) {
+        if (initiative === null || typeof initiative !== 'object' || typeof initiative.id !== 'string' || initiative.id === '') return 'plan.json has an initiative without an id'
+        if (typeof initiative.title !== 'string') return `plan.json initiative ${initiative.id} has no title`
+        if (!Array.isArray(initiative.groups)) return `plan.json initiative ${initiative.id} has no groups`
+        const listed = new Set()
+        for (const group of initiative.groups) {
+          if (group === null || typeof group !== 'object' || typeof group.id !== 'string' || group.id === '') return `plan.json initiative ${initiative.id} has a group without an id`
+          if (typeof group.label !== 'string' || group.label === '') return `plan.json initiative ${initiative.id} has a group without a label`
+          if (!Array.isArray(group.requirements)) return `plan.json initiative ${initiative.id} group ${group.id} has no requirements`
+          for (const requirement of group.requirements) {
+            if (requirement === null || typeof requirement !== 'object' || typeof requirement.id !== 'string' || requirement.id === '') return `plan.json initiative ${initiative.id} has a requirement without an id`
+            // ONE REQUIREMENT, ONE GROUP. A row listed twice is the duplicate the core's rule
+            // removed; the panel refuses to draw such a file instead of showing it twice.
+            if (listed.has(requirement.id)) return `plan.json initiative ${initiative.id} lists ${requirement.id} twice`
+            listed.add(requirement.id)
+            if (typeof requirement.title !== 'string' || typeof requirement.status !== 'string') return `plan.json requirement ${initiative.id}#${requirement.id} has no title or status`
+            if (requirement.debt !== null && requirement.debt !== true && requirement.debt !== false) return `plan.json requirement ${initiative.id}#${requirement.id} has no debt answer`
+          }
+        }
+        if (!Array.isArray(initiative.openTasks)) return `plan.json initiative ${initiative.id} has no openTasks array`
+      }
+      return null
+    }
+
     async function loadAnalysis(remote, sessionId, signal) {
       if (remote?.workspaceFiles === undefined || typeof remote.workspaceFiles.list !== 'function') {
         return { records: [], error: 'The workspaceFiles listing API is unavailable.' }
@@ -1045,11 +1782,14 @@ window.__ModuleLoader__.load({
       }
       const entries = Array.isArray(listing.value?.entries) ? listing.value.entries : []
       const files = entries.filter((entry) => entry.type === 'file' && String(entry.name).endsWith('.json')).slice(0, 40)
-      const records = []
-      for (const file of files) {
-        const read = await readJson(remote, sessionId, `${ANALYSIS_DIR}/${file.name}`, signal)
-        if (read.ok === true && read.value !== null && typeof read.value === 'object' && !Array.isArray(read.value)) records.push(read.value)
-      }
+      // ONE BATCH, NOT ONE FILE AT A TIME. Each record is a separate read of the workspace
+      // files API; awaited in a loop, the requirements screen waited for the sum of the record
+      // count's round trips. They are independent reads, so they run together and the screen
+      // waits for one round trip; the order of the records is the listing order, as before.
+      const reads = await Promise.all(files.map((file) => readJson(remote, sessionId, `${ANALYSIS_DIR}/${file.name}`, signal)))
+      const records = reads
+        .filter((read) => read.ok === true && read.value !== null && typeof read.value === 'object' && !Array.isArray(read.value))
+        .map((read) => read.value)
       return { records, error: null, truncated: listing.value?.truncated === true, count: files.length }
     }
 
@@ -1062,8 +1802,19 @@ window.__ModuleLoader__.load({
      */
     function withLoadedEntities(previous, next) {
       if (next?.phase !== 'ready' && next?.phase !== 'refreshing' && next?.phase !== 'loading') return next
-      if (!(previous?.entities instanceof Map) || previous.entities.size === 0) return next
-      return { ...next, entities: new Map([...previous.entities, ...(next.entities ?? new Map())]) }
+      const merged = { ...next }
+      // THE ANALYSIS RECORDS START WITH THE INDEX, so the index result must not drop the
+      // records that finished first. They are the same records, from the same files.
+      if (previous?.analysisLoaded === true && previous.analysisSession === next?.sessionId) {
+        merged.analysis = Array.isArray(previous.analysis) ? previous.analysis : []
+        merged.analysisLoaded = true
+        merged.analysisError = previous.analysisError ?? null
+        merged.analysisSession = previous.analysisSession
+      }
+      if (previous?.entities instanceof Map && previous.entities.size > 0) {
+        merged.entities = new Map([...previous.entities, ...(next.entities ?? new Map())])
+      }
+      return merged
     }
 
     async function loadWorkspace(remote, sessionId, signal) {
@@ -1094,7 +1845,7 @@ window.__ModuleLoader__.load({
       } else if (legacy.length > 0) {
         workspace.issues.push('index.json carries no titles (old projection); regenerate state/views to restore titles')
       }
-      return workspace
+      return { ...workspace, sessionId }
     }
 
     /**
@@ -1204,6 +1955,286 @@ window.__ModuleLoader__.load({
     }
 
 
+
+    /* ---------- the analysis record as the requirement model (DEC-PANEL-1) ---------- */
+
+    /**
+     * The requirement statuses the Analysis Record owns, and the words the owner reads. The
+     * record's identifiers are English; the panel does not translate them into a second
+     * vocabulary (the owner's decision on labels), it capitalises the one name.
+     */
+    const REQUIREMENT_STATUSES = ['unverified', 'proven', 'violated', 'deferred', 'withdrawn', 'superseded']
+    const REQUIREMENT_STATUS_WORD = {
+      unverified: 'Unverified', planned: 'Unverified', proven: 'Proven', violated: 'Violated',
+      deferred: 'Deferred', withdrawn: 'Withdrawn', superseded: 'Superseded', rejected: 'Rejected',
+    }
+    const REQUIREMENT_TIER_WORD = { must: 'Must', normal: 'Normal', backlog: 'Backlog' }
+    // THE OWNER READS RUSSIAN. The record keeps the English identifiers; only the words the
+    // Requirements and Plan screens draw are translated here, so the other modes keep their own
+    // vocabulary until their own task translates them.
+    const REQUIREMENT_STATUS_RU = {
+      unverified: 'не подтверждено', planned: 'не подтверждено', proven: 'подтверждено', violated: 'нарушено',
+      deferred: 'отложено', withdrawn: 'отозвано', superseded: 'заменено', rejected: 'отвергнуто',
+    }
+    const REQUIREMENT_TIER_RU = { must: 'обязательное', normal: 'обычное', backlog: 'бэклог' }
+    const REQUIREMENT_LEGEND = [
+      { status: 'unverified', meaning: 'No accepted proof yet. In debt unless it is backlog.' },
+      { status: 'proven', meaning: 'One accepted run covers every criterion. Not debt.' },
+      { status: 'violated', meaning: 'A measured run failed a live criterion. In debt.' },
+      { status: 'deferred', meaning: 'The owner parked it until a UTC date with a quote. In debt only after that date.' },
+      { status: 'withdrawn', meaning: 'The owner withdrew it with a quote. Not debt.' },
+      { status: 'superseded', meaning: 'Another requirement replaced it. Not debt.' },
+    ]
+
+    function requirementStatusOf(raw) {
+      const status = String(raw?.status ?? 'unverified')
+      return status === 'planned' ? 'unverified' : status
+    }
+
+    function requirementStatusWord(status) {
+      const key = String(status ?? '')
+      if (key === '') return 'Unknown'
+      return REQUIREMENT_STATUS_WORD[key] ?? key
+    }
+
+    function requirementTierWord(tier) {
+      const key = String(tier ?? '') === '' ? 'normal' : String(tier)
+      return REQUIREMENT_TIER_WORD[key] ?? key
+    }
+
+    function requirementStatusRu(status) {
+      const key = String(status ?? '')
+      return REQUIREMENT_STATUS_RU[key] ?? (key === '' ? 'неизвестно' : key)
+    }
+
+    function requirementTierRu(tier) {
+      const key = String(tier ?? '') === '' ? 'normal' : String(tier)
+      return REQUIREMENT_TIER_RU[key] ?? key
+    }
+
+    /** Dates on the two owner screens: Russian month names, identifiers untouched. */
+    function dateRu(value) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return 'дата не записана'
+      try {
+        return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(time))
+      } catch {
+        return new Date(time).toISOString().slice(0, 10)
+      }
+    }
+
+    /** The same date with the time, for the last run and the recorded evidence. */
+    function dateTimeRu(value) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return 'время не записано'
+      try {
+        return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(time))
+      } catch {
+        return new Date(time).toISOString().slice(0, 16).replace('T', ' ')
+      }
+    }
+
+    /** The criteria with stable ids: explicit entries win, otherwise acceptance by position. */
+    function requirementCriteriaOf(raw) {
+      const explicit = (Array.isArray(raw?.criteria) ? raw.criteria : [])
+        .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.text === 'string')
+        .map((entry, at) => ({ id: String(entry.id ?? 'AC-' + (at + 1)), text: String(entry.text) }))
+      if (explicit.length > 0) return explicit
+      const acceptance = (Array.isArray(raw?.acceptance) ? raw.acceptance : [])
+        .map((entry) => String(entry))
+        .filter((entry) => entry.trim() !== '')
+      return acceptance.map((text, at) => ({ id: 'AC-' + (at + 1), text }))
+    }
+
+    /** The latest evidence object the record's trace holds for one requirement, if any. */
+    function requirementEvidenceOf(record, requirementId) {
+      const entries = []
+      for (const row of Array.isArray(record?.trace) ? record.trace : []) {
+        if (row === null || typeof row !== 'object' || String(row.requirementId ?? '') !== String(requirementId)) continue
+        for (const task of Array.isArray(row.tasks) ? row.tasks : []) {
+          for (const entry of Array.isArray(task?.evidence) ? task.evidence : []) {
+            if (entry !== null && typeof entry === 'object' && !Array.isArray(entry)) entries.push(entry)
+          }
+        }
+      }
+      entries.sort((left, right) => String(right.finishedAt ?? '').localeCompare(String(left.finishedAt ?? '')))
+      return entries.length === 0 ? null : entries[0]
+    }
+
+    /**
+     * THE HUMAN LAYER THE RECORD CARRIES, as the four strings the row renders. A requirement's own
+     * layer wins; the record's layer is the fallback. Absent or all-empty reads undefined, so a row
+     * without a human delta does not draw an empty band.
+     */
+    function analysisHumanOf(value) {
+      if (value === null || typeof value !== 'object') return undefined
+      const human = {
+        what: String(value.what ?? ''),
+        why: String(value.why ?? ''),
+        status: String(value.status ?? ''),
+        fromYou: String(value.fromYou ?? ''),
+      }
+      return human.what === '' && human.why === '' && human.status === '' && human.fromYou === '' ? undefined : human
+    }
+
+    /** A row title from the requirement text: the first sentence, clipped, never invented. */
+    function requirementTitleOf(raw) {
+      const text = String(raw?.text ?? '').trim()
+      if (text === '') return String(raw?.id ?? '')
+      const first = text.split(/(?<=[.!?])\s/)[0] || text
+      return first.length > 120 ? first.slice(0, 117) + '…' : first
+    }
+
+    /**
+     * THE REQUIREMENTS SCREEN READS THE ANALYSIS RECORD. A row carries what the record owns -
+     * status, tier, source, criteria with ids, the evidence object, a deferral or a replacement -
+     * and the mirror REQ id only as a link for the other modes. The debt flag comes from the
+     * projection's list (index.debt.items), never from a second count in the panel.
+     */
+    function analysisRequirementRows(data) {
+      const records = Array.isArray(data?.analysis) ? data.analysis : []
+      const mirrorByKey = new Map()
+      for (const entity of data?.entities instanceof Map ? data.entities.values() : []) {
+        if (entity?.kind !== 'req') continue
+        const ref = entity.frontmatter?.analysisRef
+        if (ref !== null && typeof ref === 'object') mirrorByKey.set(String(ref.initiative ?? '') + '#' + String(ref.requirementId ?? ''), entity.id)
+      }
+      const rows = []
+      for (const record of records) {
+        if (record === null || typeof record !== 'object') continue
+        const initiative = String(record.id ?? '')
+        for (const [order, raw] of (Array.isArray(record.requirements) ? record.requirements : []).entries()) {
+          if (raw === null || typeof raw !== 'object') continue
+          const id = String(raw.id ?? '')
+          if (id === '') continue
+          const status = requirementStatusOf(raw)
+          const criteria = requirementCriteriaOf(raw)
+          const evidence = requirementEvidenceOf(record, id)
+          const covered = evidence !== null && Array.isArray(evidence.coveredCriterionIds) ? evidence.coveredCriterionIds.map(String) : []
+          const source = raw.source !== null && typeof raw.source === 'object'
+            ? { by: String(raw.source.by ?? 'agent'), quote: String(raw.source.quote ?? '') }
+            : { by: 'agent', quote: '' }
+          const deferred = status === 'deferred' || raw.expiresAt !== undefined || raw.reason !== undefined
+          rows.push({
+            key: initiative + '#' + id,
+            id,
+            initiative,
+            order,
+            record,
+            raw,
+            reqId: mirrorByKey.get(initiative + '#' + id) ?? null,
+            status,
+            draft: raw.draft === true,
+            archivedAt: raw.archivedAt === undefined ? '' : String(raw.archivedAt),
+            archiveReason: String(raw.archiveReason ?? ''),
+            tier: String(raw.tier ?? '') === '' ? 'normal' : String(raw.tier),
+            ownerQuote: String(raw.ownerQuote ?? ''),
+            source,
+            text: String(raw.text ?? ''),
+            title: requirementTitleOf(raw),
+            human: analysisHumanOf(raw.human ?? record.human),
+            capability: String(raw.capability ?? ''),
+            criteria,
+            covered,
+            criteriaHash: String(raw.criteriaHash ?? ''),
+            evidence,
+            deferral: deferred
+              ? { reason: String(raw.reason ?? ''), expiresAt: String(raw.expiresAt ?? ''), ownerQuote: String(raw.ownerQuote ?? raw.source?.quote ?? '') }
+              : null,
+            replacedBy: status === 'superseded' ? String(raw.by ?? '') : '',
+            debt: false,
+          })
+        }
+      }
+      const items = Array.isArray(data?.index?.debt?.items) ? data.index.debt.items : []
+      const debtKeys = new Set(items.map((item) => String(item?.initiative ?? '') + '#' + String(item?.requirementId ?? '')))
+      for (const row of rows) row.debt = debtKeys.has(row.key)
+      return rows
+    }
+
+
+    /**
+     * THE STATUS A REQUIREMENT ROW SHOWS IS THE ANALYSIS RECORD'S, NEVER THE REQ MIRROR'S.
+     * `state/req/*.md` carries `proposed`/`done` — the register's own vocabulary (CT-REQUIREMENT);
+     * displaying it as the requirement status put a second, stale word on the panel. A REQ with
+     * no loaded record returns null and the caller shows no status rather than the mirror word.
+     */
+    function analysisStatusOf(data, row) {
+      const ref = row?.analysisRef !== null && typeof row?.analysisRef === 'object' ? row.analysisRef : row
+      const initiative = String(ref?.initiative ?? '')
+      const requirementId = String(ref?.requirementId ?? '')
+      if (initiative === '' || requirementId === '') return null
+      for (const record of Array.isArray(data?.analysis) ? data.analysis : []) {
+        if (String(record?.id ?? '') !== initiative) continue
+        for (const raw of Array.isArray(record.requirements) ? record.requirements : []) {
+          if (String(raw?.id ?? '') === requirementId) return requirementStatusOf(raw)
+        }
+      }
+      return null
+    }
+    /** True when a deferred row's deadline has passed (the row is in debt by CT-DEBT). */
+    function deferralOverdue(row, nowMs = Date.now()) {
+      if (row?.deferral === null || row?.deferral === undefined) return false
+      const expires = Date.parse(String(row.deferral.expiresAt ?? ''))
+      return Number.isFinite(expires) ? expires <= nowMs : row.status === 'deferred'
+    }
+
+    /** The one sentence the owner reads under every row: what the requirement needs from THEM. */
+    function requirementOwnerNeed(row, nowMs = Date.now()) {
+      if (row === null || row === undefined) return 'Требование не читается; сказать о нём нечего.'
+      if (row.tier === 'backlog') return 'Сейчас ничего: это бэклог, он не входит в долг.'
+      switch (row.status) {
+        case 'proven': return 'Ничего. Доказательство держится, пока не изменились критерии или сборка.'
+        case 'unverified': return 'Нужно доказательство: закрыть задачу принятым прогоном кейса, который покрывает все критерии.'
+        case 'violated': return 'Нужно решение: исправить и перепроверить или отложить с причиной, датой и вашей цитатой.'
+        case 'deferred':
+          if (!deferralOverdue(row, nowMs)) return 'До ' + dateRu(row.deferral?.expiresAt) + ' — ничего. После этой даты требование само вернётся в долг.'
+          return 'Отсрочка истекла: дайте доказательство или отложите снова с новой датой и вашей цитатой.'
+        case 'withdrawn': return 'Ничего. Требование отозвано; цитата объясняет почему.'
+        case 'superseded': return 'Ничего. Требование заменено на ' + (row.replacedBy === '' ? 'другое требование' : row.replacedBy) + '.'
+        default: return 'Статус не распознан; панель не угадывает его значение.'
+      }
+    }
+
+    /** The short proof state a row shows: a run, a failure, a deferral date, or none. */
+    function requirementProofState(row) {
+      const evidence = row?.evidence
+      if (evidence !== null && evidence !== undefined) {
+        const ok = Number(evidence.exitCode) === 0
+        // AN ACCEPTED RUN IS NOT A STANDING PROOF: while the requirement is unverified the run is
+        // history, and the row must not read "Принятый прогон" beside "не подтверждено".
+        // THE WORD FOLLOWS THE RUN, NOT THE STATUS: a proven requirement whose last run failed
+        // must not read "Принятый прогон" (found by the plan-groups test, 2026-12-06).
+        const label = ok
+          ? (row?.status === 'proven' ? 'Принятый прогон' : 'Последний прогон принят')
+          : 'Последний прогон — отказ'
+        return label + ' · ' + dateTimeRu(evidence.finishedAt)
+      }
+      if (row?.status === 'deferred') return row.deferral?.expiresAt ? 'Отложено до ' + dateRu(row.deferral.expiresAt) : 'Отложено без даты'
+      if (row?.status === 'withdrawn') return 'Отозвано'
+      if (row?.status === 'superseded') return 'Заменено'
+      return 'Доказательства нет'
+    }
+
+    function dateLabel(value) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return 'no date recorded'
+      return new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    }
+
+    function dateTimeLabel(value) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return 'no time recorded'
+      return new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    }
+
+    function shortValue(value) {
+      const text = String(value ?? '')
+      if (text === '') return 'not recorded'
+      const bare = text.startsWith('sha256:') ? text.slice(7) : text
+      return (text.startsWith('sha256:') ? 'sha256:' : '') + bare.slice(0, 12) + '…'
+    }
+
     /**
      * One class per status, not four shared tones: `active` and `review` used to be the same
      * colour, and `open` had none, so a board could not be read by colour. Unknown statuses
@@ -1214,6 +2245,8 @@ window.__ModuleLoader__.load({
       blocked: 'blocked', failing: 'failing', rejected: 'rejected', done: 'done',
       verified: 'verified', accepted: 'accepted', cancelled: 'cancelled', superseded: 'superseded',
       dropped: 'dropped', stale: 'stale', unverified: 'unverified',
+      proven: 'proven', violated: 'violated', deferred: 'deferred', withdrawn: 'withdrawn',
+      'needs-rebrief': 'attention',
     }
     function statusTone(status) {
       return STATUS_TONE[String(status ?? '')] ?? 'muted'
@@ -1269,60 +2302,611 @@ window.__ModuleLoader__.load({
 
     /* ---------- requirements mode ---------- */
 
-    function RequirementRow({ req, data, selected, onSelect, onOpen, onOpenEntityDrawer }) {
-      const entity = data.entities.get(req.id)
-      const fm = entity?.frontmatter ?? {}
-      const criteria = Array.isArray(fm.criteria) ? fm.criteria : []
-      const taskCount = req.tasks.length
-      const testCount = req.tests.length
-      return h('li', { className: `ps-reqrow${selected ? ' sel' : ''}` },
-        h('div', { className: 'body' },
-          h('button', {
-            type: 'button',
-            className: 'ps-rowbtn',
-            'aria-pressed': selected,
-            onClick: () => onSelect(req.id),
-            title: selected ? `Clear the ${req.id} filter` : `Filter the other modes by ${req.id}`,
-          },
-          h('div', { className: 'ps-rowmeta' },
-            h(TypeChip, { kind: 'req', id: req.id, static: true }),
-            h(Status, { status: req.status }),
-            selected ? h('span', { className: 'ps-status info' }, 'filter') : null,
-          ),
-          h('div', { className: 'ps-rowtitle' }, titleOf(entity, req.id)),
-          ),
-          criteria.length > 0
-            ? h('ol', { className: 'ps-criteria' }, criteria.slice(0, 4).map((criterion, index) => h('li', { key: index }, String(criterion))))
-            : h('p', { className: 'ps-criteria' }, 'No criteria recorded — the state core reports `req_criteria_missing`.'),
-          h('div', { className: 'ps-rowmeta' },
-            taskCount > 0
-              ? h('span', { className: 'ps-count' }, h('b', null, String(taskCount)), taskCount === 1 ? ' task' : ' tasks')
-              : h(Gap, { onClick: () => { onSelect(req.id); onOpen('board', req.id) }, title: `No task is linked to ${req.id}; open the board filtered by it` }, 'no task'),
-            testCount > 0
-              ? h('span', { className: 'ps-count' }, h('b', null, String(testCount)), testCount === 1 ? ' test' : ' tests')
-              : h(Gap, { onClick: () => { onSelect(req.id); onOpen('trace', req.id) }, title: `No test is linked to ${req.id}; open tests and trace filtered by it` }, 'no test'),
-            h('span', { className: 'ps-spacer' }),
-            h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenEntityDrawer(req.id) }, 'Details'),
-          ),
+    /** The tone class of one requirement status; unknown statuses get a neutral chip. */
+    function requirementTone(status) {
+      const key = String(status ?? '')
+      if (key === 'proven') return 'proven'
+      if (key === 'violated') return 'violated'
+      if (key === 'deferred') return 'deferred'
+      if (key === 'withdrawn') return 'withdrawn'
+      if (key === 'superseded') return 'superseded'
+      if (key === 'unverified') return 'unverified'
+      return 'muted'
+    }
+
+    const REQUIREMENT_SORTS = [
+      { id: 'old', label: 'сначала старые' },
+      { id: 'must', label: 'сначала обязательные' },
+      { id: 'status', label: 'по статусу' },
+    ]
+    const REQUIREMENT_STATUS_RANK = { violated: 0, unverified: 1, deferred: 2, proven: 3, withdrawn: 4, superseded: 5 }
+    const TIER_RANK = { must: 0, normal: 1, backlog: 2 }
+
+    /** Filter and order the analysis rows; a copy, never the input. */
+    function filterRequirementRows(rows, filters = {}) {
+      const needle = String(filters.q ?? '').trim().toLowerCase()
+      const status = String(filters.status ?? 'all')
+      const tier = String(filters.tier ?? 'all')
+      const debtOnly = filters.debt === true
+      const sort = String(filters.sort ?? 'old')
+      const out = (Array.isArray(rows) ? rows : []).filter((row) => {
+        if (status !== 'all' && row.status !== status) return false
+        if (tier !== 'all' && row.tier !== tier) return false
+        if (debtOnly && row.debt !== true) return false
+        if (needle !== '' && !(row.id + ' ' + row.text + ' ' + row.capability).toLowerCase().includes(needle)) return false
+        return true
+      })
+      out.sort((left, right) => {
+        if (sort === 'must') return (TIER_RANK[left.tier] ?? 9) - (TIER_RANK[right.tier] ?? 9) || (REQUIREMENT_STATUS_RANK[left.status] ?? 9) - (REQUIREMENT_STATUS_RANK[right.status] ?? 9) || left.order - right.order
+        if (sort === 'status') return (REQUIREMENT_STATUS_RANK[left.status] ?? 9) - (REQUIREMENT_STATUS_RANK[right.status] ?? 9) || left.order - right.order
+        return left.order - right.order || String(left.id).localeCompare(String(right.id))
+      })
+      return out
+    }
+
+    /**
+     * ONE REQUIREMENT ROW, FROM THE ANALYSIS RECORD (DEC-PANEL-1). The row is a button that opens
+     * the requirement card; the status, weight, source, criteria coverage, proof state and the
+     * owner's next action are on the line, so the list answers the four questions without a card.
+     */
+    /**
+     * ONE REQUIREMENT CARD, the approved prototype row: title and id on the first line, the
+     * status/weight/debt chips and the meta line (criteria, covered, source, proof or deferral)
+     * on the second, and what the owner needs underneath. The same card is used by the Plan
+     * groups; the working task is an optional meta item there.
+     */
+    function RequirementRow({ row, selected, onToggle, editor, task }) {
+      const covered = new Set(row.covered)
+      // A LINE DRAWN FROM state/views/plan.json carries its own proof word and a criterion COUNT;
+      // the record's row carries the criteria themselves. One row, two sources, no second truth.
+      const proof = row.proofLabel ?? requirementProofState(row)
+      const criteriaCount = Array.isArray(row.criteria) ? row.criteria.length : Number(row.criteria ?? 0)
+      const buttonRef = useRef(null)
+      const wasOpen = useRef(selected)
+      useEffect(() => {
+        // Esc or Cancel unmounts the editor; focus returns to the row that opened it.
+        if (wasOpen.current === true && selected !== true && buttonRef.current !== null && typeof buttonRef.current.focus === 'function') buttonRef.current.focus()
+        wasOpen.current = selected
+      }, [selected])
+      const meta = [
+        h(Status, { key: 'status', status: row.status }),
+        h('span', { key: 'tier', className: 'ps-tier ' + row.tier }, requirementTierRu(row.tier)),
+        row.debt ? h('span', { key: 'debt', className: 'ps-debtchip' }, 'В долге') : null,
+        h('span', { key: 'criteria' }, 'Критериев ' + criteriaCount + (row.evidence === null ? '' : ', покрыто ' + covered.size)),
+        row.source === undefined ? null : h('span', { key: 'source' }, 'Источник: ' + (row.source.by === 'owner' ? 'владелец' : 'агент')),
+        h('span', { key: 'proof' }, proof),
+        task === null || task === undefined ? null : h('span', { key: 'task' }, 'В работе: ' + String(task.id) + ' (' + String(task.status) + ')'),
+      ].filter(Boolean)
+      return h('li', { className: 'ps-reqitem' + (selected ? ' open' : '') },
+        h('button', {
+          ref: buttonRef,
+          type: 'button',
+          className: 'ps-reqrow' + (selected ? ' sel' : ''),
+          'aria-expanded': selected ? 'true' : 'false',
+          'aria-controls': 'ps-reqeditor-' + row.key,
+          onClick: () => onToggle(row.key),
+          title: selected ? 'Свернуть требование' : 'Раскрыть требование и править здесь',
+        },
+        h('span', { className: 'ps-reqline1' },
+          h('span', { className: 'ps-reqtitle' }, row.title),
+          h('code', { className: 'ps-reqid' }, row.reqId === null ? row.id : row.reqId),
+          h('span', { className: 'ps-reqchevron', 'aria-hidden': 'true' }, selected ? '▾' : '▸'),
         ),
+        h('span', { className: 'ps-reqline2' }, meta.flatMap((item, index) => index === 0 ? [item] : [h('span', { key: 'sep' + index, className: 'ps-reqsep', 'aria-hidden': 'true' }, '·'), item])),
+        ),
+        selected ? h('div', { id: 'ps-reqeditor-' + row.key, className: 'ps-reqeditor-slot' }, editor) : null,
       )
     }
 
-    function RequirementsMode({ data, filter, onSelect, onOpenMode, onOpenEntityDrawer }) {
-      const reqs = data.index.reqs
-      if (reqs.length === 0) return h(Empty, { title: 'No requirement in the registry' }, h('p', null, 'The state core wrote projections, but the REQ registry is empty. Requirements are created through the state core; this panel does not create them.'))
+    /* THE REQUIREMENTS SCREEN, version A: the kicker, the filter row and the same bordered rows
+       with the type chip, the analysis status, criteria and the task/test counters. */
+    const REQUIREMENT_STATUS_FILTERS = [
+      { id: 'all', label: 'Все статусы' },
+      { id: 'unverified', label: 'Не подтверждено' },
+      { id: 'violated', label: 'Нарушено' },
+      { id: 'proven', label: 'Подтверждено' },
+      { id: 'deferred', label: 'Отложено' },
+      { id: 'withdrawn', label: 'Отозвано' },
+      { id: 'superseded', label: 'Заменено' },
+    ]
+    const REQUIREMENT_TIER_FILTERS = [
+      { id: 'all', label: 'Любой вес' },
+      { id: 'must', label: 'Обязательное' },
+      { id: 'normal', label: 'Обычное' },
+      { id: 'backlog', label: 'Бэклог' },
+    ]
+
+    function RequirementsMode({ rows, data, analysisState, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+      const [query, setQuery] = useState('')
+      const [status, setStatus] = useState('all')
+      const [tier, setTier] = useState('all')
+      const [debtOnly, setDebtOnly] = useState(false)
+      const [sort, setSort] = useState('old')
+      const [intakeOpen, setIntakeOpen] = useState(false)
+      const [intakeInitiative, setIntakeInitiative] = useState('')
+      const [intakeText, setIntakeText] = useState('')
+      const [intakeQuote, setIntakeQuote] = useState('')
+      const [intakeBusy, setIntakeBusy] = useState(false)
+      const [intakeNotice, setIntakeNotice] = useState(null)
+      const records = Array.isArray(data?.analysis) ? data.analysis : []
+      const intakeRecord = records.find((record) => String(record.id) === intakeInitiative) ?? records[0] ?? null
+      const submitIntake = async (event) => {
+        event.preventDefault()
+        if (typeof onIntake !== 'function' || intakeRecord === null || intakeBusy) return
+        setIntakeBusy(true)
+        setIntakeNotice(null)
+        const result = await onIntake(intakeDraftRequest({ initiative: String(intakeRecord.id), text: intakeText, quote: intakeQuote }))
+        setIntakeBusy(false)
+        if (result.ok === true) {
+          setIntakeText('')
+          setIntakeQuote('')
+          setIntakeOpen(false)
+          setIntakeNotice({ tone: 'ok', text: 'Черновик создан в ' + String(intakeRecord.id) + '. Он останется черновиком, пока служба анализа не увидит проверяемое основание.' })
+        } else {
+          setIntakeNotice({ tone: 'bad', code: result.code, text: result.message })
+        }
+      }
+      const filtered = filterRequirementRows(rows, { q: query, status, tier, debt: debtOnly, sort })
+      const total = rows.length
+      const hidden = total - filtered.length
+      const summary = total === 0
+        ? 'В записях анализа нет ни одного требования.'
+        : (filtered.length === 0
+           ? 'Ни одно требование не подходит под фильтр. Сбросьте его, чтобы увидеть все ' + total + '.'
+           : 'Показано ' + filtered.length + ' из ' + total + (hidden > 0 ? ', скрыто ' + hidden : '') + '.')
+      const reset = () => { setQuery(''); setStatus('all'); setTier('all'); setDebtOnly(false); setSort('old') }
+      if (total === 0) {
+        return h('div', null,
+          h('p', { className: 'ps-kicker' }, 'Требования'),
+          analysisState !== null && analysisState !== undefined ? h(Alert, { code: analysisState.code }, analysisState.message) : null,
+          h(Empty, { title: 'В записях анализа нет требований' }, h('p', null, 'Панель читает docs/analysis/*.json. Без записи показать нечего; реестр REQ — только зеркало этой записи, а не второй источник.'),
+            analysisState !== null && analysisState !== undefined ? null : h('p', { className: 'ps-meta' }, 'Ожидается docs/analysis/<initiative>.json, который пишет служба анализа.')),
+        )
+      }
       return h('div', null,
-        h('p', { className: 'ps-kicker' }, 'Business requirements'),
-        h('ul', { className: 'ps-reqlist' }, reqs.map((req) => h(RequirementRow, {
-          key: req.id,
-          req,
-          data,
-          selected: filter === req.id,
-          onSelect: (id) => onSelect(filter === id ? null : id),
-          onOpen: onOpenMode,
-          onOpenEntityDrawer,
-        }))),
+        h('p', { className: 'ps-kicker' }, 'Требования'),
+        analysisState !== null && analysisState !== undefined ? h(Alert, { code: analysisState.code }, analysisState.message) : null,
+        h('div', { className: 'ps-reqbar' },
+          h('label', { className: 'ps-field ps-search' }, h('span', null, 'Поиск'),
+            h('input', { type: 'search', value: query, placeholder: 'id, текст, возможность', onChange: (event) => setQuery(event.target.value) })),
+          h('label', { className: 'ps-field' }, h('span', null, 'Статус'),
+            h('select', { value: status, onChange: (event) => setStatus(event.target.value) },
+              REQUIREMENT_STATUS_FILTERS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
+          h('label', { className: 'ps-field' }, h('span', null, 'Вес'),
+            h('select', { value: tier, onChange: (event) => setTier(event.target.value) },
+              REQUIREMENT_TIER_FILTERS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
+          h('label', { className: 'ps-field ps-check' }, h('input', { type: 'checkbox', checked: debtOnly, onChange: (event) => setDebtOnly(event.target.checked) }), h('span', null, 'Только долг')),
+          h('label', { className: 'ps-field' }, h('span', null, 'Порядок'),
+            h('select', { value: sort, onChange: (event) => setSort(event.target.value) },
+              REQUIREMENT_SORTS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
+          h('button', { type: 'button', className: 'ps-btn small', onClick: reset }, 'Сбросить'),
+        ),
+        h('p', { className: 'ps-summary', role: 'status', 'aria-live': 'polite' }, summary),
+        h('div', { className: 'ps-reqactions' },
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            'aria-expanded': intakeOpen ? 'true' : 'false',
+            onClick: () => { setIntakeNotice(null); setIntakeOpen((value) => !value) },
+          }, intakeOpen ? 'Скрыть форму' : 'Добавить требование'),
+          intakeNotice === null ? null : h(Alert, { code: intakeNotice.code ?? undefined }, intakeNotice.text),
+        ),
+        intakeOpen ? h('form', { className: 'ps-intake', onSubmit: submitIntake },
+          h('label', { className: 'ps-field' }, h('span', null, 'Инициатива'),
+            h('select', { value: intakeRecord === null ? '' : String(intakeRecord.id), onChange: (event) => setIntakeInitiative(event.target.value), disabled: records.length === 0 },
+              records.map((record) => h('option', { key: String(record.id), value: String(record.id) }, String(record.id) + ' — ' + String(record.title ?? ''))))),
+          h('label', { className: 'ps-field' }, h('span', null, 'Текст требования'), h('textarea', { rows: 3, value: intakeText, onChange: (event) => setIntakeText(event.target.value), placeholder: 'что должно быть верно' })),
+          h('label', { className: 'ps-field' }, h('span', null, 'Цитата владельца'), h('textarea', { rows: 2, value: intakeQuote, onChange: (event) => setIntakeQuote(event.target.value), placeholder: 'ваши слова дословно' })),
+          h('p', { className: 'ps-meta' }, 'Черновик сохраняет вашу цитату. Подтверждение проверит служба анализа: предложение без отдельного одобрения останется черновиком.'),
+          h('div', { className: 'ps-rowbtns' },
+            h('button', { type: 'submit', className: 'ps-btn primary', disabled: intakeBusy || intakeRecord === null || intakeText.trim() === '' || intakeQuote.trim() === '' }, intakeBusy ? 'Создаю…' : 'Создать черновик'),
+            h('button', { type: 'button', className: 'ps-btn', onClick: () => setIntakeOpen(false) }, 'Отмена')),
+        ) : null,
+        h('details', { className: 'ps-legend' },
+          h('summary', null, 'Что значат статусы и долг'),
+          h('ul', null, REQUIREMENT_LEGEND.map((entry) => h('li', { key: entry.status }, h('b', null, requirementStatusRu(entry.status)), ': ' + entry.meaning))),
+          h('p', { className: 'ps-meta' }, 'Долг — не статус: это «не подтверждено» и «нарушено», плюс отсрочка с прошедшей датой, если вес не бэклог.'),
+        ),
+        filtered.length === 0
+          ? h(Empty, { title: 'Ни одно требование не подходит' }, h('p', null, 'Сбросьте фильтр, чтобы увидеть все ' + total + '.'))
+          : h('ul', { className: 'ps-reqlist' }, filtered.map((row) => h(RequirementRow, {
+              key: row.key,
+              row,
+              data,
+              selected: expandedKey === row.key,
+              onToggle,
+              editor: expandedKey === row.key
+                ? h(RequirementCard, {
+                    row,
+                    coverage,
+                    busy,
+                    notice,
+                    onClose: () => onClose(row.key),
+                    onSave,
+                    onIntake,
+                    onStartWork,
+                    onConfirmDraft,
+                    onOpenRequirement,
+                    onFilter,
+                  })
+                : null,
+            }))),
+        selectedReqId === null ? null : h('p', { className: 'ps-meta' }, h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(null) }, 'Снять фильтр по требованию')),
       )
+    }
+
+    /**
+     * WHAT THE CARD SAYS ABOUT THE PROOF NOW. The projection carries one row per case, so one
+     * requirement can have several rows (a verified case and a stale one); the card shows every
+     * row instead of inventing an aggregate the matrix does not have. A missing, incomplete or
+     * unread projection is NOT MEASURED: an empty evidence block would read as "no proof", which
+     * the panel cannot know.
+     */
+    function requirementCoverageOf(coverage, row) {
+      if (coverage === null || typeof coverage !== 'object') {
+        return { measured: false, message: 'Не измерено — проекция покрытия ещё не прочитана.' }
+      }
+      if (coverage.phase === 'unavailable') {
+        return { measured: false, message: 'Не измерено — проекция покрытия недоступна: ' + String(coverage.message ?? coverage.code ?? 'причина не записана') }
+      }
+      if (coverage.phase !== 'ready' && coverage.phase !== 'refreshing') {
+        return { measured: false, message: 'Читаю проекцию покрытия…' }
+      }
+      const value = coverage.value
+      if (value === null || typeof value !== 'object' || value.complete !== true || !Array.isArray(value.rows)) {
+        return { measured: false, message: 'Не измерено — проекция покрытия неполная.' }
+      }
+      const rows = value.rows.filter((entry) => entry !== null && typeof entry === 'object'
+        && String(entry.initiative) === String(row?.initiative)
+        && String(entry.requirementId) === String(row?.id))
+      if (rows.length === 0) {
+        return { measured: false, message: 'Не измерено — в проекции покрытия нет строки для ' + String(row?.initiative) + '#' + String(row?.id) + '.' }
+      }
+      return { measured: true, rows }
+    }
+
+    /** The record's evidence entry for one run id, when the trace still carries that run. */
+    function evidenceEntryOfRun(record, requirementId, runId) {
+      if (runId === '') return null
+      for (const row of Array.isArray(record?.trace) ? record.trace : []) {
+        if (row === null || typeof row !== 'object' || String(row.requirementId ?? '') !== String(requirementId)) continue
+        for (const task of Array.isArray(row.tasks) ? row.tasks : []) {
+          for (const entry of Array.isArray(task?.evidence) ? task.evidence : []) {
+            if (entry !== null && typeof entry === 'object' && !Array.isArray(entry) && String(entry.runId ?? '') === runId) return entry
+          }
+        }
+      }
+      return null
+    }
+
+    /*
+     * THE PROJECTION'S WORDS ARE CODES; THE OWNER READS RUSSIAN. `uncovered`, `not run` and
+     * `no active case` come from state/views/coverage.json and stay the identifiers they are; the
+     * card shows the meaning and keeps the code in the title, so a report can still quote it.
+     */
+    const COVERAGE_STATE_RU = { uncovered: 'не покрыто', verified: 'подтверждено', stale: 'устарело', failing: 'падает', flaky: 'нестабильно', superseded: 'заменено', retired: 'снят', unknown: 'неизвестно' }
+    const COVERAGE_RUN_STATE_RU = { 'not run': 'не запускался', passed: 'прошёл', failed: 'упал', stale: 'устарел' }
+    const COVERAGE_REASON_RU = { 'no active case': 'нет действующего кейса', 'criterion link': 'связь по критерию' }
+
+    /** The row's own reason, or the project's meaning of stale when the projection gives none. */
+    function coverageReasonOf(entry) {
+      const reason = String(entry?.reason ?? '').trim()
+      if (reason !== '') return COVERAGE_REASON_RU[reason] ?? reason
+      if (String(entry?.state ?? '') === 'stale') return 'проверенные файлы изменились после последнего прогона'
+      return ''
+    }
+
+    /** The coverage projection's evidence for one requirement: state, why, last run, run state, fingerprint. */
+    function RequirementEvidence({ coverage, row }) {
+      const result = requirementCoverageOf(coverage, row)
+      if (result.measured !== true) return h('p', { className: 'ps-meta', role: 'status' }, result.message)
+      return h('ul', { className: 'ps-evidence-list' }, result.rows.map((entry, at) => {
+        const state = String(entry.state ?? 'unknown')
+        const rawReason = String(entry.reason ?? '').trim()
+        const reason = coverageReasonOf(entry)
+        const run = String(entry.run ?? '')
+        const fingerprint = String(entry.fingerprint ?? '')
+        const caseId = String(entry.case ?? '')
+        // The projection carries the run id and its state, not its finish time or exit code; the
+        // record's trace carries those for the same run id, so the card can name them without
+        // reading a case file or building a second coverage rule.
+        const runEvidence = evidenceEntryOfRun(row?.record, row?.id, run)
+        const exit = runEvidence?.exitCode === undefined || runEvidence?.exitCode === null
+          ? 'не записан'
+          : String(runEvidence.exitCode) + (Number(runEvidence.exitCode) === 0 ? ' — принятый прогон' : ' — измеренный отказ')
+        const defs = []
+        if (reason !== '') defs.push(h('dt', { key: 'why' }, 'Причина'), h('dd', { key: 'why-value', title: rawReason }, reason))
+        defs.push(
+          h('dt', { key: 'run' }, 'Последний прогон'),
+          h('dd', { key: 'run-value' }, run === '' ? 'не записан' : h('code', null, run)),
+          h('dt', { key: 'run-state' }, 'Состояние прогона'),
+          h('dd', { key: 'run-state-value', title: String(entry.runState ?? '') }, COVERAGE_RUN_STATE_RU[String(entry.runState ?? '')] ?? String(entry.runState ?? 'не записано')),
+          runEvidence === null ? null : h('dt', { key: 'finished' }, 'Завершён'),
+          runEvidence === null ? null : h('dd', { key: 'finished-value' }, dateTimeRu(runEvidence.finishedAt)),
+          runEvidence === null ? null : h('dt', { key: 'exit' }, 'Код возврата'),
+          runEvidence === null ? null : h('dd', { key: 'exit-value' }, exit),
+          h('dt', { key: 'fingerprint' }, 'Отпечаток'),
+          h('dd', { key: 'fingerprint-value' }, fingerprint === '' || fingerprint === 'unknown' ? 'неизвестен — проекция не записала отпечаток сборки' : shortHash(fingerprint)),
+        )
+        return h('li', { key: String(entry.case ?? '') + '|' + at },
+          h('p', { className: 'ps-evidence-state' }, h('b', { title: state }, COVERAGE_STATE_RU[state] ?? state), caseId === '' ? null : h('span', { className: 'ps-meta' }, ' · кейс ' + caseId)),
+          h('dl', { className: 'ps-defs' }, defs),
+        )
+      }))
+    }
+
+    function RequirementCard({ row, coverage, busy, notice, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+      const rootRef = useRef(null)
+      const textRef = useRef(null)
+      const [draft, setDraft] = useState({
+        text: row.text,
+        tier: row.tier,
+        criteria: row.criteria.map((criterion) => ({ id: String(criterion.id), text: String(criterion.text ?? '') })),
+        reason: row.deferral?.reason ?? '',
+        expires: row.deferral?.expiresAt ? String(row.deferral.expiresAt).slice(0, 10) : '',
+        quote: row.deferral?.ownerQuote ?? row.ownerQuote ?? '',
+        replacement: '',
+      })
+      const [localNotice, setLocalNotice] = useState(null)
+      const [warning, setWarning] = useState(null)
+      const [workOpen, setWorkOpen] = useState(false)
+      const [workTitle, setWorkTitle] = useState(String(row.title ?? row.id ?? ''))
+      const [workRole, setWorkRole] = useState('ORCHESTRATOR')
+      const [workBusy, setWorkBusy] = useState(false)
+      const [workNotice, setWorkNotice] = useState(null)
+      const [draftBusy, setDraftBusy] = useState(false)
+      const [draftNotice, setDraftNotice] = useState(null)
+      const submitWork = async (event) => {
+        event.preventDefault()
+        if (typeof onStartWork !== 'function' || workBusy) return
+        setWorkBusy(true)
+        setWorkNotice(null)
+        const result = await onStartWork(row, { title: workTitle, role: workRole })
+        setWorkBusy(false)
+        if (result.ok === true) {
+          setWorkOpen(false)
+          setWorkNotice({ tone: 'ok', text: 'Задача ' + String(result.payload?.task?.id ?? '') + ' создана.' })
+        } else {
+          setWorkNotice({ tone: 'bad', code: result.code, text: result.message })
+        }
+      }
+      const confirmDraft = async () => {
+        if (typeof onConfirmDraft !== 'function' || draftBusy) return
+        setDraftBusy(true)
+        setDraftNotice(null)
+        const result = await onConfirmDraft(row)
+        setDraftBusy(false)
+        setDraftNotice(result.ok === true ? { tone: 'ok', text: 'Черновик подтверждён.' } : { tone: 'bad', code: result.code, text: result.message })
+      }
+      // The editor is in the list, not in a modal: a long text grows with its content but
+      // scrolls inside its own box after 320 px, so the footer never leaves the viewport.
+      useEffect(() => {
+        const element = textRef.current
+        if (element === null) return
+        element.style.height = 'auto'
+        element.style.height = Math.min(element.scrollHeight, 320) + 'px'
+      }, [draft.text])
+      const change = (next) => {
+        setDraft(next)
+        setWarning(null)
+      }
+      const submit = (edit) => {
+        const changes = requirementEditChanges(row, edit)
+        if (changes.ok !== true) {
+          setLocalNotice({ tone: 'bad', code: changes.code, text: changes.message })
+          return
+        }
+        setLocalNotice(null)
+        return onSave(row, changes.changes)
+      }
+      const criteriaTexts = () => draft.criteria.map((criterion) => criterion.text.trim()).filter((text) => text !== '')
+      const criteriaChanged = () => {
+        const before = row.criteria.map((criterion) => String(criterion.text ?? ''))
+        const after = criteriaTexts()
+        return before.length !== after.length || before.some((text, at) => text !== after[at])
+      }
+      const saveAll = () => {
+        const edit = { kind: 'combined', text: draft.text, tier: draft.tier }
+        if (criteriaChanged()) edit.criteria = criteriaTexts()
+        const changes = requirementEditChanges(row, edit)
+        if (changes.ok !== true) {
+          setLocalNotice({ tone: 'bad', code: changes.code, text: changes.message })
+          return
+        }
+        if (changes.warning !== undefined && changes.warning !== null && warning === null) {
+          // The owner sees the consequence before the write: the next click saves.
+          setWarning(changes.warning)
+          return
+        }
+        setLocalNotice(null)
+        return onSave(row, changes.changes)
+      }
+      const covered = new Set(row.covered)
+      const evidence = row.evidence
+      const closed = row.status === 'withdrawn' || row.status === 'superseded'
+      const coveredOf = (criterion) => covered.has(criterion.id) && row.criteria.some((entry) => entry.id === criterion.id && entry.text === criterion.text)
+      return h('div', {
+        ref: rootRef,
+        className: 'ps-reqeditor',
+        id: 'ps-reqeditor-' + row.key,
+        role: 'region',
+        'aria-label': 'Требование ' + row.id,
+        onKeyDown: (event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            onClose()
+          }
+        },
+      },
+      h('div', { className: 'ps-reqeditor-head' },
+        h('p', { className: 'ps-kicker' }, 'Требование · ' + row.initiative),
+        h('h2', null, row.id),
+        h('button', { type: 'button', className: 'ps-btn small', onClick: () => onClose(), title: 'Закрыть без сохранения (Esc)' }, 'Свернуть'),
+      ),
+      h('div', { className: 'ps-reqeditor-meta' },
+        h('span', { className: 'ps-status ' + requirementTone(row.status) }, requirementStatusRu(row.status)),
+        h('span', { className: 'ps-tier ' + row.tier }, requirementTierRu(row.tier)),
+        row.draft ? h('span', { className: 'ps-draftchip' }, 'черновик') : null,
+        row.debt ? h('span', { className: 'ps-debtchip' }, 'В долге') : null,
+        row.draft && typeof onConfirmDraft === 'function'
+          ? h('button', { type: 'button', className: 'ps-btn small', disabled: draftBusy, onClick: confirmDraft }, draftBusy ? 'Подтверждаю…' : 'Подтвердить черновик')
+          : null,
+        row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(row.reqId), title: 'Отфильтровать другие режимы по этому зеркалу' }, 'Фильтр по ' + row.reqId),
+        row.replacedBy === '' ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenRequirement(row.replacedBy), title: 'Открыть заменившее требование' }, 'Заменено на ' + row.replacedBy),
+      ),
+      localNotice !== null ? h(Alert, { code: localNotice.code ?? undefined }, localNotice.text) : null,
+      draftNotice !== null ? h(Alert, { code: draftNotice.code ?? undefined }, draftNotice.text) : null,
+      notice !== null && notice !== undefined ? h(Alert, { code: notice.code ?? undefined }, notice.message ?? notice.text) : null,
+
+      h('section', { className: 'ps-sec' },
+        h('label', { className: 'ps-field' }, h('span', null, 'Текст требования'),
+          h('textarea', {
+            ref: textRef,
+            className: 'ps-autogrow',
+            rows: 3,
+            value: draft.text,
+            onChange: (event) => change({ ...draft, text: event.target.value }),
+          })),
+        row.capability === '' ? null : h('p', { className: 'ps-meta' }, 'Зачем: ' + row.capability),
+      ),
+
+      h('section', { className: 'ps-sec ps-reqeditor-two' },
+        h('label', { className: 'ps-field' }, h('span', null, 'Вес'),
+          h('select', { value: draft.tier, onChange: (event) => change({ ...draft, tier: event.target.value }) },
+            h('option', { value: 'must' }, 'обязательное'),
+            h('option', { value: 'normal' }, 'обычное'),
+            h('option', { value: 'backlog' }, 'бэклог'))),
+        h('p', { className: 'ps-meta' }, 'Вес и текст сохраняются вместе с критериями. «Обязательное» откладывает только владелец.'),
+      ),
+
+      h('section', { className: 'ps-sec' },
+        h('h3', null, 'Критерии (' + row.criteria.length + ')'),
+        draft.criteria.length === 0
+          ? h('p', { className: 'ps-meta' }, 'Критериев нет. Закрыть требование без критериев запись не даст.')
+          : h('ul', { className: 'ps-criteria-edit' }, draft.criteria.map((criterion, at) => h('li', { key: criterion.id + '|' + at, className: 'ps-criterion-edit' },
+              h('code', { className: 'ps-cid' }, criterion.id === '' ? 'новый' : criterion.id),
+              h('span', { className: coveredOf(criterion) ? 'ps-cover yes' : 'ps-cover no' }, coveredOf(criterion) ? 'покрыт' : 'не покрыт'),
+              h('input', {
+                type: 'text',
+                value: criterion.text,
+                'aria-label': 'Текст критерия ' + (criterion.id === '' ? 'нового' : criterion.id),
+                onChange: (event) => {
+                  const next = draft.criteria.slice()
+                  next[at] = { ...next[at], text: event.target.value }
+                  change({ ...draft, criteria: next })
+                },
+              }),
+              h('button', {
+                type: 'button',
+                className: 'ps-btn small ps-criterion-remove',
+                disabled: draft.criteria.length <= 1,
+                title: 'Удалить критерий',
+                'aria-label': 'Удалить критерий ' + (criterion.id === '' ? 'новый' : criterion.id),
+                onClick: () => change({ ...draft, criteria: draft.criteria.filter((entry, index) => index !== at) }),
+              }, 'Удалить'),
+            ))),
+        h('button', {
+          type: 'button',
+          className: 'ps-btn small',
+          onClick: () => change({ ...draft, criteria: [...draft.criteria, { id: '', text: '' }] }),
+        }, 'Добавить критерий'),
+      ),
+
+      h('section', { className: 'ps-sec' },
+        h('h3', null, 'Доказательство'),
+        h('h4', null, 'Сейчас'),
+        h(RequirementEvidence, { coverage, row }),
+        h('details', { className: 'ps-fold' },
+          h('summary', null, 'Записанное доказательство'),
+          evidence === null
+            ? h('p', { className: 'ps-meta' }, 'Записи о прогоне нет: её даёт принятый прогон кейса, покрывающий все критерии.')
+            : h('dl', { className: 'ps-defs' },
+                h('dt', null, 'Прогон'), h('dd', null, h('code', null, String(evidence.runId ?? 'не записан'))),
+                h('dt', null, 'Сборка'), h('dd', null, String(evidence.build?.kind ?? 'не записана') + ', ' + (evidence.build?.hash ? shortValue(evidence.build.hash) : 'не записана')),
+                h('dt', null, 'Завершён'), h('dd', null, dateTimeRu(evidence.finishedAt)),
+                h('dt', null, 'Код возврата'), h('dd', null, String(evidence.exitCode ?? 'не записан') + (Number(evidence.exitCode) === 0 ? ' — принятый прогон' : ' — измеренный отказ')),
+                h('dt', null, 'Кейс'), h('dd', null, evidence.caseId === undefined ? 'не записан' : h('code', null, String(evidence.caseId))),
+                h('dt', null, 'Покрыто'), h('dd', null, Array.isArray(evidence.coveredCriterionIds) && evidence.coveredCriterionIds.length > 0 ? evidence.coveredCriterionIds.map(String).join(', ') : 'ни одного критерия'),
+              ),
+          row.deferral === null || row.deferral === undefined ? null : h('dl', { className: 'ps-defs' },
+            h('dt', null, 'Отсрочка'), h('dd', null, (row.deferral.reason === '' ? 'причина не записана' : row.deferral.reason) + ' · ' + dateRu(row.deferral.expiresAt) + (deferralOverdue(row) ? ' — срок прошёл' : '')),
+          ),
+        ),
+      ),
+
+      h('section', { className: 'ps-sec' },
+        h('h3', null, 'Что нужно владельцу'),
+        h('p', { className: 'ps-ownbox' }, requirementOwnerNeed(row)),
+      ),
+
+      h('details', { className: 'ps-history' },
+        h('summary', null, 'История записи'),
+        Array.isArray(row.record?.history) && row.record.history.length > 0
+          ? h('ol', { className: 'ps-history-list' }, row.record.history.slice(-10).reverse().map((entry, at) => h('li', { key: String(entry.revision ?? at) + '|' + at },
+              h('code', null, 'rev ' + String(entry.revision ?? '—')),
+              h('span', { className: 'ps-meta' }, ' · ' + dateTimeRu(entry.at) + ' · ' + (String(entry.editedBy) === 'agent' ? 'агент' : String(entry.editedBy) === 'human' ? 'человек' : String(entry.editedBy ?? '')) + ' · ' + String(entry.action ?? '')),
+              String(entry.summary ?? '') === '' ? null : h('p', null, String(entry.summary)),
+            )))
+          : h('p', { className: 'ps-meta' }, 'Запись ещё не имеет истории.'),
+      ),
+
+      typeof onStartWork === 'function' ? h('details', { className: 'ps-startwork' },
+        h('summary', null, 'Начать работу'),
+        row.reqId === null
+          ? h('p', { className: 'ps-meta' }, 'У требования нет зеркала REQ; задача не может быть связана с ним.')
+          : h('form', { onSubmit: submitWork },
+              h('label', { className: 'ps-field' }, h('span', null, 'Название задачи'), h('input', { type: 'text', value: workTitle, onChange: (event) => setWorkTitle(event.target.value) })),
+              h('label', { className: 'ps-field' }, h('span', null, 'Роль'), h('select', { value: workRole, onChange: (event) => setWorkRole(event.target.value) },
+                ['ORCHESTRATOR', 'BACKEND', 'UX/UI', 'TESTER', 'REVIEWER', 'RESEARCH', 'DEVOPS'].map((role) => h('option', { key: role, value: role }, role)))),
+              h('p', { className: 'ps-meta' }, 'Задача создаётся открытой, со ссылкой на ' + row.reqId + ' и ревизией записи ' + String(row.initiative) + '@' + String(row.record?.rev ?? '—') + '.'),
+              h('div', { className: 'ps-rowbtns' }, h('button', { type: 'submit', className: 'ps-btn primary', disabled: workBusy || workTitle.trim() === '' }, workBusy ? 'Создаю…' : 'Создать задачу')),
+            ),
+        workNotice === null ? null : h(Alert, { code: workNotice.code ?? undefined }, workNotice.text),
+      ) : null,
+
+      h('details', { className: 'ps-decision' },
+        h('summary', null, 'Решение'),
+        h('p', { className: 'ps-meta' }, 'Отсрочка, отзыв и замена — отдельные решения. Они пишут статус требования, а не текст, вес или критерии.'),
+        closed ? h('p', { className: 'ps-meta' }, 'Требование уже отозвано или заменено.') : h('div', null,
+          h('details', { className: 'ps-editblock' },
+            h('summary', null, row.status === 'deferred' ? 'Изменить отсрочку' : 'Отложить'),
+            h('div', { className: 'ps-fieldblock wide' },
+              h('label', { className: 'ps-field' }, h('span', null, 'Причина'), h('textarea', { rows: 2, value: draft.reason, onChange: (event) => setDraft({ ...draft, reason: event.target.value }) })),
+              h('label', { className: 'ps-field' }, h('span', null, 'Дата (UTC)'), h('input', { type: 'date', value: draft.expires, onChange: (event) => setDraft({ ...draft, expires: event.target.value }) })),
+              h('label', { className: 'ps-field' }, h('span', null, 'Цитата владельца'), h('textarea', { rows: 2, value: draft.quote, onChange: (event) => setDraft({ ...draft, quote: event.target.value }) })),
+              h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'defer', reason: draft.reason, expiresAt: draft.expires, quote: draft.quote }) }, 'Отложить')),
+          ),
+          h('details', { className: 'ps-editblock' },
+            h('summary', null, 'Отозвать или заменить'),
+            h('label', { className: 'ps-field' }, h('span', null, 'Цитата владельца'), h('textarea', { rows: 2, value: draft.quote, onChange: (event) => setDraft({ ...draft, quote: event.target.value }) })),
+            h('div', { className: 'ps-rowbtns' },
+              h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'withdraw', quote: draft.quote }) }, 'Отозвать'),
+              h('label', { className: 'ps-field' }, h('span', null, 'Id заменяющего требования'), h('input', { value: draft.replacement, onChange: (event) => setDraft({ ...draft, replacement: event.target.value }) })),
+              h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => submit({ kind: 'supersede', replacement: draft.replacement, quote: draft.quote }) }, 'Заменить')),
+          ),
+        ),
+      ),
+
+      warning === null ? null : h('p', { className: 'ps-warnline', role: 'status' }, warning),
+      h('div', { className: 'ps-reqeditor-foot' },
+        h('button', { type: 'button', className: 'ps-btn primary', disabled: busy, onClick: saveAll }, warning === null ? 'Сохранить' : 'Сохранить и сбросить доказательство'),
+        h('button', { type: 'button', className: 'ps-btn', disabled: busy, onClick: () => onClose() }, 'Отмена'),
+        h('span', { className: 'ps-meta' }, 'Одно сохранение: текст, вес и критерии уходят одной записью в /analysis.'),
+      ),
+      )
+    }
+
+    /** The one-sentence meaning of the status, not a repeat of the word. */
+    function statusExplanation(row) {
+      switch (row.status) {
+        case 'proven': return 'An accepted run covers every live criterion.'
+        case 'unverified': return 'No accepted run covers the live criteria.'
+        case 'violated': return 'A measured run failed a live criterion on the checked build.'
+        case 'deferred': return deferralOverdue(row) ? 'The owner deferred it until a date that has passed; it is back in debt.' : 'The owner deferred it until a date in the future.'
+        case 'withdrawn': return 'The owner withdrew it; the quote records the decision.'
+        case 'superseded': return 'Another requirement replaced it.'
+        default: return 'The status is not recognized; the panel does not guess what it means.'
+      }
     }
 
     /* ---------- board mode ---------- */
@@ -1401,6 +2985,9 @@ window.__ModuleLoader__.load({
           h('div', { className: 't' }, title),
           h('div', { className: 'm' }, h(TypeChip, { kind: 'task', id: task.id, static: true })),
           h('div', { className: 'm' },
+            task.break !== undefined && task.break !== null ? h('span', { className: 'ps-chip static', title: 'Options: ' + (task.break.options ?? []).join(' | ') + '; recommendation: ' + (task.break.recommendation ?? '') }, h('span', { className: 'mark' }), h('code', null, 'waits for the owner')) : null,
+            task.checkpoint !== undefined && task.checkpoint !== null ? h('span', { className: 'ps-count', title: 'Checkpoint before preemption' }, h('b', null, String(task.checkpoint.step ?? 0) + '/' + String(task.checkpoint.total ?? 0)), ' steps') : null,
+            task.class !== undefined && task.class !== 'committed' ? h('span', { className: 'ps-chip static', style: { '--ps-type': task.class === 'incident' ? '#EF4444' : '#38BDF8' } }, h('span', { className: 'mark' }), h('code', null, task.class + (task.severity === undefined ? '' : ' · ' + task.severity))) : null,
             reqIds.length > 0
               ? reqIds.map((id) => h(TypeChip, { key: id, kind: 'req', id, static: true }))
               : (task.chore === true ? h('span', { className: 'ps-chip static', style: { '--ps-type': TYPE_COLOR.evidence } }, h('span', { className: 'mark' }), h('code', null, 'chore')) : h('span', { className: 'none' }, 'no requirement')),
@@ -1448,7 +3035,7 @@ window.__ModuleLoader__.load({
           h('td', null, h(StatusSelect, { taskId: row.id, status: row.status, onChange: onChangeStatus, busy: statusBusy === row.id })),
           h('td', null,
             h('div', { className: 'ps-cellchips' }, h(TypeChip, { kind: 'task', id: row.id, static: true })),
-            h('div', { style: { marginTop: 3, fontWeight: 600 } }, row.title),
+            h('div', { style: { marginTop: 3, fontWeight: 600 } }, row.title, row.break !== undefined && row.break !== null ? h('span', { className: 'ps-meta', style: { marginLeft: 6, fontWeight: 400 } }, 'waits for the owner') : null, row.class !== undefined && row.class !== 'committed' ? h('span', { className: 'ps-meta', style: { marginLeft: 6, fontWeight: 400 } }, row.class + (row.severity === undefined ? '' : ' · ' + row.severity)) : null),
           ),
           h('td', null, row.inline
             ? h('span', { className: 'ps-meta' }, 'inline')
@@ -1460,7 +3047,10 @@ window.__ModuleLoader__.load({
           h('td', null, row.reqIds.length === 0
             ? (row.chore ? h('span', { className: 'ps-chip static' }, h('span', { className: 'mark' }), h('code', null, 'chore')) : h('span', { className: 'none' }, 'no requirement'))
             : h('div', { className: 'ps-cellchips' }, row.reqIds.map((id) => h(TypeChip, { key: id, kind: 'req', id, static: true })))),
-          h('td', { className: 'ps-updated', title: row.steps === 0 ? 'No steps are recorded on this task' : `${row.stepsDone} of ${row.steps} steps done` }, row.steps === 0 ? '—' : `${row.stepsDone}/${row.steps}`),
+          // NO NATIVE TOOLTIP HERE. At the right edge the browser's title bubble hung outside
+          // the window (owner, 1737 px). The cell keeps the compact 0/6 and the full sentence
+          // is the cell's accessible name, so nothing can paint past the table.
+          h('td', { className: 'ps-updated', 'aria-label': row.steps === 0 ? 'No steps are recorded on this task' : `${row.stepsDone} of ${row.steps} steps done` }, row.steps === 0 ? '—' : `${row.stepsDone}/${row.steps}`),
           h('td', {
             className: 'ps-updated',
             title: row.sessions.length === 0
@@ -1596,7 +3186,7 @@ window.__ModuleLoader__.load({
             h('td', null,
               h('div', { className: 'ps-cellchips' },
                 h(TypeChip, { kind: 'req', id: req.id, onClick: () => onSelectReq(filter === req.id ? null : req.id) }),
-                h(Status, { status: req.status }),
+                h(Status, { status: analysisStatusOf(data, req) ?? 'unknown' }),
               ),
               h('div', { style: { marginTop: 3, fontWeight: 600 } }, titleOf(entity, req.id)),
             ),
@@ -1607,20 +3197,108 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function TestsMode({ data, filter, subview, setSubview, onOpenTest, onSelectReq, onOpenMode }) {
-      if (data.index.tests.length === 0 && data.index.reqs.length === 0) return h(Empty, { title: 'No test and no trace' }, h('p', null, 'The projections carry no TEST and no REQ row.'))
+    const COVERAGE_COLUMNS = [
+      { field: 'initiative', label: 'Initiative' },
+      { field: 'requirement', label: 'Requirement' },
+      { field: 'case', label: 'Case' },
+      { field: 'state', label: 'State' },
+      { field: 'run', label: 'Last run' },
+      { field: 'runState', label: 'Run state' },
+      { field: 'fingerprint', label: 'Fingerprint' },
+      // CT-CRITERIA (ARCH-LINKS-1): the criteria of the requirement with the mark of coverage and
+      // the case that measured it, and the decisions of the analysis record that named it.
+      { field: 'criteria', label: 'Criteria' },
+      { field: 'decisions', label: 'Decisions' },
+      { field: 'reason', label: 'Reason' },
+    ]
+
+    /** One matrix cell: the projection calls the pair field requirementId. */
+    function coverageText(row, field) {
+      if (field === 'requirement') return String(row.requirementId ?? '')
+      if (field === 'criteria') {
+        const criteria = Array.isArray(row.criteria) ? row.criteria : []
+        if (criteria.length === 0) return ''
+        return criteria
+          .map((entry) => String(entry.id) + (entry.covered === true ? ' covered' : ' not covered') + (entry.case ? ' by ' + String(entry.case) : ''))
+          .join('; ')
+      }
+      if (field === 'decisions') return (Array.isArray(row.decisions) ? row.decisions : []).map(String).join(', ')
+      return String(row[field] ?? '')
+    }
+
+    /**
+     * The coverage matrix and the unresolved case links, both fed by state/views/coverage.json.
+     * The DOM shape is the contract: [data-region="coverage-matrix"] and
+     * [data-region="unresolved-links"], [role="row"] rows with [role="cell"][data-field=…]
+     * cells. A missing or incomplete projection is one unavailable sentence, never zero rows
+     * that would read as "no cases".
+     */
+    function CoverageMatrix({ coverage }) {
+      const ready = coverage.phase === 'ready' || coverage.phase === 'refreshing'
+      const value = ready ? coverage.value : null
+      const rows = value === null ? [] : value.rows
+      const unresolved = value === null ? [] : value.unresolved
+      const unavailable = coverage.phase === 'unavailable'
+      const empty = value !== null && rows.length === 0
+      return h('div', null,
+        h('section', { 'data-region': 'coverage-matrix', 'aria-labelledby': 'ps-coverage-heading', className: 'ps-coverage-region' },
+          h('h3', { id: 'ps-coverage-heading', className: 'ps-kicker' }, 'Coverage matrix'),
+          unavailable
+            ? h('p', { className: 'ps-empty', role: 'status' }, 'Coverage matrix unavailable: ' + (coverage.message ?? coverage.code ?? 'the projection cannot be read'))
+            : empty
+              ? h('p', { className: 'ps-empty' }, 'No requirement is recorded in the analysis records; the matrix is empty.')
+              : h('div', { className: 'ps-tablewrap', tabIndex: 0, role: 'region', 'aria-label': 'Coverage matrix, scrollable table' },
+                h('table', { className: 'ps-table ps-coverage-table' },
+                  h('caption', { className: 'ps-sr-only' }, 'Requirement coverage by case. Uncovered requirements and retired cases are separate states.'),
+                  h('thead', null, h('tr', null, COVERAGE_COLUMNS.map((column) => h('th', { key: column.field, scope: 'col' }, column.label)))),
+                  h('tbody', null, rows.map((row, index) => h('tr', { key: [row.initiative, row.requirementId, row.case, index].join('|'), role: 'row' },
+                    COVERAGE_COLUMNS.map((column) => h('td', {
+                      key: column.field,
+                      role: 'cell',
+                      'data-field': column.field,
+                    }, coverageText(row, column.field))))))
+                )),
+        ),
+        h('section', { 'data-region': 'unresolved-links', 'aria-labelledby': 'ps-unresolved-heading', className: 'ps-coverage-region' },
+          h('h3', { id: 'ps-unresolved-heading', className: 'ps-kicker' }, 'Unresolved case links'),
+          unavailable
+            ? h('p', { className: 'ps-empty' }, 'Unresolved links are unavailable with the coverage projection.')
+            : unresolved.length === 0
+              ? h('p', { className: 'ps-empty' }, 'Every case record has a resolvable requirement link.')
+              : h('div', { className: 'ps-tablewrap', tabIndex: 0, role: 'region', 'aria-label': 'Unresolved case links, scrollable table' },
+                h('table', { className: 'ps-table ps-unresolved-table' },
+                  h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Case'), h('th', { scope: 'col' }, 'Reason'))),
+                  h('tbody', null, unresolved.map((row) => h('tr', { key: row.case, role: 'row' },
+                    h('td', { role: 'cell', 'data-field': 'case' }, row.case),
+                    h('td', { role: 'cell', 'data-field': 'reason' }, row.reason))))))
+        ),
+      )
+    }
+
+    function TestsMode({ data, filter, subview, setSubview, coverage, onOpenTest, onSelectReq, onOpenMode }) {
+      // The coverage read decides when this mode may draw its heading. Until the projection is
+      // read (or named unavailable) the line below deliberately avoids the words the section
+      // is found by, so a reader never sees a matrix frame with no data behind it.
+      const settled = coverage.phase === 'ready' || coverage.phase === 'refreshing' || coverage.phase === 'unavailable'
+      if (!settled) return h('p', { className: 'ps-empty' }, 'Reading the matrix…')
+      const legacy = data.index.tests.length > 0 || data.index.reqs.length > 0
       return h('div', null,
         h('div', { className: 'ps-subbar' },
           h('p', { className: 'ps-kicker', style: { margin: 0 } }, 'Tests and traceability'),
           h('span', { className: 'ps-spacer' }),
-          h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Tests or trace matrix' },
+          h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Coverage, tests or trace matrix' },
+            h('button', { type: 'button', className: subview === 'coverage' ? 'on' : '', 'aria-pressed': subview === 'coverage', onClick: () => setSubview('coverage') }, 'Coverage matrix'),
             h('button', { type: 'button', className: subview === 'tests' ? 'on' : '', 'aria-pressed': subview === 'tests', onClick: () => setSubview('tests') }, 'Tests'),
             h('button', { type: 'button', className: subview === 'trace' ? 'on' : '', 'aria-pressed': subview === 'trace', onClick: () => setSubview('trace') }, 'Trace matrix'),
           ),
         ),
-        subview === 'trace'
-          ? h(TraceMatrix, { data, filter, onSelectReq, onOpenMode })
-          : h(TestsTable, { data, filter, onOpenTest, onSelectReq }),
+        subview === 'coverage'
+          ? h(CoverageMatrix, { coverage })
+          : !legacy
+            ? h(Empty, { title: 'No test and no trace' }, h('p', null, 'The projections carry no TEST and no REQ row.'))
+            : subview === 'trace'
+              ? h(TraceMatrix, { data, filter, onSelectReq, onOpenMode })
+              : h(TestsTable, { data, filter, onOpenTest, onSelectReq }),
       )
     }
 
@@ -1655,8 +3333,417 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'ps-mapstage', 'data-designmap-page-editor': 'true' }, h(PageEditor, { host }))
     }
 
-    /* ---------- evidence block + drawer ---------- */
+    /**
+     * The generated plan view (state/views/plan.md), read once per panel session.
+     *
+     * The view is written by regenerateViews() from docs/analysis/*.json and the journal; the
+     * panel parses its tables and its bullet list and renders them. Nothing here writes, polls or
+     * re-reads on a tab switch: the parsed object lives in the panel, so opening Plan again costs
+     * no request (REQ-309).
+     */
+    /* ---------- plan: the machine plan the core emits, drawn and never rebuilt ---------- */
 
+    /**
+     * ONE PLAN LINE FROM THE PROJECTION ALONE: what the row draws when the analysis records are
+     * not loaded. Evidence stays null - the projection's evidence names cases, not the last run -
+     * and the proof word comes from the projection's own state, so the row never claims a run the
+     * file did not measure.
+     */
+    function planRequirementRow(initiative, requirement) {
+      const status = String(requirement?.status ?? 'unverified')
+      const evidence = requirement?.evidence !== null && typeof requirement?.evidence === 'object' ? requirement.evidence : null
+      return {
+        key: String(initiative?.id ?? '') + '#' + String(requirement?.id ?? ''),
+        id: String(requirement?.id ?? ''),
+        initiative: String(initiative?.id ?? ''),
+        title: String(requirement?.title ?? requirement?.id ?? ''),
+        status,
+        tier: String(requirement?.tier ?? '') === '' ? 'normal' : String(requirement.tier),
+        // null IS "THE PLAN DOES NOT KNOW", not "no debt": the file says so itself.
+        debt: requirement?.debt === true ? true : requirement?.debt === false ? false : null,
+        reqId: typeof requirement?.reqId === 'string' && requirement.reqId !== '' ? requirement.reqId : null,
+        criteria: Number.isInteger(requirement?.criteria) ? requirement.criteria : 0,
+        covered: Array.isArray(evidence?.coveredCriterionIds) ? evidence.coveredCriterionIds.map(String) : [],
+        evidence: null,
+        // THE TASK THE CORE TRACED for this requirement, or null when none is open.
+        workingTask: requirement?.workingTask !== null && typeof requirement?.workingTask === 'object' ? requirement.workingTask : null,
+        // A deferred, withdrawn or superseded line keeps the word the status owns.
+        proofLabel: status === 'deferred' || status === 'withdrawn' || status === 'superseded' ? undefined : planProofLabel(requirement),
+        deferral: status === 'deferred' ? { reason: '', expiresAt: typeof requirement?.expiresAt === 'string' ? requirement.expiresAt : '', ownerQuote: '' } : null,
+        source: undefined,
+      }
+    }
+
+    /** The proof word of a projection line: the file's own evidence state, never an invented run. */
+    function planProofLabel(requirement) {
+      const evidence = requirement?.evidence !== null && typeof requirement?.evidence === 'object' ? requirement.evidence : null
+      const state = String(evidence?.state ?? 'none')
+      const failed = Array.isArray(evidence?.failed) ? evidence.failed.map((entry) => String(entry?.id ?? entry)) : []
+      const verified = Array.isArray(evidence?.verified) ? evidence.verified.map(String) : []
+      if (state === 'standing') return 'Доказательство стоит · кейсов: ' + verified.length
+      if (state === 'failed') return 'Доказательство потеряно: ' + (failed.length === 0 ? 'кейс не назван' : failed.slice(0, 3).join(', ') + (failed.length > 3 ? ' +' + (failed.length - 3) : ''))
+      return 'Доказательства нет'
+    }
+
+    /**
+     * The reference to the human plan. The panel has no file viewer of its own, so the link is a
+     * fold that reads state/views/plan.md once, when the owner opens it: the screen that says
+     * "not measured" must still lead to the plan the core did write.
+     */
+    function PlanMdLink({ remote, sessionId }) {
+      const [read, setRead] = useState({ phase: 'idle' })
+      const open = () => {
+        if (read.phase !== 'idle') return
+        setRead({ phase: 'loading' })
+        readText(remote, sessionId, PLAN_MD_PATH).then(
+          (result) => setRead(result.ok === true
+            ? { phase: 'ready', text: result.text }
+            : { phase: 'unavailable', message: String(result.message ?? result.code ?? 'plan.md не прочитан') }),
+          (error) => setRead({ phase: 'unavailable', message: errorText(error) }),
+        )
+      }
+      return h('details', { className: 'ps-fold ps-planmd', onToggle: (event) => { if (event?.currentTarget?.open === true) open() } },
+        h('summary', null, PLAN_MD_PATH),
+        read.phase === 'loading' ? h('p', { className: 'ps-empty' }, 'Читаю ' + PLAN_MD_PATH + '…') : null,
+        read.phase === 'unavailable' ? h('p', { className: 'ps-empty' }, String(read.message)) : null,
+        read.phase === 'ready' ? h('pre', { className: 'ps-pre', tabIndex: 0 }, String(read.text)) : null,
+      )
+    }
+
+    /**
+     * THE PLAN SCREEN DRAWS `state/views/plan.json` (ARCH-PANEL-PLAN-1). The core owns the
+     * derivation - initiatives in plan.md's order, the owner's groups with their labels, the
+     * counters, the nearest deferral, the open tasks, the decisions, the drafts and the archive -
+     * and this screen draws it. No group test lives here, so the two cannot disagree about which
+     * requirement is a decision and which is left over.
+     *
+     * WHAT THE SCREEN STILL OWNS: the order of the initiative list, the group filter and the
+     * requirement expansion. A line whose analysis record is loaded expands into that record's
+     * editor; a line the projection carries alone draws its own fields and says so.
+     */
+    function PlanMode({ plan, rows, data, expandedKey, coverage, busy, notice, remote, sessionId, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+      const [openInitiative, setOpenInitiative] = useState(null)
+      const [sort, setSort] = useState('stage')
+      const [groupFilter, setGroupFilter] = useState(null)
+      // THE RECORD BEHIND A PLAN LINE, by the key the projection uses for the same pair.
+      const recordRows = useMemo(() => new Map((Array.isArray(rows) ? rows : []).map((row) => [row.key, row])), [rows])
+      if (plan.phase === 'idle' || plan.phase === 'loading') {
+        return h('div', { className: 'ps-plan' },
+          h('p', { className: 'ps-kicker' }, 'План'),
+          h('p', { className: 'ps-loading' }, 'Читаю ' + PLAN_PATH + '…'))
+      }
+      // NOT MEASURED IS A STATE OF ITS OWN. A missing, incomplete or older-schema plan is never
+      // drawn as an empty plan and never rebuilt here: the screen names the reason and points at
+      // the human plan the core did write.
+      if (plan.phase !== 'ready' && plan.phase !== 'refreshing') {
+        return h('div', { className: 'ps-plan' },
+          h('p', { className: 'ps-kicker' }, 'План'),
+          h('h2', { className: 'ps-planh' }, 'План не измерен'),
+          h('p', { className: 'ps-empty' }, 'Причина: ' + String(plan.message ?? plan.code ?? PLAN_PATH + ' не прочитан') + '.'),
+          // THE HUMAN PLAN BESIDE IT: a fold that reads state/views/plan.md when opened. A block
+          // element, so it stands on its own line and not inside a paragraph.
+          h('p', { className: 'muted' }, 'Человеческий план:'),
+          h(PlanMdLink, { remote, sessionId }),
+          h('p', { className: 'muted' }, 'Панель свой план не строит: группы и счётчики считает ядро.'))
+      }
+      const value = plan.value
+      const initiatives = Array.isArray(value.initiatives) ? value.initiatives : []
+      const counts = value.counts !== null && typeof value.counts === 'object' ? value.counts : {}
+      const decisions = Array.isArray(value.decisions) ? value.decisions : []
+      const drafts = Array.isArray(value.drafts) ? value.drafts : []
+      const archived = Array.isArray(value.archived) ? value.archived : []
+      // A COUNTER THE FILE LEAVES NULL IS «НЕИЗВЕСТНО». inDebt is null when the Analysis Record
+      // is not mounted; printing 0 there would tell the owner that nothing owes proof.
+      const numberWord = (number) => (typeof number === 'number' && Number.isFinite(number) ? String(number) : 'неизвестно')
+      const requirementCount = (initiative) => Number(initiative?.counts?.requirements ?? 0)
+      const confirmedCount = (initiative) => Number(initiative?.counts?.confirmed ?? 0)
+      const progressOf = (initiative) => (requirementCount(initiative) === 0 ? 0 : confirmedCount(initiative) / requirementCount(initiative))
+      const worstOf = (initiative) => {
+        const own = initiative?.counts ?? {}
+        if (Number(own.violated) > 0) return 0
+        if (Number(own.unverified) > 0) return 1
+        if (Number(own.deferred) > 0) return 2
+        return 3
+      }
+      const ordered = [...initiatives].sort((left, right) => {
+        if (sort === 'progress') return progressOf(left) - progressOf(right) || String(left.title).localeCompare(String(right.title))
+        if (sort === 'title') return String(left.title).localeCompare(String(right.title))
+        return worstOf(left) - worstOf(right) || progressOf(left) - progressOf(right) || String(left.title).localeCompare(String(right.title))
+      })
+      const selected = ordered.find((initiative) => String(initiative.id) === openInitiative) ?? ordered[0] ?? null
+      // THE PLAN-WIDE GROUP COUNTS ARE TOTALS OF THE ROWS THE FILE LISTS, not a regrouping: the
+      // file already put every requirement in exactly one group.
+      const groupTotals = []
+      for (const initiative of initiatives) {
+        for (const group of Array.isArray(initiative?.groups) ? initiative.groups : []) {
+          const id = String(group?.id ?? '')
+          let entry = groupTotals.find((candidate) => candidate.id === id)
+          if (entry === undefined) {
+            entry = { id, label: String(group?.label ?? id), count: 0 }
+            groupTotals.push(entry)
+          }
+          entry.count += Array.isArray(group?.requirements) ? group.requirements.length : 0
+        }
+      }
+      const rowsIn = (group) => (Array.isArray(group?.requirements) ? group.requirements : [])
+      const groups = selected === null ? [] : (Array.isArray(selected.groups) ? selected.groups : [])
+      const shownGroups = groupFilter === null ? groups : groups.filter((group) => String(group.id) === groupFilter)
+      const visibleRows = shownGroups.reduce((sum, group) => sum + rowsIn(group).length, 0)
+      const decisionsOf = (initiative) => decisions.filter((decision) => String(decision?.initiative ?? '') === String(initiative.id))
+      const nearest = counts.nearestDeferral !== null && typeof counts.nearestDeferral === 'object' ? counts.nearestDeferral : null
+      const sortModes = [['stage', 'по этапу'], ['progress', 'по прогрессу'], ['title', 'по названию']]
+      return h('div', { className: 'ps-plan' },
+        h('p', { className: 'ps-kicker' }, 'План'),
+        drafts.length === 0 ? null : h('p', { className: 'muted' }, 'Черновики: ' + drafts.map((draft) => String(draft.id) + ' — ' + String(draft.text ?? '')).join('; ')),
+        archived.length === 0 ? null : h('p', { className: 'muted' }, 'Автоархив: ' + archived.map((entry) => String(entry.id) + ' — ' + (String(entry.reason ?? '') || String(entry.archivedAt ?? ''))).join('; ')),
+        h('h2', { className: 'ps-planh' }, 'План работ'),
+        h('p', { className: 'ps-plancounts' },
+          'Требований ' + numberWord(counts.requirements) + ' · подтверждено ' + numberWord(counts.confirmed) + ' · в долге ' + numberWord(counts.inDebt) +
+          ' · не подтверждено ' + numberWord(counts.unverified) + ' · нарушено ' + numberWord(counts.violated) + ' · отложено ' + numberWord(counts.deferred) +
+          ' · снято ' + numberWord(counts.closed) + ' · бэклог ' + numberWord(counts.backlog)),
+        h('p', { className: 'muted' }, nearest === null
+          ? 'Ближайшая отсрочка: нет'
+          : 'Ближайшая отсрочка: ' + dateRu(nearest.expiresAt) + ' · ' + String(nearest.initiative) + '#' + String(nearest.requirementId)),
+        h('div', { className: 'ps-stages' },
+          groupTotals.map((group) => h('button', {
+            type: 'button',
+            key: group.id,
+            className: 'ps-stagecount' + (groupFilter === group.id ? ' on' : '') + (group.id === 'decision' ? ' ps-stagecount-broken' : ''),
+            'aria-pressed': groupFilter === group.id,
+            onClick: () => setGroupFilter(groupFilter === group.id ? null : group.id),
+          }, h('b', null, String(group.count)), ' ' + group.label.toLowerCase())),
+        ),
+        h('div', { className: 'ps-crumbs' },
+          h('button', { type: 'button', className: 'ps-btn small', onClick: () => setOpenInitiative(null), disabled: selected === null }, 'Все инициативы (' + initiatives.length + ')'),
+          selected === null ? null : h('span', { 'aria-hidden': 'true' }, '›'),
+          selected === null ? null : h('span', { className: 'ps-crumb-current' }, String(selected.title ?? selected.id)),
+        ),
+        h('div', { className: 'ps-sortbar', role: 'group', 'aria-label': 'Порядок инициатив' },
+          sortModes.map(([id, label]) => h('button', {
+            key: id,
+            type: 'button',
+            className: 'ps-sortbtn' + (sort === id ? ' on' : ''),
+            'aria-pressed': sort === id,
+            onClick: () => setSort(id),
+          }, label)),
+        ),
+        initiatives.length === 0
+          ? h(Empty, { title: 'В машинном плане нет инициатив' }, h('p', null, PLAN_PATH + ' не называет ни одной инициативы; панель ничего не достраивает.'))
+          : h('div', { className: 'ps-navframe' },
+              h('div', { className: 'ps-navpane' },
+                h('div', { className: 'ps-navlist' }, ordered.map((initiative) => h('button', {
+                  key: String(initiative.id),
+                  type: 'button',
+                  className: 'ps-navitem' + (selected !== null && String(selected.id) === String(initiative.id) ? ' sel' : ''),
+                  'aria-pressed': selected !== null && String(selected.id) === String(initiative.id),
+                  onClick: () => { setOpenInitiative(String(initiative.id)); setGroupFilter(null) },
+                },
+                h('span', { className: 'ps-navtitle' }, String(initiative.title ?? initiative.id)),
+                h('span', { className: 'ps-navmeta' },
+                  h('span', { className: 'ps-navstage' }, String(initiative.id)),
+                  h('span', { className: 'ps-navbar' }, h('i', { style: { width: Math.round(progressOf(initiative) * 100) + '%' } })),
+                  h('span', { className: 'ps-navcount' }, confirmedCount(initiative) + '/' + requirementCount(initiative)),
+                )))),
+              ),
+              h('div', { className: 'ps-planbody' },
+                selected === null
+                  ? h('p', { className: 'ps-empty' }, 'Нет инициативы для показа.')
+                  : h('div', null,
+                      h('h3', { className: 'ps-planbody-h' }, String(selected.title ?? selected.id)),
+                      h('div', { className: 'ps-bodyhead' },
+                        h('code', { className: 'ps-iid' }, String(selected.id)),
+                        h('span', { className: 'ps-count' }, h('b', null, String(Array.isArray(selected.openTasks) ? selected.openTasks.length : 0)), ' открытых задач'),
+                        h('span', { className: 'ps-count' }, h('b', null, String(decisionsOf(selected).length)), ' решений'),
+                      ),
+                      h('h4', null, 'Требования (' + visibleRows + ')'),
+                      visibleRows === 0
+                        ? h('p', { className: 'ps-empty' }, requirementCount(selected) === 0 ? 'У этой инициативы пока нет требований.' : 'В этой группе нет требований.')
+                        : shownGroups.filter((group) => rowsIn(group).length > 0).map((group) => h('section', { className: 'ps-plansec', key: String(group.id) },
+                            h('h3', null, String(group.label ?? group.id) + ' · ' + rowsIn(group).length),
+                            h('ul', { className: 'ps-reqlist' }, rowsIn(group).map((requirement) => {
+                              const key = String(selected.id) + '#' + String(requirement.id)
+                              const recordRow = recordRows.get(key) ?? null
+                              return h(RequirementRow, {
+                                key,
+                                row: recordRow === null ? planRequirementRow(selected, requirement) : recordRow,
+                                data,
+                                task: recordRow === null && requirement?.workingTask !== null && typeof requirement?.workingTask === 'object' ? requirement.workingTask : undefined,
+                                selected: expandedKey === key,
+                                onToggle,
+                                editor: expandedKey !== key
+                                  ? null
+                                  : (recordRow === null
+                                    ? h('p', { className: 'ps-empty' }, 'Запись анализа не загружена: раскрытие правит запись, а строка выше прочитана из ' + PLAN_PATH + '.')
+                                    : h(RequirementCard, {
+                                        row: recordRow,
+                                        coverage,
+                                        busy,
+                                        notice,
+                                        onClose: () => onClose(key),
+                                        onSave,
+                                        onIntake,
+                                        onStartWork,
+                                        onConfirmDraft,
+                                        onOpenRequirement,
+                                        onFilter,
+                                      })),
+                              })
+                            })),
+                          )),
+                      h('details', { className: 'ps-fold' },
+                        h('summary', null, 'Открытые задачи (' + (Array.isArray(selected.openTasks) ? selected.openTasks.length : 0) + ')'),
+                        Array.isArray(selected.openTasks) && selected.openTasks.length > 0
+                          ? h('ul', { className: 'ps-planlist' }, selected.openTasks.map((task) => h('li', { key: String(task.id) },
+                              h('code', null, String(task.id)), ' ', h('span', null, String(task.title ?? '')), ' ', h(Status, { status: task.status }))))
+                          : h('p', { className: 'ps-empty' }, 'На этой инициативе нет открытых задач.'),
+                      ),
+                      h('details', { className: 'ps-fold' },
+                        h('summary', null, 'Решения (' + decisionsOf(selected).length + ')'),
+                        decisionsOf(selected).length === 0
+                          ? h('p', { className: 'ps-empty' }, 'Ни одно решение не называет эту инициативу.')
+                          : h('ul', { className: 'ps-planlist' }, decisionsOf(selected).map((decision, index) => h('li', { key: String(decision?.id ?? index) },
+                              h('code', null, String(decision?.id ?? '')), ' ', h('span', null, String(decision?.title ?? '')), h('span', { className: 'ps-meta' }, ' · ' + String(decision?.status ?? ''))))),
+                      ),
+                    ),
+              ),
+            ),
+      )
+    }
+
+    const DRIFT_WORD = { 'in-sync': 'In sync', behind: 'Behind', unknown: 'Not measured' }
+
+    function driftWordOf(drift) {
+      const status = drift !== null && typeof drift === 'object' ? String(drift.status ?? 'unknown') : 'unknown'
+      return DRIFT_WORD[status] ?? 'Not measured'
+    }
+
+    /** The drift count as a number, or null when the comparison was never measured (never 0). */
+    function driftCountOf(drift) {
+      if (drift === null || typeof drift !== 'object') return null
+      if (drift.status !== 'in-sync' && drift.status !== 'behind') return null
+      return Number.isInteger(drift.count) ? drift.count : null
+    }
+
+    /**
+     * The build-drift SECTION in the left column: status, count, changes, running and installed,
+     * read from index.drift and never recomputed. Missing data is "not measured" with count
+     * null, not zero. The header keeps the one-word build state; this section is the detail.
+     */
+    /** Byte size of the text the workspace read returned; not a filesystem stat, so say so. */
+    function docsSize(bytes) {
+      if (!Number.isInteger(bytes) || bytes < 0) return 'размер не измерен'
+      if (bytes < 1024) return bytes + ' Б'
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ'
+      return (bytes / (1024 * 1024)).toFixed(1) + ' МБ'
+    }
+
+    /**
+     * THE LIVE DOCUMENT REGISTRY, read-only. state/views/docs.json is the source; the panel
+     * reads each document once for its size and content. A missing or incomplete registry is
+     * «не измерено», never an empty list that would read as "no documents".
+     */
+    /** One open document: read-only text, or the named reason the read was refused. */
+    function DocsDocument({ row, onClose }) {
+      return h('section', {
+        className: 'ps-docview',
+        'aria-label': 'Документ ' + String(row.path ?? ''),
+        tabIndex: -1,
+        onKeyDown: (event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose() } },
+      },
+        h('div', { className: 'ps-docview-head' },
+          h('h3', null, String(row.path ?? 'путь не записан')),
+          h('button', { type: 'button', className: 'ps-btn small', onClick: onClose }, 'Закрыть')),
+        row.readError !== null && row.readError !== undefined
+          ? h(Alert, { code: row.readError.code }, 'Документ не открыт: ' + String(row.readError.message ?? 'причина не записана'))
+          : row.content === null || row.content === undefined
+            ? h('p', { className: 'ps-empty' }, 'Содержимое не прочитано: причина не записана.')
+            : h('pre', { className: 'ps-docpre' }, row.content),
+      )
+    }
+
+    function DocsMode({ docs }) {
+      const [selected, setSelected] = useState(null)
+      const returnRef = useRef(null)
+      const close = () => {
+        const element = returnRef.current
+        setSelected(null)
+        if (element !== null && typeof element.focus === 'function') element.focus()
+      }
+      if (docs.phase === 'loading' || docs.phase === 'idle') {
+        return h('div', { className: 'ps-docs' },
+          h('p', { className: 'ps-kicker' }, 'Документы'),
+          h('p', { className: 'ps-loading' }, 'Читаю ' + DOCS_PATH + '…'))
+      }
+      if (docs.phase !== 'ready' && docs.phase !== 'refreshing') {
+        return h('div', { className: 'ps-docs' },
+          h('p', { className: 'ps-kicker' }, 'Документы'),
+          h('h2', { className: 'ps-planh' }, 'Реестр не измерен'),
+          h('p', { className: 'ps-empty', role: 'status' }, 'Не измерено — ' + String(docs.message ?? docs.code ?? DOCS_PATH + ' не прочитан') + '.'),
+          h('p', { className: 'ps-meta' }, 'Панель не выдумывает список: пока реестр не прочитан, документов для показа нет.'))
+      }
+      const rows = Array.isArray(docs.rows) ? docs.rows : []
+      return h('div', { className: 'ps-docs' },
+        h('p', { className: 'ps-kicker' }, 'Документы'),
+        h('h2', { className: 'ps-planh' }, 'Живые документы'),
+        h('p', { className: 'ps-meta' }, 'Реестр ' + DOCS_PATH + (docs.generatedAt ? ' · ' + dateTimeRu(docs.generatedAt) : '') + ' · ' + rows.length + ' документ(ов)'),
+        docs.problems !== undefined && Array.isArray(docs.problems) && docs.problems.length > 0
+          ? h('p', { className: 'ps-warnline', role: 'status' }, 'Проблемы реестра: ' + String(docs.problems.length))
+          : null,
+        rows.length === 0
+          ? h('p', { className: 'ps-empty' }, 'Реестр прочитан, но не называет ни одного документа.')
+          : h('ul', { className: 'ps-doclist' }, rows.map((row, at) => h('li', { key: String(row.path ?? at) + '|' + at },
+              h('button', {
+                type: 'button',
+                className: 'ps-docrow' + (selected !== null && selected.path === row.path ? ' sel' : ''),
+                'aria-expanded': selected !== null && selected.path === row.path ? 'true' : 'false',
+                onClick: (event) => { returnRef.current = event.currentTarget; setSelected(row) },
+              },
+                h('code', { className: 'ps-docpath' }, String(row.path ?? 'путь не записан')),
+                h('span', { className: 'ps-docdate' }, row.reviewed ? 'проверен ' + dateRu(row.reviewed) : 'дата проверки не записана'),
+                h('span', { className: 'ps-docsize' }, docsSize(row.size)),
+                row.stale ? h('span', { className: 'ps-docstale', title: String(row.stale) }, 'устарел') : null,
+              )))),
+        selected === null ? null : h(DocsDocument, { row: selected, onClose: close }))
+    }
+
+    function DriftSection({ drift }) {
+      const count = driftCountOf(drift)
+      const changes = Array.isArray(drift?.changes) ? drift.changes : []
+      const running = drift?.running !== null && typeof drift?.running === 'object' ? drift.running : null
+      const installed = drift?.installed !== null && typeof drift?.installed === 'object' ? drift.installed : null
+      const unmeasured = Array.isArray(drift?.unmeasured) ? drift.unmeasured : []
+      const short = (value) => typeof value === 'string' && value !== '' ? (value.length > 14 ? value.slice(0, 12) + '…' : value) : '—'
+      return h('details', { className: 'ps-driftsec' },
+        h('summary', null, 'Build drift · ' + driftWordOf(drift) + (count === null ? '' : ' (' + count + ')')),
+        h('dl', { className: 'ps-driftdl' },
+          h('dt', null, 'Status'), h('dd', null, driftWordOf(drift) + ' · count ' + (count === null ? 'null' : String(count)) + (unmeasured.length > 0 ? ' · unmeasured: ' + unmeasured.join(', ') : '')),
+          h('dt', null, 'Changes'), h('dd', null, changes.length === 0
+            ? 'none measured'
+            : h('ul', { className: 'ps-driftchanges' }, changes.map((change, index) => h('li', { key: index },
+                String(change.kind ?? '') + (change.name === undefined ? '' : ' ' + String(change.name)) + ' ' + String(change.change ?? '') +
+                (change.installed === undefined ? '' : ' · installed ' + short(change.installed)) +
+                (change.running === undefined ? '' : ' · running ' + short(change.running)),
+              )))),
+          h('dt', null, 'Running'), h('dd', null, running === null
+            ? 'null (not measured)'
+            : 'run ' + short(running.runId) + ' · pid ' + (running.pid ?? '—') + ' · ' + (running.startedAt ?? '—') + ' · profile ' + short(running.profileHash) + ' · plugins ' + (running.plugins === null || running.plugins === undefined ? 'null' : Object.keys(running.plugins).length) + (running.pluginsSource ? ' (' + running.pluginsSource + ')' : '')),
+          h('dt', null, 'Installed'), h('dd', null, installed === null
+            ? 'null (not measured)'
+            : 'applied ' + (installed.appliedAt ?? '—') + ' · profile ' + short(installed.profileHash) + ' · plugins ' + (installed.plugins === null || installed.plugins === undefined ? 'null' : Object.keys(installed.plugins).length)),
+        ),
+      )
+    }
+
+    /** The left-column and corner sentence about the build, from the projection alone. */
+    function buildLineOf(drift) {
+      const status = String(drift?.status ?? 'unknown')
+      if (status === 'in-sync') return 'Build: in sync'
+      if (status === 'behind') {
+        const count = driftCountOf(drift)
+        return 'Build: behind' + (count === null ? '' : ' (' + count + ')')
+      }
+      return 'Build: not measured'
+    }
     function EvidenceBlock({ text }) {
       if (typeof text !== 'string' || text.trim() === '') return null
       const lines = text.split('\n')
@@ -1907,7 +3994,7 @@ window.__ModuleLoader__.load({
               return h('div', { key: field.key, className: manual ? 'ps-edit-field manual' : 'ps-edit-field' },
                 h('label', { className: 'ps-edit-label', htmlFor: `ps-edit-${field.key}` },
                   field.label,
-                  manual ? h('span', { className: 'ps-manual-badge', title: 'You edited this field by hand; a mirror write will not overwrite it until you release it.' }, 'правит человек') : null,
+                  manual ? h('span', { className: 'ps-manual-badge', title: 'You edited this field by hand; a mirror write will not overwrite it until you release it.' }, 'edited by hand') : null,
                   manual
                     ? h('button', {
                         type: 'button',
@@ -1915,7 +4002,7 @@ window.__ModuleLoader__.load({
                         disabled: busy === true || revision === null,
                         title: 'Return this field to its source: the next mirror write will set it again.',
                         onClick: () => onRelease(field.key),
-                      }, '↺ вернуть источнику')
+                      }, '↺ revert to source')
                     : null,
                 ),
                 control(field),
@@ -1951,15 +4038,20 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice }) {
+    function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice }) {
       const closeRef = useRef(null)
       const isNode = drawer.kind === 'node'
-      const editable = !isNode && (drawer.kind === 'req' || drawer.kind === 'task' || drawer.kind === 'test')
+      // A REQ IS NOT EDITED HERE ANY MORE. Its status, weight, criteria and evidence are owned
+      // by the analysis record; the drawer opens the requirement card, which writes through the
+      // analysis service (DEC-PANEL-1). TASK and TEST keep their state-core Edit tab.
+      const editable = !isNode && (drawer.kind === 'task' || drawer.kind === 'test')
       const entity = isNode ? null : data.entities.get(drawer.id)
       const fm = entity?.frontmatter ?? {}
       const node = drawer.node ?? null
       const title = isNode ? (node?.label || node?.id || drawer.id) : titleOf(entity, drawer.id)
-      const status = isNode ? null : fm.status ?? (drawer.kind === 'req' ? data.index.reqs.find((row) => row.id === drawer.id)?.status : null)
+      // A REQ's status comes from the analysis record (via analysisRef); `fm.status` is the
+      // register's proposed/done and must not be shown as the requirement's status.
+      const status = isNode ? null : drawer.kind === 'req' ? analysisStatusOf(data, fm.analysisRef ?? fm) : (fm.status ?? null)
       const kindLabel = KIND_NAME[drawer.kind] ?? drawer.kind
 
       useEffect(() => {
@@ -2014,6 +4106,9 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ps-group', role: 'tablist', 'aria-label': 'Entity detail sections', style: { marginBottom: 10 } },
           h('button', { type: 'button', role: 'tab', id: 'ps-dtab-overview', 'aria-selected': tab === 'overview', 'aria-controls': 'ps-drawer-panel', className: tab === 'overview' ? 'on' : '', onClick: () => setTab('overview') }, 'Overview'),
           h('button', { type: 'button', role: 'tab', id: 'ps-dtab-links', 'aria-selected': tab === 'links', 'aria-controls': 'ps-drawer-panel', className: tab === 'links' ? 'on' : '', onClick: () => setTab('links') }, 'Links'),
+          drawer.kind === 'req' && typeof onOpenRequirementCard === 'function'
+            ? h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenRequirementCard(drawer.id), title: 'Open the requirement card and edit the analysis record' }, 'Requirement card')
+            : null,
           editable
             ? h('button', { type: 'button', role: 'tab', id: 'ps-dtab-edit', 'aria-selected': tab === 'edit', 'aria-controls': 'ps-drawer-panel', className: tab === 'edit' ? 'on' : '', onClick: () => setTab('edit') }, 'Edit')
             : null,
@@ -2120,7 +4215,7 @@ window.__ModuleLoader__.load({
                       ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.'))
                       : null,
                   updatedAt !== null
-                    ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === undefined ? '' : ` · created ${String(fm.createdAt)}`}` }, `Обновлено ${relativeLabel(updatedAt)}${fm.createdAt === undefined ? '' : ` · создано ${relativeLabel(fm.createdAt)}`}`)
+                    ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === undefined ? '' : ` · created ${String(fm.createdAt)}`}` }, `Updated ${relativeLabel(updatedAt)}${fm.createdAt === undefined ? '' : ` · created ${relativeLabel(fm.createdAt)}`}`)
                     : null,
                 ),
         ),
@@ -2207,19 +4302,40 @@ window.__ModuleLoader__.load({
      * changed. The patch therefore runs BEFORE the command, and after a refusal it is undone
      * with the same helper. It touches the index row and the loaded entity, nothing else.
      */
-    function applyTaskStatus(data, taskId, status) {
+    function applyTaskStatus(data, taskId, status, written = null) {
       if (data === null || typeof data !== 'object') return data
       if (data.phase !== 'ready' && data.phase !== 'refreshing') return data
       if (data.index === null || typeof data.index !== 'object' || !Array.isArray(data.index.tasks)) return data
-      const tasks = data.index.tasks.map((row) => (row.id === taskId ? { ...row, status } : row))
+      // THE BOARD ALREADY ANSWERED WITH THE ROW IT WROTE. Its revision and updatedAt are the
+      // same facts a re-read of the projection would return, so the row is patched from the
+      // reply instead of reloading 484 rows for one status (REQ-306). A caller that has no
+      // reply (the optimistic paint, a restore after a refusal) passes nothing.
+      const patch = { status }
+      if (written !== null && typeof written === 'object') {
+        if (Number.isSafeInteger(written.revision)) patch.revision = written.revision
+        if (typeof written.updatedAt === 'string' && written.updatedAt !== '') patch.updatedAt = written.updatedAt
+      }
+      const tasks = data.index.tasks.map((row) => (row.id === taskId ? { ...row, ...patch } : row))
       const entities = new Map(data.entities)
       const current = entities.get(taskId)
       if (current !== undefined && current.frontmatter !== undefined) {
-        entities.set(taskId, { ...current, frontmatter: { ...current.frontmatter, status } })
+        entities.set(taskId, { ...current, frontmatter: { ...current.frontmatter, ...patch } })
       }
       return { ...data, index: { ...data.index, tasks }, entities }
     }
 
+    /**
+     * The list behind the first number of the header. It draws the projection's own rows
+     * (initiative, requirement, text, createdAt); the age is computed HERE for display only,
+     * so unchanged analysis records keep the projection byte-identical.
+     */
+    /**
+     * THE DEBT LIST, IN THE WORDS OF CT-DEBT. Debt is the Analysis Record's answer, carried by
+     * index.debt: unverified (including the legacy planned), violated, and a deferred
+     * requirement whose date has passed; proven, withdrawn, superseded, backlog and a deferral
+     * still in the future are not debt. Each row carries the status, the weight and the date,
+     * because "still planned" was the wrong explanation of a number that also counts failures.
+     */
     function ProjectStatePage(props) {
       const remote = props.remote
       const sessionsById = props.useSessions === undefined ? {} : props.useSessions((snapshot) => snapshot.byId)
@@ -2227,7 +4343,15 @@ window.__ModuleLoader__.load({
       const sessionId = useMemo(() => pickSession(workspaces, sessionsById), [workspaces, sessionsById])
       const [mode, setModeState] = useState('req')
       const [filter, setFilter] = useState(null)
-      const [subview, setSubview] = useState('tests')
+      const [subview, setSubview] = useState('coverage')
+      // The derived matrix: idle/loading before the first read, ready (or refreshing with the
+      // previous rows kept) when complete, unavailable when missing or incomplete.
+      const [coverage, setCoverage] = useState({ phase: 'idle' })
+      // The machine plan of the Plan screen: one read with the panel, kept while a refresh runs.
+      const [plan, setPlan] = useState({ phase: 'idle' })
+      // The live-document registry: idle/loading, ready with rows and content, unavailable when
+      // state/views/docs.json is missing or incomplete.
+      const [docs, setDocs] = useState({ phase: 'idle' })
       const [reloadToken, setReloadToken] = useState(0)
       const [data, setData] = useState({ phase: 'loading' })
       // The previous status a refused write must restore; a ref because the callback cannot
@@ -2245,19 +4369,13 @@ window.__ModuleLoader__.load({
       // VIEW ONLY, like the view and the sort: the owner asked to be able to hide chore tasks;
       // the default keeps the board exactly as before.
       const [hideChores, setHideChores] = useState(false)
+      // THE REQUIREMENT CARD (DEC-PANEL-1/2). The card is page-level because the Requirements
+      // and Plan screens open the same row; its save goes through the analysis service.
+      const [reqCardKey, setReqCardKey] = useState(null)
+      const [reqBusy, setReqBusy] = useState(false)
+      const [reqNotice, setReqNotice] = useState(null)
+      // The element that opened a drawer or a card; closing returns the focus there.
       const returnFocus = useRef(null)
-      // Elapsed labels are computed at render; a minute tick keeps them honest without a poll.
-      const [, setClockTick] = useState(0)
-      useEffect(() => {
-        const timer = setInterval(() => setClockTick((value) => value + 1), 60_000)
-        return () => clearInterval(timer)
-      }, [])
-
-      useEffect(() => {
-        setFilter(null)
-        setDrawer(null)
-      }, [sessionId])
-
       useEffect(() => {
         if (sessionId === null || sessionId === undefined || sessionId === '') {
           setData({ phase: 'no-session' })
@@ -2278,7 +4396,7 @@ window.__ModuleLoader__.load({
         if (cached !== null) {
           setData((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
             ? previous
-            : withLoadedEntities(previous, workspaceFromIndex(cached).workspace)))
+            : withLoadedEntities(previous, { ...workspaceFromIndex(cached).workspace, sessionId })))
         }
         setData((previous) => (previous.phase === 'ready' ? { ...previous, phase: 'refreshing' } : { phase: 'loading' }))
         loadWorkspace(remote, sessionId, controller.signal).then(
@@ -2302,14 +4420,31 @@ window.__ModuleLoader__.load({
       // v2 P2: the Design map mode no longer asks designmap for a rendered scene; the page
       // editor loads designmap/pages itself through the same command transport.
 
-      // The analysis records are needed only by the Design map's REQ links: fetch them the
-      // first time that mode opens instead of holding the first paint for ~20 JSON files.
+      // THE ANALYSIS RECORDS ARE THE REQUIREMENT MODEL (DEC-PANEL-1). The requirements and
+      // plan screens need them, as does the map's REQ links.
+      //
+      // THEY START WITH THE INDEX, NOT AFTER IT. The requirements screen used to wait for the
+      // whole projection read and only then start the record reads, so the first row waited for
+      // the sum of two phases. Both are independent reads: starting them together makes the
+      // first row wait for the slower one. The projection still arrives, and every counter and
+      // detail it owns is drawn when it does; the records never replace it.
+      //
+      // THE LOAD STATE IS NOT A DEPENDENCY. Setting the loading flag inside this effect and
+      // listing it here made React run the cleanup (abort the request) and the effect again on
+      // the very commit that started the read; the second run returned early on the flag and
+      // the aborted promise landed as an empty list. That is the measured "requirements and
+      // plan do not load" (owner, live 0.1.69): the records were never read. The effect now
+      // depends only on the external facts; an in-flight read is cancelled by a mode/session
+      // change, which starts a new one because `analysisLoaded` is still false.
       useEffect(() => {
-        if (mode !== 'map' || typeof sessionId !== 'string' || sessionId === '') return undefined
-        if (data.phase !== 'ready' || data.analysisLoaded === true || data.analysisLoading === true) return undefined
+        const wantsAnalysis = mode === 'map' || mode === 'req' || mode === 'plan'
+        if (!wantsAnalysis || typeof sessionId !== 'string' || sessionId === '') return undefined
+        if (data.analysisLoaded === true) return undefined
+        // A terminal projection state (missing or unreadable index) draws no requirement screen,
+        // so there is nothing for the records to fill.
+        if (data.phase === 'empty' || data.phase === 'error' || data.phase === 'no-session') return undefined
         let cancelled = false
         const controller = new AbortController()
-        setData((previous) => ({ ...previous, analysisLoading: true }))
         loadAnalysis(remote, sessionId, controller.signal).then((result) => {
           if (cancelled) return
           setData((previous) => ({
@@ -2317,15 +4452,201 @@ window.__ModuleLoader__.load({
             analysis: Array.isArray(result.records) ? result.records : [],
             analysisError: result.error ?? null,
             analysisLoaded: true,
-            analysisLoading: false,
+            analysisSession: sessionId,
           }))
-        }, () => {
-          if (!cancelled) setData((previous) => ({ ...previous, analysisLoaded: true, analysisLoading: false, analysis: [] }))
+        }, (error) => {
+          if (!cancelled) setData((previous) => ({ ...previous, analysisLoaded: true, analysis: [], analysisError: errorText(error) }))
         })
         return () => { cancelled = true; controller.abort() }
-      }, [mode, sessionId, remote, data.phase, data.analysisLoaded, data.analysisLoading])
+      }, [mode, sessionId, remote, data.analysisLoaded])
+
+      // THE COVERAGE PROJECTION IS ONE READ WITH THE PANEL, again after Refresh views. Both the
+      // Tests & trace matrix and the requirement card draw it, and the card can open from any
+      // mode; reading it per card open would repeat the work and could flash a different state.
+      // A missing or incomplete projection becomes an explicit unavailable state; it is never
+      // drawn as an empty matrix.
+      useEffect(() => {
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setCoverage({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        // Keep the ROWS we already have while a re-read runs: a refresh must not flash the
+        // matrix away, and the driver waits for a new row, not for a loading line.
+        setCoverage((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
+          ? { ...previous, phase: 'refreshing' }
+          : { phase: 'loading' }))
+        readJson(remote, sessionId, COVERAGE_PATH, controller.signal).then((result) => {
+          if (cancelled) return
+          if (result.ok !== true) {
+            setCoverage({ phase: 'unavailable', code: result.code ?? 'coverage_unreadable', message: result.message ?? COVERAGE_PATH + ' could not be read' })
+            return
+          }
+          const invalid = validateCoverage(result.value)
+          if (invalid !== null) {
+            setCoverage({ phase: 'unavailable', code: 'coverage_incomplete', message: invalid })
+            return
+          }
+          setCoverage({ phase: 'ready', value: result.value })
+        }, (error) => {
+          if (!cancelled) setCoverage({ phase: 'unavailable', code: 'coverage_unreadable', message: errorText(error) })
+        })
+        return () => { cancelled = true; controller.abort() }
+      }, [sessionId, remote, reloadToken])
+
+      // THE MACHINE PLAN IS ONE READ, LIKE THE MATRIX: the Plan screen draws it and nothing else
+      // groups requirements. A missing, incomplete or older-schema file becomes an explicit
+      // unavailable state, so the screen says "not measured" instead of drawing a smaller plan.
+      useEffect(() => {
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setPlan({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        setPlan((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
+          ? { ...previous, phase: 'refreshing' }
+          : { phase: 'loading' }))
+        readJson(remote, sessionId, PLAN_PATH, controller.signal).then((result) => {
+          if (cancelled) return
+          if (result.ok !== true) {
+            setPlan({ phase: 'unavailable', code: result.code ?? 'plan_unreadable', message: result.message ?? PLAN_PATH + ' could not be read' })
+            return
+          }
+          const invalid = validatePlan(result.value)
+          if (invalid !== null) {
+            setPlan({ phase: 'unavailable', code: 'plan_incomplete', message: invalid })
+            return
+          }
+          setPlan({ phase: 'ready', value: result.value })
+        }, (error) => {
+          if (!cancelled) setPlan({ phase: 'unavailable', code: 'plan_unreadable', message: errorText(error) })
+        })
+        return () => { cancelled = true; controller.abort() }
+      }, [sessionId, remote, reloadToken])
+
+      // THE DOCUMENT REGISTRY IS READ WHEN THE MODE OPENS, then each document once for its
+      // size and read-only content. A missing/incomplete registry is a named unavailable state.
+      useEffect(() => {
+        if (mode !== 'docs') return undefined
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setDocs({ phase: 'unavailable', code: 'no_session', message: 'there is no session workspace' })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        setDocs((previous) => (previous.phase === 'ready' || previous.phase === 'refreshing'
+          ? { ...previous, phase: 'refreshing' }
+          : { phase: 'loading' }))
+        readJson(remote, sessionId, DOCS_PATH, controller.signal).then(async (result) => {
+          if (cancelled) return
+          if (result.ok !== true) {
+            setDocs({ phase: 'unavailable', code: result.code ?? 'docs_unreadable', message: result.message ?? DOCS_PATH + ' could not be read' })
+            return
+          }
+          const value = result.value
+          if (value === null || typeof value !== 'object' || value.complete !== true) {
+            setDocs({ phase: 'unavailable', code: 'docs_incomplete', message: 'реестр документов помечен неполным или не имеет complete: true' })
+            return
+          }
+          if (!Array.isArray(value.rows)) {
+            setDocs({ phase: 'unavailable', code: 'docs_incomplete', message: 'в реестре нет массива rows' })
+            return
+          }
+          const rows = await Promise.all(value.rows.map(async (row) => {
+            const path = String(row?.path ?? '')
+            if (path === '') return { ...row, path, content: null, size: null, readError: { code: 'docs_row_invalid', message: 'строка реестра без пути' } }
+            const read = await readText(remote, sessionId, path, controller.signal)
+            if (read.ok !== true) return { ...row, path, content: null, size: null, readError: { code: read.code ?? 'read_failed', message: read.message ?? 'документ не прочитан' } }
+            const size = typeof TextEncoder === 'function' ? new TextEncoder().encode(read.text).length : read.text.length
+            return { ...row, path, content: read.text, size, readError: null }
+          }))
+          if (!cancelled) setDocs({ phase: 'ready', rows, problems: Array.isArray(value.problems) ? value.problems : [], generatedAt: value.generatedAt })
+        }, (error) => {
+          if (!cancelled) setDocs({ phase: 'unavailable', code: 'docs_unreadable', message: errorText(error) })
+        })
+        return () => { cancelled = true; controller.abort() }
+      }, [mode, sessionId, remote, reloadToken])
 
       const analysisLinks = useMemo(() => (data.phase === 'ready' ? buildAnalysisLinks(data.analysis ?? [], data.entities) : null), [data])
+
+      // THE ROWS THE REQUIREMENTS AND PLAN SCREENS DRAW, from the analysis records the panel
+      // read plus the projection's debt list. No second counter: membership comes from the
+      // projection, the fields come from the record.
+      const requirementRows = useMemo(() => (data.phase === 'ready' ? analysisRequirementRows(data) : []), [data])
+      const requirementRowByKey = useMemo(() => new Map(requirementRows.map((row) => [row.key, row])), [requirementRows])
+      const openRequirementCard = useCallback((key) => {
+        setReqNotice(null)
+        setReqCardKey(key)
+      }, [])
+      const saveRequirement = useCallback(async (row, changes) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'the previous save is still running' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const requirements = requirementsAfterEdit(row.record, row.id, changes)
+        const result = await editAnalysisRequirement(remote, sessionId, { initiative: row.initiative, expectedRev: row.record.rev, requirements })
+        setReqBusy(false)
+        if (result.ok === true) {
+          setReqCardKey(null)
+          // The record is the source: re-read it. The views were regenerated by the service's
+          // mirror, so the index reload brings the new debt count with the same save.
+          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Requirement ' + row.id + ' saved in ' + row.initiative + '.' })
+          try { window.dispatchEvent(new CustomEvent(STATE_CHANGED_EVENT)) } catch { /* no window in a test */ }
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'the change was refused' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
+
+      const intakeRequirement = useCallback(async (op) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'предыдущая запись ещё выполняется' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const result = await runAnalysisIntake(remote, sessionId, op)
+        setReqBusy(false)
+        if (result.ok === true) {
+          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Черновик требования создан в ' + String(op.initiative) + '.' })
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'приём требования отклонён' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
+
+      const confirmDraft = useCallback(async (row) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'предыдущая запись ещё выполняется' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const result = await runAnalysisIntake(remote, sessionId, intakeConfirmRequest({ initiative: row.initiative, id: row.id }))
+        setReqBusy(false)
+        if (result.ok === true) {
+          setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Черновик ' + row.id + ' подтверждён.' })
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'подтверждение отклонено' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
+
+      const startWork = useCallback(async (row, form) => {
+        if (reqBusy) return { ok: false, code: 'busy', message: 'предыдущая запись ещё выполняется' }
+        setReqBusy(true)
+        setReqNotice(null)
+        const result = await startRequirementWork(remote, sessionId, row, form)
+        setReqBusy(false)
+        if (result.ok === true) {
+          setReloadToken((value) => value + 1)
+          setReqNotice({ code: null, message: 'Задача ' + String(result.payload?.task?.id ?? '') + ' создана и связана с ' + String(row.reqId ?? row.id) + '.' })
+        } else {
+          setReqNotice({ code: result.code ?? null, message: result.message ?? 'задачу создать не удалось' })
+        }
+        return result
+      }, [remote, sessionId, reqBusy])
 
       const setMode = useCallback((next) => {
         setModeState(next)
@@ -2383,12 +4704,60 @@ window.__ModuleLoader__.load({
       // board (which owns the row), the mirror moves the TASK and the projections, and the
       // panel re-reads index.json. A refusal is quoted with its code, never swallowed.
       const [statusNotice, setStatusNotice] = useState(null)
+      // THE VIEWS REFRESH. The answer names the state in one line: fresh, or how many journal
+      // events the views were behind, and when they were generated.
+      const [viewsBusy, setViewsBusy] = useState(false)
+      const [viewsNote, setViewsNote] = useState(null)
       const [statusBusy, setStatusBusy] = useState(null)
       useEffect(() => {
-        if (statusNotice === null) return undefined
+        // A REFUSAL STAYS. An error that erased itself after nine seconds left the owner with
+        // one unannounced flash ("no revision" reached nobody); it now stays until the next
+        // status action, while a success notice still clears.
+        if (statusNotice === null || statusNotice.tone === 'bad') return undefined
         const timer = setTimeout(() => setStatusNotice(null), 9000)
         return () => clearTimeout(timer)
       }, [statusNotice])
+      const refreshViews = useCallback(() => {
+        if (typeof sessionId !== 'string' || sessionId === '') return
+        setViewsBusy(true)
+        runStateCommand(remote, sessionId, { op: 'regenerate' }).then(
+          (result) => {
+            setViewsBusy(false)
+            if (result.ok !== true) {
+              setViewsNote({ text: 'views not refreshed: ' + (result.code ?? 'refused'), title: result.message ?? '' })
+              setStatusNotice({ tone: 'bad', code: result.code ?? null, message: 'the views were not regenerated: ' + (result.message ?? result.code ?? 'refused') })
+              return
+            }
+            const payload = result.payload ?? {}
+            const generated = typeof payload.generatedAt === 'string' ? payload.generatedAt : ''
+            const when = generated === '' ? '' : ' · generated ' + generated
+            const lag = typeof payload.lag === 'number' ? payload.lag : 0
+            const files = Array.isArray(payload.files) ? payload.files.length : 0
+            const plural = (n, one, few, many) => {
+              const mod10 = n % 10
+              const mod100 = n % 100
+              if (mod10 === 1 && mod100 !== 11) return one
+              if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
+              return many
+            }
+            const text = payload.fresh === true
+              ? 'views are fresh: no new journal events' + when
+              : 'views refreshed: ' + files + ' file' + (files === 1 ? '' : 's')
+                + (lag > 0 ? ', ' + lag + ' journal event' + (lag === 1 ? '' : 's') + ' behind' : ', up to date') + when
+            setViewsNote({ text, title: Array.isArray(payload.files) ? payload.files.join(', ') : '' })
+            setStatusNotice({ tone: 'ok', code: null, message: text })
+            // ONE RE-READ: index.json, the requirement mirror the other screens link to.
+            // tab is the open one (their effect is keyed on the same token and the tab).
+            setReloadToken((value) => value + 1)
+          },
+          (error) => {
+            setViewsBusy(false)
+            setViewsNote({ text: 'views not refreshed: the command did not answer', title: errorText(error) })
+            setStatusNotice({ tone: 'bad', code: 'views_refresh_failed', message: errorText(error) })
+          },
+        )
+      }, [remote, sessionId])
+
       const changeStatus = useCallback((taskId, status, reason = '') => {
         if (typeof sessionId !== 'string' || sessionId === '') return
         const before = (dataRef.current?.index?.tasks ?? []).find((row) => row.id === taskId)?.status
@@ -2414,13 +4783,18 @@ window.__ModuleLoader__.load({
             }
             // The board answered with the row it wrote and the command mirrored it before
             // answering; keep the optimistic value (the controlled select must not flicker) and
-            // re-read the projection in the background.
-            setData((previous) => applyTaskStatus(previous, taskId, status))
+            // settle the row from that reply. NO FULL RE-READ FOR ONE STATUS: a reload replaced
+            // the whole workspace object, so 484 rows went through React again and the 221 KB
+            // index was fetched a second time for a revision the reply already carried
+            // (REQ-306). Only a terminal status changes OTHER rows - the board stops the linked
+            // children - so only then is the projection re-read.
+            const written = result.payload !== null && typeof result.payload === 'object' ? result.payload.task ?? null : null
+            setData((previous) => applyTaskStatus(previous, taskId, status, written))
             setStatusNotice({ tone: 'ok', code: null, message: `${taskId} is now ${status}; the state journal records the change` })
             if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
               window.dispatchEvent(new CustomEvent(STATE_CHANGED_EVENT))
             }
-            setReloadToken((value) => value + 1)
+            if (status === 'done' || status === 'cancelled') setReloadToken((value) => value + 1)
           },
           (error) => {
             setStatusBusy(null)
@@ -2521,7 +4895,7 @@ window.__ModuleLoader__.load({
       const onModeKeyDown = (event) => {
         // The mode list is a VERTICAL tablist in the Night desk shell; keep the horizontal
         // arrows working for muscle memory, but Up/Down is the pattern the orientation promises.
-        const order = ['req', 'board', 'map', 'trace']
+        const order = ['req', 'board', 'map', 'trace', 'plan', 'docs']
         const index = order.indexOf(mode)
         const delta = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 0
         if (delta !== 0) {
@@ -2546,6 +4920,11 @@ window.__ModuleLoader__.load({
       const ready = data.phase === 'ready' || data.phase === 'refreshing'
       const index = ready ? data.index : null
       const counts = index === null ? null : {
+        // The Analysis Record's number, carried by the projection; absent when the workspace
+        // does not mount that plugin, and then the header shows no DEBT counter at all.
+        debt: index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count) ? index.debt.count : null,
+        drift: index.drift ?? null,
+        rebrief: index.tasks.filter((task) => task?.status === 'needs-rebrief').length,
         req: index.reqs.length,
         task: index.tasks.length,
         test: index.tests.length,
@@ -2554,7 +4933,7 @@ window.__ModuleLoader__.load({
       const filteredTasks = index === null || filter === null ? null : index.tasks.filter((task) => requirementIdsOf(task, data.entities?.get?.(task.id)?.frontmatter).includes(filter)).length
       const filteredTests = index === null || filter === null ? null : index.tests.filter((test) => test.reqId === filter).length
 
-      const MODE_COLOR = { req: TYPE_COLOR.req, board: TYPE_COLOR.task, map: TYPE_COLOR.node, trace: TYPE_COLOR.test }
+      const MODE_COLOR = { req: TYPE_COLOR.req, plan: TYPE_COLOR.evidence, board: TYPE_COLOR.task, map: TYPE_COLOR.node, trace: TYPE_COLOR.test, docs: '#94A3B8' }
       const modeButton = (id, label) => h('button', {
         id: `ps-tab-${id}`,
         type: 'button',
@@ -2573,15 +4952,37 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'ps-root', role: 'main', 'aria-label': 'Project state' },
         h('style', null, CSS),
+        // THE ANNOUNCEMENT, not the visible notice. A live region created together with its
+        // text is not reliably announced (MDN: establish the region first, start empty), and
+        // the refusal used to arrive as a notice nobody heard. This one is in the first paint
+        // and only its text changes; the visible .ps-notice stays for the eye.
+        h('p', { className: 'ps-visually-hidden', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+          statusNotice !== null
+            ? `${statusNotice.code === null || statusNotice.code === undefined ? '' : `${statusNotice.code}: `}${statusNotice.message}`
+            : (entityNotice !== null && entityNotice !== undefined ? entityNotice.message : ''),
+        ),
         h('div', { className: 'ps-top' },
           h('button', { type: 'button', className: 'ps-btn icon ps-back', onClick: () => props.layout.selectPanel(null), title: 'Back to chat', 'aria-label': 'Back to chat' }, h(BackIcon, { size: 16 })),
           h('h1', { className: 'ps-title' }, 'Project state'),
-          h('span', { className: 'ps-ro', title: 'The panel is a lens over the state projections and writes no file. Your two writes go through commands: a task status to the taskboard (which owns the row) and any field of a REQ/TASK/TEST to the state core (which checks the revision and marks the field as yours).' }, 'lens · owner edits via the core'),
+          h('span', { className: 'ps-ro', title: 'The panel is a lens over the state projections and writes no file. A requirement edit goes through the analysis service (which owns the record), a task status through the taskboard (which owns the row), and a TASK/TEST field through the state core.' }, 'lens · owner edits through the services'),
           h('span', { className: 'ps-spacer' }),
-          counts === null ? null : h('div', { className: 'ps-counts', 'aria-label': 'Projection counts' },
-            h('span', { className: 'ps-count', title: 'Requirements in index.json' }, h('b', null, String(counts.req)), 'REQ'),
-            h('span', { className: 'ps-count', title: 'Tasks in index.json' }, h('b', null, String(counts.task)), 'TASK'),
-            h('span', { className: 'ps-count', title: 'Tests in index.json' }, h('b', null, String(counts.test)), 'TEST'),
+          // WHAT NEEDS THE OWNER'S ATTENTION, NOT EVERY NUMBER. The evidence debt is no longer
+          // a corner counter or a window: it is the requirements filter (Only debt), where its
+          // list and its reason live. The corner shows the build the server runs (from the
+          // drift projection, not recomputed) and the tasks waiting for a new brief.
+          counts === null ? null : h('div', { className: 'ps-counts', 'aria-label': 'What needs attention' },
+            h('span', {
+              className: 'ps-count build',
+              title: 'What the running server loaded versus what is installed. A missing measurement is unknown, not zero.',
+              'aria-label': buildLineOf(counts.drift),
+            }, buildLineOf(counts.drift)),
+            h('button', {
+              type: 'button',
+              className: counts.rebrief > 0 ? 'ps-count attention' : 'ps-count',
+              title: 'Tasks waiting for a new brief: they look open on the board but cannot proceed until the owner or the orchestrator briefs them again.',
+              'aria-label': 'Tasks waiting for a new brief: ' + String(counts.rebrief) + '. Open the board.',
+              onClick: () => setModeState('board'),
+            }, h('b', null, String(counts.rebrief)), 'Needs a new brief'),
           ),
           index === null ? null : h('span', { className: 'ps-meta', title: 'The machine-readable link contract this panel reads' }, `index.json v${index.schemaVersion} · event ${String(index.lastSeq ?? 0)}`),
           h('div', { className: 'ps-windowgroup', role: 'group', 'aria-label': 'Window controls' },
@@ -2591,12 +4992,22 @@ window.__ModuleLoader__.load({
               className: 'ps-btn icon',
               'aria-pressed': !railOpen,
               'aria-controls': 'ps-rail',
-              title: railOpen ? 'Скрыть правую колонку' : 'Показать правую колонку',
-              'aria-label': railOpen ? 'Скрыть правую колонку' : 'Показать правую колонку',
+              title: railOpen ? 'Hide right column' : 'Show right column',
+              'aria-label': railOpen ? 'Hide right column' : 'Show right column',
               onClick: () => setRailOpen((value) => !value),
             }, h(RightColumnIcon, { size: 16 })),
           ),
-          h('button', { type: 'button', className: 'ps-btn small', onClick: () => setReloadToken((value) => value + 1), disabled: data.phase === 'loading' || data.phase === 'refreshing', title: 'Re-read state/views and the entity files' }, 'Reload'),
+          // ONE REFRESH BUTTON, NOT TWO. It runs the state core's own command (the same transport
+          // the status write and the Edit tab use), reports what came back, and then re-reads each
+          // view ONCE, then re-read the index and the analysis records the plan groups.
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            onClick: refreshViews,
+            disabled: viewsBusy || data.phase === 'loading',
+            title: 'Regenerate the generated views from the entities and the journal, then re-read them',
+          }, viewsBusy ? 'Refreshing views…' : 'Refresh views'),
+          viewsNote === null ? null : h('span', { className: 'ps-meta', title: viewsNote.title }, viewsNote.text),
         ),
         filter === null ? null : h('div', { className: 'ps-filterbar', role: 'status' },
           h(TypeChip, { kind: 'req', id: filter, static: true }),
@@ -2626,6 +5037,8 @@ window.__ModuleLoader__.load({
               modeButton('board', 'Board'),
               modeButton('map', 'Design map'),
               modeButton('trace', 'Tests & trace'),
+              modeButton('plan', 'Plan'),
+              modeButton('docs', 'Документы'),
             ),
             h('div', { className: 'ps-navsec' },
               h('p', { className: 'ps-kicker' }, 'Requirement filter'),
@@ -2639,29 +5052,109 @@ window.__ModuleLoader__.load({
                   ),
             ),
             h('div', { className: 'ps-navfoot' },
-              h('p', { className: 'ps-kicker' }, 'Projection'),
+              h('p', { className: 'ps-kicker' }, 'Build'),
+              // THE BUILD IS A LINE, NOT A PAGE. The owner asked for the state of the running
+              // build in the left column instead of a separate drift screen; the value is the
+              // projection's answer (index.drift), never a second comparison.
+              h('p', { className: 'ps-buildline' }, buildLineOf(index.drift ?? null)),
+              h(DriftSection, { drift: index.drift ?? null }),
+              h('p', { className: 'ps-kicker', style: { marginTop: 8 } }, 'Projection'),
               index === null ? null : h('p', null, `index.json v${index.schemaVersion}`, h('br'), `event ${String(index.lastSeq ?? 0)}`),
+              counts === null ? null : h('p', { className: 'ps-navcounts' }, `${counts.req} REQ · ${counts.task} TASK · ${counts.test} TEST`),
+              h('p', { className: 'ps-navcounts', title: (index.quarantine?.items ?? []).map((entry) => entry.file + ': ' + entry.reason).join('\n') }, 'Quarantined tests: ' + (index.quarantine === undefined || index.quarantine === null ? 'not measured' : String(index.quarantine.count))),
+              h('p', { className: index.mutation?.missed > 0 ? 'ps-navcounts attention' : 'ps-navcounts', title: 'Cases measured against a break (case_mutate) and cases that stayed green on it' }, 'Mutation: ' + (index.mutation === undefined ? 'not measured' : String(index.mutation.measured) + ' measured, ' + String(index.mutation.missed) + ' not catching')),
               h('p', { style: { marginTop: 6 } }, 'Lens over state/views; you can change a task status here (recorded in the journal).'),
             ),
           ),
-          h('section', { className: mode === 'map' ? 'ps-main ps-main-map' : 'ps-main', id: 'ps-panel', role: 'tabpanel', 'aria-labelledby': `ps-tab-${mode}` },
+          h('section', {
+            className: mode === 'map' ? 'ps-main ps-main-map' : 'ps-main',
+            id: 'ps-panel',
+            role: 'tabpanel',
+            'aria-labelledby': `ps-tab-${mode}`,
+            // THE PLAN TAB HOLDS NO CONTROL, AND THIS SECTION IS THE SCROLLER. A scrollable
+            // region with nothing focusable cannot be scrolled from the keyboard; the plan (a
+            // table, two lists, no buttons) is exactly that, so the panel itself takes the tab
+            // stop there and answers the arrow keys (axe: scrollable-region-focusable). The other
+            // tabs keep their own controls as the stop.
+            tabIndex: mode === 'plan' ? 0 : undefined,
+          },
             statusNotice === null
               ? null
-              : h('div', { className: `ps-notice ${statusNotice.tone}`, role: 'status', 'aria-live': 'polite' },
+              : h('div', { className: `ps-notice ${statusNotice.tone}` },
                   statusNotice.code === null || statusNotice.code === undefined ? null : h('code', null, `${statusNotice.code}: `),
                   statusNotice.message,
                 ),
             data.issues !== undefined && data.issues.length > 0 ? h('div', { className: 'ps-warnline', role: 'status' }, `Entity metadata issues: ${data.issues.join('; ')}`) : null,
-            mode === 'req'
-              ? h(RequirementsMode, { data, filter, onSelect: setFilter, onOpenMode: openMode, onOpenEntityDrawer: openEntity })
+            // THE PLAN WAITS FOR ITS OWN PROJECTION, not for the analysis records: it draws
+            // state/views/plan.json. The records are only what an expanded line edits.
+            mode === 'req' && data.analysisLoaded !== true
+              ? h('p', { className: 'ps-loading' }, 'Reading the analysis records…')
+              : mode === 'req'
+              ? h(RequirementsMode, {
+                  rows: requirementRows,
+                  data,
+                  onOpenMode: openMode,
+                  analysisState: data.analysisError ? { code: 'analysis_unreadable', message: String(data.analysisError) } : null,
+                  selectedReqId: filter,
+                  expandedKey: reqCardKey,
+                  coverage,
+                  busy: reqBusy,
+                  notice: reqNotice,
+                  onToggle: (key) => {
+                    setReqNotice(null)
+                    setReqCardKey((previous) => (previous === key ? null : key))
+                  },
+                  onClose: () => setReqCardKey(null),
+                  onSave: saveRequirement,
+                  onIntake: intakeRequirement,
+                  onStartWork: startWork,
+                  onConfirmDraft: confirmDraft,
+                  onOpenRequirement: (id) => {
+                    const next = requirementRows.find((row) => row.id === id)
+                    if (next !== undefined) setReqCardKey(next.key)
+                  },
+                  onFilter: setFilter,
+                })
+              : mode === 'plan'
+                ? h(PlanMode, {
+                    plan,
+                    rows: requirementRows,
+                    data,
+                    remote,
+                    sessionId,
+                    expandedKey: reqCardKey,
+                    coverage,
+                    busy: reqBusy,
+                    notice: reqNotice,
+                    onToggle: (key) => {
+                      setReqNotice(null)
+                      setReqCardKey((previous) => (previous === key ? null : key))
+                    },
+                    onClose: () => setReqCardKey(null),
+                    onSave: saveRequirement,
+                    onIntake: intakeRequirement,
+                    onStartWork: startWork,
+                    onConfirmDraft: confirmDraft,
+                    onOpenRequirement: (id) => {
+                      const next = requirementRows.find((row) => row.id === id)
+                      if (next !== undefined) setReqCardKey(next.key)
+                    },
+                    onFilter: setFilter,
+                  })
               : mode === 'board'
                 ? h(BoardMode, { data, filter, onOpenTask: openEntity, onClearFilter: clearFilter, view: taskView, sort: taskSort, onView: setTaskView, onSort: setTaskSort, sessionsById, onChangeStatus: changeStatus, statusBusy, hideChores, onHideChores: setHideChores })
                 : mode === 'map'
                   ? h(MapMode, { remote, sessionId })
-                  : h(TestsMode, { data, filter, subview, setSubview, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
+                  : mode === 'docs'
+                    ? h(DocsMode, { docs })
+                    : h(TestsMode, { data, filter, subview, setSubview, coverage, onOpenTest: openEntity, onSelectReq: setFilter, onOpenMode: openMode }),
           ),
-          railOpen && drawer !== null ? h('div', { className: 'ps-rail', id: 'ps-rail' },
-            h(Drawer, {
+          // THE COLUMN EXISTS EVEN WHEN IT IS CLOSED. The header's right-column toggle names it
+          // with aria-controls; an IDREF to an element that is absent while the drawer is closed is
+          // exactly what axe reports as aria-valid-attr-value (critical). Hidden, the element takes
+          // no grid cell and draws nothing, so the panel looks the same.
+          h('div', { className: 'ps-rail', id: 'ps-rail', hidden: !(railOpen && drawer !== null) },
+            railOpen && drawer !== null ? h(Drawer, {
                   drawer,
                   data,
                   analysisLinks,
@@ -2669,6 +5162,10 @@ window.__ModuleLoader__.load({
                   onClose: closeDrawer,
                   onOpenEntity: (id) => { openEntity(id); if (kindOfId(id) !== 'req') setDrawerTab('links') },
                   onOpenRequirement: (id) => { openEntity(id); setModeState('req') },
+                  onOpenRequirementCard: (reqId) => {
+                    const row = requirementRows.find((entry) => entry.reqId === reqId)
+                    if (row !== undefined) { setReqNotice(null); setReqCardKey(row.key) }
+                  },
                   onOpenMode: openMode,
                   onClearFilter: clearFilter,
                   tab: drawerTab,
@@ -2681,11 +5178,14 @@ window.__ModuleLoader__.load({
                   onReleaseField: releaseEntityField,
                   entityBusy,
                   entityNotice,
-                }),
-          ) : null,
+                }) : null,
+          ),
         ) : null,
         h('p', { className: 'ps-visually-hidden', 'aria-live': 'polite' },
-          filter === null ? 'No requirement filter.' : `Filtered by ${filter}.`,
+          // THE REGION STAYS (a live region must exist before its text), but it says nothing while
+          // no filter is set: an empty text is not an announcement, and the phrase read as noise on
+          // every tab.
+          filter === null ? '' : `Filtered by ${filter}.`,
         ),
       )
     }
@@ -2695,8 +5195,13 @@ window.__ModuleLoader__.load({
     /**
      * The State entry in the session header: the panel, plus the three load counters the owner
      * asked for (D1/D2) — unfinished tasks, active tasks (both from the workspace projections the
-     * panel opens) and active subagents (live child sessions of this chat). It reads index.json
-     * every five seconds, so a status change or a finished child moves the number without a reload.
+     * panel opens) and active subagents (live child sessions of this chat).
+     *
+     * IT POLLS state/views/counters.json, NOT index.json. The old tick read the whole index
+     * (463 017 B on this workspace) every five seconds in every open chat to draw four numbers;
+     * the core now writes those numbers as their own projection. A workspace from an older build
+     * has no counters.json: the badge then reads index.json ONCE, keeps those numbers, and still
+     * looks for counters.json on every later tick - the tax is paid once, not every five seconds.
      */
     function PanelTrigger({ layout, sessionId, remote, useSessions }) {
       const sessionsRaw = useSessions === undefined ? {} : useSessions((snapshot) => snapshot.byId)
@@ -2710,20 +5215,41 @@ window.__ModuleLoader__.load({
         }
         let cancelled = false
         const controller = new AbortController()
+        // THE BIG FILE IS READ AT MOST ONCE, AND ONLY BY AN OLD BUILD. counters.json is the
+        // badge's own projection; without it the header still shows numbers from a single
+        // index.json read, and every later tick looks for counters.json again - never the index.
+        let legacyAttempted = false
         const tick = async () => {
-          const result = await readJson(remote, sessionId, INDEX_PATH, controller.signal)
+          const result = await readJson(remote, sessionId, COUNTERS_PATH, controller.signal)
           if (cancelled) return
-          if (result.ok !== true) {
-            setCounts({ phase: 'error', message: result.message ?? result.code ?? 'the projections could not be read' })
+          if (result.ok === true) {
+            const invalid = validateCounters(result.value)
+            if (invalid !== null) {
+              setCounts({ phase: 'error', message: invalid })
+              return
+            }
+            setCounts(badgeCountsOfCounters(result.value))
             return
           }
-          const invalid = validateIndex(result.value)
-          if (invalid !== null) {
-            setCounts({ phase: 'error', message: invalid })
+          // A MISSING counters.json IS THE OLD BUILD, not a broken one: one fallback read.
+          if (result.missing === true) {
+            if (legacyAttempted) return
+            legacyAttempted = true
+            const legacy = await readJson(remote, sessionId, INDEX_PATH, controller.signal)
+            if (cancelled) return
+            if (legacy.ok !== true) {
+              setCounts({ phase: 'error', message: legacy.message ?? legacy.code ?? 'the projections could not be read' })
+              return
+            }
+            const invalid = validateIndex(legacy.value)
+            if (invalid !== null) {
+              setCounts({ phase: 'error', message: invalid })
+              return
+            }
+            setCounts(badgeCountsOfIndex(legacy.value))
             return
           }
-          const next = taskCounts(result.value.tasks)
-          setCounts({ phase: 'ready', unfinished: next.unfinished, active: next.active })
+          setCounts({ phase: 'error', message: result.message ?? result.code ?? 'the projections could not be read' })
         }
         tick().catch((error) => { if (!cancelled) setCounts({ phase: 'error', message: errorText(error) }) })
         const timer = setInterval(() => { tick().catch(() => {}) }, 5000)
@@ -2743,16 +5269,22 @@ window.__ModuleLoader__.load({
       const unfinished = counts.phase === 'ready' ? String(counts.unfinished) : '—'
       const active = counts.phase === 'ready' ? String(counts.active) : '—'
       const subagentText = failed ? '—' : String(subagents)
-      const scope = 'Задачи считаются по state/views/index.json этого рабочего пространства; субагенты — живые дочерние сессии этого чата.'
+      // The Analysis Record's number, read from the projection; null means this workspace does
+      // not mount the analysis plugin, and then the badge keeps its task counters only.
+      const debt = counts.phase === 'ready' && Number.isInteger(counts.debt) ? String(counts.debt) : null
+      // WHICH FILE ANSWERED, because an old build's fallback is worth saying once.
+      const scope = counts.phase === 'ready' && counts.source === 'index'
+        ? 'This build writes no state/views/counters.json yet, so the numbers came from one read of state/views/index.json; subagents are the live child sessions of this chat.'
+        : 'Counts are read from state/views/counters.json of this workspace; subagents are the live child sessions of this chat.'
       const hover = failed
-        ? `Счётчики недоступны: ${counts.message}. Открыть панель состояния.`
-        : `Незакрытых задач: ${unfinished}. Активных задач: ${active}. Активных субагентов: ${subagentText}.`
+        ? `Counts unavailable: ${counts.message}. Open the project state panel.`
+        : `${debt === null ? '' : `Evidence debt: ${debt} unproven requirements. `}Unfinished tasks: ${unfinished}. Active tasks: ${active}. Active subagents: ${subagentText}.`
       const label = failed
         ? `Counts unavailable: ${counts.message}. Open the project state panel.`
-        : `Open the project state panel. Unfinished tasks in this workspace: ${unfinished}. Active tasks in this workspace: ${active}. Active subagents in this chat: ${subagentText}.`
+        : `${debt === null ? '' : `Requirements that owe proof: ${debt}. `}Unfinished tasks in this workspace: ${unfinished}. Active tasks in this workspace: ${active}. Active subagents in this chat: ${subagentText}.`
       return h('button', {
         type: 'button',
-        title: failed ? `Счётчики недоступны: ${counts.message}. ${scope}` : `${hover} ${scope}`,
+        title: failed ? `Counts unavailable: ${counts.message}. ${scope}` : `${hover} ${scope}`,
         'aria-label': label,
         style: { display: 'inline-flex', alignItems: 'center', gap: 5, border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', borderRadius: 7, minHeight: 24, padding: '3px 8px', font: 'inherit', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' },
         onClick: () => {
@@ -2771,11 +5303,16 @@ window.__ModuleLoader__.load({
         h('span', null, 'State'),
         h('span', { 'aria-hidden': 'true', style: { display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 2, color: 'var(--dsw-alias-label-secondary)', fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums' } },
           // Each number says what it counts on hover; the group is too terse to read otherwise.
-          h('span', { title: `Незакрытых задач: ${unfinished} — всё, что не done и не cancelled` }, unfinished),
+          // THE FIRST NUMBER IS THE EVIDENCE DEBT; the array keeps the slash between neighbours.
+          ...(debt === null ? [] : [
+            h('span', { title: `Evidence debt: ${debt} — requirements that owe proof` }, debt),
+            h('span', null, '/'),
+          ]),
+          h('span', { title: `Unfinished tasks: ${unfinished} — everything that is neither done nor cancelled` }, unfinished),
           h('span', null, '/'),
-          h('span', { title: `Активных задач: ${active} — статус active` }, active),
+          h('span', { title: `Active tasks: ${active} — status active` }, active),
           h('span', null, '/'),
-          h('span', { title: `Активных субагентов: ${subagentText} — живые дочерние сессии этого чата` }, subagentText),
+          h('span', { title: `Active subagents: ${subagentText} — live child sessions of this chat` }, subagentText),
         ),
       )
     }
@@ -2788,8 +5325,24 @@ window.__ModuleLoader__.load({
         loadWorkspace, loadEntity, relativeLabel,
         requirementIdsOf, TASK_STATUS_CHOICES, taskStatusRequest, parseTaskboardReply, changeTaskStatus, runTaskboard,
         isChoreTask,
-        // The hand-edit surface: what the Edit tab builds and what it sends, so a test proves the
-        // patch and the refusal codes instead of re-implementing them.
+        // THE REQUIREMENT MODEL AND ITS ONE WRITE. A test proves the row the analysis record
+        // produces, the owner's edit each control builds, and that the write is one /analysis
+        // upsert with the record's revision - not a /state edit of the mirror.
+        analysisRequirementRows, filterRequirementRows, requirementOwnerNeed, analysisStatusOf,
+        RequirementsMode, RequirementRow, RequirementCard, PlanMode, buildLineOf,
+        // THE PLAN IS READ, NOT DERIVED: the validator, the line the projection alone draws and
+        // the human-plan reference. There is no group rule in this file to test.
+        validatePlan, planRequirementRow, planProofLabel, PlanMdLink, PLAN_PATH, PLAN_MD_PATH,
+        // THE BADGE'S PROJECTION: the validator, the two number maps and the file it polls.
+        validateCounters, badgeCountsOfCounters, badgeCountsOfIndex, COUNTERS_PATH, PanelTrigger,
+        DriftSection, REQUIREMENT_STATUS_FILTERS, REQUIREMENT_TIER_FILTERS, filterRequirementRows,
+        requirementEditChanges, requirementsAfterEdit, editAnalysisRequirement, runAnalysisCommand, parseAnalysisReply,
+        intakeDraftRequest, intakeConfirmRequest, taskStartRequest, startRequirementWork,
+        DocsMode, DocsDocument, docsSize, DOCS_PATH,
+        requirementCriteriaOf, requirementEvidenceOf, requirementCoverageOf, coverageReasonOf, RequirementEvidence,
+        requirementStatusOf, requirementStatusWord, requirementTierWord, requirementProofState,
+        driftWordOf, driftCountOf, deferralOverdue, shortValue,
+        // The hand-edit surface of TASK and TEST: what the Edit tab builds and what it sends.
         EDIT_FIELDS, EDIT_STATUS_CHOICES, initialDraft, buildEditPatch, parseStateReply, editStateEntity, runStateCommand,
         applyTaskStatus, STATE_CHANGED_EVENT,
       },

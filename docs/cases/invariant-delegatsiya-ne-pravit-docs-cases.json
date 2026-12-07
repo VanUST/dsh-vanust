@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "id": "invariant-delegatsiya-ne-pravit-docs-cases",
+  "title": "Invariant-делегация не правит docs/cases",
+  "requirement": "B19 AC-3: путь docs/cases в scope invariant-делегации — отказ invariant_cases_edit.",
+  "kind": "scenario",
+  "status": "stale",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/t-live-b19.mjs",
+  "runCommand": "node docs/cases/drivers/t-live-b19.mjs",
+  "steps": [
+    "invariantScopeRefusal(['plugins/analysis/store.mjs','docs/cases/CASE-1.json']) — invariant_cases_edit",
+    "invariantScopeRefusal(['plugins/analysis/store.mjs']) — null"
+  ],
+  "expected": "Драйвер B19: 10 из 10, exit 0; invariantScopeRefusal с docs/cases/CASE-1.json в scope — invariant_cases_edit; без docs/cases — null. На версии до B19 (b462f00) — exit 1.",
+  "tags": [
+    "b19",
+    "invariant",
+    "contract"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/store.mjs",
+      "sha256": "cfa282a23ce467969feadafd32105cb2c09d4ab9e28a9f73440f5066669111a0"
+    },
+    {
+      "path": "plugins/analysis/mirror.mjs",
+      "sha256": "aa1478b5925ec8ad7a2d2b0ca6831b9884db47f16426baa205b783cb6018c021"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "88706cb134e83e16cf61f20a5fd977415870c10ffc50f64cfa7f2cfa935e3674"
+    }
+  ],
+  "linkedTaskId": "task-mx7ztkal-tvn7zx",
+  "criterionId": "AC-3",
+  "reqId": "W-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+  "purpose": "acceptance",
+  "testHash": "3ebe43ae0888a82bcd024d65eaad2bf3485aaffb88e9e4cec598af3bf58ffb40",
+  "failsWhen": "Путь docs/cases в scope invariant-делегации проходит — кейс-оракул можно править во время миграции.",
+  "trigger": "invariantScopeRefusal(scope) с docs/cases и без.",
+  "oracle": "B19 AC-3: путь docs/cases в scope invariant-делегации — отказ invariant_cases_edit.",
+  "realism": "Ограничение: живой delegate_task с class: invariant не прогонялся (сервер не перезапускается); проверен invariantScopeRefusal. B19 реализована; tests/b19 3/3.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-03T20:19:00.000Z",
+  "checks": [
+    {
+      "name": "all 10 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-03T20:18:15.250Z",
+  "updatedAt": "2026-12-06T16:05:46.647Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:18:32.301Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:18:34.441Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-06T16:05:46.647Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/orchestrator/orchestrator.mjs"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mx7zz1nw-qkwey-1",
+      "at": "2026-12-03T20:18:32.299Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7ztkal-tvn7zx"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 122,
+      "commandSha256": "b4359d81158ad30ff0398bdaa21c31f79f522e0d29c5f45d3a43de763548e92d",
+      "testHash": "3ebe43ae0888a82bcd024d65eaad2bf3485aaffb88e9e4cec598af3bf58ffb40",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "42a2b3f12f307e56d29d60306b91395a63c54dc1bfc8494627042906371249a3"
+        },
+        {
+          "path": "plugins/analysis/mirror.mjs",
+          "sha256": "bd2342d2e715e6d6526e6186aa4eb4a5544d3882353e4e51f0d1d75efb247099"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "7a252ce0188f25821acefc7dfb210ec7a0bf9b7b8ef18ba4aa5c51d8878cd1fb"
+        }
+      ],
+      "cwd": "/tmp/b19-wrong-product",
+      "cwdRelative": "../../../../tmp/b19-wrong-product",
+      "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/invariant-delegatsiya-ne-pravit-docs-cases/mx7zz1nw-qkwey-1/stdout.log",
+      "stderr": "docs/cases/runs/invariant-delegatsiya-ne-pravit-docs-cases/mx7zz1nw-qkwey-1/stderr.log",
+      "summary": "docs/cases/runs/invariant-delegatsiya-ne-pravit-docs-cases/mx7zz1nw-qkwey-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mx7zz3an-w25j2-1",
+      "at": "2026-12-03T20:18:34.439Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+        "taskId": "task-mx7ztkal-tvn7zx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 136,
+      "commandSha256": "b4359d81158ad30ff0398bdaa21c31f79f522e0d29c5f45d3a43de763548e92d",
+      "testHash": "3ebe43ae0888a82bcd024d65eaad2bf3485aaffb88e9e4cec598af3bf58ffb40",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "cfa282a23ce467969feadafd32105cb2c09d4ab9e28a9f73440f5066669111a0"
+        },
+        {
+          "path": "plugins/analysis/mirror.mjs",
+          "sha256": "aa1478b5925ec8ad7a2d2b0ca6831b9884db47f16426baa205b783cb6018c021"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "88706cb134e83e16cf61f20a5fd977415870c10ffc50f64cfa7f2cfa935e3674"
+        }
+      ],
+      "cwd": "/home/omega-luler/tasks/dsh-vanust",
+      "cwdRelative": ".",
+      "head": "d83fa9be4a673918a6eeac20bae714a93a273dab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/invariant-delegatsiya-ne-pravit-docs-cases/mx7zz3an-w25j2-1/stdout.log",
+      "stderr": "docs/cases/runs/invariant-delegatsiya-ne-pravit-docs-cases/mx7zz3an-w25j2-1/stderr.log",
+      "summary": "docs/cases/runs/invariant-delegatsiya-ne-pravit-docs-cases/mx7zz3an-w25j2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-03T20:18:32.301Z",
+    "runId": "mx7zz1nw-qkwey-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/t-live-b19.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/b19-wrong-product",
+    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7ztkal-tvn7zx"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-03T20:18:34.441Z",
+    "command": "node docs/cases/drivers/t-live-b19.mjs",
+    "exitCode": 0,
+    "runId": "mx7zz3an-w25j2-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "taskId": "task-mx7ztkal-tvn7zx"
+    },
+    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwdRelative": "."
+  },
+  "needsReverification": {
+    "at": "2026-12-06T16:05:46.647Z",
+    "changedFiles": [
+      "plugins/analysis/store.mjs",
+      "plugins/orchestrator/orchestrator.mjs"
+    ],
+    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/orchestrator/orchestrator.mjs"
+  }
+}
