@@ -306,7 +306,7 @@ invent a justification.
 
 **Third-party add-on: Hindsight memory.** `@vectorize-io/hindsight-coding-agents@0.8.2`
 is installed separately by its own command (`npx @vectorize-io/hindsight-coding-agents install dsh`),
-not from this repository, and is therefore not one of the 30 in-repo plugins. It writes a
+not from this repository, and is therefore not one of the 29 in-repo plugins. It writes a
 row into `$DSH_HOME/cordis.patch.yml` (the home layer, shared by every profile) and a
 companion skill into `~/.agents/skills/hindsight-coding-agent`. Its settings live in
 `~/.hindsight/coding-agent.json`; this machine's file is enabled with `serverMode: daemon`
@@ -352,7 +352,7 @@ cd dsh-vanust               # the repository is dsh-vanust; the kit it contains 
 ```
 
 **What a clone alone gives you, stated exactly.** Everything the deployment
-installs is in the repository: the 30 plugin tarballs, the canonical profile, the
+installs is in the repository: the 29 plugin tarballs, the canonical profile, the
 procedure and the pinned version in both installers. Every plugin's source is here
 too — `plugins/notify/`, `plugins/diagrams/`,
 `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
@@ -378,7 +378,7 @@ dsh-kit/
 │                              #   session-analysis`: every session, in seconds per question)
 ├── scripts/kit-update.mjs     # update path: hash drift check + convergence for an existing machine
 ├── plugins/inventory.json     # the shipped plugin set (the source of truth)
-├── plugins/*.tgz              # plugin tarballs: 30 packages, including notify, diagrams, presentation,
+├── plugins/*.tgz              # plugin tarballs: 29 packages, including notify, diagrams, presentation,
 │                              #                  work-modes, godot-mcp, skills, flash-guard, role-model,
 │                              #                  proof-guard, taskboard, orchestrator
 ├── plugins/notify/            # source of @cc/dsh-notify (desktop notifications; packed above)
@@ -450,7 +450,7 @@ verified on and the procedure for reproducing that verification are `rules/DEPLO
   `plugins/proof-guard/`, `plugins/taskboard/`, `plugins/orchestrator/`,
   `plugins/papers/`.
   `plugins/inventory.json` is the set.
-- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 30 plugins and the
+- **Working guide** — [docs/GUIDE.md](docs/GUIDE.md): the repository map, the 29 plugins and the
   12 presets with their tool sets, the deployment and verification principles, the working rules
   and the traps measured here. It is the page a session reads before changing anything.
 - **Durable contracts** — `docs/ARCHITECTURE.md` (boundaries, invariants and the decisions that

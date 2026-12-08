@@ -38,7 +38,7 @@ the kit's own, no database, and no build step. The artefacts are:
 
 - `profile/cordis.patch.yml` — the profile patch: host rows, one `preset-*` declaration per role, the
   tool-family allow lists and budgets, the model routes.
-- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins; the
+- `plugins/inventory.json` — the single source of truth for which plugins ship: 29 plugins; the
   mounted profile rows are 36 (some kit rows mount two plugins, some are host rows).
 - `plugins/cc-dsh-*.tgz` — the packed tarballs the profile installs. One per package, latest version.
 - `rules/DEPLOYMENT.md` — the procedure the operator follows; `make verify` reads it.
