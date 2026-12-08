@@ -33,7 +33,7 @@ work:
   - id: "panel-owner-view"
     title: "Панель состояния: владелец видит, действует ли доказательст…"
     stage: "ready"
-    confirmed: 4
+    confirmed: 5
     requirements: 6
     openTasks: []
   - id: "panel-performance"

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "panel-owner-view",
-  "rev": 69,
+  "rev": 73,
   "status": "ready",
   "createdAt": "2026-12-06T17:52:33.356Z",
-  "updatedAt": "2026-12-08T14:51:13.135Z",
+  "updatedAt": "2026-12-08T14:59:21.543Z",
   "updatedBy": "agent",
   "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
   "human": {
     "fromYou": "1) А",
     "status": "в работе",
-    "what": "Запись снова готова к делегированию после уточнения критерия.",
-    "why": "Правка критерия сняла противоречие с CT-INDEPENDENCE."
+    "what": "Основание R-1 и R-6 переведено на раздел OWNER-BRIEF; R-1 доказано.",
+    "why": "Кейс перемерен на текущем дереве, вердикт не переписывается."
   },
   "requestedSolution": "Карточка требования получает строку проекции state/views/coverage.json по паре initiative+requirementId и показывает state, последний прогон, runState и причину устаревания. Правка критериев сохраняет id неизменённых строк и выдаёт новый id только новой строке вместо перенумерации AC-1..N.",
   "businessOutcome": {
@@ -65,26 +65,24 @@
         "Если проекция недоступна или неполна, карточка говорит «не измерено», а не показывает пустоту как доказательство.",
         "Если файл вывода принятого прогона недоступен, карточка и запись показывают «материал недоступен» рядом с вердиктом, не переписывая сам вердикт."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "Владелец решает, опираться ли на доказательство требования, не открывая журнал, кейсы и проекции.",
       "tier": "must",
       "source": {
-        "by": "owner",
-        "quote": "Сейчас я вижу там в некоторых местах не очень понятный интерфейс и отсутствие функционала работы над требованиями\\планом.",
         "kind": "document",
-        "specHash": "8bdd5c6a354686bc0584d2e51ddb84a5ffc2389c08e29a90ef1810759d1dba06",
+        "specHash": "b2fd466b7fae333f747087468f052076038f540828f8bcb5aa285511955c2d0e",
         "document": {
           "path": "docs/OWNER-BRIEF.md",
-          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
-          "section": "## Панель состояния"
+          "sha256": "8aecedfccb09901bb09a377984091a49650c7444346a51dbc5a77bff20eee4e2",
+          "section": "Материал прогона и граница класса (8 декабря 2026)"
         }
       },
       "build": {
         "kind": "tree",
-        "hash": "207fc84947210a133097f64911870f64500a86ef1630b26d51980dd4414cb504"
+        "hash": "fe6c0c1419afd7ae6769f422b92d3ab706d022202694b43af00249972f9c3905"
       },
-      "provenAt": "2026-12-06T19:29:51.327Z",
-      "criteriaHash": "4426b41398997f323be64a68cd4ff99b6449e71d2c4d6f06d14c7a98cbe88aa8",
+      "provenAt": "2026-12-08T14:54:44.885Z",
+      "criteriaHash": "47d00e9606391d5289ffa7c14d5d9064f1c142c6d26256f1fa39512c7c1b9823",
       "criteria": [
         {
           "id": "PV-AC-1",
@@ -289,14 +287,12 @@
       "newRequirementWhy": "R-1..R-5 — про отображение и действия; R-6 — про оценку класса изменения самой задачи, без неё любая L1-задача требует ручного повышения.",
       "tier": "normal",
       "source": {
-        "by": "owner",
-        "quote": "Делегируй фиксы всех найденных и не исправленных багов",
         "kind": "document",
-        "specHash": "0d55d2ec4355c072a71cad5ffc8d9002d789e219baa324a130cd37f090884020",
+        "specHash": "5f70e0118b12cf5564b1d3d19287646043e61de3dd0f6cb2aab36cfea4b9a0a7",
         "document": {
           "path": "docs/OWNER-BRIEF.md",
-          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
-          "section": "## Порядок работы"
+          "sha256": "8aecedfccb09901bb09a377984091a49650c7444346a51dbc5a77bff20eee4e2",
+          "section": "Материал прогона и граница класса (8 декабря 2026)"
         }
       },
       "criteria": [
@@ -504,7 +500,23 @@
           "taskId": "task-mxes8t0p-26j3x4",
           "role": "BACKEND",
           "at": "2026-12-08T14:16:34.172Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mxetl7j3-sffcr-1",
+              "build": {
+                "kind": "tree",
+                "hash": "fe6c0c1419afd7ae6769f422b92d3ab706d022202694b43af00249972f9c3905"
+              },
+              "finishedAt": "2026-12-08T14:54:44.885Z",
+              "exitCode": 0,
+              "caseId": "tri-sostoyaniya-panel-protiv-coverage-i-zapisi",
+              "coveredCriterionIds": [
+                "PV-AC-1",
+                "PV-AC-2",
+                "PV-AC-5"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mxest4fd-54gtko",
@@ -522,6 +534,12 @@
           "taskId": "task-mxethd3u-qf1zxd",
           "role": "DEVOPS",
           "at": "2026-12-08T14:51:13.135Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxetkxii-1agt73",
+          "role": "TESTER",
+          "at": "2026-12-08T14:53:59.528Z",
           "evidence": []
         }
       ]
@@ -579,6 +597,18 @@
           "taskId": "task-mxeq0sjs-z2dmpk",
           "role": "TESTER",
           "at": "2026-12-08T13:14:21.018Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxetpd4q-d3rnhh",
+          "role": "BACKEND",
+          "at": "2026-12-08T14:57:26.401Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxetrtzm-w1k8vr",
+          "role": "DEVOPS",
+          "at": "2026-12-08T14:59:21.543Z",
           "evidence": []
         }
       ]
@@ -905,40 +935,8 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "e9d499b42f568ae8480162eaebfbf99ed2f1bf8c3fcad354502abfab89912560",
+  "fingerprint": "5c9d3d96371d1505b96cc4a1224c6955b2f7d5445beb96a17dd21e5f01693a79",
   "history": [
-    {
-      "revision": 20,
-      "at": "2026-12-06T19:29:11.068Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8iwb7-ya9xev -> R-1, R-2, R-3"
-    },
-    {
-      "revision": 21,
-      "at": "2026-12-06T19:31:54.930Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8mglh-dh7vfx -> R-1, R-2, R-3"
-    },
-    {
-      "revision": 22,
-      "at": "2026-12-06T19:32:19.525Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": "; proven: R-1, R-2, R-3"
-    },
-    {
-      "revision": 23,
-      "at": "2026-12-06T19:32:23.015Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": ""
-    },
     {
       "revision": 24,
       "at": "2026-12-06T19:35:46.284Z",
@@ -1306,6 +1304,38 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxethd3u-qf1zxd -> R-1"
+    },
+    {
+      "revision": 70,
+      "at": "2026-12-08T14:53:59.528Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxetkxii-1agt73 -> R-1"
+    },
+    {
+      "revision": 71,
+      "at": "2026-12-08T14:55:11.141Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-1"
+    },
+    {
+      "revision": 72,
+      "at": "2026-12-08T14:57:26.401Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxetpd4q-d3rnhh -> R-2"
+    },
+    {
+      "revision": 73,
+      "at": "2026-12-08T14:59:21.543Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxetrtzm-w1k8vr -> R-2"
     }
   ]
 }

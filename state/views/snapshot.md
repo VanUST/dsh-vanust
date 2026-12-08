@@ -2,13 +2,13 @@
 
 GENERATED — DO NOT EDIT.
 
-- last journal event: 7971
+- last journal event: 7995
 - REQ: 351
 - DECISION: 4
-- TASK: 947
+- TASK: 950
 - TEST: 247
-- DEBT: 3 (oldest panel-owner-view/R-1 since 2026-12-06T17:52:33.356Z)
-- DRIFT: in-sync (0 changes)
+- DEBT: 2 (oldest panel-owner-view/R-6 since 2026-12-06T17:52:33.356Z)
+- DRIFT: behind (4 changes)
 - active agents: 1
 
 ## Tasks by status
@@ -16,5 +16,5 @@ GENERATED — DO NOT EDIT.
 - active: 1
 - blocked: 1
 - cancelled: 137
-- done: 794
-- review: 14
+- done: 795
+- review: 16

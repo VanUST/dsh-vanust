@@ -368,13 +368,24 @@ export function apply(ctx, config = {}) {
   // prevents the write - a detector that claimed to be a sandbox would be a lie.
   const shellEnabled = config === null || typeof config !== 'object' || config.shellAudit !== false
   const manifests = new Map()
+  // WHO LAST WROTE EACH PATH THROUGH write/edit, and when. A shell window sees every change on
+  // disk, including another session's own guarded write; only the unexplained diff is the shell's.
+  // Keyed by workspace and normalized path; an absent or unknown writer is never excluded.
+  const lastWriters = new Map()
+  const writerKey = (cwd, path) => cwd + '\0' + normalizePath(path)
+  const sessionOf = (agent) => agent?.session?.header?.id ?? agent?.id ?? 'unknown'
+  const rememberWriter = (cwd, path, sessionId) => {
+    if (typeof cwd !== 'string' || cwd === '' || sessionId === 'unknown') return
+    lastWriters.set(writerKey(cwd, path), { sessionId, at: Date.now() })
+    if (lastWriters.size > 5000) lastWriters.delete(lastWriters.keys().next().value)
+  }
 
   ctx.on('tools/pre-execute', async (exec, next) => {
     if (!shellEnabled || !SHELL_TOOLS.includes(exec?.name)) return next()
     const cwd = exec.agent?.session?.header?.cwd
     if (policy.roles[presetOf(ctx, exec.agent)] === undefined || typeof cwd !== 'string' || cwd === '') return next()
     const manifest = productManifest(cwd)
-    if (manifest !== null) manifests.set(exec, { cwd, manifest })
+    if (manifest !== null) manifests.set(exec, { cwd, manifest, at: Date.now() })
     return next()
   })
 
@@ -385,17 +396,27 @@ export function apply(ctx, config = {}) {
     const after = productManifest(before.cwd)
     const changed = manifestDiff(before.manifest, after)
     if (changed.length === 0) return next()
-    const sessionId = exec.agent?.session?.header?.id ?? exec.agent?.id ?? 'unknown'
+    const sessionId = sessionOf(exec.agent)
+    // ONLY THE UNEXPLAINED CHANGE IS THE SHELL'S. A file another session last wrote through
+    // write/edit inside this window is that session's guarded write, not this shell's. A write by
+    // THIS session, a writer from before the window, and an unknown writer stay in the diff.
+    const unexplained = changed.filter((file) => {
+      const writer = lastWriters.get(writerKey(before.cwd, file))
+      if (writer === undefined || writer.sessionId === 'unknown' || sessionId === 'unknown') return true
+      if (writer.sessionId === sessionId) return true
+      return writer.at < before.at
+    })
+    if (unexplained.length === 0) return next()
     // THE RECORD KEEPS THE HASH THE COMMAND LEFT, not just the path: the audit window is the
     // command, not the author, so a file another process wrote in that window is recorded here
     // too. The close refuses only while the file still carries exactly this content; a file
     // reverted to HEAD stops matching and stops refusing (proof-guard-resolution AC-1).
     const hashes = {}
-    for (const file of changed) {
+    for (const file of unexplained) {
       if (after !== null && typeof after[file] === 'string') hashes[file] = after[file]
     }
-    recordViolation(before.cwd, { at: new Date().toISOString(), sessionId, preset: presetOf(ctx, exec.agent), tool: exec.name, files: changed, hashes })
-    ctx.logger.warn('proof-guard: the ' + presetOf(ctx, exec.agent) + ' shell changed ' + changed.length + ' product file(s): ' + changed.slice(0, 5).join(', ') + ' (recorded, not blocked)')
+    recordViolation(before.cwd, { at: new Date().toISOString(), sessionId, preset: presetOf(ctx, exec.agent), tool: exec.name, files: unexplained, hashes })
+    ctx.logger.warn('proof-guard: the ' + presetOf(ctx, exec.agent) + ' shell changed ' + unexplained.length + ' product file(s): ' + unexplained.slice(0, 5).join(', ') + ' (recorded, not blocked)')
     return next()
   })
 
@@ -442,19 +463,25 @@ export function apply(ctx, config = {}) {
       }
     }
 
-    if (!pattern.test(normalized)) return next()
-    if (policy.allowPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))) return next()
+    // A WRITE THE GUARD ALLOWS IS REMEMBERED WITH ITS SESSION, whether or not the path is a test:
+    // the shell audit later needs to know that another session, not the shell, changed this file.
+    const allow = () => {
+      rememberWriter(cwd, normalized, sessionOf(exec.agent))
+      return next()
+    }
+    if (!pattern.test(normalized)) return allow()
+    if (policy.allowPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))) return allow()
 
     const nextContent = exec.name === 'write' ? args?.content : args?.new_string
     const existing = existingContent(path, cwd)
     if (hasProof(typeof nextContent === 'string' ? nextContent : '', policy) || hasProof(existing, policy)) {
-      return next()
+      return allow()
     }
 
     const reason = `${DENY_HINT}\nFile: ${path}`
     if (policy.mode === 'warn') {
       ctx.logger.warn(`proof-guard: ${path} has no PROOF header (warn mode; allowing)`)
-      return next()
+      return allow()
     }
     ctx.logger.warn(`proof-guard: denied ${exec.name} to ${path} (no PROOF header)`)
     return { kind: 'deny', reason }

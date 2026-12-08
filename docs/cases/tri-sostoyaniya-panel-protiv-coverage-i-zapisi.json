@@ -34,11 +34,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/project-state-panel/",
-      "sha256": "9a455c1a6583fa75841a83dd8a39e9523edc61f6c416f216857850d598bce178"
+      "sha256": "3dd3f2958fd68a7c0ed781c80effe6e08c37d3642ae44529da843467c35c40ec"
     },
     {
       "path": "plugins/project-state/",
-      "sha256": "1394b20b1a2e143c317be1b9abede905b95f8bda3fe4cc28afaa0df348ce5c9b"
+      "sha256": "aabc8c9afd3c6845111e63d30733772bac2bc67b8ec80ca92ac851cacd5dd79c"
     }
   ],
   "linkedTaskId": "task-mxes8t0p-26j3x4",
@@ -75,9 +75,9 @@
     }
   ],
   "negativeControl": "forced-failure",
-  "revision": 12,
+  "revision": 13,
   "createdAt": "2026-12-08T13:17:53.304Z",
-  "updatedAt": "2026-12-08T14:48:55.211Z",
+  "updatedAt": "2026-12-08T14:54:44.901Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -241,6 +241,13 @@
     {
       "revision": 11,
       "at": "2026-12-08T14:48:55.211Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-08T14:54:44.901Z",
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
@@ -963,13 +970,106 @@
           "bytes": 94961
         }
       ]
+    },
+    {
+      "runId": "mxetl7j3-sffcr-1",
+      "at": "2026-12-08T14:54:44.885Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxes8t0p-26j3x4"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 32738,
+      "commandSha256": "4f087182a2c31bc92b621d27a2f7a3ce4e455959155b76aba3a04ed67341366e",
+      "testHash": "35e8e5a7c277c1e5fdc64a30587ca703b7e6ea5e006d0f9c84aa28b74f0adb81",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "3dd3f2958fd68a7c0ed781c80effe6e08c37d3642ae44529da843467c35c40ec"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "aabc8c9afd3c6845111e63d30733772bac2bc67b8ec80ca92ac851cacd5dd79c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "68e8d683561fe6677ef68c2b3b81d3c315576ac7",
+      "dirty": true,
+      "stdout": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/stdout.log",
+      "stderr": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/stderr.log",
+      "summary": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PV-AC-1",
+        "PV-AC-2",
+        "PV-AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все пять проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/state-R1.png",
+          "sha256": "eb2e9b9fcd5523ffd7419a675c8c228dc43d76405eac3bac3773e40aa83802b0",
+          "bytes": 87189
+        },
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/state-R2.png",
+          "sha256": "78e8f7ba4c103d43b1ff2e9515b89c12e0d06a38192473f287840b480bee8127",
+          "bytes": 90127
+        },
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/state-R3.png",
+          "sha256": "daff1a1f1449a81d077c230feba6df428e02594f22d6ab771a413242a591eaea",
+          "bytes": 95844
+        },
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxetl7j3-sffcr-1/state-R4.png",
+          "sha256": "3061ae59cd308f0dc6584c8044ba2d22cf3ee73ec1a7ca50d2db09d9fd052595",
+          "bytes": 95583
+        }
+      ]
     }
   ],
   "lastVerified": {
-    "at": "2026-12-08T14:48:55.211Z",
+    "at": "2026-12-08T14:54:44.901Z",
     "command": "node docs/cases/drivers/pv-three-states-coverage.mjs",
     "exitCode": 0,
-    "runId": "mxetdk1o-4k58h-1",
+    "runId": "mxetl7j3-sffcr-1",
     "source": "runner",
     "commit": null,
     "runBy": {

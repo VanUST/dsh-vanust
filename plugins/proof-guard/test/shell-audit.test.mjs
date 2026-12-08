@@ -5,10 +5,13 @@ Behavior: for a scoped role, tools/pre-execute snapshots a manifest of tracked p
   and tools/post-execute compares it; a difference is written to .dsh/proof-guard-violations.json
   naming the session and the files. A shell that only appends to the project ledger or writes the
   session scratch directory records nothing; a real product edit is recorded even when the ledger
-  changed in the same shell. The taskboard close refuses that session's row with
-  product_shell_violation. Nothing prevents the write: this is a detector, not a sandbox.
-Fails when: a shell edit of the product leaves no record, the record names no session, a ledger
-  append is recorded as a product edit, or the close accepts a row whose product file changed.
+  changed in the same shell. A file ANOTHER session wrote through write/edit in the same window is
+  not attributed to the shell; a shell write with no recorded writer is still recorded. The
+  taskboard close refuses that session's row with product_shell_violation. Nothing prevents the
+  write: this is a detector, not a sandbox.
+Fails when: a shell edit of the product leaves no record, the record names no session, another
+  session's write is recorded against the shell, a ledger append is recorded as a product edit, or
+  the close accepts a row whose product file changed.
 Production path: plugins/proof-guard/proof-guard.mjs (productManifest, manifestDiff,
   recordViolation, violationsFor, the two listeners) and plugins/taskboard/taskboard.mjs (close).
 */
@@ -57,7 +60,15 @@ function harness(cwd) {
   const finish = async (exec) => {
     for (const handler of handlers.post) await handler(exec, { ok: true }, () => ({ kind: 'accept' }))
   }
-  return { runShell, finish }
+  // Another session's write/edit: its pre-execute runs (that is where the writer is remembered),
+  // then the tool applies the content to disk.
+  const runWrite = async ({ path, content, sessionId = 'sess-other', preset = 'docs', name = 'write' }) => {
+    const writer = { session: { header: { cwd, agentPreset: preset, id: sessionId } } }
+    const exec = { name, arguments: { file_path: path, content, new_string: content }, agent: writer }
+    for (const handler of handlers.pre) await handler(exec, () => ({ kind: 'allow' }))
+    writeFileSync(join(cwd, path), content, 'utf8')
+  }
+  return { runShell, finish, runWrite }
 }
 
 test('the manifest covers tracked product files and ignores the role roots and the runtime roots', () => {
@@ -116,6 +127,23 @@ test('a shell edit of the product is recorded against the session', async () => 
   assert.equal(recorded[0].tool, 'pwsh')
   const file = JSON.parse(readFileSync(join(cwd, VIOLATION_FILE), 'utf8'))
   assert.equal(Array.isArray(file), true)
+})
+
+test('another session write in the same window is not attributed to the shell', async () => {
+  const cwd = workspace()
+  const { runShell, finish, runWrite } = harness(cwd)
+  // The tester's shell opens its window; a DOCS session writes a tracked product file meanwhile.
+  const { exec } = await runShell()
+  await runWrite({ path: 'src/product.mjs', content: 'export default 3\n', sessionId: 'sess-docs', preset: 'docs' })
+  await finish(exec)
+  assert.deepEqual(violationsFor(cwd, 'sess-tester'), [], 'another session write was attributed to the tester shell')
+  // NO WRITER IN THE NEXT WINDOW: the same file changed by the shell itself is still recorded.
+  const second = await runShell()
+  writeFileSync(join(cwd, 'src', 'product.mjs'), 'export default 4\n', 'utf8')
+  await finish(second.exec)
+  const recorded = violationsFor(cwd, 'sess-tester')
+  assert.equal(recorded.length, 1, 'a real shell write was swallowed')
+  assert.deepEqual(recorded[0].files, ['src/product.mjs'])
 })
 
 test('a shell that changes nothing records nothing, and an unscoped role is not audited', async () => {

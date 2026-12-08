@@ -6,9 +6,9 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-977 | Собрать пакеты с правками R-1/R-6 и подготовить сходимость | — | — | yes |
+| TASK-980 | Собрать правку стража и подготовить перезапуск | — | — | yes |
 
-## review (14)
+## review (16)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -26,8 +26,10 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-965 | Проверить исправление обрезки панели независимо | R-3 | — | no |
 | TASK-974 | Перепривязать кейс R-1 к задаче исправления и перемерить | R-1 | — | no |
 | TASK-975 | Расширить кейс R-1 до всех критериев и перемерить | R-1 | — | no |
+| TASK-977 | Собрать пакеты с правками R-1/R-6 и подготовить сходимость | — | — | yes |
+| TASK-978 | Перемерить кейс R-1 на текущем дереве | R-1 | — | no |
 
-## done (794)
+## done (795)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -825,6 +827,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-972 | R-1: недоступный материал прогона рядом с вердиктом | R-1 | — | no |
 | TASK-973 | Перепривязать кейс R-6 к задаче реализации и перемерить | R-6 | — | no |
 | TASK-976 | case_gate: исполнитель закрытой задачи из state/task | — | — | yes |
+| TASK-979 | Страж: не приписывать сессии чужую правку | — | — | yes |
 
 ## blocked (1)
 
