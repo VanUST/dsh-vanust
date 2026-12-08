@@ -4,7 +4,8 @@ Behavior: PlanMode takes the projection's state as its input and draws the initi
   labels, the counters, the nearest deferral, the open tasks, the decisions, the drafts and the
   archive from the file - with the analysis records empty. Every requirement the file lists is
   drawn exactly once, a plan line the records do not back draws its own fields (the proof word is
-  the projection's evidence state), and inDebt null reads "unknown", never 0. A missing,
+  the projection's evidence state), and the counters line is the tile groups: the figures add up to
+  Requirements, Proven is the Proven tile and no overlapping "in debt" counter is printed. A missing,
   incomplete or older-schema file is "Plan not measured" with the reason and a reference to
   state/views/plan.md: the screen builds no plan of its own. validatePlan refuses the shapes the
   screen cannot draw, including a requirement the file lists twice. requirementProofState keeps
@@ -12,8 +13,8 @@ Behavior: PlanMode takes the projection's state as its input and draws the initi
   "Accepted run" stays reserved for a proven requirement.
 Fails when: the screen groups rows itself (a second rule beside the core's), a requirement the
   projection lists in two groups is drawn twice instead of being refused, a missing or incomplete
-  plan.json is drawn as an empty plan, an unknown debt count is printed as 0, or an unverified
-  requirement's accepted run reads "Accepted run".
+  plan.json is drawn as an empty plan, the counters line disagrees with the tile groups, or an
+  unverified requirement's accepted run reads "Accepted run".
 Production path: plugins/project-state-panel/client.js - PlanMode, PlanMdLink, validatePlan,
   planRequirementRow, planProofLabel, requirementProofState; the projection is written by
   renderPlanJson in plugins/project-state/lib/views.mjs.
@@ -142,11 +143,12 @@ test('the plan screen draws the projection with the analysis records empty', () 
   assert.ok(lines.includes('Needs a decision · 1'), 'the decision group is missing: ' + JSON.stringify(lines.filter((line) => line.includes('·'))))
   assert.ok(lines.includes('Proven · 1'), 'the proven group is missing')
   assert.ok(lines.includes('Remaining · 1'), 'the remaining group is missing')
-  // THE COUNTERS ARE THE FILE'S, and an unknown debt is "unknown", not 0.
+  // THE COUNTERS ARE THE TILE GROUPS: the parts add up to Requirements and the proven figure is
+  // the Proven tile, not counts.confirmed; no overlapping "in debt" counter is printed.
   const counters = lines.find((line) => line.startsWith('Requirements: '))
   assert.ok(counters !== undefined, 'the counters line is missing')
-  assert.match(counters, /in debt unknown/)
-  assert.doesNotMatch(counters, /in debt 0/)
+  assert.equal(counters, 'Requirements: 3 · 1 Needs a decision · 0 Deferred · 1 Proven · 0 Removed or replaced · 0 Backlog · 1 Remaining')
+  assert.doesNotMatch(counters, /in debt/)
   assert.ok(lines.includes('Next deferral: none'), 'the deferral line is missing')
   // DRAFTS AND THE ARCHIVE COME FROM THEIR OWN LISTS.
   assert.ok(lines.includes('Drafts: D-1 — Черновик приёма'), 'the draft line is missing: ' + JSON.stringify(lines.filter((line) => line.startsWith('Drafts'))))

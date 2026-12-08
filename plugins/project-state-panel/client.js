@@ -2712,6 +2712,10 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         const run = String(entry.run ?? '')
         const fingerprint = String(entry.fingerprint ?? '')
         const caseId = String(entry.case ?? '')
+        // THE MATERIAL BESIDE THE VERDICT (PV-AC-5): the accepted run's output file can be gone
+        // while the run itself stays accepted. The card names the missing file; the verdict is
+        // read from `state`/`runState` and is not rewritten by availability.
+        const materialMissing = Array.isArray(entry.materialMissing) ? entry.materialMissing.map((path) => String(path)).filter((path) => path !== '') : []
         // The projection carries the run id and its state, not its finish time or exit code; the
         // record's trace carries those for the same run id, so the card can name them without
         // reading a case file or building a second coverage rule.
@@ -2735,6 +2739,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         )
         return h('li', { key: String(entry.case ?? '') + '|' + at },
           h('p', { className: 'ps-evidence-state' }, h('b', { title: state }, COVERAGE_STATE_RU[state] ?? state), caseId === '' ? null : h('span', { className: 'ps-meta' }, ' · case ' + caseId)),
+          String(entry.material ?? '') === 'missing'
+            ? h('p', { className: 'ps-meta ps-material-missing', role: 'status' }, 'material unavailable' + (materialMissing.length === 0 ? '' : ' — ' + materialMissing.join(', ')))
+            : null,
           h('dl', { className: 'ps-defs' }, defs),
         )
       }))
@@ -3622,9 +3629,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         archived.length === 0 ? null : h('p', { className: 'muted' }, 'Auto-archive: ' + archived.map((entry) => String(entry.id) + ' — ' + (String(entry.reason ?? '') || String(entry.archivedAt ?? ''))).join('; ')),
         h('h2', { className: 'ps-planh' }, 'Work plan'),
         h('p', { className: 'ps-plancounts' },
-          'Requirements: ' + numberWord(counts.requirements) + ' · proven ' + numberWord(counts.confirmed) + ' · in debt ' + numberWord(counts.inDebt) +
-          ' · unverified ' + numberWord(counts.unverified) + ' · violated ' + numberWord(counts.violated) + ' · deferred ' + numberWord(counts.deferred) +
-          ' · removed ' + numberWord(counts.closed) + ' · backlog ' + numberWord(counts.backlog)),
+          // THE COUNTERS ARE THE SAME GROUPS THE TILES DRAW. Every requirement sits in exactly
+          // one group, so the parts add up to Requirements and "Proven" is the Proven tile; the
+          // old line mixed counts.confirmed under the word proven and an overlapping "in debt".
+          'Requirements: ' + numberWord(groupTotals.reduce((sum, group) => sum + group.count, 0)) +
+          groupTotals.map((group) => ' · ' + String(group.count) + ' ' + planGroupWord(group)).join('')),
         h('p', { className: 'muted' }, nearest === null
           ? 'Next deferral: none'
           : 'Next deferral: ' + dateRu(nearest.expiresAt) + ' · ' + String(nearest.initiative) + '#' + String(nearest.requirementId)),

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "panel-owner-view",
-  "rev": 60,
+  "rev": 69,
   "status": "ready",
   "createdAt": "2026-12-06T17:52:33.356Z",
-  "updatedAt": "2026-12-08T13:54:50.898Z",
+  "updatedAt": "2026-12-08T14:51:13.135Z",
   "updatedBy": "agent",
   "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
   "human": {
-    "fromYou": "1) А\n2) А\n3) Окей, скажи как перезагрузить",
+    "fromYou": "1) А",
     "status": "в работе",
-    "what": "Решения владельца: критерий доступности материала прогона добавлен к R-1; граница R-6 — момент создания задачи.",
-    "why": "Владелец выбрал вариант А по обоим вопросам."
+    "what": "Запись снова готова к делегированию после уточнения критерия.",
+    "why": "Правка критерия сняла противоречие с CT-INDEPENDENCE."
   },
   "requestedSolution": "Карточка требования получает строку проекции state/views/coverage.json по паре initiative+requirementId и показывает state, последний прогон, runState и причину устаревания. Правка критериев сохраняет id неизменённых строк и выдаёт новый id только новой строке вместо перенумерации AC-1..N.",
   "businessOutcome": {
@@ -63,7 +63,7 @@
         "Карточка требования показывает состояние доказательства из coverage.json: uncovered, verified, stale или другую строку проекции.",
         "Для устаревшего кейса названа причина и дата последнего прогона; для неизвестной сборки — что отпечаток неизвестен.",
         "Если проекция недоступна или неполна, карточка говорит «не измерено», а не показывает пустоту как доказательство.",
-        "Если файл вывода принятого прогона недоступен, карточка и запись говорят «материал недоступен», а не «доказано»."
+        "Если файл вывода принятого прогона недоступен, карточка и запись показывают «материал недоступен» рядом с вердиктом, не переписывая сам вердикт."
       ],
       "status": "unverified",
       "capability": "Владелец решает, опираться ли на доказательство требования, не открывая журнал, кейсы и проекции.",
@@ -96,7 +96,7 @@
         },
         {
           "id": "PV-AC-5",
-          "text": "Недоступный файл вывода принятого прогона читается карточкой и записью как «материал недоступен», не как «доказано»."
+          "text": "Недоступный файл вывода принятого прогона показан карточкой и записью как «материал недоступен» рядом с вердиктом; вердикт не переписывается."
         }
       ]
     },
@@ -499,6 +499,30 @@
           "role": "TESTER",
           "at": "2026-12-08T13:14:21.018Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxes8t0p-26j3x4",
+          "role": "BACKEND",
+          "at": "2026-12-08T14:16:34.172Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxest4fd-54gtko",
+          "role": "TESTER",
+          "at": "2026-12-08T14:32:22.032Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxet2oau-2nwbq2",
+          "role": "TESTER",
+          "at": "2026-12-08T14:39:47.693Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxethd3u-qf1zxd",
+          "role": "DEVOPS",
+          "at": "2026-12-08T14:51:13.135Z",
+          "evidence": []
         }
       ]
     },
@@ -858,85 +882,31 @@
           "role": "TESTER",
           "at": "2026-12-08T13:19:02.446Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxervert-ycpqe3",
+          "role": "TESTER",
+          "at": "2026-12-08T14:06:09.141Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxes93db-mu31ok",
+          "role": "TESTER",
+          "at": "2026-12-08T14:16:47.569Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxet2ypf-q9stms",
+          "role": "BACKEND",
+          "at": "2026-12-08T14:40:01.180Z",
+          "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "bf370ae42d965b7de1aecc25afa1fa0c6a67c530ab813057a596ee805b30af39",
+  "fingerprint": "e9d499b42f568ae8480162eaebfbf99ed2f1bf8c3fcad354502abfab89912560",
   "history": [
-    {
-      "revision": 11,
-      "at": "2026-12-06T18:26:00.737Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc69lfm-h2i2w7 -> R-3"
-    },
-    {
-      "revision": 12,
-      "at": "2026-12-06T18:29:02.186Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "draft",
-      "summary": "impacts: 1"
-    },
-    {
-      "revision": 13,
-      "at": "2026-12-06T18:29:07.427Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": ""
-    },
-    {
-      "revision": 14,
-      "at": "2026-12-06T18:29:52.550Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc6eizn-g2zj9r -> R-3"
-    },
-    {
-      "revision": 15,
-      "at": "2026-12-06T18:39:18.060Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc6qnh5-96diwn -> R-3"
-    },
-    {
-      "revision": 16,
-      "at": "2026-12-06T18:50:59.533Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc75tpd-g30akk -> R-3"
-    },
-    {
-      "revision": 17,
-      "at": "2026-12-06T19:22:14.973Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8a1n8-ggx0et -> R-1, R-2, R-3"
-    },
-    {
-      "revision": 18,
-      "at": "2026-12-06T19:27:36.423Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8gvh3-79stwk -> R-3"
-    },
-    {
-      "revision": 19,
-      "at": "2026-12-06T19:28:39.816Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": ""
-    },
     {
       "revision": 20,
       "at": "2026-12-06T19:29:11.068Z",
@@ -1264,6 +1234,78 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxergve0-hqh4qy -> R-3"
+    },
+    {
+      "revision": 61,
+      "at": "2026-12-08T14:04:36.561Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-1 changed; impacts: 1"
+    },
+    {
+      "revision": 62,
+      "at": "2026-12-08T14:05:29.129Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 63,
+      "at": "2026-12-08T14:06:09.141Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxervert-ycpqe3 -> R-6"
+    },
+    {
+      "revision": 64,
+      "at": "2026-12-08T14:16:34.172Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxes8t0p-26j3x4 -> R-1"
+    },
+    {
+      "revision": 65,
+      "at": "2026-12-08T14:16:47.569Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxes93db-mu31ok -> R-6"
+    },
+    {
+      "revision": 66,
+      "at": "2026-12-08T14:32:22.032Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxest4fd-54gtko -> R-1"
+    },
+    {
+      "revision": 67,
+      "at": "2026-12-08T14:39:47.693Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxet2oau-2nwbq2 -> R-1"
+    },
+    {
+      "revision": 68,
+      "at": "2026-12-08T14:40:01.180Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxet2ypf-q9stms -> R-6"
+    },
+    {
+      "revision": 69,
+      "at": "2026-12-08T14:51:13.135Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxethd3u-qf1zxd -> R-1"
     }
   ]
 }

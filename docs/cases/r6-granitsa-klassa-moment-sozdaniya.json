@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "id": "r6-granitsa-klassa-moment-sozdaniya",
+  "title": "r6-granitsa-klassa-moment-sozdaniya",
+  "requirement": "R-6: класс изменения задачи считается по объявленному scope и по файлам, грязным на момент создания задачи: чужие правки до создания не меняют оценку, изменения после создания — часть diff задачи; правка вне scope поднимает класс; пустой scope даёт названный отказ.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/r6-class-boundary-at-creation.mjs",
+  "runCommand": "node docs/cases/drivers/r6-class-boundary-at-creation.mjs",
+  "human": {
+    "what": "Класс задачи считается по scope и файлам, грязным на момент создания задачи.",
+    "why": "Чужие правки до создания задачи не должны поднимать её класс, иначе L1-задачи закрываются только ручным повышением.",
+    "status": "перепривязано к задаче реализации task-mxc9sl38-fzk5hd; прогон снят заново",
+    "fromYou": "класс задачи поднимался до L2 из-за общего грязного дерева — чужих незакоммиченных файлов"
+  },
+  "steps": [
+    "Создать одноразовый git-репозиторий с src/own.mjs и docs/ARCHITECTURE.md и коммитом.",
+    "A: сделать docs/ARCHITECTURE.md грязным до task_create, создать задачу со scope [src/own.mjs] и declared L0, изменить только src/own.mjs, закрыть — ожидается needs_review и baseline с чужим файлом.",
+    "B: создать задачу, изменить src/own.mjs и docs/ARCHITECTURE.md, закрыть — ожидается class_mismatch L2 с файлом вне scope.",
+    "C: создать 201 грязный файл до task_create, задачу с пустым scope, закрыть — ожидается scope_required.",
+    "D контроль: создать задачу, затем изменить docs/ARCHITECTURE.md — ожидается class_mismatch L2.",
+    "Повторить A–D на копии со старым правилом (все грязные файлы, без baseline) — A и C должны упасть."
+  ],
+  "expected": "Четыре замера на одноразовых git-репозиториях. A: чужой docs/ARCHITECTURE.md грязен до task_create и попадает в baseline, после создания изменён только src/own.mjs — task_close возвращает needs_review (класс L0, проверка класса пройдена), чужой файл класс не поднял. B: после создания изменены src/own.mjs и docs/ARCHITECTURE.md — class_mismatch, declared L0, actual L2, files [docs/ARCHITECTURE.md, src/own.mjs]. C: пустой scope, 201 грязный файл до создания (baseline не записан) — scope_required, source scope-empty, files [], ignored 201. D контроль: тот же чужой docs/ARCHITECTURE.md изменён после создания — class_mismatch actual L2, files [docs/ARCHITECTURE.md]. На текущей сборке 4/4, exit 0; на копии со старым правилом (все грязные файлы, без baseline) A даёт class_mismatch L2 и C — class_mismatch L1 вместо scope_required, 2/4, exit 1.",
+  "fixture": "Одноразовые git-репозитории в /tmp: коммит с src/own.mjs и docs/ARCHITECTURE.md; чужой грязный файл до/после создания; 201 грязный файл для пустого scope. Таскборд монтируется с реальным task_create/task_close и реальным changeClass-провайдером computeChangeClass.",
+  "tags": [
+    "R-6",
+    "class",
+    "taskboard",
+    "git-baseline",
+    "CLS-AC-1",
+    "CLS-AC-3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+    },
+    {
+      "path": "plugins/orchestrator/",
+      "sha256": "b8d5ed5980ebe9bca5a0d3478833dd31c655977dc4940cf25ebd7fb39dc3eef7"
+    }
+  ],
+  "linkedTaskId": "task-mxc9sl38-fzk5hd",
+  "criterionId": "CLS-AC-1",
+  "coveredCriterionIds": [
+    "CLS-AC-1",
+    "CLS-AC-2",
+    "CLS-AC-3"
+  ],
+  "reqId": "R-6",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "8d0d353708ea115d8b7cd1f77ab490be2021ab8d7f605fae027c9ae3e12c4c7b",
+  "failsWhen": "Задача с scope из одного файла получает класс выше из-за чужого файла, грязного до её создания, или пустой scope молча повышает класс вместо названного scope_required.",
+  "trigger": "Создать задачу со scope из одного файла, когда чужой docs/ARCHITECTURE.md уже грязен; затем изменить файл вне scope; затем создать задачу с пустым scope в грязном дереве.",
+  "oracle": "docs/analysis/panel-owner-view.json R-6 (rev 63) и критерии CLS-AC-1..3: файлы, грязные к моменту создания, не поднимают класс; изменение вне scope поднимает; пустой scope даёт названный отказ. Правило — момент создания задачи, а не текущее дерево. Неверный продукт — копия с прежним правилом «все грязные файлы, без baseline».",
+  "realism": "Живой инцидент: задачи этой сессии с L1/L0 поднимались до L2 из-за общего грязного дерева (чужие client.js, записи анализа, кейсы); владелец потребовал, чтобы граница была момент создания задачи. Продукт — реальные task_create/task_close таскборда и git-baseline; живой :3080 не перезапускается.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-08T14:10:00.000Z",
+  "checks": [
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "все четыре сценария прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 4
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 5,
+  "createdAt": "2026-12-08T14:10:46.272Z",
+  "updatedAt": "2026-12-08T14:17:46.449Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T14:11:37.482Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T14:12:05.486Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-08T14:12:05.486Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "r6-granitsa-klassa-moment-sozdaniya",
+        "requirement": "R-6: класс изменения задачи считается по объявленному scope и по файлам, грязным на момент создания задачи: чужие правки до создания не меняют оценку, изменения после создания — часть diff задачи; правка вне scope поднимает класс; пустой scope даёт названный отказ.",
+        "expected": "Четыре замера на одноразовых git-репозиториях. A: чужой docs/ARCHITECTURE.md грязен до task_create и попадает в baseline, после создания изменён только src/own.mjs — task_close возвращает needs_review (класс L0, проверка класса пройдена), чужой файл класс не поднял. B: после создания изменены src/own.mjs и docs/ARCHITECTURE.md — class_mismatch, declared L0, actual L2, files [docs/ARCHITECTURE.md, src/own.mjs]. C: пустой scope, 201 грязный файл до создания (baseline не записан) — scope_required, source scope-empty, files [], ignored 201. D контроль: тот же чужой docs/ARCHITECTURE.md изменён после создания — class_mismatch actual L2, files [docs/ARCHITECTURE.md]. На текущей сборке 4/4, exit 0; на копии со старым правилом (все грязные файлы, без baseline) A даёт class_mismatch L2 и C — class_mismatch L1 вместо scope_required, 2/4, exit 1.",
+        "steps": [
+          "Создать одноразовый git-репозиторий с src/own.mjs и docs/ARCHITECTURE.md и коммитом.",
+          "A: сделать docs/ARCHITECTURE.md грязным до task_create, создать задачу со scope [src/own.mjs] и declared L0, изменить только src/own.mjs, закрыть — ожидается needs_review и baseline с чужим файлом.",
+          "B: создать задачу, изменить src/own.mjs и docs/ARCHITECTURE.md, закрыть — ожидается class_mismatch L2 с файлом вне scope.",
+          "C: создать 201 грязный файл до task_create, задачу с пустым scope, закрыть — ожидается scope_required.",
+          "D контроль: создать задачу, затем изменить docs/ARCHITECTURE.md — ожидается class_mismatch L2.",
+          "Повторить A–D на копии со старым правилом (все грязные файлы, без baseline) — A и C должны упасть."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/r6-class-boundary-at-creation.mjs",
+        "runCommand": "node docs/cases/drivers/r6-class-boundary-at-creation.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "все четыре сценария прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 4
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxervert-ycpqe3"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-08T14:17:46.449Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxes2ftb-hpixo-1",
+      "at": "2026-12-08T14:11:37.468Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxervert-ycpqe3"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 690,
+      "commandSha256": "00550c33ffb8745802df26cf5214680d98c8fdad5119842f9470b8535dcbb7f9",
+      "testHash": "8d0d353708ea115d8b7cd1f77ab490be2021ab8d7f605fae027c9ae3e12c4c7b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "6b85a3cde58daca1b945eb054108660ea47fde4be5f30b62782e89c798e24e09"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "b8d5ed5980ebe9bca5a0d3478833dd31c655977dc4940cf25ebd7fb39dc3eef7"
+        }
+      ],
+      "cwd": "/tmp/old-rule",
+      "cwdRelative": "../../../tmp/old-rule",
+      "head": "ad55222a7ddee48ab1655bbe922fb16637902a69",
+      "dirty": false,
+      "stdout": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxes2ftb-hpixo-1/stdout.log",
+      "stderr": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxes2ftb-hpixo-1/stderr.log",
+      "summary": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxes2ftb-hpixo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 2,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "CLS-AC-1",
+        "CLS-AC-2",
+        "CLS-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        },
+        {
+          "name": "все четыре сценария прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 2,
+          "threshold": 4,
+          "pass": false,
+          "reason": "2 is not >= 4"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxes31gs-p1h6g-1",
+      "at": "2026-12-08T14:12:05.475Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxervert-ycpqe3"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 634,
+      "commandSha256": "00550c33ffb8745802df26cf5214680d98c8fdad5119842f9470b8535dcbb7f9",
+      "testHash": "8d0d353708ea115d8b7cd1f77ab490be2021ab8d7f605fae027c9ae3e12c4c7b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "b8d5ed5980ebe9bca5a0d3478833dd31c655977dc4940cf25ebd7fb39dc3eef7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0c11a1a711d3d6d447fd3916dffc0e65f525576f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxes31gs-p1h6g-1/stdout.log",
+      "stderr": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxes31gs-p1h6g-1/stderr.log",
+      "summary": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxes31gs-p1h6g-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "CLS-AC-1",
+        "CLS-AC-2",
+        "CLS-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "все четыре сценария прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxesach3-x7sq3-1",
+      "at": "2026-12-08T14:17:46.438Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxc9sl38-fzk5hd"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 724,
+      "commandSha256": "00550c33ffb8745802df26cf5214680d98c8fdad5119842f9470b8535dcbb7f9",
+      "testHash": "8d0d353708ea115d8b7cd1f77ab490be2021ab8d7f605fae027c9ae3e12c4c7b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "b8d5ed5980ebe9bca5a0d3478833dd31c655977dc4940cf25ebd7fb39dc3eef7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0c11a1a711d3d6d447fd3916dffc0e65f525576f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxesach3-x7sq3-1/stdout.log",
+      "stderr": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxesach3-x7sq3-1/stderr.log",
+      "summary": "docs/cases/runs/r6-granitsa-klassa-moment-sozdaniya/mxesach3-x7sq3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "CLS-AC-1",
+        "CLS-AC-2",
+        "CLS-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "все четыре сценария прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-08T14:11:37.482Z",
+    "runId": "mxes2ftb-hpixo-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/r6-class-boundary-at-creation.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-rule",
+    "head": "ad55222a7ddee48ab1655bbe922fb16637902a69",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxervert-ycpqe3"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-08T14:17:46.449Z",
+    "command": "node docs/cases/drivers/r6-class-boundary-at-creation.mjs",
+    "exitCode": 0,
+    "runId": "mxesach3-x7sq3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxc9sl38-fzk5hd"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

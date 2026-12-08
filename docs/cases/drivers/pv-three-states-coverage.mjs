@@ -32,7 +32,7 @@ const summarize = (observations = {}) => {
   const failed = results.filter((entry) => entry.passed !== true)
   const summary = {
     metrics: { checks: results.length, pass: results.length - failed.length, fail: failed.length },
-    coveredCriterionIds: ['PV-AC-1', 'PV-AC-3', 'PV-AC-4'],
+    coveredCriterionIds: ['PV-AC-1', 'PV-AC-2', 'PV-AC-5'],
     notes: notes.join(' | '),
     observations,
     results: results.map(({ name, passed, detail }) => ({ name, pass: passed, detail })),
@@ -60,7 +60,7 @@ const record = {
   schemaVersion: 1, id: INITIATIVE, rev: 1, status: 'ready', createdAt: NOW, updatedAt: NOW, updatedBy: 'agent',
   title: 'Три состояния доказательства', human: { what: 'Проверка', why: 'Проверка', status: 'в работе', fromYou: 'q' },
   requirements: [
-    requirement('R1', 'proven', 'R1-AC-1'), requirement('R2', 'unverified', 'R2-AC-NEW'), requirement('R3', 'proven', 'R3-AC-1'),
+    requirement('R1', 'proven', 'R1-AC-1'), requirement('R2', 'unverified', 'R2-AC-NEW'), requirement('R3', 'proven', 'R3-AC-1'), requirement('R4', 'unverified', 'R4-AC-1'),
   ],
   process: { current: [], target: [{ id: 'P-1', name: 'Процесс', actors: ['владелец'], steps: ['шаг'] }] },
   architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'Компонент', responsibility: 'делает', owner: 'plugins/analysis/', owns: [], dependsOn: [] }] },
@@ -101,6 +101,12 @@ writeFileSync(join(TEMP, 'test.mjs'), 'test\n')
 const { collectCoverage, coverageProjection } = await import(pathToFileURL(join(ROOT, 'plugins/project-state/lib/coverage.mjs')).href)
 const collected = await collectCoverage(TEMP)
 const projection = coverageProjection(collected, { generatedAt: NOW })
+// PV-AC-2: the projection is complete for the other rows but has no row for R4, so the card
+// must read "not measured" instead of showing an empty evidence block.
+projection.rows = projection.rows.filter((row) => row.requirementId !== 'R4')
+// Keep the projection self-consistent: R4 is not in `requirements` either, so the panel's
+// completeness check passes and only R4's card has no row (the other three keep their evidence).
+projection.requirements = projection.requirements.filter((requirement) => requirement.requirementId !== 'R4')
 mkdirSync(join(TEMP, 'state/views'), { recursive: true })
 writeFileSync(join(TEMP, 'state/views/coverage.json'), JSON.stringify(projection, null, 2))
 cpSync(join(ROOT, 'state/views/index.json'), join(TEMP, 'state/views/index.json'))
@@ -185,7 +191,7 @@ try {
   await page.goto(url, { waitUntil: 'domcontentloaded' })
   await page.waitForSelector('.ps-reqrow', { timeout: 20000 })
   const rows = page.locator('.ps-reqrow')
-  for (const [index, reqId] of ['R1', 'R2', 'R3'].entries()) {
+  for (const [index, reqId] of ['R1', 'R2', 'R3', 'R4'].entries()) {
     await rows.nth(index).click()
     await page.waitForSelector('.ps-reqeditor', { timeout: 10000 })
     const card = page.locator('.ps-reqeditor')
@@ -215,6 +221,7 @@ try {
 const R1 = observations.R1 ?? {}
 const R2 = observations.R2 ?? {}
 const R3 = observations.R3 ?? {}
+const R4 = observations.R4 ?? {}
 const r1MaterialUnavailable = /material|недоступ|unavailable/i.test(R1.panelEvidence) || /material|недоступ|unavailable/i.test(R1.panelStatus)
 check('state 1 (material gone): panel says material unavailable, not proven', r1MaterialUnavailable,
   `panel status ${JSON.stringify(R1.panelStatus)}, evidence ${JSON.stringify(R1.panelEvidence)}; coverage ${JSON.stringify(R1.coverage)}`)
@@ -224,5 +231,8 @@ check('state 2 (criterion changed): panel shows unverified and the changed crite
 check('state 3 (no build): panel shows unknown build, not an invented hash',
   /unknown|неизвест/i.test(R3.panelEvidence) && !/[0-9a-f]{12}/i.test(R3.panelEvidence.replace(/unknown —[^|]*/gi, '')),
   `panel evidence ${JSON.stringify(R3.panelEvidence)}; coverage ${JSON.stringify(R3.coverage)}`)
+check('PV-AC-2 (projection has no row): the card says not measured, not empty evidence',
+  /not measured/i.test(R4.panelText) && /no row/i.test(R4.panelText),
+  `panel status ${JSON.stringify(R4.panelStatus)}, evidence ${JSON.stringify(R4.panelEvidence)}`)
 check('no page errors in the browser', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '))
 process.exit(summarize(observations))

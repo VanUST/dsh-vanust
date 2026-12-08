@@ -21,7 +21,9 @@
  *   acceptanceOf(record, { workspace, dir, implementerPreset, knownPresets, hash }) -> the
  *   evidence: { id, status, purpose, authorPreset, runBy, source, at, runId, testHashOk, drift,
  *   reasons, blocked }. `reasons` is empty exactly when the case is acceptable, and the FIRST
- *   reason is the most specific fact (see REASON_ORDER).
+ *   reason is the most specific fact (see REASON_ORDER). An absent implementerPreset is read from
+ *   the journal row state/task/<id>.md: a closed task that left the board still names its
+ *   implementer, and no row anywhere stays IMPLEMENTER_UNKNOWN.
  *
  *   A case is acceptable only when ALL of these hold:
  *     - it was not degraded, and it is automated;
@@ -38,7 +40,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { driftFor, testHashState } from './schema.mjs'
 
@@ -73,6 +75,63 @@ export function isAcceptanceCase(record) {
 /** A non-empty string, or null. */
 function text(value) {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
+}
+
+/** The YAML frontmatter block of one journal record, or null. */
+function frontmatterOf(source) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
+  return match === null ? null : match[1]
+}
+
+/** One scalar frontmatter value, unquoted; null when absent. */
+function scalarOf(block, name) {
+  const line = new RegExp('^' + name + ':\\s*(.*)$', 'm').exec(block)
+  return line === null ? null : text(line[1].trim().replace(/^["']|["']$/g, ''))
+}
+
+/**
+ * The preset recorded in the journal row of a task: `state/task/<id>.md`, or the record whose
+ * frontmatter carries this `boardId`.
+ *
+ * A CLOSED TASK CAN LEAVE THE BOARD and keep its journal row; the board is a projection of that
+ * journal, so its row is the second source for the same fact. Only the implementer preset is read
+ * here, and an absent or unreadable row is null: the gate stays fail closed.
+ */
+function journalTaskPreset(workspace, taskId) {
+  const id = text(taskId)
+  if (id === null) return null
+  const dir = join(workspace, 'state', 'task')
+  const sourceOf = (path) => {
+    try {
+      return readFileSync(path, 'utf8')
+    } catch {
+      return null
+    }
+  }
+  const direct = sourceOf(join(dir, id + '.md'))
+  if (direct !== null) {
+    const block = frontmatterOf(direct)
+    if (block !== null) {
+      const preset = scalarOf(block, 'preset')
+      if (preset !== null) return preset
+    }
+  }
+  // The board id is the frontmatter field; the file is named after the journal id (TASK-883).
+  let names
+  try {
+    names = readdirSync(dir)
+  } catch {
+    return null
+  }
+  for (const name of names) {
+    if (!name.endsWith('.md')) continue
+    const source = sourceOf(join(dir, name))
+    if (source === null) continue
+    const block = frontmatterOf(source)
+    if (block === null || scalarOf(block, 'boardId') !== id) continue
+    return scalarOf(block, 'preset')
+  }
+  return null
 }
 
 /**
@@ -185,7 +244,12 @@ export function acceptanceOf(record, options = {}) {
   const workspace = text(options.workspace) ?? process.cwd()
   const dir = text(options.dir) ?? join(workspace, 'docs', 'cases')
   const hashOptions = typeof options.hash === 'function' ? { hash: options.hash } : {}
-  const implementerPreset = text(options?.implementerPreset)
+  const ownTask = typeof record.linkedTaskId === 'string' && record.linkedTaskId !== '' ? record.linkedTaskId : null
+  const expectedTaskId = text(options?.taskId) ?? ownTask
+  // THE BOARD ROW FIRST, THE JOURNAL ROW SECOND. A caller that names the preset wins; otherwise a
+  // task that left the board still names its implementer in state/task/<id>.md. No row anywhere is
+  // still IMPLEMENTER_UNKNOWN (fail closed).
+  const implementerPreset = text(options?.implementerPreset) ?? journalTaskPreset(workspace, expectedTaskId)
   const known = new Set((Array.isArray(options?.knownPresets) ? options.knownPresets : KNOWN_PRESETS).map((value) => String(value)))
   const lastVerified = record.lastVerified !== null && typeof record.lastVerified === 'object' ? record.lastVerified : null
   const runBy = lastVerified?.runBy !== null && typeof lastVerified?.runBy === 'object' ? lastVerified.runBy : null
@@ -194,8 +258,6 @@ export function acceptanceOf(record, options = {}) {
   const hashes = testHashState(record, workspace, hashOptions)
   const drift = driftFor(record, workspace, hashOptions)
   const claimedRunner = lastVerified !== null && lastVerified.source === 'runner'
-  const ownTask = typeof record.linkedTaskId === 'string' && record.linkedTaskId !== '' ? record.linkedTaskId : null
-  const expectedTaskId = text(options?.taskId) ?? ownTask
   const artifact = claimedRunner ? artifactMismatch(record, dir, lastVerified, expectedTaskId) : null
   const surfaceCount = Array.isArray(record.surfaceFiles) ? record.surfaceFiles.filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.path === 'string' && entry.path !== '').length : 0
   const found = new Set()
@@ -352,13 +414,16 @@ export function gateRows(rows, options = {}) {
   const dir = text(options.dir) ?? join(workspace, 'docs', 'cases')
   const taskId = text(options.taskId) ?? undefined
   const id = text(options.id) ?? undefined
-  const implementerPreset = text(options.implementerPreset)
-  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, caseAuthorOnly: options.caseAuthorOnly === true, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
   const rowsById = new Map()
   for (const row of rows) {
     const rowId = row.record === undefined ? row.id : row.record.id
     if (rowId !== undefined) rowsById.set(rowId, row)
   }
+  // A case-only question names its task inside the case record; that id is the journal fallback
+  // when the board no longer holds the row.
+  const askedTaskId = taskId ?? (id === undefined ? undefined : rowsById.get(id)?.record?.linkedTaskId)
+  const implementerPreset = text(options.implementerPreset) ?? journalTaskPreset(workspace, askedTaskId)
+  const base = { workspace, dir, implementerPreset, knownPresets: options.knownPresets, caseAuthorOnly: options.caseAuthorOnly === true, ...(taskId === undefined ? {} : { taskId }), ...(options.requireRealismSignoff === true ? { requireRealismSignoff: true } : {}) }
   const blockers = []
   const evidence = []
   const errors = []
@@ -447,6 +512,6 @@ export function gateRows(rows, options = {}) {
   if (id !== undefined && !asked) {
     blockers.push({ id, status: 'missing', reason: 'CASE_MISSING', reasons: ['CASE_MISSING'], linkedTaskId: taskId ?? null })
   }
-  return { ok: blockers.length === 0 && errors.length === 0, blockers, evidence, errors }
+  return { ok: blockers.length === 0 && errors.length === 0, blockers, evidence, errors, ...(implementerPreset === null ? {} : { implementerPreset }) }
 }
 
