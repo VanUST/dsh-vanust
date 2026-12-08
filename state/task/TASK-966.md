@@ -2,10 +2,10 @@
 id: TASK-966
 kind: task
 title: "Переупаковать панель, запушить и подготовить перезапуск :3080"
-status: active
-revision: 3
+status: done
+revision: 6
 createdAt: 2026-12-08T13:42:51.678Z
-updatedAt: 2026-12-08T13:42:54.191Z
+updatedAt: 2026-12-08T13:54:54.595Z
 acceptance:
   - text: "Панель переупакована (0.1.107), check-portability exit 0; коммит и пуш, remote HEAD совпадает."
     done: false
@@ -20,15 +20,11 @@ nonScope: ["Не перезапускать и не останавливать :
 owner:
   kind: agent
   label: DEVOPS
-  sessionId: 0be38a63-e126-4a54-854e-9f7e02097563
 preset: devops
+resultEvidence: ["pack-plugin panel 0.1.106→0.1.107, tarball sha256 9843fe09…; check-portability exit 0 (22/22)", "Коммит e9a2f6297d392f3f7d59f136c9a57e24038c10d4 (40 файлов), push exit 0, ls-remote main = e9a2f62", "kit-update --apply exit 0 (backup 20261208-164356); --check --json drift null; профиль ~/.npm/dsh/profiles/web/package.json → cc-dsh-project-state-panel-0.1.107.tgz, module 0.1.107, client.js sha256 c59b0b8c = исходнику", "Сервер не тронут: pid 1506639, старт 7 дек 15:34:58, curl 401; DSH_LOADED_PLUGINS = panel 0.1.105, analysis 0.1.48, project-state 0.1.54; kit-update server.pids = []"]
+resultSummary: "Перезапуск подготовлен: панель 0.1.107 переупакована и установлена, коммит e9a2f62 запушен (remote совпадает), kit-update --apply и --check без расхождений, профиль ссылается на 0.1.107. Живой :3080 не тронут (pid 1506639, старые модули panel 0.1.105). Команды перезапуска переданы владельцу."
 role: DEVOPS
 scope: [plugins/project-state-panel/, docs/cases/, docs/analysis/]
-sessions:
-  - sessionId: 0be38a63-e126-4a54-854e-9f7e02097563
-    label: DEVOPS
-    role: DEVOPS
-    status: active
 ---
 
 Подготовить перезапуск :3080: переупаковать панель (0.1.106 → 0.1.107, check-portability зелёный), закоммитить и запушить работу (правка вёрстки, кейсы, драйверы, запись анализа, state/), выполнить node scripts/kit-update.mjs --apply --no-tools --keep-model-config и --check --json (без расхождений), подтвердить, что установленный профиль ссылается на 0.1.107. В отчёте — точные команды остановки и запуска сервера на :3080 (как запущен pid 1506639). Сервер не перезапускать.

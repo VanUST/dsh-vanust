@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-owner-view",
-  "rev": 58,
+  "rev": 60,
   "status": "ready",
   "createdAt": "2026-12-06T17:52:33.356Z",
-  "updatedAt": "2026-12-08T13:42:49.333Z",
+  "updatedAt": "2026-12-08T13:54:50.898Z",
   "updatedBy": "agent",
   "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
   "human": {
@@ -726,6 +726,18 @@
           "role": "DEVOPS",
           "at": "2026-12-08T13:42:49.333Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxer5yn5-9uczin",
+          "role": "DOCS",
+          "at": "2026-12-08T13:46:21.880Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxergve0-hqh4qy",
+          "role": "DEVOPS",
+          "at": "2026-12-08T13:54:50.898Z",
+          "evidence": []
         }
       ]
     },
@@ -853,22 +865,6 @@
   "pendingImpacts": [],
   "fingerprint": "bf370ae42d965b7de1aecc25afa1fa0c6a67c530ab813057a596ee805b30af39",
   "history": [
-    {
-      "revision": 9,
-      "at": "2026-12-06T18:22:48.018Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc616l8-qkq67k -> R-3"
-    },
-    {
-      "revision": 10,
-      "at": "2026-12-06T18:24:06.036Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc67a17-6a9s25 -> R-3"
-    },
     {
       "revision": 11,
       "at": "2026-12-06T18:26:00.737Z",
@@ -1252,6 +1248,22 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxer1en6-l9ta3s -> R-3"
+    },
+    {
+      "revision": 59,
+      "at": "2026-12-08T13:46:21.880Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxer5yn5-9uczin -> R-3"
+    },
+    {
+      "revision": 60,
+      "at": "2026-12-08T13:54:50.898Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxergve0-hqh4qy -> R-3"
     }
   ]
 }

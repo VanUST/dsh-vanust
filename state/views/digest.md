@@ -2,12 +2,12 @@
 
 GENERATED — DO NOT EDIT.
 
-REQ 351 · TASK 936 · TEST 246 · event 7871
+REQ 351 · TASK 939 · TEST 246 · event 7890
 
 ## Gaps
 
 - REQ without TASK: 146 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
-- TASK without reqId: 589
+- TASK without reqId: 591
 - TEST without reqId: 52
 
 ## Open requirements (5)
@@ -18,9 +18,9 @@ REQ 351 · TASK 936 · TEST 246 · event 7871
 - REQ-114 proposed: Секрет не печатается, а отказы названы.
 - REQ-225 proposed: Владелец видит, что закрытая задача опирается на измеренное поведение продукта через его публичную п
 
-## Open work (13)
+## Open work (14)
 
-- TASK-966 active: Переупаковать панель, запушить и подготовить перезапуск :3080
+- TASK-969 active: Проверить бюджет промптов и запушить правку знания о состоянии
 - TASK-337 review: Independent acceptance case: devops role and the one-live-deployment lane
 - TASK-930 review: Сверить весь путь владельца с тем, чего записи не описывают
 - TASK-931 review: Проверить незаявленный путь: вернуться к принятому результату без старого чата
@@ -33,4 +33,5 @@ REQ 351 · TASK 936 · TEST 246 · event 7871
 - TASK-954 review: Пакетное закрытие: свой прогон своей задаче, чужой — нет
 - TASK-957 review: Починить фикстуру драйвера R-5 и перемерить кейс
 - TASK-965 review: Проверить исправление обрезки панели независимо
+- TASK-967 review: Дать пресетам с доступом к состоянию знание о плагине состояния
 

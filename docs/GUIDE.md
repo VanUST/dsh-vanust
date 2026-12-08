@@ -157,6 +157,18 @@ A page whose truth expires in a week does not belong in `docs/`. A plan the owne
 programme's source — `PLAN.md` — is a registered domain document, not a runtime record; the
 current state of the work lives in `state/views/`, not in the page.
 
+### 2.4 Плагин состояния
+
+`plugins/project-state/` (`@cc/dsh-project-state`) — владелец журнала, сущностей и проекций `state/`: сущности REQ/DECISION/TASK/TEST в `state/req|decision|task|test/<ID>.md`, журнал `state/events.jsonl` (append-only, с replay), `state/plan.yaml`, проекции `state/views/` с хешами `.hashes.json`, `snapshot()` и `verify()`; `state/clarity.ndjson` дописывает запись анализа. Модельных инструментов он не регистрирует: его единственная команда — `/state`, через неё ручная правка владельца из панели доходит до ядра (`origin: human`). Проекции не правят руками: `verify()` называет правку `view_modified`, а `regenerateViews()` перезаписывает файл.
+
+**Кто ещё пишет состояние.** Запись анализа `docs/analysis/<initiative>.json` владеет требованиями, решениями и принятым доказательством; таскборд `plugins/taskboard/` — исполнением в журнале `.dsh/taskboard.events.ndjson` (`.dsh/taskboard.json` — производный экспорт); библиотека кейсов `plugins/test-cases/` — измерениями в `docs/cases/` (прогоны — `docs/cases/runs/`); реестр `docs/INDEX.md` — живыми документами, а его проекция — `state/views/docs.json`.
+
+**Проекции и для чего они.** `index.json` — машинный контракт панели и её первого экрана: счётчики, строки REQ/TASK/TEST со стабильными полями, `debt` и `drift`. `counters.json` — бейдж в заголовке сессии. `plan.json` — машинный план экрана Plan; `plan.md` и `state/plan.yaml` — его человеческая копия и копия для первого сообщения сессии. `coverage.json` — покрытие требования: состояние, кейс, причина, последний прогон. `cases.json` — индекс кейсов, `docs.json` — реестр документов. `board.md`, `digest.md`, `snapshot.md`, `traceability.md` и `map/REQ-*.mmd` — человеческие проекции доски, сводки и трассировки.
+
+**Что читает панель и что пишут службы.** Панель `project-state-panel` читает `state/views/index.json` (требования, доска, тесты), `plan.json` (Plan), `coverage.json` и `docs.json`, сущности `state/task|test/*.md` при открытии карточки и записи `docs/analysis/*.json`. Пишет она только через команды: статус задачи — `/taskboard owner-status` (строкой владеет таскборд), требование — `/analysis upsert` с ревизией записи, поля TASK/TEST — `/state` с проверкой ревизии. `state-feed` вставляет сообщение первого уровня (digest, план, последний snapshot) в корневую сессию, поэтому пересказ состояния в промпте не нужен.
+
+**Что читать перед работой.** Перед правкой требования, задачи или доказательства: `state/views/index.json` — что существует; `state/views/coverage.json` — чем требование доказано и на какой сборке; `state/views/plan.json` или `plan.md` — что делать дальше; `docs/INDEX.md` — какие документы живые. Границы и контракты — в `docs/ARCHITECTURE.md`, слова — в `docs/TERMINOLOGY.md`.
+
 ## 3. Tools the harness gives an agent
 
 The tool list is per preset (§4); the families are:
