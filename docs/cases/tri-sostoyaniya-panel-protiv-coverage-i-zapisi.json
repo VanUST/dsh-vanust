@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "id": "tri-sostoyaniya-panel-protiv-coverage-i-zapisi",
+  "title": "tri-sostoyaniya-panel-protiv-coverage-i-zapisi",
+  "requirement": "R-1/R-2: панель показывает доказательство требования из coverage.json; для трёх состояний — недоступный материал прогона, изменённый критерий (потеря действующего покрытия), отсутствие сведений о сборке — панель и чтение без клиента должны говорить то же, что запись, и не выдавать «доказано» без основания.",
+  "kind": "scenario",
+  "status": "failing",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-three-states-coverage.mjs",
+  "runCommand": "node docs/cases/drivers/pv-three-states-coverage.mjs",
+  "human": {
+    "what": "Сверить панель и чтение без клиента на трёх состояниях доказательства.",
+    "why": "Владелец не должен видеть «доказано», когда материал прогона недоступен или покрытие потеряно.",
+    "status": "измерено: состояние 1 расходится (дефект), состояния 2 и 3 совпадают",
+    "fromYou": "«карточка показывает доказательство из coverage.json; правка критериев сохраняет id и возвращает unverified»"
+  },
+  "steps": [
+    "Собрать копию в /tmp: запись state-proof с R1/R2/R3, три кейса, coverage.json реальной проекцией; у case-1/run-1 удалить run.json; у case-3 убрать build.",
+    "Открыть панель на текущем client.js, по очереди раскрыть R1/R2/R3 и прочитать статус, критерии и блок Evidence.",
+    "Прочитать coverage.json и запись для тех же требований; отдельно вызвать runVerdictOf для case-1/run-1.",
+    "Сравнить три состояния: панель / coverage.json+запись / совпадает ли с ожиданием."
+  ],
+  "expected": "Три состояния, ожидаемое и фактическое. (1) У принятого прогона удалён файл вывода docs/cases/runs/case-1/run-1/run.json: ожидается «материал недоступен», не «доказано»; фактически панель показывает proven (status proven, evidence «proven · case case-1», run state passing, fingerprint aaaa…), coverage.json — state verified / runState passed, запись — R1 proven с evidence run-1; ни один из трёх путей не говорит, что материал недоступен. Библиотека кейсов на том же прогоне отвечает RUN_ARTIFACT_MISSING. (2) Критерий R2 изменён после прогона (R2-AC-NEW против покрытого R2-AC-OLD): ожидается unverified и потеря покрытия; фактически панель — status unverified, критерий not covered; coverage.json — state verified (состояние кейса) с covered=false для R2-AC-NEW; запись — R2 unverified. Совпадает по состоянию требования; старая строка доказательства всё ещё называет кейс proven. (3) У прогона нет сведений о сборке: ожидается «сборка неизвестна/не измерена»; фактически панель — «unknown — the projection recorded no build fingerprint», coverage.json — fingerprint unknown, запись — evidence run-3 без build. Совпадает. Итог: состояние 1 — расхождение (дефект), состояния 2 и 3 совпадают. Кейс красный на текущей сборке, зелёного нет.",
+  "fixture": "Копия в /tmp: запись state-proof с R1/R2/R3, три кейса case-1/2/3, у case-1/run-1 удалён run.json, у case-3 нет build; state/views/coverage.json собран реальной проекцией collectCoverage/coverageProjection, index.json скопирован. Панель — текущий client.js на статической странице с подставными workspaceFiles.",
+  "tags": [
+    "panel",
+    "coverage",
+    "evidence",
+    "three-states",
+    "R-1",
+    "R-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "7179165bd2ec14221afe09e70a9a54ff43cafc0980b921f69139f7c5476219f9"
+    },
+    {
+      "path": "plugins/project-state/",
+      "sha256": "13e355caf345b6141b61e7419065b916438f55792238975cc2f42804c6402f32"
+    }
+  ],
+  "linkedTaskId": "task-mxeq0sjs-z2dmpk",
+  "criterionId": "PV-AC-1",
+  "coveredCriterionIds": [
+    "PV-AC-1",
+    "PV-AC-3",
+    "PV-AC-4"
+  ],
+  "reqId": "R-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "c7ef194584862cdf6913db035cb98d19e206c1f9c9e7ced00207d0b6336d215d",
+  "failsWhen": "У принятого прогона недоступен файл вывода, но панель и чтение без клиента (coverage.json и запись) продолжают показывать «доказано» и нигде не говорят «материал недоступен».",
+  "trigger": "Открыть карточку требования R1, у принятого прогона которого удалён файл вывода; затем R2 с изменённым критерием и R3 без сведений о сборке; сравнить с coverage.json и записью.",
+  "oracle": "docs/analysis/panel-owner-view.json R-1 (карточка показывает доказательство из coverage.json, PV-AC-1) и R-2 (правка критериев сохраняет id и возвращает unverified, PV-AC-3/PV-AC-4); state/views/coverage.json (состояние кейса, runState, fingerprint, covered criteria) и запись анализа (статус требования и evidence). Ожидание: недоступный материал — «материал недоступен», изменённый критерий — unverified и потеря покрытия, отсутствие сборки — build unknown. Библиотека кейсов — дверь, которая знает о пропавшем файле вывода (RUN_ARTIFACT_MISSING).",
+  "realism": "Рабочее состояние реальной панели: владелец открывает карточку требования и читает доказательство; параллельно то же состояние читается без клиента — проекцией coverage.json и записью анализа. Материал прогона удалён на копии (как при недоступном файле вывода), критерий изменён в записи, у прогона нет build. Продукт — текущий client.js 70212fca…, живой :3080 не используется; state/ рабочего пространства не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-08T13:45:00.000Z",
+  "checks": [
+    {
+      "name": "все 4 проверки прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 4
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 2,
+  "createdAt": "2026-12-08T13:17:53.304Z",
+  "updatedAt": "2026-12-08T13:18:02.650Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T13:18:02.650Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxeq5i2y-n04tr-1",
+      "at": "2026-12-08T13:18:02.639Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxeq0sjs-z2dmpk"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2159,
+      "commandSha256": "4f087182a2c31bc92b621d27a2f7a3ce4e455959155b76aba3a04ed67341366e",
+      "testHash": "c7ef194584862cdf6913db035cb98d19e206c1f9c9e7ced00207d0b6336d215d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "7179165bd2ec14221afe09e70a9a54ff43cafc0980b921f69139f7c5476219f9"
+        },
+        {
+          "path": "plugins/project-state/",
+          "sha256": "13e355caf345b6141b61e7419065b916438f55792238975cc2f42804c6402f32"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "3de6d0b8ac9668c101df41672e48b74e561bc683",
+      "dirty": true,
+      "stdout": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxeq5i2y-n04tr-1/stdout.log",
+      "stderr": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxeq5i2y-n04tr-1/stderr.log",
+      "summary": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxeq5i2y-n04tr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 3,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "PV-AC-1",
+        "PV-AC-3",
+        "PV-AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 4 проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 4,
+          "pass": false,
+          "reason": "3 is not >= 4"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxeq5i2y-n04tr-1/state-R1.png",
+          "sha256": "d36c33071bd4fad13b4e9aafb4555e850b9457f92b474fea1e13212086a441f6",
+          "bytes": 83821
+        },
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxeq5i2y-n04tr-1/state-R2.png",
+          "sha256": "eeb5550eae6194604a3e3458f61ec54bfebf0e3faa722df33b4aa0d6eeaf2ddd",
+          "bytes": 89326
+        },
+        {
+          "path": "docs/cases/runs/tri-sostoyaniya-panel-protiv-coverage-i-zapisi/mxeq5i2y-n04tr-1/state-R3.png",
+          "sha256": "ea9083503c0685fa48d4a4ba63887b523ab3ffbac65853202f01794ac18b3743",
+          "bytes": 95071
+        }
+      ]
+    }
+  ],
+  "lastVerified": null
+}

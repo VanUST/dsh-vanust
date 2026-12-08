@@ -2,12 +2,12 @@
 
 GENERATED — DO NOT EDIT.
 
-REQ 351 · TASK 928 · TEST 243 · event 7803
+REQ 351 · TASK 936 · TEST 246 · event 7871
 
 ## Gaps
 
 - REQ without TASK: 146 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
-- TASK without reqId: 586
+- TASK without reqId: 589
 - TEST without reqId: 52
 
 ## Open requirements (5)
@@ -18,9 +18,9 @@ REQ 351 · TASK 928 · TEST 243 · event 7803
 - REQ-114 proposed: Секрет не печатается, а отказы названы.
 - REQ-225 proposed: Владелец видит, что закрытая задача опирается на измеренное поведение продукта через его публичную п
 
-## Open work (12)
+## Open work (13)
 
-- TASK-958 active: Переупаковать плагины и запушить дерево
+- TASK-966 active: Переупаковать панель, запушить и подготовить перезапуск :3080
 - TASK-337 review: Independent acceptance case: devops role and the one-live-deployment lane
 - TASK-930 review: Сверить весь путь владельца с тем, чего записи не описывают
 - TASK-931 review: Проверить незаявленный путь: вернуться к принятому результату без старого чата
@@ -32,4 +32,5 @@ REQ 351 · TASK 928 · TEST 243 · event 7803
 - TASK-952 review: Сверить исполнение исходного HARNESS-REVIEW, а не только пилота панели
 - TASK-954 review: Пакетное закрытие: свой прогон своей задаче, чужой — нет
 - TASK-957 review: Починить фикстуру драйвера R-5 и перемерить кейс
+- TASK-965 review: Проверить исправление обрезки панели независимо
 

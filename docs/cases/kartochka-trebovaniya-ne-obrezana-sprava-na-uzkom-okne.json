@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne",
+  "title": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne",
+  "requirement": "Владелец видит карточку требования и весь её текст целиком: на узком окне строки переносятся, правый край не обрезан и горизонтальной прокрутки нет.",
+  "kind": "regression",
+  "status": "superseded",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel/client.js, поэтому драйвер замера (стенд с настоящим client.js и React, /tmp/ux-layout/proof.mjs) не может получить путь в репозитории под docs/cases/drivers и закрепиться как testPath.",
+  "human": {
+    "what": "Карточка требования и её текст остаются внутри панели на узком окне: строки переносятся, правый край не срезан.",
+    "why": "Владелец видел обрезанный справа текст карточек и не мог прочитать его: горизонтальной прокрутки не было.",
+    "status": "Замерено в браузере на текущем client.js: до исправления 90 px за край на 1280×1084 и 220 px на 1150×867, после — 0.",
+    "fromYou": "Снимок 1437×1084: текст карточек требований обрезан по правому краю, горизонтальной прокрутки нет."
+  },
+  "steps": [
+    "Открыть панель Project state на текущем client.js в браузере, режим Requirements, окно 1280×1084; раскрыть требование REQ-015 (40-я карточка списка) — редактор открывается под карточкой.",
+    "Замерить в браузере: rect.right карточки .ps-reqrow против правого края .ps-main (минус padding и полоса прокрутки), и scrollWidth/clientWidth у .ps-main.",
+    "Повторить на 1499×1126 и на 1150×867 — это окно 1437×1084 при масштабе экрана 125%.",
+    "Сравнить с путём до исправления: тот же замер на client.js из git HEAD (sha256 70212fca…)."
+  ],
+  "expected": "Карточка и её текст внутри правого края колонки: right карточки равен правому краю, scrollWidth ≤ clientWidth у .ps-main, строки «Why: …» и «Text and weight …» переносятся (2 строки на 1280). До исправления те же замеры давали 90 px за край на 1280×1084 и 220 px на 1150×867, а строки оставались в одну строку.",
+  "tags": [
+    "panel",
+    "layout",
+    "requirements",
+    "width"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "eee603befbc1e6971b3c28a7cd6e87801fdc54f3f849dce4c400fde6813c173b"
+    }
+  ],
+  "linkedTaskId": "task-mxeq6zaz-45zhk2",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 2,
+  "createdAt": "2026-12-08T13:31:20.489Z",
+  "updatedAt": "2026-12-08T13:35:25.445Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T13:35:25.445Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer",
+      "reason": "Старая строка — documented-only, автор ux; тестер не может перевести её в automated (AUTHOR_ONLY). Независимый automated-кейс kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer несёт то же требование R-3/PX-AC-2, тот же драйвер и привязан к той же задаче исправления."
+    }
+  ],
+  "evidence": {},
+  "supersededBy": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer",
+  "supersedeReason": "Старая строка — documented-only, автор ux; тестер не может перевести её в automated (AUTHOR_ONLY). Независимый automated-кейс kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer несёт то же требование R-3/PX-AC-2, тот же драйвер и привязан к той же задаче исправления."
+}

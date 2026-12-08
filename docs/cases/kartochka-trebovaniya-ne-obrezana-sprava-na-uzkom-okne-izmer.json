@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "id": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer",
+  "title": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmerenie",
+  "requirement": "Владелец видит карточку требования и весь её текст целиком: на узком окне строки переносятся, правый край не обрезан и горизонтальной прокрутки нет.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-requirement-card-width.mjs",
+  "runCommand": "node docs/cases/drivers/pv-requirement-card-width.mjs",
+  "human": {
+    "what": "Карточка требования и её текст остаются внутри панели на узком окне: строки переносятся, правый край не срезан.",
+    "why": "Владелец видел обрезанный справа текст карточек и не мог прочитать его: горизонтальной прокрутки не было.",
+    "status": "измерено: старый client.js HEAD 70212fca — 90 px на 1280 и 220 px на 1150; текущий c59b0b8c — 0",
+    "fromYou": "Снимок 1437×1084: текст карточек требований обрезан по правому краю, горизонтальной прокрутки нет."
+  },
+  "steps": [
+    "Открыть стенд панели на текущем client.js в настоящем Chromium, режим Requirements.",
+    "Для каждого окна 1437×1084, 1150×867 (dpr 1.25), 1499×1126, 1280×1084 раскрыть каждую карточку по очереди и замерить right карточки против правого края .ps-main, scrollWidth/clientWidth у .ps-main и перенос строк .ps-meta.",
+    "Сравнить с тем же замером на client.js из git HEAD (sha256 70212fca…), подставленном вместо текущего.",
+    "Убедиться, что на текущем 0 карточек за краем и 0 горизонтальной прокрутки, на старом — 90 px на 1280 и 220 px на 1150."
+  ],
+  "expected": "Карточка и её текст внутри правого края колонки: right карточки равен правому краю, scrollWidth ≤ clientWidth у .ps-main; строки «Why: …» и «Text and weight …» переносятся. На текущем client.js (sha256 c59b0b8c…) все четыре состояния — 1437×1084, 1150×867 (125% от 1437×1084), 1499×1126, 1280×1084 — дают 0 карточек за краем и 0 горизонтальной прокрутки. На старом client.js из git HEAD (sha256 70212fca…) те же замеры дают 90 px за край на 1280×1084 (4 карточки из 43) и 220 px на 1150×867 (6 из 43), строки остаются в одну строку. Exit 0 на текущем.",
+  "fixture": "Статическая страница с настоящим client.js и React на state/views и docs/analysis рабочего пространства; четыре окна: 1437×1084, 1150×867 при dpr 1.25, 1499×1126, 1280×1084; каждая карточка открывается по очереди.",
+  "tags": [
+    "panel",
+    "layout",
+    "requirements",
+    "width",
+    "PX-AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "eee603befbc1e6971b3c28a7cd6e87801fdc54f3f849dce4c400fde6813c173b"
+    }
+  ],
+  "linkedTaskId": "task-mxeq6zaz-45zhk2",
+  "criterionId": "PX-AC-2",
+  "coveredCriterionIds": [
+    "PX-AC-2"
+  ],
+  "reqId": "R-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "ea4a8bb1442082244c56f9401c218e680d4b5d4f5dae54c62e8e835ba5619481",
+  "failsWhen": "Строки метаданных карточки требования не переносятся, и карточка с её текстом выходит за правый край главной колонки на узком окне.",
+  "trigger": "Открыть каждую карточку требования на 1280×1084 и 1150×867 при 125% масштабе на настоящем client.js и замерить правый край карточки и горизонтальную прокрутку.",
+  "oracle": "docs/analysis/panel-owner-view.json R-3 / PX-AC-2 («на 1499×1126 и 1280 px ни одно поле не обрезано и список не перекрыт») и снимок владельца 1437×1084; ожидание — 0 карточек за краем и 0 горизонтальной прокрутки на 1437, 1150, 1499 и 1280. Старый client.js из git HEAD — именованный неверный продукт для красного.",
+  "realism": "Владелец открыл панель на 1437×1084 при масштабе 125% (CSS 1150×867) и увидел обрезанный справа текст; текущая правка — `.ps-reqeditor .ps-meta { white-space: normal; overflow-wrap: anywhere; }`. Стенд поднимает настоящий client.js, реальные React и state/views; живой :3080 не перезапускается.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-08T13:40:00.000Z",
+  "checks": [
+    {
+      "name": "ни одной карточки за краем",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 5,
+  "createdAt": "2026-12-08T13:35:19.205Z",
+  "updatedAt": "2026-12-08T13:38:02.004Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T13:36:42.681Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T13:36:42.681Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmerenie",
+        "requirement": "Владелец видит карточку требования и весь её текст целиком: на узком окне строки переносятся, правый край не обрезан и горизонтальной прокрутки нет.",
+        "expected": "Карточка и её текст внутри правого края колонки: right карточки равен правому краю, scrollWidth ≤ clientWidth у .ps-main; строки «Why: …» и «Text and weight …» переносятся. На текущем client.js (sha256 c59b0b8c…) все четыре состояния — 1437×1084, 1150×867 (125% от 1437×1084), 1499×1126, 1280×1084 — дают 0 карточек за краем и 0 горизонтальной прокрутки. На старом client.js из git HEAD (sha256 70212fca…) те же замеры дают 90 px за край на 1280×1084 (4 карточки из 43) и 220 px на 1150×867 (6 из 43), строки остаются в одну строку. Exit 0 на текущем.",
+        "steps": [
+          "Открыть стенд панели на текущем client.js в настоящем Chromium, режим Requirements.",
+          "Для каждого окна 1437×1084, 1150×867 (dpr 1.25), 1499×1126, 1280×1084 раскрыть каждую карточку по очереди и замерить right карточки против правого края .ps-main, scrollWidth/clientWidth у .ps-main и перенос строк .ps-meta.",
+          "Сравнить с тем же замером на client.js из git HEAD (sha256 70212fca…), подставленном вместо текущего.",
+          "Убедиться, что на текущем 0 карточек за краем и 0 горизонтальной прокрутки, на старом — 90 px на 1280 и 220 px на 1150."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-requirement-card-width.mjs",
+        "runCommand": "node docs/cases/drivers/pv-requirement-card-width.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "драйвер завершился успешно",
+            "metric": "exitCode",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "ни одной карточки за краем",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxeq6zaz-45zhk2"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-08T13:37:26.894Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-08T13:38:02.004Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxeqsvll-hl570-1",
+      "at": "2026-12-08T13:36:42.671Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxeq6zaz-45zhk2"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 31605,
+      "commandSha256": "f61696c4162a75a4ca5b65cb801d8b65b3d98aefa99da87a4a97808d20c5f6d8",
+      "testHash": "ea4a8bb1442082244c56f9401c218e680d4b5d4f5dae54c62e8e835ba5619481",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "7179165bd2ec14221afe09e70a9a54ff43cafc0980b921f69139f7c5476219f9"
+        }
+      ],
+      "cwd": "/tmp/old-panel",
+      "cwdRelative": "../../../tmp/old-panel",
+      "head": "9ae45de1059dd303244ce8bba9aca9c6cef1ede8",
+      "dirty": false,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 6,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер завершился успешно",
+          "metric": "exitCode",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"exitCode\""
+        },
+        {
+          "name": "ни одной карточки за краем",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/1280x1084.png",
+          "sha256": "284d241abcc106bf73c844d2dd5963a5e17350cb3e965331b5f532a99843d87e",
+          "bytes": 118193
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/1499x1126.png",
+          "sha256": "1629f0197f53b48b8f0110ad02447256881c806d6af3f782948a94add161b67c",
+          "bytes": 204614
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/owner-1437x1084-at-125pct.png",
+          "sha256": "376f01fae513871bb5b3e064e013eb38eca19d95ec500dcec1c38d645f9e1dc3",
+          "bytes": 155906
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/owner-1437x1084.png",
+          "sha256": "db022246a18a9fa7690dd97345e776e28ecfe42c49786cc4a3c69c51bec7221b",
+          "bytes": 162122
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqsvll-hl570-1/proof.json",
+          "sha256": "e83b4fb06efd92c7482a901817f9ba57c7434e068723d36c09dc1ad9368a4d19",
+          "bytes": 51812
+        }
+      ]
+    },
+    {
+      "runId": "mxeqtu67-q267r-1",
+      "at": "2026-12-08T13:37:26.886Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxeq6zaz-45zhk2"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 31012,
+      "commandSha256": "f61696c4162a75a4ca5b65cb801d8b65b3d98aefa99da87a4a97808d20c5f6d8",
+      "testHash": "ea4a8bb1442082244c56f9401c218e680d4b5d4f5dae54c62e8e835ba5619481",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "7179165bd2ec14221afe09e70a9a54ff43cafc0980b921f69139f7c5476219f9"
+        }
+      ],
+      "cwd": "/tmp/old-panel",
+      "cwdRelative": "../../../tmp/old-panel",
+      "head": "9ae45de1059dd303244ce8bba9aca9c6cef1ede8",
+      "dirty": false,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 6,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ни одной карточки за краем",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/1280x1084.png",
+          "sha256": "284d241abcc106bf73c844d2dd5963a5e17350cb3e965331b5f532a99843d87e",
+          "bytes": 118193
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/1499x1126.png",
+          "sha256": "1629f0197f53b48b8f0110ad02447256881c806d6af3f782948a94add161b67c",
+          "bytes": 204614
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/owner-1437x1084-at-125pct.png",
+          "sha256": "376f01fae513871bb5b3e064e013eb38eca19d95ec500dcec1c38d645f9e1dc3",
+          "bytes": 155906
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/owner-1437x1084.png",
+          "sha256": "db022246a18a9fa7690dd97345e776e28ecfe42c49786cc4a3c69c51bec7221b",
+          "bytes": 162122
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxeqtu67-q267r-1/proof.json",
+          "sha256": "151e0617af7f4b4566cb58cb3661e6cadf2f6733c86523ea13434e315c2386f2",
+          "bytes": 51812
+        }
+      ]
+    },
+    {
+      "runId": "mxequl7a-e7qv5-1",
+      "at": "2026-12-08T13:38:01.997Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxeq6zaz-45zhk2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 31083,
+      "commandSha256": "f61696c4162a75a4ca5b65cb801d8b65b3d98aefa99da87a4a97808d20c5f6d8",
+      "testHash": "ea4a8bb1442082244c56f9401c218e680d4b5d4f5dae54c62e8e835ba5619481",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "eee603befbc1e6971b3c28a7cd6e87801fdc54f3f849dce4c400fde6813c173b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "3de6d0b8ac9668c101df41672e48b74e561bc683",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной карточки за краем",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/1280x1084.png",
+          "sha256": "9579eb12bdbbacc90964730dce5d145bcdb46384bc8ec6969b20d5b4b8e8b4f8",
+          "bytes": 132758
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/1499x1126.png",
+          "sha256": "1629f0197f53b48b8f0110ad02447256881c806d6af3f782948a94add161b67c",
+          "bytes": 204614
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/owner-1437x1084-at-125pct.png",
+          "sha256": "7240c7869258dfc37c4fd1425717603ddf898a32f28f0e25c9008fbb60e300b7",
+          "bytes": 157747
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/owner-1437x1084.png",
+          "sha256": "db022246a18a9fa7690dd97345e776e28ecfe42c49786cc4a3c69c51bec7221b",
+          "bytes": 162122
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-ne-obrezana-sprava-na-uzkom-okne-izmer/mxequl7a-e7qv5-1/proof.json",
+          "sha256": "2db11dfb25d12e2cdc9cb2f731dda812d080cd813a96b7c9c3af4564686b3e60",
+          "bytes": 47407
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-08T13:37:26.894Z",
+    "runId": "mxeqtu67-q267r-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-requirement-card-width.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-panel",
+    "head": "9ae45de1059dd303244ce8bba9aca9c6cef1ede8",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxeq6zaz-45zhk2"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-08T13:38:02.004Z",
+    "command": "node docs/cases/drivers/pv-requirement-card-width.mjs",
+    "exitCode": 0,
+    "runId": "mxequl7a-e7qv5-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxeq6zaz-45zhk2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

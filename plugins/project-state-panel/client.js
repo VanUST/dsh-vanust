@@ -1442,6 +1442,12 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
 .ps-reqeditor .ps-sec { margin: 12px 0 0; min-width: 0; }
 .ps-reqeditor .ps-sec h3 { margin: 0 0 6px; font-size: 13px; }
 .ps-reqeditor .ps-sec h4 { margin: 8px 0 4px; font-size: 12px; color: var(--ps-muted); }
+/* THE OPEN REQUIREMENT WRAPS ITS METADATA, like the rail and the plan body before it. .ps-meta
+   is nowrap by default for short labels; in this editor the same class carries whole sentences
+   ("Why: …", "Text and weight …", "One save: …"). Nowrap gave the open row an 845px-wide
+   min-content, so the list column could not shrink: on a narrower panel the card and its text
+   ran past the right edge and .ps-main's overflow-x: hidden cut them with no scrollbar. */
+.ps-reqeditor .ps-meta { white-space: normal; overflow-wrap: anywhere; }
 .ps-autogrow { width: 100%; min-height: 72px; max-height: 320px; resize: vertical; overflow: auto; }
 .ps-criteria-edit { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ps-criterion-edit { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) max-content; gap: 6px; align-items: center; min-width: 0; }
