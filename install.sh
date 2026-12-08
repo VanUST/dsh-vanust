@@ -126,7 +126,8 @@ node "${KIT_DIR}/scripts/kit-update.mjs" --tailnet-row --home "${DSH_HOME}" --pr
 echo "   installing the kit plugins (see plugins/inventory.json)..."
 (
   cd "${DSH_HOME}/profiles/web"
-  corepack pnpm@${PNPM_VERSION} add "${KIT_DIR}"/plugins/*.tgz
+  corepack pnpm@${PNPM_VERSION} add "${KIT_DIR}"/plugins/*.tgz \
+    $(node -e "try{const s=require(process.argv[1]);process.stdout.write(s.join(' '))}catch(e){}" "${KIT_DIR}/profile/external-plugins.json")
 )
 
 # 5. The operating procedure, installed so a machine without the kit checked out can still

@@ -175,7 +175,10 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host '   installing the kit plugins (see plugins\inventory.json)...'
 Push-Location $profileDir
 try {
-  corepack pnpm@$PNPM_VERSION add (Get-ChildItem (Join-Path $KIT_DIR 'plugins\*.tgz') | ForEach-Object { $_.FullName })
+  $pkgs = @(Get-ChildItem (Join-Path $KIT_DIR 'plugins\*.tgz') | ForEach-Object { $_.FullName })
+  $extFile = Join-Path $KIT_DIR 'profile\external-plugins.json'
+  if (Test-Path $extFile) { $pkgs += @(Get-Content $extFile -Raw | ConvertFrom-Json) }
+  corepack pnpm@$PNPM_VERSION add @pkgs
   Assert-Step 'corepack pnpm add (kit plugins)'
 } finally {
   Pop-Location

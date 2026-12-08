@@ -856,7 +856,11 @@ cd ~/dsh-kit
 
 `install.sh` / `install.ps1` are idempotent: Node check → pinned `npm i -g
 @deepseek-ai/dsh@0.2.2-rc.5` → profile files under `$DSH_HOME/profiles/web` → every
-`plugins/*.tgz` installed into that profile → `$DSH_HOME/DEPLOYMENT.md`.
+`plugins/*.tgz` plus the pinned specs in `profile/external-plugins.json` installed into that
+profile → `$DSH_HOME/DEPLOYMENT.md`. Convergence (`kit-update.mjs --apply`, which the launcher
+runs before every boot) installs the same set and rewrites `dsh.profile.bundles` from the kit's
+list plus the external plugins that declare a bundle, so a plugin added to that file survives
+every update and one removed from it is dropped from the profile.
 
 Every MANDATORY step in that list is followed by an exit-code check, because Windows
 PowerShell does not treat a native program's non-zero exit code as an error: a failed

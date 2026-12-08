@@ -547,7 +547,7 @@ function inventoryKit(kit, profile) {
  * without a version bump, and a hash catches that where a version number does
  * not. `unrecorded` covers the first run, where nothing is known to be applied.
  */
-function computeDrift({ items, state, profile, home }) {
+function computeDrift({ items, state, profile, home, kit }) {
   // The recorded rules hash was a single string in the version that shipped one rules
   // file; a state written by that version cannot vouch for `DEPLOYMENT.md` (indexing a
   // string yields nothing), so it counts as drift and the next apply rewrites it.
@@ -570,9 +570,17 @@ function computeDrift({ items, state, profile, home }) {
 
   const profileJson = readJson(join(home, 'profiles', profile, 'package.json'))
   const installedPlugins = Object.keys(profileJson?.dependencies ?? {})
+  // External npm plugins are part of the composition too: a missing one is drift, or an
+  // apply with nothing else to do would leave the machine quietly short of a plugin.
+  const externalMissing = externalPluginSpecs(kit)
+    .map(externalName)
+    .filter((name) => name && !installedPlugins.includes(name))
 
-  if (profileFiles.length === 0 && plugins.length === 0 && !rules) return null
-  return { reason: 'kit-changed', profileFiles, plugins, rules, installedPlugins }
+  const bundlesNow = profileJson?.dsh?.profile?.bundles ?? []
+  const bundlesDiffer = JSON.stringify(bundlesNow) !== JSON.stringify(expectedBundles(kit, join(home, 'profiles', profile)))
+  if (profileFiles.length === 0 && plugins.length === 0 && !rules && externalMissing.length === 0 && !bundlesDiffer) return null
+  const onlyComposition = profileFiles.length === 0 && plugins.length === 0 && !rules
+  return { reason: onlyComposition ? 'external-plugins' : 'kit-changed', profileFiles, plugins, rules, installedPlugins, externalMissing, bundles: bundlesDiffer }
 }
 
 /**
@@ -787,6 +795,44 @@ function installedPluginNames(profileJson) {
   return Object.keys(profileJson?.dependencies ?? {})
 }
 
+/** External npm plugins kept beside the kit tarballs; see profile/external-plugins.json. */
+function externalPluginSpecs(kit) {
+  if (!kit) return []
+  const file = join(kit, 'profile', 'external-plugins.json')
+  if (!existsSync(file)) return []
+  const specs = readJson(file)
+  if (!Array.isArray(specs)) throw new Error(file + ' must be a JSON array of package specs')
+  return specs.filter((s) => typeof s === 'string' && s.trim() !== '')
+}
+
+/** Package name of an npm spec: pkg@1.2.3 or @scope/pkg@1.2.3. */
+function externalName(spec) {
+  const at = spec.lastIndexOf('@')
+  return at > 0 ? spec.slice(0, at) : spec
+}
+
+/** Bundle entries the profile must carry: the kit's own list plus external plugins that declare one. */
+function expectedBundles(kit, profileDir) {
+  const base = readJson(join(kit, 'profile', 'package.json'))?.dsh?.profile?.bundles ?? []
+  const external = externalPluginSpecs(kit)
+    .map(externalName)
+    .filter((name) => Boolean(readJson(join(profileDir, 'node_modules', name, 'package.json'))?.dsh?.bundle?.patch))
+  return [...new Set([...base, ...external])]
+}
+
+/** Write the expected bundle list into the profile manifest; true when it changed. */
+function reconcileBundles(kit, profileDir) {
+  const file = join(profileDir, 'package.json')
+  const pkg = readJson(file)
+  if (!pkg) return false
+  const next = expectedBundles(kit, profileDir)
+  const current = pkg.dsh?.profile?.bundles ?? []
+  if (JSON.stringify(current) === JSON.stringify(next)) return false
+  pkg.dsh = { ...pkg.dsh, profile: { ...pkg.dsh?.profile, bundles: next } }
+  writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
+  return true
+}
+
 /**
  * Install the kit's plugin tarballs into the profile with the pinned pnpm.
  *
@@ -799,7 +845,7 @@ function installedPluginNames(profileJson) {
  * bytes against the tarball, because this is exactly the kind of failure that
  * passes quietly.
  */
-function installPlugins({ items, home, profile }) {
+function installPlugins({ items, home, profile, kit }) {
   if (items.length === 0) return { installed: [], skipped: true }
   const profileDir = join(home, 'profiles', profile)
   mkdirSync(profileDir, { recursive: true })
@@ -818,7 +864,8 @@ function installPlugins({ items, home, profile }) {
   }
   runToolVisible('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir })
 
-  const ok = runToolVisible('corepack', [...pnpm, 'add', ...items.map((p) => p.src)], { cwd: profileDir })
+  const external = externalPluginSpecs(kit)
+  const ok = runToolVisible('corepack', [...pnpm, 'add', ...items.map((p) => p.src), ...external], { cwd: profileDir })
   return { installed: items.map((p) => p.id), ok }
 }
 
@@ -1473,7 +1520,7 @@ async function main(argv) {
   const state = readJson(statePath(home))
   const items = inventoryKit(kit, opts.profile)
   const repo = describeRepository(kit, state)
-  const drift = computeDrift({ items, state, profile: opts.profile, home })
+  const drift = computeDrift({ items, state, profile: opts.profile, home, kit })
 
   if (repo.git) {
     log('kit.repository', {
@@ -1494,6 +1541,8 @@ async function main(argv) {
     if (drift.profileFiles.length) plan.push({ action: 'write-profile-files', items: drift.profileFiles })
     if (drift.plugins.length) plan.push({ action: 'install-plugins', items: drift.plugins })
     if (drift.rules) plan.push({ action: 'write-rules', items: items.rules.map((i) => i.id) })
+    if (drift.externalMissing?.length) plan.push({ action: 'install-external-plugins', items: drift.externalMissing })
+    if (drift.bundles) plan.push({ action: 'reconcile-bundles' })
   }
   const installedHarness = installedHarnessVersion()
   if (harnessPin && installedHarness !== harnessPin) {
@@ -1622,16 +1671,21 @@ async function main(argv) {
   }
   // A plugin renamed inside a tarball leaves its old package behind; install
   // every kit tarball whenever the installed set does not match the kit set.
-  const installedNames = new Set(installedPluginNames(readJson(join(home, 'profiles', opts.profile, 'package.json'))))
+  const externalSpecs = externalPluginSpecs(opts.kit ?? KIT_DEFAULT)
+  const externalNames = new Set(externalSpecs.map(externalName).filter(Boolean))
+  const installedAll = new Set(installedPluginNames(readJson(join(home, 'profiles', opts.profile, 'package.json'))))
+  const installedNames = new Set([...installedAll].filter((n) => !externalNames.has(n)))
   const kitNames = new Set(items.plugins.map((p) => p.package).filter(Boolean))
-  const setMismatch = [...kitNames].some((n) => !installedNames.has(n)) || [...installedNames].some((n) => !kitNames.has(n))
+  const externalMissing = externalSpecs.some((s) => !installedAll.has(externalName(s)))
+  const setMismatch = externalMissing || [...kitNames].some((n) => !installedNames.has(n)) || [...installedNames].some((n) => !kitNames.has(n))
   const toInstall = setMismatch || stalePkgs.size > 0 ? items.plugins : []
 
   if (toInstall.length) {
-    const result = installPlugins({ items: toInstall, home, profile: opts.profile })
+    const result = installPlugins({ items: toInstall, home, profile: opts.profile, kit: opts.kit ?? KIT_DEFAULT })
     applied.push('install-plugins')
     log('plugins.installed', { items: result.installed, ok: result.ok })
     if (!result.ok) throw new Error('plugin install failed; see pnpm output above')
+    if (reconcileBundles(opts.kit ?? KIT_DEFAULT, join(home, 'profiles', opts.profile))) applied.push('reconcile-bundles')
     const findings = verifyInstalledBytes({ items: toInstall, home, profile: opts.profile })
     if (findings.length) {
       for (const finding of findings) warn(`installed bytes differ from the kit tarball — ${finding}`)

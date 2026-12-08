@@ -4,6 +4,12 @@ Portable setup for **DeepSeek Harness (dsh)** plus the 29 plugins this
 deployment needs beyond upstream, across all your machines (2× Linux, 1× Windows).
 `plugins/inventory.json` is the single source of truth for the set:
 
+Four plugins come from npm beside the tarballs, pinned in
+[`profile/external-plugins.json`](profile/external-plugins.json) and installed by the same
+convergence: `dshmarket` (plugin market), `dsh-better-sidebar` (right sidebar workbench),
+`dsh-context` (context and cost insight), `cc-safety-net` (pre-execution command guard, beside
+the kit's own `tools.guard`).
+
 ## Start here
 
 | you want to… | read |
