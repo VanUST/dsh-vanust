@@ -668,15 +668,6 @@ its own `ptc` preset (`id: ptc`, order 2) for experiments; it is untouched. Meas
 disposable second server and fresh sessions, or on a new chat, never by flipping a preset that
 existing sessions resume into without knowing the prefix cost.
 
-**Skills that grow — `@cc/dsh-skill-evolve` (in the profile, nothing to start).** Writes
-`<name>/SKILL.md` under `$DSH_HOME/skills`, which the harness's own `skill-filesystem`
-provider already scans and hot-reloads. Skills written this way appear in a running
-session's catalog without a restart. Keep the previous body in `.history/`, retreat to
-`.archive/` for `skill_forget`, and never overwrite a hand-authored skill unless
-`replace: true` is passed on purpose. Because the library is plain files, making it shared
-between machines is `git init` in that directory — that is the "collective" half of
-SkillClaw without a server.
-
 **A description is a context budget, not documentation.** `MAX_DESCRIPTION` is 250
 characters: the harness renders one description line per skill into the catalog that sits in
 EVERY agent's system prefix on every request, so a paragraph there is paid by every role and

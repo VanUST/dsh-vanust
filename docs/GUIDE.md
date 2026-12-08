@@ -177,8 +177,8 @@ The tool list is per preset (§4); the families are:
   skeleton: symbols with line ranges, first-line docstrings — use it before reading a big file),
   `working_directory`, `job_*` (background jobs), `read_image`.
 - **Web**: `web_search`, `web_fetch` (resources only where the preset allows).
-- **Skills**: `skill` loads a `SKILL.md` procedure; `skill_inventory`/`skill_grow`/`skill_evolve`
-  manage the machine-wide library. A skill is a procedure, not a fact: facts live in the tree.
+- **Skills**: `skill` loads a `SKILL.md` procedure from the project library under
+  `.agents/skills/`. A skill is a procedure, not a fact: facts live in the tree.
 - **Taskboard**: `task_create`/`task_update`/`task_get`/`task_list`/`task_note`/`task_link`/
   `task_close`/`task_cancel`/`task_pause`/`task_resume`/`task_stop`, and `task_batch` for a set of
   operations in one step — the ledger of work in flight (§6).
@@ -583,8 +583,8 @@ lane. The proposals above are the missing half: context, mount, and the duplicat
   defect (name the production change it catches) and pass on the current tree.
 - **A case**: see §7.2; record one behaviour per case, prove it red on the wrong product, link it to
   the implementing task.
-- **A skill**: `skill_evolve` with the exact steps, the failure it prevents and the session evidence;
-  `skill_inventory` first so the library does not grow a duplicate.
+- **A skill**: write `.agents/skills/<name>/SKILL.md` with a name and a one-line description,
+  and commit it with the project; the catalog re-reads it without a restart.
 
 ## 12. Fresh machine, upgrade, rollback
 

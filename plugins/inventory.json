@@ -177,15 +177,6 @@
       "mounted": true
     },
     {
-      "id": "skill-evolve",
-      "package": "@cc/dsh-skill-evolve",
-      "tarballPrefix": "cc-dsh-skill-evolve",
-      "provenance": "in-repo",
-      "source": "plugins/skill-evolve",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": true
-    },
-    {
       "id": "research-first",
       "package": "@cc/dsh-research-first",
       "tarballPrefix": "cc-dsh-research-first",

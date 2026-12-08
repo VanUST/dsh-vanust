@@ -13,7 +13,7 @@ third-party components it contains or depends on:
   **`@cc/dsh-diagrams`**, **`@cc/dsh-godot-mcp`**, **`@cc/dsh-skills`**,
   **`@cc/dsh-flash-guard`**, **`@cc/dsh-proof-guard`**, **`@cc/dsh-taskboard`**,
   **`@cc/dsh-orchestrator`**, **`@cc/dsh-papers`**,
-  **`@cc/dsh-rtk`**, **`@cc/dsh-skill-evolve`** and **`@cc/dsh-research-first`** — this deployment's own
+  **`@cc/dsh-rtk`** and **`@cc/dsh-research-first`** — this deployment's own
   packages, under this repository's `LICENSE` (MIT), except where a skill body is
   adapted from an upstream project:
   - `ponytail` is adapted from
@@ -54,11 +54,6 @@ third-party components it contains or depends on:
   `@cc/dsh-outline` as the parser behind the `outline` tool; not redistributed here. Its
   tree-sitter WebAssembly grammars are committed inside that package, so the tool parses
   locally and fetches nothing at run time.
-
-- **SkillClaw** — no SkillClaw code is installed or redistributed.
-  `@cc/dsh-skill-evolve` is this repository's own implementation of the skill
-  evolution and dedupe behaviour that SkillClaw (https://github.com/AMAP-ML/SkillClaw)
-  motivated, and it writes the same `SKILL.md` format SkillClaw's library uses.
 
 The harness itself (`@deepseek-ai/dsh`) is installed separately with npm. The
 runtime dependencies its bundles pull in (for example `node-pty`, `ws` and

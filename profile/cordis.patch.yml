@@ -569,10 +569,6 @@
               - read
               - research_waive
               - skill
-              - skill_evolve
-              - skill_forget
-              - skill_grow
-              - skill_inventory
               - task_batch
               - task_cancel
               - task_close
@@ -1063,17 +1059,6 @@
 - insert:
     - id: read-once
       name: '@cc/dsh-read-once'
-
-# ── skill-evolve: the skill library grows instead of rotting ────────────────
-# The harness already discovers `<name>/SKILL.md` under $DSH_HOME/skills and
-# re-reads a body on every load, so the missing half is discipline, not plumbing:
-# write with a validated name and size, keep the previous body, refuse to
-# overwrite a human's skill, and find the duplicates. That is SkillClaw's useful
-# half without its proxy, its Python, or a second process. The model proposes the
-# procedure; these tools enforce the rules.
-- insert:
-    - id: skill-evolve
-      name: '@cc/dsh-skill-evolve'
 
 # ── replace the subagent catalog with the taskboard ────────────────────────
 # The taskboard's header cell reuses the `subagent-catalog` id; the shipped
