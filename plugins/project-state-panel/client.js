@@ -91,6 +91,26 @@ window.__ModuleLoader__.load({
       return String(left.id).localeCompare(String(right.id))
     }
 
+    /**
+     * THE ROW THE OWNER JUST CHANGED KEEPS ITS PLACE. Sorting by relevance puts a closed task at
+     * the bottom of the board, so the row jumped thousands of pixels and every row between moved
+     * while the request was still in flight. A pinned id is put back at the index it had on the
+     * previous paint; the pin ends on the next deliberate action (another sort, view or filter,
+     * or a fresh panel), when the board is free to settle into its own order.
+     */
+    function pinOrder(sorted, pinnedIds, previous) {
+      if (pinnedIds === null || pinnedIds === undefined || pinnedIds.size === 0) return sorted
+      const list = sorted.slice()
+      for (const id of pinnedIds) {
+        const at = list.findIndex((row) => row.id === id)
+        const was = previous.get(id)
+        if (at === -1 || was === undefined || was === at) continue
+        const moved = list.splice(at, 1)
+        list.splice(Math.min(was, list.length), 0, moved[0])
+      }
+      return list
+    }
+
     /** A copy, sorted: the callers pass projection rows and must never see them reordered. */
     function sortTasks(rows, sort) {
       const list = Array.isArray(rows) ? rows.slice() : []
@@ -987,6 +1007,12 @@ window.__ModuleLoader__.load({
 .ps-notice.ok { border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); color: var(--ps-ok-ink); }
 .ps-notice.bad { border-color: color-mix(in srgb, var(--ps-bad) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); color: var(--ps-bad); }
 .ps-notice code { font-weight: 700; }
+/* A RESULT IS ANNOUNCED OVER THE PAGE, NOT INSERTED INTO IT. The status notice and the
+   "Reloading the projections…" line used to be laid out in the header stack: every row of the
+   board moved down while the panel was answering, which the owner read as the list jumping.
+   Both are fixed-position toasts now, so the rows keep their place. */
+.ps-toast { position: fixed; right: 16px; bottom: 16px; z-index: 30; max-width: min(520px, calc(100vw - 340px)); margin: 0; box-shadow: 0 8px 24px color-mix(in srgb, var(--ps-ink) 18%, transparent); }
+.ps-refreshtoast { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 29; width: auto; border: 1px solid var(--ps-line); border-radius: 8px; background: var(--ps-surface-2); box-shadow: 0 8px 24px color-mix(in srgb, var(--ps-ink) 14%, transparent); }
 .ps-card .t { font-size: 12.4px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 .ps-card .m { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 5px; }
 .ps-card .none { color: var(--ps-muted); font-size: 11px; }
@@ -3227,7 +3253,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         ))),
       )
     }
-    function BoardMode({ data, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, hideChores, onHideChores }) {
+    function BoardMode({ data, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores }) {
+      // The order of the previous paint, so a row whose status just changed can be kept in it.
+      const orderRef = useRef(new Map())
       // A FILTER MATCHES EVERY LINKED REQUIREMENT, not just `reqId`: a batch task carries
       // `reqIds` and used to disappear from a board filtered by one of them.
       const scoped = data.index.tasks.filter((task) => filter === null || requirementIdsOf(task, data.entities.get(task.id)?.frontmatter).includes(filter))
@@ -3241,7 +3269,8 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const choreCount = scoped.filter((task) => isChoreTask(task, data.entities.get(task.id)?.frontmatter)).length
       const visible = hideChores === true ? scoped.filter((task) => !isChoreTask(task, data.entities.get(task.id)?.frontmatter)) : scoped
       const allHidden = hideChores === true && visible.length === 0 && scoped.length > 0
-      const rows = sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById)), sort)
+      const rows = pinOrder(sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById)), sort), statusPinned, orderRef.current)
+      orderRef.current = new Map(rows.map((row, index) => [row.id, index]))
       const kicker = view === 'list' ? 'Task list' : 'Task board'
       return h('div', null,
         h('p', { className: 'ps-kicker' }, filter === null ? kicker : `${kicker} · filtered by ${filter}`),
@@ -4848,6 +4877,18 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const [viewsBusy, setViewsBusy] = useState(false)
       const [viewsNote, setViewsNote] = useState(null)
       const [statusBusy, setStatusBusy] = useState(null)
+      // THE ROWS THE OWNER CHANGED, pinned where they were drawn: the board must not re-sort a
+      // row out from under the cursor while the request runs. A new sort, view, filter or a
+      // fresh panel drops the pins and lets the board settle into its own order.
+      const [statusPinned, setStatusPinned] = useState(null)
+      const pinRow = useCallback((taskId) => {
+        setStatusPinned((previous) => {
+          const next = new Set(previous === null ? [] : previous)
+          next.add(taskId)
+          return next
+        })
+      }, [])
+      const unpinRows = useCallback(() => setStatusPinned(null), [])
       useEffect(() => {
         // A REFUSAL STAYS. An error that erased itself after nine seconds left the owner with
         // one unannounced flash ("no revision" reached nobody); it now stays until the next
@@ -4885,6 +4926,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                 + (lag > 0 ? ', ' + lag + ' journal event' + (lag === 1 ? '' : 's') + ' behind' : ', up to date') + when
             setViewsNote({ text, title: Array.isArray(payload.files) ? payload.files.join(', ') : '' })
             setStatusNotice({ tone: 'ok', code: null, message: text })
+            // THE OWNER ASKED FOR THIS: the pins that held changed rows in place are dropped
+            // and the fresh projections decide the order, so a closed task finally moves.
+            unpinRows()
             // ONE RE-READ: index.json, the requirement mirror the other screens link to.
             // tab is the open one (their effect is keyed on the same token and the tab).
             setReloadToken((value) => value + 1)
@@ -4895,7 +4939,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
             setStatusNotice({ tone: 'bad', code: 'views_refresh_failed', message: errorText(error) })
           },
         )
-      }, [remote, sessionId])
+      }, [remote, sessionId, unpinRows])
 
       const changeStatus = useCallback((taskId, status, reason = '') => {
         if (typeof sessionId !== 'string' || sessionId === '') return
@@ -4904,6 +4948,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         // data object carries the new one, and the command's round trip (board write, TASK
         // mirror, projections) is long enough for "nothing changed" to be what the owner sees.
         // The write is confirmed below; a refusal restores the previous status.
+        pinRow(taskId)
         setData((previous) => applyTaskStatus(previous, taskId, status))
         setStatusBusy(taskId)
         setStatusNotice(null)
@@ -4915,25 +4960,26 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                 setData((previous) => applyTaskStatus(previous, taskId, before))
               }
               setStatusNotice({ tone: 'bad', code: result.code, message: result.message ?? 'the status change was refused' })
-              // A stale revision means the board moved under the panel: re-read it so the next
-              // attempt carries the revision it needs.
-              if (result.code === 'stale') setReloadToken((value) => value + 1)
+              // A stale revision stays a refusal: the next attempt reads the TASK and the board
+              // row again before it writes, so the panel heals on the next click instead of
+              // re-reading the projections behind the owner's back.
               return
             }
             // The board answered with the row it wrote and the command mirrored it before
             // answering; keep the optimistic value (the controlled select must not flicker) and
-            // settle the row from that reply. NO FULL RE-READ FOR ONE STATUS: a reload replaced
-            // the whole workspace object, so 484 rows went through React again and the 221 KB
-            // index was fetched a second time for a revision the reply already carried
-            // (REQ-306). Only a terminal status changes OTHER rows - the board stops the linked
-            // children - so only then is the projection re-read.
+            // settle the row from that reply. NO RE-READ AT ALL while the panel is open: the
+            // reply carries the row, and a reload would re-sort the list under the owner's
+            // cursor for a status it already shows. Movement and fresh projections belong to
+            // the Refresh views button or to the next open of the panel.
             const written = result.payload !== null && typeof result.payload === 'object' ? result.payload.task ?? null : null
             setData((previous) => applyTaskStatus(previous, taskId, status, written))
-            setStatusNotice({ tone: 'ok', code: null, message: `${taskId} is now ${status}; the state journal records the change` })
+            // NO AUTOMATIC CONFIRMATION. The row itself is the answer: the select shows the new
+            // value and the row stays where it was. A green notice on every change was the
+            // noise the owner objected to; refusals still speak, because silence there would
+            // hide a status that did not happen.
             if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
               window.dispatchEvent(new CustomEvent(STATE_CHANGED_EVENT))
             }
-            if (status === 'done' || status === 'cancelled') setReloadToken((value) => value + 1)
           },
           (error) => {
             setStatusBusy(null)
@@ -5155,7 +5201,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           h('span', { className: 'ps-spacer' }),
           h('button', { type: 'button', className: 'ps-btn small', onClick: clearFilter, title: 'Show every mode without the requirement filter' }, 'Clear filter'),
         ),
-        data.phase === 'refreshing' ? h('div', { className: 'ps-filterbar' }, h('span', { className: 'ps-loading' }, 'Reloading the projections…')) : null,
+        data.phase === 'refreshing' ? h('div', { className: 'ps-filterbar ps-refreshtoast' }, h('span', { className: 'ps-loading' }, 'Reloading the projections…')) : null,
         !ready && data.phase === 'loading' ? h('div', { className: 'ps-main' }, h('p', { className: 'ps-loading' }, 'Reading state/views/index.json…')) : null,
         data.phase === 'empty' ? h('div', { className: 'ps-main' },
           h(Empty, { title: 'This workspace has no generated projections yet' },
@@ -5210,7 +5256,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           },
             statusNotice === null
               ? null
-              : h('div', { className: `ps-notice ${statusNotice.tone}` },
+              : h('div', { className: `ps-notice ps-toast ${statusNotice.tone}` },
                   statusNotice.code === null || statusNotice.code === undefined ? null : h('code', null, `${statusNotice.code}: `),
                   statusNotice.message,
                 ),
@@ -5272,7 +5318,22 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                     onFilter: setFilter,
                   })
               : mode === 'board'
-                ? h(BoardMode, { data, filter, onOpenTask: openEntity, onClearFilter: clearFilter, view: taskView, sort: taskSort, onView: setTaskView, onSort: setTaskSort, sessionsById, onChangeStatus: changeStatus, statusBusy, hideChores, onHideChores: setHideChores })
+                ? h(BoardMode, {
+                    data,
+                    filter,
+                    onOpenTask: openEntity,
+                    onClearFilter: () => { unpinRows(); clearFilter() },
+                    view: taskView,
+                    sort: taskSort,
+                    onView: (next) => { unpinRows(); setTaskView(next) },
+                    onSort: (next) => { unpinRows(); setTaskSort(next) },
+                    sessionsById,
+                    onChangeStatus: changeStatus,
+                    statusBusy,
+                    statusPinned,
+                    hideChores,
+                    onHideChores: (next) => { unpinRows(); setHideChores(next) },
+                  })
                 : mode === 'map'
                   ? h(MapMode, { remote, sessionId })
                   : mode === 'docs'
@@ -5389,15 +5450,13 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           setCounts({ phase: 'error', message: result.message ?? result.code ?? 'the projections could not be read' })
         }
         tick().catch((error) => { if (!cancelled) setCounts({ phase: 'error', message: errorText(error) }) })
-        const timer = setInterval(() => { tick().catch(() => {}) }, 5000)
-        // The panel just wrote a status: do not make the owner wait for the next poll.
-        const onChanged = () => { tick().catch(() => {}) }
-        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener(STATE_CHANGED_EVENT, onChanged)
+        // ONE READ, NO FEED. The header used to poll counters.json every five seconds and to
+        // re-read it on every state change, so the numbers moved while the owner was reading the
+        // board. The panel is a still window now: the counters come from the read that opened
+        // it and are refreshed by opening the panel again.
         return () => {
           cancelled = true
           controller.abort()
-          clearInterval(timer)
-          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener(STATE_CHANGED_EVENT, onChanged)
         }
       }, [remote, sessionId])
 

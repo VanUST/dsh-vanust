@@ -2,10 +2,10 @@
 id: TASK-954
 kind: task
 title: "Пакетное закрытие: свой прогон своей задаче, чужой — нет"
-status: review
-revision: 11
+status: done
+revision: 12
 createdAt: 2026-12-08T12:27:54.593Z
-updatedAt: 2026-12-08T12:49:38.506Z
+updatedAt: 2026-12-08T15:56:36.799Z
 boardId: task-mxeod23e-nzifi6
 nonScope: ["Не менять продукт, запись анализа, state/ и :3080; не переписывать кейс и драйвер под результат."]
 owner:

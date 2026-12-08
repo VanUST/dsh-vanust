@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli",
+  "title": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli",
+  "requirement": "Владелец закрывает задачу в панели: строка остаётся на своём месте и показывает новый статус, соседние строки не сдвигаются, уведомление не меняет вёрстку, а во время запроса панелью можно пользоваться.",
+  "kind": "regression",
+  "status": "superseded",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel/client.js, поэтому драйвер замера (стенд с настоящим client.js, React и заглушкой /taskboard, /tmp/ux-close/measure.mjs) не может получить путь в репозитории под docs/cases/drivers и закрепиться как testPath.",
+  "human": {
+    "what": "Закрытие задачи не двигает строки и не блокирует панель: строка показывает новый статус на своём месте, уведомление всплывает поверх.",
+    "why": "Владелец видел, как при закрытии список прыгает, сверху появляется уведомление, а работать можно только после ответа.",
+    "status": "Замерено в браузере: строка 146.9 px и верх таблицы 118.9 px до, во время и после; до исправления строка уезжала на 4146.8 px, таблица — на 70 px.",
+    "fromYou": "При закрытии задачи блокируется клиент, строки и их высоты меняются, сверху появляется уведомление."
+  },
+  "steps": [
+    "Открыть панель Project state на текущем client.js в браузере (окно 1437×1084), режим Board, вид List, сортировка Relevance.",
+    "Замерить rect.top и height строки TASK-984 и таблицы; записать значение селекта статуса.",
+    "Выбрать в селекте строки статус done при задержке ответа 1200 мс; через 450, 490 и 530 мс после клика замерить ту же строку, таблицу, наличие уведомления и загрузки.",
+    "Во время запроса навести курсор на соседнюю строку (elementFromPoint + :hover) и кликнуть по ней — должен открыться правый столбец подробностей.",
+    "Дождаться ответа и повторного чтения проекций; замерить строку и таблицу снова.",
+    "Повторить с отказом доски (taskboard: revision_conflict) — статус возвращается к active, вёрстка не сдвигается."
+  ],
+  "expected": "Строка остаётся на top 146.9 px и высоте 86.4 px до, во время и после закрытия, её номер в списке — 0, статус в строке меняется на done; верх таблицы остаётся 118.9 px; уведомление и строка «Reloading…» — вне потока (position: fixed) и строк не сдвигают; соседняя строка наводится и кликается во время запроса; консоль без ошибок. До исправления та же строка уезжала на 4146.8 px во время запроса и на 4216.9 px после (номер 54), верх таблицы сдвигался на 189.1 px от уведомления и строки загрузки.",
+  "tags": [
+    "panel",
+    "board",
+    "status",
+    "layout",
+    "notice"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "a0630892a3579c3c5e461449eeaa8307cbcd9dbe6b692ff1bbcc9b86f80f9f28"
+    }
+  ],
+  "linkedTaskId": "task-mxevzwh3-asrvls",
+  "reqId": "R-1",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 2,
+  "createdAt": "2026-12-08T16:07:47.091Z",
+  "updatedAt": "2026-12-08T16:11:41.636Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T16:11:41.636Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer",
+      "reason": "Старая строка — documented-only, автор ux; тестер не может перевести её в automated (AUTHOR_ONLY). Независимый automated-кейс zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer несёт то же требование, тот же драйвер и привязан к той же задаче task-mxevzwh3-asrvls."
+    }
+  ],
+  "evidence": {},
+  "supersededBy": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer",
+  "supersedeReason": "Старая строка — documented-only, автор ux; тестер не может перевести её в automated (AUTHOR_ONLY). Независимый automated-кейс zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer несёт то же требование, тот же драйвер и привязан к той же задаче task-mxevzwh3-asrvls."
+}

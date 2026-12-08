@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "id": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer",
+  "title": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer",
+  "requirement": "Владелец закрывает задачу в панели: строка остаётся на своём месте и показывает новый статус, соседние строки не сдвигаются, уведомление не меняет вёрстку, а во время запроса панелью можно пользоваться.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-task-close-row-stability.mjs",
+  "runCommand": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+  "human": {
+    "what": "Закрытие задачи не двигает строки и не блокирует панель: строка показывает новый статус на своём месте, уведомление всплывает поверх.",
+    "why": "Владелец видел, как при закрытии список прыгает, сверху появляется уведомление, а работать можно только после ответа.",
+    "status": "измерено: текущая сборка 7/7, прежняя 6932a3a5 — 3/7",
+    "fromYou": "При закрытии задачи блокируется клиент, строки и их высоты меняются, сверху появляется уведомление."
+  },
+  "steps": [
+    "Открыть стенд панели на текущем client.js в Chromium (1437×1084), режим Board, вид List.",
+    "Замерить top/height строки TASK-984, верх таблицы и значение селекта статуса.",
+    "Выбрать done при задержке ответа 1200 мс; через 30/150/400 мс замерить ту же строку, таблицу и номер строки.",
+    "Дождаться ответа, снова замерить строку и таблицу, проверить статус done.",
+    "Во время запроса навести соседнюю строку (elementFromPoint) и кликнуть — открывается правый столбец; проверить навигацию и консоль.",
+    "Повторить на прежнем client.js 6932a3a5… — строка и таблица сдвигаются, статус не done."
+  ],
+  "expected": "На текущей сборке (e10c8e45…): строка TASK-984 остаётся на top 233.3 px (в текущей фикстуре она первая по счёту, index 1) и высоте 86.4 px до, во время (30/150/400 мс) и после ответа 1200 мс; её номер в списке не меняется, статус в строке становится done; верх таблицы остаётся 118.9 px; соседняя строка наводится (elementFromPoint внутри неё) и кликается во время запроса — открывается правый столбец; навигация не заблокирована; консоль и страница без ошибок. На прежней сборке (6932a3a5…): та же строка уезжает с 233.3 на 272.1 px, верх таблицы — с 118.9 на 157.7 px, статус остаётся review, в консоли 404; 3/7, exit 1. До исправления по снимку владельца строка уезжала на 4146.8/4216.9 px (номер 54), таблица — на 189.1 px.",
+  "fixture": "Статический стенд: настоящий client.js (или прежний 6932a3a5… через PANEL), реальные React и state/views, заглушка /taskboard с задержкой 1200 мс; окно 1437×1084, режим Board, вид List; TASK-984.",
+  "tags": [
+    "panel",
+    "board",
+    "status",
+    "layout",
+    "notice"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "a0630892a3579c3c5e461449eeaa8307cbcd9dbe6b692ff1bbcc9b86f80f9f28"
+    }
+  ],
+  "linkedTaskId": "task-mxevzwh3-asrvls",
+  "criterionId": "R-1",
+  "reqId": "R-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "1ca6a425cac7e2f72c2e8a16c018787434054389c4f5d244036b32648be1bf3c",
+  "failsWhen": "При закрытии задачи строка и таблица сдвигаются, статус не меняется на done, или панель блокируется и соседнюю строку нельзя навести и открыть во время запроса.",
+  "trigger": "Выбрать done в селекте строки TASK-984 при задержке ответа доски 1200 мс и замерить строку/таблицу до, во время и после; навести и кликнуть соседнюю строку.",
+  "oracle": "Запись panel-owner-view R-1 (карточка/строка показывает состояние) и снимок владельца: при закрытии задачи строка остаётся на месте, уведомление не сдвигает вёрстку, панель остаётся рабочей. Ожидание — top строки и верх таблицы неизменны до/во время/после, номер строки неизменен, статус done, соседняя строка наводится и кликается. Неверный продукт — прежний client.js 6932a3a5….",
+  "realism": "Владелец закрывает задачу в панели на 1437×1084 и видит, что список прыгает и панель блокируется; правка — в plugins/project-state-panel/client.js. Стенд поднимает настоящий client.js и state/views, задержка ответа доски 1200 мс; живой :3080 не перезапускается.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-08T16:12:00.000Z",
+  "checks": [
+    {
+      "name": "все семь проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 7
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 3,
+  "createdAt": "2026-12-08T16:11:35.504Z",
+  "updatedAt": "2026-12-08T16:12:03.845Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T16:11:52.148Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T16:12:03.845Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxewcxpc-f9bil-1",
+      "at": "2026-12-08T16:11:52.139Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxevzwh3-asrvls"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7152,
+      "commandSha256": "76bcb8614e0160db8e3aaf8ef466ca7c1cd357556a2f09e2cde810018210a504",
+      "testHash": "1ca6a425cac7e2f72c2e8a16c018787434054389c4f5d244036b32648be1bf3c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "3dd3f2958fd68a7c0ed781c80effe6e08c37d3642ae44529da843467c35c40ec"
+        }
+      ],
+      "cwd": "/tmp/old-close",
+      "cwdRelative": "../../../tmp/old-close",
+      "head": "4c668264282ee910e96ae11b5f366e50a4f81204",
+      "dirty": false,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 3,
+        "fail": 4
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все семь проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 7,
+          "pass": false,
+          "reason": "3 is not >= 7"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/close-after.png",
+          "sha256": "82462e2aefa2b9b5fc07f08d840d6654c0451f3817fea210ea2b9e98fb6d0b5f",
+          "bytes": 126579
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/close-before.png",
+          "sha256": "5f1a9bdf4d1f0f90928aaf662797b0543bde1e6fed471b9a899e49c59c0aea21",
+          "bytes": 131779
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/close-during.png",
+          "sha256": "82462e2aefa2b9b5fc07f08d840d6654c0451f3817fea210ea2b9e98fb6d0b5f",
+          "bytes": 126579
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewcxpc-f9bil-1/measure.json",
+          "sha256": "8fe3f8c4526618c671fda21479dfc37c307875c1f687586e31123949e2798eca",
+          "bytes": 19578
+        }
+      ]
+    },
+    {
+      "runId": "mxewd6ud-au1hg-1",
+      "at": "2026-12-08T16:12:03.838Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxevzwh3-asrvls"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7001,
+      "commandSha256": "76bcb8614e0160db8e3aaf8ef466ca7c1cd357556a2f09e2cde810018210a504",
+      "testHash": "1ca6a425cac7e2f72c2e8a16c018787434054389c4f5d244036b32648be1bf3c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a0630892a3579c3c5e461449eeaa8307cbcd9dbe6b692ff1bbcc9b86f80f9f28"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "c5f2d43d9e4e4aaeb2e3a2250e096bbfa59b3961",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все семь проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/close-after.png",
+          "sha256": "261224fbb6ea6c10ad03c5b9b4f75fb59af540d6714b7cf3e2067d31d85ed27b",
+          "bytes": 134389
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/close-before.png",
+          "sha256": "3f5e23deb411949a5c0a8f40121e7f006b34174e5adce28917335248f6ae4cdc",
+          "bytes": 131515
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/close-during.png",
+          "sha256": "d4f32c750f733c1093be360a3eecf17a8d74438d19cfea6fc5f7b328fddb10bc",
+          "bytes": 131357
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-izmer/mxewd6ud-au1hg-1/measure.json",
+          "sha256": "d821220a8c1992957822cc3c13c2b3e6176c0ab0aaef28a8d581db41740ba8f1",
+          "bytes": 20264
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-08T16:11:52.148Z",
+    "runId": "mxewcxpc-f9bil-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-close",
+    "head": "4c668264282ee910e96ae11b5f366e50a4f81204",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxevzwh3-asrvls"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-08T16:12:03.845Z",
+    "command": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+    "exitCode": 0,
+    "runId": "mxewd6ud-au1hg-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxevzwh3-asrvls"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

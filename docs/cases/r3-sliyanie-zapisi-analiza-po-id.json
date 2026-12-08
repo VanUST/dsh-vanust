@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "id": "r3-sliyanie-zapisi-analiza-po-id",
+  "title": "r3-sliyanie-zapisi-analiza-po-id",
+  "requirement": "Запись анализа сливает требования и трассу по id: правка одного требования не требует присылать все и не теряет связи задач; патч одной строки трассы сохраняет остальные; неназванное требование не удаляется молча (только статусом).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/r3-merge-analysis-by-id.mjs",
+  "runCommand": "node docs/cases/drivers/r3-merge-analysis-by-id.mjs",
+  "human": {
+    "what": "Запись анализа сливает требования и трассу по id.",
+    "why": "Оркестратор правит одно требование, не переписывая всю запись и не теряя связи задач.",
+    "status": "измерено: текущая сборка 3/3, копия с заменой массивов — 0/3",
+    "fromYou": "«Правка одного требования не должна требовать присылать все и не должна терять связи задач»"
+  },
+  "steps": [
+    "Скопировать docs/analysis/panel-owner-view.json в /tmp и открыть запись через настоящий plugins/analysis/store.mjs.",
+    "upsert с патчем только R-1 (новый текст); прочитать запись и сверить R-2, остальные требования и taskIds трассы R-2.",
+    "upsert с патчем только строки трассы R-1 (status in_progress); сверить число строк, строку R-2 и taskIds R-1.",
+    "upsert с патчем только R-2 (status withdrawn); сверить, что все требования на месте, R-2 снят статусом, его taskIds сохранены.",
+    "Повторить на копии store с заменой массивов вместо слияния — все три проверки должны упасть."
+  ],
+  "expected": "Три патча на копии docs/analysis/panel-owner-view.json. (1) upsert называет только R-1 с новым текстом: R-2 и остальные требования на месте, текст R-2 не изменён, taskIds трассы R-2 те же, текст R-1 изменён. (2) upsert называет только строку трассы R-1 со статусом in_progress: число строк трассы прежнее, строка R-2 и её taskIds те же, у R-1 taskIds сохранены, статус in_progress. (3) upsert называет только R-2 со статусом withdrawn: все шесть требований на месте, R-2 в статусе withdrawn, taskIds R-2 те же — требование не удалено, а снято статусом. На текущей сборке 3/3, exit 0; на копии с заменой массивов вместо слияния upsert отказывает (upsert:false) и патч не применяется — 0/3, exit 1.",
+  "fixture": "Копия настоящей записи docs/analysis/panel-owner-view.json в /tmp; настоящий plugins/analysis/store.mjs; три upsert с expectedRev и human из записи. Неверный продукт — копия store, где mergePatchByIds возвращает патч без слияния по id.",
+  "tags": [
+    "R-3",
+    "analysis",
+    "merge",
+    "MRG-AC-1",
+    "MRG-AC-3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/",
+      "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+    }
+  ],
+  "linkedTaskId": "task-mxcac9df-rsidqx",
+  "criterionId": "MRG-AC-1",
+  "coveredCriterionIds": [
+    "MRG-AC-1",
+    "MRG-AC-2",
+    "MRG-AC-3"
+  ],
+  "reqId": "R-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "2a7400f359991c7852f0d60ed36cca4872f7f157f970b29b6002823eb2d5f83b",
+  "failsWhen": "Патч, называющий одно требование или одну строку трассы, заменяет массив целиком: остальные требования, строки трассы или связи задач теряются, либо патч отказывает вместо слияния по id.",
+  "trigger": "upsert записи анализа с патчем, называющим только одно требование, затем только одну строку трассы, затем только статус одного требования.",
+  "oracle": "docs/analysis/board-and-panel-extras.json R-3 (rev 12), критерии MRG-AC-1..3: патч одного требования сохраняет остальные и их связи задач; патч одной строки трассы сохраняет остальные строки; неназванное требование не удаляется молча, только статусом. Правило — слияние по id в plugins/analysis/store.mjs; неверный продукт — копия с заменой массивов.",
+  "realism": "Обычная правка записи анализа из панели: оркестратор присылает одно требование или одну строку трассы, а не всю запись. Копия настоящей записи panel-owner-view с шестью требованиями и связями задач; живой :3080 не перезапускается, рабочая запись не меняется.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-08T16:05:00.000Z",
+  "checks": [
+    {
+      "name": "все три проверки прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 3
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 3,
+  "createdAt": "2026-12-08T15:58:45.871Z",
+  "updatedAt": "2026-12-08T15:58:56.215Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T15:58:51.640Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T15:58:56.215Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxevwcuk-y94af-1",
+      "at": "2026-12-08T15:58:51.634Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxcac9df-rsidqx"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 175,
+      "commandSha256": "17eebe2cb6952041b7455d3ca7adc76f5b4280efa341e952919b9a776fcce479",
+      "testHash": "2a7400f359991c7852f0d60ed36cca4872f7f157f970b29b6002823eb2d5f83b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "32ecf3e229929eeec8afbb411640e1efd1a20637f5ff5618b9d70a48ea0c8455"
+        }
+      ],
+      "cwd": "/tmp/old-r3",
+      "cwdRelative": "../../../tmp/old-r3",
+      "head": "6b39cd1a5afd9fce684b60b3861f5abd28b28b77",
+      "dirty": false,
+      "stdout": "docs/cases/runs/r3-sliyanie-zapisi-analiza-po-id/mxevwcuk-y94af-1/stdout.log",
+      "stderr": "docs/cases/runs/r3-sliyanie-zapisi-analiza-po-id/mxevwcuk-y94af-1/stderr.log",
+      "summary": "docs/cases/runs/r3-sliyanie-zapisi-analiza-po-id/mxevwcuk-y94af-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 0,
+        "fail": 3
+      },
+      "coveredCriterionIds": [
+        "MRG-AC-1",
+        "MRG-AC-2",
+        "MRG-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все три проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not >= 3"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxevwgd9-rasd2-1",
+      "at": "2026-12-08T15:58:56.207Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxcac9df-rsidqx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 182,
+      "commandSha256": "17eebe2cb6952041b7455d3ca7adc76f5b4280efa341e952919b9a776fcce479",
+      "testHash": "2a7400f359991c7852f0d60ed36cca4872f7f157f970b29b6002823eb2d5f83b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "240c5cadd5443d385dd8fe8d957162f9972a9af2",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r3-sliyanie-zapisi-analiza-po-id/mxevwgd9-rasd2-1/stdout.log",
+      "stderr": "docs/cases/runs/r3-sliyanie-zapisi-analiza-po-id/mxevwgd9-rasd2-1/stderr.log",
+      "summary": "docs/cases/runs/r3-sliyanie-zapisi-analiza-po-id/mxevwgd9-rasd2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "MRG-AC-1",
+        "MRG-AC-2",
+        "MRG-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все три проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-08T15:58:51.640Z",
+    "runId": "mxevwcuk-y94af-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/r3-merge-analysis-by-id.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-r3",
+    "head": "6b39cd1a5afd9fce684b60b3861f5abd28b28b77",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxcac9df-rsidqx"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-08T15:58:56.215Z",
+    "command": "node docs/cases/drivers/r3-merge-analysis-by-id.mjs",
+    "exitCode": 0,
+    "runId": "mxevwgd9-rasd2-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxcac9df-rsidqx"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

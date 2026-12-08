@@ -2,10 +2,10 @@
 id: TASK-975
 kind: task
 title: "Расширить кейс R-1 до всех критериев и перемерить"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-08T14:40:03.217Z
-updatedAt: 2026-12-08T14:54:05.188Z
+updatedAt: 2026-12-08T15:56:27.827Z
 acceptance:
   - text: "Драйвер кейса покрывает PV-AC-1, PV-AC-2 и PV-AC-5: добавлено состояние «проекция недоступна/неполна — карточка говорит not measured»; CASE_SUMMARY называет все три критерия."
     done: false

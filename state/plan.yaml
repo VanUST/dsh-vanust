@@ -1,17 +1,11 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 8
-initiativesListed: 8
+initiativesWithOpenWork: 6
+initiativesListed: 6
 provenWithoutCapability: 0
 provenWithoutCapabilityListed: 0
 work:
-  - id: "board-and-panel-extras"
-    title: "Доска и панель: задачи других чатов и реестр документов"
-    stage: "ready"
-    confirmed: 2
-    requirements: 3
-    openTasks: []
   - id: "harness-child-wait"
     title: "Ожидание делегированной задачи без опроса доски"
     stage: "ready"
@@ -29,12 +23,6 @@ work:
     stage: "ready"
     confirmed: 1
     requirements: 4
-    openTasks: []
-  - id: "panel-owner-view"
-    title: "Панель состояния: владелец видит, действует ли доказательст…"
-    stage: "ready"
-    confirmed: 5
-    requirements: 6
     openTasks: []
   - id: "panel-performance"
     title: "Панель состояния: первая отрисовка не растёт с длиной истор…"

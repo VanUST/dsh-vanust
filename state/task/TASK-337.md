@@ -2,10 +2,10 @@
 id: TASK-337
 kind: task
 title: "Independent acceptance case: devops role and the one-live-deployment lane"
-status: review
-revision: 11
+status: done
+revision: 12
 createdAt: 2026-11-27T11:09:22.754Z
-updatedAt: 2026-12-07T10:00:00.104Z
+updatedAt: 2026-12-08T16:00:23.112Z
 acceptance:
   - text: "one automated case recorded with source agent (your preset), testPath, runCommand, checks and surfaceFiles"
     done: false

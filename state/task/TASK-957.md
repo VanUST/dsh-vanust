@@ -2,10 +2,10 @@
 id: TASK-957
 kind: task
 title: "Починить фикстуру драйвера R-5 и перемерить кейс"
-status: review
-revision: 7
+status: done
+revision: 8
 createdAt: 2026-12-08T12:49:29.418Z
-updatedAt: 2026-12-08T13:14:26.809Z
+updatedAt: 2026-12-08T15:56:59.151Z
 boardId: task-mxep4t81-ymwg2u
 nonScope: ["Не менять продукт, scripts/check-documentation.mjs, правило устаревания, запись анализа, state/ и :3080; не ослаблять проверку пропавшей зависимости."]
 owner:

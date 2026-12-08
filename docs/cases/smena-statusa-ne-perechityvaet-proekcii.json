@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "smena-statusa-ne-perechityvaet-proekcii",
+  "title": "smena-statusa-ne-perechityvaet-proekcii",
+  "requirement": "Пока панель открыта, она не перечитывает проекции сама: смена статуса меняет только значение в строке, строка и таблица стоят, уведомление не появляется; свежие данные и переезд строки — по кнопке Refresh views или при повторном открытии панели.",
+  "kind": "regression",
+  "status": "superseded",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel/client.js, поэтому драйвер замера (стенд с настоящим client.js, React и заглушкой /taskboard, /tmp/ux-close/static.mjs) не может получить путь в репозитории под docs/cases/drivers и закрепиться как testPath.",
+  "human": {
+    "what": "Окно состояний стоит, пока его не обновят: смена статуса меняет значение в строке, строки не двигаются, уведомление не всплывает; переезд и данные — по Refresh views или при открытии.",
+    "why": "Владельцу мешали полоса обновления и зелёное уведомление после каждой смены статуса.",
+    "status": "Замерено: 0 чтений за 6,5 с и 0 после смены статуса, top/height/индекс строки неизменны; Refresh даёт 3 чтения и переезд 0 → 52.",
+    "fromYou": "После смены статуса появляется полоса обновления, зелёное уведомление сверху, строка пропадает."
+  },
+  "steps": [
+    "Открыть панель Project state в браузере на текущем client.js (окно 1437×1084), режим Board, вид List; выждать 6,5 с без действий и посчитать чтения state/views.",
+    "Сменить статус строки TASK-989 селектом на done (заглушка /taskboard отвечает через 500 мс); через 350 и 1950 мс замерить top/height/индекс строки, верх таблицы, наличие строки «Reloading the projections…» и уведомления.",
+    "Нажать Refresh views; замерить новые чтения state/views и позицию строки.",
+    "Перезагрузить страницу, снова открыть Board и замерить позицию строки."
+  ],
+  "expected": "За 6,5 с простоя — 0 чтений state/views. После смены статуса — 0 новых чтений, значение в строке done, top 146.9 и height 86.4 и индекс 0 не меняются, верх таблицы 118.9 не меняется, строки загрузки и уведомления нет. Refresh views даёт новые чтения (3 → 6) и переезд строки (индекс 0 → 52, top 146.9 → 4002). Повторное открытие показывает строку на том же новом месте. До исправления та же смена статуса давала 3 лишних чтения (3 → 6) и зелёное уведомление «TASK-989 is now done».",
+  "tags": [
+    "panel",
+    "board",
+    "status",
+    "static",
+    "refresh"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "2a13a174d538372bb25d3b0282e2977dd8b0c1b26b7dd12b886f10325b0b544e"
+    }
+  ],
+  "linkedTaskId": "task-mxexg04f-xetqi4",
+  "reqId": "R-1",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 2,
+  "createdAt": "2026-12-08T16:47:43.940Z",
+  "updatedAt": "2026-12-08T16:55:34.261Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T16:55:34.261Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "smena-statusa-ne-perechityvaet-proekcii-izmer",
+      "reason": "Старая строка — documented-only, автор ux; тестер не может перевести её в automated (AUTHOR_ONLY). Независимый automated-кейс smena-statusa-ne-perechityvaet-proekcii-izmer несёт то же требование, тот же драйвер и привязан к task-mxexg04f-xetqi4."
+    }
+  ],
+  "evidence": {},
+  "supersededBy": "smena-statusa-ne-perechityvaet-proekcii-izmer",
+  "supersedeReason": "Старая строка — documented-only, автор ux; тестер не может перевести её в automated (AUTHOR_ONLY). Независимый automated-кейс smena-statusa-ne-perechityvaet-proekcii-izmer несёт то же требование, тот же драйвер и привязан к task-mxexg04f-xetqi4."
+}

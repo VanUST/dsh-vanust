@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "panel-owner-view",
-  "rev": 73,
+  "rev": 74,
   "status": "ready",
   "createdAt": "2026-12-06T17:52:33.356Z",
-  "updatedAt": "2026-12-08T14:59:21.543Z",
+  "updatedAt": "2026-12-08T15:54:28.998Z",
   "updatedBy": "agent",
   "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
   "human": {
-    "fromYou": "1) А",
+    "fromYou": "2) А",
     "status": "в работе",
-    "what": "Основание R-1 и R-6 переведено на раздел OWNER-BRIEF; R-1 доказано.",
-    "why": "Кейс перемерен на текущем дереве, вердикт не переписывается."
+    "what": "R-6 доказано на новой сборке.",
+    "why": "Проверка независимости читает исполнителя из журнала; кейс перемерен."
   },
   "requestedSolution": "Карточка требования получает строку проекции state/views/coverage.json по паре initiative+requirementId и показывает state, последний прогон, runState и причину устаревания. Правка критериев сохраняет id неизменённых строк и выдаёт новый id только новой строке вместо перенумерации AC-1..N.",
   "businessOutcome": {
@@ -282,7 +282,7 @@
         "Изменение за пределами объявленного scope по-прежнему поднимает класс.",
         "При пустом scope отказ называет, что класс не измерить, а не повышает молча."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "Оркестратор закрывает L1-задачи без ручного повышения класса, а чужие правки, сделанные до создания задачи, не меняют оценку.",
       "newRequirementWhy": "R-1..R-5 — про отображение и действия; R-6 — про оценку класса изменения самой задачи, без неё любая L1-задача требует ручного повышения.",
       "tier": "normal",
@@ -308,7 +308,13 @@
           "id": "CLS-AC-3",
           "text": "Пустой scope даёт названный результат, а не молчаливое повышение."
         }
-      ]
+      ],
+      "build": {
+        "kind": "tree",
+        "hash": "31d0afea06afe4e026718278c88d97c7b79cfb2ffd5c4cf09cd7ef95aed88c57"
+      },
+      "provenAt": "2026-12-08T14:17:46.438Z",
+      "criteriaHash": "b8178a8470fe048f604b4ba7ac9f2388043dac070d3f494d8519a18f89ed628c"
     }
   ],
   "architecture": {
@@ -899,13 +905,29 @@
       "componentId": "C-PANEL",
       "contractIds": [],
       "dataIds": [],
-      "status": "in_progress",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxc9sl38-fzk5hd",
           "role": "BACKEND",
           "at": "2026-12-06T20:04:31.555Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mxesach3-x7sq3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "31d0afea06afe4e026718278c88d97c7b79cfb2ffd5c4cf09cd7ef95aed88c57"
+              },
+              "finishedAt": "2026-12-08T14:17:46.438Z",
+              "exitCode": 0,
+              "caseId": "r6-granitsa-klassa-moment-sozdaniya",
+              "coveredCriterionIds": [
+                "CLS-AC-1",
+                "CLS-AC-2",
+                "CLS-AC-3"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mxeq6tmf-kk6fug",
@@ -935,16 +957,8 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "5c9d3d96371d1505b96cc4a1224c6955b2f7d5445beb96a17dd21e5f01693a79",
+  "fingerprint": "6ffd820ad3da08b88ede57ad486a4f555a4578b4e55673f7f9c7ad855cb5059b",
   "history": [
-    {
-      "revision": 24,
-      "at": "2026-12-06T19:35:46.284Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "draft",
-      "summary": "requirements: R-4 added, R-5 added; impacts: 2"
-    },
     {
       "revision": 25,
       "at": "2026-12-06T19:35:50.268Z",
@@ -1336,6 +1350,14 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxetrtzm-w1k8vr -> R-2"
+    },
+    {
+      "revision": 74,
+      "at": "2026-12-08T15:54:28.998Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-6"
     }
   ]
 }

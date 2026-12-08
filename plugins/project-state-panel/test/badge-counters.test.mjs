@@ -1,13 +1,14 @@
 /*
-PROOF: the session header's State badge polls state/views/counters.json, not index.json
-Behavior: PanelTrigger reads state/views/counters.json every five seconds and draws its three
-  numbers (unfinished tasks, active tasks, the evidence debt) from it. When counters.json is absent
-  - a workspace written by an older build - the badge reads index.json ONCE, keeps those numbers
-  and keeps looking for counters.json on later ticks: the index is never read again, and the same
-  numbers are drawn. A counters.json from another schema is "Counts unavailable" with its reason,
-  never a zero and never a crash.
-Fails when: the tick reads index.json on every poll, the fallback repeats after the first read, a
-  broken counters file is drawn as zeros, or the badge stops naming the file it counted from.
+PROOF: the session header's State badge reads its counts ONCE, when the panel is opened
+Behavior: PanelTrigger reads state/views/counters.json once and draws its three numbers
+  (unfinished tasks, active tasks, the evidence debt) from it. When counters.json is absent - a
+  workspace written by an older build - one read of index.json supplies the same numbers and the
+  badge then stays still: there is no timer and no status listener, so opening the panel again is
+  what refreshes them. A counters.json from another schema is "Counts unavailable" with its
+  reason, never a zero and never a crash.
+Fails when: the badge polls counters.json, re-reads the projections on a status event, reads
+  index.json more than once, a broken counters file is drawn as zeros, or the badge stops naming
+  the file it counted from.
 Production path: plugins/project-state-panel/client.js (PanelTrigger, validateCounters,
   badgeCountsOfCounters, badgeCountsOfIndex) over state/views/counters.json written by
   plugins/project-state/lib/views.mjs (countersProjection).
@@ -142,29 +143,22 @@ test('the badge reads counters.json once and never index.json', async () => {
   } finally { stop() }
 })
 
-test('without counters.json the badge reads index.json once and stops polling it', async () => {
+test('without counters.json the badge reads index.json once and then stays still', async () => {
   const { remote, reads } = workspace({ 'state/views/index.json': INDEX })
   const { button, rerender, stop } = await mount(remote)
   try {
+  const expected = 'Requirements that owe proof: 7. Unfinished tasks in this workspace: 3. Active tasks in this workspace: 2. Active subagents in this chat: 0.'
   assert.deepEqual(reads, ['state/views/counters.json', 'state/views/index.json'], 'the fallback did not read the index once: ' + JSON.stringify(reads))
-  assert.equal(button.props['aria-label'],
-    'Requirements that owe proof: 7. Unfinished tasks in this workspace: 3. Active tasks in this workspace: 2. Active subagents in this chat: 0.')
+  assert.equal(button.props['aria-label'], expected)
   assert.match(String(button.props.title), /one read of state\/views\/index\.json/, 'the fallback is not named on hover')
 
-  // TWO MORE TICKS, the way the five-second timer and a status write call them.
-  const onChanged = listeners.get('dsh:project-state-changed')
-  assert.equal(typeof onChanged, 'function', 'the badge listens for a status write')
-  onChanged()
-  await drain()
-  onChanged()
-  await drain()
-  const indexReads = reads.filter((path) => path === 'state/views/index.json')
-  assert.equal(indexReads.length, 1, 'index.json was read again: ' + JSON.stringify(reads))
-  assert.equal(reads.filter((path) => path === 'state/views/counters.json').length, 3, 'later ticks stopped looking for counters.json: ' + JSON.stringify(reads))
-  // The numbers stay on screen while the file is still missing.
+  // NO FEED: the old five-second timer and the status listener are gone, so neither a re-render
+  // nor a status write reads again; the next open of the panel is the refresh.
+  assert.equal(listeners.get('dsh:project-state-changed'), undefined, 'the badge still listens for a status write')
   const after = rerender()
-  assert.equal(after.props['aria-label'],
-    'Requirements that owe proof: 7. Unfinished tasks in this workspace: 3. Active tasks in this workspace: 2. Active subagents in this chat: 0.')
+  await drain()
+  assert.deepEqual(reads, ['state/views/counters.json', 'state/views/index.json'], 'a re-render read the projections again: ' + JSON.stringify(reads))
+  assert.equal(after.props['aria-label'], expected)
   } finally { stop() }
 })
 
@@ -178,10 +172,12 @@ test('a counters.json from another schema is not measured, not zero', async () =
   } finally { stop() }
 })
 
-test('the badge source polls the counters file and reads the index at most once', () => {
+test('the badge source reads once at open: no timer and no status listener', () => {
   const badge = SOURCE.slice(SOURCE.indexOf('function PanelTrigger'), SOURCE.indexOf("apply(ctx)"))
-  assert.match(badge, /readJson\(remote, sessionId, COUNTERS_PATH/, 'the badge does not poll counters.json')
+  assert.equal((badge.match(/readJson\(remote, sessionId, COUNTERS_PATH/g) ?? []).length, 1, 'the badge reads counters.json more than once')
   assert.equal((badge.match(/readJson\(remote, sessionId, INDEX_PATH/g) ?? []).length, 1, 'the badge reads index.json more than once in its own source')
-  assert.match(badge, /legacyAttempted/, 'the one-time fallback is not guarded')
-  assert.match(badge, /5000/, 'the five-second timer is gone')
+  assert.doesNotMatch(badge, /setInterval/, 'the badge still polls on a timer')
+  assert.doesNotMatch(badge, /5000/, 'a five-second timer is back')
+  assert.doesNotMatch(badge, /addEventListener/, 'the badge still listens for status writes')
+  assert.match(badge, /\[remote, sessionId\]/, 'the one read is not keyed to the session')
 })

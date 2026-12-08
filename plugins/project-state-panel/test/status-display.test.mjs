@@ -2,17 +2,20 @@
 PROOF: the owner's status choice is visible before the round trip, and a refusal puts it back
 Behavior: the panel's one data object carries the chosen status the moment the badge fires
   (index row and loaded entity), the command is sent AFTER that patch, a refusal restores the
-  previous status instead of leaving a lie on screen, and a successful write tells the session
-  header to re-read its counters instead of waiting for the five-second poll. A reload keeps the
-  panel's current data rather than repainting the cached (pre-write) index.
+  previous status instead of leaving a lie on screen, and a successful write keeps the optimistic
+  value WITHOUT re-reading the projections: the panel is a still window, and only Refresh views
+  drops the pinned rows and re-reads them once. The header badge reads its counts once at open, so
+  it has no status listener. A reload keeps the panel's current data rather than repainting the
+  cached (pre-write) index.
 Fails when: the badge only changes after the command answers (the owner's measured "nothing
   changes" - the controlled select repainted the old value for ~1.5 s), a refusal leaves the
-  optimistic value, the header waits for its poll, or a reload overwrites a just-written status
-  with the cached index.
+  optimistic value, a status write re-reads the projections, Refresh keeps the pins, the header
+  re-reads on a status event, or a reload overwrites a just-written status with the cached index.
   CASE_NEGATIVE_CONTROL=expect-pre-fix asserts the pre-fix shape (no applyTaskStatus helper, the
   success-only inline patch, no cache guard), which fails on the fixed file.
 Production path: plugins/project-state-panel/client.js - changeStatus, applyTaskStatus, the
-  first-paint cache guard in ProjectStatePage, and PanelTrigger's STATE_CHANGED_EVENT listener.
+  first-paint cache guard in ProjectStatePage, the pin/unpin pair, refreshViews and PanelTrigger's
+  one read at open.
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -86,9 +89,26 @@ test('the badge patches before the command and restores on a refusal', () => {
   assert.match(body, /dispatchEvent\(new CustomEvent\(STATE_CHANGED_EVENT\)\)/, 'the header is not told about the write')
 })
 
-test('a reload does not repaint the cached index over live data, and the header listens', () => {
+test('a status change does not re-read the projections, and Refresh drops the pinned rows', () => {
+  // THE FIRST-PAINT CACHE GUARD STAYS: a refresh may not repaint an older read over live data.
   assert.match(SOURCE, /previous\.phase === 'ready' \|\| previous\.phase === 'refreshing'/)
-  assert.match(SOURCE, /STATE_CHANGED_EVENT = 'dsh:project-state-changed'/)
-  assert.match(SOURCE, /window\.addEventListener\(STATE_CHANGED_EVENT, onChanged\)/)
-  assert.match(SOURCE, /window\.removeEventListener\(STATE_CHANGED_EVENT, onChanged\)/)
+
+  // THE STATUS WRITE IS ONE PATCH AND ONE COMMAND. No reload token, no re-read of the record.
+  const changeStart = SOURCE.indexOf('const changeStatus = useCallback')
+  const changeEnd = SOURCE.indexOf("// THE OWNER\'S HAND EDIT", changeStart)
+  assert.ok(changeStart >= 0 && changeEnd > changeStart, 'changeStatus is not in the source')
+  const change = SOURCE.slice(changeStart, changeEnd)
+  assert.doesNotMatch(change, /setReloadToken/, 'a status change re-reads the projections')
+  assert.doesNotMatch(change, /setData\(\(previous\) => \(\{ \.\.\.previous, analysis:/, 'a status change re-reads the record')
+
+  // REFRESH IS THE ONE PLACE THAT DROPS THE PINS AND RE-READS THE VIEWS ONCE.
+  const refreshStart = SOURCE.indexOf('const refreshViews = useCallback')
+  assert.ok(refreshStart >= 0 && refreshStart < changeStart, 'refreshViews is not before changeStatus')
+  const refresh = SOURCE.slice(refreshStart, changeStart)
+  assert.match(refresh, /unpinRows\(\)/, 'Refresh does not drop the pinned rows')
+  assert.match(refresh, /setReloadToken\(\(value\) => value \+ 1\)/, 'Refresh does not re-read the views')
+
+  // THE HEADER DOES NOT LISTEN: a status write cannot re-read its numbers behind the owner.
+  assert.doesNotMatch(SOURCE, /addEventListener\(STATE_CHANGED_EVENT/, 'the header still re-reads on a status write')
+  assert.doesNotMatch(SOURCE, /removeEventListener\(STATE_CHANGED_EVENT/, 'the old header listener is still cleaned up')
 })

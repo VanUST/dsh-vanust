@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "board-and-panel-extras",
-  "rev": 11,
+  "rev": 19,
   "status": "ready",
   "createdAt": "2026-12-06T20:10:21.361Z",
-  "updatedAt": "2026-12-06T20:27:05.086Z",
+  "updatedAt": "2026-12-08T16:59:30.935Z",
   "updatedBy": "agent",
   "title": "Доска и панель: задачи других чатов и реестр документов",
   "human": {
-    "fromYou": "Сделай 2 и 3",
-    "status": "работа идёт",
-    "what": "Задача слияния привязана к R-3, запись готова.",
-    "why": "Без строки трассы делегирование отказывает."
+    "fromYou": "Закрой оставшиеся пункты",
+    "status": "в работе",
+    "what": "R-3 доказано: слияние записи по id проверено.",
+    "why": "Кейс измерен на копии записи, отказ на неверном продукте."
   },
   "requestedSolution": "Доска показывает задачи других чатов с пометкой и даёт корню закрыть их явным workspace-доступом. Панель получает режим реестра документов: путь, дата, открытие содержимого.",
   "businessOutcome": {
@@ -67,13 +67,19 @@
         "by": "owner",
         "quote": "Закрой оставшиеся пункты",
         "kind": "document",
+        "specHash": "fee6fcfe809cf1b7858b16a5a20ba4e951e79a1d8e67a6a278982cfe70bac0e7",
         "document": {
           "path": "docs/OWNER-BRIEF.md",
           "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
           "section": "## Порядок работы"
-        },
-        "specHash": "fee6fcfe809cf1b7858b16a5a20ba4e951e79a1d8e67a6a278982cfe70bac0e7"
+        }
       },
+      "build": {
+        "kind": "tree",
+        "hash": "803d7ac89f5e4d246c5ece189f96e2e24797adaced7ee55378a8226fa4914d8f"
+      },
+      "provenAt": "2026-12-06T20:21:21.699Z",
+      "criteriaHash": "d2839079c3f59d54859998866c8e0345b0e6998b21bea21d6847c5cdf689e1d7",
       "criteria": [
         {
           "id": "XC-AC-1",
@@ -87,13 +93,7 @@
           "id": "XC-AC-3",
           "text": "Закрытая чужая задача не восстанавливается как открытая."
         }
-      ],
-      "build": {
-        "kind": "tree",
-        "hash": "803d7ac89f5e4d246c5ece189f96e2e24797adaced7ee55378a8226fa4914d8f"
-      },
-      "provenAt": "2026-12-06T20:21:21.699Z",
-      "criteriaHash": "d2839079c3f59d54859998866c8e0345b0e6998b21bea21d6847c5cdf689e1d7"
+      ]
     },
     {
       "id": "R-2",
@@ -119,6 +119,12 @@
           "section": "## Порядок работы"
         }
       },
+      "build": {
+        "kind": "tree",
+        "hash": "fe67f262e986b9ba44efd3ad8aa19042d33f4e5a3e75eb076e1183b1d3a02dd1"
+      },
+      "provenAt": "2026-12-06T20:21:25.638Z",
+      "criteriaHash": "3255a71a128ab77e6582ff6fd77bb2ac7e777a5175cfabc01af20f69de960163",
       "criteria": [
         {
           "id": "DOC-AC-1",
@@ -132,13 +138,7 @@
           "id": "DOC-AC-3",
           "text": "Открытие документа показывает его содержимое или названную причину отказа."
         }
-      ],
-      "build": {
-        "kind": "tree",
-        "hash": "fe67f262e986b9ba44efd3ad8aa19042d33f4e5a3e75eb076e1183b1d3a02dd1"
-      },
-      "provenAt": "2026-12-06T20:21:25.638Z",
-      "criteriaHash": "3255a71a128ab77e6582ff6fd77bb2ac7e777a5175cfabc01af20f69de960163"
+      ]
     },
     {
       "id": "R-3",
@@ -149,21 +149,26 @@
         "Патч, называющий одну строку трассы, сохраняет остальные строки и их задачи.",
         "Неназванное требование больше не удаляется молча; вывод — только статусом."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "Оркестратор правит одно требование, не переписывая всю запись и не теряя связи задач.",
       "newRequirementWhy": "R-1 и R-2 — про доску и панель; R-3 — про запись анализа, её слияние массивов.",
       "tier": "normal",
       "source": {
         "by": "owner",
-        "quote": "Закрой оставшиеся пункты",
         "kind": "document",
         "specHash": "2e38f7be87d209e00589b1897eeb18adaa99ada46ee814993253b4f8193547bb",
         "document": {
           "path": "docs/OWNER-BRIEF.md",
-          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
+          "sha256": "8aecedfccb09901bb09a377984091a49650c7444346a51dbc5a77bff20eee4e2",
           "section": "## Порядок работы"
         }
       },
+      "build": {
+        "kind": "tree",
+        "hash": "4a65b832771c725cb5dc5c2b23e0729e810f478aabe4cc07c4e9a070ceb21ee1"
+      },
+      "provenAt": "2026-12-08T15:58:56.207Z",
+      "criteriaHash": "300032147e4d40b42e9930dadde07049b7cf83878bbbbc775128b0398d957ccf",
       "criteria": [
         {
           "id": "MRG-AC-1",
@@ -280,6 +285,36 @@
           "role": "BACKEND",
           "at": "2026-12-06T20:26:24.336Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxew8zh0-gzweaf",
+          "role": "TESTER",
+          "at": "2026-12-08T16:08:41.065Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxewxd69-x39xko",
+          "role": "TESTER",
+          "at": "2026-12-08T16:33:30.111Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxexo1wa-erdg9r",
+          "role": "TESTER",
+          "at": "2026-12-08T16:48:23.683Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxexo7jb-vs0ekd",
+          "role": "BACKEND",
+          "at": "2026-12-08T16:48:30.920Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxey2cpe-4u9yn1",
+          "role": "DEVOPS",
+          "at": "2026-12-08T16:59:30.935Z",
+          "evidence": []
         }
       ]
     },
@@ -335,19 +370,41 @@
       "componentId": "C-TASKS",
       "contractIds": [],
       "dataIds": [],
-      "status": "in_progress",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxcac9df-rsidqx",
           "role": "BACKEND",
           "at": "2026-12-06T20:19:49.491Z",
+          "evidence": [
+            {
+              "runId": "mxevwgd9-rasd2-1",
+              "build": {
+                "kind": "tree",
+                "hash": "4a65b832771c725cb5dc5c2b23e0729e810f478aabe4cc07c4e9a070ceb21ee1"
+              },
+              "finishedAt": "2026-12-08T15:58:56.207Z",
+              "exitCode": 0,
+              "caseId": "r3-sliyanie-zapisi-analiza-po-id",
+              "coveredCriterionIds": [
+                "MRG-AC-1",
+                "MRG-AC-2",
+                "MRG-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxevuskn-p4tock",
+          "role": "TESTER",
+          "at": "2026-12-08T15:57:38.861Z",
           "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "ba4bcb4aa791985895f3e19f69f9a62037b26d33258cffc66bc44aafe59ec9a1",
+  "fingerprint": "48b38b28a7810a5b15dd3826e3ac191ff3488df9d0394621319751d79276fa94",
   "history": [
     {
       "revision": 1,
@@ -436,6 +493,70 @@
       "action": "upsert",
       "status": "ready",
       "summary": "; proven: R-1, R-2"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-08T15:57:28.937Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-08T15:57:38.861Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxevuskn-p4tock -> R-3"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-08T15:59:24.221Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-3"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-08T16:08:41.065Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxew8zh0-gzweaf -> R-1"
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-08T16:33:30.111Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxewxd69-x39xko -> R-1"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-08T16:48:23.683Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxexo1wa-erdg9r -> R-1"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-08T16:48:30.920Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxexo7jb-vs0ekd -> R-1"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-08T16:59:30.935Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxey2cpe-4u9yn1 -> R-1"
     }
   ]
 }

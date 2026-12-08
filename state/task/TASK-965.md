@@ -2,10 +2,10 @@
 id: TASK-965
 kind: task
 title: "Проверить исправление обрезки панели независимо"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-08T13:32:02.235Z
-updatedAt: 2026-12-08T14:08:20.684Z
+updatedAt: 2026-12-08T15:56:45.300Z
 acceptance:
   - text: "Красный прогон на старом client.js (HEAD) и зелёный на текущем; кейс automated с testPath/runCommand и testHash."
     done: false
