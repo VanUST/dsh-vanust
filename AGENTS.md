@@ -27,6 +27,34 @@ even when its facts are right.
 - The prose is in the human's language; identifiers, paths and codes stay verbatim in their own
   language. Do not calque an identifier into an invented local word.
 
+## Русский текст для владельца
+
+Агент пишет по-русски для человека: ответ в чате, текст интерфейса, слайд, документ, отчёт. Это
+требование к результату: верный факт, поданный машинной фразой, — тоже ошибка.
+
+- Живая фраза важнее гладкой. Канцелярит — ошибка: «является», «осуществляется», «в рамках»,
+  «данный», «в целях», «имеет место», «обеспечивает возможность».
+- Штампы нейросети — тоже ошибка: пустые подводки («Важно отметить», «Стоит подчеркнуть»),
+  «не просто X, а Y», тройки ради ритма, жирный для нажима, эмодзи в рабочем тексте.
+- Интерфейс: подпись — глагол действия («Сохранить», «Показать причину»), без «Осуществить»,
+  без точки в конце, один регистр на экран.
+- Слайд: заголовок — тезис, а не «Введение»; одна мысль на слайд; числа и единицы — в тексте.
+- Перед длинным текстом (больше абзаца), любой подписью интерфейса и любым слайдом загрузи
+  скилл `humanizer-ru` и пройди его проверку. Если у пресета нет инструмента `skill`, примени
+  эти правила сам. Правка не меняет факты, числа, имена, даты и ссылки.
+- Текст на диске можно измерить: `python3 .agents/skills/humanizer-ru/scripts/lint_style.py <файл>`
+  печатает балл и находки, `--max-score` превращает балл в отказ.
+- Перед отправкой перечитай текст один раз и убери всё, что человек не сказал бы вслух.
+
+## Skill library lives in the project
+
+A skill is part of the checkout, not of the machine. The grown library is
+`.agents/skills/<name>/SKILL.md`, discovered for every agent whose working directory is inside
+the repository; the kit's own shipped skills stay packed in `plugins/skills/`. `$DSH_HOME/skills`
+is a symlink to `.agents/skills`, so `skill_evolve` writes new skills into the project instead of
+the machine. A skill that lives only in the harness home is lost with the machine: move it here and
+commit it.
+
 ## The project ledger across machines
 
 `state/` is the project ledger, not one machine's notebook: rows are identified by what they
