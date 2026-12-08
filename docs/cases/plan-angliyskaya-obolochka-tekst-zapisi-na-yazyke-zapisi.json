@@ -1,0 +1,724 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+  "title": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+  "requirement": "REQ-357 (R-3 panel-owner-view): правка текста, веса и критериев требования уходит одним запросом /analysis (один upsert, одна изменённая строка); подписи оболочки на английском, текст записи — на языке записи; план рисуется из state/views/plan.json. Кейс покрывает PX-AC-1 и PX-AC-3, но не PX-AC-2.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-inline-save-plan.mjs",
+  "runCommand": "node docs/cases/drivers/pv-inline-save-plan.mjs",
+  "human": {
+    "what": "Оболочка плана говорит по-английски, а текст записи остаётся на своём языке; правка трёх полей сохраняется одним действием.",
+    "why": "Решение владельца от 8 декабря 2026; старые кейсы требовали русских подписей и отказывали правильному продукту.",
+    "status": "измерено: успешный прогон на текущей сборке и неуспешный на прошлой версии с русскими подписями",
+    "fromYou": "«Подписи на английском» (8 декабря 2026)"
+  },
+  "steps": [
+    "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+    "Комбинированное изменение requirementEditChanges(kind combined) с текстом, весом и критериями — ожидает все три поля в одном изменении и предупреждение unverified",
+    "requirementsAfterEdit и editAnalysisRequirement с подставным remote — ожидает ровно один вызов команды, op upsert, две строки в патче, изменена только P-1",
+    "PlanMode с реальной формой проекции plan.json: метки групп русские, названия инициативы и требований русские, добавлена группа с незнакомым панели id — ожидает английские слова оболочки, отсутствие русских слов оболочки и сохранённый текст записи",
+    "validatePlan(null) и validatePlan со schemaVersion 2 отвергаются",
+    "Красный на прошлой версии: HEAD 51a9f5e в отдельной копии дерева, драйвер тот же; падает plan-shell-labels-are-english",
+    "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+  ],
+  "expected": "На текущей сборке драйвер печатает 10 проверок, 0 провалов, exit 0: одно изменение несёт текст, вес must и критерии вместе; сохранение делает ровно один вызов /analysis с op upsert, меняется только P-1; план рисуется из plan.json; подписи оболочки английские — Work plan, Requirements, Proven, All initiatives — и русских подписей оболочки (План работ, Требования, Подтверждено) нет; текст записи остаётся на языке записи — русские названия инициативы, требования и группы с незнакомым id видны как есть; null и schemaVersion 2 отвергаются. На прошлой версии HEAD 51a9f5e с русскими подписями драйвер падает только на plan-shell-labels-are-english, exit 1. Граница: драйвер покрывает PX-AC-1 и PX-AC-3; PX-AC-2 измеряет браузерный кейс redaktor-ne-perekryvaet-pole-na-1499-i-1280, поэтому R-3 этим прогоном не подтверждается.",
+  "fixture": "Запись анализа init-panel с двумя требованиями P-1 и P-2; проекция plan.json с одной инициативой, группой proven с русской меткой «Подтверждено» и группой с незнакомым id и русской меткой «Особое»; подставная команда remote, считающая вызовы. Живой сервер и дом не используются.",
+  "tags": [
+    "panel",
+    "plan",
+    "inline-save",
+    "english-shell",
+    "REQ-357",
+    "PX-AC-3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+    }
+  ],
+  "linkedTaskId": "task-mxd6juzb-71dk0p",
+  "criterionId": "PX-AC-3",
+  "coveredCriterionIds": [
+    "PX-AC-1",
+    "PX-AC-3"
+  ],
+  "reqId": "REQ-357",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+  "failsWhen": "Подписи оболочки плана остаются русскими или смешанными при английской оболочке, текст записи переводится вместо того, чтобы остаться на своём языке, либо правка трёх полей требования уходит несколькими сохранениями или меняет чужую строку.",
+  "trigger": "Открыть экран плана при готовой проекции state/views/plan.json, где метки групп и названия записи на русском, и сохранить из карточки правку текста, веса и критериев требования.",
+  "oracle": "docs/analysis/panel-owner-view.json R-3 (REQ-357), действующие критерии записи: PX-AC-1 «Правка трёх полей требования — один проход и одно сохранение» и PX-AC-3 «Подписи и сообщения экрана — на английском; текст записи — на её языке; идентификаторы — как есть». Решение владельца от 8 декабря 2026 «Подписи на английском». Реальная проекция state/views/plan.json хранит русские метки групп, но панель называет устойчивые id групп словами оболочки (PLAN_GROUP_WORD) и не переводит текст записи. PX-AC-2 здесь не измеряется.",
+  "realism": "Путь владельца: открыть план, где проекция пришла из state/views/plan.json, и сохранить правку трёх полей требования из карточки. Владелец решил 8 декабря 2026, что оболочка английская, а текст записи — на языке записи; реальная проекция сейчас несёт русские метки групп, поэтому проверяется именно граница «слово оболочки против текста записи». Данные — фикстура драйвера, продукт — реальный client.js из дерева; живой сервер и дом не используются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-08T11:05:00.000Z",
+  "checks": [
+    {
+      "name": "все 10 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 9,
+  "createdAt": "2026-12-08T10:57:52.260Z",
+  "updatedAt": "2026-12-08T11:19:17.956Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T10:57:58.786Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T10:58:03.679Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-08T10:58:38.586Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-08T10:58:43.542Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-08T10:58:56.702Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-08T10:59:10.018Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-08T11:09:31.992Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-08T11:19:17.956Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxel5f86-ud14p-1",
+      "at": "2026-12-08T10:57:58.780Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 117,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "5b605379de6f3ea0e4f541091af1b6cb6fecd509cc575aea0c618e629b4a28a2"
+        }
+      ],
+      "cwd": "/tmp/pv-plan-head",
+      "cwdRelative": "../../../tmp/pv-plan-head",
+      "head": "e2a0a8a7e6e6c993bd4cdd90b1c78b14c57bb0e3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel5f86-ud14p-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel5f86-ud14p-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel5f86-ud14p-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 9,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 10,
+          "pass": false,
+          "reason": "9 is not >= 10"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxel5iz2-6jj58-1",
+      "at": "2026-12-08T10:58:03.674Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 134,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel5iz2-6jj58-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel5iz2-6jj58-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel5iz2-6jj58-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxel69wc-iyh5e-1",
+      "at": "2026-12-08T10:58:38.574Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 134,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel69wc-iyh5e-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel69wc-iyh5e-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel69wc-iyh5e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxel6dqt-9xt92-1",
+      "at": "2026-12-08T10:58:43.537Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 127,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6dqt-9xt92-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6dqt-9xt92-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6dqt-9xt92-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 10,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxel6nx8-vosfs-1",
+      "at": "2026-12-08T10:58:56.697Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 116,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "5b605379de6f3ea0e4f541091af1b6cb6fecd509cc575aea0c618e629b4a28a2"
+        }
+      ],
+      "cwd": "/tmp/pv-plan-head",
+      "cwdRelative": "../../../tmp/pv-plan-head",
+      "head": "e2a0a8a7e6e6c993bd4cdd90b1c78b14c57bb0e3",
+      "dirty": false,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6nx8-vosfs-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6nx8-vosfs-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6nx8-vosfs-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 9,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 10,
+          "pass": false,
+          "reason": "9 is not >= 10"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxel6y5n-bteyz-1",
+      "at": "2026-12-08T10:59:10.008Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 138,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6y5n-bteyz-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6y5n-bteyz-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxel6y5n-bteyz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxelka3w-mpzoy-1",
+      "at": "2026-12-08T11:09:31.987Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 113,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxelka3w-mpzoy-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxelka3w-mpzoy-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxelka3w-mpzoy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxelwu79-ywrw0-1",
+      "at": "2026-12-08T11:19:17.951Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 153,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "7df1a867e6e2a700767341c7ee3fe0df44aca353dee25730395f4f6aca5fd968",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxelwu79-ywrw0-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxelwu79-ywrw0-1/stderr.log",
+      "summary": "docs/cases/runs/plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi/mxelwu79-ywrw0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 10 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-08T10:58:56.702Z",
+    "runId": "mxel6nx8-vosfs-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-inline-save-plan.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/pv-plan-head",
+    "head": "e2a0a8a7e6e6c993bd4cdd90b1c78b14c57bb0e3",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-08T11:19:17.956Z",
+    "command": "node docs/cases/drivers/pv-inline-save-plan.mjs",
+    "exitCode": 0,
+    "runId": "mxelwu79-ywrw0-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

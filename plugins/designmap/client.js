@@ -48,6 +48,8 @@ var import_react = __toESM(require("react"), 1);
 // client/bundle-patch.js
 var UNLOAD_REGISTRATION = 'zg(window,"unload",this.onUnload,!1)';
 var BEFOREUNLOAD_REGISTRATION = 'window.addEventListener("beforeunload",U)';
+var VIEWPORT_API_FROM = "excalidrawAPI:A=>{if(rw=A,";
+var VIEWPORT_API_TO = "excalidrawAPI:A=>{window.__designMapApi=A;if(rw=A,";
 var FrameBundleMismatch = class extends Error {
   constructor(what) {
     super(what);
@@ -69,6 +71,15 @@ function patchUnloadRegistration(text) {
   const withoutUnload = stripOne(text, UNLOAD_REGISTRATION, "native unload registration");
   return stripOne(withoutUnload, BEFOREUNLOAD_REGISTRATION, "beforeunload registration");
 }
+function patchViewportApi(text) {
+  const found = count(text, VIEWPORT_API_FROM);
+  if (found !== 1) {
+    throw new FrameBundleMismatch(
+      `client.frame.js is not the vendored Excalidraw bundle this package expects: expected exactly one excalidrawAPI prop (${VIEWPORT_API_FROM}), found ${found}. A re-vendored bundle needs the viewport patch re-checked.`
+    );
+  }
+  return text.replace(VIEWPORT_API_FROM, VIEWPORT_API_TO);
+}
 
 // client/frame.js
 var PKG = "@cc/dsh-designmap";
@@ -84,18 +95,91 @@ async function loadFrameText(fetchImpl = globalThis.fetch) {
   if (!response.ok) throw new Error(`excalidraw frame HTTP ${response.status}`);
   return response.text();
 }
+var VIEWPORT_MESSAGE = "viewport";
+var FOCUS_MESSAGE = "focus";
 function frameDocument(script, look = { surface: "#ffffff" }) {
-  const safe = patchUnloadRegistration(script).replaceAll("<\/script", "<\\/script");
+  const safe = patchViewportApi(patchUnloadRegistration(script)).replaceAll("<\/script", "<\\/script");
   const background = /^#[0-9a-f]{3,8}$/iu.test(String(look?.surface ?? "")) ? look.surface : "#ffffff";
   const editorChrome = [
     ".HintViewer",
     ".dropdown-menu-button",
     ".help-icon"
   ].join(",");
+  const viewportRelay = [
+    '<script>window.addEventListener("message", function (event) {',
+    "  var data = event.data",
+    `  if (data === null || typeof data !== "object" || data.source !== ${JSON.stringify(PANEL_SOURCE)}) return`,
+    "  if (data.type === " + JSON.stringify(FOCUS_MESSAGE) + ") {",
+    '    var container = document.querySelector(".excalidraw")',
+    '    if (container !== null && typeof container.focus === "function") container.focus({ preventScroll: true })',
+    "    return",
+    "  }",
+    "  if (data.type !== " + JSON.stringify(VIEWPORT_MESSAGE) + ") return",
+    "  var api = window.__designMapApi",
+    "  var view = data.appState",
+    '  if (api === null || typeof api !== "object" || typeof api.updateScene !== "function") return',
+    '  if (view === null || typeof view !== "object") return',
+    "  var next = {}",
+    '  if (typeof view.scrollX === "number") next.scrollX = view.scrollX',
+    '  if (typeof view.scrollY === "number") next.scrollY = view.scrollY',
+    '  if (view.zoom !== null && typeof view.zoom === "object" && typeof view.zoom.value === "number") next.zoom = { value: view.zoom.value }',
+    "  if (Object.keys(next).length > 0) api.updateScene({ appState: next })",
+    "})<\/script>"
+  ].join("\n");
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body,#root{height:100%;margin:0;background:${background};overflow:hidden}
 ${editorChrome}{display:none!important}
-</style></head><body><div id="root"></div><script>${safe}<\/script></body></html>`;
+</style></head><body><div id="root"></div><script>${safe}<\/script>${viewportRelay}</body></html>`;
+}
+
+// client/viewport.js
+var VIEW_PADDING = 24;
+var VIEW_TOP_INSET = 64;
+var VIEW_BOTTOM_INSET = 48;
+var MIN_ZOOM = 0.05;
+function contentBounds(elements) {
+  if (!Array.isArray(elements)) return null;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const element of elements) {
+    if (element === null || typeof element !== "object" || element.isDeleted === true) continue;
+    const x = Number(element.x);
+    const y = Number(element.y);
+    const width = Number(element.width);
+    const height = Number(element.height);
+    if (![x, y, width, height].every(Number.isFinite)) continue;
+    if (width < 0 || height < 0) continue;
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x + width);
+    y1 = Math.max(y1, y + height);
+  }
+  if (!Number.isFinite(x0) || !Number.isFinite(y0) || !Number.isFinite(x1) || !Number.isFinite(y1)) return null;
+  return { x0, y0, x1, y1 };
+}
+function fitAppState(elements, width, height) {
+  const bounds = contentBounds(elements);
+  if (bounds === null) return null;
+  const stageWidth = Number(width);
+  const stageHeight = Number(height);
+  if (!Number.isFinite(stageWidth) || !Number.isFinite(stageHeight)) return null;
+  if (stageWidth < VIEW_PADDING * 2 + 40 || stageHeight < VIEW_TOP_INSET + VIEW_BOTTOM_INSET + 40) return null;
+  const innerWidth = stageWidth - VIEW_PADDING * 2;
+  const innerHeight = stageHeight - VIEW_TOP_INSET - VIEW_BOTTOM_INSET - VIEW_PADDING * 2;
+  const spanX = Math.max(1, bounds.x1 - bounds.x0);
+  const spanY = Math.max(1, bounds.y1 - bounds.y0);
+  const rawZoom = Math.min(innerWidth / spanX, innerHeight / spanY, 1);
+  const zoom = Math.max(MIN_ZOOM, Math.min(1, Math.floor(rawZoom * 100) / 100));
+  const centreX = (bounds.x0 + bounds.x1) / 2;
+  const centreY = (bounds.y0 + bounds.y1) / 2;
+  const screenCentreY = (VIEW_TOP_INSET + (stageHeight - VIEW_BOTTOM_INSET)) / 2;
+  return {
+    zoom: { value: zoom },
+    scrollX: stageWidth / (2 * zoom) - centreX,
+    scrollY: screenCentreY / zoom - centreY
+  };
 }
 
 // client/page-view.jsx
@@ -123,7 +207,9 @@ function PageEditor({ host }) {
   const [showLint, setShowLint] = import_react.default.useState(true);
   const [expanded, setExpanded] = import_react.default.useState(false);
   const rootRef = import_react.default.useRef(null);
+  const stageRef = import_react.default.useRef(null);
   const iframeRef = import_react.default.useRef(null);
+  const fitOnLoadRef = import_react.default.useRef(true);
   const frameTextRef = import_react.default.useRef(null);
   const readyRef = import_react.default.useRef(false);
   const loadedRef = import_react.default.useRef(false);
@@ -141,6 +227,7 @@ function PageEditor({ host }) {
       iframeRef.current?.focus();
     } catch {
     }
+    iframeRef.current?.contentWindow?.postMessage({ source: PANEL_SOURCE, type: FOCUS_MESSAGE }, "*");
   }, []);
   const loadPages = import_react.default.useCallback(async () => {
     const result = await host.pages();
@@ -196,16 +283,18 @@ function PageEditor({ host }) {
       return;
     }
     const loaded = result.value?.scene ?? blankScene(name);
+    fitOnLoadRef.current = true;
     setSlug(name);
     setScene(loaded);
     setRevision((value) => value + 1);
     setLint(null);
     say("info", `designmap/pages/${name}.excalidraw`);
+    focusFrame();
     if (typeof host.lintPage === "function") {
       const report = await host.lintPage(name);
       if (report?.ok === true) setLint({ ...report.value, page: name });
     }
-  }, [host, flush]);
+  }, [host, flush, focusFrame]);
   import_react.default.useEffect(() => {
     let alive = true;
     loadPages().then((list) => {
@@ -240,8 +329,14 @@ function PageEditor({ host }) {
     pendingRef.current = null;
     const current = sceneRef.current;
     if (current === null) return;
-    const appState = { gridSize: null, viewBackgroundColor: "#ffffff", ...current.appState ?? {} };
     const elements = Array.isArray(current.elements) ? current.elements : [];
+    const appState = { gridSize: null, viewBackgroundColor: "#ffffff", ...current.appState ?? {} };
+    const stage = stageRef.current;
+    if (fitOnLoadRef.current && stage !== null) {
+      const fitted = fitAppState(elements, stage.clientWidth, stage.clientHeight);
+      if (fitted !== null) Object.assign(appState, fitted);
+    }
+    fitOnLoadRef.current = false;
     signatureRef.current = JSON.stringify(elements);
     iframeRef.current?.contentWindow?.postMessage({
       source: PANEL_SOURCE,
@@ -249,6 +344,23 @@ function PageEditor({ host }) {
       scene: { elements, appState }
     }, "*");
   }, []);
+  const fitView = import_react.default.useCallback(() => {
+    const stage = stageRef.current;
+    const current = sceneRef.current;
+    if (stage === null || current === null) return;
+    const elements = pendingRef.current?.elements ?? (Array.isArray(current.elements) ? current.elements : []);
+    if (contentBounds(elements) === null) {
+      setStatus({ kind: "info", message: "The page is empty: there is nothing to fit." });
+      return;
+    }
+    const fitted = fitAppState(elements, stage.clientWidth, stage.clientHeight);
+    if (fitted === null) {
+      setStatus({ kind: "info", message: "The canvas is too small to frame the page." });
+      return;
+    }
+    iframeRef.current?.contentWindow?.postMessage({ source: PANEL_SOURCE, type: VIEWPORT_MESSAGE, appState: fitted }, "*");
+    focusFrame();
+  }, [focusFrame]);
   import_react.default.useEffect(() => {
     if (srcDoc === null || !readyRef.current) return;
     loadedRef.current = false;
@@ -337,6 +449,7 @@ function PageEditor({ host }) {
       return;
     }
     const notes = Array.isArray(result.value?.notes) ? result.value.notes.join("; ") : "tidied";
+    fitOnLoadRef.current = true;
     await reloadScene(slug);
     const report = await checkPage(slug);
     say("ok", `Tidy: ${notes}${report === null ? "" : ` \xB7 readability ${report.score}/100 ${report.verdict}`}`);
@@ -369,6 +482,7 @@ function PageEditor({ host }) {
       say("error", result?.error?.message ?? "The repair could not be applied.");
       return;
     }
+    if (finding.repair.op === "layout") fitOnLoadRef.current = true;
     await reloadScene(slug);
     const report = await checkPage(slug);
     const notes = Array.isArray(result.value?.notes) ? result.value.notes.join("; ") : "";
@@ -387,7 +501,9 @@ function PageEditor({ host }) {
             className: "dmv-select",
             value: slug ?? "",
             onChange: (event) => {
-              openPage(event.target.value);
+              const select = event.currentTarget;
+              select.blur();
+              openPage(select.value);
             },
             disabled: pages.length === 0,
             children: [
@@ -408,10 +524,22 @@ function PageEditor({ host }) {
         loadPages().then((list) => {
           if (slug !== null && !list.some((entry) => entry.page === slug)) openPage(list[0]?.page);
         });
+        focusFrame();
       }, children: "Reload" }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "dmv-btn", onClick: () => checkPage(), disabled: slug === null || typeof host.lintPage !== "function", children: "Check" }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "dmv-btn", onClick: tidy, disabled: slug === null, children: "Tidy" }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "dmv-btn", onClick: render, disabled: slug === null, children: "Render" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "dmv-btn",
+          onClick: fitView,
+          disabled: slug === null,
+          title: "Frame the whole page in the canvas",
+          children: "Fit"
+        }
+      ),
       lint === null ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
         "button",
         {
@@ -431,7 +559,7 @@ function PageEditor({ host }) {
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "dmv-btn", onClick: toggleExpand, "aria-pressed": expanded, children: expanded ? "Exit full screen" : "Full screen" }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dmv-status", role: "status", "data-kind": status.kind, children: saving ? "Saving\u2026" : status.message })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dmv-stage", children: srcDoc === null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dmv-loading", role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dmv-stage", ref: stageRef, children: srcDoc === null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dmv-loading", role: "status", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "pulse", "aria-hidden": "true" }),
       "Loading the canvas\u2026"
     ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -439,7 +567,7 @@ function PageEditor({ host }) {
       {
         ref: iframeRef,
         className: "dmv-frame",
-        title: "Design map page",
+        title: slug === null ? "Design map page" : `Design map: ${slug}`,
         srcDoc,
         sandbox: "allow-scripts",
         style: { background: LOOK.surface }
@@ -650,9 +778,12 @@ var CSS = `
   background: var(--dmv-surface-2);
   color: var(--dmv-muted);
 }
-.dmv-chip.ok { color: var(--dmv-ok); border-color: color-mix(in srgb, var(--dmv-ok) 40%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-ok) 9%, var(--dmv-surface)); }
-.dmv-chip.warn { color: var(--dmv-warn); border-color: color-mix(in srgb, var(--dmv-warn) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-warn) 10%, var(--dmv-surface)); }
-.dmv-chip.bad { color: var(--dmv-danger); border-color: color-mix(in srgb, var(--dmv-danger) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-danger) 10%, var(--dmv-surface)); }
+/* The verdict chip is small bold text on a 9-10% tint. Axe measured 4.5:1 or less for the
+   green chip on the light palette, so each status colour is pulled toward the theme's ink:
+   darker on a light surface, lighter on a dark one, and the tint still carries the hue. */
+.dmv-chip.ok { color: color-mix(in srgb, var(--dmv-ok) 72%, var(--dmv-ink)); border-color: color-mix(in srgb, var(--dmv-ok) 40%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-ok) 9%, var(--dmv-surface)); }
+.dmv-chip.warn { color: color-mix(in srgb, var(--dmv-warn) 72%, var(--dmv-ink)); border-color: color-mix(in srgb, var(--dmv-warn) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-warn) 10%, var(--dmv-surface)); }
+.dmv-chip.bad { color: color-mix(in srgb, var(--dmv-danger) 72%, var(--dmv-ink)); border-color: color-mix(in srgb, var(--dmv-danger) 45%, var(--dmv-line)); background: color-mix(in srgb, var(--dmv-danger) 10%, var(--dmv-surface)); }
 
 .dmv-spacer { flex: 1 1 auto; }
 .dmv-status {

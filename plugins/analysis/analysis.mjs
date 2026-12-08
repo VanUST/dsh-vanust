@@ -623,12 +623,25 @@ export function apply(ctx, config = {}) {
           // THE RUNS THE CLOSE CARRIES. The guard runs before the tool, so the requirement is
           // still unproven here; an admissible full run would prove it in the same close and
           // must not be refused as "the last task of an unproven requirement".
-          const runs = Array.isArray(args.resultRuns)
+          const sharedRuns = Array.isArray(args.resultRuns)
             ? args.resultRuns
             : (Array.isArray(args.result?.runs) ? args.result.runs : [])
+          // A BATCH CARRIES EACH TASK'S RUNS IN ITS OWN ENTRY. The taskboard hands closeOne the
+          // task's results[].runs when it has that entry and the shared result otherwise; the
+          // precheck reads the same pair, so a batch is not refused as "the last unproven task"
+          // while its own runs would prove the requirement in the same close.
+          const perTaskRuns = new Map()
+          if (Array.isArray(args.results)) {
+            for (const entry of args.results) {
+              if (entry !== null && typeof entry === 'object' && typeof entry.id === 'string' && entry.id !== '') {
+                perTaskRuns.set(entry.id, Array.isArray(entry.runs) ? entry.runs : [])
+              }
+            }
+          }
           for (const id of ids) {
             const status = statusOf(id)
             if (status === 'done' || status === 'cancelled') continue
+            const runs = perTaskRuns.has(id) ? perTaskRuns.get(id) : sharedRuns
             const refusal = service.taskCloseRefusal(cwd, id, { isOpenTask, closingIds: ids, ...(runs.length === 0 ? {} : { runs }) })
             if (refusal.ok !== true) return `analysis: ${refusal.message}`
           }

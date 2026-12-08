@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "panel-owner-view",
-  "rev": 39,
+  "rev": 53,
   "status": "ready",
   "createdAt": "2026-12-06T17:52:33.356Z",
-  "updatedAt": "2026-12-06T20:05:18.620Z",
+  "updatedAt": "2026-12-08T11:49:49.160Z",
   "updatedBy": "agent",
   "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
   "human": {
-    "fromYou": "1) даю согласие",
+    "what": "Задача реализации связана с R-3 в трассировке; решение владельца внесено в документ; прогон принимается.",
+    "why": "Кейс привязан к задаче реализации, и без её связи доказательство не принимается.",
     "status": "принято",
-    "what": "Запись снова готова к работе.",
-    "why": "Влияние правки учтено."
+    "fromYou": "Подписи на английском."
   },
   "requestedSolution": "Карточка требования получает строку проекции state/views/coverage.json по паре initiative+requirementId и показывает state, последний прогон, runState и причину устаревания. Правка критериев сохраняет id неизменённых строк и выдаёт новый id только новой строке вместо перенумерации AC-1..N.",
   "businessOutcome": {
@@ -138,11 +138,11 @@
     {
       "id": "R-3",
       "kind": "FR",
-      "text": "Владелец правит требование и работает с планом на одном экране: текст, вес и критерии сохраняются одним действием, подписи на его языке, а список и план не перекрыты модальной карточкой.",
+      "text": "Владелец правит требование и работает с планом на одном экране: текст, вес и критерии сохраняются одним действием, оболочка на английском, текст записи — на языке записи, а список и план не перекрыты модальной карточкой.",
       "acceptance": [
         "Текст, вес и критерии требования правятся в одном проходе, с одним сохранением и одним отказом от правки.",
         "Экран требования и плана не перекрывает список и не обрезает поля на окне 1499×1126 и уже: длинное содержимое прокручивается внутри своей области.",
-        "Подписи и сообщения на русском, идентификаторы и коды — дословно; один и тот же смысл назван одинаково в строке, карточке и плане."
+        "Подписи и сообщения оболочки на английском; текст требования, задачи и документа — на языке записи; идентификаторы и коды — дословно; один и тот же смысл назван одинаково в строке, карточке и плане."
       ],
       "status": "proven",
       "capability": "Владелец правит требование и работает с планом на одном экране, без лишних открытий и отдельных кнопок на каждое поле.",
@@ -150,21 +150,21 @@
       "tier": "must",
       "source": {
         "by": "owner",
-        "quote": "Мне еще совершенно не нравится интерфейс требований и плана - его надо задебажить и визуально доработать. Добавить возможность удобного редактирования без кучи лишних переходов\\нажатий.",
+        "quote": "Подписи на английском.",
         "kind": "document",
-        "specHash": "cdd5ed5eb27ab963e4732d3e52505af99b86f2707f74cea6ef3ef6a78f60482d",
+        "specHash": "e354228f8980658b7c1e3d419a0fd5db7c9abcd767858a0e9174125d4145550c",
         "document": {
           "path": "docs/OWNER-BRIEF.md",
-          "sha256": "39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d",
-          "section": "## Панель состояния"
+          "sha256": "7feba2337c4fb827ae10c3632b57edbebb793fb9bb6854e062efe212236efb2f",
+          "section": "## Подписи панели (8 декабря 2026)"
         }
       },
       "build": {
         "kind": "tree",
-        "hash": "e628f67bc132d563ae38166a722e9da0797d26898f0bc5d366dbd5473cd5b86e"
+        "hash": "77f49c934d39fae897f893dbad84f1b1f334a0f4afcb43a55959c46d01de37c7"
       },
-      "provenAt": "2026-12-06T19:30:14.474Z",
-      "criteriaHash": "9395025ee8e25156520ecf247ddb3582c98201c4c63f7281d2fc27a5bc14c00c",
+      "provenAt": "2026-12-08T11:38:46.743Z",
+      "criteriaHash": "3125203e102d21ce01db0a59d83609aadd230c5567ead65b5be36d375f77679e",
       "criteria": [
         {
           "id": "PX-AC-1",
@@ -176,7 +176,7 @@
         },
         {
           "id": "PX-AC-3",
-          "text": "Подписи и сообщения экрана — на русском, идентификаторы — как есть."
+          "text": "Подписи и сообщения экрана — на английском; текст записи — на её языке; идентификаторы — как есть."
         }
       ]
     },
@@ -410,6 +410,17 @@
       "requirementIds": [
         "R-3"
       ]
+    },
+    {
+      "id": "DEC-PANEL-LANGUAGE-2",
+      "decision": "Оболочка панели остаётся английской; критерий R-3 приведён к ней: подписи и сообщения экрана — английские, текст требования, задачи и документа — на языке записи, идентификаторы и коды — дословно.",
+      "rationale": "Владелец 8 декабря 2026 выбрал английскую оболочку; прежний критерий требовал русских подписей и противоречил объявлению оболочки в package.json:4.",
+      "alternatives": [
+        "Оставить критерий и перевести подписи экрана плана на русский: владелец отверг этот вариант 8 декабря 2026."
+      ],
+      "requirementIds": [
+        "R-3"
+      ]
     }
   ],
   "openQuestions": [],
@@ -622,6 +633,70 @@
           "role": "BACKEND",
           "at": "2026-12-06T19:31:54.930Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxd6ix5q-ktdfgr",
+          "role": "TESTER",
+          "at": "2026-12-07T11:20:48.163Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxdfhl88-uu3m2k",
+          "role": "PRESENTER",
+          "at": "2026-12-07T15:40:44.480Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxel1v44-aol3q4",
+          "role": "TESTER",
+          "at": "2026-12-08T10:55:43.067Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxelh9zv-up3yea",
+          "role": "TESTER",
+          "at": "2026-12-08T11:07:30.351Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxemhnvl-4t6qd0",
+          "role": "PRESENTER",
+          "at": "2026-12-08T11:35:40.998Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxemhorf-dso1ig",
+          "role": "TESTER",
+          "at": "2026-12-08T11:35:42.231Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxd6juzb-71dk0p",
+          "role": "UX/UI",
+          "at": "2026-12-08T11:40:00.000Z",
+          "evidence": [
+            {
+              "runId": "mxemlt7l-jmill-1",
+              "build": {
+                "kind": "tree",
+                "hash": "77f49c934d39fae897f893dbad84f1b1f334a0f4afcb43a55959c46d01de37c7"
+              },
+              "finishedAt": "2026-12-08T11:38:46.743Z",
+              "exitCode": 0,
+              "caseId": "r-3-odno-deystvie-vladeltsa-tri-kriteriya",
+              "coveredCriterionIds": [
+                "PX-AC-1",
+                "PX-AC-2",
+                "PX-AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxemzybu-ludzbg",
+          "role": "PRESENTER",
+          "at": "2026-12-08T11:49:49.160Z",
+          "evidence": []
         }
       ]
     },
@@ -741,32 +816,8 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "9a25481f038c2a5f0acca553be685d5ed383b8f4b776f22bc5dad8bae1f5f424",
+  "fingerprint": "3872035789965ba6111c077c2651bced88f291188042bfc427defbe4f9a42abc",
   "history": [
-    {
-      "revision": 1,
-      "at": "2026-12-06T17:52:33.356Z",
-      "editedBy": "agent",
-      "action": "create",
-      "status": "draft",
-      "summary": ""
-    },
-    {
-      "revision": 2,
-      "at": "2026-12-06T17:52:41.190Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": ""
-    },
-    {
-      "revision": 3,
-      "at": "2026-12-06T17:53:25.838Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc53tir-h5wgzg -> R-1, R-2"
-    },
     {
       "revision": 4,
       "at": "2026-12-06T18:05:47.609Z",
@@ -1054,6 +1105,118 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxc9sl38-fzk5hd -> R-6"
+    },
+    {
+      "revision": 40,
+      "at": "2026-12-07T11:20:48.163Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxd6ix5q-ktdfgr -> R-3"
+    },
+    {
+      "revision": 41,
+      "at": "2026-12-07T15:40:44.480Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxdfhl88-uu3m2k -> R-3"
+    },
+    {
+      "revision": 42,
+      "at": "2026-12-08T10:54:24.543Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-3 changed; impacts: 2"
+    },
+    {
+      "revision": 43,
+      "at": "2026-12-08T10:54:31.038Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 44,
+      "at": "2026-12-08T10:54:38.736Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 45,
+      "at": "2026-12-08T10:54:51.786Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 46,
+      "at": "2026-12-08T10:55:43.067Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxel1v44-aol3q4 -> R-3"
+    },
+    {
+      "revision": 47,
+      "at": "2026-12-08T11:07:30.351Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxelh9zv-up3yea -> R-3"
+    },
+    {
+      "revision": 48,
+      "at": "2026-12-08T11:15:45.163Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxelh9zv-up3yea -> R-3"
+    },
+    {
+      "revision": 49,
+      "at": "2026-12-08T11:35:40.998Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxemhnvl-4t6qd0 -> R-3"
+    },
+    {
+      "revision": 50,
+      "at": "2026-12-08T11:35:42.231Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxemhorf-dso1ig -> R-3"
+    },
+    {
+      "revision": 51,
+      "at": "2026-12-08T11:41:29.976Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxemhnvl-4t6qd0 -> R-3"
+    },
+    {
+      "revision": 52,
+      "at": "2026-12-08T11:49:31.381Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: R-3"
+    },
+    {
+      "revision": 53,
+      "at": "2026-12-08T11:49:49.160Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxemzybu-ludzbg -> R-3"
     }
   ]
 }

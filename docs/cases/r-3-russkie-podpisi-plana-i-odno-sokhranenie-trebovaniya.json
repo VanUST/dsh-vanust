@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "r-3-russkie-podpisi-plana-i-odno-sokhranenie-trebovaniya",
+  "title": "R-3: русские подписи плана и одно сохранение требования",
+  "requirement": "Владелец правит требование и работает с планом на одном экране: подписи и сообщения на русском, текст, вес и критерии сохраняются одним действием (R-3, REQ-357).",
+  "kind": "regression",
+  "status": "superseded",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-inline-save-plan.mjs",
+  "runCommand": "node docs/cases/drivers/pv-inline-save-plan.mjs",
+  "human": {
+    "what": "Экран плана снова говорит по-русски, правка требования сохраняется одним действием.",
+    "why": "Общая английская локализация панели перевела и план, а принятый критерий R-3 требует русских подписей.",
+    "status": "Проверено драйвером 9/9; в браузере 24/24 на хеше 41f2c3a.",
+    "fromYou": "«Мне еще совершенно не нравится интерфейс требований и плана - его надо задебажить и визуально доработать»"
+  },
+  "steps": [
+    "node docs/cases/drivers/pv-inline-save-plan.mjs на дереве с исправлением",
+    "драйвер загружает client.js через тестовый хук и проверяет combined-изменение, один /analysis upsert и подписи PlanMode",
+    "отдельно в браузере: одноразовый сервер на копии state/ и docs/analysis/, вкладка Plan показывает русские подписи"
+  ],
+  "expected": "Драйвер завершается с кодом 0 и 9 проверками: «План работ», «Требования», «подтверждено» на экране плана; изменение текста, веса и критериев уходит одним /analysis upsert.",
+  "tags": [
+    "panel",
+    "plan",
+    "russian",
+    "REQ-357"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "c6e4cedfc065084aa4896ca501400a5c11ce70bc855bb0ee107088d819ed70f6"
+    }
+  ],
+  "linkedTaskId": "task-mxd6juzb-71dk0p",
+  "reqId": "REQ-357",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f0f70da6-6f43-47f7-86b2-378688c4672c",
+  "purpose": "implementation",
+  "testHash": "9d8f31db91bf0a1179a1f346cc81b08ceea50b33fe83fb3202ee15a856899217",
+  "revision": 2,
+  "createdAt": "2026-12-07T11:41:17.673Z",
+  "updatedAt": "2026-12-08T10:58:10.454Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T10:58:10.454Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "reason": "Кейс требует русских подписей плана и одного сохранения; это противоречит решению владельца от 8 декабря 2026 «Подписи на английском» и действующему критерию R-3/PX-AC-3 (оболочка английская, текст записи — на языке записи). Ожидание заменено кейсом plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi, который проверяет английскую оболочку и сохранённый язык записи на том же драйвере."
+    }
+  ],
+  "evidence": {},
+  "supersededBy": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+  "supersedeReason": "Кейс требует русских подписей плана и одного сохранения; это противоречит решению владельца от 8 декабря 2026 «Подписи на английском» и действующему критерию R-3/PX-AC-3 (оболочка английская, текст записи — на языке записи). Ожидание заменено кейсом plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi, который проверяет английскую оболочку и сохранённый язык записи на том же драйвере."
+}

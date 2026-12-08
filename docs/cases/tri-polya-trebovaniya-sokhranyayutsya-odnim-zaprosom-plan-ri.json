@@ -4,7 +4,7 @@
   "title": "Три поля требования сохраняются одним запросом, план рисуется из plan.json",
   "requirement": "REQ-357 (R-3 panel-owner-view): правка текста, веса и критериев требования уходит одним запросом /analysis (один upsert, одна изменённая строка), подписи панели на русском, а план рисуется из state/views/plan.json.",
   "kind": "scenario",
-  "status": "verified",
+  "status": "superseded",
   "source": "human",
   "automated": true,
   "testPath": "docs/cases/drivers/pv-inline-save-plan.mjs",
@@ -12,7 +12,7 @@
   "human": {
     "what": "Текст, вес и критерии требования сохраняются одним запросом, подписи на русском, план рисуется из plan.json.",
     "why": "Иначе три поля сохраняются тремя записями и часть правки теряется.",
-    "status": "поверхность — компонент панели; успешный прогон снят заново",
+    "status": "поверхность — компонент панели; покрытие PX-AC-2 снято, его измеряет браузерный кейс",
     "fromYou": "владелец: правка требования должна сохраняться одним действием, а план — читаться из проекции"
   },
   "steps": [
@@ -23,7 +23,7 @@
     "validatePlan(null) и validatePlan со schemaVersion 2 отвергаются",
     "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
   ],
-  "expected": "На текущем дереве драйвер печатает 10 проверок, 0 провалов, exit 0: одно изменение несёт текст, вес must и критерии вместе; сохранение делает ровно один вызов команды /analysis с op upsert, в патче две строки требования, у P-1 изменены текст, вес и критерии, а P-2 осталась нетронутой; план рисуется из plan.json (План работ, Требования, группа Подтверждено, R-3, инициатива), русские подписи без кодов unverified и missing; null и schemaVersion 2 отвергаются validatePlan. На копии client.js из HEAD драйвер падает — exit 1.",
+  "expected": "На текущем дереве драйвер печатает 9 проверок, 0 провалов, exit 0: одно изменение несёт текст, вес must и критерии вместе; сохранение делает ровно один вызов команды /analysis с op upsert, в патче две строки требования, у P-1 изменены текст, вес и критерии, а P-2 осталась нетронутой; план рисуется из plan.json (План работ, Требования, группа Подтверждено, R-3, инициатива), русские подписи без кодов unverified и missing; null и schemaVersion 2 отвергаются validatePlan. Критерий PX-AC-2 (раскладка на 1499×1126 и 1280) этим драйвером не измеряется: его измеряет браузерный кейс redaktor-ne-perekryvaet-pole-na-1499-i-1280. На копии client.js из HEAD драйвер падает — exit 1.",
   "fixture": "Запись анализа init-panel с двумя требованиями P-1 и P-2 (у P-1 два критерия AC-1, AC-2); проекция plan.json с одной инициативой и группой Подтверждено; подставная команда remote, считающая вызовы. Живой сервер и дом не используются.",
   "tags": [
     "panel",
@@ -41,7 +41,6 @@
   "criterionId": "PX-AC-1",
   "coveredCriterionIds": [
     "PX-AC-1",
-    "PX-AC-2",
     "PX-AC-3"
   ],
   "reqId": "REQ-357",
@@ -49,7 +48,7 @@
   "authorPreset": "tester",
   "authorSessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
   "purpose": "acceptance",
-  "testHash": "6f11190c4fc3b6ad24ea2e0c687366b1ffd24b8af827de77cff3574866e5c30b",
+  "testHash": "9d8f31db91bf0a1179a1f346cc81b08ceea50b33fe83fb3202ee15a856899217",
   "failsWhen": "Правка текста, веса и критериев уходит несколькими сохранениями или меняет чужую строку требования, подписи панели остаются английскими кодами, либо план рисуется не из plan.json.",
   "trigger": "Сохранение требования из карточки панели с одновременной правкой текста, веса и критериев; открытие экрана плана при готовой проекции plan.json.",
   "oracle": "docs/analysis/panel-owner-view.json R-3 (REQ-357), PX-AC-1..3 и docs/OWNER-BRIEF.md (sha256 39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d): правка трёх полей — один проход и одно сохранение, подписи на русском, план рисуется из plan.json.",
@@ -71,9 +70,9 @@
     }
   ],
   "negativeControl": "forced-failure",
-  "revision": 7,
+  "revision": 11,
   "createdAt": "2026-12-06T19:25:18.477Z",
-  "updatedAt": "2026-12-06T19:30:14.483Z",
+  "updatedAt": "2026-12-08T10:58:10.466Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -180,6 +179,97 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-06T19:30:14.483Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Три поля требования сохраняются одним запросом, план рисуется из plan.json",
+        "requirement": "REQ-357 (R-3 panel-owner-view): правка текста, веса и критериев требования уходит одним запросом /analysis (один upsert, одна изменённая строка), подписи панели на русском, а план рисуется из state/views/plan.json.",
+        "expected": "На текущем дереве драйвер печатает 10 проверок, 0 провалов, exit 0: одно изменение несёт текст, вес must и критерии вместе; сохранение делает ровно один вызов команды /analysis с op upsert, в патче две строки требования, у P-1 изменены текст, вес и критерии, а P-2 осталась нетронутой; план рисуется из plan.json (План работ, Требования, группа Подтверждено, R-3, инициатива), русские подписи без кодов unverified и missing; null и schemaVersion 2 отвергаются validatePlan. На копии client.js из HEAD драйвер падает — exit 1.",
+        "steps": [
+          "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+          "Комбинированное изменение requirementEditChanges(kind combined) с текстом, весом и критериями — ожидает все три поля в одном изменении и предупреждение unverified",
+          "requirementsAfterEdit и editAnalysisRequirement с подставным remote — ожидает ровно один вызов команды, op upsert, две строки в патче, изменена только P-1",
+          "PlanMode с проекцией plan.json и пустыми записями анализа — ожидает План работ, Требования, группу Подтверждено, R-3 и русские подписи без кодов unverified/missing",
+          "validatePlan(null) и validatePlan со schemaVersion 2 отвергаются",
+          "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-inline-save-plan.mjs",
+        "runCommand": "node docs/cases/drivers/pv-inline-save-plan.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "все 9 проверок прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 9
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxc5kivn-suxycm"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-07T11:35:35.718Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-07T11:35:35.718Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Три поля требования сохраняются одним запросом, план рисуется из plan.json",
+        "requirement": "REQ-357 (R-3 panel-owner-view): правка текста, веса и критериев требования уходит одним запросом /analysis (один upsert, одна изменённая строка), подписи панели на русском, а план рисуется из state/views/plan.json.",
+        "expected": "На текущем дереве драйвер печатает 10 проверок, 0 провалов, exit 0: одно изменение несёт текст, вес must и критерии вместе; сохранение делает ровно один вызов команды /analysis с op upsert, в патче две строки требования, у P-1 изменены текст, вес и критерии, а P-2 осталась нетронутой; план рисуется из plan.json (План работ, Требования, группа Подтверждено, R-3, инициатива), русские подписи без кодов unverified и missing; null и schemaVersion 2 отвергаются validatePlan. На копии client.js из HEAD драйвер падает — exit 1.",
+        "steps": [
+          "Драйвер загружает бандл панели тем же способом, что и тесты панели, и берёт __test",
+          "Комбинированное изменение requirementEditChanges(kind combined) с текстом, весом и критериями — ожидает все три поля в одном изменении и предупреждение unverified",
+          "requirementsAfterEdit и editAnalysisRequirement с подставным remote — ожидает ровно один вызов команды, op upsert, две строки в патче, изменена только P-1",
+          "PlanMode с проекцией plan.json и пустыми записями анализа — ожидает План работ, Требования, группу Подтверждено, R-3 и русские подписи без кодов unverified/missing",
+          "validatePlan(null) и validatePlan со schemaVersion 2 отвергаются",
+          "Негативный контроль: CASE_NEGATIVE_CONTROL — драйвер добавляет проваленную проверку и завершается exit 1"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-inline-save-plan.mjs",
+        "runCommand": "node docs/cases/drivers/pv-inline-save-plan.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "все 9 проверок прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 9
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxc5kivn-suxycm"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-08T10:58:10.466Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+      "reason": "Кейс требует русских подписей («План работ», «Требования», «Подтверждено») и после смены критерия R-3/PX-AC-3 отказывает правильной английской оболочке; его последний прогон 7/9 на русских подписях. Ожидание заменено кейсом plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi: английские слова оболочки, текст записи на её языке, один /analysis upsert. Старые прогоны сохранены в истории заменённого кейса."
     }
   ],
   "evidence": {},
@@ -452,38 +542,80 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxd71xze-larxp-1",
+      "at": "2026-12-07T11:35:35.709Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+        "taskId": "task-mxc5kivn-suxycm"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 140,
+      "commandSha256": "7e43d019a4a03049e88259b49e4efc421bc656ba11bf1457dc26f2eb22b1b093",
+      "testHash": "9d8f31db91bf0a1179a1f346cc81b08ceea50b33fe83fb3202ee15a856899217",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "164cb996ec2a0cdeaa2494030a3faf3b20c9569e9498ec25a69d82057ca1cb17"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/tri-polya-trebovaniya-sokhranyayutsya-odnim-zaprosom-plan-ri/mxd71xze-larxp-1/stdout.log",
+      "stderr": "docs/cases/runs/tri-polya-trebovaniya-sokhranyayutsya-odnim-zaprosom-plan-ri/mxd71xze-larxp-1/stderr.log",
+      "summary": "docs/cases/runs/tri-polya-trebovaniya-sokhranyayutsya-odnim-zaprosom-plan-ri/mxd71xze-larxp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 7,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 9 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 9,
+          "pass": false,
+          "reason": "7 is not >= 9"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
     }
   ],
-  "lastVerified": {
-    "at": "2026-12-06T19:30:14.483Z",
-    "command": "node docs/cases/drivers/pv-inline-save-plan.mjs",
-    "exitCode": 0,
-    "runId": "mxc8khqm-r8rwb-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
-      "taskId": "task-mxc5kivn-suxycm"
-    },
-    "cwd": "C:\\dsh-kit",
-    "cwdRelative": "."
-  },
-  "redFirst": {
-    "at": "2026-12-06T19:30:05.415Z",
-    "runId": "mxc8kaql-b8fcn-1",
-    "exitCode": 1,
-    "control": "forced-failure",
-    "command": "node docs/cases/drivers/pv-inline-save-plan.mjs",
-    "source": "wrong-product",
-    "redSource": "runner",
-    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\pv-red-head",
-    "head": "ba017508bd3cd128979226c1eddb7939bd774745",
-    "dirty": false,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "a4f6b963-928c-4e00-b6c1-ff888a2ffff0",
-      "taskId": "task-mxc5kivn-suxycm"
-    }
-  }
+  "lastVerified": null,
+  "degraded": false,
+  "supersededBy": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+  "supersedeReason": "Кейс требует русских подписей («План работ», «Требования», «Подтверждено») и после смены критерия R-3/PX-AC-3 отказывает правильной английской оболочке; его последний прогон 7/9 на русских подписях. Ожидание заменено кейсом plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi: английские слова оболочки, текст записи на её языке, один /analysis upsert. Старые прогоны сохранены в истории заменённого кейса."
 }

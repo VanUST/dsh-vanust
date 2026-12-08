@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 1,
+  "id": "sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii",
+  "title": "sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii",
+  "requirement": "Сохранение требования из панели действительно записано: после одной правки текста, веса и критериев запись читается из нового контекста браузера через публичный путь панели, а файл записи анализа содержит те же три значения на следующей ревизии.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-cross-session-save.mjs",
+  "runCommand": "node docs/cases/drivers/pv-cross-session-save.mjs",
+  "human": {
+    "what": "Сохранение требования видно из другой сессии браузера и из файла записи, а не только на странице, которая сохранила.",
+    "why": "Без чтения извне слово «сохранено» на экране не доказывает, что изменение существует.",
+    "status": "измерено драйвером: неуспешный прогон на заглушённой записи и успешный на текущей сборке",
+    "fromYou": "«экран сообщил “сохранено” — другая сессия должна прочитать изменение»"
+  },
+  "steps": [
+    "Изолированный экземпляр на своём эфемерном порту: копия docs/analysis/panel-owner-view.json и state/ во временном каталоге; отдаются реальный client.js панели, реальный React и реальный обработчик /analysis (plugins/analysis/analysis.mjs -> store.upsert) с cwd копии.",
+    "Свежий контекст до сохранения: открыть панель, раскрыть R-3, прочитать исходные текст, вес и критерии (готовность стенда).",
+    "Один проход в первом контексте: изменить текст, выбрать вес normal, изменить критерий PX-AC-1, нажать Save, подтвердить предупреждение о сбросе доказательства.",
+    "Новый контекст браузера: открыть панель, раскрыть R-3, прочитать те же три поля; затем прочитать docs/analysis/panel-owner-view.json из копии напрямую.",
+    "Красный контроль: копия продукта, где обработчик /analysis отвечает успехом, но не пишет запись; те же проверки обязаны назвать отсутствующие текст, вес, критерий и ревизию файла."
+  ],
+  "expected": "Драйвер завершается с кодом 0: стенд готов, первый контекст видит исходные значения, предупреждение о смене критериев показано, ровно одна команда /analysis upsert закрывает карточку без отказа; новый контекст видит новый текст, вес normal и новый критерий, файл копии несёт те же три значения и rev+1, ошибок страницы нет. На копии с заглушённой записью драйвер завершается кодом 1 и называет новые текст, вес и критерий отсутствующими в новом контексте и в файле, а ревизию файла — прежней.",
+  "fixture": "docs/analysis/panel-owner-view.json (R-3) и state/ копируются во временный каталог; реальные файлы не изменяются.",
+  "tags": [
+    "panel",
+    "requirement",
+    "persistence",
+    "cross-session",
+    "REQ-357",
+    "PX-AC-1",
+    "browser"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+    },
+    {
+      "path": "plugins/analysis/",
+      "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+    }
+  ],
+  "linkedTaskId": "task-mxd6juzb-71dk0p",
+  "criterionId": "PX-AC-1",
+  "coveredCriterionIds": [
+    "PX-AC-1"
+  ],
+  "reqId": "REQ-357",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+  "failsWhen": "Сохранение сообщает об успехе, но запись не меняется: новый контекст браузера читает старые текст, вес и критерии, а файл записи анализа остаётся на прежней ревизии.",
+  "trigger": "На одноразовом экземпляре с копией docs/analysis/panel-owner-view.json и state/ раскрыть требование R-3 в панели, изменить текст, вес и критерии в одном проходе и нажать Save; затем открыть панель в новом контексте браузера и прочитать карточку, после чего прочитать файл записи напрямую.",
+  "oracle": "docs/analysis/panel-owner-view.json R-3 (REQ-357), критерий PX-AC-1: «Правка трёх полей требования — один проход и одно сохранение». Контракт CT-REQUIREMENT (docs/ARCHITECTURE.md): запись анализа — единственный писатель требования, панель читает docs/analysis/*.json и отправляет один /analysis upsert. Ожидание: один /analysis upsert, после него новый контекст видит новые текст, вес и критерии, файл копии — те же значения на rev+1.",
+  "realism": "Путь владельца: раскрыть требование в списке Requirements, изменить три поля и нажать Save. Сценарий и сомнение владельца заданы в задаче: «экран сообщил “сохранено” — другая сессия должна прочитать изменение». Берётся реальная запись panel-owner-view (R-3, REQ-357) и реальный обработчик /analysis со store; байты панели и React настоящие, живая :3080 и реальные записи не читаются и не пишутся.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-07T15:32:00.000Z",
+  "checks": [
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "сохранение — одна команда",
+      "metric": "saveCommands",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "новый контекст видит три значения",
+      "metric": "session2Values",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "файл несёт три значения",
+      "metric": "fileValues",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "ошибок страницы нет",
+      "metric": "pageErrors",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "expect-missing-change",
+  "revision": 7,
+  "createdAt": "2026-12-07T15:33:56.968Z",
+  "updatedAt": "2026-12-08T11:19:25.539Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-07T15:34:28.331Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-07T15:34:45.985Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-missing-change\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-07T15:35:15.158Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-missing-change\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-07T15:35:33.639Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-08T11:09:38.806Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-08T11:19:25.539Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxdfl38d-hpxcb-1",
+      "at": "2026-12-07T15:34:28.320Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2560,
+      "commandSha256": "84ecd9e4faabe29fdb8951f1fd785074247b04b1887c4c61d352ab6256b96c63",
+      "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "164cb996ec2a0cdeaa2494030a3faf3b20c9569e9498ec25a69d82057ca1cb17"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfl38d-hpxcb-1/stdout.log",
+      "stderr": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfl38d-hpxcb-1/stderr.log",
+      "summary": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfl38d-hpxcb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0,
+        "saveCommands": 1,
+        "session2Values": 3,
+        "fileValues": 3,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый контекст видит три значения",
+          "metric": "session2Values",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfl38d-hpxcb-1/session1-baseline.png",
+          "sha256": "80f8a9bb21dc6fcb4c0600f6a000b6fea1229b6ec8e96a78dea79c8c26021900",
+          "bytes": 121442
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfl38d-hpxcb-1/session1-saved.png",
+          "sha256": "470e0de911dac690e91939a856ad0d09a5863f0b82b09694345c534a6710a506",
+          "bytes": 108121
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfl38d-hpxcb-1/session2-after.png",
+          "sha256": "dea02c5972aa55128b38261d9d1c8f9c11b934107b41e9a09f9dd0b83d9b23e4",
+          "bytes": 119386
+        }
+      ]
+    },
+    {
+      "runId": "mxdfliqc-31khg-1",
+      "at": "2026-12-07T15:34:45.976Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "expect-missing-change",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 111,
+      "commandSha256": "84ecd9e4faabe29fdb8951f1fd785074247b04b1887c4c61d352ab6256b96c63",
+      "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "164cb996ec2a0cdeaa2494030a3faf3b20c9569e9498ec25a69d82057ca1cb17"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfliqc-31khg-1/stdout.log",
+      "stderr": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfliqc-31khg-1/stderr.log",
+      "summary": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfliqc-31khg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 1,
+        "pass": 0,
+        "fail": 1,
+        "saveCommands": 0,
+        "session2Values": 0,
+        "fileValues": 0,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "новый контекст видит три значения",
+          "metric": "session2Values",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxdflvyx-yozt1-1",
+      "at": "2026-12-07T15:35:15.149Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "expect-missing-change",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12154,
+      "commandSha256": "84ecd9e4faabe29fdb8951f1fd785074247b04b1887c4c61d352ab6256b96c63",
+      "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "164cb996ec2a0cdeaa2494030a3faf3b20c9569e9498ec25a69d82057ca1cb17"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "908c1780e54c5bda224634e4788742356f20482240e25f929babcb83a9859b85"
+        }
+      ],
+      "cwd": "/tmp/pv-cross-wrong",
+      "cwdRelative": "../../../tmp/pv-cross-wrong",
+      "head": "210b4edb2300aa4c4c25ac3a929b80018701a4fd",
+      "dirty": false,
+      "stdout": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdflvyx-yozt1-1/stdout.log",
+      "stderr": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdflvyx-yozt1-1/stderr.log",
+      "summary": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdflvyx-yozt1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 6,
+        "fail": 7,
+        "saveCommands": 1,
+        "session2Values": 0,
+        "fileValues": 0,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 7,
+          "threshold": 0,
+          "pass": false,
+          "reason": "7 is not == 0"
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый контекст видит три значения",
+          "metric": "session2Values",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 0,
+          "threshold": 3,
+          "pass": false,
+          "reason": "0 is not == 3"
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdflvyx-yozt1-1/session1-baseline.png",
+          "sha256": "80f8a9bb21dc6fcb4c0600f6a000b6fea1229b6ec8e96a78dea79c8c26021900",
+          "bytes": 121442
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdflvyx-yozt1-1/session1-saved.png",
+          "sha256": "b6c892e352667bd2244ea13cc488ce7fb6f4419bceaeaeddc8f47f42bf0875d3",
+          "bytes": 108422
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdflvyx-yozt1-1/session2-after.png",
+          "sha256": "80f8a9bb21dc6fcb4c0600f6a000b6fea1229b6ec8e96a78dea79c8c26021900",
+          "bytes": 121442
+        }
+      ]
+    },
+    {
+      "runId": "mxdfm90c-xqyfv-1",
+      "at": "2026-12-07T15:35:33.630Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 13725,
+      "commandSha256": "84ecd9e4faabe29fdb8951f1fd785074247b04b1887c4c61d352ab6256b96c63",
+      "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "164cb996ec2a0cdeaa2494030a3faf3b20c9569e9498ec25a69d82057ca1cb17"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfm90c-xqyfv-1/stdout.log",
+      "stderr": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfm90c-xqyfv-1/stderr.log",
+      "summary": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfm90c-xqyfv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0,
+        "saveCommands": 1,
+        "session2Values": 3,
+        "fileValues": 3,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый контекст видит три значения",
+          "metric": "session2Values",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfm90c-xqyfv-1/session1-baseline.png",
+          "sha256": "80f8a9bb21dc6fcb4c0600f6a000b6fea1229b6ec8e96a78dea79c8c26021900",
+          "bytes": 121442
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfm90c-xqyfv-1/session1-saved.png",
+          "sha256": "470e0de911dac690e91939a856ad0d09a5863f0b82b09694345c534a6710a506",
+          "bytes": 108121
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxdfm90c-xqyfv-1/session2-after.png",
+          "sha256": "dea02c5972aa55128b38261d9d1c8f9c11b934107b41e9a09f9dd0b83d9b23e4",
+          "bytes": 119386
+        }
+      ]
+    },
+    {
+      "runId": "mxelkd6g-xlot7-1",
+      "at": "2026-12-08T11:09:38.796Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2937,
+      "commandSha256": "84ecd9e4faabe29fdb8951f1fd785074247b04b1887c4c61d352ab6256b96c63",
+      "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelkd6g-xlot7-1/stdout.log",
+      "stderr": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelkd6g-xlot7-1/stderr.log",
+      "summary": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelkd6g-xlot7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0,
+        "saveCommands": 1,
+        "session2Values": 3,
+        "fileValues": 3,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый контекст видит три значения",
+          "metric": "session2Values",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelkd6g-xlot7-1/session1-baseline.png",
+          "sha256": "56c320d1460a3e6a04a073249ad402f58190ae990a97496f65ed2e1d3f7236bc",
+          "bytes": 125400
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelkd6g-xlot7-1/session1-saved.png",
+          "sha256": "7f7c3b5a9e86dfb943f2aa5e22f4cd44da04adcafff53ad87529a1956d738486",
+          "bytes": 111127
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelkd6g-xlot7-1/session2-after.png",
+          "sha256": "e1f98fc2e3790dc2ef0e41c1d944aeef5fa24c075a34919ad7a9c5824c1d1b5b",
+          "bytes": 121284
+        }
+      ]
+    },
+    {
+      "runId": "mxelwy1p-wne8y-1",
+      "at": "2026-12-08T11:19:25.529Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2749,
+      "commandSha256": "84ecd9e4faabe29fdb8951f1fd785074247b04b1887c4c61d352ab6256b96c63",
+      "testHash": "13bf2fa7dc79840fe9f39036895ede0ab728d343d550fe693c7b91bdda93dcd5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelwy1p-wne8y-1/stdout.log",
+      "stderr": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelwy1p-wne8y-1/stderr.log",
+      "summary": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelwy1p-wne8y-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0,
+        "saveCommands": 1,
+        "session2Values": 3,
+        "fileValues": 3,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый контекст видит три значения",
+          "metric": "session2Values",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelwy1p-wne8y-1/session1-baseline.png",
+          "sha256": "583a9f1468f76e8a9935d42cde033c407aa52906fffab9718dd652360a6da586",
+          "bytes": 125112
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelwy1p-wne8y-1/session1-saved.png",
+          "sha256": "7f7c3b5a9e86dfb943f2aa5e22f4cd44da04adcafff53ad87529a1956d738486",
+          "bytes": 111127
+        },
+        {
+          "path": "docs/cases/runs/sokhranenie-trebovaniya-chitaetsya-iz-drugoi-sessii/mxelwy1p-wne8y-1/session2-after.png",
+          "sha256": "e21d889a0193bc1ba9b7af26b0ec3200d1ff60243e298c2617d96b617f0773d5",
+          "bytes": 121001
+        }
+      ]
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-08T11:19:25.539Z",
+    "command": "node docs/cases/drivers/pv-cross-session-save.mjs",
+    "exitCode": 0,
+    "runId": "mxelwy1p-wne8y-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-07T15:35:15.158Z",
+    "runId": "mxdflvyx-yozt1-1",
+    "exitCode": 1,
+    "control": "expect-missing-change",
+    "command": "node docs/cases/drivers/pv-cross-session-save.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/pv-cross-wrong",
+    "head": "210b4edb2300aa4c4c25ac3a929b80018701a4fd",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    }
+  }
+}

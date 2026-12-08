@@ -86,17 +86,17 @@ function projection(overrides = {}) {
 
 test('the card names the stale proof, its reason, the last run and the unknown fingerprint', () => {
   const text = cardText({ phase: 'ready', value: projection() })
-  assert.match(text, /Доказательство/)
-  assert.match(text, /устарело/)
-  assert.match(text, /проверенные файлы изменились после последнего прогона/)
-  assert.match(text, /Последний прогон/)
+  assert.match(text, /Evidence/)
+  assert.match(text, /stale/)
+  assert.match(text, /the checked files changed since the last run/)
+  assert.match(text, /Last run/)
   assert.match(text, /run-9/)
-  assert.match(text, /Состояние прогона/)
-  assert.match(text, /прошёл/)
-  assert.match(text, /Завершён/)
-  assert.match(text, /Код возврата/)
-  assert.match(text, /принятый прогон/)
-  assert.match(text, /неизвестен — проекция не записала отпечаток сборки/)
+  assert.match(text, /Run state/)
+  assert.match(text, /passing/)
+  assert.match(text, /Completed/)
+  assert.match(text, /Exit code/)
+  assert.match(text, /accepted run/)
+  assert.match(text, /unknown — the projection recorded no build fingerprint/)
 })
 
 test('an unavailable, incomplete or rowless projection reads as not measured', () => {
@@ -106,7 +106,7 @@ test('an unavailable, incomplete or rowless projection reads as not measured', (
     { phase: 'ready', value: projection({ requirements: [], rows: [], unresolved: [] }) },
   ]) {
     const text = cardText(coverage)
-    assert.match(text, /Не измерено/, JSON.stringify(coverage))
+    assert.match(text, /Not measured/, JSON.stringify(coverage))
     assert.doesNotMatch(text, /Состояние прогона/, 'an unmeasured card must not draw an empty run row')
   }
 })

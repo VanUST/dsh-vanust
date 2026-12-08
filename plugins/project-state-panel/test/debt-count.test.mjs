@@ -43,17 +43,22 @@ function loadPanel() {
 
 const api = loadPanel().__test
 
-test('the corner says the build and the brief queue, and draws no debt counter', () => {
+test('the header carries one build line and only when it has news, and draws no debt counter', () => {
   assert.equal(SOURCE.includes('function DebtList'), false, 'the debt dialog came back')
   assert.equal(SOURCE.includes('DEBT_OPEN_KEY'), false, 'the debt-window opener came back')
   assert.equal(SOURCE.includes('DEBT_OPEN_EVENT'), false, 'the debt-window event came back')
   assert.equal(/ps-count debt/.test(SOURCE), false, 'the corner still draws a DEBT counter')
-  const corner = SOURCE.slice(SOURCE.indexOf("'aria-label': 'What needs attention'"), SOURCE.indexOf("index.json v${index.schemaVersion}"))
-  assert.match(corner, /buildLineOf\(counts\.drift\)/, 'the corner does not draw the build line')
-  assert.match(corner, /Needs a new brief/, 'the corner does not name the brief queue')
-  assert.doesNotMatch(corner, /counts\.req/, 'REQ still occupies the corner')
-  assert.doesNotMatch(corner, /counts\.task/, 'TASK still occupies the corner')
-  assert.doesNotMatch(corner, /counts\.test/, 'TEST still occupies the corner')
+  // The owner removed the always-on corner (build line, brief queue, projection version) on
+  // 2026-12-07: a badge that never changes is decoration. The build line survives as a warning
+  // that appears only when the running server differs from what is installed.
+  const header = SOURCE.slice(SOURCE.indexOf("h('div', { className: 'ps-top' },") , SOURCE.indexOf("filter === null ? null : h('div', { className: 'ps-filterbar'"))
+  assert.match(header, /driftNeedsAttention\(index\?\.drift\)/, 'the header no longer gates the build line on news')
+  assert.match(header, /buildLineOf\(index\.drift\)/, 'the header does not draw the build line')
+  assert.doesNotMatch(header, /Needs a new brief/, 'the brief queue came back to the header')
+  assert.doesNotMatch(header, /index\.schemaVersion/, 'the projection version came back to the header')
+  assert.doesNotMatch(header, /counts\.req/, 'REQ still occupies the corner')
+  assert.doesNotMatch(header, /counts\.task/, 'TASK still occupies the corner')
+  assert.doesNotMatch(header, /counts\.test/, 'TEST still occupies the corner')
 })
 
 test('the build line is one sentence from the drift projection', () => {

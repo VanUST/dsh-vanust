@@ -1,0 +1,802 @@
+{
+  "schemaVersion": 1,
+  "id": "podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki",
+  "title": "podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki",
+  "requirement": "После сохранения требования из панели владелец видит видимое подтверждение успеха (элемент с role=status вне карточки), которое не исчезает вместе с закрывшейся карточкой, и то же подтверждение несёт всегда смонтированный скрытый объявитель для скринридера; сохранение остаётся одним /analysis upsert, карточка закрывается, а запись читается из нового контекста браузера.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-save-confirmation-visible.mjs",
+  "runCommand": "node docs/cases/drivers/pv-save-confirmation-visible.mjs",
+  "human": {
+    "what": "После сохранения требования владелец видит подтверждение, и ту же фразу получает скрытый объявитель для скринридера.",
+    "why": "Невидимое «сохранено» признано дефектом; ревью F1/F2 уточнило, что проверка должна ждать подтверждение и проверять объявитель.",
+    "status": "измерено: успешный прогон на текущих байтах и два неуспешных на названных неверных версиях",
+    "fromYou": "«да считать дефектом»"
+  },
+  "steps": [
+    "Изолированный стенд на своём эфемерном порту: копия docs/analysis/panel-owner-view.json и state/; реальный client.js, реальный React и реальный обработчик /analysis со store.",
+    "Открыть панель, раскрыть R-3, проверить исходный текст (готовность), изменить текст и нажать Save.",
+    "Дождаться закрытия карточки; ждать появления .ps-notice[role=status] с ограниченным временем (до 10 с), проверить видимость, текст успеха, role=status и что элемент вне карточки.",
+    "Ждать, пока всегда смонтированный .ps-visually-hidden[role=status] получит ту же фразу (до 10 с), и сравнить её с видимой; проверить, что подтверждение остаётся видимым через 900 мс.",
+    "Проверить ровно одну команду /analysis upsert, новый текст и rev+1 в файле копии, чтение нового текста в новом контексте браузера.",
+    "Красные контроли: (A) текущий client.js без вызовов RequirementNotice вне карточки — падают только «подтверждение видно» и «не исчезает вместе с карточкой»; (B) скрытый объявитель без reqNotice — падает только проверка объявителя."
+  ],
+  "expected": "Драйвер завершается с кодом 0 и 11 проверками: панель открывает R-3 и её редактор; сохранение — ровно один /analysis upsert; карточка закрывается; видимое подтверждение .ps-notice[role=status] ожидается с ограниченным временем (до 10 с), а не читается сразу после закрытия карточки, и содержит «Requirement R-3 saved in panel-owner-view.» вне карточки; всегда смонтированный скрытый объявитель .ps-visually-hidden[role=status] с aria-atomic=true несёт ту же фразу; подтверждение остаётся видимым через 900 мс; файл копии получает новый текст и rev+1; новый контекст браузера читает новый текст; ошибок страницы нет. На неверной версии без вызова RequirementNotice вне карточки (текущий client.js минус оба вызова) драйвер падает только на «подтверждение видно» и «не исчезает вместе с карточкой»: подготовка, одно сохранение, закрытие карточки, файл и чтение из новой сессии проходят. На отдельной неверной версии, где скрытый объявитель не получает reqNotice (состояние до исправления F1), падает только проверка объявителя, а видимое подтверждение проходит. Граница: AC-3 (нет второго канала и новых зависимостей) драйвером не измеряется; кейс проверяет AC-1 задачи и AC-2 как условие честности подтверждения.",
+  "fixture": "Копия docs/analysis/panel-owner-view.json (R-3) и state/ во временном каталоге; реальные файлы не изменяются. Изолированный стенд на своём эфемерном порту отдаёт реальный client.js, реальный React и реальный обработчик /analysis со store.",
+  "tags": [
+    "panel",
+    "requirement",
+    "save-confirmation",
+    "accessibility",
+    "REQ-357",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+    }
+  ],
+  "linkedTaskId": "task-mxel1zue-a4r591",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "REQ-357",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "74392076a2a91080f1b930b9cc367a5b740e56a4cb186f621944eccbaaff3162",
+  "failsWhen": "После Save карточка требования закрывается, но владелец не видит подтверждения, либо всегда смонтированный скрытый объявитель не несёт ту же фразу успеха: видимого элемента с текстом успеха и role=status вне карточки нет или скринридеру нечего объявить.",
+  "trigger": "Открыть требование R-3 в панели, изменить текст и нажать Save; посмотреть на шапку режима Requirements после закрытия карточки.",
+  "oracle": "task-mxel1zue-a4r591, AC-1 «После Save подтверждение видно и не исчезает вместе с карточкой» и AC-2 «Одно сохранение — один /analysis upsert; карточка закрывается; запись читается из другой сессии»; docs/analysis/panel-owner-view.json R-3 (REQ-357). Находки ревью F1/F2: видимое подтверждение — существующий .ps-notice с role=status; всегда смонтированный скрытый объявитель (client.js:5085-5097, role=status, aria-live=polite, aria-atomic) должен нести ту же фразу, потому что live region, созданный вместе с текстом, не объявляется надёжно; проверка обязана ждать появления подтверждения с ограниченным временем, а не читать сразу после закрытия карточки.",
+  "realism": "Путь владельца: открыть R-3 в панели, изменить текст и нажать Save. Владелец признал невидимое подтверждение дефектом; ревью F1/F2 уточнило, что подтверждение должно быть и видимым, и объявленным существующим скрытым объявителем, а проверка не должна мерить гонку рендера. Продукт — реальный client.js и реальный обработчик /analysis со store, запись — копия реальной panel-owner-view; живой сервер, реальные записи и state/ не используются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-08T11:20:00.000Z",
+  "checks": [
+    {
+      "name": "все проверки прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 11
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "подтверждение видно",
+      "metric": "noticeVisible",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "скрытый объявитель несёт ту же фразу",
+      "metric": "announcerPhrase",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "одно сохранение — одна команда",
+      "metric": "saveCommands",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "ошибок страницы нет",
+      "metric": "pageErrors",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 7,
+  "createdAt": "2026-12-08T11:09:02.041Z",
+  "updatedAt": "2026-12-08T11:19:09.718Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T11:09:14.022Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T11:09:21.374Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-08T11:09:21.374Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki",
+        "requirement": "После сохранения требования из панели владелец видит видимое подтверждение успеха (элемент с role=status вне карточки), которое не исчезает вместе с закрывшейся карточкой; сохранение остаётся одним /analysis upsert, карточка закрывается, а запись читается из нового контекста браузера.",
+        "expected": "Драйвер завершается с кодом 0 и 10 проверками: панель открывает R-3 и её редактор, сохранение делает ровно один /analysis upsert, карточка закрывается, в шапке режима виден элемент .ps-notice с role=status и текстом «Requirement R-3 saved in panel-owner-view.» вне карточки, он остаётся видимым через 900 мс, файл копии получает новый текст и rev+1, новый контекст браузера читает новый текст, ошибок страницы нет. На копии текущего client.js, где вызов RequirementNotice вне карточки убран, драйвер завершается кодом 1 и падает только на «подтверждение видно» и «не исчезает вместе с карточкой»: подготовка, одно сохранение, закрытие карточки, файл и чтение из новой сессии проходят. Граница: AC-3 (нет второго канала и новых зависимостей) драйвером не измеряется — это свойство кода, а не поведения; кейс проверяет AC-1 задачи и AC-2 как условие честности подтверждения.",
+        "steps": [
+          "Изолированный стенд на своём эфемерном порту: копия docs/analysis/panel-owner-view.json и state/; реальный client.js, реальный React и реальный обработчик /analysis со store.",
+          "Открыть панель, раскрыть R-3, проверить исходный текст (готовность), изменить текст и нажать Save.",
+          "Дождаться закрытия карточки; проверить, что .ps-notice[role=status] с текстом успеха виден, находится вне карточки и остаётся видимым через 900 мс.",
+          "Проверить ровно одну команду /analysis upsert, новый текст и rev+1 в файле копии, чтение нового текста в новом контексте браузера.",
+          "Красный контроль: копия текущего client.js, где вызовы RequirementNotice вне карточки убраны; проверки «подтверждение видно» и «не исчезает вместе с карточкой» обязаны упасть, остальные — пройти."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-save-confirmation-visible.mjs",
+        "runCommand": "node docs/cases/drivers/pv-save-confirmation-visible.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "все проверки прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "подтверждение видно",
+            "metric": "noticeVisible",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "одно сохранение — одна команда",
+            "metric": "saveCommands",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "ошибок страницы нет",
+            "metric": "pageErrors",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxel1zue-a4r591"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-08T11:18:44.597Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-08T11:19:02.183Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-08T11:19:09.718Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxeljtxl-nzfmy-1",
+      "at": "2026-12-08T11:09:14.016Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxel1zue-a4r591"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3109,
+      "commandSha256": "293d0c748968f8a74f7779474535d9afc91f7f4a358fa6dc9def0f68c8cf1ae5",
+      "testHash": "ea5a1b892735ce514532100b653f1540c7f5f74f5aa17a79a9722b04ba61226d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "b3a9d334d6d49437311f9308fe9bf80f83808f3cb51ee477d2442503adb6c5a6"
+        }
+      ],
+      "cwd": "/tmp/pv-notice-wrong",
+      "cwdRelative": "../../../tmp/pv-notice-wrong",
+      "head": "1ed2568f64c2f276ba6a46d69cf9645334868433",
+      "dirty": false,
+      "stdout": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljtxl-nzfmy-1/stdout.log",
+      "stderr": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljtxl-nzfmy-1/stderr.log",
+      "summary": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljtxl-nzfmy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 8,
+        "fail": 2,
+        "saveCommands": 1,
+        "noticeVisible": 0,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 10,
+          "pass": false,
+          "reason": "8 is not >= 10"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        },
+        {
+          "name": "подтверждение видно",
+          "metric": "noticeVisible",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljtxl-nzfmy-1/notice-visible.png",
+          "sha256": "68068d64f9afb94af6841f5729fc743921c4cbb7e0cba34f53a043e1d537e5ac",
+          "bytes": 107676
+        },
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljtxl-nzfmy-1/requirements-after-save.png",
+          "sha256": "68068d64f9afb94af6841f5729fc743921c4cbb7e0cba34f53a043e1d537e5ac",
+          "bytes": 107676
+        }
+      ]
+    },
+    {
+      "runId": "mxeljzkp-xv09n-1",
+      "at": "2026-12-08T11:09:21.369Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxel1zue-a4r591"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3131,
+      "commandSha256": "293d0c748968f8a74f7779474535d9afc91f7f4a358fa6dc9def0f68c8cf1ae5",
+      "testHash": "ea5a1b892735ce514532100b653f1540c7f5f74f5aa17a79a9722b04ba61226d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljzkp-xv09n-1/stdout.log",
+      "stderr": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljzkp-xv09n-1/stderr.log",
+      "summary": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljzkp-xv09n-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0,
+        "saveCommands": 1,
+        "noticeVisible": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "подтверждение видно",
+          "metric": "noticeVisible",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljzkp-xv09n-1/notice-visible.png",
+          "sha256": "af045888132a03e2e9b58997278f99cd4018752ff919c0f9241c9c37272f50a2",
+          "bytes": 110230
+        },
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxeljzkp-xv09n-1/requirements-after-save.png",
+          "sha256": "af045888132a03e2e9b58997278f99cd4018752ff919c0f9241c9c37272f50a2",
+          "bytes": 110230
+        }
+      ]
+    },
+    {
+      "runId": "mxelvubi-xp7k1-1",
+      "at": "2026-12-08T11:18:44.591Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxel1zue-a4r591"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 13300,
+      "commandSha256": "293d0c748968f8a74f7779474535d9afc91f7f4a358fa6dc9def0f68c8cf1ae5",
+      "testHash": "74392076a2a91080f1b930b9cc367a5b740e56a4cb186f621944eccbaaff3162",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "b50bac4da010403d38ed88144debd552fed7c012f47a1877c2428b8e2f26b247"
+        }
+      ],
+      "cwd": "/tmp/pv-announcer-wrong",
+      "cwdRelative": "../../../tmp/pv-announcer-wrong",
+      "head": "e1fec150cad24ea6dd9e1966241635dd81ecebd0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelvubi-xp7k1-1/stdout.log",
+      "stderr": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelvubi-xp7k1-1/stderr.log",
+      "summary": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelvubi-xp7k1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 10,
+        "fail": 1,
+        "saveCommands": 1,
+        "noticeVisible": 1,
+        "announcerPhrase": 0,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 11,
+          "pass": false,
+          "reason": "10 is not >= 11"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "подтверждение видно",
+          "metric": "noticeVisible",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "скрытый объявитель несёт ту же фразу",
+          "metric": "announcerPhrase",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelvubi-xp7k1-1/notice-visible.png",
+          "sha256": "af045888132a03e2e9b58997278f99cd4018752ff919c0f9241c9c37272f50a2",
+          "bytes": 110230
+        },
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelvubi-xp7k1-1/requirements-after-save.png",
+          "sha256": "af045888132a03e2e9b58997278f99cd4018752ff919c0f9241c9c37272f50a2",
+          "bytes": 110230
+        }
+      ]
+    },
+    {
+      "runId": "mxelw7w4-l6uis-1",
+      "at": "2026-12-08T11:19:02.178Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxel1zue-a4r591"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 13312,
+      "commandSha256": "293d0c748968f8a74f7779474535d9afc91f7f4a358fa6dc9def0f68c8cf1ae5",
+      "testHash": "74392076a2a91080f1b930b9cc367a5b740e56a4cb186f621944eccbaaff3162",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ad3755c02dc8f9c3bc49e43363bc62f668b71032d535d9606d15f5406e00f8c2"
+        }
+      ],
+      "cwd": "/tmp/pv-notice-wrong",
+      "cwdRelative": "../../../tmp/pv-notice-wrong",
+      "head": "6f3cd31dc9fe05a58cacde3b107810e5facc34a5",
+      "dirty": false,
+      "stdout": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelw7w4-l6uis-1/stdout.log",
+      "stderr": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelw7w4-l6uis-1/stderr.log",
+      "summary": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelw7w4-l6uis-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 9,
+        "fail": 2,
+        "saveCommands": 1,
+        "noticeVisible": 0,
+        "announcerPhrase": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 11,
+          "pass": false,
+          "reason": "9 is not >= 11"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        },
+        {
+          "name": "подтверждение видно",
+          "metric": "noticeVisible",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "скрытый объявитель несёт ту же фразу",
+          "metric": "announcerPhrase",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelw7w4-l6uis-1/notice-visible.png",
+          "sha256": "68068d64f9afb94af6841f5729fc743921c4cbb7e0cba34f53a043e1d537e5ac",
+          "bytes": 107676
+        },
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelw7w4-l6uis-1/requirements-after-save.png",
+          "sha256": "68068d64f9afb94af6841f5729fc743921c4cbb7e0cba34f53a043e1d537e5ac",
+          "bytes": 107676
+        }
+      ]
+    },
+    {
+      "runId": "mxelwljj-udkc0-1",
+      "at": "2026-12-08T11:19:09.710Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxel1zue-a4r591"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3133,
+      "commandSha256": "293d0c748968f8a74f7779474535d9afc91f7f4a358fa6dc9def0f68c8cf1ae5",
+      "testHash": "74392076a2a91080f1b930b9cc367a5b740e56a4cb186f621944eccbaaff3162",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelwljj-udkc0-1/stdout.log",
+      "stderr": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelwljj-udkc0-1/stderr.log",
+      "summary": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelwljj-udkc0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0,
+        "saveCommands": 1,
+        "noticeVisible": 1,
+        "announcerPhrase": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все проверки прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 11,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "подтверждение видно",
+          "metric": "noticeVisible",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "скрытый объявитель несёт ту же фразу",
+          "metric": "announcerPhrase",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelwljj-udkc0-1/notice-visible.png",
+          "sha256": "af045888132a03e2e9b58997278f99cd4018752ff919c0f9241c9c37272f50a2",
+          "bytes": 110230
+        },
+        {
+          "path": "docs/cases/runs/podtverzhdenie-sokhraneniya-vidno-posle-zakrytiya-kartochki/mxelwljj-udkc0-1/requirements-after-save.png",
+          "sha256": "af045888132a03e2e9b58997278f99cd4018752ff919c0f9241c9c37272f50a2",
+          "bytes": 110230
+        }
+      ]
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-08T11:19:09.718Z",
+    "command": "node docs/cases/drivers/pv-save-confirmation-visible.mjs",
+    "exitCode": 0,
+    "runId": "mxelwljj-udkc0-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxel1zue-a4r591"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-08T11:19:02.183Z",
+    "runId": "mxelw7w4-l6uis-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-save-confirmation-visible.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/pv-notice-wrong",
+    "head": "6f3cd31dc9fe05a58cacde3b107810e5facc34a5",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxel1zue-a4r591"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "a-workspace-with-no-projections-gets-them-when-the-panel-ope",
+  "title": "A workspace with no projections gets them when the panel opens",
+  "requirement": "A project other than the kit keeps its own ledger: opening the panel there generates the projections in THAT project (the core writes them, the panel only asks) instead of rewriting the kit's, and the launcher's project root stays the answer for a launch only (REQ-343).",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "The behaviour spans two processes and two filesystems (the launcher's environment, the core's write, the panel's read); the kit gate has no browser and no second project. The resolver itself is covered by plugins/project-state/test/project-root-env.test.mjs, but the panel's one-shot ask is only observable in a browser.",
+  "human": {
+    "what": "В другом проекте панель состояния открывается пустой: её проекции не появляются.",
+    "why": "Владелец вправе увидеть состояние проекта, в котором работает, а не пустой экран.",
+    "status": "Причина найдена: запуск подставляет корень кита, и проекции писались в кит. Исправлено, проверено в браузере.",
+    "fromYou": "«стейт плагин клиентская часть недоступна и не генерируется сама»."
+  },
+  "steps": [
+    "Boot a second harness server from the kit so its process carries DSH_PROJECT_ROOT=<kit>, with the state core and the panel loaded from plugins/.",
+    "Open a chat that belongs to another project (/home/iustimov/tasks/autolabel_pipeline) and open the Project state panel from its session header.",
+    "Without pressing anything, watch the panel: it asks /state regenerate once, then re-reads. Check both projects on disk."
+  ],
+  "expected": "The other project gets state/views/index.json (124 requirements from its analysis records in the measured run) and the panel shows them; the kit's state/views keeps its earlier mtime; a refusal from the core is shown once, not retried in a loop.",
+  "tags": [
+    "panel",
+    "state",
+    "project-root",
+    "REQ-343"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/",
+      "sha256": "a2da13911ef78713fc98687220c1fe7984966f9694029dbd6d5275015823f74c"
+    },
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "dd930a1c752926f15d4dabb88ab0a5c75adfcaccf1e61634753059369e68fad0"
+    }
+  ],
+  "reqId": "REQ-343",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "session-43cf4bb2-7339-4423-a612-4b4c1f9e7c8c",
+  "purpose": "implementation",
+  "revision": 1,
+  "createdAt": "2026-12-07T11:06:38.646Z",
+  "updatedAt": "2026-12-07T11:06:38.646Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

@@ -169,7 +169,9 @@ test('the plan groups by the next action come from the projection, not from the 
   assert.equal(/not started/i.test(planSource), false)
   assert.equal(/caseRows|parsePlanView|buildHierarchy|stageCount/.test(planSource), false, 'the plan must not compute its groups from case statuses')
   assert.match(planSource, /value\.initiatives/, 'the plan does not read the initiatives the core emitted')
-  assert.match(planSource, /group\.label/, 'the group label is not the file\'s own')
+  // THE PANEL MAPS THE SIX STABLE GROUP IDS to its own English words and falls back to the
+  // file's label, so the projection keeps owning the grouping (owner, 2026-12-07).
+  assert.match(planSource, /planGroupWord\(group\)/, 'the group label is not resolved through the panel mapping')
   // THE WORKING TASK IS THE PROJECTION'S TOO: the core names the open task it traced, and the
   // row draws it instead of searching index.json for a task that links the REQ.
   const line = api.planRequirementRow({ id: 'init-panel', title: 'init' }, {
@@ -180,7 +182,7 @@ test('the plan groups by the next action come from the projection, not from the 
   assert.equal(line.key, 'init-panel#P-1')
   assert.equal(line.workingTask.id, 'TASK-1')
   assert.deepEqual(line.covered, ['AC-1', 'AC-2'])
-  assert.equal(line.proofLabel, 'Доказательство стоит · кейсов: 1')
+  assert.equal(line.proofLabel, 'Evidence holds · cases: 1')
   assert.equal((SOURCE.match(/modeButton\('plan'/g) || []).length, 1, 'the Plan tab is drawn twice')
   assert.equal((SOURCE.match(/h\(PlanMode/g) || []).length, 1, 'the Plan view is rendered twice')
 })
@@ -229,7 +231,9 @@ test("a requirement status is the analysis record's, never the REQ mirror's", ()
   assert.equal(api.analysisStatusOf({ analysis: [] }, { initiative: 'init-panel', requirementId: 'P-1' }), null)
   // The trace matrix and the drawer used to draw the register's proposed/done word.
   assert.equal(/h\(Status, \{ status: req\.status \}\)/.test(SOURCE), false, 'the trace matrix still shows the mirror status')
-  assert.match(SOURCE, /analysisStatusOf\(data, req\) \?\? 'unknown'/, 'the trace matrix does not read the analysis status')
+  // The trace matrix is gone (owner, 2026-12-07); the Tests table draws the TEST's own status
+  // and the requirement chip is the link, so no screen falls back to the REQ mirror.
+  assert.equal(SOURCE.includes('function TraceMatrix'), false, 'the trace matrix came back')
   assert.equal(/drawer\.kind === 'req' \? data\.index\.reqs\.find/.test(SOURCE), false, 'the drawer still reads the mirror status')
 })
 

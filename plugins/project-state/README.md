@@ -121,8 +121,18 @@ the source of truth: the files are.
 
 ## Projections (`state/views/`)
 
-`regenerateViews()` renders the projections from the entities and writes them under
-`state/views/`; it never touches `state/req|decision|task|test/` or the journal. The same pass
+**Which workspace they belong to.** The service writes under the `cwd` it was opened with,
+unless that `cwd` lies inside the project the launcher exported in `DSH_PROJECT_ROOT`: a session
+started in `<kit>/plugins` still writes the kit's `state/`, while a session in another project
+writes that project's. The launcher variable is the answer for a LAUNCH (state-feed asks
+`service.projectRoot` before opening); it is not every workspace's root. Without that rule a
+"Refresh views" in another project regenerated the kit's projections and the project kept no
+`state/` at all (measured 2026-12-07). The rule lives in `createStateService`
+(`plugins/project-state/lib/core.mjs`) and its test is `test/project-root-env.test.mjs`.
+
+`regenerateViews()` renders the projections from the entities — and, in the same pass, the document
+registry projection `docs.json` from `docs/INDEX.md` — and writes them under `state/views/`; it never
+touches `state/req|decision|task|test/` or the journal. The same pass
 writes the compact `state/plan.yaml` at the state root — the plan the state feed puts in a new
 session's first message — and the machine plan `state/views/plan.json` beside `plan.md`, and
 records every projection's hash in `views/.hashes.json`.
@@ -138,6 +148,7 @@ records every projection's hash in `views/.hashes.json`.
 | `plan.json` | THE MACHINE PLAN the panel's Plan screen draws (ARCH-PANEL-PLAN-1): `schemaVersion`, `complete`/`generatedAt`/`inputs`/`problems` (an unreadable analysis, case or journal input is named there, never shown as a smaller complete plan), the plan-wide `counts` with `nearestDeferral` (`inDebt` is `null` when the Analysis Record is not mounted, never a zero), then one entry per initiative in `plan.md` order — `id`, `title`, `order`, `status`, its `counts`, its traced `openTasks` and the six action groups (`decision`, `deferred`, `proven`, `closed`, `backlog`, `remaining`, plus `other` for a status none names) with each requirement's `id`, mirrored `reqId`, `title`, `status`, `tier`, `debt` (`null` when the Analysis Record is not mounted), `criteria`/`covered` counts, `workingTask` and `evidence`. Beside the initiatives: the flat `openTasks`, the live `decisions`, and `drafts`, `archived`, `withoutProof`, `provenWithoutCapability` as SEPARATE lists that are in no total. The grouping rule lives here (`PLAN_GROUPS`/`planGroupsOf` in `lib/views.mjs`), not in the panel; `plan.md` and `state/plan.yaml` stay the human and the L1 projections. COMPACT JSON (one line, like `index.json`): the panel reads it as one file, while `coverage.json` is pretty |
 | `counters.json` | THE SESSION HEADER'S STATE BADGE POLLS THIS, not `index.json`: `schemaVersion`, `generatedAt`, `lastSeq`, `tasks {unfinished, active}`, `requirements {unverified, proven, violated, deferred}`, `debt {count, oldest}` (`null` when the Analysis Record is not mounted — an unknown debt is never 0), `drift {status, count}` (`null` when nothing was compared). Every value is read off the index projection of the same pass, so the numbers are the index's; the file is a few hundred bytes where the index is hundreds of kilobytes. |
 | `.hashes.json` | sha256 of every file above; `verify()` compares it and reports `view_modified` |
+| `docs.json` | the document registry projection, rendered from `docs/INDEX.md` (not from the state entities): `schemaVersion`, `generatedAt`, `complete`, one row per live document (`path`, `type`, `owner`, `purpose`, `nextReview`, `reviewed`, `links`) with its computed `stale` reason or `null`, the `stale` list and `problems`. Stale comes from the row's declared links, the review date and the next-review term — never from every file the document's text names, and a `state/views/` path is not a source. The core passes the workspace root, so a core pass writes it in the same view set |
 
 ### Drift: the running build against the installation
 

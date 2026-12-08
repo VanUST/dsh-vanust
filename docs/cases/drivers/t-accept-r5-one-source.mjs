@@ -99,15 +99,20 @@ const run = (args) => {
 const live = run([join(ROOT, 'scripts/check-documentation.mjs'), '--registry-only'])
 check('R5-AC-3 live registry check is green', live.status === 0 && /documentation ok/.test(live.output), live.output.slice(0, 500))
 const fixture = tempWorkspace('r5-docs')
+// The fixture files are written now, so their mtime is today. The registry review date must be
+// the same day: an older review would make A stale because its dependency changed after the
+// review, and "missing dependency" would then fail for the wrong reason (document_stale), not
+// because B disappeared. This keeps the rule intact and only aligns the fixture's dates.
+const REVIEWED = new Date().toISOString().slice(0, 10)
 write(fixture, 'docs/INDEX.md', `# Реестр живых документов
 
 | Путь | Тип | Владелец | Назначение | Срок | Дата проверки | Ссылки |
 |---|---|---|---|---|---|---|
-| docs/A.md | справочник | orchestrator | документ A | 2027-03-01 | 2026-12-06 | docs/B.md |
-| docs/B.md | справочник | orchestrator | документ B | 2027-03-01 | 2026-12-06 | |
+| docs/A.md | справочник | orchestrator | документ A | 2027-03-01 | ${REVIEWED} | docs/B.md |
+| docs/B.md | справочник | orchestrator | документ B | 2027-03-01 | ${REVIEWED} | |
 `)
-write(fixture, 'docs/A.md', '# A\n\nДата проверки: 2026-12-06\n')
-write(fixture, 'docs/B.md', '# B\n\nДата проверки: 2026-12-06\n')
+write(fixture, 'docs/A.md', '# A\n\nДата проверки: ' + REVIEWED + '\n')
+write(fixture, 'docs/B.md', '# B\n\nДата проверки: ' + REVIEWED + '\n')
 const before = run([join(ROOT, 'scripts/check-documentation.mjs'), '--registry-only', '--root', fixture])
 rmSync(join(fixture, 'docs/B.md'), { force: true })
 const after = run([join(ROOT, 'scripts/check-documentation.mjs'), '--registry-only', '--root', fixture])

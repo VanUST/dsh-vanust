@@ -5,7 +5,8 @@ The design map is one Excalidraw page per map, stored as a normal scene file:
 ```
 designmap/pages/<slug>.excalidraw
   → the panel (Project state → Design map) edits it in the vendored Excalidraw editor,
-    always editable, filling the panel body, with a Full screen control
+    always editable, filling the panel body, opening framed to the page's own bounds,
+    with Fit and a Full screen control
   → the agent edits it with five tools: map_list, map_read, map_lint, map_edit, map_render
   → map_render renders the page with Excalidraw itself in a headless browser, clean
 ```
@@ -28,6 +29,21 @@ deleted in P3; there is no compatibility reader.
 The five tools are registered for the `orchestrator` and `architect` presets (config `presets`
 overrides it); the `/designmap` command is the panel's ungated human path and accepts
 `pages | page | save | tidy-page | render-page | lint | edit`.
+
+## Reading and moving the canvas
+
+A page opens framed: every element fits inside the stage, below Excalidraw's drawing toolbar and
+above its zoom footer. The scene file carries the scroll and zoom of the window that last saved
+it, so restoring those would open the page clipped in a narrower panel — the file's viewport is
+kept, but it does not choose the first view.
+
+- **Fit** reframes the whole page. It sends a viewport-only message to the frame, so the scene,
+  the selection and the undo history stay as they are; the file is not written.
+- **Space + drag** pans from the first paint and right after a page switch: the panel gives the
+  keyboard to Excalidraw's own container, not just to the iframe, so the key no longer falls
+  through to the page switcher.
+- **Ctrl/Cmd + wheel** zooms around the pointer; **Shift + 1** is Excalidraw's own fit. The
+  zoom footer (out / percent / in) is inside the canvas, bottom left.
 
 ## Drawing a scheme
 

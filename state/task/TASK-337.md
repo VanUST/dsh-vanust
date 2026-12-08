@@ -2,10 +2,10 @@
 id: TASK-337
 kind: task
 title: "Independent acceptance case: devops role and the one-live-deployment lane"
-status: cancelled
-revision: 10
+status: review
+revision: 11
 createdAt: 2026-11-27T11:09:22.754Z
-updatedAt: 2026-11-29T10:45:19.239Z
+updatedAt: 2026-12-07T10:00:00.104Z
 acceptance:
   - text: "one automated case recorded with source agent (your preset), testPath, runCommand, checks and surfaceFiles"
     done: false
@@ -24,6 +24,7 @@ nonScope: ["product files", "the live :3080 server and its profile", commits, "t
 owner:
   kind: agent
   label: TESTER
+  sessionId: 2b024beb-4447-4bfe-bbc1-0b042caa4a4b
 preset: tester
 reqId: ""
 role: TESTER

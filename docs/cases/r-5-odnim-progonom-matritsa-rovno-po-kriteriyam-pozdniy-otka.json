@@ -12,7 +12,7 @@
   "human": {
     "what": "Составной кейс R-5 на один прогон",
     "why": "Один прогон должен покрыть R5-AC-1..3, чтобы требование можно было подтвердить",
-    "status": "в работе",
+    "status": "измерено: драйвер 7/7 на текущей сборке, фикстура датирована сегодня",
     "fromYou": "HARNESS-REVIEW.md содержит предложения по изменению харнесса"
   },
   "steps": [],
@@ -26,15 +26,15 @@
   "surfaceFiles": [
     {
       "path": "plugins/project-state/",
-      "sha256": "f04ba785dda9ea42d989faa30006f341e5c384ae6dcc01b15070958554bfcdf0"
+      "sha256": "db7dbda1078977842428b78bb19d67841d41824477bb999923c3995ab2f64b43"
     },
     {
       "path": "plugins/analysis/",
-      "sha256": "8ad6a631b74d080efa96e838e783f67b7a2c58c8307c425d11221473655c6273"
+      "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
     },
     {
       "path": "scripts/check-documentation.mjs",
-      "sha256": "4993fa86ccc3064fbf327a27c963a401d84ee99870253260cb49c7f591c3b121"
+      "sha256": "0ec1cbd61ac5d9d38613898e5359057bcd13f881ea06ad7ec41da36539bd6fb1"
     }
   ],
   "linkedTaskId": "task-mxbowb6y-spjf2s",
@@ -49,7 +49,7 @@
   "authorPreset": "tester",
   "authorSessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
   "purpose": "acceptance",
-  "testHash": "255c404431077dd1ce6a322612f59bf333b9ede3b76d9d7b504220d8a8c0e3cf",
+  "testHash": "1e236fcfeba69efc4cf119d346da86a075b87f4901c82f836cdb8089c9ce2496",
   "failsWhen": "Матрица кредитует неназванные критерии или связывает общий AC-n с чужим требованием, требование без кейса исчезает, поздний отказ не пишется или запись после него не читается, либо реестр не замечает пропавшую зависимость.",
   "trigger": "Построение матрицы покрытия по записи с общим кейсом и общим AC-1, запись анализа с поздним зелёным отказом, контрольным red-прогоном и прогоном без артефакта, затем проверка реестра на дереве и на фикстуре без зависимости.",
   "oracle": "docs/analysis/harness-review.json R5-AC-1..3 и HARNESS-REVIEW.md §5: общий кейс покрывает ровно названные критерии, одинаковый AC-1 не связывает чужие требования, поздний отказ отличим от контрольного и от сбоя до запуска, реестр ведёт к действующему документу и замечает пропажу.",
@@ -65,9 +65,9 @@
     }
   ],
   "negativeControl": "expect-fail",
-  "revision": 9,
+  "revision": 13,
   "createdAt": "2026-12-06T11:06:28.525Z",
-  "updatedAt": "2026-12-06T16:10:19.642Z",
+  "updatedAt": "2026-12-08T12:50:49.662Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -123,6 +123,52 @@
     {
       "revision": 8,
       "at": "2026-12-06T16:10:19.642Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-06T16:10:19.642Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "R-5 одним прогоном: матрица ровно по критериям, поздний отказ читаем, реестр ловит пропажу",
+        "requirement": "R-5: план, доказательства и документы остаются одним источником — покрытие матрицы считает ровно названные критерии и общий AC-1 не связывает чужое требование, поздний измеренный отказ читаем и отличим от контрольного и от сбоя до запуска, реестр документов зелёный и ловит пропавшую зависимость. Один прогон покрывает R5-AC-1, R5-AC-2, R5-AC-3.",
+        "expected": "Один прогон драйвера: coverageProjection отмечает у своего кейса только AC-1/AC-2, не кредитует общий AC-1 чужому требованию, оставляет требование без кейса строкой uncovered (R5-AC-1); recordEvidence пишет только поздний зелёный отказ (written=1, violated=1), а контрольный red-прогон и прогон без артефакта не пишет, после чего analysis_read читает требование как violated (R5-AC-2); --registry-only зелёный на дереве и красный с document_link_broken на фикстуре без зависимости (R5-AC-3). CASE_SUMMARY называет все три критерия. Exit 0.",
+        "steps": [],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-accept-r5-one-source.mjs",
+        "runCommand": "node docs/cases/drivers/t-accept-r5-one-source.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "failed checks",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "expect-fail",
+        "linkedTaskId": "task-mxbowb6y-spjf2s"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-08T12:50:34.896Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-08T12:50:43.850Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"expect-fail\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-08T12:50:49.662Z",
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
@@ -609,37 +655,246 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxep67nl-so7sp-1",
+      "at": "2026-12-08T12:50:34.887Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 879,
+      "commandSha256": "673f9952b1d34b8989e1ddab78e303fe82c6fb3b93f35322ac16d0e12911f32a",
+      "testHash": "1e236fcfeba69efc4cf119d346da86a075b87f4901c82f836cdb8089c9ce2496",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "db7dbda1078977842428b78bb19d67841d41824477bb999923c3995ab2f64b43"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+        },
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "0ec1cbd61ac5d9d38613898e5359057bcd13f881ea06ad7ec41da36539bd6fb1"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep67nl-so7sp-1/stdout.log",
+      "stderr": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep67nl-so7sp-1/stderr.log",
+      "summary": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep67nl-so7sp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1",
+        "R5-AC-2",
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxep6emd-9ksiv-1",
+      "at": "2026-12-08T12:50:43.841Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "control": "expect-fail",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 811,
+      "commandSha256": "673f9952b1d34b8989e1ddab78e303fe82c6fb3b93f35322ac16d0e12911f32a",
+      "testHash": "1e236fcfeba69efc4cf119d346da86a075b87f4901c82f836cdb8089c9ce2496",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "db7dbda1078977842428b78bb19d67841d41824477bb999923c3995ab2f64b43"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+        },
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "0ec1cbd61ac5d9d38613898e5359057bcd13f881ea06ad7ec41da36539bd6fb1"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep6emd-9ksiv-1/stdout.log",
+      "stderr": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep6emd-9ksiv-1/stderr.log",
+      "summary": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep6emd-9ksiv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 8,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1",
+        "R5-AC-2",
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxep6j4a-g0uz0-1",
+      "at": "2026-12-08T12:50:49.655Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxbowb6y-spjf2s"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 807,
+      "commandSha256": "673f9952b1d34b8989e1ddab78e303fe82c6fb3b93f35322ac16d0e12911f32a",
+      "testHash": "1e236fcfeba69efc4cf119d346da86a075b87f4901c82f836cdb8089c9ce2496",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "db7dbda1078977842428b78bb19d67841d41824477bb999923c3995ab2f64b43"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+        },
+        {
+          "path": "scripts/check-documentation.mjs",
+          "sha256": "0ec1cbd61ac5d9d38613898e5359057bcd13f881ea06ad7ec41da36539bd6fb1"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep6j4a-g0uz0-1/stdout.log",
+      "stderr": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep6j4a-g0uz0-1/stderr.log",
+      "summary": "docs/cases/runs/r-5-odnim-progonom-matritsa-rovno-po-kriteriyam-pozdniy-otka/mxep6j4a-g0uz0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "R5-AC-1",
+        "R5-AC-2",
+        "R5-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "failed checks",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "lastVerified": {
-    "at": "2026-12-06T16:10:19.642Z",
+    "at": "2026-12-08T12:50:49.662Z",
     "command": "node docs/cases/drivers/t-accept-r5-one-source.mjs",
     "exitCode": 0,
-    "runId": "mxc1fdvg-lm0p9-1",
+    "runId": "mxep6j4a-g0uz0-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "4787194e-3ae6-4cf9-838d-a02afbe41544",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mxbowb6y-spjf2s"
     },
-    "cwd": "C:\\dsh-kit",
+    "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
+  "degraded": false,
   "redFirst": {
-    "at": "2026-12-06T11:07:48.587Z",
-    "runId": "mxbqmc7r-1y9tb-1",
+    "at": "2026-12-08T12:50:43.850Z",
+    "runId": "mxep6emd-9ksiv-1",
     "exitCode": 1,
     "control": "expect-fail",
     "command": "node docs/cases/drivers/t-accept-r5-one-source.mjs",
-    "source": "wrong-product",
+    "source": "negative-control",
     "redSource": "runner",
-    "cwd": "C:\\Users\\1\\AppData\\Local\\Temp\\dsh-base-wt",
-    "head": "30399ecb5b6d37cf1b8748bbef7c256b08bed84c",
+    "cwd": "/home/iustimov/dsh-kit",
+    "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
     "dirty": true,
     "runBy": {
       "preset": "tester",
-      "sessionId": "4924daf3-0fd2-425d-80df-2bb41c107128",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mxbowb6y-spjf2s"
     }
   }

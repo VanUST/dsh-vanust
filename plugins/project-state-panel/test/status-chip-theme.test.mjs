@@ -51,7 +51,10 @@ test('the status colour stays in the chip text', () => {
 
 test('the tests table has three columns and no Evidence', () => {
   assert.doesNotMatch(SOURCE, /h\('th', \{ scope: 'col' \}, 'Evidence'\)/, 'the Evidence column is back')
-  const table = SOURCE.match(/function TestsTable[\s\S]{0,1200}/)?.[0] ?? ''
-  for (const header of ["'Test'", "'Requirement'", "'Status'"]) assert.ok(table.includes(header), `the tests table lost ${header}`)
+  const table = SOURCE.match(/function TestsMode[\s\S]{0,4000}/)?.[0] ?? ''
+  // The mode is one sortable table now: the headers are drawn by head() from these words.
+  for (const header of ["'Test'", "'Requirement'", "'Status'"]) assert.ok(SOURCE.includes(header), `the tests table lost ${header}`)
+  assert.equal(SOURCE.includes('function TraceMatrix'), false, 'the trace matrix came back')
+  assert.equal(SOURCE.includes('function CoverageMatrix'), false, 'the coverage matrix came back')
   assert.equal(table.includes("'Evidence'"), false, 'the tests table still names Evidence')
 })

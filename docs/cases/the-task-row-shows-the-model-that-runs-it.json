@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "the-task-row-shows-the-model-that-runs-it",
+  "title": "The task row shows the model that runs it",
+  "requirement": "Every task row on the board names the model route its live session runs on, so the owner sees which model executes the work without opening a card (REQ-358).",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "The behaviour is the rendered browser UI against a live session projection: the kit gate has no browser, the panel tests only prove the helpers (taskRow, taskSessions) that feed it, and a second harness server is not part of `make test`.",
+  "human": {
+    "what": "Строка задачи на доске показывает модель, которая исполняет работу.",
+    "why": "Владелец не должен открывать карточку, чтобы увидеть смену маршрута.",
+    "status": "Сделано и проверено в браузере на втором сервере; на :3080 пока старая сборка 0.1.91.",
+    "fromYou": "«В таскборде под ролью не пишется название модели»."
+  },
+  "steps": [
+    "Copy the profile, point @cc/dsh-project-state-panel at plugins/project-state-panel and boot a second harness server; open the panel from a session header.",
+    "Open Board and read the Role cell of a task whose session is live (the panel reads projectionValues.modelSelection, lastUsed first, next for a session that has not stepped).",
+    "Compare the list row with the same task's board card, and with a task whose sessions report no route."
+  ],
+  "expected": "Role, preset and the model id appear stacked in the Role cell and on the card; the model chip's title carries provider/model; a task with no measured route shows no model chip in the list and no model line on the card.",
+  "tags": [
+    "panel",
+    "ui",
+    "board",
+    "REQ-358"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "46b037fa0058d2b848d9a39b22f3466e648b0e0634368d1222b15b0b01631b77"
+    }
+  ],
+  "reqId": "REQ-358",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "session-43cf4bb2-7339-4423-a612-4b4c1f9e7c8c",
+  "purpose": "implementation",
+  "revision": 1,
+  "createdAt": "2026-12-07T10:39:51.743Z",
+  "updatedAt": "2026-12-07T10:39:51.743Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

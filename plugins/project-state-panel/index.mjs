@@ -7,7 +7,7 @@
  *
  * WHAT IT DOES
  *   No `tools` injection, no `provide`, no `inject`: nothing in the agent's turn changes
- *   because this panel is mounted. The four modes read `state/views/index.json` plus the
+ *   because this panel is mounted. The six modes read `state/views/index.json` plus the
  *   entity frontmatter through the read-only workspaceFiles API of the browser session, and
  *   the design map mode calls designmap's read-only `views` command. The one write the owner
  *   gets is the task status: the panel sends the taskboard's `owner-status` op through the

@@ -1,0 +1,934 @@
+{
+  "schemaVersion": 1,
+  "id": "redaktor-ne-perekryvaet-pole-na-1499-i-1280",
+  "title": "redaktor-ne-perekryvaet-pole-na-1499-i-1280",
+  "requirement": "REQ-357 (R-3 panel-owner-view): экран требования и плана не перекрывает список и не обрезает поля на окне 1499×1126 и 1280 px; длинное содержимое прокручивается внутри своей области.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-requirement-layout.mjs",
+  "runCommand": "node docs/cases/drivers/pv-requirement-layout.mjs",
+  "human": {
+    "what": "Экран требования и плана не перекрывает список и не обрезает поля на 1499×1126 и 1280.",
+    "why": "Перекрытое поле нельзя заполнить, хотя его текст не менялся.",
+    "status": "поверхность — панель; измеряется в браузере на демонстрационной фикстуре",
+    "fromYou": "владелец: редактирование без лишних переходов и перекрытий, длинный текст прокручивается"
+  },
+  "steps": [
+    "Изолированный стенд отдаёт реальный client.js панели и реальный React; страница монтирует ProjectStatePage на демонстрационной фикстуре (длинное требование, 12 инициатив плана), live :3080 не используется",
+    "На 1499×1126 и 1280×1126 открыть требование R-3 и ввести длинный текст в textarea",
+    "Измерить в DOM: видимые поля (offsetWidth>0, вне закрытых details), их rect, elementFromPoint в центре, пересечение редактора с чужими строками списка, прокрутку textarea и редактора",
+    "Нажать Save: стенд считает POST /analysis и проверяет, что карточка закрылась, а список остался",
+    "Перейти на Plan: проверить горизонтальную обрезку и прокрутку плана внутри .ps-main",
+    "Красный контроль: копия client.js в /tmp с настоящим перекрывающим слоем над полем требования — те же проверки должны упасть, назвав поле"
+  ],
+  "expected": "На текущей сборке драйвер печатает 23 проверки, 0 провалов, exit 0: на 1499×1126 и 1280×1126 открытый редактор требования показывает 5 видимых полей, ни одно не перекрыто и не обрезано, список не пересекается с редактором, длинный текст прокручивается в textarea (высота 320 px), редактор прокручивается внутри себя без движения страницы, план не обрезан по горизонтали и прокручивается в панели; сохранение отправляет один /analysis upsert, карточка закрывается. На копии продукта с перекрытым полем драйвер падает с названным полем — exit 1.",
+  "tags": [
+    "panel",
+    "layout",
+    "requirement",
+    "REQ-357",
+    "PX-AC-2",
+    "browser"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+    }
+  ],
+  "linkedTaskId": "task-mxd6juzb-71dk0p",
+  "criterionId": "PX-AC-2",
+  "coveredCriterionIds": [
+    "PX-AC-2"
+  ],
+  "reqId": "REQ-357",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+  "purpose": "acceptance",
+  "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+  "failsWhen": "Слой или карточка перекрывает поле требования или плана, поле обрезано собственной областью, либо редактор перекрывает список на 1499×1126 или 1280×1126 при неизменённом тексте поля.",
+  "trigger": "Открыть панель на 1499×1126 и 1280×1126, раскрыть требование и ввести длинный текст; затем открыть экран плана.",
+  "oracle": "R-3 (REQ-357), критерий PX-AC-2 (docs/analysis/panel-owner-view.json:139-179) и docs/OWNER-BRIEF.md «## Панель состояния»: экран требования и плана не перекрывает список и не обрезает поля на 1499×1126 и уже; длинное содержимое прокручивается внутри своей области.",
+  "realism": "Так владелец правит требование в панели: карточка раскрывается в списке, длинный текст растёт до 320 px и прокручивается, сохранение — один /analysis upsert. Данные — демонстрационная фикстура в изолированном стенде; байты продукта и React настоящие, живые записи владельца не читаются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-07T11:30:00.000Z",
+  "checks": [
+    {
+      "name": "ни одного перекрытого поля",
+      "metric": "fieldsCovered",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "ни одного обрезанного поля",
+      "metric": "fieldsClipped",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "список не перекрыт редактором",
+      "metric": "listOverlap",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "сохранение — одна команда",
+      "metric": "saveCommands",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "ошибок страницы нет",
+      "metric": "pageErrors",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-07T11:29:38.122Z",
+  "updatedAt": "2026-12-08T11:19:33.506Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-07T11:30:17.134Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-07T11:32:19.653Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-07T11:34:17.811Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-07T11:35:01.701Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-08T11:09:46.761Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-08T11:19:33.506Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxd6ue7e-7ttga-1",
+      "at": "2026-12-07T11:30:17.121Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 33783,
+      "commandSha256": "f8dd0a0155101732db785f85a10c8455c301c383a78f529bcd14464c6b5bfbde",
+      "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "9bc355b2cb54063799b3e24848f7698eb6a506cd79d30be652f61f727f76744f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/stdout.log",
+      "stderr": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/stderr.log",
+      "summary": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 23,
+        "pass": 23,
+        "fail": 0,
+        "fieldsCovered": 0,
+        "fieldsClipped": 0,
+        "listOverlap": 0,
+        "saveCommands": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного перекрытого поля",
+          "metric": "fieldsCovered",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного обрезанного поля",
+          "metric": "fieldsClipped",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "список не перекрыт редактором",
+          "metric": "listOverlap",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/plan-1280x1126.png",
+          "sha256": "5ebbbe6f37aaa367010243935ca66f19210ccdbc8de8d96b1005b491ec831817",
+          "bytes": 130826
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/plan-1499x1126.png",
+          "sha256": "49bce69aec9d95fc44b3eda2f0717b6d98d52868fe272ff5b30b209b10a95430",
+          "bytes": 98040
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/requirements-1280x1126.png",
+          "sha256": "aa90291987d1edd82e63d916360e58bd7ff77e877933b70fa81c498763d2a784",
+          "bytes": 169421
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6ue7e-7ttga-1/requirements-1499x1126.png",
+          "sha256": "3b2a17942bb8ae87a6ec70594d82670e62b7ade78f79c5853b6bf7ff7be235ce",
+          "bytes": 189858
+        }
+      ]
+    },
+    {
+      "runId": "mxd6x0w0-z4c3k-1",
+      "at": "2026-12-07T11:32:19.644Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 33630,
+      "commandSha256": "f8dd0a0155101732db785f85a10c8455c301c383a78f529bcd14464c6b5bfbde",
+      "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "c38d10794f34a17a08c3f1bc1b33d58266ce074eb773ce9b2b7cd293a25829d9"
+        }
+      ],
+      "cwd": "/tmp/pv-layout-red",
+      "cwdRelative": "../../../tmp/pv-layout-red",
+      "head": "7ac850a65cca07ecafa1c85c9ddc67e626afb329",
+      "dirty": false,
+      "stdout": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/stdout.log",
+      "stderr": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/stderr.log",
+      "summary": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 23,
+        "pass": 21,
+        "fail": 2,
+        "fieldsCovered": 2,
+        "fieldsClipped": 0,
+        "listOverlap": 0,
+        "saveCommands": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ни одного перекрытого поля",
+          "metric": "fieldsCovered",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        },
+        {
+          "name": "ни одного обрезанного поля",
+          "metric": "fieldsClipped",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "список не перекрыт редактором",
+          "metric": "listOverlap",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/plan-1280x1126.png",
+          "sha256": "5ebbbe6f37aaa367010243935ca66f19210ccdbc8de8d96b1005b491ec831817",
+          "bytes": 130826
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/plan-1499x1126.png",
+          "sha256": "dde655178f72c27f85bcdcc9f12882bb4e50c255560df00e6beddca0343dcfad",
+          "bytes": 97131
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/requirements-1280x1126.png",
+          "sha256": "aa90291987d1edd82e63d916360e58bd7ff77e877933b70fa81c498763d2a784",
+          "bytes": 169421
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6x0w0-z4c3k-1/requirements-1499x1126.png",
+          "sha256": "3b2a17942bb8ae87a6ec70594d82670e62b7ade78f79c5853b6bf7ff7be235ce",
+          "bytes": 189858
+        }
+      ]
+    },
+    {
+      "runId": "mxd6zjx4-anjxb-1",
+      "at": "2026-12-07T11:34:17.803Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 33806,
+      "commandSha256": "f8dd0a0155101732db785f85a10c8455c301c383a78f529bcd14464c6b5bfbde",
+      "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "2908e8c2535eca8f704324265a7eff5d414cbe9e957b335fb75342d2d1244bb9"
+        }
+      ],
+      "cwd": "/tmp/pv-layout-red",
+      "cwdRelative": "../../../tmp/pv-layout-red",
+      "head": "24733ea26319ee4fb08636995c7db1f6be264e80",
+      "dirty": false,
+      "stdout": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/stdout.log",
+      "stderr": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/stderr.log",
+      "summary": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 23,
+        "pass": 21,
+        "fail": 2,
+        "fieldsCovered": 2,
+        "fieldsClipped": 0,
+        "listOverlap": 0,
+        "saveCommands": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ни одного перекрытого поля",
+          "metric": "fieldsCovered",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        },
+        {
+          "name": "ни одного обрезанного поля",
+          "metric": "fieldsClipped",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "список не перекрыт редактором",
+          "metric": "listOverlap",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/plan-1280x1126.png",
+          "sha256": "40cfa5374290f21d06238a93dff4bd39b7ead97934afb5436d301586703b4a12",
+          "bytes": 136164
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/plan-1499x1126.png",
+          "sha256": "dde655178f72c27f85bcdcc9f12882bb4e50c255560df00e6beddca0343dcfad",
+          "bytes": 97131
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/requirements-1280x1126.png",
+          "sha256": "06dc412bc531da2acb97be456322aa19b23e136b4d884d19753c47c9bd35a49b",
+          "bytes": 175036
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd6zjx4-anjxb-1/requirements-1499x1126.png",
+          "sha256": "3d4e43971550b6cc4e182204671a5a7d13aa0962f9dcfbd997ae0fa63a17ca26",
+          "bytes": 195455
+        }
+      ]
+    },
+    {
+      "runId": "mxd70hte-z7e3x-1",
+      "at": "2026-12-07T11:35:01.692Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 33740,
+      "commandSha256": "f8dd0a0155101732db785f85a10c8455c301c383a78f529bcd14464c6b5bfbde",
+      "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "164cb996ec2a0cdeaa2494030a3faf3b20c9569e9498ec25a69d82057ca1cb17"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/stdout.log",
+      "stderr": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/stderr.log",
+      "summary": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 23,
+        "pass": 23,
+        "fail": 0,
+        "fieldsCovered": 0,
+        "fieldsClipped": 0,
+        "listOverlap": 0,
+        "saveCommands": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного перекрытого поля",
+          "metric": "fieldsCovered",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного обрезанного поля",
+          "metric": "fieldsClipped",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "список не перекрыт редактором",
+          "metric": "listOverlap",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/plan-1280x1126.png",
+          "sha256": "3598e9f5872cd281bff6614ad2140fe4cb60ef1988b3a28bebaaf09e2244dadc",
+          "bytes": 130751
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/plan-1499x1126.png",
+          "sha256": "d1fa3aabb2ee86929efcdfa5fbf9bcdd9cff743182a42cf379728b2d8a4eacc7",
+          "bytes": 97066
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/requirements-1280x1126.png",
+          "sha256": "aa90291987d1edd82e63d916360e58bd7ff77e877933b70fa81c498763d2a784",
+          "bytes": 169421
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxd70hte-z7e3x-1/requirements-1499x1126.png",
+          "sha256": "3b2a17942bb8ae87a6ec70594d82670e62b7ade78f79c5853b6bf7ff7be235ce",
+          "bytes": 189858
+        }
+      ]
+    },
+    {
+      "runId": "mxelkimd-i40qk-1",
+      "at": "2026-12-08T11:09:46.752Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3835,
+      "commandSha256": "f8dd0a0155101732db785f85a10c8455c301c383a78f529bcd14464c6b5bfbde",
+      "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "a29ada5575c2cf145ffcdf758897e160af6057b6c8ca8d0f5dd0d55c011006bf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/stdout.log",
+      "stderr": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/stderr.log",
+      "summary": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 23,
+        "pass": 23,
+        "fail": 0,
+        "fieldsCovered": 0,
+        "fieldsClipped": 0,
+        "listOverlap": 0,
+        "saveCommands": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного перекрытого поля",
+          "metric": "fieldsCovered",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного обрезанного поля",
+          "metric": "fieldsClipped",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "список не перекрыт редактором",
+          "metric": "listOverlap",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/plan-1280x1126.png",
+          "sha256": "3598e9f5872cd281bff6614ad2140fe4cb60ef1988b3a28bebaaf09e2244dadc",
+          "bytes": 130751
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/plan-1499x1126.png",
+          "sha256": "af69bdbd97dc1436092772661c92e79a1d80a946d09377d683bbf3017971284d",
+          "bytes": 96630
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/requirements-1280x1126.png",
+          "sha256": "aa90291987d1edd82e63d916360e58bd7ff77e877933b70fa81c498763d2a784",
+          "bytes": 169421
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelkimd-i40qk-1/requirements-1499x1126.png",
+          "sha256": "3b2a17942bb8ae87a6ec70594d82670e62b7ade78f79c5853b6bf7ff7be235ce",
+          "bytes": 189858
+        }
+      ]
+    },
+    {
+      "runId": "mxelx3fh-unhi6-1",
+      "at": "2026-12-08T11:19:33.495Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3736,
+      "commandSha256": "f8dd0a0155101732db785f85a10c8455c301c383a78f529bcd14464c6b5bfbde",
+      "testHash": "1b3101f82375b1c9a4c972447aa166f5a75854dc93c596d143ba58b04184efc7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/stdout.log",
+      "stderr": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/stderr.log",
+      "summary": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 23,
+        "pass": 23,
+        "fail": 0,
+        "fieldsCovered": 0,
+        "fieldsClipped": 0,
+        "listOverlap": 0,
+        "saveCommands": 1,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного перекрытого поля",
+          "metric": "fieldsCovered",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одного обрезанного поля",
+          "metric": "fieldsClipped",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "список не перекрыт редактором",
+          "metric": "listOverlap",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/plan-1280x1126.png",
+          "sha256": "3598e9f5872cd281bff6614ad2140fe4cb60ef1988b3a28bebaaf09e2244dadc",
+          "bytes": 130751
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/plan-1499x1126.png",
+          "sha256": "af69bdbd97dc1436092772661c92e79a1d80a946d09377d683bbf3017971284d",
+          "bytes": 96630
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/requirements-1280x1126.png",
+          "sha256": "aa90291987d1edd82e63d916360e58bd7ff77e877933b70fa81c498763d2a784",
+          "bytes": 169421
+        },
+        {
+          "path": "docs/cases/runs/redaktor-ne-perekryvaet-pole-na-1499-i-1280/mxelx3fh-unhi6-1/requirements-1499x1126.png",
+          "sha256": "3b2a17942bb8ae87a6ec70594d82670e62b7ade78f79c5853b6bf7ff7be235ce",
+          "bytes": 189858
+        }
+      ]
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-08T11:19:33.506Z",
+    "command": "node docs/cases/drivers/pv-requirement-layout.mjs",
+    "exitCode": 0,
+    "runId": "mxelx3fh-unhi6-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-07T11:34:17.811Z",
+    "runId": "mxd6zjx4-anjxb-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/pv-requirement-layout.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/pv-layout-red",
+    "head": "24733ea26319ee4fb08636995c7db1f6be264e80",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "72ded52f-ee82-430d-b9f8-33c090efa92a",
+      "taskId": "task-mxd6juzb-71dk0p"
+    }
+  }
+}

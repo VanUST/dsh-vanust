@@ -15,7 +15,7 @@ Production path: plugins/designmap/client/bundle-patch.js, client/frame.js frame
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { BEFOREUNLOAD_REGISTRATION, EXPORT_CLOSED, EXPORT_OPEN, FrameBundleMismatch, UNLOAD_REGISTRATION, patchExportSwitch, patchUnloadRegistration } from '../client/bundle-patch.js'
+import { BEFOREUNLOAD_REGISTRATION, EXPORT_CLOSED, EXPORT_OPEN, FrameBundleMismatch, UNLOAD_REGISTRATION, VIEWPORT_API_FROM, VIEWPORT_API_TO, patchExportSwitch, patchUnloadRegistration, patchViewportApi } from '../client/bundle-patch.js'
 import { frameDocument } from '../client/frame.js'
 
 const BUNDLE = readFileSync(new URL('../client.frame.js', import.meta.url), 'utf8')
@@ -44,6 +44,27 @@ test('a bundle without a marker refuses by name', () => {
   assert.throws(() => patchUnloadRegistration(renamedBefore), (error) => error.code === 'FRAME_BUNDLE_MISMATCH' && /beforeunload registration/.test(error.message))
   const doubled = BUNDLE + UNLOAD_REGISTRATION
   assert.throws(() => patchUnloadRegistration(doubled), (error) => error.code === 'FRAME_BUNDLE_MISMATCH' && /found 2/.test(error.message))
+})
+
+test('the viewport API is exposed once, and a bundle without the marker refuses', () => {
+  assert.equal(BUNDLE.split(VIEWPORT_API_FROM).length - 1, 1, 'the bundle must hand the API to one excalidrawAPI prop')
+  const patched = patchViewportApi(BUNDLE)
+  assert.equal(patched.includes(VIEWPORT_API_TO), true)
+  assert.equal(patched.includes(VIEWPORT_API_FROM), false)
+  const renamed = BUNDLE.replace(VIEWPORT_API_FROM, 'excalidrawAPI:A=>{if(rw=B,')
+  assert.throws(() => patchViewportApi(renamed), (error) => error instanceof FrameBundleMismatch && error.code === 'FRAME_BUNDLE_MISMATCH' && /excalidrawAPI prop/.test(error.message))
+  assert.throws(() => frameDocument(renamed), (error) => error.code === 'FRAME_BUNDLE_MISMATCH')
+  const doubled = BUNDLE + VIEWPORT_API_FROM
+  assert.throws(() => patchViewportApi(doubled), (error) => error.code === 'FRAME_BUNDLE_MISMATCH' && /found 2/.test(error.message))
+})
+
+test('frameDocument appends the viewport relay after the bundle', () => {
+  const html = frameDocument(BUNDLE)
+  assert.match(html, /<script>window\.addEventListener\("message"/)
+  assert.match(html, /window\.__designMapApi/)
+  assert.match(html, /data\.type !== "viewport"/)
+  assert.match(html, /api\.updateScene\(\{ appState: next \}\)/)
+  assert.equal((html.match(/<\/script>/g) ?? []).length, 2, 'the bundle and the relay are the only script elements')
 })
 
 test('the export switch is still flipped for the renderer', () => {

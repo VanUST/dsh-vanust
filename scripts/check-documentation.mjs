@@ -44,7 +44,7 @@
  *     reader requires the package name immediately before the `@`.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EPHEMERAL_NAME, REGISTRY_PATH, docsProjection, parseRegistry, projectRow } from '../plugins/project-state/lib/docs-registry.mjs'
@@ -64,24 +64,22 @@ function read(relative) {
 }
 
 /*
- * THE THREE-DOCUMENT RULE (documentation-owners, AC-1..AC-3).
+ * ONE REGISTRY, ONE STALE CALCULATION.
  *
- * A document is a document while somebody maintains it. docs/ keeps exactly three: GUIDE,
- * ARCHITECTURE, TERMINOLOGY; docs/cases/ and docs/analysis/ hold data, not prose. Any other
- * markdown file is a fourth owner of the same knowledge and refuses here.
+ * docs/INDEX.md owns registration and staleness: checkRegistry below refuses an unregistered
+ * author .md, and projectRow decides stale from the registry row's review date and its declared
+ * links. A file mentioned in a document is not a dependency; only the row's links are.
  *
- * A document also must not carry STATE: a version (`N.N.N`), a task number (`TASK-…`,
- * `task-…`) or a counter (`N из M`). Those live in the journal and the analysis records and
- * are true for a day; a document repeats them as if it were the owner.
- *
- * Every document states a REVIEW DATE (`Дата проверки: YYYY-MM-DD`). It must not be older than
- * the files the document references, and not older than DOCUMENT_MAX_AGE_DAYS: a reader trusts a
- * document about the code it describes, not about the code of a year ago.
+ * The rules a REFERENCE document carries in its own text stay here: no STATE (a version
+ * `N.N.N`, a task number `TASK-…`/`task-…`, a counter `N из M`), a REVIEW DATE
+ * (`Дата проверки: YYYY-MM-DD`) and a review not older than DOCUMENT_MAX_AGE_DAYS. They run on
+ * the registry's `справочник`/`решение` rows under docs/ — the registry names the documents, no
+ * fixed path list is kept. A domain document or a procedure keeps its review schedule in its
+ * registry row and is not judged here.
  *
  * THE RULES RUN ON A FIXTURE ROOT TOO (`--documents-only --root <dir>`), so the test in
  * check-documentation.test.mjs never depends on the live docs/ while they are being rewritten.
  */
-export const DOCUMENT_ALLOWLIST = Object.freeze(['docs/GUIDE.md', 'docs/ARCHITECTURE.md', 'docs/TERMINOLOGY.md'])
 /** Files that existed before the registry; audit only until B21 moves their facts to the journal. */
 const DOCUMENT_LEGACY_AUDIT = Object.freeze(['HANDOFF.md'])
 /** Data directories under docs/ that are not documentation. */
@@ -98,62 +96,28 @@ const DOCUMENT_STATE = [
   { code: 'state_task_id', pattern: /\bTASK-\d+\b|\btask-[a-z0-9]{6,}-[a-z0-9]+\b/, what: 'номер задачи' },
   { code: 'state_counter', pattern: /\b\d+\s+из\s+\d+\b/, what: 'счётчик' },
 ]
-/** The files a document references, so its date can be compared with them. */
-const documentRefs = (text) => [...new Set([...text.matchAll(/\b[\w.\/-]+\.(?:mjs|js|json|md|ps1|sh)\b/g)].map((match) => match[0]))]
+/** Days since the epoch, so a review age is one subtraction. */
 const dayNumber = (date) => Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000)
-/** A referenced file's date: its last commit when git can answer, else its mtime. */
-function documentRefDate(root, relative) {
-  try {
-    const committed = execFileSync('git', ['-C', root, 'log', '-1', '--format=%cs', '--', relative], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-    if (committed !== '') return committed
-  } catch {
-    // not a git checkout, or git is unavailable: the file's mtime is the best date there is
-  }
-  try {
-    return statSync(join(root, relative)).mtime.toISOString().slice(0, 10)
-  } catch {
-    return null
-  }
-}
 
 /**
- * Judge the documents under `root` with the three rules above.
+ * Judge the reference documents the registry names under `root`.
  * @param {string} root - a workspace root (the kit, or a fixture in a test).
  * @param {Date} now - the reference day; a fixture passes a fixed one.
  * @returns {{code: string, path: string, detail: string}[]} findings; empty means the rules hold.
  */
 export function checkDocuments(root, now = new Date()) {
   const findings = []
-  const markdown = []
-  const walk = (dir, prefix) => {
-    let entries
-    try {
-      entries = readdirSync(dir, { withFileTypes: true })
-    } catch {
-      return
-    }
-    for (const entry of entries) {
-      const rel = `${prefix}/${entry.name}`
-      if (entry.isDirectory()) {
-        if (DOCUMENT_EXEMPT_DIRS.some((exempt) => `${rel}/`.startsWith(exempt))) continue
-        walk(join(dir, entry.name), rel)
-        continue
-      }
-      if (entry.name.endsWith('.md')) markdown.push(rel)
-    }
-  }
-  walk(join(root, 'docs'), 'docs')
-  const allowed = new Set([...DOCUMENT_ALLOWLIST, REGISTRY_PATH])
-  for (const rel of markdown.sort()) {
-    if (allowed.has(rel)) continue
-    findings.push({ code: 'undeclared_document', path: rel, detail: `документ вне списка docs/GUIDE.md, docs/ARCHITECTURE.md, docs/TERMINOLOGY.md: ${rel}` })
-  }
-  for (const rel of DOCUMENT_ALLOWLIST) {
-    const path = join(root, rel)
-    if (!existsSync(path)) {
-      findings.push({ code: 'document_missing', path: rel, detail: `нет документа ${rel}` })
-      continue
-    }
+  const registryPath = join(root, REGISTRY_PATH)
+  if (!existsSync(registryPath)) return findings
+  for (const row of parseRegistry(readFileSync(registryPath, 'utf8')).rows) {
+    // THE REGISTRY NAMES THE DOCUMENTS. A domain document, a procedure at the root and the
+    // registry itself take their review schedule from their row; a reference document under
+    // docs/ carries its own date line and the state ban. No fixed path list is kept.
+    if (row.path === REGISTRY_PATH || !row.path.startsWith('docs/')) continue
+    if (row.type !== 'справочник' && row.type !== 'решение') continue
+    const path = join(root, row.path)
+    // A missing document is projectRow's finding; one reason, one owner.
+    if (!existsSync(path)) continue
     const text = readFileSync(path, 'utf8')
     // THE HARNESS PIN IS NOT STATE. The existing claim requires docs/GUIDE.md to name the
     // `@deepseek-ai/dsh@<version>` pin its own check compares; the state ban targets a version
@@ -162,30 +126,22 @@ export function checkDocuments(root, now = new Date()) {
     const withoutPin = text.replace(/@deepseek-ai\/dsh@([^\s"'`),;\\]+)/g, '@deepseek-ai/dsh@<pin>')
     for (const rule of DOCUMENT_STATE) {
       const match = (rule.code === 'state_version' ? withoutPin : text).match(rule.pattern)
-      if (match !== null) findings.push({ code: rule.code, path: rel, detail: `${rule.what} в документе ("${match[0]}"); состоянием владеет журнал, не документ` })
+      if (match !== null) findings.push({ code: rule.code, path: row.path, detail: `${rule.what} в документе ("${match[0]}"); состоянием владеет журнал, не документ` })
     }
     const dateMatch = text.match(DOCUMENT_DATE)
     if (dateMatch === null) {
-      findings.push({ code: 'document_date_missing', path: rel, detail: `нет строки "Дата проверки: YYYY-MM-DD" в ${rel}` })
+      findings.push({ code: 'document_date_missing', path: row.path, detail: `нет строки "Дата проверки: YYYY-MM-DD" в ${row.path}` })
       continue
     }
     const date = dateMatch[1]
     const age = dayNumber(now) - dayNumber(new Date(`${date}T00:00:00Z`))
     if (!Number.isFinite(age) || age > DOCUMENT_MAX_AGE_DAYS) {
-      findings.push({ code: 'document_stale', path: rel, detail: `дата проверки ${date} старше ${DOCUMENT_MAX_AGE_DAYS} дней` })
-    }
-    for (const ref of documentRefs(text)) {
-      // A projection under state/views is generated from the sources; it is not a source the
-      // document depends on. Comparing the document's review date with state/views/coverage.json
-      // made ARCHITECTURE stale every time the projection was regenerated.
-      if (ref.startsWith('state/views/')) continue
-      const refDate = documentRefDate(root, ref)
-      if (refDate === null || refDate <= date) continue
-      findings.push({ code: 'document_stale', path: rel, detail: `дата проверки ${date} старше файла ${ref} (${refDate}): документ проверен до изменения, на которое ссылается` })
+      findings.push({ code: 'document_stale', path: row.path, detail: `дата проверки ${date} старше ${DOCUMENT_MAX_AGE_DAYS} дней` })
     }
   }
   return findings
 }
+
 
 
 /** The redirect an ephemeral name gets: where the fact belongs instead of a new document. */
@@ -276,7 +232,13 @@ function finish() {
 if (argv.includes('--registry-only')) {
   const root = flagValue('--root') === '' ? KIT : resolve(flagValue('--root'))
   const propose = flagValue('--propose')
-  for (const finding of checkRegistry(root, { propose })) claim(`${finding.code} ${finding.path}`, false, finding.detail)
+  // THE SAME RULE AS THE LIVE RUN. An old unregistered document that is already tracked is an
+  // AUDIT line until B21; a new untracked .md is still refused. Without audit here the strict
+  // mode refused the tree for PLAN.md while the full check passed it as AUDIT.
+  for (const finding of checkRegistry(root, { audit: true, propose })) {
+    if (finding.audit === true) process.stdout.write(`  [AUDIT] ${finding.code} ${finding.path} — ${finding.detail}\n`)
+    else claim(`${finding.code} ${finding.path}`, false, finding.detail)
+  }
   finish()
 }
 if (argv.includes('--documents-only')) {

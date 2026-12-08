@@ -1,8 +1,11 @@
 // Acceptance driver: text, weight and criteria of one requirement travel in one save (one /analysis
-// upsert, one changed row), the labels are Russian, and the plan screen is drawn from plan.json.
+// upsert, one changed row); the plan screen is drawn from plan.json; the shell labels are English
+// while the record's own text stays in the record's language (the owner's decision of 8 Dec 2026).
 //
-// Oracle: docs/analysis/panel-owner-view.json R-3 (REQ-357), PX-AC-1..3 and docs/OWNER-BRIEF.md:
-// one pass, one save, Russian labels, the plan drawn from the projection rather than the analysis.
+// Oracle: docs/analysis/panel-owner-view.json R-3 (REQ-357), criteria PX-AC-1 and PX-AC-3 (PX-AC-2
+// is measured by the browser case redaktor-ne-perekryvaet-pole-na-1499-i-1280): one pass, one save,
+// English shell, record text untranslated, the plan drawn from the projection rather than the
+// analysis. This driver does not prove R-3: it covers two of its three criteria.
 // Public surface: the panel bundle's test hook (requirementEditChanges, requirementsAfterEdit,
 // editAnalysisRequirement, PlanMode, validatePlan).
 import { readFileSync } from 'node:fs'
@@ -73,25 +76,31 @@ if (api !== null) {
   check('one-save-is-one-upsert', op?.op === 'upsert', JSON.stringify(op?.op))
   check('one-save-changes-one-row', op?.patch?.requirements?.length === 2 && op.patch.requirements.find((r) => r.id === 'P-1')?.tier === 'must' && op.patch.requirements.find((r) => r.id === 'P-2')?.text === 'second' && JSON.stringify(op.patch.requirements.find((r) => r.id === 'P-1')?.criteria?.map((c) => c.text)) === JSON.stringify(['one changed', 'two']) && op.patch.requirements.find((r) => r.id === 'P-1').criteria[0].id !== 'AC-1' && op.patch.requirements.find((r) => r.id === 'P-1').criteria[1].id === 'AC-2', JSON.stringify(op?.patch?.requirements ?? null))
 
-  // PX-AC-2: the labels the owner reads are Russian; no state code leaks into the screen.
+  // PX-AC-3: the shell words are English; the record's own text keeps its language. The group
+  // label in the projection is Russian because the projection is data; the panel names the stable
+  // group id in the shell language. A group id the panel does not know keeps the projection word.
   const plan = {
     schemaVersion: 1, complete: true, generatedAt: '2026-12-06T00:00:00.000Z',
     inputs: { analysis: 'a'.repeat(64), cases: 'b'.repeat(64), mirrors: 'c'.repeat(64) }, problems: [],
-    counts: { requirements: 1, confirmed: 1, inDebt: null, proven: 1, unverified: 0, violated: 0, deferred: 0, backlog: 0, closed: 0, nearestDeferral: null },
-    initiatives: [{ id: 'init-one', title: 'Инициатива плана', order: 0, status: 'ready', counts: { requirements: 1, confirmed: 1, inDebt: null, proven: 1, unverified: 0, violated: 0, deferred: 0, backlog: 0, closed: 0 }, groups: [{ id: 'proven', label: 'Подтверждено', requirements: [{ id: 'R-3', title: 'Требование плана', status: 'proven', debt: false }] }], openTasks: [] }],
+    counts: { requirements: 2, confirmed: 1, inDebt: null, proven: 1, unverified: 1, violated: 0, deferred: 0, backlog: 0, closed: 0, nearestDeferral: null },
+    initiatives: [{ id: 'init-one', title: 'Инициатива плана', order: 0, status: 'ready', counts: { requirements: 2, confirmed: 1, inDebt: null, proven: 1, unverified: 1, violated: 0, deferred: 0, backlog: 0, closed: 0 }, groups: [
+      { id: 'proven', label: 'Подтверждено', requirements: [{ id: 'R-3', title: 'Требование плана', status: 'proven', debt: false }] },
+      { id: 'custom-group', label: 'Особое', requirements: [{ id: 'R-4', title: 'Требование особой группы', status: 'unverified', debt: false }] },
+    ], openTasks: [] }],
     openTasks: [], decisions: [], drafts: [], archived: [], withoutProof: [], provenWithoutCapability: [],
   }
   const callbacks = { expandedKey: null, coverage: { phase: 'unavailable', code: 'no_coverage', message: 'not read' }, busy: false, notice: null, remote: { workspaceFiles: { read: async () => ({ ok: false, error: { code: 'not-found' } }) } }, sessionId: 's1', onToggle() {}, onClose() {}, onSave() {}, onOpenRequirement() {}, onFilter() {} }
   const lines = drawn(api.PlanMode({ plan: { phase: 'ready', value: plan }, rows: [], data: { phase: 'ready', analysis: [], analysisLoaded: true, analysisError: null, index: { tasks: [] }, entities: new Map() }, ...callbacks }))
   const joined = lines.join(' | ')
-  check('plan-draws-the-projection', lines.includes('R-3') && /Подтверждено/.test(joined) && /Инициатива плана/.test(joined), joined.slice(0, 400))
-  check('plan-labels-are-russian', /План работ/.test(joined) && /Требования/.test(joined) && /подтверждено/.test(joined) && !lines.includes('unverified') && !lines.includes('missing'), joined.slice(0, 400))
+  check('plan-draws-the-projection', lines.includes('R-3') && /Инициатива плана/.test(joined) && /Требование плана/.test(joined), joined.slice(0, 400))
+  check('plan-shell-labels-are-english', /Work plan/.test(joined) && /Requirements: 2/.test(joined) && /Proven/.test(joined) && /All initiatives \(1\)/.test(joined) && !/План работ/.test(joined) && !/Требования/.test(joined) && !/Подтверждено/.test(joined), joined.slice(0, 400))
+  check('plan-keeps-the-record-language', /Инициатива плана/.test(joined) && /Требование плана/.test(joined) && /Особое/.test(joined) && /Требование особой группы/.test(joined) && !/missing/.test(joined), joined.slice(0, 400))
   check('broken-plan-is-refused', api.validatePlan(null) !== null && api.validatePlan({ ...plan, schemaVersion: 2 }) !== null, String(api.validatePlan(null)).slice(0, 200))
 }
 
 if (control !== '') check(`negative-control:${control}`, false, 'the driver was asked to break its own assertion')
 const failed = results.filter((entry) => !entry.pass)
-const summary = { metrics: { checks: results.length, pass: results.length - failed.length, fail: failed.length }, coveredCriterionIds: ['PX-AC-1', 'PX-AC-2', 'PX-AC-3'], results: results.map(({ name, pass, detail }) => ({ name, pass, detail })) }
+const summary = { metrics: { checks: results.length, pass: results.length - failed.length, fail: failed.length }, coveredCriterionIds: ['PX-AC-1', 'PX-AC-3'], results: results.map(({ name, pass, detail }) => ({ name, pass, detail })) }
 console.log(JSON.stringify({ root: ROOT, failed: failed.map((entry) => entry.name), results }, null, 2))
 if (process.env.CASE_SUMMARY) {
   const { mkdirSync, writeFileSync } = await import('node:fs')

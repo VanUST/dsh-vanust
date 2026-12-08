@@ -4,16 +4,16 @@ Behavior: PlanMode takes the projection's state as its input and draws the initi
   labels, the counters, the nearest deferral, the open tasks, the decisions, the drafts and the
   archive from the file - with the analysis records empty. Every requirement the file lists is
   drawn exactly once, a plan line the records do not back draws its own fields (the proof word is
-  the projection's evidence state), and inDebt null reads «неизвестно», never 0. A missing,
-  incomplete or older-schema file is «План не измерен» with the reason and a reference to
+  the projection's evidence state), and inDebt null reads "unknown", never 0. A missing,
+  incomplete or older-schema file is "Plan not measured" with the reason and a reference to
   state/views/plan.md: the screen builds no plan of its own. validatePlan refuses the shapes the
   screen cannot draw, including a requirement the file lists twice. requirementProofState keeps
-  its rule: an accepted run on an unverified requirement is «Последний прогон принят», and
-  «Принятый прогон» stays reserved for a proven requirement.
+  its rule: an accepted run on an unverified requirement is "Last run accepted", and
+  "Accepted run" stays reserved for a proven requirement.
 Fails when: the screen groups rows itself (a second rule beside the core's), a requirement the
   projection lists in two groups is drawn twice instead of being refused, a missing or incomplete
   plan.json is drawn as an empty plan, an unknown debt count is printed as 0, or an unverified
-  requirement's accepted run reads «Принятый прогон».
+  requirement's accepted run reads "Accepted run".
 Production path: plugins/project-state-panel/client.js - PlanMode, PlanMdLink, validatePlan,
   planRequirementRow, planProofLabel, requirementProofState; the projection is written by
   renderPlanJson in plugins/project-state/lib/views.mjs.
@@ -90,7 +90,7 @@ function planValue(overrides = {}) {
       status: 'ready',
       counts: { requirements: 3, confirmed: 1, inDebt: null, proven: 1, unverified: 2, violated: 0, deferred: 0, backlog: 0, closed: 0 },
       groups: [
-        { id: 'decision', label: 'Нужно решение', requirements: [requirement('R-1', 'unverified', { debt: true })] },
+        { id: 'decision', label: 'Needs a decision', requirements: [requirement('R-1', 'unverified', { debt: true })] },
         { id: 'deferred', label: 'Отложено', requirements: [] },
         { id: 'proven', label: 'Подтверждено', requirements: [requirement('R-3', 'proven', { debt: false, evidence: { state: 'standing', verified: ['case-1'], failed: [], coveredCriterionIds: ['AC-1'] } })] },
         { id: 'closed', label: 'Снято и заменено', requirements: [] },
@@ -137,31 +137,33 @@ test('the plan screen draws the projection with the analysis records empty', () 
   const tree = renderPlan({ phase: 'ready', value: planValue() })
   const lines = drawn(tree)
   // THE GROUPS AND THEIR LABELS ARE THE FILE'S: the screen printed the label it was given.
-  assert.ok(lines.includes('Нужно решение · 1'), 'the decision group is missing: ' + JSON.stringify(lines.filter((line) => line.includes('·'))))
-  assert.ok(lines.includes('Подтверждено · 1'), 'the proven group is missing')
-  assert.ok(lines.includes('Осталось · 1'), 'the remaining group is missing')
-  // THE COUNTERS ARE THE FILE'S, and an unknown debt is «неизвестно», not 0.
-  const counters = lines.find((line) => line.startsWith('Требований '))
+  // The projection names the group; the panel maps the six stable ids to its own words, so the
+  // heading is the panel's English name for group `decision` (owner, 2026-12-07).
+  assert.ok(lines.includes('Needs a decision · 1'), 'the decision group is missing: ' + JSON.stringify(lines.filter((line) => line.includes('·'))))
+  assert.ok(lines.includes('Proven · 1'), 'the proven group is missing')
+  assert.ok(lines.includes('Remaining · 1'), 'the remaining group is missing')
+  // THE COUNTERS ARE THE FILE'S, and an unknown debt is "unknown", not 0.
+  const counters = lines.find((line) => line.startsWith('Requirements: '))
   assert.ok(counters !== undefined, 'the counters line is missing')
-  assert.match(counters, /в долге неизвестно/)
-  assert.doesNotMatch(counters, /в долге 0/)
-  assert.ok(lines.includes('Ближайшая отсрочка: нет'), 'the deferral line is missing')
+  assert.match(counters, /in debt unknown/)
+  assert.doesNotMatch(counters, /in debt 0/)
+  assert.ok(lines.includes('Next deferral: none'), 'the deferral line is missing')
   // DRAFTS AND THE ARCHIVE COME FROM THEIR OWN LISTS.
-  assert.ok(lines.includes('Черновики: D-1 — Черновик приёма'), 'the draft line is missing: ' + JSON.stringify(lines.filter((line) => line.startsWith('Черновики'))))
-  assert.ok(lines.includes('Автоархив: A-1 — старое'), 'the archive line is missing')
+  assert.ok(lines.includes('Drafts: D-1 — Черновик приёма'), 'the draft line is missing: ' + JSON.stringify(lines.filter((line) => line.startsWith('Drafts'))))
+  assert.ok(lines.includes('Auto-archive: A-1 — старое'), 'the archive line is missing')
   // THE OPEN TASKS AND THE DECISIONS OF THE SELECTED INITIATIVE, from the file.
-  assert.ok(lines.includes('Открытые задачи (1)'), 'the open-task fold is missing')
+  assert.ok(lines.includes('Open tasks (1)'), 'the open-task fold is missing')
   assert.ok(lines.includes('TASK-1'), 'the open task is not drawn')
-  assert.ok(lines.includes('Решения (1)'), 'the decision fold is not counted from the file: ' + JSON.stringify(lines.filter((line) => line.startsWith('Решения'))))
+  assert.ok(lines.includes('Decisions (1)'), 'the decision fold is not counted from the file: ' + JSON.stringify(lines.filter((line) => line.startsWith('Decisions'))))
   assert.ok(lines.includes('DEC-1'), 'the decision is not drawn')
   // EVERY REQUIREMENT ONCE, and the proof word of a line the records do not back.
   const rowIds = lines.filter((line) => line === 'R-1' || line === 'R-2' || line === 'R-3')
   assert.deepEqual([...rowIds].sort(), ['R-1', 'R-2', 'R-3'], 'a requirement is missing or drawn twice')
   assert.equal(rowIds.length, 3)
-  assert.ok(lines.some((line) => line.startsWith('Доказательство стоит · кейсов: 1')), 'the standing proof of the projection is not drawn')
-  assert.ok(lines.some((line) => line.startsWith('Доказательства нет')), 'a line without evidence must say so')
+  assert.ok(lines.some((line) => line.startsWith('Evidence holds · cases: 1')), 'the standing proof of the projection is not drawn')
+  assert.ok(lines.some((line) => line.startsWith('No evidence')), 'a line without evidence must say so')
   // A GROUP THAT NAMES NOBODY IS NOT DRAWN AS AN EMPTY SECTION.
-  assert.equal(lines.includes('Отложено · 0'), false)
+  assert.equal(lines.includes('Deferred · 0'), false)
 })
 
 test('a plan.json that lists a requirement twice is refused, not drawn twice', () => {
@@ -176,10 +178,10 @@ test('a plan.json that lists a requirement twice is refused, not drawn twice', (
 test('a missing, incomplete or older-schema plan is not measured and points at plan.md', () => {
   const missing = renderPlan({ phase: 'unavailable', code: 'plan_unreadable', message: 'state/views/plan.json could not be read' })
   const missingLines = drawn(missing)
-  assert.ok(missingLines.includes('План не измерен'), 'a missing plan is not named: ' + JSON.stringify(missingLines))
+  assert.ok(missingLines.includes('Plan not measured'), 'a missing plan is not named: ' + JSON.stringify(missingLines))
   assert.ok(missingLines.some((line) => line.includes('state/views/plan.json could not be read')), 'the reason is not shown')
   assert.ok(missingLines.includes('state/views/plan.md'), 'the reference to the human plan is missing')
-  assert.equal(missingLines.some((line) => line.includes('Нужно решение')), false, 'a missing plan built a group anyway')
+  assert.equal(missingLines.some((line) => line.includes('Needs a decision')), false, 'a missing plan built a group anyway')
   assert.equal(missingLines.some((line) => /^R-\d+$/.test(line)), false, 'a missing plan drew requirement rows')
 
   // INCOMPLETE IS NAMED WITH ITS PROBLEMS: the core writes complete:false when an input failed.
@@ -189,7 +191,7 @@ test('a missing, incomplete or older-schema plan is not measured and points at p
   assert.match(String(problem), /docs\/analysis\/broken\.json/)
   const stale = renderPlan({ phase: 'unavailable', code: 'plan_incomplete', message: String(problem) })
   const staleLines = drawn(stale)
-  assert.ok(staleLines.includes('План не измерен'))
+  assert.ok(staleLines.includes('Plan not measured'))
   assert.ok(staleLines.some((line) => line.includes('broken.json')), 'the incomplete reason is not shown')
   // A FILE FROM ANOTHER SCHEMA IS NOT READ AS THIS ONE.
   assert.match(String(api.validatePlan(planValue({ schemaVersion: 2 }))), /unsupported plan schemaVersion 2/)
@@ -203,7 +205,7 @@ test('a line the records do not back carries the projection own fields', () => {
   assert.equal(line.debt, null, 'an unknown debt must not read as no debt')
   assert.equal(line.criteria, 3)
   assert.equal(line.evidence, null, 'the projection names cases, not the last run')
-  assert.match(line.proofLabel, /^Доказательство потеряно: case-2/)
+  assert.match(line.proofLabel, /^Evidence lost: case-2/)
   const deferred = api.planRequirementRow({ id: 'init-one' }, requirement('R-4', 'deferred', { expiresAt: '2027-03-01T00:00:00.000Z' }))
   assert.equal(deferred.proofLabel, undefined, 'a deferred line keeps the status word')
   assert.deepEqual(deferred.deferral, { reason: '', expiresAt: '2027-03-01T00:00:00.000Z', ownerQuote: '' })
@@ -237,8 +239,8 @@ function recordRowsForLabels() {
 test('an accepted run on an unverified requirement is a run, not proof', () => {
   const byId = new Map(recordRowsForLabels().map((row) => [row.id, row]))
   const state = (id) => api.requirementProofState(byId.get(id))
-  assert.match(state('R-1'), /^Последний прогон принят · /, 'an accepted run on an unverified requirement is history: ' + state('R-1'))
-  assert.equal(state('R-1').startsWith('Принятый прогон'), false)
-  assert.match(state('R-2'), /^Последний прогон — отказ · /, 'a refused run names the refusal: ' + state('R-2'))
-  assert.match(state('R-3'), /^Принятый прогон · /, 'a proven requirement keeps the accepted-proof label: ' + state('R-3'))
+  assert.match(state('R-1'), /^Last run accepted · /, 'an accepted run on an unverified requirement is history: ' + state('R-1'))
+  assert.equal(state('R-1').startsWith('Accepted run'), false)
+  assert.match(state('R-2'), /^Last run refused · /, 'a refused run names the refusal: ' + state('R-2'))
+  assert.match(state('R-3'), /^Accepted run · /, 'a proven requirement keeps the accepted-proof label: ' + state('R-3'))
 })

@@ -7,7 +7,8 @@ Behavior: the built client bundle is loaded the way the shell loads it; PageEdit
   panel wired to the host's lintPage; the frame document hides the menu/help and KEEPS the
   drawing toolbar, undo/redo and zoom.
 Fails when: a read mode or an edit-mode toggle comes back, the frame is built read-only, the
-  toolbar loses the full-screen control, or the frame hides the editor the human draws with.
+  toolbar loses the full-screen or Fit control, a page switch leaves the keyboard on the page
+  select, or the frame hides the editor the human draws with.
   CASE_NEGATIVE_CONTROL=expect-pre-fix asserts the pre-fix shape (the toggle and its two
   labels), which fails on this build - the measured red.
 Production path: plugins/designmap/client/page-view.jsx + client.js (built by
@@ -99,7 +100,7 @@ test('the editor renders one toolbar and no edit-mode toggle', () => {
     },
   })
   const text = textOf(tree)
-  for (const label of ['Design map', 'Page', 'Reload', 'Check', 'Tidy', 'Render', 'Full screen']) {
+  for (const label of ['Design map', 'Page', 'Reload', 'Check', 'Tidy', 'Render', 'Fit', 'Full screen']) {
     assert.ok(text.includes(label), `the toolbar lost "${label}"`)
   }
   assert.equal(/Edit mode/i.test(text), false, 'the read/edit toggle is back')
@@ -107,6 +108,15 @@ test('the editor renders one toolbar and no edit-mode toggle', () => {
   assert.equal(buttons.includes('Edit mode: off'), false)
   assert.equal(buttons.includes('Edit mode: on'), false)
   assert.equal(tree.props?.['data-expanded'], 'false')
+})
+
+test('the page switch hands the keyboard back to the canvas', () => {
+  // Space is Excalidraw's pan key; a page switch that leaves focus on the select turns the
+  // owner's next Space into "open the page list" - the reported bug.
+  assert.match(PAGE, /select\.blur\(\)/)
+  assert.match(PAGE, /focusFrame\(\)\n    if \(typeof host\.lintPage/)
+  assert.match(PAGE, /const fitView = React\.useCallback/)
+  assert.match(PAGE, /type: VIEWPORT_MESSAGE/)
 })
 
 test('the editor can take the whole screen and reads the host readability report', () => {

@@ -240,7 +240,25 @@ export function createStateService(options = {}) {
   // LAUNCH (state-feed resolves it before opening), not for a test or a panel fixture in /tmp.
   // A cwd handed to the core is already the workspace: do not walk up into a parent kit just
   // because a fixture lives under its .cache; the launcher resolves the root before opening.
-  const projectRoot = resolveProjectRoot(requestedCwd, { home, useInstallation: false, walkAncestors: false })
+  // THE LAUNCHER'S PROJECT ROOT IS NOT EVERY WORKSPACE'S ROOT. The wrapper always exports
+  // DSH_PROJECT_ROOT=<the kit it booted>, and resolveProjectRoot reads that variable before
+  // anything else, so a chat opened in ANOTHER project resolved to the kit and its
+  // /state regenerate wrote the kit's state/views while the owner's project got nothing
+  // (measured 2026-12-07 on /home/iustimov/tasks/autolabel_pipeline: "Refresh views" rewrote
+  // dsh-kit/state/views and the panel still read an empty workspace).
+  //
+  // An explicit cwd is a session's workspace and wins, unless it lies INSIDE the launcher's
+  // project: a session started in <kit>/plugins still belongs to the kit's ledger, and the
+  // launch-time answer (state-feed asks service.projectRoot before opening) is unchanged.
+  const launcherRoot = String(options.env?.DSH_PROJECT_ROOT ?? process.env.DSH_PROJECT_ROOT ?? '').trim()
+  let envForRoot = options.env ?? process.env
+  if (typeof options.cwd === 'string' && options.cwd !== '' && launcherRoot !== '') {
+    const here = resolve(options.cwd)
+    const launcher = resolve(launcherRoot)
+    const insideLauncher = here === launcher || here.startsWith(launcher + sep)
+    if (!insideLauncher) envForRoot = { ...(options.env ?? {}), DSH_PROJECT_ROOT: '' }
+  }
+  const projectRoot = resolveProjectRoot(requestedCwd, { home, env: envForRoot, useInstallation: false, walkAncestors: false })
   const cwd = projectRoot ?? requestedCwd
   const root = join(cwd, typeof options.stateDir === 'string' && options.stateDir !== '' ? options.stateDir : 'state')
   const now = options.now ?? nowIso

@@ -71,7 +71,9 @@ function violations() {
   if (!/apply: \(\) => apply/.test(bundle)) found.push('the built plugins/designmap/client.js lost the apply export the entry.jsx defines, so the shell would report the package as failed to import')
   // State panel: leave, left column, and the right-column toggle.
   if (!/Back to chat/.test(panel)) found.push('Back to chat is missing from plugins/project-state-panel/client.js')
-  if (!/toggleSidebar\(\)/.test(panel)) found.push('layout.toggleSidebar() is missing from plugins/project-state-panel/client.js')
+  // THE SHELL HAS ITS OWN SIDEBAR CONTROL. The panel repeated it in its header until 2026-12-07,
+  // when the owner asked for that row to carry only what the panel itself needs.
+  if (/toggleSidebar\(\)/.test(panel)) found.push('the panel duplicates the shell sidebar toggle again')
   // The old "Close right sidebar" button called sidebarRight.setExpanded; it never worked in
   // this shell and the owner asked for it to be removed. The rail toggle is the control now.
   if (/setExpanded\(\s*sessionId\s*,\s*false\s*\)/.test(panel)) found.push('the removed "Close right sidebar" control is back in plugins/project-state-panel/client.js')
@@ -79,12 +81,15 @@ function violations() {
   if (!/selectPanel\(null\)/.test(panel)) found.push('Back to chat does not call layout.selectPanel(null)')
   if (!/const \[railOpen, setRailOpen\] = useState\(false\)/.test(panel)) found.push('the panel does not keep the evidence-rail state (railOpen) hidden by default')
   if (!/aria-pressed': !railOpen/.test(panel)) found.push('the right-column toggle does not reflect the rail state in aria-pressed')
-  if (!/Hide right column/.test(panel) || !/Show right column/.test(panel)) found.push('the right-column toggle label does not switch between "Hide right column" and "Show right column"')
+  if (!/Hide the detail column/.test(panel) || !/Show the detail column/.test(panel)) found.push('the detail-column toggle label does not switch between "Hide the detail column" and "Show the detail column"')
   // The rail is PRESENT while closed and hidden, not unmounted: the header toggle names it with
   // aria-controls, and an IDREF to an element that is absent is axe aria-valid-attr-value
   // (critical). This is the shape REQ-306 protects; the panel only changed the render, not the
   // navigation contract.
-  if (!/'aria-controls': 'ps-rail'/.test(panel)) found.push('the right-column toggle does not name #ps-rail with aria-controls')
+  if (!/'aria-controls': 'ps-rail'/.test(panel)) found.push('the detail-column toggle does not name #ps-rail with aria-controls')
+  // A TOGGLE EXISTS ONLY WHILE A DRAWER EXISTS: a control that switches nothing is a dead end,
+  // and the rail's own close button already covers the drawer's lifetime.
+  if (!/drawer === null\s*\? null\s*: h\('button', \{[^}]*'aria-controls': 'ps-rail'/.test(panel)) found.push('the detail-column toggle is drawn without a drawer to toggle')
   if (!/h\('div', \{ className: 'ps-rail', id: 'ps-rail', hidden: !\(railOpen && drawer !== null\) \}/.test(panel)) found.push('the ps-rail is not present-and-hidden while the drawer is closed (the toggle would point at an absent element)')
   if (!/className: railOpen && drawer !== null \? 'ps-shell' : 'ps-shell ps-no-rail'/.test(panel)) found.push('the shell does not drop the third column while the rail is closed')
   if (!/\.ps-shell\.ps-no-rail \{ grid-template-columns: 212px minmax\(0, 1fr\); \}/.test(panel)) found.push('the grid keeps the third column when the rail is hidden (no .ps-shell.ps-no-rail rule)')

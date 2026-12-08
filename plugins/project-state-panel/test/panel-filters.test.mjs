@@ -16,25 +16,30 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SOURCE = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'client.js'), 'utf8')
-const requirements = SOURCE.slice(SOURCE.indexOf('function RequirementsMode'), SOURCE.indexOf('/* ---------- the requirement card ---------- */'))
+const requirements = SOURCE.slice(SOURCE.indexOf('function RequirementsMode'), SOURCE.indexOf('/* ---------- board mode ---------- */'))
 
 test('the requirements filter row has search, status, weight, only debt and order', () => {
   assert.match(requirements, /className: 'ps-reqbar'/, 'the filters moved out of the pre-B3 row')
-  for (const label of ['Поиск', 'Статус', 'Вес', 'Только долг', 'Порядок']) {
+  // THE CHROME IS ENGLISH (owner, 2026-12-07): the labels are the UI's words, the requirement
+  // text beside them stays in whatever language the record carries.
+  for (const label of ['Search', 'Status', 'Weight', 'Only debt', 'Order']) {
     assert.match(requirements, new RegExp("'" + label + "'"), 'the ' + label + ' filter is missing')
   }
+  assert.doesNotMatch(requirements, /[А-Яа-я]/, 'a Russian label came back into the requirements mode')
   assert.match(requirements, /REQUIREMENT_STATUS_FILTERS/, 'the status filter has no choices')
   assert.match(requirements, /REQUIREMENT_TIER_FILTERS/, 'the weight filter has no choices')
   assert.match(requirements, /filterRequirementRows\(rows, \{ q: query, status, tier, debt: debtOnly, sort \}\)/, 'the list does not apply the chosen status and weight')
   assert.equal(/REQUIREMENT_VIEWS/.test(SOURCE), false, 'the old view buttons came back')
 })
 
-test('build drift is a section with status, count, changes, running and installed', () => {
-  assert.match(SOURCE, /function DriftSection\(\{ drift \}\)/, 'the drift section is gone')
-  const drift = SOURCE.slice(SOURCE.indexOf('function DriftSection'), SOURCE.indexOf('function buildLineOf'))
-  for (const part of ["'Status'", "'Changes'", "'Running'", "'Installed'", 'Build drift']) {
-    assert.match(drift, new RegExp(part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'the drift section lost ' + part)
-  }
-  assert.match(drift, /count === null \? 'null'/, 'an unknown count is shown as null')
-  assert.match(SOURCE, /h\(DriftSection, \{ drift: index\.drift \?\? null \}\)/, 'the left column does not render the drift section')
+test('build drift keeps one line, drawn only when it has news', () => {
+  // The left column carried a drift panel ("Status / Changes / Running / Installed") that the
+  // owner read as noise next to an always-green badge. The measurement stayed: buildLineOf names
+  // the three states, driftNeedsAttention decides whether the header shows it, and the count is
+  // the projection's own number.
+  assert.match(SOURCE, /function buildLineOf\(drift\)/, 'the build line is gone')
+  assert.match(SOURCE, /function driftNeedsAttention\(drift\)/, 'the header no longer asks whether the line has news')
+  assert.match(SOURCE, /if \(status === 'in-sync'\) return 'Build: in sync'/, 'the in-sync sentence changed')
+  assert.match(SOURCE, /return 'Build: not measured'/, 'an unmeasured build is no longer named')
+  assert.equal(SOURCE.includes('function DriftSection'), false, 'the left-column drift panel came back')
 })

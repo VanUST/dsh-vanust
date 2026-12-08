@@ -155,10 +155,20 @@ async function violations() {
   check('parseEntityText keeps a list of maps (sessions)', concrete.frontmatter.sessions, [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'sleeping' }])
   check('parseEntityText reads a bare number', concrete.frontmatter.stepsDone, 1)
   check('parseEntityText keeps a comma inside one inline item', concrete.frontmatter.steps, ['one, two', 'three'])
-  check('taskSessions folds the live running flag', api.taskSessions(concrete.frontmatter, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'running', recorded: 'sleeping', running: true }])
-  check('taskSessions reports a non-live child as idle, not its ledger word', api.taskSessions(concrete.frontmatter, {}), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'idle', recorded: 'sleeping', running: false }])
+  // THE MODEL ROUTE IS THE SESSION'S, and the row carries it so the list and the card can show
+  // which model runs the work (REQ-358). lastUsed wins; a session that has not stepped yet
+  // reports the route it will use.
+  const withModel = { 'sess-1': { running: true, projectionValues: { modelSelection: { lastUsed: { provider: 'deepseek-official', model: 'deepseek-flash' }, next: null, } } } }
+  const modelled = api.taskRow(task('TASK-9', 'active'), new Map([['TASK-9', { frontmatter: { sessions: [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND' }] } }]]), withModel)
+  check('taskRow carries the model route of its session', { model: modelled.model, provider: modelled.provider, count: modelled.modelCount }, { model: 'deepseek-flash', provider: 'deepseek-official', count: 1 })
+  const nextOnly = api.taskSessions({ status: 'active', sessions: [{ sessionId: 'sess-2', role: 'BACKEND' }] }, { 'sess-2': { running: false, projectionValues: { modelSelection: { lastUsed: null, next: { provider: 'openai', model: 'gpt-5' } } } } })
+  check('a session without a step reports the route it will use', { model: nextOnly[0].model, provider: nextOnly[0].provider }, { model: 'gpt-5', provider: 'openai' })
+  check('a session with no projection reports no model', api.taskSessions({ sessions: [{ sessionId: 'sess-3', role: 'X' }] }, {})[0].model, '')
+
+  check('taskSessions folds the live running flag', api.taskSessions(concrete.frontmatter, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', model: '', provider: '', status: 'running', recorded: 'sleeping', running: true }])
+  check('taskSessions reports a non-live child as idle, not its ledger word', api.taskSessions(concrete.frontmatter, {}), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', model: '', provider: '', status: 'idle', recorded: 'sleeping', running: false }])
   check('taskSessions on a TASK without sessions', api.taskSessions({}, {}), [])
-  check('taskSessions never reports a closed task as running', api.taskSessions({ ...concrete.frontmatter, status: 'done' }, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', status: 'idle', recorded: 'sleeping', running: false }])
+  check('taskSessions never reports a closed task as running', api.taskSessions({ ...concrete.frontmatter, status: 'done' }, { 'sess-1': { running: true } }), [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND', model: '', provider: '', status: 'idle', recorded: 'sleeping', running: false }])
 
   if (!/aria-pressed':\s*view === 'board'/.test(source)) found.push('the Board/List toggle does not reflect its state through aria-pressed')
   if (!/'aria-label': 'Task view'/.test(source)) found.push('the Board/List toggle has no named group')
@@ -274,13 +284,26 @@ async function violations() {
   if (!/buildEditPatch/.test(source)) found.push('the Edit tab builds no patch')
   if (!/'owner-status'/.test(source)) found.push('the owner-status op is never sent')
   if (!/onChangeStatus/.test(source)) found.push('the board card has no status control')
+  // THE PROGRESS CELL IS ONE LINE OF MEASURED PARTS (owner, 2026-12-07): a step count that
+  // exists, a dot, the live agents that exist. The label is the same sentence for a screen reader.
+  check('progressLabelOf names the steps when they exist', api.progressLabelOf({ steps: 6, stepsDone: 3, sessions: [], running: 0 }), '3 of 6 steps done')
+  check('progressLabelOf names idle agents when no step is recorded', api.progressLabelOf({ steps: 0, stepsDone: 0, sessions: [{ running: false }], running: 0 }), '1 subagent session idle')
+  check('progressLabelOf says both when both are measured', api.progressLabelOf({ steps: 6, stepsDone: 3, sessions: [{ running: true }], running: 1 }), '3 of 6 steps done, 1 of 1 subagent sessions running')
+  check('progressLabelOf says nothing was measured rather than zero', api.progressLabelOf({ steps: 0, stepsDone: 0, sessions: [], running: 0 }), 'No steps and no subagent session are recorded on this task')
+  if (!/className: 'ps-progress'/.test(source)) found.push('the progress cell is not one line')
+  if (!/className: 'ps-tag'/.test(source)) found.push('the chore tag beside the title is gone')
+
   // THE BADGE IS THE CONTROL, not a second plaque repeating the state.
   if (!/function StatusSelect\(/.test(source)) found.push('the status badge is not a control')
   if (!/ps-status ps-statusselect/.test(source)) found.push('the status control does not wear the status chip')
   if (/TaskStatusEditor/.test(source) || /ps-statusform/.test(source)) found.push('a second status control duplicates the badge')
   if (!/function TaskStatusBadge\(/.test(source)) found.push('the drawer badge carries no optional reason field')
   if (!/function TaskListTable\(\{ rows, onOpenTask, onChangeStatus/.test(source)) found.push('the task list has no owner status control (the list is the default view)')
-  if (!/owner edits through the services/.test(source)) found.push('the header badge does not say the owner edits through the services')
+  // THE HEADER CARRIES WHAT THE OWNER ACTS ON: the way back and the refresh. The "lens" plaque
+  // and the projection version were removed with the rest of the corner (2026-12-07).
+  if (/owner edits through the services/.test(source)) found.push('the header plaque the owner asked to remove came back')
+  if (!/className: 'ps-btn icon ps-back'/.test(source)) found.push('the header lost its way back to the chat')
+  if (!/'Refresh views'/.test(source)) found.push('the header lost its refresh control')
   if (!/Hide chores \(\$\{choreCount\}\)/.test(source)) found.push('the board subbar has no hide-chores toggle')
   if (!/'aria-pressed': hideChores === true/.test(source)) found.push('the hide-chores toggle does not reflect its state through aria-pressed')
   if (!/const visible = hideChores === true/.test(source)) found.push('the board/list does not filter chore tasks from the view')

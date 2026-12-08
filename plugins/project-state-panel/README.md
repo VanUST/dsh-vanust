@@ -1,7 +1,7 @@
 # @cc/dsh-project-state-panel — the Project state panel
 
-One panel over one workspace, with five modes: **Requirements**, **Plan**, **Board**,
-**Design map**, **Tests & trace**. It is a LENS: it writes no file itself. Its three
+One panel over one workspace, with six modes: **Requirements**, **Board**, **Design map**,
+**Tests**, **Plan**, **Documents**. It is a LENS: it writes no file itself. Its three
 writes are the owner's, and each goes through the service that owns the data — a requirement
 through the Analysis Record (/analysis), a task status through the taskboard (/taskboard), a
 TASK/TEST field through the state core (/state).
@@ -12,7 +12,8 @@ TASK/TEST field through the state core (/state).
 | Plan | state/views/plan.json (the machine plan), docs/analysis/*.json only for the expanded line's editor | what to do next, grouped by the core (no invented stages, no group rule in the panel) |
 | Board | index.json.tasks[], state/task/*.md on a card | where the work is, including "needs a new brief" |
 | Design map | designmap/pages/*.excalidraw through the page editor | the system map, always editable |
-| Tests & trace | index.json.tests[] + reqs[] | tests, their requirement and the REQ x TASK/TEST matrix |
+| Tests | index.json.tests[] + state/test/*.md | what is measured, on which requirement, with which status; sorted on the column headers and editable in place |
+| Documents | state/views/docs.json | the live document registry: path, review date, size, stale flag |
 
 ## Requirements: the analysis record is the source (DEC-PANEL-1)
 
@@ -100,16 +101,20 @@ record is loaded expands into the record's inline editor, because that editor wr
 and the record owns the text, the criteria and the deferral.
 
 When the file is missing, incomplete (`complete: false`, with its `problems` named) or written by
-another schema, the screen says «План не измерен» with that reason and offers the human plan
-`state/views/plan.md` (read when opened). It builds no plan of its own.
+another schema, the screen says "Plan not measured" with that reason and offers the human plan
+`state/views/plan.md` (read when opened). It builds no plan of its own. The group headings are
+the projection's own; the panel maps the six stable group ids (`decision`, `deferred`, `proven`,
+`closed`, `backlog`, `remaining`) to its English words and prints any other group's label
+verbatim, so the core keeps owning the grouping.
 
 ## Build drift (CT-DRIFT)
 
-A LINE AND A SECTION IN THE LEFT COLUMN, not a mode: **Build: in sync**, **Build: behind (30)**
-or **Build: not measured**, then a collapsible **Build drift** section with status, count, the
-measured changes, running (run, pid, time, profile, plugin count, source) and installed (applied
-at, profile, plugin count). The corner repeats the one-word sentence beside the number of tasks
-waiting for a new brief; it is not clickable. index.json.drift carries {status, count, changes, unmeasured,
+ONE LINE IN THE HEADER, AND ONLY WHEN IT HAS NEWS: **Build: behind (30)** appears when the running
+server differs from what is installed; **Build: in sync** and **Build: not measured** stay out of
+the header (the sentence is still what `buildLineOf` returns, and the panel names "not measured"
+rather than claiming a sync it did not see). The left-column drift panel and the always-on corner
+badges were removed on 2026-12-07: the owner read a badge that never changed as decoration.
+index.json.drift carries {status, count, changes, unmeasured,
 running:{profileHash, plugins, pluginsSource, startedAt}, installed:{profileHash, plugins,
 appliedAt}}: the panel reads it and never recomputes. in-sync means both sides were measured and
 the profile and plugin versions match (count 0); behind counts measured changes only (one per
@@ -137,16 +142,27 @@ counters.json on later ticks — the big file is never polled.
 Entity files (state/<kind>/<ID>.md) are read on demand for a card; a legacy index whose rows
 have no title falls back to those files for exactly those rows.
 
+**A workspace with no projections asks for them once.** When the first read finds no
+`state/views/index.json`, the panel sends `/state regenerate` — the core owns that write, the
+panel still writes no file — and re-reads. The ask happens once per mount and a refusal is shown
+as the core's own code and message, so a core that cannot write is not retried in a loop. The
+header's **Refresh views** runs the same command on demand, and the empty state repeats it as
+**Generate projections**. Before this, a project with analysis records but no state command in
+its history showed "no generated projections" forever.
+
 ## The owner's status control
 
 **A requirement's status is always the analysis record's.** The REQ mirror's proposed/done word
 is the register's own vocabulary and is never drawn as the requirement status: the requirement
-rows, the trace matrix and the REQ drawer all resolve it through analysisRef, and a REQ whose
-record is not loaded shows no status instead of the mirror word.
+rows and the REQ drawer resolve it through analysisRef, and a REQ whose record is not loaded shows
+no status instead of the mirror word.
 
-The task list gives the status control room: the seven columns keep their widths (status 108px,
-Task at least 160px, table at least 880px), so the needs-rebrief select cannot paint over the
-TASK id, and the cells align on their middle line. The table's own wrapper scrolls horizontally
+The task list has five fluid columns (status 104px, Task, Role 148px, Progress, Updated) and no
+minimum width, so a narrow panel drops Progress below 700px of table width and Updated below
+520px instead of scrolling sideways. The Role cell stacks the role, the preset and the model route
+the live session reports (`projectionValues.modelSelection.lastUsed`, else `next`); a task whose
+sessions report no route shows "model not measured" rather than an empty chip. The list's
+requirement chips collapse to two plus a counted "+N". The table's own wrapper scrolls horizontally
 when the panel is narrower than the table; the page does not, so the Updated column and the
 steps hint cannot leave the window at 1280 or 1737 px. The steps sentence is the cell's
 accessible name, not a native tooltip that would paint past the edge.

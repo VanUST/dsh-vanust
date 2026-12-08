@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "id": "r2-paketnoe-zakrytie-svoy-progon-svoey-zadache",
+  "title": "r2-paketnoe-zakrytie-svoy-progon-svoey-zadache",
+  "requirement": "R-2: закрытие задачи подтверждает требование только её собственным принятым прогоном; пакетное закрытие берёт прогон каждой задачи из results[].runs; общий resultRuns не подтверждает соседнюю задачу; прямой analysis_upsert proofRuns отклоняет чужой прогон.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/r2-batch-close-independence.mjs",
+  "runCommand": "node docs/cases/drivers/r2-batch-close-independence.mjs",
+  "human": {
+    "what": "Пакетное закрытие должно брать прогон каждой задачи из её результата, а не общий список.",
+    "why": "Иначе своя задача не закрывается своим прогоном, хотя таскборд его несёт.",
+    "status": "измерено вручную 5/5 на текущей сборке; независимый прогон записывается",
+    "fromYou": "«Пакетное закрытие: свой прогон своей задаче, чужой — нет»"
+  },
+  "steps": [
+    "Одноразовое рабочее пространство: запись анализа с R-A/R-B и trace task-A/task-B/task-C, кейсы case-a/run-A и case-b/run-B, доска task-A/task-B в review, task-C open.",
+    "Обычное закрытие A с resultRuns [case-a/run-A/A-AC-1]: A done, R-A proven, run-A в трассировке.",
+    "Обычное закрытие B с прогоном A: B не подтверждена, R-B unverified, run-A не попал в трассировку B.",
+    "Пакетное закрытие ids [A,B] с results[].runs: A и B последние задачи своих требований; ожидается подтверждение каждой своим прогоном.",
+    "Пакетное закрытие с общим resultRuns [A] при открытой task-C: A подтверждена, B закрыта без доказательства; чужой прогон не подтверждает B.",
+    "Прямой analysis_upsert proofRuns с прогоном A для R-B: отказ independent_evidence_required, R-B unverified."
+  ],
+  "expected": "Ожидание: единый прогон на одноразовом рабочем пространстве даёт 5/5 — обычное закрытие A со своим прогоном подтверждает A и пишет run-A в трассировку; закрытие B с прогоном A не подтверждает B; пакетное закрытие results:[{id:A,runs:[RA]},{id:B,runs:[RB]}] подтверждает каждую задачу её прогоном; общий resultRuns не подтверждает соседнюю задачу чужим прогоном; прямой analysis_upsert proofRuns отклоняет чужой прогон кодом independent_evidence_required. Фактически на текущей сборке 4/5: пакетное закрытие с results[].runs отказано предварительной проверкой «task \"task-A\" is the last outstanding task for requirement \"R-A\" ... which is still unverified» — проверка читает только args.resultRuns / args.result.runs (plugins/analysis/analysis.mjs:626-628) и не видит runs каждой задачи. Это и есть расхождение CT-INDEPENDENCE; зелёного прогона нет, R-2 остаётся unverified.",
+  "fixture": "Одноразовое рабочее пространство: запись анализа r2-proof с требованиями R-A/R-B и трассировкой task-A/task-B/task-C, два кейса case-a/run-A и case-b/run-B с артефактами прогонов, доска с task-A и task-B в review и task-C в open. Реальные плагины taskboard и analysis, реальная проверка независимости кейсов.",
+  "tags": [
+    "taskboard",
+    "analysis",
+    "batch-close",
+    "independence",
+    "R-2",
+    "proof"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+    },
+    {
+      "path": "plugins/analysis/",
+      "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+    }
+  ],
+  "linkedTaskId": "task-mxeonsf9-jlvb50",
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "71e8a677514fba69249d3bfd4effce75fb1f5c29db804584476ce5a49d8d7497",
+  "failsWhen": "Пакетное закрытие с прогонами в results[].runs не подтверждает каждую задачу её прогоном: предварительная проверка записи анализа не читает прогоны из результатов задач, видит пустой набор общих ссылок и отказывает закрытию как последней неподтверждённой задаче требования.",
+  "trigger": "Две review-задачи с разными требованиями и разными принятыми прогонами; закрыть обе одним пакетным task_close с results:[{id:A,runs:[RA]},{id:B,runs:[RB]}], затем то же с общим resultRuns и прямой proofRuns чужого прогона.",
+  "oracle": "docs/ARCHITECTURE.md CT-INDEPENDENCE: таскборд при пакетном закрытии берёт прогоны из результата каждой задачи, а предварительная проверка записи анализа читает только общие ссылки из запроса; прогон соседа не подтверждает требование. Прямой proofRuns принимает только прогон трассированной задачи, чей кейс называет текущий критерий. Один критерий R-2; один прогон на одной сборке.",
+  "realism": "Публичные пути продукта: task_close (обычное и пакетное, results[].runs), analysis_upsert proofRuns и предварительная проверка записи анализа; реальные плагины и реальная проверка независимости кейсов на одноразовом рабочем пространстве. Две задачи с разными требованиями и разными принятыми прогонами — путь оркестратора при закрытии пакета.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-08T12:40:00.000Z",
+  "checks": [
+    {
+      "name": "все 5 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 5
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 7,
+  "createdAt": "2026-12-08T12:35:32.207Z",
+  "updatedAt": "2026-12-08T12:39:26.100Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T12:35:38.547Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T12:37:35.249Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-08T12:38:34.712Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-08T12:38:39.279Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-08T12:38:39.279Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "r2-paketnoe-zakrytie-svoy-progon-svoey-zadache",
+        "requirement": "R-2: закрытие задачи подтверждает требование только её собственным принятым прогоном; пакетное закрытие берёт прогон каждой задачи из results[].runs; общий resultRuns не подтверждает соседнюю задачу; прямой analysis_upsert proofRuns отклоняет чужой прогон.",
+        "expected": "Ожидание: единый прогон на одноразовом рабочем пространстве даёт 5/5 — обычное закрытие A со своим прогоном подтверждает A и пишет run-A в трассировку; закрытие B с прогоном A не подтверждает B; пакетное закрытие results:[{id:A,runs:[RA]},{id:B,runs:[RB]}] подтверждает каждую задачу её прогоном; общий resultRuns не подтверждает соседнюю задачу чужим прогоном; прямой analysis_upsert proofRuns отклоняет чужой прогон кодом independent_evidence_required. Фактически на текущей сборке 4/5: пакетное закрытие с results[].runs отказано предварительной проверкой «task \"task-A\" is the last outstanding task for requirement \"R-A\" ... which is still unverified» — проверка читает только args.resultRuns / args.result.runs (plugins/analysis/analysis.mjs:626-628) и не видит runs каждой задачи. Это и есть расхождение CT-INDEPENDENCE; зелёного прогона нет, R-2 остаётся unverified.",
+        "steps": [
+          "Одноразовое рабочее пространство: запись анализа с R-A/R-B и trace task-A/task-B/task-C, кейсы case-a/run-A и case-b/run-B, доска task-A/task-B в review, task-C open.",
+          "Обычное закрытие A с resultRuns [case-a/run-A/A-AC-1]: A done, R-A proven, run-A в трассировке.",
+          "Обычное закрытие B с прогоном A: B не подтверждена, R-B unverified, run-A не попал в трассировку B.",
+          "Пакетное закрытие ids [A,B] с results[].runs: A и B последние задачи своих требований; ожидается подтверждение каждой своим прогоном.",
+          "Пакетное закрытие с общим resultRuns [A] при открытой task-C: A подтверждена, B закрыта без доказательства; чужой прогон не подтверждает B.",
+          "Прямой analysis_upsert proofRuns с прогоном A для R-B: отказ independent_evidence_required, R-B unverified."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/r2-batch-close-independence.mjs",
+        "runCommand": "node docs/cases/drivers/r2-batch-close-independence.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "все 5 проверок прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 5
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxeod23e-nzifi6"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-08T12:39:26.100Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxeon0gi-7u76a-1",
+      "at": "2026-12-08T12:35:38.526Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxeod23e-nzifi6"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 327,
+      "commandSha256": "5d57090f887f607cbc8ac477de8150d782b2bcd7ad523ac245f16a12faa5ab2d",
+      "testHash": "71e8a677514fba69249d3bfd4effce75fb1f5c29db804584476ce5a49d8d7497",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeon0gi-7u76a-1/stdout.log",
+      "stderr": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeon0gi-7u76a-1/stderr.log",
+      "summary": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeon0gi-7u76a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 4,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 5,
+          "pass": false,
+          "reason": "4 is not >= 5"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxeopii3-jj4vc-1",
+      "at": "2026-12-08T12:37:35.239Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "16c0ef0a-ecb6-4a71-9094-bbcb5d767233",
+        "taskId": "task-mxeod23e-nzifi6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 343,
+      "commandSha256": "5d57090f887f607cbc8ac477de8150d782b2bcd7ad523ac245f16a12faa5ab2d",
+      "testHash": "71e8a677514fba69249d3bfd4effce75fb1f5c29db804584476ce5a49d8d7497",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeopii3-jj4vc-1/stdout.log",
+      "stderr": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeopii3-jj4vc-1/stderr.log",
+      "summary": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeopii3-jj4vc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxeoqses-fpeg1-1",
+      "at": "2026-12-08T12:38:34.705Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "16c0ef0a-ecb6-4a71-9094-bbcb5d767233",
+        "taskId": "task-mxeod23e-nzifi6"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 312,
+      "commandSha256": "5d57090f887f607cbc8ac477de8150d782b2bcd7ad523ac245f16a12faa5ab2d",
+      "testHash": "71e8a677514fba69249d3bfd4effce75fb1f5c29db804584476ce5a49d8d7497",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "4cbf3d021b668b60004a1f241df2ae059366c5a7a1bc3b50238f7f4383f340ea"
+        }
+      ],
+      "cwd": "/tmp/old-r2",
+      "cwdRelative": "../../../tmp/old-r2",
+      "head": "8144be18aa8357c14cebd8024bf57f95fa4f38de",
+      "dirty": false,
+      "stdout": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeoqses-fpeg1-1/stdout.log",
+      "stderr": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeoqses-fpeg1-1/stderr.log",
+      "summary": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeoqses-fpeg1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 4,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 5,
+          "pass": false,
+          "reason": "4 is not >= 5"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxeoqvw1-g7f0c-1",
+      "at": "2026-12-08T12:38:39.271Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "16c0ef0a-ecb6-4a71-9094-bbcb5d767233",
+        "taskId": "task-mxeod23e-nzifi6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 360,
+      "commandSha256": "5d57090f887f607cbc8ac477de8150d782b2bcd7ad523ac245f16a12faa5ab2d",
+      "testHash": "71e8a677514fba69249d3bfd4effce75fb1f5c29db804584476ce5a49d8d7497",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeoqvw1-g7f0c-1/stdout.log",
+      "stderr": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeoqvw1-g7f0c-1/stderr.log",
+      "summary": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeoqvw1-g7f0c-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxeorw0t-6ux08-1",
+      "at": "2026-12-08T12:39:26.090Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxeonsf9-jlvb50"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 352,
+      "commandSha256": "5d57090f887f607cbc8ac477de8150d782b2bcd7ad523ac245f16a12faa5ab2d",
+      "testHash": "71e8a677514fba69249d3bfd4effce75fb1f5c29db804584476ce5a49d8d7497",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "5397698f3f531a69bb81f7d8d6b219927c5a8db2fc3f468e78b541b75eff520d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeorw0t-6ux08-1/stdout.log",
+      "stderr": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeorw0t-6ux08-1/stderr.log",
+      "summary": "docs/cases/runs/r2-paketnoe-zakrytie-svoy-progon-svoey-zadache/mxeorw0t-6ux08-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 5 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-08T12:39:26.100Z",
+    "command": "node docs/cases/drivers/r2-batch-close-independence.mjs",
+    "exitCode": 0,
+    "runId": "mxeorw0t-6ux08-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxeonsf9-jlvb50"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-08T12:38:34.712Z",
+    "runId": "mxeoqses-fpeg1-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/r2-batch-close-independence.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-r2",
+    "head": "8144be18aa8357c14cebd8024bf57f95fa4f38de",
+    "dirty": false,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "16c0ef0a-ecb6-4a71-9094-bbcb5d767233",
+      "taskId": "task-mxeod23e-nzifi6"
+    }
+  }
+}

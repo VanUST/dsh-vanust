@@ -29,6 +29,18 @@ export const EXPORT_CLOSED = 'loadScene:!1,saveToActiveFile:!1,export:!1'
 export const EXPORT_OPEN = 'loadScene:!1,saveToActiveFile:!1,export:!0'
 
 /** A vendored bundle whose bytes are not the ones this package expects. */
+/**
+ * The Excalidraw prop that hands the vendored glue its API object.
+ *
+ * The glue keeps that object in a module-local variable and the panel has no other way to ask
+ * the editor to move its viewport: the iframe is sandboxed without allow-same-origin, and the
+ * Excalidraw menu that owns "zoom to fit" is hidden by frame.js (its actions are the panel's).
+ * Exposing the same object on a private global, marker-checked below, lets the frame accept a
+ * viewport-only message and leaves the scene, its undo history and the selection untouched.
+ */
+export const VIEWPORT_API_FROM = 'excalidrawAPI:A=>{if(rw=A,'
+export const VIEWPORT_API_TO = 'excalidrawAPI:A=>{window.__designMapApi=A;if(rw=A,'
+
 export class FrameBundleMismatch extends Error {
   constructor(what) {
     super(what)
@@ -69,4 +81,19 @@ export function patchExportSwitch(text) {
     )
   }
   return text.replace(EXPORT_CLOSED, EXPORT_OPEN)
+}
+/**
+ * The bundle with Excalidraw's API exposed for viewport-only messages (in memory only).
+ *
+ * Refuses by name when the marker is absent or repeated: a re-vendored bundle must be reviewed
+ * rather than patched by guesswork, exactly like the unload patch above.
+ */
+export function patchViewportApi(text) {
+  const found = count(text, VIEWPORT_API_FROM)
+  if (found !== 1) {
+    throw new FrameBundleMismatch(
+      `client.frame.js is not the vendored Excalidraw bundle this package expects: expected exactly one excalidrawAPI prop (${VIEWPORT_API_FROM}), found ${found}. A re-vendored bundle needs the viewport patch re-checked.`,
+    )
+  }
+  return text.replace(VIEWPORT_API_FROM, VIEWPORT_API_TO)
 }

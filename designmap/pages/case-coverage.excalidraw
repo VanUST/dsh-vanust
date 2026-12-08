@@ -20,13 +20,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a0",
       "roundness": {
         "type": 3
       },
       "seed": 1009059364,
-      "version": 1,
-      "versionNonce": 2122730501,
+      "version": 2,
+      "versionNonce": 1315772510,
       "isDeleted": false,
       "boundElements": [
         {
@@ -38,7 +38,7 @@
           "id": "e1"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false
     },
@@ -59,14 +59,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a1",
       "roundness": null,
       "seed": 1378170451,
-      "version": 1,
-      "versionNonce": 1177552033,
+      "version": 2,
+      "versionNonce": 1825940610,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "Запись анализа",
@@ -96,13 +96,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a2",
       "roundness": {
         "type": 3
       },
       "seed": 2107136359,
-      "version": 1,
-      "versionNonce": 2062893147,
+      "version": 2,
+      "versionNonce": 807820446,
       "isDeleted": false,
       "boundElements": [
         {
@@ -114,7 +114,7 @@
           "id": "e2"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false
     },
@@ -135,14 +135,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a3",
       "roundness": null,
       "seed": 2019612498,
-      "version": 1,
-      "versionNonce": 1918153788,
+      "version": 2,
+      "versionNonce": 292668482,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "Библиотека кейсов",
@@ -172,13 +172,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a4",
       "roundness": {
         "type": 3
       },
       "seed": 770990835,
-      "version": 1,
-      "versionNonce": 587448862,
+      "version": 2,
+      "versionNonce": 1252858078,
       "isDeleted": false,
       "boundElements": [
         {
@@ -190,7 +190,7 @@
           "id": "e3"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false
     },
@@ -211,14 +211,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a5",
       "roundness": null,
       "seed": 1209596163,
-      "version": 1,
-      "versionNonce": 1846143259,
+      "version": 2,
+      "versionNonce": 1425271810,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "Журнал проекта",
@@ -248,13 +248,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a6",
       "roundness": {
         "type": 3
       },
       "seed": 1566466175,
-      "version": 1,
-      "versionNonce": 561232666,
+      "version": 2,
+      "versionNonce": 361909534,
       "isDeleted": false,
       "boundElements": [
         {
@@ -278,7 +278,7 @@
           "id": "e4"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false
     },
@@ -299,14 +299,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a7",
       "roundness": null,
       "seed": 1317805307,
-      "version": 1,
-      "versionNonce": 699604114,
+      "version": 2,
+      "versionNonce": 2103122882,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "Ядро состояния",
@@ -336,13 +336,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a8",
       "roundness": {
         "type": 3
       },
       "seed": 2012329500,
-      "version": 1,
-      "versionNonce": 630046269,
+      "version": 2,
+      "versionNonce": 1850145118,
       "isDeleted": false,
       "boundElements": [
         {
@@ -358,7 +358,7 @@
           "id": "e5"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false
     },
@@ -379,14 +379,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "a9",
       "roundness": null,
       "seed": 1407582588,
-      "version": 1,
-      "versionNonce": 1743830920,
+      "version": 2,
+      "versionNonce": 952521602,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "Матрица покрытия",
@@ -416,13 +416,13 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aA",
       "roundness": {
         "type": 3
       },
       "seed": 1291734086,
-      "version": 1,
-      "versionNonce": 662835733,
+      "version": 2,
+      "versionNonce": 1545346462,
       "isDeleted": false,
       "boundElements": [
         {
@@ -434,7 +434,7 @@
           "id": "e5"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false
     },
@@ -455,14 +455,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aB",
       "roundness": null,
       "seed": 803528597,
-      "version": 1,
-      "versionNonce": 1368565905,
+      "version": 2,
+      "versionNonce": 427070274,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "Панель состояния",
@@ -492,11 +492,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aC",
       "roundness": null,
       "seed": 68865796,
-      "version": 1,
-      "versionNonce": 1593093656,
+      "version": 2,
+      "versionNonce": 1413659102,
       "isDeleted": false,
       "boundElements": [
         {
@@ -504,7 +504,7 @@
           "id": "e1:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "points": [
@@ -549,14 +549,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aD",
       "roundness": null,
       "seed": 1495195955,
-      "version": 1,
-      "versionNonce": 361684237,
+      "version": 2,
+      "versionNonce": 298113794,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "требования и\nкритерии",
@@ -586,11 +586,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aE",
       "roundness": null,
       "seed": 85643415,
-      "version": 1,
-      "versionNonce": 1643426513,
+      "version": 2,
+      "versionNonce": 2110508574,
       "isDeleted": false,
       "boundElements": [
         {
@@ -598,7 +598,7 @@
           "id": "e2:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "points": [
@@ -643,14 +643,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aF",
       "roundness": null,
       "seed": 1753348515,
-      "version": 1,
-      "versionNonce": 1380572762,
+      "version": 2,
+      "versionNonce": 1882598082,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "кейсы и последние\nпрогоны",
@@ -680,11 +680,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aG",
       "roundness": null,
       "seed": 102421034,
-      "version": 1,
-      "versionNonce": 1626648894,
+      "version": 2,
+      "versionNonce": 1973967454,
       "isDeleted": false,
       "boundElements": [
         {
@@ -692,7 +692,7 @@
           "id": "e3:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "points": [
@@ -737,14 +737,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aH",
       "roundness": null,
       "seed": 266158465,
-      "version": 1,
-      "versionNonce": 734143802,
+      "version": 2,
+      "versionNonce": 1533510274,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "связи с требованиями",
@@ -774,11 +774,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aI",
       "roundness": null,
       "seed": 119198653,
-      "version": 1,
-      "versionNonce": 1676981751,
+      "version": 2,
+      "versionNonce": 313089694,
       "isDeleted": false,
       "boundElements": [
         {
@@ -786,7 +786,7 @@
           "id": "e4:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "points": [
@@ -831,14 +831,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aJ",
       "roundness": null,
       "seed": 224995592,
-      "version": 1,
-      "versionNonce": 1759641744,
+      "version": 2,
+      "versionNonce": 1310188098,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "собирает проекцию",
@@ -868,11 +868,11 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aK",
       "roundness": null,
       "seed": 135976272,
-      "version": 1,
-      "versionNonce": 1660204132,
+      "version": 2,
+      "versionNonce": 696244958,
       "isDeleted": false,
       "boundElements": [
         {
@@ -880,7 +880,7 @@
           "id": "e5:label"
         }
       ],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "points": [
@@ -925,14 +925,14 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "index": null,
+      "index": "aL",
       "roundness": null,
       "seed": 303166007,
-      "version": 1,
-      "versionNonce": 802886017,
+      "version": 2,
+      "versionNonce": 321276418,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1,
+      "updated": 1796635380950,
       "link": null,
       "locked": false,
       "text": "только чтение",
@@ -947,8 +947,14 @@
     }
   ],
   "appState": {
+    "viewBackgroundColor": "#ffffff",
     "gridSize": null,
-    "viewBackgroundColor": "#ffffff"
+    "theme": "light",
+    "scrollX": 0,
+    "scrollY": 0,
+    "zoom": {
+      "value": 1
+    }
   },
   "files": {}
 }

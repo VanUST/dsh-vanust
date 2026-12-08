@@ -478,13 +478,18 @@
               tools: 2
               promptBytes: 53365
           # The independent acceptance tester: a shell to run drivers and copies of the previous
-          # version, read/search, scoped write/edit, the full case surface and the two board tools.
-          # No browser tool schema, no Godot, no present, no PTC: the driver is a script, and it
-          # reaches the browser through the libraries in `<kit>/.tools`.
+          # version, read/search, scoped write/edit, the full case surface, the two board tools and
+          # the Playwright MCP browser (added 2026-12-07 so the tester can SEE the rendered product
+          # instead of trusting a driver's output; the driver stays the acceptance evidence).
+          # No Godot, no present, no PTC.
+          # MEASURED 2026-12-07 from this machine's recorded request headers and the plugin's own
+          # decision: a tester session carried 29 tools / 29 340 B (session 4c1f223e), the
+          # `mcp__playwright__*` family is 24 tools / 16 280 B (session 107c5201), and
+          # `decide()` over both lists keeps 53 with nothing removed.
           tester:
-            tools: 30
-            recommended: 20
-            schemaBytes: 50000
+            tools: 53
+            recommended: 44
+            schemaBytes: 46000
             promptBytes: 26000
             remindersBytes: 70000
           gatherer:
@@ -665,10 +670,13 @@
               - todo_write
           # ACCEPTANCE TESTING: the independent tester writes the case and its driver under
           # docs/cases/ or a test root (the proof-guard row enforces the scope), runs them with a
-          # shell, and reads the product without editing it. Playwright and Godot MCP schemas are
-          # denied: the browser comes from `<kit>/.tools` inside a driver script, not from a tool
-          # family in this context. The case tools come from the test-cases plugin's own row, not
-          # from this list.
+          # shell, and reads the product without editing it. The Playwright MCP browser IS granted
+          # (owner, 2026-12-07): a tester that can only read a driver's output cannot see what the
+          # browser actually rendered, so it gets the same live browser the ux role drives, while
+          # the driver script and its pinned `<kit>/.tools` libraries stay the evidence. The Godot
+          # bridge stays denied: it is a project bridge (projectDeny for ux) and the tester's
+          # window into a game is a headless probe, not an editor. The case tools come from the
+          # test-cases plugin's own row, not from this list.
           tester:
             allow:
               - bash
@@ -689,6 +697,7 @@
               - job_kill
               - job_list
               - job_output
+              - 'mcp__playwright__*'
               - outline
               - read
               - read_image
@@ -702,8 +711,6 @@
               - write
             projectDeny:
               - mcp__godot__*
-            deny:
-              - 'mcp__playwright__*'
           # Adversarial review: the same read-only surface plus background-job reading for
           # long negative runs.
           critic:
@@ -807,8 +814,9 @@
               - mcp__godot__*
             deny:
               - 'mcp__playwright__*'
-          # Interface work: the ONLY preset that keeps the Playwright family (24 tools /
-          # 16 305 B, probe 5) - the role exists to render a UI. Godot only under projectDeny; no Hindsight.
+          # Interface work: keeps the Playwright family (24 tools / 16 280 B) - the role exists to
+          # render a UI. The tester keeps it too since 2026-12-07; Godot only under projectDeny;
+          # no Hindsight.
           ux:
             allow:
               - bash
@@ -2302,7 +2310,9 @@
     # measures TWO runs - the red against the previous version (or a named wrong implementation)
     # and the green against the change. The proof-guard row refuses a write outside that scope, so
     # the tester cannot fix what it tests; a defect goes back to BACKEND and the tester reruns.
-    # No browser (UX/UI drives a UI), no Godot, no present/PTC: a driver is a script.
+    # The Playwright MCP browser is granted (owner, 2026-12-07): seeing the rendered product is
+    # what a UI case needs before its expected result is written. No Godot, no present/PTC, and
+    # the driver script stays the acceptance evidence.
     - id: preset-tester
       name: '@deepseek-ai/dsh-agent-preset'
       config:
@@ -2319,7 +2329,11 @@
 
                 Your expected result comes from the requirement, the criteria and the contract — never from the implementation, because an oracle copied from the code agrees with the code by construction. False positive: a red your own driver break produced (only the red against the wrong product is acceptance evidence), a case measured on a fixture instead of the product, or an expected outcome edited until it passes. False negative: refusing to encode a behaviour you cannot drive — record what you observed and name what is missing. A case closes a task only when a run measured it and another preset did the work.
 
-                A UI case runs a real browser: `playwright-core`, `axe-core`, `@axe-core/playwright` and `pixelmatch` are installed in `<kit>/.tools`, and the driver is a script under `docs/cases/drivers/` that you run with `node` and those libraries. No browser tool schema is added to this role: the driver carries the measurement.
+                A UI case runs a real browser. The Playwright MCP browser (`mcp__playwright__*`) is
+                your reconnaissance: navigate, snapshot, click, read console and network, then write
+                the expectation. The measurement stays the driver: a script in
+                `docs/cases/drivers/` run with `node` and `<kit>/.tools`. What you saw is what to
+                encode; what the driver prints is what a case may claim.
 
                 Get the previous version the way docs/GUIDE.md describes (trap 4: git archive HEAD into
                 /tmp). Store the command RELATIVE with cwd; an absolute path pinned to one checkout is

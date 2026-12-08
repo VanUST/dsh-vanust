@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "id": "r-3-odno-deystvie-vladeltsa-tri-kriteriya",
+  "title": "r-3-odno-deystvie-vladeltsa-tri-kriteriya",
+  "requirement": "R-3 (REQ-357) как одно действие владельца: правка текста, веса и критериев требования сохраняется одним /analysis upsert и читается из другой сессии (PX-AC-1); поля и список не ломаются на 1499×1126 и 1280 (PX-AC-2); оболочка английская, текст записи на языке записи, идентификаторы дословны (PX-AC-3). Один прогон на одной зафиксированной сборке.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-r3-owner-action.mjs",
+  "runCommand": "node docs/cases/drivers/pv-r3-owner-action.mjs",
+  "human": {
+    "what": "R-3 проверено как одно действие владельца: сохранение, вёрстка и язык оболочки в одном прогоне.",
+    "why": "Раньше три критерия R-3 измерялись разными кейсами; нужен один вердикт на одной сборке.",
+    "status": "измерено одним прогоном на текущей сборке и одним на прошлой версии с русской оболочкой",
+    "fromYou": "«удобного редактирования без кучи лишних переходов\\\\нажатий»"
+  },
+  "steps": [
+    "Изолированный стенд на своём эфемерном порту: копия docs/analysis/panel-owner-view.json и state/; реальный client.js, реальный React и реальный обработчик /analysis со store; до и после прогона считаются sha256 client.js и поверхности plugins/project-state-panel/.",
+    "Открыть Requirements, раскрыть R-3; на 1499×1126 измерить 5 видимых полей (перекрытие, обрезка, пересечение с списком), затем на 1280×1126 повторить на том же открытом редакторе.",
+    "Проверить английскую оболочку Requirements: Search/Status/Weight/Only debt/Order, Requirement text/Weight/Criteria/Save, и отсутствие русских слов оболочки.",
+    "Одним проходом изменить текст, вес normal и критерий PX-AC-1 и сохранить (подтвердив предупреждение о сбросе доказательства) — ровно один /analysis upsert.",
+    "В новом контексте браузера открыть R-3, прочитать три значения и карточку: язык записи и идентификаторы R-3, PX-AC-2, PX-AC-3 дословно, изменённый критерий с новым id; открыть Plan и проверить английскую оболочку при русских названиях.",
+    "Прочитать файл копии: три значения на rev+1; проверить, что сборка не изменилась за прогон.",
+    "Красный: тот же прогон на настоящей прошлой версии HEAD 51a9f5e — падают только две проверки PX-AC-3, PX-AC-1 и PX-AC-2 проходят."
+  ],
+  "expected": "Один прогон на текущей сборке (client.js sha256 70212fca…, поверхность plugins/project-state-panel/ d2bae0c5…) завершается с кодом 0 и 13 проверками: PX-AC-1 — одно сохранение делает ровно один /analysis upsert с текстом, весом и критериями, новый контекст читает все три значения, файл копии несёт их на rev+1; PX-AC-2 — на 1499×1126 и 1280×1126 в открытом редакторе 5 видимых полей, ни одно не перекрыто и не обрезано, список не перекрыт, выбранная строка видна; PX-AC-3 — оболочка Requirements английская (Search/Status/Weight/Only debt/Order, Requirement text/Weight/Criteria/Save), оболочка Plan английская (Work plan/Proven/All initiatives) при русских названиях записи, карточка сохраняет язык записи и идентификаторы R-3, PX-AC-2, PX-AC-3 дословно, изменённый критерий получает новый id PX-AC-4; сборка не меняется за прогон. На прошлой версии HEAD 51a9f5e (client.js 4a4f7dba…) прогон падает только на двух проверках PX-AC-3 (оболочка Requirements и Plan русская), а PX-AC-1 и PX-AC-2 проходят: подготовка, сохранение, другая сессия, вёрстка и файл в порядке. Граница: это один прогон R-3; 13/13, 23/23 и 10/10 отдельных кейсов в вердикт не складываются. Статус R-3 в записи анализа не меняется этим прогоном и остаётся unverified.",
+  "fixture": "Копия docs/analysis/panel-owner-view.json (R-3) и state/ во временном каталоге; реальные файлы не изменяются. Изолированный стенд на своём эфемерном порту отдаёт реальный client.js, реальный React и реальный обработчик /analysis со store.",
+  "tags": [
+    "panel",
+    "requirement",
+    "r3",
+    "px-ac-1",
+    "px-ac-2",
+    "px-ac-3",
+    "one-run",
+    "REQ-357"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+    }
+  ],
+  "linkedTaskId": "task-mxd6juzb-71dk0p",
+  "criterionId": "PX-AC-1",
+  "coveredCriterionIds": [
+    "PX-AC-1",
+    "PX-AC-2",
+    "PX-AC-3"
+  ],
+  "reqId": "REQ-357",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "261812e06872f2cfc279fd3265e4669a108358aaa0d4fcf3a2c6eff86bd17e17",
+  "failsWhen": "Одно действие владельца не покрывает R-3: три поля не сохраняются одним upsert и не читаются из другой сессии, либо поля или список ломаются на 1499×1126 или 1280, либо оболочка не английская, текст записи переведён или идентификаторы изменились.",
+  "trigger": "Открыть R-3 в панели на зафиксированной сборке, изменить текст, вес и критерии одним проходом и сохранить; прочитать запись из нового контекста; измерить поля и список на 1499×1126 и 1280; проверить оболочку, язык записи и идентификаторы.",
+  "oracle": "docs/analysis/panel-owner-view.json R-3 (REQ-357), критерии: PX-AC-1 «Правка трёх полей требования — один проход и одно сохранение»; PX-AC-2 «На 1499×1126 и 1280 px ни одно поле не обрезано и список не перекрыт»; PX-AC-3 «Подписи и сообщения экрана — на английском; текст записи — на её языке; идентификаторы — как есть». Контракт CT-REQUIREMENT (docs/ARCHITECTURE.md): запись анализа — единственный писатель требования, панель отправляет один /analysis upsert и читает docs/analysis/*.json. Один прогон, одна зафиксированная сборка; отдельные кейсы 13/13, 23/23 и 10/10 в вердикт не складываются.",
+  "realism": "Путь владельца: открыть R-3 на экране Requirements, изменить текст, вес и критерии в одном проходе, сохранить и увидеть запись из другой сессии; отдельно на 1499×1126 и 1280 проверить поля и список; на Requirements и Plan — английскую оболочку при русском тексте записи. Продукт — реальный client.js и реальный обработчик /analysis со store, запись — копия реальной panel-owner-view; живой сервер, реальные записи и state/ не используются. Неверная версия — настоящий HEAD 51a9f5e с русской оболочкой.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-08T11:45:00.000Z",
+  "checks": [
+    {
+      "name": "все 13 проверок прошли",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 13
+    },
+    {
+      "name": "ни одной проваленной проверки",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "одно сохранение — одна команда",
+      "metric": "saveCommands",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "новая сессия видит три значения",
+      "metric": "crossSessionValues",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "файл несёт три значения",
+      "metric": "fileValues",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "name": "ошибок страницы нет",
+      "metric": "pageErrors",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "negativeControl": "forced-failure",
+  "revision": 3,
+  "createdAt": "2026-12-08T11:38:23.514Z",
+  "updatedAt": "2026-12-08T11:38:46.754Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-08T11:38:38.304Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-08T11:38:46.754Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxemlmuk-4n5xu-1",
+      "at": "2026-12-08T11:38:38.289Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3639,
+      "commandSha256": "301a3d3a1c2412c0dcffe565649186b463939ea74818dbfdee2bfd92025bfc4f",
+      "testHash": "261812e06872f2cfc279fd3265e4669a108358aaa0d4fcf3a2c6eff86bd17e17",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "5b605379de6f3ea0e4f541091af1b6cb6fecd509cc575aea0c618e629b4a28a2"
+        }
+      ],
+      "cwd": "/tmp/pv-r3-head",
+      "cwdRelative": "../../../tmp/pv-r3-head",
+      "head": "517723250759bfdb010d25c794f71d78219cb519",
+      "dirty": false,
+      "stdout": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/stdout.log",
+      "stderr": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/stderr.log",
+      "summary": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 11,
+        "fail": 2,
+        "saveCommands": 1,
+        "crossSessionValues": 3,
+        "fileValues": 3,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-2",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 13 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 13,
+          "pass": false,
+          "reason": "11 is not >= 13"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новая сессия видит три значения",
+          "metric": "crossSessionValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/px-ac-1-new-context.png",
+          "sha256": "edf7ceeee96a5c94c554f6cc94e373243cd751487f765e61e1580285664462f4",
+          "bytes": 169189
+        },
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/px-ac-2-1280x1126.png",
+          "sha256": "27ab1483226b0a29c6f95498413c842ee47080936622cf5c76e370b3eecdcb77",
+          "bytes": 164510
+        },
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/px-ac-2-1499x1126.png",
+          "sha256": "b608dd4d9d7d43482bb06da63bff63d655501c8c0737e435bccc37a9322689b3",
+          "bytes": 177372
+        },
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlmuk-4n5xu-1/px-ac-3-plan.png",
+          "sha256": "c242046f6d9d7c1518ec14bbee8bbb827e8ae4f430ac9e907019b7386bad747c",
+          "bytes": 186600
+        }
+      ]
+    },
+    {
+      "runId": "mxemlt7l-jmill-1",
+      "at": "2026-12-08T11:38:46.743Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxd6juzb-71dk0p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3830,
+      "commandSha256": "301a3d3a1c2412c0dcffe565649186b463939ea74818dbfdee2bfd92025bfc4f",
+      "testHash": "261812e06872f2cfc279fd3265e4669a108358aaa0d4fcf3a2c6eff86bd17e17",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ebe60d92bf2882d8c28fc8c780988bd9c99dcc29d03f5d902585dd1a57ce4a80"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "51a9f5e975cf17d8bf56d8f047e8a28739b4e803",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/stdout.log",
+      "stderr": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/stderr.log",
+      "summary": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0,
+        "saveCommands": 1,
+        "crossSessionValues": 3,
+        "fileValues": 3,
+        "pageErrors": 0
+      },
+      "coveredCriterionIds": [
+        "PX-AC-1",
+        "PX-AC-2",
+        "PX-AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 13 проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "одно сохранение — одна команда",
+          "metric": "saveCommands",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новая сессия видит три значения",
+          "metric": "crossSessionValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "файл несёт три значения",
+          "metric": "fileValues",
+          "op": "==",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "name": "ошибок страницы нет",
+          "metric": "pageErrors",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/px-ac-1-new-context.png",
+          "sha256": "daed2fef1737fdb29a4739d37e98ebe4d0504ac5c19086f86a8e01ca4fd33803",
+          "bytes": 134530
+        },
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/px-ac-2-1280x1126.png",
+          "sha256": "65cd7ddf54d1a45505b44c74cae636fa857a5e137272ecb5015c17a17af63892",
+          "bytes": 130524
+        },
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/px-ac-2-1499x1126.png",
+          "sha256": "dd2c34836fb92d8b487e0fc5937f1d55f19c6d3c73abed9b54a966a288f12241",
+          "bytes": 141068
+        },
+        {
+          "path": "docs/cases/runs/r-3-odno-deystvie-vladeltsa-tri-kriteriya/mxemlt7l-jmill-1/px-ac-3-plan.png",
+          "sha256": "d704add9b2730e4b35b12ae9bc661e8470dabb60e8ee05828fa17976d5dfbc58",
+          "bytes": 158221
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-08T11:38:38.304Z",
+    "runId": "mxemlmuk-4n5xu-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-r3-owner-action.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/pv-r3-head",
+    "head": "517723250759bfdb010d25c794f71d78219cb519",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-08T11:38:46.754Z",
+    "command": "node docs/cases/drivers/pv-r3-owner-action.mjs",
+    "exitCode": 0,
+    "runId": "mxemlt7l-jmill-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxd6juzb-71dk0p"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

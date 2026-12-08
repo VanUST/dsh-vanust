@@ -5,21 +5,29 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-12-06
+Дата проверки: 2026-12-08
 
 Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
 `docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
 `docs/TERMINOLOGY.md` (the words a report must use). `docs/` holds this GUIDE, ARCHITECTURE and
-TERMINOLOGY, plus `docs/INDEX.md`, the registry that lists every live document with its type,
-owner and review date; registered domain documents are allowed and listed there (see §2.3).
+TERMINOLOGY, the owner's brief `docs/OWNER-BRIEF.md`, plus `docs/INDEX.md`, the registry that
+lists every live document with its type, owner and review date; registered domain documents are
+allowed and listed there (see §2.3).
 
-Where the work stands: the panel's **Plan** tab groups the requirements of the analysis records by
-the owner's next action — needs a decision, deferred, proven, withdrawn or replaced, backlog — and
-shows a working task as an attribute of its requirement row. It reads no generated plan view and
-invents no stage; the requirement rows come from `docs/analysis/*.json`, the debt flag from
-`state/views/index.json`. `state/views/plan.md` remains a generated human projection of the journal
-(initiatives and open tasks), regenerated with the other views and never edited by hand.
+Where the work stands: the panel's **Plan** tab draws the core's machine plan `state/views/plan.json` —
+the owner's groups (needs a decision, deferred, proven, withdrawn or replaced, backlog), the
+initiative counters and the open tasks; the core owns the grouping and the panel adds no stage of
+its own. The **Requirements** tab builds each row from `docs/analysis/*.json` and reads the evidence
+state (uncovered, verified, stale, an unknown build) from `state/views/coverage.json`; the debt flag
+comes from `state/views/index.json`. `state/views/plan.md` is the same plan as a human projection,
+regenerated with the other views and never edited by hand.
+
+The same records without the client: the plan is `state/views/plan.md`; one requirement's evidence is
+its row in `state/views/coverage.json` (state, case, reason, last run, run state, fingerprint)
+together with the case record `docs/cases/<case-id>.json` (the run, its build and the `human`
+fields); the requirement's text and criteria stay in `docs/analysis/<initiative>.json`. The panel
+reads these files and writes none of them directly.
 
 ## 1. What dsh-kit is
 
@@ -123,6 +131,7 @@ to the owner, not to a new page.**
 | `docs/GUIDE.md` (this) | how to work here: layout, commands, tools, presets, deployment/verification principles, traps | per-plugin specs, dated results |
 | `docs/INDEX.md` | the registry: every live document's path, type, owner, purpose, next review and links; stale is computed, not stored | prose, specs, procedures |
 | `PLAN.md` | the owner's consolidated plan for the "Честное состояние" programme: waves, tasks and the owner quotes that authorise them | live state (it belongs to `state/views/`), general rules |
+| `docs/OWNER-BRIEF.md` | the owner's instructions, quoted from chat: the basis an analysis record cites (its quotes are not edited) | live state, general rules |
 | `rules/DEPLOYMENT.md` | the normative operating procedure: fresh machine, update, rollback, the isolated checks of a candidate harness version, the command set, the rules of operating | per-plugin catalog |
 | `docs/TERMINOLOGY.md` | the words a report uses (Russian/English) | technical specs |
 | `docs/ARCHITECTURE.md` | the subsystem boundaries and invariants, the order of the long-term results, the design map as a drawing, the presentation toolchain, the preset playbooks, the harness seam contract, the case library contract, the board journal decision and its proof boundary | layout, commands, procedures |
@@ -200,7 +209,7 @@ preset (`ROLE_PRESETS`). Twelve declarations exist: `orchestrator` plus eleven w
 | `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
 | `reviewer` | REVIEWER | judges a diff, runs it | yes | case gate, no write/edit tools |
 | `critic` | CRITIC | attacks a running behaviour on a disposable copy | yes | no browser, no fix |
-| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write; no browser tool — the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) |
+| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write; the Playwright MCP browser for reconnaissance, and the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) as the acceptance evidence |
 | `docs` | DOCS | keeps documentation true | yes | write/edit, web, cases |
 
 Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
@@ -220,9 +229,14 @@ the host and kill the session that is editing it.
 
 `./start.sh` is the sanctioned boot: it runs `scripts/kit-update.mjs --check --fetch` and, with an
 interactive stdin, applies the pending kit change before booting. `--apply` writes the profile files,
-installs the packed tarballs and writes `rules/DEPLOYMENT.md` into `$DSH_HOME`. The boot wrapper
-adds `--keep-model-config`, which preserves the machine's `agent-default-model` row
-(provider/model/effort); a plain `--apply` overwrites it with the kit's values.
+installs the packed tarballs and writes `rules/DEPLOYMENT.md` into `$DSH_HOME`. It also installs the
+pinned harness when the machine carries another version — refused while a `dsh web` server runs
+anywhere on the machine — and re-applies the kit's harness patches after the install (the harness
+identity guard, the web token and the deepseek-flash compaction threshold); `--no-harness` leaves
+the installed harness alone. The launch wrapper `scripts/dsh-wrapper.sh` applies with
+`--keep-model-config`, which preserves the machine's `agent-default-model` row
+(provider/model/effort); `./start.sh`'s own apply and a plain `--apply` overwrite it with the kit's
+values.
 
 ### 5.2 Tarballs, versions, and the old one
 
@@ -571,6 +585,7 @@ guide deliberately does not repeat them.
 **`dsh web` is the one command.** The `dsh` on `PATH` is the kit's wrapper
 (`scripts/dsh-wrapper.sh`, installed as `$DSH_HOME/bin/dsh`): it converges the machine when the
 port is free, refuses to boot a stale profile when a server is already up, and `dsh web --restart`
-stops, converges when the kit differs, and starts. §3 of the procedure has the three paths and the
-log file.
+stops, converges when the kit differs, and starts. A boot with the port free installs a pending
+harness pin before it starts the harness, so a profile is never composed for a harness the machine
+does not have. §3 of the procedure has the three paths and the log file.
 
