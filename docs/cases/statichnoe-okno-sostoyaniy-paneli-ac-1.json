@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "id": "statichnoe-okno-sostoyaniy-paneli-ac-1",
+  "title": "Статичное окно состояний панели — AC-1",
+  "requirement": "Окно состояний статично, пока владелец в нём работает: обновление только по Refresh или при открытии, строка меняется на месте.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-static-status-window.mjs",
+  "runCommand": "node docs/cases/drivers/pv-static-status-window.mjs",
+  "human": {
+    "what": "Окно состояний статично: обновление только по Refresh или при открытии, строка меняется на месте.",
+    "why": "Самопроизвольное обновление сдвигает строки и мешает работе.",
+    "status": "Измерено на текущей панели.",
+    "fromYou": "Пока я работаю в панели, окно состояний не должно само меняться."
+  },
+  "steps": [
+    "Запустить драйвер; стенд открывает панель на 6,5 с простоя.",
+    "Проверить 0 чтений проекций за простой.",
+    "Сменить статус TASK-989 и проверить 0 новых чтений, отсутствие уведомления и строки загрузки, неподвижность строки.",
+    "Нажать Refresh и сравнить место строки со свежей загрузкой."
+  ],
+  "expected": "Драйвер pv-static-status-window.mjs: 8 из 8, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\"]. За 6,5 с простоя 0 чтений state/views; после смены статуса TASK-989 — 0 новых чтений, строка на месте, уведомления и строки загрузки нет; Refresh даёт новые чтения и ставит строку на место свежей загрузки; повторное открытие показывает то же место. Прежний client.js 5a84a242… даёт 3→6 чтений и уведомление, проверки падают.",
+  "tags": [
+    "ov-2",
+    "ac-1",
+    "panel",
+    "static-window",
+    "refresh"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "4b3bf9f52c4f09a22ec5640f537b570e66c5ce03a08ff4c2f4fc392e41e6aee8"
+    }
+  ],
+  "linkedTaskId": "task-mxexg04f-xetqi4",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "OV-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "0ed558745e987474111b62c1e30e4f80490821c67fbda2b17348bdc42bd9adcb",
+  "failsWhen": "Пока панель открыта, проекции сами перечитываются после смены статуса, появляется уведомление или строка загрузки, либо строка сдвигается без Refresh.",
+  "trigger": "Открыть доску, сменить статус TASK-989, выждать ответ доски и нажать Refresh; затем перезагрузить панель.",
+  "oracle": "Запись docs/analysis/owner-voice.json OV-2: пока панель открыта, проекции сами не перечитываются; обновление и переезд — только по Refresh или при открытии; уведомление не сдвигает строки. Критерий AC-1.",
+  "realism": "Владелец открывает доску, меняет статус TASK-989 и ждёт ответ доски на 1437×1084; стенд с настоящим client.js и state/views, /taskboard отвечает через 500 мс. Живой :3080 не перезапускается.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T13:36:30.000Z",
+  "checks": [
+    {
+      "name": "all 8 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 8
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-09T13:37:31.126Z",
+  "updatedAt": "2026-12-09T13:43:04.563Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T13:37:31.126Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Статичное окно состояний панели — AC-1",
+        "requirement": "Окно состояний статично, пока владелец в нём работает: обновление только по Refresh или при открытии, строка меняется на месте.",
+        "expected": "Драйвер pv-static-status-window.mjs: 8 из 8, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\"]. За 6,5 с простоя 0 чтений state/views; после смены статуса TASK-989 — 0 новых чтений, строка на месте, уведомления и строки загрузки нет; Refresh даёт новые чтения и ставит строку на место свежей загрузки; повторное открытие показывает то же место. Прежний client.js 5a84a242… даёт 3→6 чтений и уведомление, проверки падают.",
+        "steps": [
+          "Запустить драйвер; стенд открывает панель на 6,5 с простоя.",
+          "Проверить 0 чтений проекций за простой.",
+          "Сменить статус TASK-989 и проверить 0 новых чтений, отсутствие уведомления и строки загрузки, неподвижность строки.",
+          "Нажать Refresh и сравнить место строки со свежей загрузкой."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-static-status-window.mjs",
+        "runCommand": "node docs/cases/drivers/pv-static-status-window.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "all 8 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 8
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxexg04f-xetqi4"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T13:40:15.302Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T13:41:35.143Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T13:43:04.563Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    }
+  ],
+  "evidence": {},
+  "negativeControl": "forced-failure",
+  "runs": [
+    {
+      "runId": "mxg6dyb3-42y85-1",
+      "at": "2026-12-09T13:40:15.297Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 493,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "0ed558745e987474111b62c1e30e4f80490821c67fbda2b17348bdc42bd9adcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "4b3bf9f52c4f09a22ec5640f537b570e66c5ce03a08ff4c2f4fc392e41e6aee8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6dyb3-42y85-1/stdout.log",
+      "stderr": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6dyb3-42y85-1/stderr.log",
+      "summary": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6dyb3-42y85-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 8,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg6f4ao-juez7-1",
+      "at": "2026-12-09T13:41:35.136Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 25925,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "0ed558745e987474111b62c1e30e4f80490821c67fbda2b17348bdc42bd9adcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "4b3bf9f52c4f09a22ec5640f537b570e66c5ce03a08ff4c2f4fc392e41e6aee8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/stdout.log",
+      "stderr": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/stderr.log",
+      "summary": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/static-after-refresh.png",
+          "sha256": "aa385ba715e5a2cd8d8304063c6908f1980011c224201a7c589173ed3356c804",
+          "bytes": 129080
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/static-after-reopen.png",
+          "sha256": "51d92e84e6a847bd658c40430cf386a57e2aca18c466a2bf8ecf5c29e3920450",
+          "bytes": 126450
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/static-after-status.png",
+          "sha256": "51d92e84e6a847bd658c40430cf386a57e2aca18c466a2bf8ecf5c29e3920450",
+          "bytes": 126450
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/static-before.png",
+          "sha256": "51d92e84e6a847bd658c40430cf386a57e2aca18c466a2bf8ecf5c29e3920450",
+          "bytes": 126450
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/static-during.png",
+          "sha256": "51d92e84e6a847bd658c40430cf386a57e2aca18c466a2bf8ecf5c29e3920450",
+          "bytes": 126450
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6f4ao-juez7-1/static.json",
+          "sha256": "d367ec3a5d05914bc345bfe941ebc0bbab29cac10d59b79791a87d4b9daae4e1",
+          "bytes": 3623
+        }
+      ]
+    },
+    {
+      "runId": "mxg6h6fi-yjb8f-1",
+      "at": "2026-12-09T13:43:04.553Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 19262,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "0ed558745e987474111b62c1e30e4f80490821c67fbda2b17348bdc42bd9adcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "74c680fb32a7b45dad54e53e022a4304f20e9c699924cab3934ae61a41f5562e"
+        }
+      ],
+      "cwd": "/tmp/old-static",
+      "cwdRelative": "../../../tmp/old-static",
+      "head": "2eeff1df03311f1d5ddf66ca71735bf3f753af2a",
+      "dirty": true,
+      "stdout": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/stdout.log",
+      "stderr": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/stderr.log",
+      "summary": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 6,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 8,
+          "pass": false,
+          "reason": "6 is not >= 8"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/static-after-refresh.png",
+          "sha256": "e910bf1aea8529afa318b5a31be983dee3fec9c6027024cd2bebd6574e19f69c",
+          "bytes": 127937
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/static-after-reopen.png",
+          "sha256": "ec9edf9d538b1244d241f713dc1e15d33bbdab1bbfc4ace166b2fcff239a698b",
+          "bytes": 124444
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/static-after-status.png",
+          "sha256": "cb101a8b8c94fef6ca35145e88888d636a348af5b7ddb492b337167cee8266f4",
+          "bytes": 123025
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/static-before.png",
+          "sha256": "31a78233dbdb50cfefaa70eb315dd8c36e77c173820b35ef3c55a86daa656f1d",
+          "bytes": 121457
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/static-during.png",
+          "sha256": "81223976508f22f2f805b62488af4c230a639a12324dfe49b264ab628b9acd83",
+          "bytes": 121357
+        },
+        {
+          "path": "docs/cases/runs/statichnoe-okno-sostoyaniy-paneli-ac-1/mxg6h6fi-yjb8f-1/static.json",
+          "sha256": "3cd8a8bc19b0fcc9b5cd53a9828e9f029e72dd1b02c5c95963e21f6b780132a3",
+          "bytes": 3688
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T13:43:04.563Z",
+    "runId": "mxg6h6fi-yjb8f-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-static-status-window.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-static",
+    "head": "2eeff1df03311f1d5ddf66ca71735bf3f753af2a",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxexg04f-xetqi4"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-09T13:41:35.143Z",
+    "command": "node docs/cases/drivers/pv-static-status-window.mjs",
+    "exitCode": 0,
+    "runId": "mxg6f4ao-juez7-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxexg04f-xetqi4"
+    },
+    "cwd": "/tmp/old-static",
+    "cwdRelative": "../../../tmp/old-static"
+  }
+}

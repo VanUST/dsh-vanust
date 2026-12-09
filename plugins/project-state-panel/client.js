@@ -2779,14 +2779,21 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         )
         return () => { cancelled = true }
       }, [remote, sessionId, caseId, key])
-      if (state.phase === 'loading') return h('p', { className: 'ps-meta' }, 'Reading the case…')
+      // ONE INDICATOR, NOT TWO. The panel already draws "Reloading the projections…" while it
+      // refreshes; a second "Reading the case…" line under it overlapped it and moved the card.
+      // While the case file is in flight this block draws NOTHING - no line to overlap, no row to
+      // shift. The heading comes back with the data, so the block never shows an empty title.
+      if (state.phase === 'loading') return null
       if (state.phase !== 'ready') return h('p', { className: 'ps-meta', role: 'status' }, 'The case record could not be read: ' + state.message)
       const record = state.record ?? {}
       const trigger = String(record.trigger ?? '').trim()
       const failsWhen = String(record.failsWhen ?? '').trim()
       const oracle = String(record.oracle ?? '').trim()
       if (trigger === '' && failsWhen === '' && oracle === '') return h('p', { className: 'ps-meta' }, 'The case records no limit, no trigger and no oracle.')
-      return h('dl', { className: 'ps-defs' },
+      return h('div', null,
+        // The heading arrives with the data, so an in-flight read leaves no titled empty block.
+        h('h4', null, 'What the case does not cover'),
+        h('dl', { className: 'ps-defs' },
         h('dt', null, 'Case'), h('dd', null, h('code', null, caseId)),
         trigger === '' ? null : h('dt', null, 'Trigger'),
         trigger === '' ? null : h('dd', null, trigger),
@@ -2794,6 +2801,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         failsWhen === '' ? null : h('dd', null, failsWhen),
         oracle === '' ? null : h('dt', null, 'Oracle'),
         oracle === '' ? null : h('dd', null, oracle),
+        ),
       )
     }
 
@@ -3081,7 +3089,6 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         staleProofReason === null ? null : h('p', { className: 'ps-meta ps-whyunverified', role: 'status' }, staleProofReason),
         h(RequirementEvidence, { coverage, row, remote, sessionId }),
         coverageCaseId === '' ? null : h('div', { className: 'ps-caselimit' },
-          h('h4', null, 'What the case does not cover'),
           h(CaseLimit, { remote, sessionId, caseId: coverageCaseId }),
         ),
         h('details', { className: 'ps-fold' },

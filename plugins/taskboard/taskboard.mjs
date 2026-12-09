@@ -2154,10 +2154,25 @@ function createService(config, logger, hooks = {}) {
     const next = fillResult(task.result, incoming)
     const refusal = closeRefusal({ status: from, result: next })
     if (refusal !== null) return { ok: false, code: refusal, task }
+    // A TASK THAT COVERS A REQUIREMENT CLOSES ONLY WITH A RUN (PR-2). The summary and the
+    // evidence list are the closer's word; the requirement's proof is the measured run the
+    // Analysis Record admits. The refusal comes before any write, so the row and the trace are
+    // left exactly as they were.
+    const runs = Array.isArray(next.runs) ? next.runs : []
+    const requirements = (Array.isArray(task.reqIds) ? task.reqIds : [])
+      .filter((id) => typeof id === 'string' && id.trim() !== '')
+    if (requirements.length > 0 && runs.length === 0) {
+      return {
+        ok: false,
+        code: 'needs_run',
+        requirements,
+        task,
+        message: 'task "' + task.id + '" covers ' + requirements.join(', ') + ': a close needs the accepted run that proves it - pass resultRuns [{caseId, runId, coveredCriterionIds}] from the case library; a result summary and evidence text are not a run',
+      }
+    }
     // THE EVIDENCE IS THE RUNS, NOT THE TEXT. The analysis record owns the trace write; the
     // board only carries the references and asks first whether they would be refused, so a
     // refused close changes neither the record nor the row.
-    const runs = Array.isArray(next.runs) ? next.runs : []
     const analysis = typeof hooks.recordEvidence === 'function' ? hooks.recordEvidence : undefined
     // THE IMPLEMENTER TRAVELS WITH THE RUNS (CT-INDEPENDENCE): the record needs to know which
     // preset did the work, and the row is the only place that fact is recorded.

@@ -3,9 +3,9 @@ id: TASK-989
 kind: task
 title: "Статичное окно состояний: статус на месте, обновление по Refresh"
 status: done
-revision: 9
+revision: 10
 createdAt: 2026-12-08T16:42:11.501Z
-updatedAt: 2026-12-09T11:23:36.614Z
+updatedAt: 2026-12-09T13:37:58.087Z
 acceptance:
   - text: "Пока панель открыта, никаких автоматических перечитываний проекций: ни state-feed, ни строка «Reloading the projections…», ни зелёное уведомление сверху; данные обновляются только кнопкой Refresh или повторным открытием."
     done: false

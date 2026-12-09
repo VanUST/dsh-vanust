@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "id": "razreshenie-vladeltsa-dokhodit-do-proverki-zadachi",
+  "title": "Разрешение владельца доходит до проверки задачи",
+  "requirement": "Владелец может разрешить привязку новой задачи к требованию с одиннадцатью задачами; разрешение доходит до проверки и снимает requirement_task_limit.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/shelf-owner-waiver.mjs",
+  "runCommand": "node docs/cases/drivers/shelf-owner-waiver.mjs",
+  "human": {
+    "what": "Разрешение владельца доходит до проверки и снимает отказ для требования с одиннадцатью задачами.",
+    "why": "Без этого разрешение не работает на публичном пути делегирования.",
+    "status": "Проверено на текущем orchestrator.mjs, красный на прежнем.",
+    "fromYou": "Владелец разрешил привязку к полке; делегирование должно это увидеть."
+  },
+  "steps": [
+    "Создать временную запись анализа с требованием R-SHELF (11 задач) и R-TEN (10 задач).",
+    "Вызвать delegate_task без debtWaiver: ожидать requirement_task_limit, 0 creates, 0 children, запись не меняется.",
+    "Вызвать delegate_task с debtWaiver {reason, by:'human'}: ожидать созданную задачу.",
+    "Вызвать delegate_task на R-TEN без waiver: ожидать успех."
+  ],
+  "expected": "Драйвер shelf-owner-waiver.mjs: 7 из 7, exit 0. Без разрешения delegate_task отказывает requirement_task_limit, создаёт 0 задач и 0 детей, запись не меняется. С debtWaiver {reason:\"ship the release first\", by:\"human\"} задача создаётся (taskId), creates 1. На требовании с десятью задачами привязка проходит без разрешения. На прежнем orchestrator.mjs waiver не доходит, и проверки падают.",
+  "tags": [
+    "delegate",
+    "waiver",
+    "requirement-limit",
+    "orchestrator"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator/",
+      "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+    },
+    {
+      "path": "plugins/analysis/",
+      "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+    }
+  ],
+  "linkedTaskId": "task-mxg5th01-5oadyx",
+  "reqId": "REQ-373",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "cb90c4cd5e7f2aa03691f934e39970a7624109c778435a73e92cfa39ab30ae42",
+  "failsWhen": "Разрешение владельца debtWaiver не доходит до analysis.gate: delegate_task на требовании с одиннадцатью задачами отказывает requirement_task_limit, хотя владелец разрешил привязку.",
+  "trigger": "delegate_task с requirementIds на требование с одиннадцатью задачами и debtWaiver {reason, by:\"human\"}; без разрешения тот же вызов.",
+  "oracle": "plugins/analysis/store.mjs gate: waiver {reason, by:\"human\"} снимает requirement_task_limit; без waiver — отказ. Шов orchestrator.mjs:1609-1617 передаёт args.debtWaiver в gate. Проверка идёт через публичный delegate_task, настоящий store и настоящий orchestrator.",
+  "realism": "Публичный delegate_task в живом оркестраторе; временная запись анализа в /tmp с 11 задачами; taskboard и subagents — моки, реальный ребёнок не стартует. На HEAD orchestrator.mjs waiver не передаётся.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T13:26:00.000Z",
+  "checks": [
+    {
+      "name": "all 7 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 7
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 6,
+  "createdAt": "2026-12-09T13:25:50.548Z",
+  "updatedAt": "2026-12-09T13:28:20.708Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T13:26:03.649Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T13:26:11.537Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T13:26:11.537Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Разрешение владельца доходит до проверки задачи",
+        "requirement": "Владелец может разрешить привязку новой задачи к требованию с одиннадцатью задачами; разрешение доходит до проверки и снимает requirement_task_limit.",
+        "expected": "Драйвер shelf-owner-waiver.mjs: 6 из 6, exit 0. Без разрешения delegate_task отказывает requirement_task_limit, создаёт 0 задач и 0 детей, запись не меняется. С debtWaiver {reason:\"ship the release first\", by:\"human\"} задача создаётся (taskId), creates 1. На требовании с десятью задачами привязка проходит без разрешения. На прежнем orchestrator.mjs waiver не доходит, и проверки падают.",
+        "steps": [
+          "Создать временную запись анализа с требованием R-SHELF (11 задач) и R-TEN (10 задач).",
+          "Вызвать delegate_task без debtWaiver: ожидать requirement_task_limit, 0 creates, 0 children, запись не меняется.",
+          "Вызвать delegate_task с debtWaiver {reason, by:'human'}: ожидать созданную задачу.",
+          "Вызвать delegate_task на R-TEN без waiver: ожидать успех."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/shelf-owner-waiver.mjs",
+        "runCommand": "node docs/cases/drivers/shelf-owner-waiver.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 6 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 6
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg5th01-5oadyx"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T13:27:01.357Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T13:28:20.708Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxg5vped-1eoy7-1",
+      "at": "2026-12-09T13:26:03.642Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5th01-5oadyx"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 212,
+      "commandSha256": "cba9bbebd0d3b4508766d92ab8b5f252d8fa6416cddfe91975f1e1edb1fe5df9",
+      "testHash": "cb90c4cd5e7f2aa03691f934e39970a7624109c778435a73e92cfa39ab30ae42",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "ddfc6f1ae080233f909ff2b31a2821efb328917bcd593224990f44bbfbdd3e72"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        }
+      ],
+      "cwd": "/tmp/old-waiverg",
+      "cwdRelative": "../../../tmp/old-waiverg",
+      "head": "af529bd401315ce1beef3e3d41d8b68dde841d50",
+      "dirty": false,
+      "stdout": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5vped-1eoy7-1/stdout.log",
+      "stderr": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5vped-1eoy7-1/stderr.log",
+      "summary": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5vped-1eoy7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 3,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "WAIVER-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 6 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 6,
+          "pass": false,
+          "reason": "3 is not >= 6"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg5vvfk-epuet-1",
+      "at": "2026-12-09T13:26:11.530Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5th01-5oadyx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 282,
+      "commandSha256": "cba9bbebd0d3b4508766d92ab8b5f252d8fa6416cddfe91975f1e1edb1fe5df9",
+      "testHash": "cb90c4cd5e7f2aa03691f934e39970a7624109c778435a73e92cfa39ab30ae42",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5vvfk-epuet-1/stdout.log",
+      "stderr": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5vvfk-epuet-1/stderr.log",
+      "summary": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5vvfk-epuet-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "WAIVER-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 6 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 6,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg5wxwx-ps0lr-1",
+      "at": "2026-12-09T13:27:01.350Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5th01-5oadyx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 216,
+      "commandSha256": "cba9bbebd0d3b4508766d92ab8b5f252d8fa6416cddfe91975f1e1edb1fe5df9",
+      "testHash": "cb90c4cd5e7f2aa03691f934e39970a7624109c778435a73e92cfa39ab30ae42",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5wxwx-ps0lr-1/stdout.log",
+      "stderr": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5wxwx-ps0lr-1/stderr.log",
+      "summary": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5wxwx-ps0lr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "WAIVER-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg5yn3r-9wyfy-1",
+      "at": "2026-12-09T13:28:20.700Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5th01-5oadyx"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 256,
+      "commandSha256": "cba9bbebd0d3b4508766d92ab8b5f252d8fa6416cddfe91975f1e1edb1fe5df9",
+      "testHash": "cb90c4cd5e7f2aa03691f934e39970a7624109c778435a73e92cfa39ab30ae42",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "ddfc6f1ae080233f909ff2b31a2821efb328917bcd593224990f44bbfbdd3e72"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "a825055b9348cd23c4f05435322f1f651d60ce87e9d8973b82ec5172d6f878ec"
+        }
+      ],
+      "cwd": "/tmp/wrong-seam",
+      "cwdRelative": "../../../tmp/wrong-seam",
+      "head": "af529bd401315ce1beef3e3d41d8b68dde841d50",
+      "dirty": true,
+      "stdout": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5yn3r-9wyfy-1/stdout.log",
+      "stderr": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5yn3r-9wyfy-1/stderr.log",
+      "summary": "docs/cases/runs/razreshenie-vladeltsa-dokhodit-do-proverki-zadachi/mxg5yn3r-9wyfy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 5,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "WAIVER-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 7,
+          "pass": false,
+          "reason": "5 is not >= 7"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T13:28:20.708Z",
+    "runId": "mxg5yn3r-9wyfy-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/shelf-owner-waiver.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-seam",
+    "head": "af529bd401315ce1beef3e3d41d8b68dde841d50",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg5th01-5oadyx"
+    }
+  },
+  "coveredCriterionIds": [
+    "WAIVER-1"
+  ],
+  "criterionId": "WAIVER-1",
+  "lastVerified": {
+    "at": "2026-12-09T13:27:01.357Z",
+    "command": "node docs/cases/drivers/shelf-owner-waiver.mjs",
+    "exitCode": 0,
+    "runId": "mxg5wxwx-ps0lr-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg5th01-5oadyx"
+    },
+    "cwd": "/tmp/wrong-seam",
+    "cwdRelative": "../../../tmp/wrong-seam"
+  }
+}

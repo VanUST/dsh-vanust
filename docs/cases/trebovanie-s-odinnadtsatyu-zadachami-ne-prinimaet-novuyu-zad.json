@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad",
+  "title": "Требование с одиннадцатью задачами не принимает новую задачу",
+  "requirement": "OV-5 (REQ-373): проверка делегирования не даёт привязать новую задачу к требованию, на котором висит больше десяти задач; отказ называет код, требование, счёт и выходы, на десяти задачах привязка проходит, разрешение владельца снимает отказ.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/requirement-task-limit.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/requirement-task-limit.test.mjs",
+  "human": {
+    "what": "Новая задача не привязывается к требованию, на котором уже больше десяти задач.",
+    "why": "Иначе новые высказывания тонут в одной абстрактной полке.",
+    "status": "проверено тестом и живым вызовом делегирования",
+    "fromYou": "согласен с планом"
+  },
+  "steps": [
+    "Собрать запись анализа: у R-SHELF одиннадцать задач в трассировке, у R-TEN десять, у R-OTHER две; доска содержит 50 посторонних строк.",
+    "Вызвать проверку делегирования (gate) с requirementIds [\"R-SHELF\"]: отказ requirement_task_limit, в сообщении код, требование, счёт 11, предел 10 и три выхода.",
+    "Сверить байты записи до и после отказа: не изменились.",
+    "Вызвать gate с [\"R-TEN\"] и [\"R-OTHER\"]: ok, счёт берётся из трассировки, а не с доски.",
+    "Вызвать gate с [\"R-SHELF\"] и waiver {reason, by: \"human\"}: ok; с пустой причиной или by \"agent\": waiver_required."
+  ],
+  "expected": "Новая задача с reqIds на требование с одиннадцатью задачами отклоняется до создания строки и старта ребёнка (delegate_task: code requirement_task_limit, creates 0, children 0, запись не изменилась); на десяти задачах привязка проходит; другой requirement проходит; разрешение владельца {reason, by:\"human\"} снимает отказ; на прежней версии store.mjs тест падает (exit 1).",
+  "tags": [
+    "ov-5",
+    "delegation",
+    "gate",
+    "trace"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/",
+      "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+    }
+  ],
+  "linkedTaskId": "task-mxg5j490-l1xplq",
+  "reqId": "REQ-373",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "61693187-70cc-4f28-847d-75ae4e86ce8b",
+  "purpose": "implementation",
+  "testHash": "8b70b0a1e3073d37afe04ed52f17a432df15bc5799ba57bd015e1babc8d2f513",
+  "failsWhen": "Новая задача с reqIds привязывается к требованию, на котором уже одиннадцать задач, или счёт берётся с доски вместо трассировки.",
+  "trigger": "Новое делегирование с requirementIds, у которого в трассировке записи анализа одиннадцать задач.",
+  "oracle": "gate возвращает requirement_task_limit с требованием и счётом 11; на десяти задачах возвращает ok; waiver {reason, by:\"human\"} снимает отказ.",
+  "realism": "Фикстура строит запись анализа настоящим upsert и читает её же трассировку; доска в фикстуре содержит 50 посторонних строк, чтобы отличить источник счёта. На версии store.mjs до правки gate отвечает ok.",
+  "revision": 4,
+  "createdAt": "2026-12-09T13:22:22.469Z",
+  "updatedAt": "2026-12-09T13:23:07.869Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T13:22:22.469Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Требование с одиннадцатью задачами не принимает новую задачу",
+        "requirement": "OV-5 (REQ-373): проверка делегирования не даёт привязать новую задачу к требованию, на котором висит больше десяти задач; отказ называет код, требование, счёт и выходы, на десяти задачах привязка проходит, разрешение владельца снимает отказ.",
+        "expected": "Новая задача с reqIds на требование с одиннадцатью задачами отклоняется до создания строки и старта ребёнка (delegate_task: code requirement_task_limit, creates 0, children 0, запись не изменилась); на десяти задачах привязка проходит; другой requirement проходит; разрешение владельца {reason, by:\"human\"} снимает отказ; на прежней версии store.mjs тест падает (exit 1).",
+        "steps": [
+          "Собрать запись анализа: у R-SHELF одиннадцать задач в трассировке, у R-TEN десять, у R-OTHER две; доска содержит 50 посторонних строк.",
+          "Вызвать проверку делегирования (gate) с requirementIds [\"R-SHELF\"]: отказ requirement_task_limit, в сообщении код, требование, счёт 11, предел 10 и три выхода.",
+          "Сверить байты записи до и после отказа: не изменились.",
+          "Вызвать gate с [\"R-TEN\"] и [\"R-OTHER\"]: ok, счёт берётся из трассировки, а не с доски.",
+          "Вызвать gate с [\"R-SHELF\"] и waiver {reason, by: \"human\"}: ok; с пустой причиной или by \"agent\": waiver_required."
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/requirement-task-limit.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/requirement-task-limit.test.mjs",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg5j490-l1xplq"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T13:23:00.827Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"requirement-task-limit\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T13:23:07.869Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "lastVerified": {
+    "at": "2026-12-09T13:23:07.869Z",
+    "command": "node --test plugins/analysis/test/requirement-task-limit.test.mjs",
+    "exitCode": 0,
+    "runId": "mxg5rxoe-wd1wk-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "61693187-70cc-4f28-847d-75ae4e86ce8b",
+      "taskId": "task-mxg5j490-l1xplq"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "mxg5rs8w-lgae6-1",
+      "at": "2026-12-09T13:23:00.823Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "61693187-70cc-4f28-847d-75ae4e86ce8b",
+        "taskId": "task-mxg5j490-l1xplq"
+      },
+      "control": "requirement-task-limit",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 316,
+      "commandSha256": "dde2ace1f650ee1550e9e2a5fdc006b0f032c13126ca2c1919e65ab26d0c3740",
+      "testHash": "8b70b0a1e3073d37afe04ed52f17a432df15bc5799ba57bd015e1babc8d2f513",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad/mxg5rs8w-lgae6-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad/mxg5rs8w-lgae6-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad/mxg5rs8w-lgae6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg5rxoe-wd1wk-1",
+      "at": "2026-12-09T13:23:07.862Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "61693187-70cc-4f28-847d-75ae4e86ce8b",
+        "taskId": "task-mxg5j490-l1xplq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 318,
+      "commandSha256": "dde2ace1f650ee1550e9e2a5fdc006b0f032c13126ca2c1919e65ab26d0c3740",
+      "testHash": "8b70b0a1e3073d37afe04ed52f17a432df15bc5799ba57bd015e1babc8d2f513",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad/mxg5rxoe-wd1wk-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad/mxg5rxoe-wd1wk-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuyu-zad/mxg5rxoe-wd1wk-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T13:23:00.827Z",
+    "runId": "mxg5rs8w-lgae6-1",
+    "exitCode": 1,
+    "control": "requirement-task-limit",
+    "command": "node --test plugins/analysis/test/requirement-task-limit.test.mjs",
+    "source": "negative-control",
+    "redSource": "runner",
+    "cwd": "/home/iustimov/dsh-kit",
+    "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+    "dirty": true,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "61693187-70cc-4f28-847d-75ae4e86ce8b",
+      "taskId": "task-mxg5j490-l1xplq"
+    }
+  }
+}

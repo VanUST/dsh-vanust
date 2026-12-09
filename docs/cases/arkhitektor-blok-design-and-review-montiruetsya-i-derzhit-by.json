@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "arkhitektor-blok-design-and-review-montiruetsya-i-derzhit-by",
+  "title": "Архитектор: блок Design and review монтируется и держит бюджет промпта",
+  "requirement": "AP-1 (REQ-375): пресет архитектора после абзаца о проверке решения по существующей системе содержит блок Design and review; блок стоит в собранном профиле, список инструментов пресета до и после совпадает, префикс укладывается в бюджет 3400 байт, аудит поверхности проходит.",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "agent",
+  "automated": false,
+  "reason": "Автотест потребовал бы драйвера вне scope этой задачи (разрешён только profile/cordis.patch.yml). Проверка — команды: сборка тестового профиля dsh --dump-config, check-prompt-budget, audit-preset-composition --surface-lint.",
+  "human": {
+    "what": "Блок Design and review стоит в пресете архитектора и виден в собранном промпте.",
+    "why": "Иначе пресет молча не соберётся или промпт выйдет за бюджет.",
+    "status": "Проверено командами сборки профиля, бюджета и аудита.",
+    "fromYou": "Проверить вставку блока Design and review."
+  },
+  "steps": [
+    "git show HEAD:profile/cordis.patch.yml > /tmp/head-cordis.patch.yml",
+    "DSH_HOME=/tmp/dsh-test-home dsh --profile web --patch profile/cordis.patch.yml --dump-config: блок Design and review стоит в persona.prefix архитектора после абзаца о проверке решения; dump exit 0.",
+    "Из dump собрать список верхнеуровневых плагинов preset-architect до и после: 7 строк, diff пуст.",
+    "node scripts/check-prompt-budget.mjs: максимум 3395 B при бюджете 3400 B, exit 0.",
+    "node scripts/audit-preset-composition.mjs --surface-lint: 12 пресетов, exit 0.",
+    "node scripts/check-preset-configs.mjs: 147 строк проверено, 0 отказов — пресет монтируется."
+  ],
+  "expected": "Блок Design and review виден в собранном промпте архитектора; список инструментов совпадает с HEAD (persona, agent-instructions, time-context, tool-fs, tool-fs-search, tool-web, compaction); бюджет промпта 3395 ≤ 3400; surface-lint exit 0; конфиги пресетов без отказов.",
+  "tags": [],
+  "surfaceFiles": [
+    {
+      "path": "profile/",
+      "sha256": "848c806ba39697665e138e0ffcb5340db1e7901ddd5b3427e4dbb79283887eef"
+    }
+  ],
+  "linkedTaskId": "task-mxg7b96i-3atlkz",
+  "reqId": "REQ-375",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "61693187-70cc-4f28-847d-75ae4e86ce8b",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-09T14:22:24.979Z",
+  "updatedAt": "2026-12-09T14:22:24.979Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

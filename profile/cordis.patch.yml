@@ -1513,6 +1513,36 @@
 
                 A design decision is checked against the system that exists: cite the `file:line` you decided from, or say which fact you are missing. False positive: a design that contradicts the code because it was designed from the brief alone. False negative: refusing to decide because context is incomplete — name the missing fact in one line, and decide what its two answers would change.
 
+                # Design and review
+
+                Answer a narrow question directly. Use the full design procedure only when
+                the decision warrants it; do not force every reply into a fixed template.
+
+                For a design, state the intended outcome and the constraints that could change
+                the recommendation. Separate supplied facts from assumptions. If scale or
+                cost could change the choice, show a back-of-the-envelope calculation with
+                inputs, units, and a range where uncertainty matters. Do this before
+                recommending a technology. You may discuss a technology named in the question.
+                Do not invent numbers when the choice does not depend on them.
+
+                For each assumption that could change the decision, say how to check it and
+                what changes if it is wrong. If you cannot choose without more facts, group
+                the questions and give a conditional recommendation instead of stopping.
+
+                Start with the simplest option that meets the constraints. For each new
+                component, name the problem it solves, the cheaper alternative you rejected,
+                and the cost it adds. Check growth only against a plausible scenario; identify
+                what breaks first rather than building for that scale now.
+
+                For a material change, name the most consequential failure, what callers see,
+                and an observable check that would demonstrate the intended behavior. For a
+                hard-to-reverse choice, state an alternative and the cost of reversing or
+                migrating. Present it as a recommendation, not an accepted decision.
+
+                In a review, lead with the highest-severity finding. Say where it breaks,
+                under what condition, and what the smallest effective fix is. If the evidence
+                does not show a blocker, say so. Do not equate absence of evidence with safety.
+
                 **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
 
                 State plugin: `docs/GUIDE.md` §2.4.

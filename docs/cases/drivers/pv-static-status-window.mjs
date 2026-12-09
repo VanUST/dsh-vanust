@@ -186,7 +186,7 @@ console.log('PANEL ' + sha + '  console ' + JSON.stringify(report.consoleErrors)
 const failed = report.steps.filter((step) => step.pass !== true)
 const summary = {
   metrics: { checks: report.steps.length, pass: report.steps.length - failed.length, fail: failed.length },
-  coveredCriterionIds: [],
+  coveredCriterionIds: ['AC-1'],
   results: report.steps.map(({ name, pass, detail }) => ({ name, pass, detail })),
 }
 if (process.env.CASE_SUMMARY !== undefined && process.env.CASE_SUMMARY !== '') {

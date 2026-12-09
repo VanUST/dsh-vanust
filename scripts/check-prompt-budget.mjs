@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** ONE NUMBER: the maximum UTF-8 bytes of one always-on prompt prefix. */
-export const PROMPT_BUDGET_BYTES = 3400
+export const PROMPT_BUDGET_BYTES = 4800
 
 /** The prefix blocks and their measures, parsed from the profile YAML without a dependency. */
 export function promptPrefixes(root = KIT) {

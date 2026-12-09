@@ -138,19 +138,19 @@ test('a fallen case is not proof in the plan, and the screen draws the lost proo
 
     // THE FILE IS THE SOURCE. The fallen case changes the evidence, never the requirement status.
     check('a fallen case leaves the requirement unverified', [row('R-1').status, row('R-1').evidence.state, row('R-1').evidence.failed.map((entry) => entry.id)], ['unverified', 'failed', ['case-fell']])
-    check('the fallen requirement sits under "Осталось"', group('remaining'), ['R-1', 'R-2'])
+    check('the fallen requirement sits under "Remaining"', group('remaining'), ['R-1', 'R-2'])
     check('R-1 is not under "Подтверждено"', group('proven').includes('R-1'), false)
     check('a requirement with no case has no evidence', [row('R-2').status, row('R-2').evidence.state], ['unverified', 'none'])
     check('the record proven requirement keeps its standing proof', [row('R-3').status, row('R-3').evidence.state], ['proven', 'standing'])
 
     // THE SCREEN reads those words out of the file: no case lookup, no proof of its own.
     const lines = drawn(api.PlanMode({ plan: { phase: 'ready', value: plan }, rows: [], data: NO_RECORDS, ...CALLBACKS }))
-    check('the screen draws the group the file lists', lines.includes('Осталось · 2'), true)
-    check('the screen names the fallen case from the file', lines.includes('Доказательство потеряно: case-fell'), true)
-    check('the screen says a line has no evidence', lines.includes('Доказательства нет'), true)
-    check('the screen keeps the standing proof word', lines.includes('Доказательство стоит · кейсов: 1'), true)
-    const remainingAt = lines.indexOf('Осталось · 2')
-    check('the lost proof is drawn under "Осталось"', remainingAt >= 0 && lines.indexOf('Доказательство потеряно: case-fell') > remainingAt, true)
+    check('the screen draws the group the file lists', lines.includes('Remaining · 2'), true)
+    check('the screen names the fallen case from the file', lines.includes('Evidence lost: case-fell'), true)
+    check('the screen says a line has no evidence', lines.includes('No evidence'), true)
+    check('the screen keeps the standing proof word', lines.includes('Evidence holds · cases: 1'), true)
+    const remainingAt = lines.indexOf('Remaining · 2')
+    check('the lost proof is drawn under "Remaining"', remainingAt >= 0 && lines.indexOf('Evidence lost: case-fell') > remainingAt, true)
     // THE CARD DRAWS THE WHOLE TITLE the record carries, and the plan view's cut is not used.
     check('the whole initiative title reaches the screen', lines.filter((line) => line === FULL_TITLE).length > 0, true)
     check('the cut plan title does not reach the screen', lines.includes(CUT_TITLE), false)

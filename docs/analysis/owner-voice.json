@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "id": "owner-voice",
+  "rev": 8,
+  "status": "ready",
+  "createdAt": "2026-12-09T13:11:20.556Z",
+  "updatedAt": "2026-12-09T13:45:02.087Z",
+  "updatedBy": "agent",
+  "title": "OWNER-VOICE: каждое высказывание владельца — своё требование",
+  "human": {
+    "fromYou": "Согласен с планом - действуй",
+    "status": "в работе",
+    "what": "Цитаты владельца как основание; OV-1 и OV-2 приняты прогонами.",
+    "why": "Запись не могла действовать на сообщении из чата; теперь основание — документ с хешем."
+  },
+  "requestedSolution": "Завести отдельное требование на каждое высказывание владельца из этой сессии, с его цитатой, возможностью и критериями; повторять тот же разбор для autolabel_pipeline по её сессиям; правило — новое поведение становится новым требованием, привязка к старому только если его возможность покрывает задачу.",
+  "businessOutcome": {
+    "problem": "В autolabel_pipeline высказывания владельца ушли в одно абстрактное требование (R1), новых записей не появлялось; в этой сессии часть высказываний жила в брифах и заметках, а не в записи.",
+    "outcome": "Владелец видит в панели каждое своё высказывание как отдельное требование с цитатой и состоянием, а не одно абстрактное требование на всё.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-VOICE-NOW",
+        "name": "Одно абстрактное требование",
+        "actors": [
+          "оркестратор"
+        ],
+        "steps": [
+          "владелец высказывает поведение",
+          "задача привязывается к уже существующему широкому требованию",
+          "новое требование не заводится, высказывание живёт в брифе"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-VOICE-T",
+        "name": "Каждое высказывание — требование",
+        "actors": [
+          "оркестратор",
+          "запись анализа"
+        ],
+        "steps": [
+          "высказывание владельца заводится черновиком с его цитатой",
+          "у черновика своя возможность и критерии",
+          "задача привязывается к этому требованию или к тому, чья возможность его покрывает"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "OV-1",
+      "kind": "FR",
+      "text": "Закрытие задачи не блокирует панель и не меняет строки и их высоты; статус меняется на месте, переезд — по Refresh.",
+      "acceptance": [
+        "Строка и таблица не двигаются при смене статуса; во время запроса панелью можно пользоваться; переезд — по Refresh."
+      ],
+      "status": "proven",
+      "capability": "владелец закрывает задачи, не теряя место в списке и не дожидаясь ответа",
+      "source": {
+        "kind": "document",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "section": "## Закрытие задачи (9 декабря 2026)"
+        },
+        "specHash": "90a19eab157a77d16262db1fe6f1117e722f1cd091e0f8812cad312883453721"
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "283aa603bf0d111d154eddde696c3a3d80256f8decb3c2b631c23d36fab6547b"
+      },
+      "provenAt": "2026-12-09T13:40:37.483Z",
+      "criteriaHash": "1e9ed8df1cc82ef2d13b29ea352928bcf4b65184603cd39223715837a1c717b6"
+    },
+    {
+      "id": "OV-2",
+      "kind": "FR",
+      "text": "Окно состояний статично, пока владелец в нём работает: обновление только по Refresh или при открытии, строка меняется на месте.",
+      "acceptance": [
+        "Пока панель открыта, проекции сами не перечитываются; обновление и переезд — только по Refresh или при открытии; уведомление не сдвигает строки."
+      ],
+      "status": "proven",
+      "capability": "владелец работает в неподвижном окне, пока сам не обновит",
+      "source": {
+        "kind": "document",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "section": "## Статичность окна состояний (9 декабря 2026)"
+        },
+        "specHash": "234586217f01d2dedf08646aa07c284c442f988bf184bc4f56f52e9d2bf02344"
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "ef4ee37a20f4581a5482aa93d18fc6111b636703ace5f8f58ac0c64d709e1bf2"
+      },
+      "provenAt": "2026-12-09T13:41:35.136Z",
+      "criteriaHash": "2fd6fbdec5b667718814c87f2215866d4e13d406abbacc3cd5374ea4416e7ddd"
+    },
+    {
+      "id": "OV-3",
+      "kind": "FR",
+      "text": "После каждого изменения — коммит и пуш, и A/B на скорость с идентичной задачей для замера пункта 4.",
+      "acceptance": [
+        "После изменения дерево закоммичено и запушено; A/B на скорость на одной и той же задаче записан с условиями и числами."
+      ],
+      "status": "planned",
+      "capability": "владелец видит выкаченное изменение и его измеренное ускорение",
+      "source": {
+        "kind": "document",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "section": "## Пуш и A/B (9 декабря 2026)"
+        },
+        "specHash": "a0acaf8b2dc459235e71afa6986ed8fea8a8ffce1153fbc0885d6b2b5a7b0fc7"
+      }
+    },
+    {
+      "id": "OV-4",
+      "kind": "FR",
+      "text": "Строка задачи показывает время текущего запуска ребёнка и различает работу и ожидание приёмки.",
+      "acceptance": [
+        "Строка задачи показывает время текущего запуска ребёнка, а не первого запуска сессии; статус различает «работает» и «ждёт приёмки»."
+      ],
+      "status": "planned",
+      "capability": "владелец видит, работает ли агент и сколько",
+      "source": {
+        "kind": "document",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "section": "## Время и статус строки задачи (9 декабря 2026)"
+        },
+        "specHash": "6715c21f636fa12c741ebdf69dd8415b4fc006c87e7a6cba329a9ece0bc7ac64"
+      }
+    },
+    {
+      "id": "OV-5",
+      "kind": "FR",
+      "text": "Проверка делегирования не даёт привязать новую задачу к требованию, на котором висит больше десяти задач; отказ называет счёт и выходы.",
+      "acceptance": [
+        "Новая задача с reqIds на требование с одиннадцатью связанными задачами отклоняется и называет счёт, требование и выходы.",
+        "На требовании с десятью задачами привязка проходит; привязка к другому требованию проходит.",
+        "Отказ ничего не пишет в таскборд; тест на прежнем коде красный."
+      ],
+      "status": "planned",
+      "capability": "владелец видит, что новые высказывания не тонут в одной абстрактной полке",
+      "newRequirementWhy": "OV-1..OV-4 — про поведение окна и строки задачи; ни одно не про то, как задача связывается с требованием. Это правило привязки, а не часть окна.",
+      "source": {
+        "kind": "document",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "section": "## Одно абстрактное требование (9 декабря 2026)"
+        },
+        "specHash": "02cf9965224e08ec945f9819d4c45913cd02f9f842350c1c2fe3525027c9b28c"
+      }
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "C-PANEL",
+        "name": "Панель состояния",
+        "responsibility": "окно состояний, карточка, строка задачи",
+        "owner": "плагин project-state-panel (кит)",
+        "owns": [
+          "D-VIEWS"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-TASKBOARD",
+        "name": "Таскборд",
+        "responsibility": "строки задач, время и статус ребёнка",
+        "owner": "плагин taskboard (кит)",
+        "owns": [
+          "D-BOARD"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ANALYSIS",
+        "name": "Запись анализа",
+        "responsibility": "проверка основания и привязки задачи к требованию",
+        "owner": "плагин analysis (кит)",
+        "owns": [],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-VIEWS",
+      "name": "Проекции",
+      "owner": "ядро состояния",
+      "ownerComponentId": "C-PANEL",
+      "description": "окно состояний и карточка"
+    },
+    {
+      "id": "D-BOARD",
+      "name": "Доска",
+      "owner": "таскборд",
+      "ownerComponentId": "C-TASKBOARD",
+      "description": "строки задач, время ребёнка"
+    }
+  ],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "каждое требование — свой публичный результат",
+      "часть уже воплощена, но не была записана"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "OV-1",
+      "processId": "P-VOICE-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxevzwh3-asrvls",
+          "role": "UX/UI",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mxg6eae5-s7zfk-1",
+              "build": {
+                "kind": "tree",
+                "hash": "283aa603bf0d111d154eddde696c3a3d80256f8decb3c2b631c23d36fab6547b"
+              },
+              "finishedAt": "2026-12-09T13:40:37.483Z",
+              "exitCode": 0,
+              "caseId": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxg67lqp-nyb303",
+          "role": "TESTER",
+          "at": "",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "OV-2",
+      "processId": "P-VOICE-T",
+      "componentId": "C-PANEL",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEWS"
+      ],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxexg04f-xetqi4",
+          "role": "UX/UI",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mxg6f4ao-juez7-1",
+              "build": {
+                "kind": "tree",
+                "hash": "ef4ee37a20f4581a5482aa93d18fc6111b636703ace5f8f58ac0c64d709e1bf2"
+              },
+              "finishedAt": "2026-12-09T13:41:35.136Z",
+              "exitCode": 0,
+              "caseId": "statichnoe-okno-sostoyaniy-paneli-ac-1",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxg67lqp-nyb303",
+          "role": "TESTER",
+          "at": "",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "OV-3",
+      "processId": "P-VOICE-T",
+      "componentId": "C-TASKBOARD",
+      "contractIds": [],
+      "dataIds": [
+        "D-BOARD"
+      ],
+      "status": "planned",
+      "tasks": []
+    },
+    {
+      "requirementId": "OV-4",
+      "processId": "P-VOICE-T",
+      "componentId": "C-TASKBOARD",
+      "contractIds": [],
+      "dataIds": [
+        "D-BOARD"
+      ],
+      "status": "planned",
+      "tasks": []
+    },
+    {
+      "requirementId": "OV-5",
+      "processId": "P-VOICE-T",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [],
+      "dataIds": [
+        "D-VIEWS"
+      ],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxg5j490-l1xplq",
+          "role": "BACKEND",
+          "at": "2026-12-09T13:16:16.719Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg5th01-5oadyx",
+          "role": "TESTER",
+          "at": "2026-12-09T13:24:20.358Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "c619705d1a41166efb90ef023d640bc6733078e12d68b422b7a9e62306bfde94",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T13:11:20.556Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T13:11:30.961Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T13:15:41.478Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: OV-5 added; impacts: 2"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T13:16:04.341Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T13:16:16.719Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg5j490-l1xplq -> OV-5"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T13:24:20.358Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg5th01-5oadyx -> OV-5"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T13:35:19.097Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg67lqp-nyb303 -> OV-1, OV-2"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T13:45:02.087Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: OV-1, OV-2"
+    }
+  ]
+}

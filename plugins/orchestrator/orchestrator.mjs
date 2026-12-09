@@ -1614,6 +1614,7 @@ export function apply(ctx, config = {}) {
           role,
           preset,
           legacyAttach,
+          ...(args.debtWaiver === undefined ? {} : { waiver: args.debtWaiver }),
         })
         if (gated?.ok !== true) {
           return {

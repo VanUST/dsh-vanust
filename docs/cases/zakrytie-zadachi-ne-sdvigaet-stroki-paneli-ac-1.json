@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "id": "zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1",
+  "title": "Закрытие задачи не сдвигает строки панели — AC-1",
+  "requirement": "Закрытие задачи не блокирует панель и не меняет строки и их высоты; статус меняется на месте, переезд — по Refresh.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/pv-task-close-row-stability.mjs",
+  "runCommand": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+  "human": {
+    "what": "Строка и таблица остаются на месте при закрытии задачи; панель доступна; переезд только по Refresh.",
+    "why": "Владелец теряет место в списке, если закрытие двигает строки.",
+    "status": "Измерено на текущей панели.",
+    "fromYou": "Закрытие задачи не должно двигать строки и блокировать панель."
+  },
+  "steps": [
+    "Запустить драйвер; стенд открывает панель и закрывает TASK-984.",
+    "Проверить, что строка и таблица не двигаются, панель доступна, статус меняется на месте.",
+    "Нажать Refresh и сравнить место сменённой строки со свежей загрузкой."
+  ],
+  "expected": "Драйвер pv-task-close-row-stability.mjs: 7 из 7, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\"]. Строка задачи и таблица не двигаются при закрытии; строка меняет статус на месте; панель остаётся доступной во время запроса; переезд — только по Refresh; после Refresh и повторного открытия место совпадает со свежей загрузкой. Прежний client.js 6932a3a5… даёт 3/7.",
+  "tags": [
+    "ov-1",
+    "ac-1",
+    "panel",
+    "task-close",
+    "static-window"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "4b3bf9f52c4f09a22ec5640f537b570e66c5ce03a08ff4c2f4fc392e41e6aee8"
+    }
+  ],
+  "linkedTaskId": "task-mxevzwh3-asrvls",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "OV-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "2ec0770a6b3548b89089e18a2263c376c1f4e746c264a3dd3203561a6cd00114",
+  "failsWhen": "Закрытие задачи сдвигает строку или таблицу, блокирует панель на время запроса или меняет место строки до Refresh.",
+  "trigger": "Закрыть TASK-984 в открытой панели, выждать ответ доски, затем нажать Refresh и перезагрузить панель.",
+  "oracle": "Запись docs/analysis/owner-voice.json OV-1: строка и таблица не двигаются при смене статуса; во время запроса панелью можно пользоваться; переезд — по Refresh. Критерий AC-1.",
+  "realism": "Владелец закрывает TASK-984 в открытой панели на 1437×1084; стенд с настоящим client.js и state/views, /taskboard отвечает через задержку. Живой :3080 не перезапускается.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T13:36:00.000Z",
+  "checks": [
+    {
+      "name": "all 7 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 7
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-09T13:36:28.692Z",
+  "updatedAt": "2026-12-09T13:42:40.760Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T13:36:28.692Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Закрытие задачи не сдвигает строки панели — AC-1",
+        "requirement": "Закрытие задачи не блокирует панель и не меняет строки и их высоты; статус меняется на месте, переезд — по Refresh.",
+        "expected": "Драйвер pv-task-close-row-stability.mjs: 7 из 7, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\"]. Строка задачи и таблица не двигаются при закрытии; строка меняет статус на месте; панель остаётся доступной во время запроса; переезд — только по Refresh; после Refresh и повторного открытия место совпадает со свежей загрузкой. Прежний client.js 6932a3a5… даёт 3/7.",
+        "steps": [
+          "Запустить драйвер; стенд открывает панель и закрывает TASK-984.",
+          "Проверить, что строка и таблица не двигаются, панель доступна, статус меняется на месте.",
+          "Нажать Refresh и сравнить место сменённой строки со свежей загрузкой."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-task-close-row-stability.mjs",
+        "runCommand": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "all 7 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 7
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxevzwh3-asrvls"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T13:40:06.908Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T13:40:37.490Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T13:42:40.760Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    }
+  ],
+  "evidence": {},
+  "negativeControl": "forced-failure",
+  "runs": [
+    {
+      "runId": "mxg6dmma-y3cj7-1",
+      "at": "2026-12-09T13:40:06.902Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxevzwh3-asrvls"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7245,
+      "commandSha256": "76bcb8614e0160db8e3aaf8ef466ca7c1cd357556a2f09e2cde810018210a504",
+      "testHash": "2ec0770a6b3548b89089e18a2263c376c1f4e746c264a3dd3203561a6cd00114",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "4b3bf9f52c4f09a22ec5640f537b570e66c5ce03a08ff4c2f4fc392e41e6aee8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 7,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/close-after.png",
+          "sha256": "6a7897f0abeb6b4c4de305d687806833ffbe3216661028ccc52744c093a09b6e",
+          "bytes": 126447
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/close-before.png",
+          "sha256": "6a7897f0abeb6b4c4de305d687806833ffbe3216661028ccc52744c093a09b6e",
+          "bytes": 126447
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/close-during.png",
+          "sha256": "6a7897f0abeb6b4c4de305d687806833ffbe3216661028ccc52744c093a09b6e",
+          "bytes": 126447
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6dmma-y3cj7-1/measure.json",
+          "sha256": "31d1752dac8008a3f1765676879e412ed0026288980df896afb0ab44a803aeb5",
+          "bytes": 20662
+        }
+      ]
+    },
+    {
+      "runId": "mxg6eae5-s7zfk-1",
+      "at": "2026-12-09T13:40:37.483Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxevzwh3-asrvls"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7024,
+      "commandSha256": "76bcb8614e0160db8e3aaf8ef466ca7c1cd357556a2f09e2cde810018210a504",
+      "testHash": "2ec0770a6b3548b89089e18a2263c376c1f4e746c264a3dd3203561a6cd00114",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "4b3bf9f52c4f09a22ec5640f537b570e66c5ce03a08ff4c2f4fc392e41e6aee8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "88ea930652c9ae7580019894f1874c84fcc81baa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/close-after.png",
+          "sha256": "51d92e84e6a847bd658c40430cf386a57e2aca18c466a2bf8ecf5c29e3920450",
+          "bytes": 126450
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/close-before.png",
+          "sha256": "6a7897f0abeb6b4c4de305d687806833ffbe3216661028ccc52744c093a09b6e",
+          "bytes": 126447
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/close-during.png",
+          "sha256": "51d92e84e6a847bd658c40430cf386a57e2aca18c466a2bf8ecf5c29e3920450",
+          "bytes": 126450
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6eae5-s7zfk-1/measure.json",
+          "sha256": "d2bf56a080afae22cf4f347fbcf89770570f756e7e7622d3e2cd85752872b4d9",
+          "bytes": 20664
+        }
+      ]
+    },
+    {
+      "runId": "mxg6gtks-4nqle-1",
+      "at": "2026-12-09T13:42:40.750Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxevzwh3-asrvls"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12132,
+      "commandSha256": "76bcb8614e0160db8e3aaf8ef466ca7c1cd357556a2f09e2cde810018210a504",
+      "testHash": "2ec0770a6b3548b89089e18a2263c376c1f4e746c264a3dd3203561a6cd00114",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "3dd3f2958fd68a7c0ed781c80effe6e08c37d3642ae44529da843467c35c40ec"
+        }
+      ],
+      "cwd": "/tmp/old-close",
+      "cwdRelative": "../../../tmp/old-close",
+      "head": "4c668264282ee910e96ae11b5f366e50a4f81204",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/stdout.log",
+      "stderr": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/stderr.log",
+      "summary": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 3,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 7,
+          "pass": false,
+          "reason": "3 is not >= 7"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/close-after.png",
+          "sha256": "9d46eaab1586eaf6c837106b53fb1a6255c113ccbae259fee4dcd343a2cc48ee",
+          "bytes": 126552
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/close-before.png",
+          "sha256": "6ec96e3056b8e62144f47427ad6efb2c023e5849a5a67fe85ecf9001a4860de2",
+          "bytes": 131816
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/close-during.png",
+          "sha256": "9d46eaab1586eaf6c837106b53fb1a6255c113ccbae259fee4dcd343a2cc48ee",
+          "bytes": 126552
+        },
+        {
+          "path": "docs/cases/runs/zakrytie-zadachi-ne-sdvigaet-stroki-paneli-ac-1/mxg6gtks-4nqle-1/measure.json",
+          "sha256": "fc2fa63f67333577b752bc592da4e2221c46e00e0f4c3d401190cf50a82bd648",
+          "bytes": 19572
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T13:42:40.760Z",
+    "runId": "mxg6gtks-4nqle-1",
+    "exitCode": 1,
+    "control": "forced-failure",
+    "command": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-close",
+    "head": "4c668264282ee910e96ae11b5f366e50a4f81204",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxevzwh3-asrvls"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-09T13:40:37.490Z",
+    "command": "node docs/cases/drivers/pv-task-close-row-stability.mjs",
+    "exitCode": 0,
+    "runId": "mxg6eae5-s7zfk-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxevzwh3-asrvls"
+    },
+    "cwd": "/tmp/old-close",
+    "cwdRelative": "../../../tmp/old-close"
+  }
+}

@@ -91,7 +91,8 @@ test('the board close with a result and evidence still works', async () => {
     patch: { status: 'review', result: { summary: 'shipped', evidence: ['node --test'] } },
   })
   assert.equal(reviewed.ok, true, JSON.stringify(reviewed))
-  const closed = board.close(cwd, { id: created.id, chatId: 'chat-1', parentSessionId: 'root', result: { summary: 'shipped', evidence: ['node --test'] } })
+  // The row covers REQ-1, so the close carries the run a requirement task now needs.
+  const closed = board.close(cwd, { id: created.id, chatId: 'chat-1', parentSessionId: 'root', result: { summary: 'shipped', evidence: ['node --test'], runs: [{ caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1'] }] } })
   assert.equal(closed.ok, true, JSON.stringify(closed))
   assert.equal(closed.task.status, 'done')
 })

@@ -252,7 +252,7 @@ check('the neighbour row is hoverable and clickable mid-request', report.samples
 check('the nav stays usable mid-request', report.samples?.midNav?.disabled !== true, JSON.stringify(report.samples?.midNav))
 check('the console and page have no errors', (report.consoleErrors ?? []).length === 0 && (report.pageErrors ?? []).length === 0, JSON.stringify({ console: report.consoleErrors, page: report.pageErrors }))
 const failed = results.filter((entry) => entry.pass !== true)
-const summary = { metrics: { checks: results.length, pass: results.length - failed.length, fail: failed.length }, coveredCriterionIds: [], results: results.map(({ name, pass, detail }) => ({ name, pass, detail })) }
+const summary = { metrics: { checks: results.length, pass: results.length - failed.length, fail: failed.length }, coveredCriterionIds: ['AC-1'], results: results.map(({ name, pass, detail }) => ({ name, pass, detail })) }
 if (process.env.CASE_SUMMARY !== undefined && process.env.CASE_SUMMARY !== '') {
   mkdirSync(join(process.env.CASE_SUMMARY, '..'), { recursive: true })
   writeFileSync(process.env.CASE_SUMMARY, JSON.stringify(summary))

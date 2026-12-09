@@ -2,10 +2,10 @@
 id: TASK-998
 kind: task
 title: "Перемерить кейс статичного окна"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-09T11:27:29.850Z
-updatedAt: 2026-12-09T11:28:52.061Z
+updatedAt: 2026-12-09T13:32:54.290Z
 acceptance:
   - text: "case_run кейса smena-statusa-ne-perechityvaet-proekcii-izmer на текущем дереве (client.js d3611912…): успешный прогон, кейс verified."
     done: false

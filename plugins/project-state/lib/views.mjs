@@ -349,7 +349,8 @@ export function countersProjection(index) {
     if (status !== 'done' && status !== 'cancelled') unfinished += 1
   }
   const reqs = Array.isArray(index?.reqs) ? index.reqs : []
-  const byStatus = (status) => reqs.filter((req) => String(req?.status ?? '') === status).length
+  // THE SAME DICTIONARY AS THE PLAN: the legacy stored status `planned` reads as `unverified`.
+  const byStatus = (status) => reqs.filter((req) => requirementStatusOf(req) === status).length
   const debt = index !== null && typeof index === 'object' && index.debt !== null && typeof index.debt === 'object' && Number.isInteger(index.debt.count)
     ? { count: index.debt.count, oldest: oldestDebtCreatedAt(index.debt.items) }
     : null
@@ -660,6 +661,14 @@ const idCell = (ids) => (ids.length === 0 ? '—' : ids.length <= 4 ? ids.join('
  */
 function planSections(initiatives, model = { tasks: [] }, cases = []) {
   const tasks = new Map((Array.isArray(model.tasks) ? model.tasks : []).map((task) => [task.id, task]))
+  // THE TRACE NAMES THE BOARD ROW, THE JOURNAL NAMES ITSELF. A trace link carries the board id
+  // (task-mx…), while the journal model is keyed by TASK-NNN and carries the board id in its
+  // frontmatter. Resolve either spelling, so a closed or open row is not lost on the way to plan.md.
+  const tasksByBoard = new Map()
+  for (const task of Array.isArray(model.tasks) ? model.tasks : []) {
+    if (typeof task?.boardId === 'string' && task.boardId !== '') tasksByBoard.set(task.boardId, task)
+  }
+  const taskOf = (id) => tasks.get(id) ?? tasksByBoard.get(id)
   // THE CASE LIBRARY IS PART OF THE PLAN'S INPUT. A requirement is counted as confirmed only while
   // the cases that prove it still stand. A case record names the STATE REQ (REQ-…) while the plan
   // row names the ANALYSIS requirement (R1…), so the bridge is the REQ's `analysisRef`.
@@ -724,7 +733,9 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
       && typeof requirement.capability === 'string' && requirement.capability.trim() !== ''
       && (proof.get(requirement.id).failed.length === 0 || proof.get(requirement.id).standing))
     const confirmedIds = new Set(confirmed.map((requirement) => requirement.id))
-    const remaining = requirements.filter((requirement) => !confirmedIds.has(requirement.id))
+    // "REMAINING" IS WORK, NOT A WAIT. A deferred requirement waits for its date and is not owed
+    // now; the plan's remaining group has always excluded it, and this derived list must agree.
+    const remaining = requirements.filter((requirement) => !confirmedIds.has(requirement.id) && requirementStatusOf(requirement) !== 'deferred')
     const returned = requirements.filter((requirement) => !confirmedIds.has(requirement.id) && CONFIRMED_REQUIREMENT_STATUSES.has(String(requirement.status)))
     const provenWithoutCapability = requirements.filter((requirement) => String(requirement.status) === 'proven'
       && (typeof requirement.capability !== 'string' || requirement.capability.trim() === ''))
@@ -744,14 +755,18 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
     }
     // Only tasks the journal still has are actionable; a trace link to a task that no longer
     // exists is a stale link in the analysis record, not open work on the board.
-    const openTasks = [...traced]
-      .sort()
-      .map((id) => tasks.get(id))
+    // One task can be named by two spellings in different trace rows; the journal row is one.
+    const openTasks = [...new Set([...traced]
+      .map((id) => taskOf(id))
       .filter((task) => task !== undefined && !CLOSED_TASK_STATUSES.has(String(task.status)))
+      .map((task) => task.id))]
+      .sort()
+      .map((id) => taskOf(id))
     const openIds = new Set(openTasks.map((task) => task.id))
     const tasksByRequirement = new Map()
     for (const [requirementId, ids] of tracedByRequirement) {
-      const open = [...ids].filter((id) => openIds.has(id)).sort()
+      // The trace id is a board id; the plan row and the panel name the journal id.
+      const open = [...new Set([...ids].map(taskOf).filter((task) => task !== undefined && openIds.has(task.id)).map((task) => task.id))].sort()
       if (open.length > 0) tasksByRequirement.set(requirementId, open)
     }
     return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks, proof, tasksByRequirement }

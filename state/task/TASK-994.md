@@ -2,10 +2,10 @@
 id: TASK-994
 kind: task
 title: "Перемерить устаревшие кейсы EX/W"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-09T11:09:17.604Z
-updatedAt: 2026-12-09T11:13:24.816Z
+updatedAt: 2026-12-09T13:33:07.983Z
 acceptance:
   - text: "Каждый из устаревших кейсов (EX-1..4, W-1..3) прогнан на текущем дереве и получил вердикт: verified, failing с выводом, или названа причина, почему прогнать нельзя."
     done: false

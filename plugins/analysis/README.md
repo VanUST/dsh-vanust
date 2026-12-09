@@ -150,6 +150,13 @@ A refused gate writes no task row and starts no child:
   architecture impact with no component.
 - `analysis_stale` — an unresolved impact, a hand-edited fingerprint, or a record that was
   `ready` but no longer checks.
+- `requirement_task_limit` — a named requirement already carries more than ten tasks in the
+  record's trace (`requirements[].trace[].tasks`; the board is never the counter). One
+  requirement collecting every task is a shelf, not a capability, so the refusal names the
+  requirement, the count, the limit and the three exits: a new requirement (capability and
+  `newRequirementWhy`), a narrower requirement, or the owner's waiver. Ten traced tasks pass.
+  The owner's `waiver {reason, by: "human"}` on the gate lifts the refusal for that one
+  delegation; a malformed waiver is refused with `waiver_required`. Nothing is written.
 
 The record is the trace store: there is no `analysisId`/`requirementIds` column in the
 taskboard and no second design store.

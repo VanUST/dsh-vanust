@@ -2,10 +2,10 @@
 id: TASK-997
 kind: task
 title: "Перемерить кейсы EX-4 после строки мутации"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-09T11:26:26.107Z
-updatedAt: 2026-12-09T11:27:34.379Z
+updatedAt: 2026-12-09T13:32:59.536Z
 acceptance:
   - text: "Оба кейса EX-4 прогнаны на текущем дереве через case_run: успешные прогоны записаны, кейсы verified."
     done: false

@@ -2,10 +2,10 @@
 id: TASK-995
 kind: task
 title: "Обновить 16 кейсов под действующие контракты"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-09T11:13:20.970Z
-updatedAt: 2026-12-09T11:26:31.705Z
+updatedAt: 2026-12-09T13:33:04.233Z
 acceptance:
   - text: "Для каждого из 16 красных кейсов (EX-1, EX-2, EX-4 ×2, W-2 b18 ×3, b17 ×3, W-3 6) ожидание сверено с действующим контрактом (docs/ARCHITECTURE.md, docs/analysis, поведение службы), а не с кодом; кейс и драйвер приведены к контракту."
     done: false

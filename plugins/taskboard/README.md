@@ -115,6 +115,7 @@ and the human's panel reach the same service. Every refusal is a value with a na
 | `use_resume` | any move out of `paused` through an ordinary update |
 | `needs_review` | `task_close` on a task that is not in review |
 | `needs_result` | also `task_close` on a task whose result has no summary — the child settling is not an acceptance |
+| `needs_run` | `task_close` on a task that names `reqIds` and carries no `resultRuns` — a requirement closes on a measured run, not on a summary; nothing is written |
 | `req_required` | `task_create` with the project-state core mounted and no basis: no `reqId`/`reqIds`, no `chore: true` with a non-empty `choreReason`, and no new requirement with `capability`/`newRequirementWhy`; the refusal names the three exits and the task is not written |
 | `initial_status` | `task_create` with any status other than `open` (or `blocked` with its reason); a task is born open |
 | `needs_revision` | a command-path write without the `expectedRevision` it read |
@@ -140,6 +141,11 @@ fields may ride the close itself (`resultSummary`, `resultEvidence`, ...), and t
 what is missing**: an existing summary or evidence list is never rewritten. `task_close` and
 `task_cancel` accept `ids` and perform a batch in one ledger write, returning a per-task result;
 a batch is partial by design and is never reported as a whole-batch success when one row failed.
+
+**A task that covers a requirement closes only with a run.** A row that names `reqIds` is
+refused with `needs_run` when the close carries no `resultRuns`, and the refusal names the
+requirements and the missing references; the row, its revision and the file stay as they were. A
+task with no requirement (a chore, an L0 row) closes as before.
 
 **A close carries the RUNS it accepted, and the Analysis Record writes the evidence.** The
 public close surface has one additive field, `resultRuns` (per task: `results[].runs`): an array of

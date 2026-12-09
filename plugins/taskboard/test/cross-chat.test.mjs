@@ -72,6 +72,9 @@ function harness(dir, core) {
 }
 
 const create = (service, dir, title) => service.create(dir, { human: HUMAN, title, reqId: 'REQ-X', chatId: 'chat-other', role: 'BACKEND', preset: 'backend' })
+// A row with reqIds closes only with a run (closeOne's needs_run gate). The run is a reference:
+// this harness has no Analysis Record, so the board records it and asks no record to admit it.
+const RUN = [{ caseId: 'CASE-X', runId: 'RUN-X', coveredCriterionIds: ['AC-1'] }]
 const review = (service, dir, id) => service.update(dir, {
   id,
   expectedRevision: service.get(dir, id).revision,
@@ -100,7 +103,7 @@ test('the root closes and edits a foreign task with the explicit workspace scope
   assert.equal(edited.ok, true, JSON.stringify(edited))
   assert.equal(edited.task?.title, 'Edited by the root')
   review(service, dir, foreign.id)
-  const closed = await tool(tools, 'task_close', { id: foreign.id, scope: 'workspace' }, root)
+  const closed = await tool(tools, 'task_close', { id: foreign.id, scope: 'workspace', resultRuns: RUN }, root)
   assert.equal(closed.ok, true, JSON.stringify(closed))
   assert.equal(closed.task?.status, 'done')
   const mirrored = [...rows.values()].map((row) => row.frontmatter.status)
@@ -130,7 +133,7 @@ test('a closed foreign task is not restored as open; its open sibling is', async
   const closed = create(first.service, dir, 'Foreign closed')
   const open = create(first.service, dir, 'Foreign open')
   review(first.service, dir, closed.id)
-  const outcome = await tool(first.tools, 'task_close', { id: closed.id, scope: 'workspace' }, first.root)
+  const outcome = await tool(first.tools, 'task_close', { id: closed.id, scope: 'workspace', resultRuns: RUN }, first.root)
   assert.equal(outcome.ok, true, JSON.stringify(outcome))
   // A LOST BOARD: a second workspace has no board rows, only the project journal above.
   const empty = mkdtempSync(join(tmpdir(), 'taskboard-cross-chat-lost-'))

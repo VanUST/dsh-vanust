@@ -125,6 +125,12 @@ export const CHANGE_CLASSES = ['L0', 'L1', 'L2']
 export const REQUIREMENT_KINDS = ['BR', 'FR', 'NFR']
 /** The one threshold of the evidence debt: the delegation gate reads it from `debt()`. */
 export const DEBT_THRESHOLD = 10
+/**
+ * How many traced tasks one requirement may carry before it is a shelf, not a capability
+ * (OV-5): the delegation gate refuses a NEW task above this number, so new statements do not
+ * sink into one abstract requirement. The count comes from the record's trace.
+ */
+export const REQUIREMENT_TASK_LIMIT = 10
 export const REQUIREMENT_STATUSES = ['unverified', 'planned', 'proven', 'violated', 'deferred', 'withdrawn', 'superseded', 'rejected']
 /** ONE NUMBER: how long a planned requirement may stay motionless before auto-archive. */
 export const REQUIREMENT_ARCHIVE_DAYS = 30
@@ -140,6 +146,18 @@ export const DEFERRAL_DAYS = 14
 const OPEN_REQUIREMENT_STATUSES = new Set(['unverified', 'planned'])
 /** Statuses that end a requirement's obligation; they are not work and not debt. */
 const CLOSED_REQUIREMENT_STATUSES = new Set(['deferred', 'withdrawn', 'superseded', 'rejected'])
+
+/**
+ * The trace status that matches a requirement status. The two vocabularies overlap only partly:
+ * the trace has no unverified/violated, and the requirement has no in_progress. A proven,
+ * deferred or rejected requirement keeps its name; every other open status reads `planned`, and a
+ * closed record that the trace cannot spell (withdrawn/superseded) reads `rejected`.
+ */
+export function traceStatusForRequirement(status) {
+  if (status === 'proven' || status === 'deferred' || status === 'rejected') return status
+  if (CLOSED_REQUIREMENT_STATUSES.has(status)) return 'rejected'
+  return 'planned'
+}
 /** Case statuses that may still give evidence; every other status is retired or quarantined. */
 const ACTIVE_CASE_STATUSES = new Set(['active', 'verified'])
 const EVIDENCE_KEYS = ['build', 'caseId', 'coveredCriterionIds', 'exitCode', 'finishedAt', 'runId']
@@ -1450,13 +1468,19 @@ export function checkRecord(record, context = {}) {
     if (requirement.status === 'superseded' && asString(requirement.by) === '') {
       addFinding(findings, 'superseded_without_replacement', 'error', `${path}.by`, `requirement "${requirement.id}" is superseded without naming the replacing requirement`)
     }
+    const rows = record.trace.filter((row) => row.requirementId === requirement.id)
     if (requirement.status === 'proven') {
-      const rows = record.trace.filter((row) => row.requirementId === requirement.id)
       if (!rows.some((row) => row.status === 'proven')) addFinding(findings, 'proven_without_trace', 'error', path, `requirement "${requirement.id}" is proven but no trace row proves it`)
       for (const row of rows.filter((entry) => entry.status === 'proven')) {
         if (!row.tasks.some((task) => task.evidence.length > 0)) {
           addFinding(findings, 'proven_without_evidence', 'error', path, `requirement "${requirement.id}" is proven without task evidence`)
         }
+      }
+    } else {
+      // A ROW THAT STILL CLAIMS PROVEN CONTRADICTS THE REQUIREMENT. The write path now updates the
+      // row in the same revision; a hand edit that skips it is named here instead of standing.
+      for (const row of rows.filter((entry) => entry.status === 'proven')) {
+        addFinding(findings, 'trace_claims_proof', 'error', `trace.${requirement.id}`, `requirement "${requirement.id}" is ${requirement.status} but its trace row still claims proven`)
       }
     }
   }
@@ -2194,6 +2218,19 @@ export function createService(config = {}, logger = undefined) {
         delete requirement.build
         delete requirement.provenAt
       }
+    }
+    // ONE STATUS FOR THE REQUIREMENT AND ITS TRACE ROW (PR-1). The record and the trace are two
+    // halves of the same answer; a status change that leaves the row saying `proven` keeps a proof
+    // that no longer stands. A terminal requirement decides the row; an open one leaves the
+    // trace-only `in_progress` alone.
+    const requirementById = new Map(next.requirements.map((requirement) => [requirement.id, requirement]))
+    for (const row of next.trace) {
+      const requirement = requirementById.get(row.requirementId)
+      if (requirement === undefined) continue
+      const wanted = traceStatusForRequirement(requirement.status)
+      if (wanted === 'planned' && row.status === 'in_progress') continue
+      row.status = wanted
+      if (wanted === 'deferred' && asString(row.reason) === '' && asString(requirement.reason) !== '') row.reason = asString(requirement.reason)
     }
     for (const change of changes) {
       if (change.kind !== 'removed') continue
@@ -3312,6 +3349,44 @@ export function createService(config = {}, logger = undefined) {
     })
     if (unavailable.length > 0) {
       return { ok: false, code: 'analysis_required', rev: record.rev, message: `requirement ${unavailable.join(', ')} is closed by a recorded decision in "${normalized}"; reopen it with analysis_upsert before delegating implementation` }
+    }
+    // A REQUIREMENT WITH MORE THAN TEN TRACED TASKS IS A SHELF, NOT A REQUIREMENT (OV-5). New
+    // work attaches to a requirement whose capability it implements; one requirement collecting
+    // every task is the abstraction the owner cannot see. The count is the record's own trace,
+    // never the board: the board knows lifecycle rows and not which requirement they serve. The
+    // refusal comes before any write, so no task row and no trace entry exist for it.
+    const traced = new Map()
+    for (const row of record.trace) {
+      if (!requirementIds.includes(row.requirementId)) continue
+      const tasks = Array.isArray(row.tasks) ? row.tasks : []
+      for (const task of tasks) {
+        const id = asString(task?.taskId)
+        if (id === '') continue
+        if (!traced.has(row.requirementId)) traced.set(row.requirementId, new Set())
+        traced.get(row.requirementId).add(id)
+      }
+    }
+    const overloaded = requirementIds
+      .map((id) => ({ id, tasks: traced.has(id) ? traced.get(id).size : 0 }))
+      .filter((entry) => entry.tasks > REQUIREMENT_TASK_LIMIT)
+    if (overloaded.length > 0) {
+      const named = overloaded.map((entry) => '"' + entry.id + '" (' + entry.tasks + ' traced tasks)').join(', ')
+      const waiver = input.waiver
+      if (waiver !== undefined) {
+        const reason = waiver !== null && typeof waiver === 'object' ? asString(waiver.reason) : ''
+        const by = waiver !== null && typeof waiver === 'object' ? asString(waiver.by).toLowerCase() : ''
+        if (reason === '' || by !== 'human') {
+          return { ok: false, code: 'waiver_required', rev: record.rev, requirements: overloaded, message: `requirement_task_limit is waived only with waiver {reason, by: "human"}; both fields are required and only the owner can waive, so no task was created` }
+        }
+      } else {
+        return {
+          ok: false,
+          code: 'requirement_task_limit',
+          rev: record.rev,
+          requirements: overloaded,
+          message: `requirement_task_limit: ${named} is over the limit of ${REQUIREMENT_TASK_LIMIT} traced tasks in "${normalized}", so a new task is not attached to it. Three exits: add a new requirement for this work (capability and newRequirementWhy through analysis_upsert), attach the task to a narrower requirement whose capability it implements, or ask the owner to waive this one delegation with waiver {reason, by: "human"}. No task was created and no child was started.`,
+        }
+      }
     }
     if (input.architectureImpact === true && record.architecture.components.length === 0) {
       return { ok: false, code: 'analysis_required', rev: record.rev, message: `architectureImpact was declared but "${normalized}" names no component` }

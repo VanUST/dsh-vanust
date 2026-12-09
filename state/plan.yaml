@@ -1,22 +1,46 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 4
-initiativesListed: 4
+initiativesWithOpenWork: 8
+initiativesListed: 8
 provenWithoutCapability: 0
 provenWithoutCapabilityListed: 0
 work:
+  - id: "architect-prompt"
+    title: "ARCHITECT-PROMPT: блок Design and review в пресете архитект…"
+    stage: "ready"
+    confirmed: 0
+    requirements: 1
+    openTasks: []
   - id: "harness-child-wait"
     title: "Ожидание делегированной задачи без опроса доски"
     stage: "ready"
     confirmed: 0
     requirements: 1
     openTasks: []
+  - id: "manual-control"
+    title: "MANUAL-CONTROL: владелец сам создаёт, правит и удаляет треб…"
+    stage: "ready"
+    confirmed: 0
+    requirements: 4
+    openTasks: []
+  - id: "owner-voice"
+    title: "OWNER-VOICE: каждое высказывание владельца — своё требование"
+    stage: "ready"
+    confirmed: 2
+    requirements: 5
+    openTasks: []
   - id: "panel-performance"
     title: "Панель состояния: первая отрисовка не растёт с длиной истор…"
     stage: "ready"
     confirmed: 0
     requirements: 1
+    openTasks: []
+  - id: "plan-truth"
+    title: "PLAN-TRUTH: одни и те же состояния требований в плане, счёт…"
+    stage: "ready"
+    confirmed: 0
+    requirements: 2
     openTasks: []
   - id: "state-hygiene"
     title: "Чистка журнала проекта: закрытая история не выглядит открыт…"
