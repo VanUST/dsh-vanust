@@ -4,7 +4,7 @@
   "title": "Один прогон EX-2 покрывает оракул в брифе и отказ без цели",
   "requirement": "EX-2: бриф задачи выдаёт исполняемый оракул до кода, и исполнитель не получает задачу без измеримой цели.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -22,7 +22,7 @@
   "surfaceFiles": [
     {
       "path": "plugins/orchestrator/orchestrator.mjs",
-      "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+      "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
     }
   ],
   "linkedTaskId": "task-mx80ihq0-l3ageo",
@@ -47,9 +47,9 @@
       "threshold": 0
     }
   ],
-  "revision": 7,
+  "revision": 9,
   "createdAt": "2026-12-03T20:37:51.636Z",
-  "updatedAt": "2026-12-06T16:05:46.807Z",
+  "updatedAt": "2026-12-09T11:18:14.893Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -115,6 +115,20 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:09:38.845Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:18:14.893Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -352,6 +366,128 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg109ya-f1ude-1",
+      "at": "2026-12-09T11:09:38.842Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 261,
+      "commandSha256": "8a858c1333105cc44d8def4d9bb9c1240af902464157df866655d1ad467f0e04",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mxg109ya-f1ude-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mxg109ya-f1ude-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mxg109ya-f1ude-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 12,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1bc4s-p28xe-1",
+      "at": "2026-12-09T11:18:14.891Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 271,
+      "commandSha256": "8a858c1333105cc44d8def4d9bb9c1240af902464157df866655d1ad467f0e04",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mxg1bc4s-p28xe-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mxg1bc4s-p28xe-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-2-pokryvaet-orakul-v-brife-i-otkaz-bez-tseli/mxg1bc4s-p28xe-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -372,30 +508,23 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-04T08:52:51.207Z",
+    "at": "2026-12-09T11:18:14.893Z",
     "command": "node docs/cases/drivers/v1-run.mjs EX-2",
     "exitCode": 0,
-    "runId": "mx8qx3od-si3k3-1",
+    "runId": "mxg1bc4s-p28xe-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "accept-task-p1c",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx80ihq0-l3ageo"
     },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
   "coveredCriterionIds": [
     "AC-1",
     "AC-2",
     "AC-3"
-  ],
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.807Z",
-    "changedFiles": [
-      "plugins/orchestrator/orchestrator.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/orchestrator/orchestrator.mjs"
-  }
+  ]
 }

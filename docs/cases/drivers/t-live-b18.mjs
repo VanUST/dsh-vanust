@@ -11,13 +11,14 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createService } from '../../../plugins/analysis/store.mjs'
+import { runVerdictOf } from '../../../plugins/test-cases/lib/acceptance.mjs'
 
 const results = []
 function check(name, ok, detail) {
   results.push({ name, passed: !!ok, detail: String(detail ?? '') })
 }
 const hash = (text) => createHash('sha256').update(text).digest('hex')
-const service = () => createService({}, { warn() {}, info() {} })
+const service = () => createService({ independence: (cwd, input) => runVerdictOf(cwd, input) }, { warn() {}, info() {} })
 const runRef = (runId) => ({ caseId: 'CASE-1', runId, coveredCriterionIds: ['AC-1'] })
 
 async function workspace({ record = true } = {}) {
@@ -28,15 +29,23 @@ async function workspace({ record = true } = {}) {
   const code = 'export const a = 1\n'
   const testCode = 'test\n'
   writeFileSync(join(cwd, 'src', 'a.js'), code)
+  const ownerText = '## R\n\nThe owner wants the requirement.\n'
   writeFileSync(join(cwd, 'test.mjs'), testCode)
+  writeFileSync(join(cwd, 'docs', 'OWNER-BRIEF.md'), ownerText)
   writeFileSync(join(cwd, 'docs', 'cases', 'CASE-1.json'), JSON.stringify({
-    id: 'CASE-1', status: 'verified', automated: true, testPath: 'test.mjs', testHash: hash(testCode),
-    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', redFirst: { control: 'x' },
-    runs: [{ runId: 'RUN-1', mode: 'green', passed: true, exitCode: 0 }, { runId: 'RUN-2', mode: 'green', passed: true, exitCode: 0 }],
+    id: 'CASE-1', status: 'verified', automated: true, purpose: 'acceptance', testPath: 'test.mjs', runCommand: 'node test.mjs', testHash: hash(testCode),
+    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', coveredCriterionIds: ['AC-1'],
+    linkedTaskId: 'TASK-1', authorPreset: 'tester', authorRole: 'tester',
+    lastVerified: { source: 'runner', runId: 'RUN-1', at: '2026-12-03T10:00:00.000Z', runBy: { preset: 'tester', sessionId: 's', taskId: 'TASK-1' } },
+    failsWhen: 'the refactor keeps a stale proof', trigger: 'a refactor close', oracle: 'the refactor contract', realism: 'the analysis store and the case library',
+    revision: 1, createdAt: '2026-12-03T10:00:00.000Z', updatedAt: '2026-12-03T10:00:00.000Z',
+    redFirst: { source: 'wrong-product', runId: 'RUN-0', exitCode: 1, cwd: '/tmp/wrong-product-fixture', head: 'wrong-head' },
+    runs: [{ runId: 'RUN-1', mode: 'green', passed: true, exitCode: 0, runBy: { preset: 'tester', sessionId: 's', taskId: 'TASK-1' } }, { runId: 'RUN-2', mode: 'green', passed: true, exitCode: 0, runBy: { preset: 'tester', sessionId: 's', taskId: 'TASK-1' } }],
   }) + '\n')
   for (const runId of ['RUN-1', 'RUN-2']) {
     writeFileSync(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', runId, 'run.json'), JSON.stringify({
       runId, at: '2026-12-03T10:00:00.000Z', mode: 'green', exitCode: 0, passed: true,
+      runBy: { preset: 'tester', sessionId: 's', taskId: 'TASK-1' }, commandSha256: hash('node test.mjs'),
       testHash: hash(testCode), surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }],
     }) + '\n')
   }
@@ -48,13 +57,13 @@ async function workspace({ record = true } = {}) {
       process: { current: [{ id: 'P-1', name: 'w', actors: ['root'] }], target: [] },
       architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 's', responsibility: 'w', owner: 'BACKEND', owns: [], dependsOn: [] }] },
       invariants: [{ id: 'I-1', text: 'one' }],
-      requirements: [{ id: 'FR1', kind: 'FR', text: 'A requirement.', acceptance: ['one'], criteria: [{ id: 'AC-1', text: 'one' }], capability: 'The owner can use it.', status: 'unverified' }],
+      requirements: [{ id: 'FR1', kind: 'FR', text: 'A requirement.', acceptance: ['one'], criteria: [{ id: 'AC-1', text: 'one' }], capability: 'The owner can use it.', status: 'unverified', source: { by: 'owner', quote: 'The owner wants the requirement.', kind: 'document', document: { path: 'docs/OWNER-BRIEF.md', sha256: hash(ownerText), section: '## R' } } }],
       trace: [{ requirementId: 'FR1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [{ taskId: 'TASK-1', evidence: [] }] }],
       sizing: { class: 'L1', reasons: ['one'] }, status: 'ready',
     },
   })
   if (record) {
-    const before = service().recordEvidence(cwd, { taskId: 'TASK-1', runs: [runRef('RUN-1')] })
+    const before = service().recordEvidence(cwd, { taskId: 'TASK-1', implementerPreset: 'backend', runs: [runRef('RUN-1')] })
     check('the before run is recorded', before?.ok === true, JSON.stringify(before))
   }
   return { cwd, rev: service().read(cwd, { initiative: 'refactor' }).record.rev }

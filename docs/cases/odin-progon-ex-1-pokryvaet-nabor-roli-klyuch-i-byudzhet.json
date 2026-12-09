@@ -4,7 +4,7 @@
   "title": "Один прогон EX-1 покрывает набор роли, ключ и бюджет",
   "requirement": "EX-1: каждая роль получает набор инструментов по своей работе, инструмент без ключа доступа не монтируется, а бюджет промпта не растёт.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -22,7 +22,7 @@
   "surfaceFiles": [
     {
       "path": "plugins/orchestrator/role-tools.mjs",
-      "sha256": "738b9dc6f048b9d46cf36997dd9027711b8b9adf15a2e8311c4cde25c6544e34"
+      "sha256": "4f065039d6333a0889e8af725922be1d4662705d45ec2f9ae6895dcd7d91dd78"
     },
     {
       "path": "scripts/audit-preset-composition.mjs",
@@ -51,9 +51,9 @@
       "threshold": 0
     }
   ],
-  "revision": 7,
+  "revision": 9,
   "createdAt": "2026-12-03T20:37:51.365Z",
-  "updatedAt": "2026-12-06T16:05:46.802Z",
+  "updatedAt": "2026-12-09T11:18:11.554Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -119,6 +119,20 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:09:36.325Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:18:11.554Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -372,6 +386,136 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg107w3-y627n-1",
+      "at": "2026-12-09T11:09:36.322Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 396,
+      "commandSha256": "1fc7e902fdb3c85c5d6a7d1f513b4d8732b61b1480d6a0ba54209d41e355abc8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/role-tools.mjs",
+          "sha256": "4f065039d6333a0889e8af725922be1d4662705d45ec2f9ae6895dcd7d91dd78"
+        },
+        {
+          "path": "scripts/audit-preset-composition.mjs",
+          "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mxg107w3-y627n-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mxg107w3-y627n-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mxg107w3-y627n-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 10,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1b9gd-os1yj-1",
+      "at": "2026-12-09T11:18:11.553Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 398,
+      "commandSha256": "1fc7e902fdb3c85c5d6a7d1f513b4d8732b61b1480d6a0ba54209d41e355abc8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator/role-tools.mjs",
+          "sha256": "4f065039d6333a0889e8af725922be1d4662705d45ec2f9ae6895dcd7d91dd78"
+        },
+        {
+          "path": "scripts/audit-preset-composition.mjs",
+          "sha256": "3d9d2e83903d7b55abe0de35147fd0caebe277fef7b4bb3d5ed01cc0d090e90c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mxg1b9gd-os1yj-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mxg1b9gd-os1yj-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-1-pokryvaet-nabor-roli-klyuch-i-byudzhet/mxg1b9gd-os1yj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -392,30 +536,23 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-04T08:52:44.259Z",
+    "at": "2026-12-09T11:18:11.554Z",
     "command": "node docs/cases/drivers/v1-run.mjs EX-1",
     "exitCode": 0,
-    "runId": "mx8qwy90-8h215-1",
+    "runId": "mxg1b9gd-os1yj-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "accept-task-p1b",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx80ihq0-l3ageo"
     },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
   "coveredCriterionIds": [
     "AC-1",
     "AC-2",
     "AC-3"
-  ],
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.802Z",
-    "changedFiles": [
-      "plugins/orchestrator/role-tools.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/orchestrator/role-tools.mjs"
-  }
+  ]
 }

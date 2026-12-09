@@ -30,7 +30,7 @@ const run = (args) => {
 
 // AC-1: the tool set follows the role's work, and a preset that lost a required tool is named.
 const backend = rt?.deriveRoleTools?.('backend', {}) ?? {}
-check('a role tool set is derived from its work', JSON.stringify(backend.tools) === JSON.stringify(['bash', 'edit', 'glob', 'grep', 'outline', 'read', 'write']) && backend.role === 'backend' && !backend.mounted.includes('web_search'), JSON.stringify(backend.tools))
+check('a role tool set is derived from its work', JSON.stringify(backend.tools) === JSON.stringify(['bash', 'edit', 'glob', 'grep', 'outline', 'read', 'task_close', 'write']) && backend.role === 'backend' && !backend.mounted.includes('web_search'), JSON.stringify(backend.tools))
 const full = rt?.checkPresetTools?.({ backend: { allow: (backend.tools ?? []).map((name) => ({ name })) } }) ?? null
 check('a preset with the required tools passes', Array.isArray(full) && full.length === 0, JSON.stringify(full))
 const lost = rt?.checkPresetTools?.({ backend: { allow: [{ name: 'read' }] } }) ?? null

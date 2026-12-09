@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "init-wave3",
-  "rev": 67,
+  "rev": 69,
   "status": "ready",
   "createdAt": "2026-12-02T18:19:32.447Z",
-  "updatedAt": "2026-12-05T20:05:35.532Z",
+  "updatedAt": "2026-12-09T11:13:16.700Z",
   "updatedBy": "agent",
   "title": "INIT-WAVE3: приоритет, полосы, смена требования, миграции и живой оракул",
   "human": {
@@ -315,13 +315,15 @@
       "id": "ARCH-CASE-2",
       "decision": "ARCH-CASE-1 дополняется: кейс может называть несколько критериев — в записи кейса появляется coveredCriterionIds, заполняемый из CASE_SUMMARY драйвера (где он уже есть), и admitCloseRuns берёт покрытие оттуда. criterionId остаётся первым/главным для обратной совместимости.",
       "rationale": "Правило доказательства требует один прогон, покрывающий ВСЕ критерии требования, а схема кейса позволяла назвать только один criterionId: доказательство было невыполнимо для любого требования с двумя и более критериями (W-2 — 4, W-3 — 3, EX-1…EX-4 — по 3). Драйверы уже отдают coveredCriterionIds в CASE_SUMMARY — поле некуда было записать.",
-      "alternatives": []
+      "alternatives": [],
+      "requirementIds": []
     },
     {
       "id": "ARCH-CASE-2-ALT",
       "decision": "Отклонено: складывать покрытие из нескольких кейсов. Это снимает требование «один прогон на все критерии» и ослабляет доказательство до суммы частичных прогонов — ровно то, что ARCH-EVIDENCE-1 запрещает.",
       "rationale": "Сумма частичных прогонов не доказывает связного поведения: каждая половина может быть истинна на своей версии кода.",
-      "alternatives": []
+      "alternatives": [],
+      "requirementIds": []
     },
     {
       "id": "ARCH-COVERAGE-1",
@@ -332,7 +334,8 @@
         "Собирать матрицу в панели или из принятых доказательств — отклонено: панель повторяет разрешение связей, а поздний неуспешный прогон исчезает за прежним доказательством.",
         "Загружать чужое хранилище или необязательную службу для отпечатка — отклонено: нарушает границу пакетов или теряет расчёт при штатной генерации вне харнесса.",
         "Поддерживать две ручные реализации расчёта — отклонено: одинаковые данные со временем могут дать разные отпечатки."
-      ]
+      ],
+      "requirementIds": []
     },
     {
       "id": "ARCH-SURFACE-1",
@@ -343,7 +346,8 @@
         "Внести store.mjs, lib/views.mjs, lib/coverage.mjs в §2 как компоненты — отклонено: объявляет реализацию контрактом и замораживает рефакторинг.",
         "Новое поле watchFiles — отклонено: миграция 34 записей сбрасывает их подтверждение и вводит новый термин без нужды.",
         "Оставить только файлы драйвера — отклонено: требование ревью не выполнено, правка store.mjs не помечает кейс устаревшим."
-      ]
+      ],
+      "requirementIds": []
     },
     {
       "id": "ARCH-LINKS-1",
@@ -356,7 +360,8 @@
         "Показывать только критерии связанного кейса — отклонено: общий кейс I-1/I-2 оставил бы I-2 непокрытым, хотя его критерии измерены.",
         "Связывать по любому совпадению id критерия — отклонено: AC-1 есть у десятков требований, кейс приписался бы всем.",
         "Отдельная секция проекции criteria — отклонено: панели пришлось бы соединять две таблицы; полей строки достаточно."
-      ]
+      ],
+      "requirementIds": []
     }
   ],
   "openQuestions": [],
@@ -487,6 +492,12 @@
           "taskId": "task-mx8uaxo4-e3kr90",
           "role": "TESTER",
           "at": "2026-12-04T10:27:51.127Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg14xyo-uqpp8x",
+          "role": "TESTER",
+          "at": "2026-12-09T11:13:16.700Z",
           "evidence": []
         }
       ]
@@ -754,6 +765,12 @@
           "role": "TESTER",
           "at": "2026-12-04T10:27:51.127Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxg14xyo-uqpp8x",
+          "role": "TESTER",
+          "at": "2026-12-09T11:13:16.700Z",
+          "evidence": []
         }
       ]
     },
@@ -961,6 +978,12 @@
           "role": "TESTER",
           "at": "2026-12-05T19:21:41.169Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxg14xyo-uqpp8x",
+          "role": "TESTER",
+          "at": "2026-12-09T11:13:16.700Z",
+          "evidence": []
         }
       ]
     },
@@ -1089,24 +1112,8 @@
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "295797bb375649322fb3deab359885d836fb3af047e8ab29b05e51310e6a275e",
+  "fingerprint": "a4439aaa3af67d81891ea7aa7ab8bb9162f237445b09575c5e64bc762e999bd7",
   "history": [
-    {
-      "revision": 18,
-      "at": "2026-12-03T19:39:27.819Z",
-      "editedBy": "agent",
-      "action": "evidence",
-      "status": "ready",
-      "summary": "evidence: dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mx7yk7cm-yyjho-1 -> W-3, izmenenie-poverkhnosti-do-zakrytiya-otkazyvaet-evidence-drif/mx7ykc6b-260tz-1 -> W-3, krasnyy-zhivoy-progon-perevodit-trebovanie-v-violated/mx7ykgde-38mdw-1 -> W-3"
-    },
-    {
-      "revision": 19,
-      "at": "2026-12-03T19:39:42.195Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mx7yl0tz-8tr2oj -> W-2"
-    },
     {
       "revision": 20,
       "at": "2026-12-03T19:40:59.773Z",
@@ -1490,6 +1497,22 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxaudvq2-ylbnkd -> W-4"
+    },
+    {
+      "revision": 68,
+      "at": "2026-12-09T11:13:08.104Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "accepted a hand edit"
+    },
+    {
+      "revision": 69,
+      "at": "2026-12-09T11:13:16.700Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg14xyo-uqpp8x -> W-1, W-2, W-3"
     }
   ]
 }

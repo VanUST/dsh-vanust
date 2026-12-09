@@ -4,7 +4,7 @@
   "title": "Переспецификация не записывается как рефакторинг",
   "requirement": "B18 AC-2: переспецификация не может быть записана как рефакторинг — отказ refactor_criteria_changed.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b18.mjs",
@@ -23,11 +23,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis/store.mjs",
-      "sha256": "eaecdd33ad56130360396da1a67b7c9ae3b0db8d198de0ccaa7cf231c6cc52b0"
+      "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
     },
     {
       "path": "plugins/analysis/analysis.mjs",
-      "sha256": "64bac3d70abbc6c2bc0365a0299a47a45dc1557e6a717d50893ba5568c4ccfd9"
+      "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
     }
   ],
   "linkedTaskId": "task-mx7yl0tz-8tr2oj",
@@ -37,7 +37,7 @@
   "authorPreset": "tester",
   "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
   "purpose": "acceptance",
-  "testHash": "bdd5e64ee010041a4687bf71d575aa7c1680fcbed1a39fc998a400f147de71a7",
+  "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
   "failsWhen": "Переспецификация записывается как рефакторинг (нет отказа refactor_criteria_changed), либо отказ всё равно пишет запись.",
   "trigger": "change(..., mode:'refactor') с изменённым набором критериев.",
   "oracle": "B18 AC-2: набор критериев рефакторинга обязан совпасть; изменение — отказ refactor_criteria_changed, ничего не пишется.",
@@ -52,9 +52,9 @@
       "threshold": 13
     }
   ],
-  "revision": 4,
+  "revision": 9,
   "createdAt": "2026-12-03T19:42:19.561Z",
-  "updatedAt": "2026-12-06T16:05:46.892Z",
+  "updatedAt": "2026-12-09T11:22:02.411Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -78,6 +78,63 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T11:10:22.420Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:10:22.420Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Переспецификация не записывается как рефакторинг",
+        "requirement": "B18 AC-2: переспецификация не может быть записана как рефакторинг — отказ refactor_criteria_changed.",
+        "expected": "Драйвер B18: 13 из 13, exit 0; refactor с изменённым критерием отказывает refactor_criteria_changed; запись до/после совпадает (rev, requirements). На версии до B18 (1dd736f) — exit 1.",
+        "steps": [
+          "Запись с неизменным AC-1 и записанным зелёным RUN-1",
+          "change mode refactor с критерием AC-2 и afterRuns RUN-2",
+          "Проверить отказ refactor_criteria_changed и неизменную запись (rev, requirements)"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b18.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b18.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "all 13 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 13
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7yl0tz-8tr2oj"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:19:11.065Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:21:01.778Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:22:02.411Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -181,46 +238,306 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg117o2-5ie64-1",
+      "at": "2026-12-09T11:10:22.418Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 141,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "bdd5e64ee010041a4687bf71d575aa7c1680fcbed1a39fc998a400f147de71a7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg117o2-5ie64-1/stdout.log",
+      "stderr": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg117o2-5ie64-1/stderr.log",
+      "summary": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg117o2-5ie64-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 9,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 13,
+          "pass": false,
+          "reason": "9 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1cjjd-ff8b6-1",
+      "at": "2026-12-09T11:19:11.063Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 184,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1cjjd-ff8b6-1/stdout.log",
+      "stderr": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1cjjd-ff8b6-1/stderr.log",
+      "summary": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1cjjd-ff8b6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1ewzz-86fkv-1",
+      "at": "2026-12-09T11:21:01.776Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 148,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2f485deeb1706eab1eca8c62c76ad058b38f7e040932b0e674490494dfd424ee"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/tmp/wrong-b18g",
+      "cwdRelative": "../../../tmp/wrong-b18g",
+      "head": "0a282fa7862f36843856f8ca621bea74e5db4251",
+      "dirty": false,
+      "stdout": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1ewzz-86fkv-1/stdout.log",
+      "stderr": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1ewzz-86fkv-1/stderr.log",
+      "summary": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1ewzz-86fkv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 9,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 13,
+          "pass": false,
+          "reason": "9 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1g7s8-dl65e-1",
+      "at": "2026-12-09T11:22:02.409Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 148,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1g7s8-dl65e-1/stdout.log",
+      "stderr": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1g7s8-dl65e-1/stderr.log",
+      "summary": "docs/cases/runs/perespetsifikatsiya-ne-zapisyvaetsya-kak-refaktoring/mxg1g7s8-dl65e-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
+  "lastVerified": {
+    "at": "2026-12-09T11:22:02.411Z",
+    "command": "node docs/cases/drivers/t-live-b18.mjs",
+    "exitCode": 0,
+    "runId": "mxg1g7s8-dl65e-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mx7yl0tz-8tr2oj"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "degraded": false,
   "redFirst": {
-    "at": "2026-12-03T19:42:30.173Z",
-    "runId": "mx7yopb7-z3qx7-1",
+    "at": "2026-12-09T11:21:01.778Z",
+    "runId": "mxg1ewzz-86fkv-1",
     "exitCode": 1,
     "control": "",
     "command": "node docs/cases/drivers/t-live-b18.mjs",
     "source": "wrong-product",
     "redSource": "runner",
-    "cwd": "/tmp/b18-wrong-product",
-    "head": "1dd736fa2c9a8c0c559d3a626d88e23519f58332",
+    "cwd": "/tmp/wrong-b18g",
+    "head": "0a282fa7862f36843856f8ca621bea74e5db4251",
     "dirty": false,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx7yl0tz-8tr2oj"
     }
-  },
-  "lastVerified": {
-    "at": "2026-12-03T19:42:32.683Z",
-    "command": "node docs/cases/drivers/t-live-b18.mjs",
-    "exitCode": 0,
-    "runId": "mx7yor6n-p5o23-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
-      "taskId": "task-mx7yl0tz-8tr2oj"
-    },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
-    "cwdRelative": "."
-  },
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.892Z",
-    "changedFiles": [
-      "plugins/analysis/store.mjs",
-      "plugins/analysis/analysis.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

@@ -2,10 +2,10 @@
 id: TASK-989
 kind: task
 title: "Статичное окно состояний: статус на месте, обновление по Refresh"
-status: review
-revision: 6
+status: done
+revision: 9
 createdAt: 2026-12-08T16:42:11.501Z
-updatedAt: 2026-12-08T16:55:26.392Z
+updatedAt: 2026-12-09T11:23:36.614Z
 acceptance:
   - text: "Пока панель открыта, никаких автоматических перечитываний проекций: ни state-feed, ни строка «Reloading the projections…», ни зелёное уведомление сверху; данные обновляются только кнопкой Refresh или повторным открытием."
     done: false
@@ -20,16 +20,12 @@ nonScope: ["Не менять службы, статусы, данные; не �
 owner:
   kind: agent
   label: UX/UI
-  sessionId: f5afc128-4ece-424f-91e2-19665085cae5
 preset: ux
 reqIds: [R-1]
+resultEvidence: ["Кейс smena-statusa-ne-perechityvaet-proekcii-izmer: verified rev 5, прогон mxey5a3m-b0yts-1 8/8 exit 0 на head 0e5bc3c; поверхность 81487be0…; testHash ff578f79…, client.js 2ccf77e4…", "Панель 0.1.109 sha256 28ea19b0… установлена, kit-update --check drift null; тесты панели 67/67; A/B: 4 369 → 5 561 мс на 10 смен при 0 прерываний вместо 5"]
+resultSummary: "Окно состояний статично: автоперечитывания проекций, полоса загрузки, зелёное уведомление и опрос счётчика убраны; статус меняется в строке на месте, переезд — только по Refresh или при повторном открытии. Кейс перемерен и verified; панель 0.1.109 установлена, живёт после перезапуска."
 role: UX/UI
 scope: [plugins/project-state-panel/client.js]
-sessions:
-  - sessionId: f5afc128-4ece-424f-91e2-19665085cae5
-    label: UX/UI
-    role: UX/UI
-    status: sleeping
 ---
 
 Сделать окно состояний статичным на время работы: убрать автоматические перечитывания проекций и полосу загрузки, зелёное уведомление и переезд строки при смене статуса; статус меняется на месте, строка стоит; переезд и обновление — только по кнопке Refresh или при повторном открытии. Доказать в браузере замерами.

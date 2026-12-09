@@ -4,7 +4,7 @@
   "title": "Рефакторинг — отдельный режим с зелёными до и после",
   "requirement": "B18 AC-1: рефакторинг — отдельный режим, принимается при неизменных критериях и с зелёными прогонами до и после.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b18.mjs",
@@ -23,11 +23,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis/store.mjs",
-      "sha256": "eaecdd33ad56130360396da1a67b7c9ae3b0db8d198de0ccaa7cf231c6cc52b0"
+      "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
     },
     {
       "path": "plugins/analysis/analysis.mjs",
-      "sha256": "64bac3d70abbc6c2bc0365a0299a47a45dc1557e6a717d50893ba5568c4ccfd9"
+      "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
     }
   ],
   "linkedTaskId": "task-mx7yl0tz-8tr2oj",
@@ -37,7 +37,7 @@
   "authorPreset": "tester",
   "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
   "purpose": "acceptance",
-  "testHash": "bdd5e64ee010041a4687bf71d575aa7c1680fcbed1a39fc998a400f147de71a7",
+  "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
   "failsWhen": "Рефакторинг не отдельный режим, принимается при изменённых критериях или без зелёных прогонов до/после, либо отчёт не несёт mode refactor, greenBefore, greenAfter и criteriaChanged false.",
   "trigger": "change(..., mode:'refactor', criteria, afterRuns) при неизменных критериях.",
   "oracle": "B18 AC-1: service.change(..., mode:'refactor') — набор критериев совпадает, есть записанный зелёный прогон до и зелёный afterRuns после; отчёт mode refactor, greenBefore, greenAfter, criteriaChanged false; статус proven.",
@@ -52,9 +52,9 @@
       "threshold": 13
     }
   ],
-  "revision": 4,
+  "revision": 9,
   "createdAt": "2026-12-03T19:42:19.133Z",
-  "updatedAt": "2026-12-06T16:05:47.024Z",
+  "updatedAt": "2026-12-09T11:22:05.824Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -78,6 +78,63 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T11:10:24.369Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:10:24.369Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Рефакторинг — отдельный режим с зелёными до и после",
+        "requirement": "B18 AC-1: рефакторинг — отдельный режим, принимается при неизменных критериях и с зелёными прогонами до и после.",
+        "expected": "Драйвер B18: 13 из 13, exit 0; refactor с неизменными критериями и зелёными до/после принят, отчёт несёт mode refactor, greenBefore 1, greenAfter 1, criteriaChanged false; требование proven, набор критериев не изменён, evidence RUN-2. На версии до B18 (named wrong implementation 1dd736f, режим игнорируется) — exit 1, 6 из 13.",
+        "steps": [
+          "Запись анализа с требованием FR1 (AC-1), зелёные RUN-1/RUN-2, записанный RUN-1",
+          "change mode refactor с теми же критериями и afterRuns RUN-2",
+          "Проверить отчёт (mode, greenBefore, greenAfter, criteriaChanged) и запись (proven, критерии, evidence RUN-2)"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b18.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b18.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "all 13 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 13
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7yl0tz-8tr2oj"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:19:14.907Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:21:04.890Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:22:05.824Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -181,46 +238,306 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg1195u-yft1g-1",
+      "at": "2026-12-09T11:10:24.366Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 156,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "bdd5e64ee010041a4687bf71d575aa7c1680fcbed1a39fc998a400f147de71a7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1195u-yft1g-1/stdout.log",
+      "stderr": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1195u-yft1g-1/stderr.log",
+      "summary": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1195u-yft1g-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 9,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 13,
+          "pass": false,
+          "reason": "9 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1cmhu-5ohqg-1",
+      "at": "2026-12-09T11:19:14.904Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 197,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1cmhu-5ohqg-1/stdout.log",
+      "stderr": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1cmhu-5ohqg-1/stderr.log",
+      "summary": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1cmhu-5ohqg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1ezdq-izr24-1",
+      "at": "2026-12-09T11:21:04.889Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 177,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "2f485deeb1706eab1eca8c62c76ad058b38f7e040932b0e674490494dfd424ee"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/tmp/wrong-b18g",
+      "cwdRelative": "../../../tmp/wrong-b18g",
+      "head": "0a282fa7862f36843856f8ca621bea74e5db4251",
+      "dirty": false,
+      "stdout": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1ezdq-izr24-1/stdout.log",
+      "stderr": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1ezdq-izr24-1/stderr.log",
+      "summary": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1ezdq-izr24-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 9,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 13,
+          "pass": false,
+          "reason": "9 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1gae9-b2df3-1",
+      "at": "2026-12-09T11:22:05.822Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yl0tz-8tr2oj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 175,
+      "commandSha256": "42d093705f1e6cb4803c0d96b7dfe3a56ffa04fcc196ff4d887fd2f06e55123d",
+      "testHash": "2f5e7ddfffe4d1f490fab1b3adb716bc915142a63d6316c466db4ba799d7b511",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1gae9-b2df3-1/stdout.log",
+      "stderr": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1gae9-b2df3-1/stderr.log",
+      "summary": "docs/cases/runs/refaktoring-otdelnyy-rezhim-s-zelenymi-do-i-posle/mxg1gae9-b2df3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
+  "lastVerified": {
+    "at": "2026-12-09T11:22:05.824Z",
+    "command": "node docs/cases/drivers/t-live-b18.mjs",
+    "exitCode": 0,
+    "runId": "mxg1gae9-b2df3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mx7yl0tz-8tr2oj"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "degraded": false,
   "redFirst": {
-    "at": "2026-12-03T19:42:25.093Z",
-    "runId": "mx7yolei-9cbr0-1",
+    "at": "2026-12-09T11:21:04.890Z",
+    "runId": "mxg1ezdq-izr24-1",
     "exitCode": 1,
     "control": "",
     "command": "node docs/cases/drivers/t-live-b18.mjs",
     "source": "wrong-product",
     "redSource": "runner",
-    "cwd": "/tmp/b18-wrong-product",
-    "head": "1dd736fa2c9a8c0c559d3a626d88e23519f58332",
+    "cwd": "/tmp/wrong-b18g",
+    "head": "0a282fa7862f36843856f8ca621bea74e5db4251",
     "dirty": false,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx7yl0tz-8tr2oj"
     }
-  },
-  "lastVerified": {
-    "at": "2026-12-03T19:42:27.404Z",
-    "command": "node docs/cases/drivers/t-live-b18.mjs",
-    "exitCode": 0,
-    "runId": "mx7yon6k-fr2hg-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
-      "taskId": "task-mx7yl0tz-8tr2oj"
-    },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
-    "cwdRelative": "."
-  },
-  "needsReverification": {
-    "at": "2026-12-06T16:05:47.024Z",
-    "changedFiles": [
-      "plugins/analysis/store.mjs",
-      "plugins/analysis/analysis.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

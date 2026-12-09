@@ -4,7 +4,7 @@
   "title": "Один прогон EX-4 покрывает силу кейса и метрики; AC-3 назван",
   "requirement": "EX-4: сила кейса измеряется мутационной проверкой, метрики сходимости видны на панели, а навыки по ролям выдаются по требованию.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -27,11 +27,11 @@
     },
     {
       "path": "plugins/project-state/lib/views.mjs",
-      "sha256": "65327f844b6ccd1c91618f5e9100c2280d93ab9a8f75d1582f3b7cd60e6f3ed0"
+      "sha256": "7dce91cd292a6ba9127be074c04f084da4f497286f98b350dfd19f65cc0fa030"
     },
     {
       "path": "plugins/project-state-panel/client.js",
-      "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+      "sha256": "d361191296ae173b7c79d9e0acf49774e21333ed7a91ce8384ba10edf4459c41"
     }
   ],
   "linkedTaskId": "task-mx80ihq-l3ageo",
@@ -56,9 +56,9 @@
       "threshold": 0
     }
   ],
-  "revision": 5,
+  "revision": 7,
   "createdAt": "2026-12-03T20:37:52.038Z",
-  "updatedAt": "2026-12-06T16:05:46.825Z",
+  "updatedAt": "2026-12-09T11:26:38.418Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -89,6 +89,20 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:09:43.578Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:26:38.418Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -289,6 +303,142 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg10di9-cl6lc-1",
+      "at": "2026-12-09T11:09:43.575Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 387,
+      "commandSha256": "3cd324388309f62d349864014ea1d37c5a1fe2819f2fe172083b4c6d513669f5",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/mutation.mjs",
+          "sha256": "c5f18d5fddd32ffd19f8741f3cace1331002c1f92eabc4b715ea8d5a801cc92b"
+        },
+        {
+          "path": "plugins/project-state/lib/views.mjs",
+          "sha256": "7dce91cd292a6ba9127be074c04f084da4f497286f98b350dfd19f65cc0fa030"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "2ccf77e4e2a99952280a8dd0a23fcaffd0e45d4dfb97ae328e9ab30a322e8f53"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-4-pokryvaet-silu-keysa-i-metriki-ac-3-nazvan/mxg10di9-cl6lc-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-4-pokryvaet-silu-keysa-i-metriki-ac-3-nazvan/mxg10di9-cl6lc-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-4-pokryvaet-silu-keysa-i-metriki-ac-3-nazvan/mxg10di9-cl6lc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 9,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not <= 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1m4l9-hl4ez-1",
+      "at": "2026-12-09T11:26:38.416Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 348,
+      "commandSha256": "3cd324388309f62d349864014ea1d37c5a1fe2819f2fe172083b4c6d513669f5",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/mutation.mjs",
+          "sha256": "c5f18d5fddd32ffd19f8741f3cace1331002c1f92eabc4b715ea8d5a801cc92b"
+        },
+        {
+          "path": "plugins/project-state/lib/views.mjs",
+          "sha256": "7dce91cd292a6ba9127be074c04f084da4f497286f98b350dfd19f65cc0fa030"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "d361191296ae173b7c79d9e0acf49774e21333ed7a91ce8384ba10edf4459c41"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-4-pokryvaet-silu-keysa-i-metriki-ac-3-nazvan/mxg1m4l9-hl4ez-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-4-pokryvaet-silu-keysa-i-metriki-ac-3-nazvan/mxg1m4l9-hl4ez-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-4-pokryvaet-silu-keysa-i-metriki-ac-3-nazvan/mxg1m4l9-hl4ez-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -309,30 +459,22 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-04T08:50:28.050Z",
+    "at": "2026-12-09T11:26:38.418Z",
     "command": "node docs/cases/drivers/v1-run.mjs EX-4",
     "exitCode": 0,
-    "runId": "mx8qu16d-ys3qy-1",
+    "runId": "mxg1m4l9-hl4ez-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx80ihq-l3ageo"
     },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
   "coveredCriterionIds": [
     "AC-1",
     "AC-2"
-  ],
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.825Z",
-    "changedFiles": [
-      "plugins/project-state/lib/views.mjs",
-      "plugins/project-state-panel/client.js"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/project-state/lib/views.mjs, plugins/project-state-panel/client.js"
-  }
+  ]
 }

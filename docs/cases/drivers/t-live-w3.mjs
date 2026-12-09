@@ -40,10 +40,13 @@ mkdirSync(join(cwd, 'profile'), { recursive: true })
 writeFileSync(join(cwd, 'docs', 'ARCHITECTURE.md'), '| Таскборд `plugins/taskboard/` | rows |\n')
 writeFileSync(join(cwd, 'docs', 'GUIDE.md'), '```\nmake verify\n```\n')
 writeFileSync(join(cwd, 'profile', 'cordis.patch.yml'), 'families:\n  backend:\n    allow:\n      - task_create\n')
+mkdirSync(join(cwd, 'plugins', 'taskboard'), { recursive: true })
+writeFileSync(join(cwd, 'plugins', 'taskboard', 'taskboard.mjs'), '// public component\n')
 writeFileSync(join(cwd, 'run.mjs'), 'console.log(1)\n')
 const tools = createTools({ dir: 'docs/cases' }, { taskPresetFor: () => 'backend' })
 const exec = { agent: { session: { id: 'sess-backend', header: { cwd, agentPreset: 'backend' } } } }
-const base = { automated: true, testPath: 'run.mjs', runCommand: 'node run.mjs', reqId: 'REQ-1', authorRole: 'backend', failsWhen: 'x', trigger: 'y', oracle: 'z', realism: 'r', realismReviewedBy: 'reviewer', realismReviewedAt: '2026-01-01T00:00:00.000Z' }
+const human = { what: 'Проверяю, какую поверхность принимает кейс', why: 'Внутренний файл не должен попасть в библиотеку кейсов', status: 'наблюдаю', fromYou: 'Проверить отказ внутренней поверхности' }
+const base = { automated: true, testPath: 'run.mjs', runCommand: 'node run.mjs', reqId: 'REQ-1', authorRole: 'backend', failsWhen: 'x', trigger: 'y', oracle: 'z', realism: 'r', realismReviewedBy: 'reviewer', realismReviewedAt: '2026-01-01T00:00:00.000Z', human }
 const refused = await tools.case_record.execute({ ...base, title: 'internal', requirement: 'r', expected: 'e', surfaceFiles: ['plugins/taskboard/lib/store.mjs'] }, exec)
 check('case_record refuses the new internal surface', refused?.code === 'surface_internal', JSON.stringify(refused))
 check('case_record writes no file for the refused case', existsSync(join(cwd, 'docs', 'cases', 'internal.json')) === false, '')

@@ -4,7 +4,7 @@
   "title": "Доказательство несёт отпечаток измеренных байтов",
   "requirement": "B10 AC-1: доказательство несёт отпечаток измеренных байтов (код и тест на момент прогона).",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b10.mjs",
@@ -23,11 +23,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis/store.mjs",
-      "sha256": "5ca77a5d7247413e3f5fd1b8303c3cd8277c7e9d8f5b91054a02f3672668c70d"
+      "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
     },
     {
       "path": "plugins/test-cases/lib/runner.mjs",
-      "sha256": "9fb09a102ba693d5890bd9be3b4bb6c5d54a942b816a332a99b4d0d28df6bea2"
+      "sha256": "b5ed9932ccf1707fe24cfe597ef360f770e518f1bfadfc09a01011309eaf269a"
     }
   ],
   "linkedTaskId": "task-mx7yb3ot-o2w19q",
@@ -37,7 +37,7 @@
   "authorPreset": "tester",
   "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
   "purpose": "acceptance",
-  "testHash": "57a5e9c08aa484f1f92ba07455b5d2d12320054c011ff07bf17ad69131fa77c8",
+  "testHash": "9b0b5da357c145fc5526ff6c4df71032008b40677fdb035a7c8669dc1203c36e",
   "failsWhen": "Доказательство не несёт отпечаток измеренных байтов (testHash и surfaceFiles) или строит build.hash не из них.",
   "trigger": "recordEvidence(cwd, {taskId, runs:[{caseId, runId, coveredCriterionIds}]}) после run.json с testHash/surfaceFiles.",
   "oracle": "B10 AC-1: run.json несёт testHash и surfaceFiles [{path, sha256}] на момент прогона; treeBuildOf предпочитает измеренные хэши и кладёт их в evidence.build.hash (kind tree).",
@@ -52,9 +52,9 @@
       "threshold": 8
     }
   ],
-  "revision": 4,
+  "revision": 9,
   "createdAt": "2026-12-03T19:38:53.028Z",
-  "updatedAt": "2026-12-06T16:05:46.623Z",
+  "updatedAt": "2026-12-09T11:22:17.845Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -78,6 +78,63 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/test-cases/lib/runner.mjs"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T11:10:50.049Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:10:50.049Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Доказательство несёт отпечаток измеренных байтов",
+        "requirement": "B10 AC-1: доказательство несёт отпечаток измеренных байтов (код и тест на момент прогона).",
+        "expected": "Драйвер B10: 8 из 8, exit 0; зелёный прогон принят, доказательство несёт build.kind tree и build.hash = sha256 от testHash + surfaceFiles из run.json; run.json измеряет тест и файл кода. На версии до B10 (b462f00) — exit 1, recordEvidence отсутствует.",
+        "steps": [
+          "Временный workspace: case CASE-1, run.json RUN-1 с testHash и surfaceFiles, запись анализа с требованием FR1",
+          "recordEvidence с зелёным прогоном; прочитать доказательство и сверить build.hash",
+          "Проверить, что run.json измеряет тест и файл кода"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b10.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b10.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "all 8 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 8
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7yb3ot-o2w19q"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:19:25.639Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:21:28.937Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:22:17.845Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -177,46 +234,306 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg11sz3-k9tpo-1",
+      "at": "2026-12-09T11:10:50.046Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yb3ot-o2w19q"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 148,
+      "commandSha256": "f21f5385b9de6006c6b3f5b06879deec1aee434bd445434900abd61274ebe90f",
+      "testHash": "57a5e9c08aa484f1f92ba07455b5d2d12320054c011ff07bf17ad69131fa77c8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/test-cases/lib/runner.mjs",
+          "sha256": "b5ed9932ccf1707fe24cfe597ef360f770e518f1bfadfc09a01011309eaf269a"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg11sz3-k9tpo-1/stdout.log",
+      "stderr": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg11sz3-k9tpo-1/stderr.log",
+      "summary": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg11sz3-k9tpo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 6,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 8,
+          "pass": false,
+          "reason": "6 is not >= 8"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1cutr-4g7r4-1",
+      "at": "2026-12-09T11:19:25.635Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yb3ot-o2w19q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 135,
+      "commandSha256": "f21f5385b9de6006c6b3f5b06879deec1aee434bd445434900abd61274ebe90f",
+      "testHash": "9b0b5da357c145fc5526ff6c4df71032008b40677fdb035a7c8669dc1203c36e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/test-cases/lib/runner.mjs",
+          "sha256": "b5ed9932ccf1707fe24cfe597ef360f770e518f1bfadfc09a01011309eaf269a"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1cutr-4g7r4-1/stdout.log",
+      "stderr": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1cutr-4g7r4-1/stderr.log",
+      "summary": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1cutr-4g7r4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1fhyy-oaejp-1",
+      "at": "2026-12-09T11:21:28.935Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yb3ot-o2w19q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 133,
+      "commandSha256": "f21f5385b9de6006c6b3f5b06879deec1aee434bd445434900abd61274ebe90f",
+      "testHash": "9b0b5da357c145fc5526ff6c4df71032008b40677fdb035a7c8669dc1203c36e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "63c3680105e317dab1d9df2af26f8b46cbdd1dee76c1da0dc15aeb910a11fa25"
+        },
+        {
+          "path": "plugins/test-cases/lib/runner.mjs",
+          "sha256": "b5ed9932ccf1707fe24cfe597ef360f770e518f1bfadfc09a01011309eaf269a"
+        }
+      ],
+      "cwd": "/tmp/wrong-b10g",
+      "cwdRelative": "../../../tmp/wrong-b10g",
+      "head": "a39a13b5736566fe088cf62cc03567ebcb2d67be",
+      "dirty": false,
+      "stdout": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1fhyy-oaejp-1/stdout.log",
+      "stderr": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1fhyy-oaejp-1/stderr.log",
+      "summary": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1fhyy-oaejp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 3,
+        "fail": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 8,
+          "pass": false,
+          "reason": "3 is not >= 8"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1gjoi-x38mj-1",
+      "at": "2026-12-09T11:22:17.843Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7yb3ot-o2w19q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 158,
+      "commandSha256": "f21f5385b9de6006c6b3f5b06879deec1aee434bd445434900abd61274ebe90f",
+      "testHash": "9b0b5da357c145fc5526ff6c4df71032008b40677fdb035a7c8669dc1203c36e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/test-cases/lib/runner.mjs",
+          "sha256": "b5ed9932ccf1707fe24cfe597ef360f770e518f1bfadfc09a01011309eaf269a"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1gjoi-x38mj-1/stdout.log",
+      "stderr": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1gjoi-x38mj-1/stderr.log",
+      "summary": "docs/cases/runs/dokazatelstvo-neset-otpechatok-izmerennykh-baytov/mxg1gjoi-x38mj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 8 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
+  "lastVerified": {
+    "at": "2026-12-09T11:22:17.845Z",
+    "command": "node docs/cases/drivers/t-live-b10.mjs",
+    "exitCode": 0,
+    "runId": "mxg1gjoi-x38mj-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mx7yb3ot-o2w19q"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "degraded": false,
   "redFirst": {
-    "at": "2026-12-03T19:38:57.632Z",
-    "runId": "mx7yk5ar-k7339-1",
+    "at": "2026-12-09T11:21:28.937Z",
+    "runId": "mxg1fhyy-oaejp-1",
     "exitCode": 1,
     "control": "",
     "command": "node docs/cases/drivers/t-live-b10.mjs",
     "source": "wrong-product",
     "redSource": "runner",
-    "cwd": "/tmp/b10-wrong-product",
-    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
-    "dirty": true,
+    "cwd": "/tmp/wrong-b10g",
+    "head": "a39a13b5736566fe088cf62cc03567ebcb2d67be",
+    "dirty": false,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx7yb3ot-o2w19q"
     }
-  },
-  "lastVerified": {
-    "at": "2026-12-03T19:39:00.246Z",
-    "command": "node docs/cases/drivers/t-live-b10.mjs",
-    "exitCode": 0,
-    "runId": "mx7yk7cm-yyjho-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
-      "taskId": "task-mx7yb3ot-o2w19q"
-    },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
-    "cwdRelative": "."
-  },
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.623Z",
-    "changedFiles": [
-      "plugins/analysis/store.mjs",
-      "plugins/test-cases/lib/runner.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/test-cases/lib/runner.mjs"
   }
 }

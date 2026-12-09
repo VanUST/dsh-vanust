@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
   "id": "init-execution",
-  "rev": 44,
+  "rev": 46,
   "status": "ready",
   "createdAt": "2026-12-02T18:23:32.832Z",
-  "updatedAt": "2026-12-04T18:31:34.080Z",
+  "updatedAt": "2026-12-09T11:26:21.791Z",
   "updatedBy": "agent",
   "title": "INIT-EXECUTION: инструментарий ролей и вычислимый оракул",
+  "human": {
+    "fromYou": "Продолжай по плану",
+    "status": "в работе",
+    "what": "Инструментарий ролей и вычислимый оракул: роль получает инструменты по работе, задача — оракул до кода.",
+    "why": "Слабая модель получает задачу без измеримой цели и без инструментов своей области."
+  },
   "requestedSolution": "Часть III дополнения PLAN.md: четыре задачи E1–E4 (реестр MCP и allow-list; рендер контракта задачи и oracle-first; gap protocol и метрики; библиотека навыков и реестр инструментов) — без новых сущностей, поверх существующих B6, B12, B18, B20.",
   "businessOutcome": {
     "problem": "Слабая модель получает задачу без измеримой цели и без инструментов своей области: знание живёт в весах модели, а не в проверках; неоднозначность приводит к догадке, а не к разрыву; инструменты ролей не реестрированы и не ограничены бюджетом.",
@@ -236,7 +242,8 @@
       "alternatives": [
         "Вывод внутри плагина tool-families: плагин получает работу роли и считает allow на agent/created. Отклонено: оставляет preset-строки и families.allow в двух местах и делает владельцем чужой плагин.",
         "Ручной список остаётся источником, role-tools.mjs удаляется. Отклонено: требование EX-1 тогда не выполняется."
-      ]
+      ],
+      "requirementIds": []
     }
   ],
   "openQuestions": [],
@@ -791,12 +798,18 @@
           "role": "BACKEND",
           "at": "2026-12-04T18:31:34.080Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxg1lrmp-7kf2hp",
+          "role": "TESTER",
+          "at": "2026-12-09T11:26:21.791Z",
+          "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "b6e662ba4dc534aec24756b7c185b009140e5cf02ac73f4a9d741108eefa26d0",
+  "fingerprint": "a161c50b67a8777197da058f7d63f323b3d9083b2cebf9f09ccd588ec970f34b",
   "history": [
     {
       "revision": 1,
@@ -1149,6 +1162,22 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mx9blbp6-ol69ni -> EX-4"
+    },
+    {
+      "revision": 45,
+      "at": "2026-12-09T11:26:13.035Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "accepted a hand edit"
+    },
+    {
+      "revision": 46,
+      "at": "2026-12-09T11:26:21.791Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg1lrmp-7kf2hp -> EX-4"
     }
   ]
 }

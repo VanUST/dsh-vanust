@@ -5241,6 +5241,21 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                   h('span', { className: 'ps-meta' }, `${filteredTasks} task${filteredTasks === 1 ? '' : 's'} · ${filteredTests} test${filteredTests === 1 ? '' : 's'}`),
                   h('button', { type: 'button', className: 'ps-btn small', onClick: clearFilter, style: { marginTop: 7 } }, 'Clear filter'),
                 ),
+            // THE MUTATION LINE IS THE SUITE'S STRENGTH AS A NUMBER (EX-4): how many cases were
+            // measured against a break, and how many stayed green on it. It reads index.mutation,
+            // which the core derives from the stored case_mutate measurements; a workspace whose
+            // projection carries no mutation answer says "not measured" instead of a zero that
+            // would look like a passing suite.
+            index === null
+              ? null
+              : h('div', { className: 'ps-navfoot' },
+                  h('p', {
+                    className: index.mutation !== undefined && index.mutation !== null && index.mutation.missed > 0 ? 'ps-navcounts attention' : 'ps-navcounts',
+                    title: 'Cases measured against a break (case_mutate) and cases that stayed green on it',
+                  }, 'Mutation: ' + (index.mutation === undefined || index.mutation === null
+                    ? 'not measured'
+                    : String(index.mutation.measured) + ' measured, ' + String(index.mutation.missed) + ' not catching')),
+                ),
           ),
           h('section', {
             className: mode === 'map' ? 'ps-main ps-main-map' : 'ps-main',

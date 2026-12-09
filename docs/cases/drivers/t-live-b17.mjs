@@ -24,7 +24,7 @@ const requirement = () => ({
   text: 'The owner can see the configured budget and the gate refuses a silent pass.',
   acceptance: ['the budget is visible', 'a silent pass is refused'],
   capability: 'The owner can see the configured budget and rely on the gate refusing a silent pass.',
-  status: 'proven',
+  status: 'unverified',
   criteria: [{ id: 'AC-1', text: 'the budget is visible' }, { id: 'AC-2', text: 'a silent pass is refused' }],
 })
 const cwd = mkdtempSync(join(tmpdir(), 'b17-driver-'))
@@ -39,7 +39,7 @@ const made = await service().upsert(cwd, {
     architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'store', responsibility: 'write', owner: 'BACKEND', owns: [], dependsOn: [] }] },
     invariants: [{ id: 'I-1', text: 'One change is one write.' }],
     requirements: [requirement()],
-    trace: [{ requirementId: 'FR1', processId: 'P-1', componentId: 'C-1', status: 'proven', tasks: [{ taskId: 'TASK-1', evidence: [{ caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1', 'AC-2'], exitCode: 0, finishedAt: '2026-12-03T10:00:00.000Z', build: { kind: 'tree', hash: 'deadbeef' } }] }] }],
+    trace: [{ requirementId: 'FR1', processId: 'P-1', componentId: 'C-1', status: 'proven', tasks: [{ taskId: 'TASK-1', evidence: [{ caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1', 'AC-2'], exitCode: 0, finishedAt: '2026-12-03T10:00:00.000Z', build: { kind: 'tree', hash: 'deadbeef'.padEnd(64, '0') } }] }] }],
     sizing: { class: 'L1', reasons: ['one requirement'] },
     status: 'ready',
   },
@@ -62,7 +62,9 @@ const changed = change({
   criteria: [{ id: 'AC-1', text: 'the spend is visible' }, { id: 'AC-2', text: 'a silent pass is refused' }],
 })
 check('one change carries text, criteria and status', changed?.ok === true && changed?.status === 'unverified', JSON.stringify({ ok: changed?.ok, status: changed?.status, error: changed?.error }))
-const afterChange = service().read(cwd, { initiative: 'b17-driver' }).record
+const readBack = service().read(cwd, { initiative: 'b17-driver' })
+check('the record is readable after the change', readBack?.ok === true, JSON.stringify(readBack?.code ?? readBack?.message ?? readBack))
+const afterChange = readBack?.record ?? { requirements: [] }
 const changedReq = afterChange.requirements.find((entry) => entry.id === 'FR1')
 check('the text, criteria and owner quote land in the same write', changedReq?.text === 'The owner can see the configured spend and the gate refuses a silent pass.' && JSON.stringify(changedReq?.criteria) === JSON.stringify([{ id: 'AC-1', text: 'the spend is visible' }, { id: 'AC-2', text: 'a silent pass is refused' }]) && changedReq?.source?.by === 'owner' && changedReq?.source?.quote === 'replace the budget criterion with the spend criterion', JSON.stringify({ text: changedReq?.text, criteria: changedReq?.criteria, source: changedReq?.source }))
 const beforeRefusals = service().read(cwd, { initiative: 'b17-driver' }).record

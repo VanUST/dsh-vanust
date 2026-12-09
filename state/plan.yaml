@@ -1,8 +1,8 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 6
-initiativesListed: 6
+initiativesWithOpenWork: 4
+initiativesListed: 4
 provenWithoutCapability: 0
 provenWithoutCapabilityListed: 0
 work:
@@ -11,18 +11,6 @@ work:
     stage: "ready"
     confirmed: 0
     requirements: 1
-    openTasks: []
-  - id: "init-execution"
-    title: "INIT-EXECUTION: инструментарий ролей и вычислимый оракул"
-    stage: "ready"
-    confirmed: 0
-    requirements: 4
-    openTasks: []
-  - id: "init-wave3"
-    title: "INIT-WAVE3: приоритет, полосы, смена требования, миграции и…"
-    stage: "ready"
-    confirmed: 1
-    requirements: 4
     openTasks: []
   - id: "panel-performance"
     title: "Панель состояния: первая отрисовка не растёт с длиной истор…"

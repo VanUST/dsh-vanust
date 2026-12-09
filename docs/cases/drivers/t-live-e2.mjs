@@ -33,7 +33,13 @@ check('a task with criteria passes the gate', oracleRefusal({}, { criteria: [{ t
 const source = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
 check('delegate_task gates every new task and reads an omitted verification as proof', /const newOracleGap = oracleRefusal\(args, \{ acceptance: args\.acceptance, criteria: args\.criteria \}\)/.test(source), '')
 check('delegate_task runs the gate before creating the row', source.indexOf('newOracleGap = oracleRefusal') >= 0 && source.indexOf('newOracleGap = oracleRefusal') < source.indexOf('taskboard.create('), JSON.stringify({ gate: source.indexOf('newOracleGap = oracleRefusal'), create: source.indexOf('taskboard.create(') }))
-check('an attach is gated by the existing task, so it never breaks', /const attachedOracleGap = oracleRefusal\(args, \{ acceptance: existing\.acceptance, criteria: existing\.criteria \}\)/.test(source), '')
+// The attach gate reads the row OR the acceptance stated by the call (the attach patch writes no
+// criteria), so a call that states its own acceptance is judged on that statement; criteria come
+// only from the existing row. This is the EX-2 contract, not the old exact expression.
+const attachStart = source.indexOf('const attachedOracleGap')
+const attachEnd = source.indexOf('const updated = taskboard.update', attachStart)
+const attachBlock = attachStart >= 0 && attachEnd > attachStart ? source.slice(attachStart, attachEnd) : ''
+check('an attach is gated by the row or the call acceptance, so it never breaks', /oracleRefusal\(args, \{/.test(attachBlock) && /acceptance: Array\.isArray\(contract\.acceptance\) \? contract\.acceptance : existing\.acceptance/.test(attachBlock) && /criteria: Array\.isArray\(existing\.criteria\)/.test(attachBlock), attachBlock.slice(0, 300))
 
 // AC-3: a brief with no goal prints MISSING - the absence is visible.
 const empty = oracleSection(task({ acceptance: [] }), {})

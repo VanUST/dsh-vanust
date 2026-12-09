@@ -4,17 +4,15 @@
   "title": "Смена требования одной операцией, отказ ничего не пишет",
   "requirement": "B17 AC-1: смена требования — одна атомарная операция (текст, критерии, статус, цитата владельца вместе); отказ ничего не пишет.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b17.mjs",
   "runCommand": "node docs/cases/drivers/t-live-b17.mjs",
   "steps": [
-    "upsert записи с требованием FR1, критериями AC-1/AC-2 и доказательством CASE-1/RUN-1",
-    "service.change с текстом, критериями и ownerQuote — одна запись",
-    "service.change с stale rev, пустой цитатой и proven-статусом; прочитать запись до и после"
+    "node docs/cases/drivers/t-live-b17.mjs"
   ],
-  "expected": "Драйвер B17: 17 из 17, exit 0; один service.change несёт текст, критерии и статус; текст/критерии/цитата владельца ложатся одной записью; отказы stale, owner_quote_required, owner_status_forbidden ничего не пишут (rev и requirements не меняются). На версии до B17 (b462f00) — exit 1, change отсутствует.",
+  "expected": "Драйвер B17: 18 из 18, exit 0; один service.change несёт текст, критерии и статус; текст/критерии/цитата владельца ложатся одной записью; отказы stale, пустая цитата и status proven не пишут.",
   "tags": [
     "b17",
     "analysis",
@@ -23,11 +21,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis/store.mjs",
-      "sha256": "fe59ba49bc7bd3332e2a74f4d41b1fef5cbfc9704738130ebc4ed85a0b75bcd7"
+      "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
     },
     {
       "path": "plugins/analysis/analysis.mjs",
-      "sha256": "4ca79ce3ed7b4bb3d65aeb9a8af2d95ac3f038460db778fd7623ccc07827337d"
+      "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
     }
   ],
   "linkedTaskId": "task-mx7y4gxy-likmrs",
@@ -37,7 +35,7 @@
   "authorPreset": "tester",
   "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
   "purpose": "acceptance",
-  "testHash": "9ef5d68a1a7699e3635a870d374839109c91fef8d9637d59db5d7f1c6b90b510",
+  "testHash": "9ae63a5a7091fd268893669df650eb02f5d897dce8e17ca1743fee306d9469ad",
   "failsWhen": "Смена требования требует нескольких вызовов, либо отказ (stale, пустая цитата владельца, proven) оставляет запись с новым rev или изменёнными полями.",
   "trigger": "service.change(cwd, {initiative, requirementId, expectedRev, ownerQuote, text, criteria, status}).",
   "oracle": "B17 AC-1: смена требования — одна атомарная операция service.change({initiative, requirementId, expectedRev, ownerQuote, text, criteria, status, reason}); отказы не пишут.",
@@ -52,9 +50,9 @@
       "threshold": 17
     }
   ],
-  "revision": 4,
+  "revision": 10,
   "createdAt": "2026-12-03T19:31:00.027Z",
-  "updatedAt": "2026-12-06T16:05:47.052Z",
+  "updatedAt": "2026-12-09T11:22:13.689Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -78,6 +76,90 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T11:10:30.991Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:10:30.991Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Смена требования одной операцией, отказ ничего не пишет",
+        "requirement": "B17 AC-1: смена требования — одна атомарная операция (текст, критерии, статус, цитата владельца вместе); отказ ничего не пишет.",
+        "expected": "Драйвер B17: 17 из 17, exit 0; один service.change несёт текст, критерии и статус; текст/критерии/цитата владельца ложатся одной записью; отказы stale, owner_quote_required, owner_status_forbidden ничего не пишут (rev и requirements не меняются). На версии до B17 (b462f00) — exit 1, change отсутствует.",
+        "steps": [
+          "upsert записи с требованием FR1, критериями AC-1/AC-2 и доказательством CASE-1/RUN-1",
+          "service.change с текстом, критериями и ownerQuote — одна запись",
+          "service.change с stale rev, пустой цитатой и proven-статусом; прочитать запись до и после"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b17.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b17.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "all 17 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 17
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7y4gxy-likmrs"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:18:00.893Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Смена требования одной операцией, отказ ничего не пишет",
+        "requirement": "B17 AC-1: смена требования — одна атомарная операция (текст, критерии, статус, цитата владельца вместе); отказ ничего не пишет.",
+        "expected": "Драйвер B17: 18 из 18, exit 0; один service.change несёт текст, критерии и статус; текст/критерии/цитата владельца ложатся одной записью; отказы stale, пустая цитата и status proven не пишут.",
+        "steps": [
+          "node docs/cases/drivers/t-live-b17.mjs"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-b17.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-b17.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "all 17 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 17
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx7y4gxy-likmrs"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:19:21.519Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:21:17.007Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T11:22:13.689Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -177,46 +259,297 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg11eam-7ky58-1",
+      "at": "2026-12-09T11:10:30.988Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7y4gxy-likmrs"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 126,
+      "commandSha256": "7cae996f87c17210398f2a1c13c64ecb94da26e04c3b48d25bd4148172ff1697",
+      "testHash": "9ef5d68a1a7699e3635a870d374839109c91fef8d9637d59db5d7f1c6b90b510",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg11eam-7ky58-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg11eam-7ky58-1/stderr.log",
+      "summary": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg11eam-7ky58-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 17,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1crno-4pdfk-1",
+      "at": "2026-12-09T11:19:21.515Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7y4gxy-likmrs"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 126,
+      "commandSha256": "7cae996f87c17210398f2a1c13c64ecb94da26e04c3b48d25bd4148172ff1697",
+      "testHash": "9ae63a5a7091fd268893669df650eb02f5d897dce8e17ca1743fee306d9469ad",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1crno-4pdfk-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1crno-4pdfk-1/stderr.log",
+      "summary": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1crno-4pdfk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 18,
+        "pass": 18,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 18,
+          "threshold": 17,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1f8rf-37fxx-1",
+      "at": "2026-12-09T11:21:17.005Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7y4gxy-likmrs"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 136,
+      "commandSha256": "7cae996f87c17210398f2a1c13c64ecb94da26e04c3b48d25bd4148172ff1697",
+      "testHash": "9ae63a5a7091fd268893669df650eb02f5d897dce8e17ca1743fee306d9469ad",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "106ffab0ab9a70274a42c184d630761fcb6a17878d3e57e9e7ce60873422f6c9"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/tmp/wrong-b17g",
+      "cwdRelative": "../../../tmp/wrong-b17g",
+      "head": "616ed7b64fdb5cbbb555d3911b380f5dcb575807",
+      "dirty": false,
+      "stdout": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1f8rf-37fxx-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1f8rf-37fxx-1/stderr.log",
+      "summary": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1f8rf-37fxx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 18,
+        "pass": 6,
+        "fail": 12
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 17,
+          "pass": false,
+          "reason": "6 is not >= 17"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1gggi-qky9s-1",
+      "at": "2026-12-09T11:22:13.685Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx7y4gxy-likmrs"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 172,
+      "commandSha256": "7cae996f87c17210398f2a1c13c64ecb94da26e04c3b48d25bd4148172ff1697",
+      "testHash": "9ae63a5a7091fd268893669df650eb02f5d897dce8e17ca1743fee306d9469ad",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/store.mjs",
+          "sha256": "e53d28883618fa7bc7509a343fa1e46d1cfa1d39ac1060698aa34bc38835cead"
+        },
+        {
+          "path": "plugins/analysis/analysis.mjs",
+          "sha256": "add9567457bf2363daab49921cb5a1d3eca48e839efc956ba3c58820f7b5a140"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1gggi-qky9s-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1gggi-qky9s-1/stderr.log",
+      "summary": "docs/cases/runs/smena-trebovaniya-odnoy-operatsiey-otkaz-nichego-ne-pishet/mxg1gggi-qky9s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 18,
+        "pass": 18,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 17 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 18,
+          "threshold": 17,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
+  "lastVerified": {
+    "at": "2026-12-09T11:22:13.689Z",
+    "command": "node docs/cases/drivers/t-live-b17.mjs",
+    "exitCode": 0,
+    "runId": "mxg1gggi-qky9s-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mx7y4gxy-likmrs"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
   "redFirst": {
-    "at": "2026-12-03T19:31:10.303Z",
-    "runId": "mx7ya4pb-01t6v-1",
+    "at": "2026-12-09T11:21:17.007Z",
+    "runId": "mxg1f8rf-37fxx-1",
     "exitCode": 1,
     "control": "",
     "command": "node docs/cases/drivers/t-live-b17.mjs",
     "source": "wrong-product",
     "redSource": "runner",
-    "cwd": "/tmp/b17-wrong-product",
-    "head": "b462f00e869b1ab3dd5cba4bb13f20c2a4e22ce1",
-    "dirty": true,
+    "cwd": "/tmp/wrong-b17g",
+    "head": "616ed7b64fdb5cbbb555d3911b380f5dcb575807",
+    "dirty": false,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx7y4gxy-likmrs"
     }
-  },
-  "lastVerified": {
-    "at": "2026-12-03T19:31:13.461Z",
-    "command": "node docs/cases/drivers/t-live-b17.mjs",
-    "exitCode": 0,
-    "runId": "mx7ya73r-2m43d-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
-      "taskId": "task-mx7y4gxy-likmrs"
-    },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
-    "cwdRelative": "."
-  },
-  "needsReverification": {
-    "at": "2026-12-06T16:05:47.052Z",
-    "changedFiles": [
-      "plugins/analysis/store.mjs",
-      "plugins/analysis/analysis.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/analysis/store.mjs, plugins/analysis/analysis.mjs"
   }
 }

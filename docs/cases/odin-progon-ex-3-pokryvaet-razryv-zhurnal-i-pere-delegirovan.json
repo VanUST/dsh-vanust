@@ -4,7 +4,7 @@
   "title": "Один прогон EX-3 покрывает разрыв, журнал и пере-делегирование",
   "requirement": "EX-3: неоднозначная задача останавливает исполнение и возвращает структурированный разрыв, а сигнал виден в журнале и метриках.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/v1-run.mjs",
@@ -23,15 +23,15 @@
   "surfaceFiles": [
     {
       "path": "plugins/taskboard/taskboard.mjs",
-      "sha256": "46477383afae26017b0ec734f6b33dd96c5e4482ba61c079ddf35d5c8c11f32f"
+      "sha256": "2c0fa2ad262c0099b25ab2a3de6874d506e9170f470be561d7592b1e14939338"
     },
     {
       "path": "plugins/project-state-panel/client.js",
-      "sha256": "f5b4524215188a068ca15da8c2b9927d9a30514ee4b75a57e59298e2bb304b8e"
+      "sha256": "2ccf77e4e2a99952280a8dd0a23fcaffd0e45d4dfb97ae328e9ab30a322e8f53"
     },
     {
       "path": "plugins/orchestrator/orchestrator.mjs",
-      "sha256": "3bc0f37df9413f910e6900492c77fd0c926c41e25e473bf51ec16b7502e3805e"
+      "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
     }
   ],
   "linkedTaskId": "task-mx80ihq0-l3ageo",
@@ -56,9 +56,9 @@
       "threshold": 0
     }
   ],
-  "revision": 7,
+  "revision": 8,
   "createdAt": "2026-12-03T20:37:51.804Z",
-  "updatedAt": "2026-12-06T16:05:46.814Z",
+  "updatedAt": "2026-12-09T11:09:41.126Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -125,6 +125,13 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, plugins/orchestrator/orchestrator.mjs"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:09:41.126Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -394,6 +401,74 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg10bno-pnflg-1",
+      "at": "2026-12-09T11:09:41.117Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx80ihq0-l3ageo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 322,
+      "commandSha256": "601958ce68e69838f2da05d707efab8eec9911d4a12ee7c87707c502763438f8",
+      "testHash": "fb5725a7acfb1a8cc6d56da45f0b2d644b7b1331270a05f06a60521da6ebaef8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "2c0fa2ad262c0099b25ab2a3de6874d506e9170f470be561d7592b1e14939338"
+        },
+        {
+          "path": "plugins/project-state-panel/client.js",
+          "sha256": "2ccf77e4e2a99952280a8dd0a23fcaffd0e45d4dfb97ae328e9ab30a322e8f53"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mxg10bno-pnflg-1/stdout.log",
+      "stderr": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mxg10bno-pnflg-1/stderr.log",
+      "summary": "docs/cases/runs/odin-progon-ex-3-pokryvaet-razryv-zhurnal-i-pere-delegirovan/mxg10bno-pnflg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no sub-check fails",
+          "metric": "fail",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -414,32 +489,23 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-04T08:52:51.469Z",
+    "at": "2026-12-09T11:09:41.126Z",
     "command": "node docs/cases/drivers/v1-run.mjs EX-3",
     "exitCode": 0,
-    "runId": "mx8qx3t8-0u1px-1",
+    "runId": "mxg10bno-pnflg-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "accept-task-p1c",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx80ihq0-l3ageo"
     },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
   "coveredCriterionIds": [
     "AC-1",
     "AC-2",
     "AC-3"
-  ],
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.814Z",
-    "changedFiles": [
-      "plugins/taskboard/taskboard.mjs",
-      "plugins/project-state-panel/client.js",
-      "plugins/orchestrator/orchestrator.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/project-state-panel/client.js, plugins/orchestrator/orchestrator.mjs"
-  }
+  ]
 }

@@ -4,7 +4,7 @@
   "title": "Новая внутренняя поверхность не входит в библиотеку, линт её видит",
   "requirement": "W3 AC-3: новая внутренняя поверхность не может попасть в библиотеку (write path), и линт это видит; исторические 94 имени названы, но гейт от них не краснеет — это названное ограничение.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-w3.mjs",
@@ -27,7 +27,7 @@
     },
     {
       "path": "plugins/test-cases/test-cases.mjs",
-      "sha256": "a2e9280a516c425d27bf76eaa3cdd83e8db30ab64c3d02219aba69addd854e21"
+      "sha256": "59227eaebac18e65dcf6bfb96d5b7dccdcb8c677ece6f56fcd14e55b0533e9ce"
     },
     {
       "path": "scripts/lint-case-surfaces.mjs",
@@ -41,7 +41,7 @@
   "authorPreset": "tester",
   "authorSessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
   "purpose": "acceptance",
-  "testHash": "24a02ebf928edfa868a19dddd3785dc8abdef9cff52b2977f263d5ea6f9a3d41",
+  "testHash": "304a553ca4d8920edbbc63c40605f049bf620d25754768efbde41fe3efa1e649",
   "failsWhen": "Новая внутренняя поверхность проходит write path и/или линт её не видит; либо гейт краснеет от исторических имён вместо названного ограничения.",
   "trigger": "case_record с внутренним surfaceFiles; lintCaseSurfaces и scripts/lint-case-surfaces.mjs.",
   "oracle": "W3 AC-3: новая внутренняя поверхность не попадает в библиотеку (write path), линт её видит; исторические 94 имени названы, гейт не краснеет — названное ограничение.",
@@ -56,9 +56,9 @@
       "threshold": 13
     }
   ],
-  "revision": 4,
+  "revision": 9,
   "createdAt": "2026-12-03T20:26:00.504Z",
-  "updatedAt": "2026-12-06T16:05:46.790Z",
+  "updatedAt": "2026-12-09T11:22:23.780Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -82,6 +82,63 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T11:10:59.186Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:10:59.186Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Новая внутренняя поверхность не входит в библиотеку, линт её видит",
+        "requirement": "W3 AC-3: новая внутренняя поверхность не может попасть в библиотеку (write path), и линт это видит; исторические 94 имени названы, но гейт от них не краснеет — это названное ограничение.",
+        "expected": "Драйвер W3: 13 из 13, exit 0; новая внутренняя поверхность отклоняется case_record (файл не создан) и видна линту; scripts/lint-case-surfaces.mjs называет 54 кейса и не менее 94 внутренних имён, exit 0 — гейт от исторических имён не краснеет. На названной неверной реализации 7c12a35 — exit 1, 5 из 13.",
+        "steps": [
+          "case_record с новой внутренней поверхностью — surface_internal, файл не создан",
+          "lintCaseSurfaces видит внутренний случай",
+          "scripts/lint-case-surfaces.mjs: 54 кейса, не менее 94 внутренних имён, exit 0"
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/t-live-w3.mjs",
+        "runCommand": "node docs/cases/drivers/t-live-w3.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "all 13 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 13
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mx803jbh-d34ehu"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:19:32.087Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:21:40.828Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:22:23.780Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -215,45 +272,322 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg11zw2-3wcsl-1",
+      "at": "2026-12-09T11:10:59.184Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx803jbh-d34ehu"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 333,
+      "commandSha256": "2a6c6dae4402c58150f3ea1b7b13a554629872f0a260b63aeb03821c8a097ea6",
+      "testHash": "24a02ebf928edfa868a19dddd3785dc8abdef9cff52b2977f263d5ea6f9a3d41",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "59227eaebac18e65dcf6bfb96d5b7dccdcb8c677ece6f56fcd14e55b0533e9ce"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg11zw2-3wcsl-1/stdout.log",
+      "stderr": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg11zw2-3wcsl-1/stderr.log",
+      "summary": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg11zw2-3wcsl-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 11,
+        "fail": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 13,
+          "pass": false,
+          "reason": "11 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1czns-p9y3s-1",
+      "at": "2026-12-09T11:19:32.084Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx803jbh-d34ehu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 314,
+      "commandSha256": "2a6c6dae4402c58150f3ea1b7b13a554629872f0a260b63aeb03821c8a097ea6",
+      "testHash": "304a553ca4d8920edbbc63c40605f049bf620d25754768efbde41fe3efa1e649",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "59227eaebac18e65dcf6bfb96d5b7dccdcb8c677ece6f56fcd14e55b0533e9ce"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1czns-p9y3s-1/stdout.log",
+      "stderr": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1czns-p9y3s-1/stderr.log",
+      "summary": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1czns-p9y3s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1fqzs-e5l0b-1",
+      "at": "2026-12-09T11:21:40.826Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx803jbh-d34ehu"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 326,
+      "commandSha256": "2a6c6dae4402c58150f3ea1b7b13a554629872f0a260b63aeb03821c8a097ea6",
+      "testHash": "304a553ca4d8920edbbc63c40605f049bf620d25754768efbde41fe3efa1e649",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "8a30c04abca9d17fe9678878ea705ad4b344e9a953854aad68b98c3ab56f1d9f"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "59227eaebac18e65dcf6bfb96d5b7dccdcb8c677ece6f56fcd14e55b0533e9ce"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/tmp/wrong-w3g",
+      "cwdRelative": "../../../tmp/wrong-w3g",
+      "head": "afb953bd1b18ddfd5890f887aa6708ad834a467e",
+      "dirty": false,
+      "stdout": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1fqzs-e5l0b-1/stdout.log",
+      "stderr": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1fqzs-e5l0b-1/stderr.log",
+      "summary": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1fqzs-e5l0b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 6,
+        "fail": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 13,
+          "pass": false,
+          "reason": "6 is not >= 13"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1go5r-952w3-1",
+      "at": "2026-12-09T11:22:23.778Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx803jbh-d34ehu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 292,
+      "commandSha256": "2a6c6dae4402c58150f3ea1b7b13a554629872f0a260b63aeb03821c8a097ea6",
+      "testHash": "304a553ca4d8920edbbc63c40605f049bf620d25754768efbde41fe3efa1e649",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/lib/surface.mjs",
+          "sha256": "d6c9f736d8eee4f76aeb501d8f134f15c29f831987b7e173f646a586d49a357c"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "59227eaebac18e65dcf6bfb96d5b7dccdcb8c677ece6f56fcd14e55b0533e9ce"
+        },
+        {
+          "path": "scripts/lint-case-surfaces.mjs",
+          "sha256": "0770fd68e87f9c9e600257764ba1022d496804685f6a0fe7e35c165bbd91b34c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1go5r-952w3-1/stdout.log",
+      "stderr": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1go5r-952w3-1/stderr.log",
+      "summary": "docs/cases/runs/novaya-vnutrennyaya-poverkhnost-ne-vkhodit-v-biblioteku-lint/mxg1go5r-952w3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 13 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 13,
+          "threshold": 13,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
+  "lastVerified": {
+    "at": "2026-12-09T11:22:23.780Z",
+    "command": "node docs/cases/drivers/t-live-w3.mjs",
+    "exitCode": 0,
+    "runId": "mxg1go5r-952w3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mx803jbh-d34ehu"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "degraded": false,
   "redFirst": {
-    "at": "2026-12-03T20:26:14.810Z",
-    "runId": "mx808ye0-gb9dl-1",
+    "at": "2026-12-09T11:21:40.828Z",
+    "runId": "mxg1fqzs-e5l0b-1",
     "exitCode": 1,
     "control": "",
     "command": "node docs/cases/drivers/t-live-w3.mjs",
     "source": "wrong-product",
     "redSource": "runner",
-    "cwd": "/tmp/w3-wrong-product",
-    "head": "7c12a35fdf2b36978cbabf978187e8978757db36",
+    "cwd": "/tmp/wrong-w3g",
+    "head": "afb953bd1b18ddfd5890f887aa6708ad834a467e",
     "dirty": false,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx803jbh-d34ehu"
     }
-  },
-  "lastVerified": {
-    "at": "2026-12-03T20:26:19.280Z",
-    "command": "node docs/cases/drivers/t-live-w3.mjs",
-    "exitCode": 0,
-    "runId": "mx8091rg-v2hy4-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
-      "taskId": "task-mx803jbh-d34ehu"
-    },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
-    "cwdRelative": "."
-  },
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.790Z",
-    "changedFiles": [
-      "plugins/test-cases/test-cases.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/test-cases/test-cases.mjs"
   }
 }

@@ -4,7 +4,7 @@
   "title": "Право владельца: incident и severity без владельца отклоняются",
   "requirement": "B5 AC-2: class=incident и severity ставит только владелец или агент с дословной цитатой владельца; иначе отказ с кодом.",
   "kind": "scenario",
-  "status": "stale",
+  "status": "verified",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/drivers/t-live-b5.mjs",
@@ -24,11 +24,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/taskboard/taskboard.mjs",
-      "sha256": "b8ed9c1a88a93759abbfa78d779d05617e1c2f87dc5a156bcddfac0a0d99ba25"
+      "sha256": "2c0fa2ad262c0099b25ab2a3de6874d506e9170f470be561d7592b1e14939338"
     },
     {
       "path": "plugins/orchestrator/orchestrator.mjs",
-      "sha256": "51b53d84db096aa777e49fbf2ae2c5797cc8304fcd549446427427d8d90aa08f"
+      "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
     }
   ],
   "linkedTaskId": "task-mx6m19np-m73yna",
@@ -53,9 +53,9 @@
       "threshold": 9
     }
   ],
-  "revision": 5,
+  "revision": 6,
   "createdAt": "2026-12-03T18:29:19.887Z",
-  "updatedAt": "2026-12-06T16:05:46.952Z",
+  "updatedAt": "2026-12-09T11:10:00.411Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -86,6 +86,13 @@
       "editedBy": "agent",
       "action": "stale",
       "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T11:10:00.411Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -237,6 +244,70 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxg10qld-7enw2-1",
+      "at": "2026-12-09T11:10:00.408Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mx6m19np-m73yna"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 260,
+      "commandSha256": "969c106ed1e33bf2fb62b83842f732f4d65608461e7b726bc152b965cca3a6bf",
+      "testHash": "8530983a1661f465df3cb2344e3b468f02cace3c5d5f80a4aeb95a45437f6a26",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/taskboard.mjs",
+          "sha256": "2c0fa2ad262c0099b25ab2a3de6874d506e9170f470be561d7592b1e14939338"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "799478aa75b3c1fb5fb9d0a37f921870358551676369a2be0e74330110000b66"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0e5bc3c04c9b51a8ef31b77bc435ef540add9b93",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravo-vladeltsa-incident-i-severity-bez-vladeltsa-otklonyayu/mxg10qld-7enw2-1/stdout.log",
+      "stderr": "docs/cases/runs/pravo-vladeltsa-incident-i-severity-bez-vladeltsa-otklonyayu/mxg10qld-7enw2-1/stderr.log",
+      "summary": "docs/cases/runs/pravo-vladeltsa-incident-i-severity-bez-vladeltsa-otklonyayu/mxg10qld-7enw2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 9,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -257,26 +328,23 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-03T18:48:15.171Z",
+    "at": "2026-12-09T11:10:00.411Z",
     "command": "node docs/cases/drivers/t-live-b5.mjs",
     "exitCode": 0,
-    "runId": "mx7wqxqp-ave2f-1",
+    "runId": "mxg10qld-7enw2-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "c4c5d435-fa90-4b80-b850-3ea60616e16f",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mx6m19np-m73yna"
     },
-    "cwd": "/home/omega-luler/tasks/dsh-vanust",
+    "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
-  "needsReverification": {
-    "at": "2026-12-06T16:05:46.952Z",
-    "changedFiles": [
-      "plugins/taskboard/taskboard.mjs",
-      "plugins/orchestrator/orchestrator.mjs"
-    ],
-    "reason": "surface files changed since lastVerified: plugins/taskboard/taskboard.mjs, plugins/orchestrator/orchestrator.mjs"
-  }
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ]
 }
