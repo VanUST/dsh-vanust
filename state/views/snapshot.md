@@ -2,18 +2,18 @@
 
 GENERATED — DO NOT EDIT.
 
-- last journal event: 8270
+- last journal event: 8280
 - REQ: 351
 - DECISION: 4
-- TASK: 970
+- TASK: 971
 - TEST: 252
 - DEBT: 0
-- DRIFT: in-sync (0 changes)
-- active agents: 2
+- DRIFT: behind (2 changes)
+- active agents: 1
 
 ## Tasks by status
 
-- active: 2
+- active: 1
 - cancelled: 140
 - done: 823
-- review: 5
+- review: 7

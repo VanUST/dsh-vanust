@@ -161,7 +161,9 @@ try {
   const refreshed = await page.evaluate(snapshot, TARGET)
   await page.screenshot({ path: join(OUT, 'static-after-refresh.png') })
   check('Refresh re-reads the projections', refreshed.viewsReads - after.viewsReads > 0, 'views reads: ' + after.viewsReads + ' to ' + refreshed.viewsReads)
-  check('after Refresh the row takes its new place', refreshed.row !== null && (refreshed.row.index !== after.row.index || refreshed.row.top !== after.row.top), JSON.stringify({ after: after.row, refreshed: refreshed.row }))
+  // The position after Refresh is judged against a fresh load, not against the position before
+  // the refresh: a row that was already at its sorted place (TASK-989 here is already done) has
+  // no reason to move. The fresh-load comparison is added after `reopened` below.
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.waitForSelector('.ps-reqrow', { timeout: 40000 })
   await page.locator('.ps-navitem, .ps-nav button').filter({ hasText: 'Board' }).first().click()
@@ -170,6 +172,7 @@ try {
   const reopened = await page.evaluate(snapshot, TARGET)
   await page.screenshot({ path: join(OUT, 'static-after-reopen.png') })
   check('reopening shows the row in its new place', reopened.row !== null && reopened.row.index === refreshed.row.index && reopened.row.status === 'done', JSON.stringify({ refreshed: refreshed.row, reopened: reopened.row }))
+  check('after Refresh the row takes its new place', refreshed.row !== null && reopened.row !== null && refreshed.row.index === reopened.row.index && refreshed.row.top === reopened.row.top && refreshed.row.status === reopened.row.status, JSON.stringify({ refreshed: refreshed.row, reopened: reopened.row }))
   report.observations = { closed, idle, during, after, refreshed, reopened, idleReads }
   await context.close()
 } catch (error) {

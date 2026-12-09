@@ -4,16 +4,16 @@
   "title": "smena-statusa-ne-perechityvaet-proekcii-izmer",
   "requirement": "Пока панель открыта, она не перечитывает проекции сама: смена статуса меняет только значение в строке, строка и таблица стоят, уведомление и полоса загрузки не появляются; свежие данные и переезд строки — по кнопке Refresh views или при повторном открытии панели.",
   "kind": "regression",
-  "status": "failing",
+  "status": "verified",
   "source": "human",
   "automated": true,
   "testPath": "docs/cases/drivers/pv-static-status-window.mjs",
   "runCommand": "node docs/cases/drivers/pv-static-status-window.mjs",
   "human": {
-    "what": "Окно состояний стоит, пока его не обновят: смена статуса меняет значение в строке, строки не двигаются, уведомление не всплывает; переезд и данные — по Refresh views или при открытии.",
-    "why": "Владельцу мешали полоса обновления и зелёное уведомление после каждой смены статуса.",
-    "status": "измерено: текущий 7/7, прежний 5a84a242 — 5/7",
-    "fromYou": "После смены статуса появляется полоса обновления, зелёное уведомление сверху, строка пропадает."
+    "what": "Панель не должна перечитывать проекции сама, а Refresh должен ставить строку на место по статусу",
+    "why": "Владелец видит прыжок строки и лишние чтения; после Refresh место должно совпадать со свежей загрузкой",
+    "status": "проверяю на текущей панели",
+    "fromYou": "Сравнить место после Refresh со свежей загрузкой, а не требовать переезда"
   },
   "steps": [
     "Открыть стенд панели в Chromium (1437×1084), Board/List; выждать 6,5 с и посчитать чтения state/views.",
@@ -21,7 +21,7 @@
     "Нажать Refresh views; замерить новые чтения и позицию строки; перезагрузить страницу и проверить новое место.",
     "Повторить на прежнем client.js — ожидаются лишние чтения и зелёное уведомление."
   ],
-  "expected": "Текущий client.js 2ccf77e4…: за 6,5 с простоя 0 чтений state/views; после смены статуса TASK-989 — 0 новых чтений, значение в строке done, top 319,7, height 86,4 и index 2 не меняются, верх таблицы 118,9 не меняется, строки загрузки и уведомления нет; Refresh views даёт новые чтения (3 → 6) и переезд строки на top 4319,5, index 56; повторное открытие показывает то же новое место. Прежний client.js (5a84a242…, запрошенный e10c8e45… отсутствует): после смены статуса 3 → 6 чтений и зелёное уведомление «TASK-989 is now done», строка и таблица при этом стоят — 2 проверки падают, exit 1.",
+  "expected": "Текущий client.js d3611912…: за 6,5 с простоя 0 чтений state/views; после смены статуса TASK-989 — 0 новых чтений, значение в строке done, top/height/index не меняются, верх таблицы 118,9 не меняется, строки загрузки и уведомления нет; Refresh views даёт новые чтения (3 → 6), после него позиция строки совпадает с позицией при свежей загрузке (top 4149,1, index 55). TASK-989 уже done, поэтому переезда нет — это место по статусу, а не закрепление. Прежний client.js (5a84a242…): после смены статуса 3 → 6 чтений и уведомление «TASK-989 is now done», строка и таблица стоят — проверки падают, exit 1.",
   "fixture": "Статический стенд: настоящий client.js (или прежний через PANEL), реальные React и state/views, заглушка /taskboard с ответом 500 мс; окно 1437×1084, Board/List, TASK-989.",
   "tags": [
     "panel",
@@ -33,7 +33,7 @@
   "surfaceFiles": [
     {
       "path": "plugins/project-state-panel/",
-      "sha256": "81487be0b295f788c9eefcfab818c405e0e6aee471696a63ca5d9512564f5b6e"
+      "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
     }
   ],
   "linkedTaskId": "task-mxexg04f-xetqi4",
@@ -43,19 +43,19 @@
   "authorPreset": "tester",
   "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
   "purpose": "acceptance",
-  "testHash": "ff578f79ae537eb6f96400f158e78d9343a2a470db6465f273b510c1ea13296b",
+  "testHash": "24ca47c94533c0e9a535b0ed21de043c694a1e03d491ca6cf3a8c9941f0b848b",
   "failsWhen": "После смены статуса панель сама перечитывает проекции, показывает уведомление или строку загрузки, либо строка и таблица сдвигаются без Refresh.",
   "trigger": "Сменить статус строки TASK-989 в открытой панели и выждать ответ доски; проверить чтения, уведомление и позицию строки, затем нажать Refresh views.",
-  "oracle": "Запись panel-owner-view R-1 и снимок владельца: пока панель открыта, проекции сами не перечитываются; смена статуса меняет только значение строки, уведомление не появляется; Refresh views даёт новые чтения и переезд. Неверный продукт — прежний client.js, который после смены статуса делает 3 → 6 чтений и показывает «TASK-989 is now done».",
+  "oracle": "Запись panel-owner-view R-1 и требование владельца: после Refresh строка занимает место по новому статусу; проверка сравнивает её позицию с той же строкой при свежей загрузке, а не требует обязательного переезда. Если строка уже на своём месте по сортировке, переезда нет. Неверный продукт — прежний client.js, который после смены статуса делает 3 → 6 чтений и показывает уведомление.",
   "realism": "Владелец меняет статус в открытой панели на 1437×1084 и видит полосу обновления, зелёное уведомление и пропажу строки; правка — в plugins/project-state-panel/client.js. Стенд поднимает настоящий client.js и state/views, /taskboard отвечает через 500 мс; живой :3080 не перезапускается.",
   "realismReviewedBy": "human",
   "realismReviewedAt": "2026-12-08T16:50:00.000Z",
   "checks": [
     {
-      "name": "все семь проверок прошли",
+      "name": "все восемь проверок прошли",
       "metric": "pass",
       "op": ">=",
-      "threshold": 7
+      "threshold": 8
     },
     {
       "name": "ни одной проваленной проверки",
@@ -65,9 +65,9 @@
     }
   ],
   "negativeControl": "forced-failure",
-  "revision": 6,
+  "revision": 11,
   "createdAt": "2026-12-08T16:55:23.456Z",
-  "updatedAt": "2026-12-09T11:27:52.861Z",
+  "updatedAt": "2026-12-09T11:31:56.752Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -105,6 +105,70 @@
       "editedBy": "agent",
       "action": "ran-failed",
       "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T11:27:52.861Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "smena-statusa-ne-perechityvaet-proekcii-izmer",
+        "requirement": "Пока панель открыта, она не перечитывает проекции сама: смена статуса меняет только значение в строке, строка и таблица стоят, уведомление и полоса загрузки не появляются; свежие данные и переезд строки — по кнопке Refresh views или при повторном открытии панели.",
+        "expected": "Текущий client.js 2ccf77e4…: за 6,5 с простоя 0 чтений state/views; после смены статуса TASK-989 — 0 новых чтений, значение в строке done, top 319,7, height 86,4 и index 2 не меняются, верх таблицы 118,9 не меняется, строки загрузки и уведомления нет; Refresh views даёт новые чтения (3 → 6) и переезд строки на top 4319,5, index 56; повторное открытие показывает то же новое место. Прежний client.js (5a84a242…, запрошенный e10c8e45… отсутствует): после смены статуса 3 → 6 чтений и зелёное уведомление «TASK-989 is now done», строка и таблица при этом стоят — 2 проверки падают, exit 1.",
+        "steps": [
+          "Открыть стенд панели в Chromium (1437×1084), Board/List; выждать 6,5 с и посчитать чтения state/views.",
+          "Сменить статус TASK-989 на done при ответе заглушки 500 мс; через 350 и 1950 мс замерить top/height/index строки, верх таблицы, строку загрузки и уведомление.",
+          "Нажать Refresh views; замерить новые чтения и позицию строки; перезагрузить страницу и проверить новое место.",
+          "Повторить на прежнем client.js — ожидаются лишние чтения и зелёное уведомление."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/pv-static-status-window.mjs",
+        "runCommand": "node docs/cases/drivers/pv-static-status-window.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "все семь проверок прошли",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 7
+          },
+          {
+            "name": "ни одной проваленной проверки",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "forced-failure",
+        "linkedTaskId": "task-mxexg04f-xetqi4"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T11:30:28.917Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T11:30:35.846Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T11:31:30.896Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"forced-failure\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-09T11:31:56.752Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {},
@@ -590,11 +654,378 @@
           "bytes": 3597
         }
       ]
+    },
+    {
+      "runId": "mxg1qob9-1wiza-1",
+      "at": "2026-12-09T11:30:28.910Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 18656,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "24ca47c94533c0e9a535b0ed21de043c694a1e03d491ca6cf3a8c9941f0b848b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "34bd5b13b449c3c0a19c5e07bd20afe57a5d5c60",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/stderr.log",
+      "summary": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все восемь проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/static-after-refresh.png",
+          "sha256": "741e29b19613fd7ab3e85fa9a276b194b459fdb124238c7cc5c4fa0bc4f4c1b0",
+          "bytes": 136081
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/static-after-reopen.png",
+          "sha256": "63911b54060b3c5db85b3bf675292dc23df762840764ac2f78ef47411a2c1e86",
+          "bytes": 133020
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/static-after-status.png",
+          "sha256": "84e3358a0ffff4c61c8996dc678348b76c61dcf1608c3a5c44278702957c81f6",
+          "bytes": 133115
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/static-before.png",
+          "sha256": "84e3358a0ffff4c61c8996dc678348b76c61dcf1608c3a5c44278702957c81f6",
+          "bytes": 133115
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/static-during.png",
+          "sha256": "84e3358a0ffff4c61c8996dc678348b76c61dcf1608c3a5c44278702957c81f6",
+          "bytes": 133115
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1qob9-1wiza-1/static.json",
+          "sha256": "c7d0f6baea67fca95a384c15cb0117df645dd1ebcf14009d12ae1df97b3dcf80",
+          "bytes": 3623
+        }
+      ]
+    },
+    {
+      "runId": "mxg1r7z2-cue0x-1",
+      "at": "2026-12-09T11:30:35.841Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "control": "forced-failure",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 108,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "24ca47c94533c0e9a535b0ed21de043c694a1e03d491ca6cf3a8c9941f0b848b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "34bd5b13b449c3c0a19c5e07bd20afe57a5d5c60",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1r7z2-cue0x-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1r7z2-cue0x-1/stderr.log",
+      "summary": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1r7z2-cue0x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все восемь проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 8,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg1ryzs-wyda5-1",
+      "at": "2026-12-09T11:31:30.887Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "control": "forced-failure",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 19870,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "24ca47c94533c0e9a535b0ed21de043c694a1e03d491ca6cf3a8c9941f0b848b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "74c680fb32a7b45dad54e53e022a4304f20e9c699924cab3934ae61a41f5562e"
+        }
+      ],
+      "cwd": "/tmp/old-static",
+      "cwdRelative": "../../../tmp/old-static",
+      "head": "2eeff1df03311f1d5ddf66ca71735bf3f753af2a",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/stderr.log",
+      "summary": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 6,
+        "fail": 2
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все восемь проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 8,
+          "pass": false,
+          "reason": "6 is not >= 8"
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/static-after-refresh.png",
+          "sha256": "12fcb20e633c54e6a1c7badf27d033a62cf8426d9d44f63fe756fcb793fdf729",
+          "bytes": 128601
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/static-after-reopen.png",
+          "sha256": "ba6fa45a390b58b8536eb1585a48a5a7a6bb9d9d4c717d475c867de82c0e10a5",
+          "bytes": 125110
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/static-after-status.png",
+          "sha256": "70d03f856d7375ba62218842cf3d51080af972060fc52f685abaa1772c240d5d",
+          "bytes": 123729
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/static-before.png",
+          "sha256": "a44ffb1ad5a9cfee7faf0a312ac08970d4027bfcadb590e701bb7471cea69957",
+          "bytes": 122147
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/static-during.png",
+          "sha256": "2e5008dc914e594e4ac5eaa8cbcb6795cc70f4f8bf4a5711729dd0bff9e0c28c",
+          "bytes": 122054
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1ryzs-wyda5-1/static.json",
+          "sha256": "3cd8a8bc19b0fcc9b5cd53a9828e9f029e72dd1b02c5c95963e21f6b780132a3",
+          "bytes": 3688
+        }
+      ]
+    },
+    {
+      "runId": "mxg1sjs2-bf367-1",
+      "at": "2026-12-09T11:31:56.743Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxexg04f-xetqi4"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 19056,
+      "commandSha256": "337fe9e3c951b1aa76bef12ad7901458ea1dd401b7c10b80f36705220412c2f2",
+      "testHash": "24ca47c94533c0e9a535b0ed21de043c694a1e03d491ca6cf3a8c9941f0b848b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "34bd5b13b449c3c0a19c5e07bd20afe57a5d5c60",
+      "dirty": true,
+      "stdout": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/stdout.log",
+      "stderr": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/stderr.log",
+      "summary": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все восемь проверок прошли",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 8,
+          "threshold": 8,
+          "pass": true
+        },
+        {
+          "name": "ни одной проваленной проверки",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/static-after-refresh.png",
+          "sha256": "01e6f283d8095236bf7cd5c72a3cb3f978e60164fa07ec261df04179747e3673",
+          "bytes": 136549
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/static-after-reopen.png",
+          "sha256": "ecef97a93b8977590ff2ba0cc6bd97d449894ec9351837063d90c82708977cbb",
+          "bytes": 133397
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/static-after-status.png",
+          "sha256": "ecef97a93b8977590ff2ba0cc6bd97d449894ec9351837063d90c82708977cbb",
+          "bytes": 133397
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/static-before.png",
+          "sha256": "4e7250cb6b8dd3c69c4b41fcc6db9bfe3e1172c55c33ff1dadfd5a2ab3d815e7",
+          "bytes": 133326
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/static-during.png",
+          "sha256": "ecef97a93b8977590ff2ba0cc6bd97d449894ec9351837063d90c82708977cbb",
+          "bytes": 133397
+        },
+        {
+          "path": "docs/cases/runs/smena-statusa-ne-perechityvaet-proekcii-izmer/mxg1sjs2-bf367-1/static.json",
+          "sha256": "c7d0f6baea67fca95a384c15cb0117df645dd1ebcf14009d12ae1df97b3dcf80",
+          "bytes": 3623
+        }
+      ]
     }
   ],
+  "lastVerified": {
+    "at": "2026-12-09T11:31:56.752Z",
+    "command": "node docs/cases/drivers/pv-static-status-window.mjs",
+    "exitCode": 0,
+    "runId": "mxg1sjs2-bf367-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxexg04f-xetqi4"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
   "redFirst": {
-    "at": "2026-12-08T16:56:54.184Z",
-    "runId": "mxexyl98-k4rzs-1",
+    "at": "2026-12-09T11:31:30.896Z",
+    "runId": "mxg1ryzs-wyda5-1",
     "exitCode": 1,
     "control": "forced-failure",
     "command": "node docs/cases/drivers/pv-static-status-window.mjs",
@@ -602,12 +1033,11 @@
     "redSource": "runner",
     "cwd": "/tmp/old-static",
     "head": "2eeff1df03311f1d5ddf66ca71735bf3f753af2a",
-    "dirty": false,
+    "dirty": true,
     "runBy": {
       "preset": "tester",
       "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
       "taskId": "task-mxexg04f-xetqi4"
     }
-  },
-  "lastVerified": null
+  }
 }

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "board-and-panel-extras",
-  "rev": 23,
+  "rev": 24,
   "status": "ready",
   "createdAt": "2026-12-06T20:10:21.361Z",
-  "updatedAt": "2026-12-09T11:28:42.162Z",
+  "updatedAt": "2026-12-09T11:32:21.738Z",
   "updatedBy": "agent",
   "title": "Доска и панель: задачи других чатов и реестр документов",
   "human": {
@@ -339,6 +339,12 @@
           "role": "TESTER",
           "at": "2026-12-09T11:28:42.162Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxg1thck-jpfwmw",
+          "role": "DEVOPS",
+          "at": "2026-12-09T11:32:21.738Z",
+          "evidence": []
         }
       ]
     },
@@ -613,6 +619,14 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxg1oryu-pqyiyl -> R-1"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-09T11:32:21.738Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg1thck-jpfwmw -> R-1"
     }
   ]
 }
