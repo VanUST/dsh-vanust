@@ -8,7 +8,7 @@
 
 | Путь | Тип | Владелец | Назначение | Срок | Дата проверки | Ссылки |
 |---|---|---|---|---|---|---|
-| docs/INDEX.md | реестр | orchestrator | этот реестр: типы, владельцы, сроки и ссылки живых документов | 2027-03-04 | 2026-12-08 | docs/GUIDE.md, docs/ARCHITECTURE.md, docs/TERMINOLOGY.md, rules/DEPLOYMENT.md, README.md, AGENTS.md |
+| docs/INDEX.md | реестр | orchestrator | этот реестр: типы, владельцы, сроки и ссылки живых документов | 2027-03-04 | 2026-12-09 | docs/GUIDE.md, docs/ARCHITECTURE.md, docs/TERMINOLOGY.md, rules/DEPLOYMENT.md, README.md, AGENTS.md |
 | docs/GUIDE.md | справочник | orchestrator | навигация: что где лежит и что читать дальше | 2027-03-04 | 2026-12-08 | docs/ARCHITECTURE.md, docs/TERMINOLOGY.md |
 | docs/ARCHITECTURE.md | справочник | architect | границы, владельцы, контракты и инварианты | 2027-03-04 | 2026-12-08 | docs/GUIDE.md, docs/TERMINOLOGY.md |
 | docs/TERMINOLOGY.md | справочник | orchestrator | слова проекта: одно понятие — одно имя | 2027-03-04 | 2026-12-08 | docs/GUIDE.md, docs/ARCHITECTURE.md |

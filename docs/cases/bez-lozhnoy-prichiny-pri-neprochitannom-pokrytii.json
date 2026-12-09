@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "bez-lozhnoy-prichiny-pri-neprochitannom-pokrytii",
+  "title": "bez-lozhnoy-prichiny-pri-neprochitannom-pokrytii",
+  "requirement": "При непрочитанном покрытии карточка требования не утверждает, что прогон не покрывает критерии: причины нет, рядом стоит только «Not measured — the coverage projection…»; при измеренном покрытии причина перечисляет только реально непокрытые критерии.",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel/client.js; проверка живёт вне репозитория (компонентная отрисовка /tmp/rev-render.mjs и стенд /tmp/ux-close/coverage-off.mjs), testPath закрепить нельзя.",
+  "human": {
+    "what": "Без прочитанного покрытия карточка молчит о непокрытых критериях; с покрытием называет только те, что прогон правда не покрыл.",
+    "why": "Ревью P2: при coverage null причина перечисляла все критерии как непокрытые — утверждение, которого данные не делали.",
+    "status": "Замерено: до правки REASON «does not cover AC-1, AC-2», после — пусто; с покрытием — только AC-2; браузер: причины нет, «Not measured», 1197 = 1197.",
+    "fromYou": "При непрочитанном покрытии карточка не должна показывать причину и называть все критерии непокрытыми."
+  },
+  "steps": [
+    "Взять текущий client.js и отрисовать карточку через __test (как /tmp/rev-render.mjs): запись со статусом unverified, доказательство с exitCode 0 и coveredCriterionIds [AC-1], два критерия AC-1 и AC-2, покрытие null.",
+    "Проверить, что узла .ps-whyunverified нет (до правки он печатал «does not cover AC-1, AC-2»).",
+    "Повторить с измеренным покрытием: проекция со строкой runState passed и coveredCriterionIds [AC-1] — причина должна назвать только AC-2.",
+    "В браузере на стенде отказать в чтении state/views/coverage.json (500), открыть карточку требования R-3 и проверить: причины нет, есть «Not measured», карточка не обрезается."
+  ],
+  "expected": "Покрытие null: вывода REASON нет (узла .ps-whyunverified нет). Измеренное покрытие: «Unverified although this run passed: the run does not cover AC-2. It proves the criteria it measured; the rest wait for their own run.» Браузер при отказе coverage.json: причины нет, в Evidence «Not measured», карточка 1197 = 1197, правый край 1423 при 1437. До правки при покрытии null причина называла AC-1 и AC-2 — оба критерия, которых данные не проверяли.",
+  "tags": [
+    "panel",
+    "requirement-card",
+    "coverage",
+    "honesty"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ba5f78b02c6204368725a061589422c3cd72bbc8791763a83bca6c8fdbf6e506"
+    }
+  ],
+  "linkedTaskId": "task-mxg2g0ph-desv6p",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-09T12:21:46.630Z",
+  "updatedAt": "2026-12-09T12:21:46.630Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

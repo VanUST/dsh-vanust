@@ -1,0 +1,1067 @@
+{
+  "schemaVersion": 1,
+  "id": "kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p",
+  "title": "Карточка требования показывает основание, сборку, предел и причину unverified",
+  "requirement": "Владелец без чата видит на карточке требования основание (документ и раздел), сборку последнего принятого прогона, предел проверки и причину unverified.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/card-basis.mjs",
+  "runCommand": "node docs/cases/drivers/card-basis.mjs",
+  "human": {
+    "what": "Карточка показывает сборку своего прогона и честно показывает непрочитанное покрытие.",
+    "why": "Нельзя выдумывать причину и принимать not recorded за сборку.",
+    "status": "Красный на pre-guard клиенте и успешный на 4be55e0c.",
+    "fromYou": "Сборка должна быть из своего прогона, при непрочитанном покрытии — Not measured и без причины."
+  },
+  "steps": [
+    "Запустить node docs/cases/drivers/card-basis.mjs; стенд поднимает настоящий client.js и React, читает state/views, docs/analysis и docs/cases.",
+    "Открыть карточку R-3 и прочитать Basis: Document, Section, Stated by, цитату.",
+    "Проверить Build и Fingerprint в Evidence без раскрытия свёрнутого блока.",
+    "Прочитать Trigger и Not covered; карточка не должна выходить за main.",
+    "Открыть карточку второй раз и проверить, что запись анализа и файл кейса не перечитываются.",
+    "Открыть карточку в варианте unverified и прочитать причину рядом со старым прогоном."
+  ],
+  "expected": "Драйвер card-basis.mjs: 15 из 15, exit 0, оба режима. Requirements: Basis — Document docs/OWNER-BRIEF.md, Section «## Подписи панели (8 декабря 2026)», Stated by the owner; Build = tree, aaaaaaaaaaaa… — из прогона своей строки mxelwu79-ywrw0-1, не из новейшей записи 77f49c93…, вне свёрнутого блока; Fingerprint отдельной строкой; Trigger и Not covered из кейса; карточка не обрезана; запись анализа не перечитывается, файл кейса второй раз не читается. Plan: Basis, Not covered, не обрезана и не ошибка чтения. Unverified: причина «the run does not cover PX-AC-2…»; старый прогон mxelwu79-ywrw0-1, passing. Непрочитанное покрытие: причины unverified нет, в Evidence только «Not measured», карточка не обрезана.",
+  "tags": [
+    "panel",
+    "requirement-card",
+    "evidence",
+    "basis",
+    "case-limit"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "ba5f78b02c6204368725a061589422c3cd72bbc8791763a83bca6c8fdbf6e506"
+    }
+  ],
+  "linkedTaskId": "task-mxg2g0ph-desv6p",
+  "reqId": "R-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "73fc2115407adc7b61964af72f0265e7442d11355cabb1ea2697720947ae414e",
+  "failsWhen": "Карточка требования не показывает основание (документ и раздел), сборку вне свёрнутого блока, предел проверки (Trigger, Not covered) или причину unverified при старом принятом прогоне.",
+  "trigger": "Открыть карточку требования R-3 в панели и прочитать основание, Evidence, Trigger и Not covered; затем открыть карточку ещё раз при unverified и старом принятом прогоне.",
+  "oracle": "Запись docs/analysis/panel-owner-view.json R-3 и state/views/coverage.json: Build берётся из прогона, который называет строка (mxelwu79-ywrw0-1), а не из новейшей записи; при недоступном coverage причина unverified не выдумывается, Evidence говорит Not measured. Plan показывает предел кейса без ошибки чтения.",
+  "realism": "Владелец открывает R-3 в Requirements и Plan на 1437×1084; стенд с настоящим client.js 4be55e0c…, React, state/views и docs/analysis; /taskboard — заглушка; coverage на отдельном прогоне отвечает 500.",
+  "realismReviewedBy": "ux",
+  "realismReviewedAt": "2026-12-09T12:03:30.000Z",
+  "checks": [
+    {
+      "name": "all 15 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 15
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-09T12:07:00.544Z",
+  "updatedAt": "2026-12-09T12:28:10.986Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T12:07:54.758Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T12:07:54.758Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Карточка требования показывает основание, сборку, предел и причину unverified",
+        "requirement": "Владелец без чата видит на карточке требования основание (документ и раздел), сборку последнего принятого прогона, предел проверки и причину unverified.",
+        "expected": "Драйвер card-basis.mjs: 9 из 9 проверок, exit 0. Владелец видит Basis: Document docs/OWNER-BRIEF.md, Section «## Подписи панели (8 декабря 2026)», Stated by the owner; Build tree, 77f49c934d39… виден без раскрытия свёрнутого блока; Fingerprint 7f5755815bcf… отдельной строкой; Trigger и Not covered — из файла кейса; карточка не обрезана; открытие не перечитывает запись анализа (36 → 36), второй раз не читает кейс (1 → 1); при unverified и принятом прогоне видна причина «Unverified although this run passed: the criteria changed after it (PX-AC-2)»; Last run mxelwu79-ywrw0-1, Run state passing.",
+        "steps": [
+          "Запустить node docs/cases/drivers/card-basis.mjs; стенд поднимает настоящий client.js и React, читает state/views, docs/analysis и docs/cases.",
+          "Открыть карточку R-3 и прочитать Basis: Document, Section, Stated by, цитату.",
+          "Проверить Build и Fingerprint в Evidence без раскрытия свёрнутого блока.",
+          "Прочитать Trigger и Not covered; карточка не должна выходить за main.",
+          "Открыть карточку второй раз и проверить, что запись анализа и файл кейса не перечитываются.",
+          "Открыть карточку в варианте unverified и прочитать причину рядом со старым прогоном."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/card-basis.mjs",
+        "runCommand": "node docs/cases/drivers/card-basis.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "exit code",
+            "metric": "exitCode",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "all 9 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 9
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg2g0ph-desv6p"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T12:08:26.694Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T12:08:26.694Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Карточка требования показывает основание, сборку, предел и причину unverified",
+        "requirement": "Владелец без чата видит на карточке требования основание (документ и раздел), сборку последнего принятого прогона, предел проверки и причину unverified.",
+        "expected": "Драйвер card-basis.mjs: 9 из 9 проверок, exit 0. Владелец видит Basis: Document docs/OWNER-BRIEF.md, Section «## Подписи панели (8 декабря 2026)», Stated by the owner; Build tree, 77f49c934d39… виден без раскрытия свёрнутого блока; Fingerprint 7f5755815bcf… отдельной строкой; Trigger и Not covered — из файла кейса; карточка не обрезана; открытие не перечитывает запись анализа (36 → 36), второй раз не читает кейс (1 → 1); при unverified и принятом прогоне видна причина «Unverified although this run passed: the criteria changed after it (PX-AC-2)»; Last run mxelwu79-ywrw0-1, Run state passing.",
+        "steps": [
+          "Запустить node docs/cases/drivers/card-basis.mjs; стенд поднимает настоящий client.js и React, читает state/views, docs/analysis и docs/cases.",
+          "Открыть карточку R-3 и прочитать Basis: Document, Section, Stated by, цитату.",
+          "Проверить Build и Fingerprint в Evidence без раскрытия свёрнутого блока.",
+          "Прочитать Trigger и Not covered; карточка не должна выходить за main.",
+          "Открыть карточку второй раз и проверить, что запись анализа и файл кейса не перечитываются.",
+          "Открыть карточку в варианте unverified и прочитать причину рядом со старым прогоном."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/card-basis.mjs",
+        "runCommand": "node docs/cases/drivers/card-basis.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 9 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 9
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg2g0ph-desv6p"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T12:17:26.097Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T12:17:42.153Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T12:17:42.153Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Карточка требования показывает основание, сборку, предел и причину unverified",
+        "requirement": "Владелец без чата видит на карточке требования основание (документ и раздел), сборку последнего принятого прогона, предел проверки и причину unverified.",
+        "expected": "Драйвер card-basis.mjs: 12 из 12 проверок, exit 0, оба режима. Requirements: Basis — Document docs/OWNER-BRIEF.md, Section «## Подписи панели (8 декабря 2026)», Stated by the owner; Build и Fingerprint вне свёрнутого блока (у R-3 Build = not recorded, Fingerprint 7f5755815bcf…); Trigger и Not covered из файла кейса; карточка не обрезана; запись анализа не перечитывается (36 → 36), второй раз файл кейса не читается (1 → 1). Plan: Basis с OWNER-BRIEF.md, карточка не обрезана, блок предела несёт Not covered из кейса, а не ошибку чтения. Unverified: причина «the run does not cover PX-AC-2. It proves the criteria it measured; the rest wait for their own run.», старый прогон mxelwu79-ywrw0-1, Run state passing.",
+        "steps": [
+          "Запустить node docs/cases/drivers/card-basis.mjs; стенд поднимает настоящий client.js и React, читает state/views, docs/analysis и docs/cases.",
+          "Открыть карточку R-3 и прочитать Basis: Document, Section, Stated by, цитату.",
+          "Проверить Build и Fingerprint в Evidence без раскрытия свёрнутого блока.",
+          "Прочитать Trigger и Not covered; карточка не должна выходить за main.",
+          "Открыть карточку второй раз и проверить, что запись анализа и файл кейса не перечитываются.",
+          "Открыть карточку в варианте unverified и прочитать причину рядом со старым прогоном."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/card-basis.mjs",
+        "runCommand": "node docs/cases/drivers/card-basis.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 12 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 12
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg2g0ph-desv6p"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T12:25:54.969Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T12:26:11.759Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-09T12:26:11.759Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Карточка требования показывает основание, сборку, предел и причину unverified",
+        "requirement": "Владелец без чата видит на карточке требования основание (документ и раздел), сборку последнего принятого прогона, предел проверки и причину unverified.",
+        "expected": "Драйвер card-basis.mjs: 15 из 15, exit 0, оба режима. Requirements: Basis — Document docs/OWNER-BRIEF.md, Section «## Подписи панели (8 декабря 2026)», Stated by the owner; Build = tree, aaaaaaaaaaaa… — из прогона своей строки mxelwu79-ywrw0-1, не из новейшей записи 77f49c93…, вне свёрнутого блока; Fingerprint отдельной строкой; Trigger и Not covered из кейса; карточка не обрезана; запись анализа не перечитывается, файл кейса второй раз не читается. Plan: Basis, Not covered, не обрезана и не ошибка чтения. Unverified: причина «the run does not cover PX-AC-2…»; старый прогон mxelwu79-ywrw0-1, passing. Непрочитанное покрытие: причины unverified нет, в Evidence только «Not measured», карточка не обрезана.",
+        "steps": [
+          "Запустить node docs/cases/drivers/card-basis.mjs; стенд поднимает настоящий client.js и React, читает state/views, docs/analysis и docs/cases.",
+          "Открыть карточку R-3 и прочитать Basis: Document, Section, Stated by, цитату.",
+          "Проверить Build и Fingerprint в Evidence без раскрытия свёрнутого блока.",
+          "Прочитать Trigger и Not covered; карточка не должна выходить за main.",
+          "Открыть карточку второй раз и проверить, что запись анализа и файл кейса не перечитываются.",
+          "Открыть карточку в варианте unverified и прочитать причину рядом со старым прогоном."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/card-basis.mjs",
+        "runCommand": "node docs/cases/drivers/card-basis.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 15 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 15
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg2g0ph-desv6p"
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-09T12:27:54.408Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-09T12:28:10.986Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxg32n09-x8fnf-1",
+      "at": "2026-12-09T12:07:54.749Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 26693,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "210560b63d35d2e3aa70fb2552f585668abde96fb7975d84a7547bc97b8ec19a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
+        }
+      ],
+      "cwd": "/tmp/old-cardg",
+      "cwdRelative": "../../../tmp/old-cardg",
+      "head": "4eda350fc332c8175f000d234c2ea4aaea7f74e5",
+      "dirty": false,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg32n09-x8fnf-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg32n09-x8fnf-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg32n09-x8fnf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 5,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"exitCode\""
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 9,
+          "pass": false,
+          "reason": "5 is not >= 9"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg32n09-x8fnf-1/card.json",
+          "sha256": "afb409ce59807116a322699b78a38fee9a0d19aeaee731856470c84618a41d18",
+          "bytes": 4007
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg32n09-x8fnf-1/real-card.png",
+          "sha256": "222529662a212d250ad8a253028b297cec3311215f18f4574f8773841f3e1e53",
+          "bytes": 150350
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg32n09-x8fnf-1/unverified-card.png",
+          "sha256": "6280022d56226989e6f65ccb2b2fc7dde668c638183bfedc802859c74a1ef43a",
+          "bytes": 151214
+        }
+      ]
+    },
+    {
+      "runId": "mxg33r45-g0qse-1",
+      "at": "2026-12-09T12:08:26.688Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 6660,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "210560b63d35d2e3aa70fb2552f585668abde96fb7975d84a7547bc97b8ec19a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "480fda64b935352ef19b75ea2898ff5a67dca4b2547ce418b6d1077fbbd470ba"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "95948284dde145182358d758a66ce5969eba2835",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg33r45-g0qse-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg33r45-g0qse-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg33r45-g0qse-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 9 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 9,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg33r45-g0qse-1/card.json",
+          "sha256": "26fcbd539ade17713f97635380fe7a3ae06684f1e39b03e0543d54d941ec7ff0",
+          "bytes": 6999
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg33r45-g0qse-1/real-card.png",
+          "sha256": "e94bb8d2057bae070e64cbbca061d7f88ed0829607da95d1989e71db76241ae9",
+          "bytes": 149530
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg33r45-g0qse-1/unverified-card.png",
+          "sha256": "21fcfd67ace3ad0a0cf897a9539b25e3c96505e5a9e3325ed1f4eca2fec31308",
+          "bytes": 150351
+        }
+      ]
+    },
+    {
+      "runId": "mxg3etxm-8hdgt-1",
+      "at": "2026-12-09T12:17:26.091Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 29195,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "2ca90c5be93724900f1913ad6dc830eb76a377353d9124705623fb83d5575a39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
+        }
+      ],
+      "cwd": "/tmp/old-cardg",
+      "cwdRelative": "../../../tmp/old-cardg",
+      "head": "1a1eedc0e5dce2195183c79ffec231ba5189f874",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3etxm-8hdgt-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3etxm-8hdgt-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3etxm-8hdgt-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 6,
+        "fail": 6
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1",
+        "PLAN-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 12 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 6,
+          "threshold": 12,
+          "pass": false,
+          "reason": "6 is not >= 12"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 6,
+          "threshold": 0,
+          "pass": false,
+          "reason": "6 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3etxm-8hdgt-1/card.json",
+          "sha256": "64c9edf814ba6018de3b5d456aaf2528fbee3e4eb2bf3c541f6cd5bce47ea2e5",
+          "bytes": 4428
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3etxm-8hdgt-1/real-card.png",
+          "sha256": "222529662a212d250ad8a253028b297cec3311215f18f4574f8773841f3e1e53",
+          "bytes": 150350
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3etxm-8hdgt-1/unverified-card.png",
+          "sha256": "6280022d56226989e6f65ccb2b2fc7dde668c638183bfedc802859c74a1ef43a",
+          "bytes": 151214
+        }
+      ]
+    },
+    {
+      "runId": "mxg3flze-hetvf-1",
+      "at": "2026-12-09T12:17:42.147Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 8886,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "2ca90c5be93724900f1913ad6dc830eb76a377353d9124705623fb83d5575a39",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "0062e2f0d5394efca907d906ac9ee87703e09f57e4bc7cbcca22ba76a6c4915d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "95948284dde145182358d758a66ce5969eba2835",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3flze-hetvf-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3flze-hetvf-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3flze-hetvf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 12,
+        "pass": 12,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1",
+        "PLAN-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 12 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3flze-hetvf-1/card.json",
+          "sha256": "1ee97538b2f15b4726e82d34fe6a1b9b5a36391f398aeb33b3932ccb95b30a9f",
+          "bytes": 8865
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3flze-hetvf-1/real-card.png",
+          "sha256": "e94bb8d2057bae070e64cbbca061d7f88ed0829607da95d1989e71db76241ae9",
+          "bytes": 149530
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3flze-hetvf-1/unverified-card.png",
+          "sha256": "21fcfd67ace3ad0a0cf897a9539b25e3c96505e5a9e3325ed1f4eca2fec31308",
+          "bytes": 150351
+        }
+      ]
+    },
+    {
+      "runId": "mxg3porx-7axca-1",
+      "at": "2026-12-09T12:25:54.962Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 31519,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "ab17bf363afd9e4458c5f8c840b81150edc7579247c38decba479abcb40b3dd8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "944380536beee1c103cf4ca1824d505962ee6e5a2fc101571c06d38ddbf5fd42"
+        }
+      ],
+      "cwd": "/tmp/old-cardg",
+      "cwdRelative": "../../../tmp/old-cardg",
+      "head": "268c8b50e132e39b7b7910504714de42a8070d56",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 15,
+        "pass": 9,
+        "fail": 6
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1",
+        "PLAN-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 15 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 9,
+          "threshold": 15,
+          "pass": false,
+          "reason": "9 is not >= 15"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 6,
+          "threshold": 0,
+          "pass": false,
+          "reason": "6 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/card.json",
+          "sha256": "8f60794ed05ce25301c659b691375a95f5320c392b07ac9ec7b3a51e7b09d3e3",
+          "bytes": 5229
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/coverage-unreadable.png",
+          "sha256": "222529662a212d250ad8a253028b297cec3311215f18f4574f8773841f3e1e53",
+          "bytes": 150350
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/real-card.png",
+          "sha256": "4c2c285efda6c6e45137228989c9601bcabf634cfc8573eacc945b221eb165cd",
+          "bytes": 150556
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3porx-7axca-1/unverified-card.png",
+          "sha256": "6280022d56226989e6f65ccb2b2fc7dde668c638183bfedc802859c74a1ef43a",
+          "bytes": 151214
+        }
+      ]
+    },
+    {
+      "runId": "mxg3qh8v-pzlfx-1",
+      "at": "2026-12-09T12:26:11.751Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11393,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "ab17bf363afd9e4458c5f8c840b81150edc7579247c38decba479abcb40b3dd8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ba5f78b02c6204368725a061589422c3cd72bbc8791763a83bca6c8fdbf6e506"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "95948284dde145182358d758a66ce5969eba2835",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 15,
+        "pass": 15,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1",
+        "PLAN-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 15 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 15,
+          "threshold": 15,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/card.json",
+          "sha256": "e7533ae94ce1c007a497f084b63106510c926cadd95cb19cbf18df5dfa65c71c",
+          "bytes": 9678
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/coverage-unreadable.png",
+          "sha256": "e94bb8d2057bae070e64cbbca061d7f88ed0829607da95d1989e71db76241ae9",
+          "bytes": 149530
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/real-card.png",
+          "sha256": "1466cb5866f98196c39e2d37e81c07f803f02513b6569fe44cc9b81cd3091e27",
+          "bytes": 149633
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3qh8v-pzlfx-1/unverified-card.png",
+          "sha256": "21fcfd67ace3ad0a0cf897a9539b25e3c96505e5a9e3325ed1f4eca2fec31308",
+          "bytes": 150351
+        }
+      ]
+    },
+    {
+      "runId": "mxg3sohl-wm1fw-1",
+      "at": "2026-12-09T12:27:54.397Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11359,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "73fc2115407adc7b61964af72f0265e7442d11355cabb1ea2697720947ae414e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "b4739ad842c414d096156f0dff7c6e358e8cf58c814aa8ebf1c4ed80cc09521c"
+        }
+      ],
+      "cwd": "/tmp/rev-cardg",
+      "cwdRelative": "../../../tmp/rev-cardg",
+      "head": "eff101efe8d8625b818ce3581daa69368a022e36",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 15,
+        "pass": 14,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1",
+        "PLAN-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 15 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 14,
+          "threshold": 15,
+          "pass": false,
+          "reason": "14 is not >= 15"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/card.json",
+          "sha256": "9ca90d3b9d0d3d6700aad3df81db74a8c1ec5bedb6bc610583cbc853b7e2c75a",
+          "bytes": 9984
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/coverage-unreadable.png",
+          "sha256": "479bb723eaeeb04cd1ec6fe73268a53f204806b88c4239361eebb41e56a21dcf",
+          "bytes": 150346
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/real-card.png",
+          "sha256": "1466cb5866f98196c39e2d37e81c07f803f02513b6569fe44cc9b81cd3091e27",
+          "bytes": 149633
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3sohl-wm1fw-1/unverified-card.png",
+          "sha256": "21fcfd67ace3ad0a0cf897a9539b25e3c96505e5a9e3325ed1f4eca2fec31308",
+          "bytes": 150351
+        }
+      ]
+    },
+    {
+      "runId": "mxg3t19a-6dqql-1",
+      "at": "2026-12-09T12:28:10.979Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg2g0ph-desv6p"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11383,
+      "commandSha256": "6f46805932bfbf3ee55f1522fd1c340748aa2a3251c03e31103fe1d44435ce62",
+      "testHash": "73fc2115407adc7b61964af72f0265e7442d11355cabb1ea2697720947ae414e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "ba5f78b02c6204368725a061589422c3cd72bbc8791763a83bca6c8fdbf6e506"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "95948284dde145182358d758a66ce5969eba2835",
+      "dirty": true,
+      "stdout": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/stdout.log",
+      "stderr": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/stderr.log",
+      "summary": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 15,
+        "pass": 15,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "BASIS-1",
+        "BUILD-1",
+        "LIMIT-1",
+        "UNVERIFIED-1",
+        "PLAN-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 15 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 15,
+          "threshold": 15,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/card.json",
+          "sha256": "c0ab6ca37fc00ef5c4ce864f6f31fb74edc2bdfd7ba196a5f9da14af1b5d3243",
+          "bytes": 9679
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/coverage-unreadable.png",
+          "sha256": "479bb723eaeeb04cd1ec6fe73268a53f204806b88c4239361eebb41e56a21dcf",
+          "bytes": 150346
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/real-card.png",
+          "sha256": "1466cb5866f98196c39e2d37e81c07f803f02513b6569fe44cc9b81cd3091e27",
+          "bytes": 149633
+        },
+        {
+          "path": "docs/cases/runs/kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p/mxg3t19a-6dqql-1/unverified-card.png",
+          "sha256": "21fcfd67ace3ad0a0cf897a9539b25e3c96505e5a9e3325ed1f4eca2fec31308",
+          "bytes": 150351
+        }
+      ]
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-09T12:28:10.986Z",
+    "command": "node docs/cases/drivers/card-basis.mjs",
+    "exitCode": 0,
+    "runId": "mxg3t19a-6dqql-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg2g0ph-desv6p"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "BASIS-1",
+    "BUILD-1",
+    "LIMIT-1",
+    "UNVERIFIED-1",
+    "PLAN-1"
+  ],
+  "criterionId": "BASIS-1",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-09T12:27:54.408Z",
+    "runId": "mxg3sohl-wm1fw-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/card-basis.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/rev-cardg",
+    "head": "eff101efe8d8625b818ce3581daa69368a022e36",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg2g0ph-desv6p"
+    }
+  }
+}

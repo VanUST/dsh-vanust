@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><title>task close stand</title>
+<style>html,body,#root{height:100%;margin:0}body{overflow:hidden}</style></head><body><div id="root"></div>
+<script src="/react.js"></script><script src="/react-dom.js"></script>
+<script>
+window.__PROBE__ = { mode: 'ok', delayMs: 1200, log: [], reads: [], longtasks: [], written: (() => { try { return JSON.parse(sessionStorage.getItem('probe-written') || '{}') } catch (error) { return {} } })() }
+window.__saveWritten = () => { try { sessionStorage.setItem('probe-written', JSON.stringify(window.__PROBE__.written)) } catch (error) {} }
+try {
+  new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.__PROBE__.longtasks.push({ start: Math.round(entry.startTime), ms: Math.round(entry.duration) }) }).observe({ entryTypes: ['longtask'] })
+} catch (error) {}
+window.__ModuleLoader__ = { load(spec) { window.__PANEL_FACTORY__ = spec.factory } }
+</script>
+<script src="/client.js"></script>
+<script>
+(function () {
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const log = (entry) => { window.__PROBE__.log.push({ at: Math.round(performance.now()), ...entry }) }
+  const remote = {
+    workspaceFiles: {
+      async read(sessionId, path) { const t0 = performance.now(); const r = await fetch('/read?path=' + encodeURIComponent(path)); let text = r.ok ? await r.text() : ''
+        // THE FIXTURE BOARD ANSWERS THE WRITE: a real board would return the new status on the
+        // re-read, so the stand patches the projection it serves instead of leaving it stale.
+        const written = window.__PROBE__.written
+        const bind = { 'task-mxevzwh3-asrvls': 'TASK-984', 'task-mxexg04f-xetqi4': 'TASK-989' }
+        if (r.ok && Object.keys(written).length > 0 && path.endsWith('index.json')) {
+          try { const parsed = JSON.parse(text); if (Array.isArray(parsed.tasks)) { for (const task of parsed.tasks) { for (const boardId of Object.keys(written)) { if (bind[boardId] === task.id) task.status = written[boardId] } } text = JSON.stringify(parsed) } } catch (error) {}
+        }
+        window.__PROBE__.reads.push({ path, at: Math.round(t0), ms: Math.round(performance.now() - t0), ok: r.ok, bytes: text.length });
+        if (!r.ok) return { ok: false, error: { code: 'not_found' } }; return { ok: true, value: { text, offset: 1, lines: text === '' ? 0 : text.split('\n').length, eof: true } } },
+      async list(sessionId, dir) { const r = await fetch('/list?dir=' + encodeURIComponent(dir)); if (!r.ok) return { ok: false, error: { code: 'not_found' } }; return { ok: true, value: { entries: await r.json(), truncated: false } } },
+    },
+    commands: {
+      async execute(sessionId, command) {
+        log({ kind: 'command', command: String(command).slice(0, 200) })
+        if (String(command).startsWith('/taskboard ')) {
+          let op = null
+          try { op = JSON.parse(String(command).slice('/taskboard '.length)) } catch (error) { op = null }
+          if (op !== null && op.op === 'get') return { ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: true, task: { id: op.id, revision: 3, status: 'active' } }) } } }
+          if (op !== null && op.op === 'owner-status') {
+            const mode = window.__PROBE__.mode
+            await delay(window.__PROBE__.delayMs)
+            log({ kind: 'reply', mode, op: op.op, id: op.id, status: op.status })
+            if (mode === 'refuse') return { ok: true, value: { result: { kind: 'error', text: 'taskboard: revision_conflict; the board row moved' } } }
+            window.__PROBE__.written[op.id] = op.status
+            window.__saveWritten()
+            return { ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: true, task: { id: op.id, revision: 4, status: op.status } }) } } }
+          }
+          return { ok: true, value: { result: { kind: 'success', text: '{"ok":true}' } } }
+        }
+        return { ok: true, value: { result: { kind: 'success', text: '{"ok":true}' } } }
+      },
+    },
+  }
+  const factory = window.__PANEL_FACTORY__
+  const plugin = factory((id) => id === 'react' ? window.React : {})
+  const captured = {}
+  const ctx = { slots: { inject(name, fn) { const r = fn(); if (name === 'main') captured.page = r.component; return function () {} }, register(spec, component) { return { spec, component } } }, remote, layout: { selectPanel() {}, toggleSidebar() {} }, uiWorkspace: {}, logger: { warn() {}, info() {} } }
+  plugin.apply(ctx)
+  const sessionsById = { s1: { id: 's1', title: 'board-close', retainedBy: { mainView: 1 } } }
+  const workspaces = [{ id: 'w1', title: 'board-close', sessionIds: ['s1'], updatedAt: '2026-12-08T12:00:00Z' }]
+  ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(captured.page, { remote, layout: ctx.layout, uiWorkspace: {}, useSessions: (s) => s({ byId: sessionsById }), useWorkspaces: (s) => s({ items: workspaces }) }))
+})()
+</script></body></html>

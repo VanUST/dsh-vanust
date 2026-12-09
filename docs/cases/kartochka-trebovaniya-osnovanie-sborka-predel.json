@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "kartochka-trebovaniya-osnovanie-sborka-predel",
+  "title": "kartochka-trebovaniya-osnovanie-sborka-predel",
+  "requirement": "Владелец читает карточку требования без чата: видит документ и раздел основания, сборку последнего прогона отдельно от отпечатка, предел проверки из файла кейса и причину, почему статус unverified при старом принятом прогоне.",
+  "kind": "scenario",
+  "status": "superseded",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel/; драйвер замера (стенд с настоящим client.js, React и state/views, /tmp/ux-close/card-basis.mjs) не получает путь в репозитории под docs/cases/drivers, поэтому testPath закрепить нельзя.",
+  "human": {
+    "what": "Карточка показывает основание (документ и раздел), сборку прогона, предел проверки из кейса и причину unverified при старом прогоне.",
+    "why": "Владелец без чата не мог понять, откуда требование, на какой сборке проверено и чего кейс не покрывает.",
+    "status": "Замерено: 9 из 9 проверок, тесты 67/67, карточка не обрезается, повторного чтения записи анализа нет.",
+    "fromYou": "Карточка не показывает документ и раздел основания, предел и сборку; при старом доказательстве непонятно, почему unverified."
+  },
+  "steps": [
+    "Открыть панель Project state в браузере на текущем client.js (окно 1437×1084), режим Requirements, раскрыть требование R-3 записи panel-owner-view.",
+    "Прочитать блок Basis: Document, Section, Stated by, цитату; убедиться, что document и section пришли из source.document.",
+    "В разделе Evidence проверить строку Build вне свёрнутого блока «Recorded evidence» и строку Fingerprint рядом с ней.",
+    "Проверить блок «What the case does not cover»: Trigger и Not covered из файла кейса.",
+    "Посчитать чтения docs/analysis и docs/cases до и после открытия карточки; закрыть и открыть карточку снова.",
+    "Повторить с записью, где статус unverified, а последний принятый прогон покрывал только часть текущих критериев: рядом с доказательством должна появиться причина."
+  ],
+  "expected": "Basis: Document = docs/OWNER-BRIEF.md, Section = «## Подписи панели (8 декабря 2026)», Stated by = the owner. Build = «tree, 77f49c934d39…» виден без раскрытия свёрнутого блока, Fingerprint = «7f5755815bcf…» отдельной строкой. Trigger и Not covered — дословно из кейса. Открытие карточки не перечитывает записи анализа (36 → 36 чтений), читает файл кейса один раз (0 → 1), второе открытие не читает его снова (1 → 1). При unverified и принятом прогоне: «Unverified although this run passed: the criteria changed after it (PX-AC-2)…». Карточка не обрезается: scrollWidth = clientWidth = 1197, правый край 1423 при 1437.",
+  "tags": [
+    "panel",
+    "requirement-card",
+    "evidence",
+    "basis",
+    "case-limit"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "480fda64b935352ef19b75ea2898ff5a67dca4b2547ce418b6d1077fbbd470ba"
+    }
+  ],
+  "linkedTaskId": "task-mxg2g0ph-desv6p",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 2,
+  "createdAt": "2026-12-09T12:02:11.722Z",
+  "updatedAt": "2026-12-09T12:07:12.312Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T12:07:12.312Z",
+      "editedBy": "agent",
+      "action": "superseded",
+      "by": "kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p",
+      "reason": "Исходный кейс был documented-only и принадлежал ux; независимый tester-кейс автоматизирует ту же карточку через потребителя и несёт красный на прежнем client.js. Старый кейс остаётся записью требования, новый — доказательство."
+    }
+  ],
+  "evidence": {},
+  "supersededBy": "kartochka-trebovaniya-pokazyvaet-osnovanie-sborku-predel-i-p",
+  "supersedeReason": "Исходный кейс был documented-only и принадлежал ux; независимый tester-кейс автоматизирует ту же карточку через потребителя и несёт красный на прежнем client.js. Старый кейс остаётся записью требования, новый — доказательство."
+}

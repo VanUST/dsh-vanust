@@ -2,10 +2,10 @@
 id: TASK-999
 kind: task
 title: "Собрать строку мутации, запушить всё дерево, установить"
-status: review
-revision: 5
+status: done
+revision: 7
 createdAt: 2026-12-09T11:28:36.421Z
-updatedAt: 2026-12-09T11:32:33.086Z
+updatedAt: 2026-12-09T12:05:40.500Z
 acceptance:
   - text: "Панель переупакована (0.1.109 → 0.1.110), check-portability exit 0, панельные тесты 67/67."
     done: false
@@ -21,6 +21,8 @@ owner:
   kind: agent
   label: DEVOPS
 preset: devops
+resultEvidence: ["Пакет 0.1.110 sha256 ee4baf13…; тесты 67/67; check-portability 22/22; коммит 34bd5b1 (107 файлов, ARCHITECT-HANDOVER.md в корне) запушен; kit-update --check drift null; установленная панель 0.1.110"]
+resultSummary: "Панель со строкой мутации собрана и установлена (0.1.110), дерево с передачей архитектору и обновлёнными кейсами закоммичено и запушено; сервер не перезапущен — живая панель 0.1.109 до перезапуска владельца."
 role: DEVOPS
 scope: [plugins/project-state-panel/]
 ---

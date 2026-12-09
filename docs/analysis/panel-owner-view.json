@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "panel-owner-view",
-  "rev": 74,
+  "rev": 82,
   "status": "ready",
   "createdAt": "2026-12-06T17:52:33.356Z",
-  "updatedAt": "2026-12-08T15:54:28.998Z",
+  "updatedAt": "2026-12-09T12:29:59.445Z",
   "updatedBy": "agent",
   "title": "Панель состояния: владелец видит, действует ли доказательство требования, и правит критерии без потери связи",
   "human": {
@@ -295,6 +295,12 @@
           "section": "Материал прогона и граница класса (8 декабря 2026)"
         }
       },
+      "build": {
+        "kind": "tree",
+        "hash": "31d0afea06afe4e026718278c88d97c7b79cfb2ffd5c4cf09cd7ef95aed88c57"
+      },
+      "provenAt": "2026-12-08T14:17:46.438Z",
+      "criteriaHash": "b8178a8470fe048f604b4ba7ac9f2388043dac070d3f494d8519a18f89ed628c",
       "criteria": [
         {
           "id": "CLS-AC-1",
@@ -308,13 +314,7 @@
           "id": "CLS-AC-3",
           "text": "Пустой scope даёт названный результат, а не молчаливое повышение."
         }
-      ],
-      "build": {
-        "kind": "tree",
-        "hash": "31d0afea06afe4e026718278c88d97c7b79cfb2ffd5c4cf09cd7ef95aed88c57"
-      },
-      "provenAt": "2026-12-08T14:17:46.438Z",
-      "criteriaHash": "b8178a8470fe048f604b4ba7ac9f2388043dac070d3f494d8519a18f89ed628c"
+      ]
     }
   ],
   "architecture": {
@@ -546,6 +546,30 @@
           "taskId": "task-mxetkxii-1agt73",
           "role": "TESTER",
           "at": "2026-12-08T14:53:59.528Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg2g0ph-desv6p",
+          "role": "UX/UI",
+          "at": "2026-12-09T11:49:53.166Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg2wrq0-7fvlbo",
+          "role": "TESTER",
+          "at": "2026-12-09T12:02:54.743Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg30t36-q8az12",
+          "role": "REVIEWER",
+          "at": "2026-12-09T12:06:03.405Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg3vl0c-ktoeuu",
+          "role": "DEVOPS",
+          "at": "2026-12-09T12:29:59.445Z",
           "evidence": []
         }
       ]
@@ -960,70 +984,6 @@
   "fingerprint": "6ffd820ad3da08b88ede57ad486a4f555a4578b4e55673f7f9c7ad855cb5059b",
   "history": [
     {
-      "revision": 25,
-      "at": "2026-12-06T19:35:50.268Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": ""
-    },
-    {
-      "revision": 26,
-      "at": "2026-12-06T19:36:37.439Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8sh7i-rlkp4d -> R-1"
-    },
-    {
-      "revision": 27,
-      "at": "2026-12-06T19:38:06.603Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": "impacts: 1"
-    },
-    {
-      "revision": 28,
-      "at": "2026-12-06T19:38:12.792Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8ta8a-xkotbg -> R-4"
-    },
-    {
-      "revision": 29,
-      "at": "2026-12-06T19:38:14.211Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc8tjds-tiophi -> R-5"
-    },
-    {
-      "revision": 30,
-      "at": "2026-12-06T19:51:34.389Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc9bpia-na9ymv -> R-4, R-5"
-    },
-    {
-      "revision": 31,
-      "at": "2026-12-06T19:54:17.816Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxc9f7bo-q6ht2f -> R-4, R-5"
-    },
-    {
-      "revision": 32,
-      "at": "2026-12-06T19:56:52.201Z",
-      "editedBy": "agent",
-      "action": "upsert",
-      "status": "ready",
-      "summary": "; proven: R-5"
-    },
-    {
       "revision": 33,
       "at": "2026-12-06T20:00:05.385Z",
       "editedBy": "agent",
@@ -1358,6 +1318,70 @@
       "action": "upsert",
       "status": "ready",
       "summary": "; proven: R-6"
+    },
+    {
+      "revision": 75,
+      "at": "2026-12-09T11:49:53.166Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg2g0ph-desv6p -> R-1"
+    },
+    {
+      "revision": 76,
+      "at": "2026-12-09T12:02:54.743Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg2wrq0-7fvlbo -> R-1"
+    },
+    {
+      "revision": 77,
+      "at": "2026-12-09T12:06:03.405Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg30t36-q8az12 -> R-1"
+    },
+    {
+      "revision": 78,
+      "at": "2026-12-09T12:14:59.403Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg2wrq0-7fvlbo -> R-1"
+    },
+    {
+      "revision": 79,
+      "at": "2026-12-09T12:18:09.500Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg30t36-q8az12 -> R-1"
+    },
+    {
+      "revision": 80,
+      "at": "2026-12-09T12:22:14.443Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg2wrq0-7fvlbo -> R-1"
+    },
+    {
+      "revision": 81,
+      "at": "2026-12-09T12:28:33.528Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg30t36-q8az12 -> R-1"
+    },
+    {
+      "revision": 82,
+      "at": "2026-12-09T12:29:59.445Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg3vl0c-ktoeuu -> R-1"
     }
   ]
 }

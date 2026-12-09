@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "kartochka-osnovanie-sborka-predel-v-dvuh-rezhimah",
+  "title": "kartochka-osnovanie-sborka-predel-v-dvuh-rezhimah",
+  "requirement": "Владелец читает карточку требования в обоих режимах, Requirements и Plan: видит документ и раздел основания, сборку прогона своей строки отдельно от отпечатка, предел проверки у кейса принятого прогона и честную причину unverified — прогон не покрывает перечисленные критерии.",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel/client.js; драйверы замера (стенд с настоящим client.js, React и state/views, /tmp/ux-close/card-both.mjs и build-run.mjs) не получают путь в репозитории под docs/cases/drivers, поэтому testPath закрепить нельзя.",
+  "human": {
+    "what": "Карточка в Requirements и Plan показывает основание, сборку своего прогона, предел кейса принятого прогона и причину unverified без выдумки.",
+    "why": "Ревью: в Plan не было данных, причина ссылалась на несуществующее изменение критериев, предел брался у чужого кейса.",
+    "status": "Замерено: 12 из 12 в двух режимах, 4 из 4 на сборку своего прогона, тесты 67/67.",
+    "fromYou": "Plan не передаёт remote/sessionId; changedAfterRun тавтологичен; предел у первого кейса; кеш без пространства; сборка не из своего прогона."
+  },
+  "steps": [
+    "Открыть панель Project state в браузере на текущем client.js (окно 1437×1084), режим Requirements, раскрыть требование R-3 записи panel-owner-view; прочитать Basis, Evidence (Build, Fingerprint) и предел кейса.",
+    "Перейти на вкладку Plan, открыть ту же запись и требование, прочитать Basis и блок «What the case does not cover»: там должны быть данные, а не ошибка чтения.",
+    "Посчитать чтения docs/analysis и docs/cases до и после открытия карточки; закрыть и открыть снова (кеш по пространству и id).",
+    "Подменить запись так, чтобы у прогона принятой строки появилась своя сборка, отличная от сборки самой новой записи: строка Build показывает сборку своего прогона.",
+    "Подменить запись на статус unverified и частичное покрытие: причина называет непокрытые критерии, а не «критерии изменились»."
+  ],
+  "expected": "Basis в обоих режимах: Document docs/OWNER-BRIEF.md, Section, Stated by. Build в Requirements: сборка прогона своей строки (подмена mxelwu79 → tree, aaaaaaaaaaaa…), не 77f49c93… самой новой записи, вне свёрнутого блока; Fingerprint отдельной строкой (7f5755815bcf…). Plan: PLAN_LIMIT содержит Case/Trigger/Not covered из файла кейса, ошибки чтения нет; карточка не обрезается (604 = 604, край 1411 при 1423). Requirements: 1197 = 1197, край 1423 при 1437. Открытие не перечитывает записи анализа (36 → 36), файл кейса читается один раз (0 → 1), второе открытие не читает (1 → 1). При unverified: «the run does not cover PX-AC-2. It proves the criteria it measured; the rest wait for their own run.»",
+  "tags": [
+    "panel",
+    "requirement-card",
+    "evidence",
+    "basis",
+    "case-limit",
+    "plan-mode"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "0062e2f0d5394efca907d906ac9ee87703e09f57e4bc7cbcca22ba76a6c4915d"
+    }
+  ],
+  "linkedTaskId": "task-mxg2g0ph-desv6p",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-09T12:14:32.374Z",
+  "updatedAt": "2026-12-09T12:14:32.374Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

@@ -962,6 +962,13 @@ window.__ModuleLoader__.load({
 .ps-reqneed { display: block; margin-top: 7px; font-size: 13px; line-height: 1.4; color: var(--ps-ink); }
 .ps-reqneed b { font-weight: 600; }
 .ps-criteria { margin: 6px 0 0; padding: 0 0 0 18px; color: var(--ps-muted); font-size: 12px; }
+/* The basis and the case's limit are read in place: the owner's own words as a quote, and the
+   document/section as a definition list, like every other fact on the card. */
+.ps-quote { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--ps-line-strong); color: var(--ps-muted); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.ps-basis dd, .ps-caselimit dd { overflow-wrap: anywhere; }
+.ps-caselimit { margin-top: 10px; }
+.ps-caselimit h4 { margin: 0 0 4px; font-size: 12px; color: var(--ps-muted); }
+.ps-whyunverified { border: 1px solid color-mix(in srgb, var(--ps-warn) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-warn) 10%, transparent); border-radius: 8px; padding: 6px 9px; white-space: normal; overflow-wrap: anywhere; }
 .ps-criteria li { margin: 1px 0; }
 .ps-rowmeta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
 /* THE BOARD WRAPS INSTEAD OF SCROLLING SIDEWAYS. Six fixed 186px columns only fit a wide
@@ -2224,8 +2231,14 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           const criteria = requirementCriteriaOf(raw)
           const evidence = requirementEvidenceOf(record, id)
           const covered = evidence !== null && Array.isArray(evidence.coveredCriterionIds) ? evidence.coveredCriterionIds.map(String) : []
+          // THE BASIS IS A DOCUMENT AND A SECTION, not only a name: the record carries
+          // source.document {path, sha256, section}, and the card names where the requirement was
+          // stated. A record written before that field says so instead of inventing a section.
+          const sourceDocument = raw.source !== null && typeof raw.source === 'object' && raw.source.document !== null && typeof raw.source.document === 'object'
+            ? { path: String(raw.source.document.path ?? ''), section: String(raw.source.document.section ?? '') }
+            : null
           const source = raw.source !== null && typeof raw.source === 'object'
-            ? { by: String(raw.source.by ?? 'agent'), quote: String(raw.source.quote ?? '') }
+            ? { by: String(raw.source.by ?? 'agent'), quote: String(raw.source.quote ?? ''), ...(sourceDocument === null ? {} : { document: sourceDocument }) }
             : { by: 'agent', quote: '' }
           const deferred = status === 'deferred' || raw.expiresAt !== undefined || raw.reason !== undefined
           rows.push({
@@ -2546,7 +2559,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       { id: 'backlog', label: 'Backlog' },
     ]
 
-    function RequirementsMode({ rows, data, analysisState, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+    function RequirementsMode({ rows, data, analysisState, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter, remote, sessionId }) {
       const [query, setQuery] = useState('')
       const [status, setStatus] = useState('all')
       const [tier, setTier] = useState('all')
@@ -2652,6 +2665,8 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                     coverage,
                     busy,
                     notice,
+                    remote,
+                    sessionId,
                     onClose: () => onClose(row.key),
                     onSave,
                     onIntake,
@@ -2727,6 +2742,61 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       return ''
     }
 
+    /*
+     * THE CASE'S OWN LIMIT, READ FROM THE CASE FILE. A case records what it does NOT cover
+     * (failsWhen), how it is triggered and what it is compared against (oracle). The panel used to
+     * retell none of it, so "proven" read as "proven for everything". One read per WORKSPACE and
+     * case id per panel session: the same case id can exist in two workspaces with different bytes,
+     * so a cache keyed by id alone would answer one workspace with another's file.
+     */
+    const CASE_RECORD_CACHE = new Map()
+    const caseCacheKey = (sessionId, caseId) => String(sessionId ?? '') + '#' + String(caseId ?? '')
+    function CaseLimit({ remote, sessionId, caseId }) {
+      const key = caseCacheKey(sessionId, caseId)
+      const cached = CASE_RECORD_CACHE.get(key)
+      const [state, setState] = useState(() => (cached === undefined ? { phase: 'loading' } : { phase: 'ready', record: cached }))
+      useEffect(() => {
+        if (CASE_RECORD_CACHE.has(key)) {
+          setState({ phase: 'ready', record: CASE_RECORD_CACHE.get(key) })
+          return undefined
+        }
+        if (remote === null || remote === undefined || typeof remote.workspaceFiles?.read !== 'function') {
+          setState({ phase: 'error', message: 'this build cannot read the case file' })
+          return undefined
+        }
+        let cancelled = false
+        readJson(remote, sessionId, 'docs/cases/' + caseId + '.json').then(
+          (result) => {
+            if (cancelled) return
+            if (result.ok !== true) {
+              setState({ phase: 'error', message: result.missing === true ? 'the case file is missing' : (result.message ?? result.code ?? 'the case could not be read') })
+              return
+            }
+            CASE_RECORD_CACHE.set(key, result.value)
+            setState({ phase: 'ready', record: result.value })
+          },
+          (error) => { if (!cancelled) setState({ phase: 'error', message: errorText(error) }) },
+        )
+        return () => { cancelled = true }
+      }, [remote, sessionId, caseId, key])
+      if (state.phase === 'loading') return h('p', { className: 'ps-meta' }, 'Reading the case…')
+      if (state.phase !== 'ready') return h('p', { className: 'ps-meta', role: 'status' }, 'The case record could not be read: ' + state.message)
+      const record = state.record ?? {}
+      const trigger = String(record.trigger ?? '').trim()
+      const failsWhen = String(record.failsWhen ?? '').trim()
+      const oracle = String(record.oracle ?? '').trim()
+      if (trigger === '' && failsWhen === '' && oracle === '') return h('p', { className: 'ps-meta' }, 'The case records no limit, no trigger and no oracle.')
+      return h('dl', { className: 'ps-defs' },
+        h('dt', null, 'Case'), h('dd', null, h('code', null, caseId)),
+        trigger === '' ? null : h('dt', null, 'Trigger'),
+        trigger === '' ? null : h('dd', null, trigger),
+        failsWhen === '' ? null : h('dt', null, 'Not covered'),
+        failsWhen === '' ? null : h('dd', null, failsWhen),
+        oracle === '' ? null : h('dt', null, 'Oracle'),
+        oracle === '' ? null : h('dd', null, oracle),
+      )
+    }
+
     /** The coverage projection's evidence for one requirement: state, why, last run, run state, fingerprint. */
     function RequirementEvidence({ coverage, row }) {
       const result = requirementCoverageOf(coverage, row)
@@ -2746,6 +2816,12 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         // record's trace carries those for the same run id, so the card can name them without
         // reading a case file or building a second coverage rule.
         const runEvidence = evidenceEntryOfRun(row?.record, row?.id, run)
+        // THE BUILD OF THIS ROW'S RUN, not of some other run of the same requirement: the row
+        // names a run id, and the build belongs to that id. The record's newest entry is a
+        // different fact and is not substituted for it.
+        const evidenceBuild = runEvidence?.build === undefined || runEvidence?.build === null
+          ? null
+          : { ...runEvidence.build, runId: run }
         const exit = runEvidence?.exitCode === undefined || runEvidence?.exitCode === null
           ? 'not recorded'
           : String(runEvidence.exitCode) + (Number(runEvidence.exitCode) === 0 ? ' — accepted run' : ' — measured refusal')
@@ -2760,6 +2836,13 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           runEvidence === null ? null : h('dd', { key: 'finished-value' }, dateTimeRu(runEvidence.finishedAt)),
           runEvidence === null ? null : h('dt', { key: 'exit' }, 'Exit code'),
           runEvidence === null ? null : h('dd', { key: 'exit-value' }, exit),
+          // THE BUILD OF THE RECORDED RUN SITS WITH THE VERDICT, not inside the folded block: the
+          // owner reads "which build", and the fingerprint is a different fact — a hash of the
+          // checked files, never a build name. Neither is derived from the other.
+          h('dt', { key: 'build' }, 'Build'),
+          h('dd', { key: 'build-value', title: evidenceBuild === null ? 'The last run recorded no build' : 'The recorded run of ' + String(evidenceBuild.runId ?? 'not recorded') }, evidenceBuild === null
+            ? 'not recorded'
+            : String(evidenceBuild.kind ?? 'unknown') + ', ' + (evidenceBuild.hash === undefined || evidenceBuild.hash === null ? 'not recorded' : shortValue(String(evidenceBuild.hash)))),
           h('dt', { key: 'fingerprint' }, 'Fingerprint'),
           h('dd', { key: 'fingerprint-value' }, fingerprint === '' || fingerprint === 'unknown' ? 'unknown — the projection recorded no build fingerprint' : shortHash(fingerprint)),
         )
@@ -2773,7 +2856,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       }))
     }
 
-    function RequirementCard({ row, coverage, busy, notice, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+    function RequirementCard({ row, coverage, busy, notice, remote, sessionId, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
       const rootRef = useRef(null)
       const textRef = useRef(null)
       const [draft, setDraft] = useState({
@@ -2863,6 +2946,30 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const evidence = row.evidence
       const closed = row.status === 'withdrawn' || row.status === 'superseded'
       const coveredOf = (criterion) => covered.has(criterion.id) && row.criteria.some((entry) => entry.id === criterion.id && entry.text === criterion.text)
+      // THE ROW WITH THE RUN, NOT THE FIRST ROW THAT NAMES A CASE: a requirement can carry several
+      // coverage rows (one per case), and the limit belongs to the case whose run is drawn.
+      const coverageResult = requirementCoverageOf(coverage, row)
+      const coverageRows = coverageResult.measured === true ? coverageResult.rows : []
+      const acceptedCoverageRow = coverageRows.find((entry) => String(entry.run ?? '') !== '' && String(entry.runState ?? '') === 'passed')
+        ?? coverageRows.find((entry) => String(entry.run ?? '') !== '')
+        ?? coverageRows.find((entry) => String(entry.case ?? '') !== '')
+        ?? null
+      const coverageCaseId = acceptedCoverageRow === null ? '' : String(acceptedCoverageRow.case ?? '')
+      // WHY UNVERIFIED WITH AN ACCEPTED RUN BESIDE IT, IN THE RUN'S OWN WORDS: the run covers a set
+      // of criteria (`coveredCriterionIds`) and the requirement has criteria outside it. A partial
+      // run is legitimate proof of what it measured; the card says which criteria it does not
+      // cover. It does NOT claim the criteria changed: the projection carries no hash of the
+      // criteria the run was measured against, so that sentence would be invented.
+      // NO COVERAGE, NO VERDICT. When the coverage projection is unreadable or has no row for
+      // this requirement, there is no set of covered criteria to compare against, and an empty
+      // set would name every criterion "not covered" - a claim the data never made. The card
+      // already says "Not measured - the coverage projection..." there; the reason stays silent.
+      const acceptedRun = coverageResult.measured === true && evidence !== null && evidence !== undefined && Number(evidence.exitCode) === 0
+      const runCovered = new Set(acceptedCoverageRow === null || !Array.isArray(acceptedCoverageRow.coveredCriterionIds) ? [] : acceptedCoverageRow.coveredCriterionIds.map(String))
+      const notCoveredByRun = acceptedRun ? row.criteria.filter((criterion) => !runCovered.has(String(criterion.id))).map((criterion) => criterion.id) : []
+      const staleProofReason = (row.status === 'unverified' || row.status === 'violated') && acceptedRun && notCoveredByRun.length > 0
+        ? 'Unverified although this run passed: the run does not cover ' + notCoveredByRun.join(', ') + '. It proves the criteria it measured; the rest wait for their own run.'
+        : null
       return h('div', {
         ref: rootRef,
         className: 'ps-reqeditor',
@@ -2895,6 +3002,21 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       localNotice !== null ? h(Alert, { code: localNotice.code ?? undefined }, localNotice.text) : null,
       draftNotice !== null ? h(Alert, { code: draftNotice.code ?? undefined }, draftNotice.text) : null,
       notice !== null && notice !== undefined ? h(Alert, { code: notice.code ?? undefined }, notice.message ?? notice.text) : null,
+
+      // THE BASIS, WHERE THE OWNER CAN READ IT WITHOUT THE CHAT: the document and the section the
+      // record quotes, the author and the owner's own words. The old card kept only by/quote, so
+      // "source: owner" pointed at nothing he could open.
+      h('section', { className: 'ps-sec' },
+        h('h3', null, 'Basis'),
+        row.source.document === null || row.source.document === undefined
+          ? h('p', { className: 'ps-meta' }, 'The record names no document: only the author is stored (' + row.source.by + ').')
+          : h('dl', { className: 'ps-defs ps-basis' },
+              h('dt', null, 'Document'), h('dd', null, h('code', null, row.source.document.path === '' ? 'not recorded' : row.source.document.path)),
+              h('dt', null, 'Section'), h('dd', null, row.source.document.section === '' ? 'not recorded' : row.source.document.section),
+              h('dt', null, 'Stated by'), h('dd', null, row.source.by === 'owner' ? 'the owner' : row.source.by),
+            ),
+        row.source.quote === '' ? null : h('blockquote', { className: 'ps-quote' }, '«' + row.source.quote + '»'),
+      ),
 
       h('section', { className: 'ps-sec' },
         h('label', { className: 'ps-field' }, h('span', null, 'Requirement text'),
@@ -2953,7 +3075,15 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       h('section', { className: 'ps-sec' },
         h('h3', null, 'Evidence'),
         h('h4', null, 'Now'),
-        h(RequirementEvidence, { coverage, row }),
+        // A PROVEN RUN OF OLD CRITERIA IS NOT PROOF OF THE CURRENT ONES. When the record still
+        // carries an accepted run but the requirement is unverified, the card says which criteria
+        // moved after that run; the run stands for the wording it measured.
+        staleProofReason === null ? null : h('p', { className: 'ps-meta ps-whyunverified', role: 'status' }, staleProofReason),
+        h(RequirementEvidence, { coverage, row, remote, sessionId }),
+        coverageCaseId === '' ? null : h('div', { className: 'ps-caselimit' },
+          h('h4', null, 'What the case does not cover'),
+          h(CaseLimit, { remote, sessionId, caseId: coverageCaseId }),
+        ),
         h('details', { className: 'ps-fold' },
           h('summary', null, 'Recorded evidence'),
           evidence === null
@@ -3742,6 +3872,8 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                                         coverage,
                                         busy,
                                         notice,
+                                        remote,
+                                        sessionId,
                                         onClose: () => onClose(key),
                                         onSave,
                                         onIntake,
@@ -5305,6 +5437,8 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                     if (next !== undefined) setReqCardKey(next.key)
                   },
                   onFilter: setFilter,
+                  remote,
+                  sessionId,
                 })
               : mode === 'plan'
                 ? h(PlanMode, {

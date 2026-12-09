@@ -2,10 +2,10 @@
 id: TASK-996
 kind: task
 title: "Вернуть в панель строку метрик мутации (EX-4)"
-status: review
-revision: 4
+status: done
+revision: 7
 createdAt: 2026-12-09T11:23:33.085Z
-updatedAt: 2026-12-09T11:25:57.127Z
+updatedAt: 2026-12-09T12:05:37.817Z
 acceptance:
   - text: "Панель показывает строку метрик мутации из state/views/index.json (поле mutation), в стиле остальных строк; текст и место — как ждёт проверка t-live-e4.mjs."
     done: false
@@ -20,15 +20,11 @@ nonScope: ["Не менять службы, state/views, контракт EX-4 �
 owner:
   kind: agent
   label: UX/UI
-  sessionId: f5afc128-4ece-424f-91e2-19665085cae5
 preset: ux
+resultEvidence: ["Строка «Mutation: <measured> measured, <missed> not catching» из index.mutation; драйвер t-live-e4.mjs exit 0; кейсы EX-4 verified mxg1lz6u-5ne03-1 15/15 и mxg1m4l9-hl4ez-1 10/10; панельные тесты 67/67"]
+resultSummary: "Строка метрик мутации возвращена в левую колонку панели из index.mutation; пустое поле даёт «not measured», а не нули. Контракт EX-4 выполняется, оба кейса снова зелёные."
 role: UX/UI
 scope: [plugins/project-state-panel/client.js]
-sessions:
-  - sessionId: f5afc128-4ece-424f-91e2-19665085cae5
-    label: UX/UI
-    role: UX/UI
-    status: sleeping
 ---
 
 Вернуть в панель состояния строку метрик мутации из index.mutation, как требует контракт EX-4 и проверка t-live-e4.mjs; строка в стиле остальных, не ломает вёрстку и статичность окна; панельные тесты 67/67.
