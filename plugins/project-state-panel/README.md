@@ -167,6 +167,14 @@ when the panel is narrower than the table; the page does not, so the Updated col
 steps hint cannot leave the window at 1280 or 1737 px. The steps sentence is the cell's
 accessible name, not a native tooltip that would paint past the edge.
 
+**The Updated cell shows the row's current run when there is one.** A child the runtime reports
+running makes it `working · <duration>`, and a task in review whose child just finished makes it
+`awaiting acceptance · <duration>`; the duration counts from the moment the session LINKED to this
+task (the board's `startedAt`, refreshed on every re-link), never from the session's creation, and
+the full timestamp sits in the cell's title. A row with no run keeps the updated time it always
+showed. The value is computed when the row is painted, from one `/taskboard {op:"runs"}` read taken
+on load: the window stays static, and Refresh or reopening the panel updates it.
+
 **The status badge itself is the control**: the tone-coloured badge in the task list, on the
 board card and in the drawer is a native select; choosing a status applies it to the panel data
 first, then sends /taskboard {op:"owner-status", id, expectedRevision, status, reason?}. A refusal

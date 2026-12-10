@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "id": "device-video",
+  "rev": 3,
+  "status": "draft",
+  "createdAt": "2026-12-09T15:41:13.301Z",
+  "updatedAt": "2026-12-09T15:49:10.366Z",
+  "updatedBy": "human",
+  "title": "Плеер видео на экране платы rk",
+  "human": {
+    "what": "Отдельный плеер на плате rk: показывает видео на HDMI-мониторе и заставку, останавливается одной командой.",
+    "why": "Без него экран платы можно занять только демо аналитики.",
+    "status": "в работе",
+    "fromYou": "I need to make a plugin on the device itself that could play a video on its screen (the monitor attached to the rokchip). for test purposes screensaver could be run. goal - reusable easy to use plugin that does not break anything else on the device"
+  },
+  "requestedSolution": "Самостоятельный набор в /userdata/rk-video: команда rk-video play|stop|screensaver|status|selftest, показ через ffmpeg на /dev/fb0 с вписыванием кадра в экран, без правки существующих служб и файлов платы.",
+  "businessOutcome": {
+    "problem": "На плате rk нет рабочего стола и видеоплеера: экран HDMI занимает только демонстрационное приложение аналитики, поэтому показать видео на мониторе или проверить экран без сборки демо нельзя.",
+    "outcome": "Владелец одной командой на плате показывает видео на подключённом мониторе, останавливает показ и запускает заставку; пока плеер выключен, на плате не меняется ни одна служба.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CURRENT",
+        "name": "Показ только через демо аналитики",
+        "actors": [
+          "владелец",
+          "плата rk"
+        ],
+        "steps": [
+          "Владелец собирает или находит демо-приложение с выводом на HDMI.",
+          "Демо занимает экран и держит DRM, пока идёт показ.",
+          "Остановить показ можно только завершением демо."
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-TARGET",
+        "name": "Плеер как отдельный набор на плате",
+        "actors": [
+          "владелец",
+          "плата rk"
+        ],
+        "steps": [
+          "Владелец запускает rk-video play с файлом или rk-video screensaver.",
+          "Плеер занимает кадровый буфер, вписывает кадр в экран и показывает видео.",
+          "rk-video stop завершает показ и не оставляет процессов."
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR1",
+      "kind": "FR",
+      "text": "Владелец запускает на плате rk видео и заставку на HDMI-экране одной командой и останавливает показ; пока плеер не запущен, службы и файлы платы не меняются, а после остановки не остаётся процессов.",
+      "acceptance": [
+        "AC-1: rk-video play <файл> показывает видео на HDMI-экране: снимок экрана во время показа содержит кадр этого видео и отличается от кадра до запуска",
+        "AC-2: rk-video stop завершает показ; процессов ffmpeg и rk-video не остаётся, повторный запуск работает",
+        "AC-3: rk-video screensaver показывает заставку (ролик из папки screensaver или встроенную анимацию) и останавливается командой stop",
+        "AC-4: пока плеер не запущен, его процессов на плате нет, автозапуск выключен по умолчанию, ssh, adb и чужие процессы работают как до установки"
+      ],
+      "status": "withdrawn",
+      "capability": "владелец показывает видео на мониторе платы без сборки демо и не рискует сломать чужие службы",
+      "source": {
+        "by": "owner",
+        "quote": "не заводи требования и тест кейсы - это не приоритетная задача"
+      }
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "C-RKVIDEO",
+        "name": "плеер rk-video",
+        "responsibility": "Запускает и останавливает показ видео на HDMI-экране платы, один экземпляр, без правки чужих служб.",
+        "owner": "device:/userdata/rk-video",
+        "owns": [
+          "D-RKVIDEO"
+        ],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-RKVIDEO",
+      "name": "файлы плеера на плате",
+      "owner": "device",
+      "ownerComponentId": "C-RKVIDEO",
+      "description": "/userdata/rk-video: сценарий, журнал, pid-файл, папка заставки; состояние показа живёт только там."
+    }
+  ],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": [
+      "новый внешний компонент на плате, контракт кита не меняется",
+      "у плеера свой контракт команд и своё состояние на устройстве"
+    ]
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "FR1",
+      "processId": "P-TARGET",
+      "componentId": "C-RKVIDEO",
+      "contractIds": [],
+      "dataIds": [
+        "D-RKVIDEO"
+      ],
+      "status": "in_progress",
+      "tasks": []
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "0ce7dfd182300a2d6948035616a14e7ce1a3e231f5edcc2b6c804eddb4c5222c",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T15:41:13.301Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T15:41:28.531Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T15:49:10.366Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: FR1 changed"
+    }
+  ]
+}

@@ -688,7 +688,7 @@ export function apply(ctx, config = {}) {
   if (typeof ctx.commands?.register === 'function') {
     ctx.commands.register({
       name: 'analysis',
-      description: 'The Project state panel\'s requirement write. {"op":"upsert","initiative":"init-panel","expectedRev":3,"patch":{...}} edits one Analysis Record by hand with compare-and-set; the service writes it and the REQ mirror follows. `proven` and `violated` are refused as hand-set statuses: only an accepted run writes them.',
+      description: 'The Project state panel\'s write. {"op":"upsert","initiative":"init-panel","expectedRev":3,"patch":{...},"proofRuns":[...]} edits one Analysis Record by hand with compare-and-set; the service writes it and the REQ mirror follows. `proven` and `violated` are refused as hand-set statuses: only an accepted run (proofRuns) writes them. The owner\'s other verbs: initiative.create {initiative,title}, initiative.remove {initiative,reason,confirm,expectedRev}, requirement.remove {initiative,requirementId,reason,confirm,expectedRev}, decision {initiative,requirementId,status:"deferred"|"rejected",reason,ownerQuote,expiresAt?,expectedRev}. Every verb calls the same service rule as the tools.',
       recordInput: false,
       handler: async (invocation) => {
         let op
@@ -697,12 +697,65 @@ export function apply(ctx, config = {}) {
         } catch {
           return { kind: 'error', text: 'analysis: expected a JSON operation' }
         }
-        if (op?.op !== 'upsert' && op?.op !== 'intake') return { kind: 'error', text: 'analysis: unknown op "' + String(op?.op ?? '') + '"; the panel sends "upsert" or "intake"' }
+        const opName = String(op?.op ?? '')
+        // THE PANEL'S WRITE VERBS. The model tools stay as they are; these are the human door:
+        // create/edit a record, remove a requirement from the plan, create or remove an
+        // initiative, and close a requirement by decision. Every one of them calls the same
+        // services the tools call, so the storage, authority and evidence rules are unchanged.
+        const PANEL_OPS = ['upsert', 'intake', 'initiative.create', 'initiative.remove', 'requirement.remove', 'decision']
+        if (!PANEL_OPS.includes(opName)) return { kind: 'error', text: 'analysis: unknown op "' + opName + '"; the panel sends ' + PANEL_OPS.join(' | ') }
         const initiative = typeof op.initiative === 'string' ? op.initiative.trim() : ''
         if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) return { kind: 'error', text: 'analysis: initiative is required and is the record file name' }
-        if (!Number.isInteger(op.expectedRev) || op.expectedRev < 0) return { kind: 'error', text: 'analysis: expectedRev is required (0 creates); re-read the record and retry' }
-        if (op.patch === null || typeof op.patch !== 'object' || Array.isArray(op.patch)) return { kind: 'error', text: 'analysis: patch must be an object' }
+        if (opName === 'upsert' || opName === 'intake') {
+          if (!Number.isInteger(op.expectedRev) || op.expectedRev < 0) return { kind: 'error', text: 'analysis: expectedRev is required (0 creates); re-read the record and retry' }
+          if (op.patch === null || typeof op.patch !== 'object' || Array.isArray(op.patch)) return { kind: 'error', text: 'analysis: patch must be an object' }
+        }
         const cwd = workingDir(invocation.agent)
+        const refuse = (result) => ({ kind: 'error', text: 'analysis: ' + String(result.code ?? 'refused') + '; ' + String(result.message ?? 'the record refused the change') })
+        // THE OWNER'S DECISION LEAVES A TRAIL. The record history keeps the write; the state
+        // journal keeps the reason and the owner's words (CT-DEBT / MC-4). A composition without
+        // the core journal stays silent, exactly as the other journal writes do.
+        const journalDecision = async (event) => {
+          const core = coreOf()
+          if (core === undefined || core === null) return
+          try {
+            const state = typeof core.open === 'function' ? core.open(cwd) : core
+            if (typeof state?.journal === 'function') await state.journal({ by: 'human', ...event })
+          } catch {
+            // A journal failure is named by the record's own history; it never undoes the write.
+          }
+        }
+        if (opName === 'initiative.create') {
+          const result = service.createInitiative(cwd, { initiative, title: op.title, human: op.human, patch: op.patch })
+          if (result?.ok === false) return refuse(result)
+          const core = coreOf()
+          const mirrored = core === undefined || core === null ? { ok: true, skipped: 'no-core' } : await mirror(core, { cwd, initiative, record: result.record })
+          return { kind: 'success', text: JSON.stringify({ ok: true, initiative, rev: result.rev, created: true, reqMirror: mirrored }) }
+        }
+        if (opName === 'initiative.remove') {
+          const result = service.removeInitiative(cwd, { initiative, reason: op.reason, confirm: op.confirm === true, expectedRev: op.expectedRev })
+          if (result?.ok === false) return refuse(result)
+          const core = coreOf()
+          try { if (core !== undefined && core !== null && typeof core.regenerateViews === 'function') await core.regenerateViews(cwd) } catch { /* the journal below is the trail */ }
+          await journalDecision({ code: 'initiative_removed', reason: String(op.reason), initiative })
+          return { kind: 'success', text: JSON.stringify({ ok: true, initiative, rev: result.rev, removedAt: result.removedAt, tombstone: result.tombstone }) }
+        }
+        if (opName === 'requirement.remove') {
+          const result = service.archiveRequirement(cwd, { initiative, requirementId: op.requirementId ?? op.id, reason: op.reason, confirm: op.confirm === true, expectedRev: op.expectedRev, human: op.human })
+          if (result?.ok === false) return refuse(result)
+          const core = coreOf()
+          const mirrored = core === undefined || core === null ? { ok: true, skipped: 'no-core' } : await mirror(core, { cwd, initiative, record: result.record })
+          await journalDecision({ code: 'requirement_removed', reason: String(op.reason), initiative, requirementId: result.requirementId })
+          return { kind: 'success', text: JSON.stringify({ ok: true, initiative, requirementId: result.requirementId, rev: result.rev, archivedAt: result.archivedAt, archiveReason: result.archiveReason, reqMirror: mirrored }) }
+        }
+        if (opName === 'decision') {
+          const result = service.decideRequirement(cwd, { initiative, requirementId: op.requirementId ?? op.id, status: op.status, reason: op.reason, ownerQuote: op.ownerQuote, expiresAt: op.expiresAt, expectedRev: op.expectedRev, human: op.human })
+          if (result?.ok === false) return refuse(result)
+          const core = coreOf()
+          const mirrored = core === undefined || core === null ? { ok: true, skipped: 'no-core' } : await mirror(core, { cwd, initiative, record: result.record })
+          await journalDecision({ code: 'requirement_decision', reason: result.reason, citation: result.ownerQuote, status: result.status, initiative, requirementId: result.requirementId })
+          return { kind: 'success', text: JSON.stringify({ ok: true, initiative, requirementId: result.requirementId, status: result.status, rev: result.rev, reqMirror: mirrored }) }
+        }
         if (op?.op === 'intake') {
           // THE OWNER'S INTAKE: a draft keeps the owner's verbatim quote and the basis it came
           // from; confirmation is the service's authority check, not a second rule here.
@@ -759,6 +812,10 @@ export function apply(ctx, config = {}) {
             initiative,
             expectedRev: op.expectedRev,
             patch: op.patch,
+            // THE PANEL'S ACCEPTANCE DOOR (MC-4): the same proofRuns the root tool takes. The
+            // store's admission (independent, green, every current criterion) decides, so the
+            // panel can accept a measured run and cannot accept a foreign or unadmitted one.
+            proofRuns: Array.isArray(op.proofRuns) ? op.proofRuns : undefined,
             acceptHandEdit: op.acceptHandEdit === true,
             by: 'human',
           })

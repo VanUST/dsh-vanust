@@ -51,7 +51,9 @@ All tools return a JSON value; a refusal is `{ ok:false, code, message }` with a
 | `case_remove` | the only destructive verb, terminal status only, audit line in `docs/cases/.removed.jsonl` |
 | `case_drift` | rehashes surface files, degrades a missing test; only `verified`/`failing`/`flaky` can go stale |
 
-Refusal codes include `CASE_NOT_FOUND`, `CASE_EXISTS`, `REVISION_REQUIRED`, `REVISION_CONFLICT`,
+Refusal codes include `CASE_NOT_FOUND`, `CASE_EXISTS`, `CRITERION_UNKNOWN` (the case names a
+criterion id the requirement's acceptance does not have; the refusal lists the ids it has),
+`REVISION_REQUIRED`, `REVISION_CONFLICT`,
 `CASE_CLOSED`, `AUTOMATED_REQUIRES_TEST`, `DOCUMENTED_REQUIRES_REASON`, `NOT_AUTOMATED`,
 `TEST_REQUIRED`, `RED_FIRST_REQUIRED`, `NEGATIVE_CONTROL_REQUIRED`,
 `NEGATIVE_CONTROL_DID_NOT_FAIL`, `METRIC_REQUIRED`, `CHECKS_REQUIRE_AUTOMATED`,
@@ -269,9 +271,10 @@ keeps the manual form as **Record manual run**.
 | op | tool | notes |
 | --- | --- | --- |
 | `list` / `detail` / `get` | `case_list` / `case_get` | summaries with counts / full record |
+| `record` / `create` | `case_record` | the owner records a case from the form (title, steps, expected, command); the tool's schema, human layer and author rules are the tool's, not a copy |
 | `run` | `case_run` | executes the stored command; refusal codes are shown and the detail reloads |
 | `suite` / `gate` | `case_suite` / `case_gate` | available to a client, not needed by the panel |
-| `update` / `verify` / `deprecate` / `remove` / `drift` | the matching tool | compare-and-set on the revision shown |
+| `update` / `verify` / `deprecate` / `remove` / `drift` | the matching tool | compare-and-set on the revision shown; a case must be deprecated before `remove`, so an active case cannot be erased in one click |
 
 ## CLI and `make cases`
 

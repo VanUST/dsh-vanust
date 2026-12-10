@@ -865,7 +865,20 @@ function installPlugins({ items, home, profile, kit }) {
   runToolVisible('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir })
 
   const external = externalPluginSpecs(kit)
-  const ok = runToolVisible('corepack', [...pnpm, 'add', ...items.map((p) => p.src), ...external], { cwd: profileDir })
+  const add = () => runToolVisible('corepack', [...pnpm, 'add', ...items.map((p) => p.src), ...external], { cwd: profileDir })
+  let ok = add()
+  if (!ok) {
+    // pnpm 11's supply-chain window refuses a transitive package published inside
+    // minimumReleaseAge, and the entries it names live in the nested lockfile the lockfile
+    // drop above does not reach (`node_modules/.pnpm/lock.yaml`). Measured 2026-12-10: the
+    // first add leaves the profile with no dependencies at all, and the treatment that works
+    // is the full clear of node_modules, not the lockfile alone. One retry, bounded, so a
+    // genuine failure still surfaces on the second attempt.
+    warn('plugin install failed; clearing node_modules and retrying once (pnpm supply-chain window)')
+    rmSync(join(profileDir, 'node_modules'), { recursive: true, force: true })
+    runToolVisible('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir })
+    ok = add()
+  }
   return { installed: items.map((p) => p.id), ok }
 }
 

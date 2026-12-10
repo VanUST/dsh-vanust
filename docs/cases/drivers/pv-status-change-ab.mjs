@@ -196,4 +196,13 @@ try {
   server.close()
 }
 const ab = report.ab
-process.exit(ab !== undefined && ab.changes.length === 10 && ab.changes.every((c) => c.statusAfter === c.status) ? 0 : 1)
+const checks = []
+const abCheck = (name, pass, detail) => { checks.push({ name, pass: pass === true, detail }); console.log((pass === true ? 'PASS ' : 'FAIL ') + name + ' :: ' + detail) }
+abCheck('10 status changes on the same two rows', ab !== undefined && ab.changes.length === 10, JSON.stringify({ changes: ab?.changes?.length ?? null }))
+abCheck('every change reaches the selected status', ab !== undefined && ab.changes.every((c) => c.statusAfter === c.status), JSON.stringify({ failed: ab?.changes?.filter((c) => c.statusAfter !== c.status) ?? [] }))
+abCheck('average status update at most 640 ms', ab !== undefined && ab.averageStatusMs <= 640, JSON.stringify({ averageStatusMs: ab?.averageStatusMs ?? null, totalStatusMs: ab?.totalStatusMs ?? null, condition: '10 changes, TASK-989/TASK-984, 500 ms service delay, 1437x1084' }))
+abCheck('no state/views reread per change', ab !== undefined && ab.readsTotal === 0, JSON.stringify({ readsTotal: ab?.readsTotal ?? null }))
+const failed = checks.filter((c) => c.pass !== true)
+const summary = { metrics: { pass: checks.length - failed.length, fail: failed.length, averageStatusMs: ab?.averageStatusMs ?? null, totalStatusMs: ab?.totalStatusMs ?? null, changes: ab?.changes?.length ?? null }, coveredCriterionIds: ['AC-1'], artifacts: [] }
+if (process.env.CASE_SUMMARY) writeFileSync(process.env.CASE_SUMMARY, JSON.stringify(summary))
+process.exit(failed.length === 0 ? 0 : 1)

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "plan-truth",
-  "rev": 4,
+  "rev": 7,
   "status": "ready",
   "createdAt": "2026-12-09T12:52:57.565Z",
-  "updatedAt": "2026-12-09T12:53:37.627Z",
+  "updatedAt": "2026-12-09T16:28:35.820Z",
   "updatedBy": "agent",
   "title": "PLAN-TRUTH: одни и те же состояния требований в плане, счётчиках и трассе; закрытие несёт прогон",
   "human": {
-    "fromYou": "согласен с планом, закрытие требует ссылки на прогон",
+    "fromYou": "закрой 10 висящих требований сейчас - можно на тестовом стенде",
     "status": "в работе",
-    "what": "Одни и те же состояния требований в плане, счётчиках и трассе; закрытие с прогоном.",
-    "why": "В autolabel_pipeline план и счётчики расходятся, а закрытия не несли прогонов — 0 из 4 подтверждено."
+    "what": "PR-1 и PR-2 приняты приёмочными прогонами.",
+    "why": "Кейсы на все критерии зелёные; красные на копиях прежнего кода."
   },
   "requestedSolution": "Починить три расхождения проекций (связь трассы с журналом по boardId, нормализация planned в счётчиках, «Осталось» без отложенных), синхронизировать статус строки трассы с требованием и требовать при закрытии задачи ссылку на прогон. Сужение моста кейсов по reqId — отдельное решение архитектора.",
   "businessOutcome": {
@@ -66,12 +66,23 @@
         "«Осталось» не включает отложенные; отложенные видны только в своей группе.",
         "Статус строки трассы совпадает со статусом требования; расхождение ловится проверкой."
       ],
-      "status": "planned",
+      "status": "proven",
       "capability": "владелец понимает, что доказано, что осталось и почему, не сверяя два файла и не читая код",
       "source": {
-        "by": "owner",
-        "quote": "например неясен статус требований и причины состояний и вероятно есть баги"
-      }
+        "kind": "document",
+        "specHash": "e3861e1db11045c6ea7f63b6bb4610e3af96d9b1325661e4c98727fd003c98b7",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
+          "section": "## Статусы требований и причины (9 декабря 2026)"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "852c151008222d4f56c2a522d0718d99a96735704f2e48da1a9ebcaba9e9dfe4"
+      },
+      "provenAt": "2026-12-09T14:34:14.910Z",
+      "criteriaHash": "5fdd17c8db5e2ed7e1d17c98f43e1f38507c2ae552ebce1b798bcd36d2fd055a"
     },
     {
       "id": "PR-2",
@@ -82,12 +93,23 @@
         "Закрытие с принятым прогоном записывает доказательство в трассу; прогон без сборки или без кейса не принимается.",
         "Задача без требования (побочная работа) закрывается как раньше."
       ],
-      "status": "planned",
+      "status": "proven",
       "capability": "владелец видит, что закрытая задача опирается на измеренный прогон, а не на обещание исполнителя",
       "source": {
-        "by": "owner",
-        "quote": "согласен с планом, закрытие требует ссылки на прогон"
-      }
+        "kind": "document",
+        "specHash": "71d7a3f5facdc6eb876d5d6b0949d724b4b738c17aa44edd47c452280dca937f",
+        "document": {
+          "path": "docs/OWNER-STATEMENTS.md",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
+          "section": "## Закрытие с прогоном (9 декабря 2026)"
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "e28e13fb1bb82d590c4eca510f92e103127271cbc54eb0e267bcc94f03e73127"
+      },
+      "provenAt": "2026-12-09T14:34:19.040Z",
+      "criteriaHash": "647416c25a3fd918f697a1d57763f9cad470fcbdafcbff9458fafb99295dbb98"
     }
   ],
   "architecture": {
@@ -205,12 +227,35 @@
         "D-ANALYSIS",
         "D-EVENTS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxg4pwac-nusyu9",
           "role": "BACKEND",
-          "at": "2026-12-09T12:53:33.291Z",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mxg8beb8-oioe9-1",
+              "build": {
+                "kind": "tree",
+                "hash": "852c151008222d4f56c2a522d0718d99a96735704f2e48da1a9ebcaba9e9dfe4"
+              },
+              "finishedAt": "2026-12-09T14:34:14.910Z",
+              "exitCode": 0,
+              "caseId": "pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3",
+                "AC-4"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxg88687-fkisrz",
+          "role": "TESTER",
+          "at": "",
           "evidence": []
         }
       ]
@@ -226,19 +271,47 @@
         "D-ANALYSIS",
         "D-VIEWS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxg4pz8h-t78mum",
           "role": "BACKEND",
-          "at": "2026-12-09T12:53:37.627Z",
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mxg8bhd7-btf80-1",
+              "build": {
+                "kind": "tree",
+                "hash": "e28e13fb1bb82d590c4eca510f92e103127271cbc54eb0e267bcc94f03e73127"
+              },
+              "finishedAt": "2026-12-09T14:34:19.040Z",
+              "exitCode": 0,
+              "caseId": "pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxg88687-fkisrz",
+          "role": "TESTER",
+          "at": "",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxgcef7p-0huxd9",
+          "role": "BACKEND",
+          "at": "2026-12-09T16:28:35.820Z",
           "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "72d3871a3690c06b5512c9b9947359551026d2d350ada4e9240d9b0682d386cb",
+  "fingerprint": "2aa4897793699093ea23eef8ab5d6e75e717c87161724fee520b77b26a64c309",
   "history": [
     {
       "revision": 1,
@@ -271,6 +344,30 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxg4pz8h-t78mum -> PR-2"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T14:31:45.070Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg88687-fkisrz -> PR-1, PR-2"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T14:37:23.044Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: PR-1, PR-2"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T16:28:35.820Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgcef7p-0huxd9 -> PR-2"
     }
   ]
 }

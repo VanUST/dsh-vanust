@@ -1,0 +1,821 @@
+{
+  "schemaVersion": 1,
+  "id": "mc-3-sozdanie-initsiativy-i-ee-trebovaniy",
+  "title": "MC-3: создание инициативы и её требований",
+  "requirement": "Владелец заводит инициативу с нуля и формулирует её требования; план показывает заведённое.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; реальный обработчик в стенд не подключён. Панельные тесты 67/67 зелёные, но создание инициативы через службу не прогнано.",
+  "human": {
+    "what": "Создание инициативы и её требований через панель.",
+    "why": "План и счётчики должны показать заведённое.",
+    "status": "Прогон 10 из 10 на настоящих службах.",
+    "fromYou": "Я хочу завести инициативу и её требования с нуля."
+  },
+  "steps": [
+    "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+    "Создать инициативу и её требования через форму.",
+    "Проверить план и счётчики; удалить инициативу с подтверждением."
+  ],
+  "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы и её требования, Accept run, deferred/rejected, удаление требования; layout 246→246, окно не блокируется.",
+  "tags": [
+    "mc-3",
+    "panel",
+    "analysis",
+    "blocked"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/",
+      "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+    },
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+    }
+  ],
+  "linkedTaskId": "task-mxg9z1dr-5328s1",
+  "reqId": "MC-3",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "revision": 11,
+  "createdAt": "2026-12-09T15:30:01.886Z",
+  "updatedAt": "2026-12-09T16:44:48.149Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T15:30:01.886Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-3: создание инициативы и её требований",
+        "requirement": "Владелец заводит инициативу с нуля и формулирует её требования; план показывает заведённое.",
+        "expected": "Инициатива создаётся с нуля, её требования формулируются в панели; план и счётчики показывают заведённое; удаление с подтверждением убирает её из плана. Все два критерия MC-3 наблюдаются.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать инициативу и её требования через форму.",
+          "Проверить план и счётчики; удалить инициативу с подтверждением."
+        ],
+        "automated": false,
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; реальный обработчик в стенд не подключён. Панельные тесты 67/67 зелёные, но создание инициативы через службу не прогнано.",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z830-m8yk6y"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T16:16:50.265Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T16:21:41.017Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T16:21:41.017Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-3: создание инициативы и её требований",
+        "requirement": "Владелец заводит инициативу с нуля и формулирует её требования; план показывает заведённое.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы и её требования, Accept run, deferred/rejected, удаление требования; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать инициативу и её требования через форму.",
+          "Проверить план и счётчики; удалить инициативу с подтверждением."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; реальный обработчик в стенд не подключён. Панельные тесты 67/67 зелёные, но создание инициативы через службу не прогнано.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z830-m8yk6y"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T16:28:04.368Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T16:28:04.368Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-3: создание инициативы и её требований",
+        "requirement": "Владелец заводит инициативу с нуля и формулирует её требования; план показывает заведённое.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы и её требования, Accept run, deferred/rejected, удаление требования; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать инициативу и её требования через форму.",
+          "Проверить план и счётчики; удалить инициативу с подтверждением."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; реальный обработчик в стенд не подключён. Панельные тесты 67/67 зелёные, но создание инициативы через службу не прогнано.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxgbmofc-z3e56l"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T16:35:54.556Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T16:40:45.564Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T16:40:45.564Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-3: создание инициативы и её требований",
+        "requirement": "Владелец заводит инициативу с нуля и формулирует её требования; план показывает заведённое.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы и её требования, Accept run, deferred/rejected, удаление требования; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать инициативу и её требования через форму.",
+          "Проверить план и счётчики; удалить инициативу с подтверждением."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; реальный обработчик в стенд не подключён. Панельные тесты 67/67 зелёные, но создание инициативы через службу не прогнано.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z1dr-5328s1"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-09T16:44:48.149Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "testPath": "docs/cases/drivers/mc-real.mjs",
+  "runCommand": "node docs/cases/drivers/mc-real.mjs",
+  "checks": [
+    {
+      "name": "all 10 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+  "lastVerified": {
+    "at": "2026-12-09T16:44:48.149Z",
+    "command": "node docs/cases/drivers/mc-real.mjs",
+    "exitCode": 0,
+    "runId": "mxgcyb2c-ariet-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg9z1dr-5328s1"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "mxgbylh5-fbh7x-1",
+      "at": "2026-12-09T16:16:50.256Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z830-m8yk6y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 34270,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "c375dac66ca0b5dfe7a90673d9485787398c75416fdb3e8ea22e5ed66194057e"
+        }
+      ],
+      "cwd": "/tmp/old-mc",
+      "cwdRelative": "../../../tmp/old-mc",
+      "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgbylh5-fbh7x-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgbylh5-fbh7x-1/stderr.log",
+      "summary": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgbylh5-fbh7x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxgc4etr-j4z40-1",
+      "at": "2026-12-09T16:21:41.004Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z830-m8yk6y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 53672,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/stderr.log",
+      "summary": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgc4etr-j4z40-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgccsfv-sb4ue-1",
+      "at": "2026-12-09T16:28:04.356Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxgbmofc-z3e56l"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46135,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/stderr.log",
+      "summary": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgccsfv-sb4ue-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcmv4w-k3kk4-1",
+      "at": "2026-12-09T16:35:54.546Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46239,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/stderr.log",
+      "summary": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcmv4w-k3kk4-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgct33r-n0ec2-1",
+      "at": "2026-12-09T16:40:45.554Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46999,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/stderr.log",
+      "summary": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgct33r-n0ec2-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcyb2c-ariet-1",
+      "at": "2026-12-09T16:44:48.138Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46004,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/stderr.log",
+      "summary": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-3-sozdanie-initsiativy-i-ee-trebovaniy/mxgcyb2c-ariet-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T16:16:50.265Z",
+    "runId": "mxgbylh5-fbh7x-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/mc-real.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-mc",
+    "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg9z830-m8yk6y"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "criterionId": "AC-1",
+  "realism": "Жалоба владельца: он хочет завести инициативу и её требования с нуля; путь владельца — форма новой инициативы и план.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T16:07:00Z",
+  "failsWhen": "Создание инициативы не доходит до /analysis, и план не показывает её требования.",
+  "trigger": "Владелец создаёт инициативу и первое требование в форме панели.",
+  "oracle": "CASE_SUMMARY 10 проверок и журнал настоящего /analysis: upsert с expectedRev 0."
+}

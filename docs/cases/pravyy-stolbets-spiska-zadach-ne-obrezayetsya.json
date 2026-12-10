@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "pravyy-stolbets-spiska-zadach-ne-obrezayetsya",
+  "title": "pravyy-stolbets-spiska-zadach-ne-obrezayetsya",
+  "requirement": "В списке задач правый столбец виден целиком: длинная подпись прогона переносится внутри ячейки, правый край не выходит за контейнер, горизонтальной прокрутки нет.",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel; драйвер замера /tmp/ux-close/tasks.mjs живёт вне репозитория, поэтому testPath закрепить нельзя.",
+  "human": {
+    "what": "Правый столбец списка задач показывает подпись целиком и переносит её, не выезжая за край таблицы.",
+    "why": "Владелец видел обрезанное «awaiting accep…» у правого края списка.",
+    "status": "Замерено в браузере на двух ширинах: длинная подпись переносится, прокрутки нет, тесты 72/72.",
+    "fromYou": "Справа последний столбец обрезан: «awaiting accep» и «1 min ago» у самого края."
+  },
+  "steps": [
+    "Открыть панель Project state, режим Board, переключить вид на List (окно 1437×1084 и 1187×1084).",
+    "В последней ячейке строки заменить текст на «awaiting acceptance · 59 min» и замерить её правый край, clientWidth, scrollWidth и white-space.",
+    "Проверить scrollWidth контейнера и документа, положение первой строки до и после 2.5 с без действий."
+  ],
+  "expected": "Ячейка с длинной подписью: whiteSpace normal, clientWidth 104, scrollWidth 104, правый край 1423 при контейнере 226…1423 (и 1173 при 947 ширины), текст переносится; scrollWidth = clientWidth у контейнера и документа; первая строка 147 до и после простоя. До правки: clientWidth 92, scrollWidth 171, whiteSpace nowrap — текст обрезан.",
+  "tags": [
+    "panel",
+    "layout",
+    "task-list"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "3ff21b8b4c2c1c745157e8d3a171728e50e409d032c9e10fc0a1ed62c955d7ab"
+    }
+  ],
+  "linkedTaskId": "task-mxgx8o0-xfg9lc",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-10T11:25:47.809Z",
+  "updatedAt": "2026-12-10T11:25:47.809Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

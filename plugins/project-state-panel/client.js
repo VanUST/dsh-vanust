@@ -170,7 +170,48 @@ window.__ModuleLoader__.load({
      * One list row: index.json carries id/status/reqId (and sometimes steps), the entity
      * frontmatter carries title, steps/stepsDone, reqIds and updatedAt. Read-only merge.
      */
-    function taskRow(task, entities, sessionsById = {}) {
+    /**
+     * THE RUN A ROW SHOWS: a child the board reports running is «работает» since it linked to
+     * this task; a task in review whose child finished is «ждёт приёмки» since that moment. Both
+     * facts are the board's (startedAt/endedAt of the child row), never the session's creation
+     * time - a reused role session would make fresh work read as hours old (OV-4).
+     */
+    function runOfSessions(status, sessions) {
+      const working = sessions.filter((session) => session?.run?.state === 'working')
+      if (working.length > 0) {
+        const starts = working.map((session) => (typeof session.run.startedAt === 'string' ? session.run.startedAt : '')).filter((value) => value !== '').sort()
+        return { state: 'working', at: starts[0] ?? '', childSessionId: working[0].sessionId }
+      }
+      const waiting = sessions.filter((session) => session?.run?.state === 'waiting')
+      if (status === 'review' && waiting.length > 0) {
+        const ends = waiting.map((session) => (typeof session.run.endedAt === 'string' ? session.run.endedAt : '')).filter((value) => value !== '').sort()
+        return { state: 'waiting', at: ends[ends.length - 1] ?? '', childSessionId: waiting[0].sessionId }
+      }
+      return null
+    }
+
+    /**
+     * The row's time cell. Without a run it keeps the old fact (when the row last changed); with
+     * one it names the state the owner asked for and how long it has held.
+     */
+    function runLabel(row, nowMs = Date.now()) {
+      const run = row?.run ?? null
+      if (run === null) return relativeLabel(row?.updatedAt, nowMs)
+      const state = run.state === 'working' ? 'working' : 'awaiting acceptance'
+      const since = durationLabel(run.at, nowMs)
+      return since === '' ? state : state + ' · ' + since
+    }
+
+    /** The full timestamps behind the label, so nothing is lost to the short form. */
+    function runTitle(row) {
+      const run = row?.run ?? null
+      if (run === null) return row?.updatedAt === '' || row?.updatedAt === undefined ? 'No updatedAt in the projection' : row.updatedAt
+      const what = run.state === 'working' ? 'Current run started' : 'Child finished, waiting for acceptance'
+      const at = run.at === '' ? 'at a time the board did not record' : run.at
+      return `${what} ${at}${run.childSessionId === '' ? '' : ' · child ' + run.childSessionId}`
+    }
+
+    function taskRow(task, entities, sessionsById = {}, runs = {}) {
       const entity = typeof entities?.get === 'function' ? entities.get(task.id) : undefined
       const fm = entity?.frontmatter ?? {}
       // The index carries the step COUNT; the planned list is in the entity file the drawer
@@ -181,7 +222,7 @@ window.__ModuleLoader__.load({
       const rawDone = task.stepsDone !== undefined ? task.stepsDone : fm.stepsDone
       const stepsDone = typeof rawDone === 'number' && Number.isFinite(rawDone) ? rawDone : 0
       const reqIds = requirementIdsOf(task, fm)
-      const sessions = taskSessions({ ...fm, status: task.status ?? fm.status }, sessionsById)
+      const sessions = taskSessions({ ...fm, status: task.status ?? fm.status }, sessionsById, runs)
       // THE MODEL ROUTE OF THE ROW, deduplicated across its sessions: a task usually has one, a
       // batch can have several. The first is drawn and the rest become "+N" on the same chip.
       const models = []
@@ -211,6 +252,7 @@ window.__ModuleLoader__.load({
         // LIVE, NOT THE STATUS: a task stays `active` until it is accepted, while its child
         // may be idle or gone. The count is what the list shows beside the status.
         running: sessions.filter((session) => session.running).length,
+        run: runOfSessions(task.status ?? fm.status, sessions),
       }
     }
 
@@ -558,6 +600,180 @@ window.__ModuleLoader__.load({
       return runAnalysisCommand(remote, sessionId, op)
     }
 
+    /* THE OWNER'S OWN FORMS (manual-control MC-1..MC-4). The panel writes nothing itself:
+       every form sends one command the services already own - /analysis for a requirement, an
+       initiative or an accepted run, /test-cases for a case - and quotes the refusal code. */
+    function parseCaseReply(result) {
+      if (result === null || result === undefined) return { ok: false, code: 'command_failed', message: 'the case command returned no result' }
+      if (result.ok !== true) return { ok: false, code: result?.error?.code ?? 'command_failed', message: errorText(result?.error) }
+      const outcome = result.value?.result
+      if (outcome === null || outcome === undefined) return { ok: false, code: 'command_result_invalid', message: 'the case command returned no result' }
+      if (outcome.kind === 'error') {
+        const text = String(outcome.text ?? '')
+        const match = /^test-cases:\s*([A-Za-z0-9_-]+)\s*(?:[;:]\s*)?([\s\S]*)$/.exec(text)
+        if (match === null) return { ok: false, code: 'command_failed', message: text }
+        return { ok: false, code: match[1], message: match[2] }
+      }
+      if (outcome.kind !== 'success') return { ok: false, code: 'command_failed', message: 'the case command returned an unexpected result' }
+      let payload
+      try {
+        payload = JSON.parse(outcome.text)
+      } catch (error) {
+        return { ok: false, code: 'command_result_invalid', message: errorText(error) }
+      }
+      if (payload === null || typeof payload !== 'object') return { ok: false, code: 'command_result_invalid', message: 'the case command returned no payload' }
+      if (payload.ok !== true) return { ok: false, code: payload.code ?? 'command_result_invalid', message: payload.message ?? 'the case command refused the change' }
+      return { ok: true, payload }
+    }
+
+    async function runCaseCommand(remote, sessionId, op) {
+      if (remote?.commands === undefined || typeof remote.commands.execute !== 'function') {
+        return { ok: false, code: 'command_unavailable', message: 'this build has no command transport, so a case cannot be changed' }
+      }
+      let result
+      try {
+        result = await remote.commands.execute(sessionId, '/test-cases ' + JSON.stringify(op), [])
+      } catch (error) {
+        return { ok: false, code: 'command_failed', message: errorText(error) }
+      }
+      return parseCaseReply(result)
+    }
+
+    /** The requirement row a form creates: the record's own shape, status proposed. */
+    function requirementRowOfDraft(draft, at) {
+      const id = String(draft.id ?? '').trim()
+      const texts = (Array.isArray(draft.criteria) ? draft.criteria : []).map((line) => String(line ?? '').trim()).filter((line) => line !== '')
+      const document = String(draft.document ?? '').trim()
+      const section = String(draft.section ?? '').trim()
+      return {
+        id,
+        kind: 'FR',
+        text: String(draft.text ?? '').trim(),
+        acceptance: texts,
+        criteria: texts.map((text, index) => ({ id: id + '-AC-' + String(index + 1), text })),
+        status: 'proposed',
+        tier: String(draft.tier ?? '').trim() || 'normal',
+        capability: String(draft.capability ?? '').trim(),
+        source: { by: 'owner', quote: String(draft.quote ?? '').trim(), ...(document === '' ? {} : { document: { path: document, section } }) },
+      }
+    }
+
+    /** Create one requirement: an upsert whose requirements array keeps every stored row. */
+    async function createRequirement(remote, sessionId, record, draft) {
+      const rows = Array.isArray(record?.requirements) ? record.requirements : []
+      const row = requirementRowOfDraft(draft)
+      if (row.id === '') return { ok: false, code: 'id_required', message: 'a new requirement needs an id' }
+      if (row.text === '') return { ok: false, code: 'text_required', message: 'a new requirement needs its text' }
+      if (rows.some((entry) => String(entry?.id ?? '') === row.id)) return { ok: false, code: 'id_taken', message: 'this record already has ' + row.id }
+      return editAnalysisRequirement(remote, sessionId, { initiative: record?.id, expectedRev: record?.rev, requirements: [...rows, row] })
+    }
+
+    /* Deleting a requirement: the record retires a requirement by status, never by dropping
+       the row, so the plan and the journal keep the history. The owner confirms first, and
+       the reason he types is stored with it. */
+    async function retireRequirement(remote, sessionId, record, requirementId, reason) {
+      const text = String(reason ?? '').trim()
+      if (text === '') return { ok: false, code: 'reason_required', message: 'say why the requirement goes' }
+      return editAnalysisRequirement(remote, sessionId, {
+        initiative: record?.id,
+        expectedRev: record?.rev,
+        requirements: requirementsAfterEdit(record, requirementId, { status: 'withdrawn', reason: text, ownerQuote: text }),
+      })
+    }
+
+    /* The owner's closing verbs (MC-4): the service's `decision` op, never an upsert. */
+    async function decideRequirement(remote, sessionId, { initiative, expectedRev, requirementId, status, reason, ownerQuote, expiresAt }) {
+      return runAnalysisCommand(remote, sessionId, {
+        op: 'decision',
+        initiative,
+        expectedRev,
+        requirementId,
+        status,
+        reason,
+        ...(String(ownerQuote ?? '').trim() === '' ? {} : { ownerQuote: String(ownerQuote).trim() }),
+        ...(status === 'deferred' && String(expiresAt ?? '').trim() !== '' ? { expiresAt: String(expiresAt).trim() } : {}),
+      })
+    }
+
+    /** Deleting a requirement is the service's own remove verb, with a reason and a confirm. */
+    async function removeRequirement(remote, sessionId, { initiative, expectedRev, requirementId, reason }) {
+      return runAnalysisCommand(remote, sessionId, { op: 'requirement.remove', initiative, expectedRev, requirementId, reason, confirm: true })
+    }
+
+    /** One initiative from nothing: expectedRev 0 creates the record file. */
+    async function createInitiative(remote, sessionId, draft) {
+      const initiative = String(draft.initiative ?? '').trim()
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) return { ok: false, code: 'initiative_required', message: 'the initiative is its record file name: lowercase letters, digits and dashes' }
+      const row = requirementRowOfDraft({ ...draft, id: String(draft.id ?? '').trim() || 'R-1' })
+      if (row.text === '') return { ok: false, code: 'text_required', message: 'the first requirement needs its text' }
+      return runAnalysisCommand(remote, sessionId, {
+        op: 'upsert',
+        initiative,
+        expectedRev: 0,
+        patch: { title: String(draft.title ?? '').trim() || initiative, businessOutcome: String(draft.outcome ?? '').trim() || row.text, requirements: [row] },
+      })
+    }
+
+    /** A case is created and edited through the case library's own update op. */
+    async function saveCase(remote, sessionId, draft) {
+      const title = String(draft.title ?? '').trim()
+      const requirement = String(draft.requirement ?? '').trim()
+      const steps = (Array.isArray(draft.steps) ? draft.steps : String(draft.steps ?? '').split('\n')).map((line) => String(line).trim()).filter((line) => line !== '')
+      const expected = String(draft.expected ?? '').trim()
+      const command = String(draft.command ?? '').trim()
+      if (title === '') return { ok: false, code: 'title_required', message: 'a case needs a title' }
+      if (steps.length === 0) return { ok: false, code: 'steps_required', message: 'a case needs its steps' }
+      if (expected === '') return { ok: false, code: 'expected_required', message: 'a case needs the expected outcome' }
+      const id = String(draft.id ?? '').trim()
+      // THE LIBRARY IS COMPARE-AND-SET: an update of a stored case needs the revision the panel
+      // read, or the service refuses with missing required property "expectedRevision".
+      const expectedRevision = Number(draft.expectedRevision)
+      if (id !== '' && !Number.isSafeInteger(expectedRevision)) return { ok: false, code: 'revision_required', message: 'the case record carries no revision; reopen the block and retry' }
+      // ONLY WHAT case_update DECLARES: it refuses a key it does not write (CASE_FIELD_UNKNOWN),
+      // so `kind` and `source` - the record's own defaults - are not sent from here.
+      // THE HUMAN LAYER IS PART OF THE WRITE. case_update refuses a changed record whose stored
+      // human layer is not re-stated (human_required), so the owner's words travel with the edit:
+      // what the change is, why it is right, where it stands, and the sentence he typed.
+      const quote = String(draft.quote ?? '').trim()
+      const human = {
+        what: 'Шаги, ожидание и команда проверки правятся из панели состояния.',
+        why: expected.length > 0 ? expected.slice(0, 200) : 'Владелец уточняет проверку поведения.',
+        status: quote === '' ? 'Сохранено владельцем из панели.' : 'Сохранено владельцем из панели: ' + quote.slice(0, 120),
+        fromYou: quote === '' ? title : quote,
+      }
+      return runCaseCommand(remote, sessionId, {
+        op: 'update',
+        ...(id === '' ? {} : { id, expectedRevision }),
+        title,
+        ...(requirement === '' ? {} : { requirement }),
+        steps,
+        expected,
+        ...(command === '' ? {} : { testPath: command, runCommand: command }),
+        human,
+      })
+    }
+
+    async function removeCase(remote, sessionId, caseId) {
+      const id = String(caseId ?? '').trim()
+      if (id === '') return { ok: false, code: 'id_required', message: 'the case has no id' }
+      return runCaseCommand(remote, sessionId, { op: 'remove', id })
+    }
+
+    /* ACCEPT (MC-4): the owner takes a measured run as the proof, or closes the requirement by
+       a decision with a reason. Both go to the record's own op: the service owns what proven
+       means, the panel only names the run and the words. */
+    /* There is no `accept` op: the record's write takes the run as a proofRun, and the service
+       decides whether it may prove anything. taskId, caseId and runId are the run's own names. */
+    async function acceptRequirementRun(remote, sessionId, { initiative, expectedRev, requirementId, taskId, caseId, runId }) {
+      return runAnalysisCommand(remote, sessionId, {
+        op: 'upsert',
+        initiative,
+        expectedRev,
+        patch: {},
+        proofRuns: [{ requirementId, taskId, caseId, runId }],
+      })
+    }
+
     /**
      * Start work from a requirement: one /taskboard create that links the task to the mirror
      * REQ and records the Analysis Record revision it was started from. The taskboard ignores
@@ -776,6 +992,20 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /**
+     * HOW LONG A RUN HAS BEEN GOING, as a duration: "12 min" is the answer to the owner's
+     * question ("is it working, and how long?"), while "12 min ago" makes the reader subtract.
+     */
+    function durationLabel(value, nowMs = Date.now()) {
+      const time = Date.parse(String(value ?? ''))
+      if (!Number.isFinite(time)) return ''
+      const abs = Math.max(0, nowMs - time)
+      if (abs < 45_000) return '<1 min'
+      if (abs < 3_600_000) return `${Math.max(1, Math.round(abs / 60_000))} min`
+      if (abs < 86_400_000) return `${Math.max(1, Math.round(abs / 3_600_000))} h`
+      return `${Math.max(1, Math.round(abs / 86_400_000))} d`
+    }
+
     /** Kept for callers that want the wall clock; the list and the drawer use relativeLabel. */
     function updatedLabel(value) {
       const text = String(value ?? '')
@@ -787,7 +1017,7 @@ window.__ModuleLoader__.load({
      * status at write time; the session snapshot knows whether the child runs NOW, so a
      * running child wins and a finished one keeps its recorded word. Read-only.
      */
-    function taskSessions(frontmatter, sessionsById) {
+    function taskSessions(frontmatter, sessionsById, runs = {}) {
       const rows = Array.isArray(frontmatter?.sessions) ? frontmatter.sessions : []
       const out = []
       const seen = new Set()
@@ -820,6 +1050,11 @@ window.__ModuleLoader__.load({
           status: running ? 'running' : 'idle',
           recorded,
           running,
+          // THE RUN ON THIS TASK, keyed by session id (OV-4). It comes from the board, which
+          // writes startedAt when the child LINKED here: a reused role session carries the start
+          // of this run, not the age of the session. Absent when the board reports no run, so a
+          // row without one carries exactly the fields it always did.
+          ...(runs?.[row.sessionId] === undefined || runs?.[row.sessionId] === null ? {} : { run: runs[row.sessionId] }),
         })
       }
       return out
@@ -1014,12 +1249,12 @@ window.__ModuleLoader__.load({
 .ps-notice.ok { border-color: color-mix(in srgb, var(--ps-ok) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-ok) 10%, transparent); color: var(--ps-ok-ink); }
 .ps-notice.bad { border-color: color-mix(in srgb, var(--ps-bad) 45%, var(--ps-line)); background: color-mix(in srgb, var(--ps-bad) 10%, transparent); color: var(--ps-bad); }
 .ps-notice code { font-weight: 700; }
-/* A RESULT IS ANNOUNCED OVER THE PAGE, NOT INSERTED INTO IT. The status notice and the
-   "Reloading the projections…" line used to be laid out in the header stack: every row of the
-   board moved down while the panel was answering, which the owner read as the list jumping.
-   Both are fixed-position toasts now, so the rows keep their place. */
+/* A RESULT IS ANNOUNCED OVER THE PAGE, NOT INSERTED INTO IT. The status notice used to be
+   laid out in the header stack: every row of the board moved down while the panel was
+   answering, which the owner read as the list jumping. It is a fixed-position toast now, so
+   the rows keep their place. A read in flight draws no line of its own: that line is gone by
+   the owner's word, and the rows must not move while the panel answers. */
 .ps-toast { position: fixed; right: 16px; bottom: 16px; z-index: 30; max-width: min(520px, calc(100vw - 340px)); margin: 0; box-shadow: 0 8px 24px color-mix(in srgb, var(--ps-ink) 18%, transparent); }
-.ps-refreshtoast { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 29; width: auto; border: 1px solid var(--ps-line); border-radius: 8px; background: var(--ps-surface-2); box-shadow: 0 8px 24px color-mix(in srgb, var(--ps-ink) 14%, transparent); }
 .ps-card .t { font-size: 12.4px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 .ps-card .m { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 5px; }
 .ps-card .none { color: var(--ps-muted); font-size: 11px; }
@@ -1228,7 +1463,12 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
 .ps-table.ps-tasklist th:nth-child(2), .ps-table.ps-tasklist td:nth-child(2) { width: auto; }
 .ps-table.ps-tasklist th:nth-child(3), .ps-table.ps-tasklist td:nth-child(3) { width: 148px; }
 .ps-table.ps-tasklist th:nth-child(4), .ps-table.ps-tasklist td:nth-child(4) { width: 88px; }
-.ps-table.ps-tasklist th:nth-child(5), .ps-table.ps-tasklist td:nth-child(5) { width: 92px; }
+/* THE RIGHT COLUMN CARRIES A SENTENCE, NOT A NUMBER: "awaiting acceptance · 59 min" is wider than
+   any column can be at a narrow window, and a nowrap cell painted it past the table edge, cut by
+   the container (owner, 2026-12-10: "awaiting accep..."). The cell wraps and its words break
+   rather than travel outside the row. */
+.ps-table.ps-tasklist th:nth-child(5), .ps-table.ps-tasklist td:nth-child(5) { width: 104px; }
+.ps-table.ps-tasklist td:nth-child(5) { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
 .ps-table.ps-tasklist td { vertical-align: middle; }
 .ps-table.ps-tasklist td:nth-child(1) { white-space: nowrap; }
 .ps-statuswrap, .ps-status.ps-statusselect { max-width: 100%; box-sizing: border-box; }
@@ -1263,6 +1503,10 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
   .ps-table.ps-tasklist th:nth-child(3), .ps-table.ps-tasklist td:nth-child(3) { width: 124px; }
 }
 .ps-table.ps-tasklist .ps-updated { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 11px; color: var(--ps-muted); }
+/* THE ROW'S CURRENT RUN (OV-4): a working child is the live state, a finished one waits for
+   acceptance; the plain updated time stays quiet beside them. */
+.ps-table.ps-tasklist .ps-updated.ps-running { color: var(--ps-ok); font-weight: 600; }
+.ps-run { color: var(--ps-warn); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 .ps-subbar .ps-count { color: var(--ps-muted); font-size: 11px; }
 .ps-cellchips { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .ps-subbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
@@ -1550,6 +1794,21 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
 
 /* The Requirements and Plan screens keep the panel's pre-B3 rows (.ps-reqrow, .ps-plansec);
    only the shared toolbar and the plan action tag are new. */
+/* ONE GRID AT THE TOP OF EVERY MODE (owner, 2026-12-10): the title on the left, the actions on
+   the right, one baseline; the search takes the full width; the counter and the filters share
+   the next line. The same paddings in Requirements, Plan and Tests. */
+/* THE TITLE AND THE RIGHT CELL START AT THE SAME TOP, not at a shared baseline: the right cell
+   is one line in Tests, two in Plan and a button row in Requirements, and a shared baseline pushed the
+   title down by that difference (7 px in Tests, 13 in Plan). The two cells own their height. */
+.ps-topline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 12px; margin: 0 0 4px; }
+.ps-topline .ps-kicker { margin: 0; }
+.ps-topline .ps-rowbtns { align-items: center; gap: 6px; margin: 0; }
+.ps-toolbar { margin: 6px 0 6px; }
+.ps-toolbar .ps-field { width: 100%; }
+.ps-toolbar input[type="search"] { width: 100%; }
+.ps-filterline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.ps-filterline .ps-summary { margin: 0; }
+.ps-filterline .ps-rowbtns { align-items: center; gap: 6px; margin: 0; }
 .ps-reqbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 0 0 8px; }
 .ps-search input { width: 200px; }
 .ps-planaction { font-size: 10.5px; color: var(--ps-muted); white-space: nowrap; }
@@ -1965,7 +2224,21 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       } else if (legacy.length > 0) {
         workspace.issues.push('index.json carries no titles (old projection); regenerate state/views to restore titles')
       }
-      return { ...workspace, sessionId }
+      // THE ROW'S RUN COMES FROM THE BOARD (OV-4). state/views carries no child start, and a
+      // session's own age is the wrong fact for a reused role: the taskboard writes startedAt
+      // when the child LINKED to this task. One small read, taken on load and on Refresh only -
+      // the window stays static, and a failed read leaves the row on its updated time.
+      const runs = {}
+      const boardRuns = await runTaskboard(remote, sessionId, { op: 'runs' })
+      if (boardRuns.ok === true) {
+        const rows = boardRuns.payload?.runs
+        for (const [sessionId, run] of Object.entries(rows !== null && typeof rows === 'object' ? rows : {})) {
+          if (run === null || typeof run !== 'object') continue
+          if (run.state !== 'working' && run.state !== 'waiting') continue
+          runs[sessionId] = run
+        }
+      }
+      return { ...workspace, runs, sessionId }
     }
 
     /**
@@ -1991,7 +2264,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       for (const row of index.tasks) track('task', row)
       for (const row of index.tests) track('test', row)
       for (const row of index.decisions) track('decision', row)
-      return { workspace: { phase: 'ready', index, entities, analysis: [], analysisLoaded: false, issues: [] }, legacy }
+      return { workspace: { phase: 'ready', index, entities, analysis: [], analysisLoaded: false, issues: [], runs: {} }, legacy }
     }
 
     const INDEX_CACHE_PREFIX = 'dsh:project-state-panel:index:'
@@ -2559,7 +2832,24 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       { id: 'backlog', label: 'Backlog' },
     ]
 
-    function RequirementsMode({ rows, data, analysisState, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter, remote, sessionId }) {
+    function RequirementsMode({ rows, data, analysisState, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter, remote, sessionId, onCreateRequirement, onCreateInitiative, onRetire, onAcceptRun, onCloseByDecision }) {
+      // MANUAL CONTROL (MC-1, MC-3): the two forms live above the list, in the page, and never
+      // cover a row. One form at a time, so the panel stays readable.
+      const [form, setForm] = useState(null)
+      const [formBusy, setFormBusy] = useState(false)
+      const [formNotice, setFormNotice] = useState(null)
+      const initiatives = Array.isArray(data?.analysis) ? data.analysis.map((record) => String(record?.id ?? '')).filter((id) => id !== '') : []
+      const submitForm = (draft) => {
+        const call = form === 'initiative' ? onCreateInitiative : onCreateRequirement
+        if (typeof call !== 'function') { setFormNotice('this build has no writer for that form'); return }
+        setFormBusy(true)
+        setFormNotice(null)
+        Promise.resolve(call(draft)).then((result) => {
+          setFormBusy(false)
+          if (result?.ok === true) { setForm(null); setFormNotice(null) }
+          else setFormNotice((result?.code ?? 'refused') + ': ' + (result?.message ?? 'the change was refused'))
+        }, (error) => { setFormBusy(false); setFormNotice(errorText(error)) })
+      }
       const [query, setQuery] = useState('')
       const [status, setStatus] = useState('all')
       const [tier, setTier] = useState('all')
@@ -2607,11 +2897,24 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         )
       }
       return h('div', null,
-        h('p', { className: 'ps-kicker' }, 'Requirements'),
+        h('div', { className: 'ps-topline' },
+          h('p', { className: 'ps-kicker' }, 'Requirements'),
+          h('div', { className: 'ps-rowbtns' },
+            // ONE ADD ACTION, ONE PLACE: the primary button opens the form; the owner's own words
+            // are a way into the same form, not a second button under the counter.
+            h('button', { type: 'button', className: 'ps-btn primary small', 'aria-expanded': form === 'requirement', disabled: typeof onCreateRequirement !== 'function', onClick: () => { setFormNotice(null); setIntakeOpen(false); setForm(form === 'requirement' ? null : 'requirement') } }, 'New requirement'),
+            h('button', { type: 'button', className: 'ps-btn small', 'aria-expanded': form === 'initiative', disabled: typeof onCreateInitiative !== 'function', onClick: () => { setFormNotice(null); setIntakeOpen(false); setForm(form === 'initiative' ? null : 'initiative') } }, 'New initiative'),
+          ),
+        ),
         analysisState !== null && analysisState !== undefined ? h(Alert, { code: analysisState.code }, analysisState.message) : null,
-        h('div', { className: 'ps-reqbar' },
+        form === null ? null : h(RequirementForm, { mode: form, initiatives, busy: formBusy, notice: formNotice, onCancel: () => { setForm(null); setFormNotice(null) }, onSubmit: submitForm }),
+        h('div', { className: 'ps-toolbar' },
           h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'),
             h('input', { type: 'search', value: query, placeholder: 'id, text, capability', onChange: (event) => setQuery(event.target.value) })),
+        ),
+        h('div', { className: 'ps-filterline' },
+          h('p', { className: 'ps-summary', role: 'status', 'aria-live': 'polite' }, summary),
+          h('div', { className: 'ps-rowbtns' },
           h('label', { className: 'ps-field' }, h('span', null, 'Status'),
             h('select', { value: status, onChange: (event) => setStatus(event.target.value) },
               REQUIREMENT_STATUS_FILTERS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
@@ -2623,18 +2926,10 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
             h('select', { value: sort, onChange: (event) => setSort(event.target.value) },
               REQUIREMENT_SORTS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
           h('button', { type: 'button', className: 'ps-btn small', onClick: reset }, 'Reset'),
+          ),
         ),
-        h('p', { className: 'ps-summary', role: 'status', 'aria-live': 'polite' }, summary),
         h(RequirementNotice, { notice, cardOpen: expandedKey !== null }),
-        h('div', { className: 'ps-reqactions' },
-          h('button', {
-            type: 'button',
-            className: 'ps-btn small',
-            'aria-expanded': intakeOpen ? 'true' : 'false',
-            onClick: () => { setIntakeNotice(null); setIntakeOpen((value) => !value) },
-          }, intakeOpen ? 'Hide the form' : 'Add requirement'),
-          intakeNotice === null ? null : h(Alert, { code: intakeNotice.code ?? undefined }, intakeNotice.text),
-        ),
+        intakeNotice === null ? null : h(Alert, { code: intakeNotice.code ?? undefined }, intakeNotice.text),
         intakeOpen ? h('form', { className: 'ps-intake', onSubmit: submitIntake },
           h('label', { className: 'ps-field' }, h('span', null, 'Initiative'),
             h('select', { value: intakeRecord === null ? '' : String(intakeRecord.id), onChange: (event) => setIntakeInitiative(event.target.value), disabled: records.length === 0 },
@@ -2667,6 +2962,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                     notice,
                     remote,
                     sessionId,
+                    onRetire,
+                    onAcceptRun,
+                    onCloseByDecision,
                     onClose: () => onClose(row.key),
                     onSave,
                     onIntake,
@@ -2755,6 +3053,42 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const key = caseCacheKey(sessionId, caseId)
       const cached = CASE_RECORD_CACHE.get(key)
       const [state, setState] = useState(() => (cached === undefined ? { phase: 'loading' } : { phase: 'ready', record: cached }))
+      // MC-2: the same block edits and deletes the case through the library's own ops.
+      const [editing, setEditing] = useState(false)
+      const [caseBusy, setCaseBusy] = useState(false)
+      const [caseNotice, setCaseNotice] = useState(null)
+      const [revision, setRevision] = useState(0)
+      const [deprecating, setDeprecating] = useState(false)
+      const [deprecated, setDeprecated] = useState(false)
+      const [deprecateReason, setDeprecateReason] = useState('')
+      const [caseRevision, setCaseRevision] = useState(null)
+      const runDeprecate = () => {
+        setCaseBusy(true)
+        setCaseNotice(null)
+        Promise.resolve(runCaseCommand(remote, sessionId, { op: 'deprecate', id: caseId, expectedRevision: Number(state.record?.revision ?? state.record?.rev ?? 0), reason: deprecateReason.trim() })).then((result) => {
+          setCaseBusy(false)
+          if (result?.ok === true) {
+            // THE REVISION THE SERVICE ANSWERED WITH, not the one we sent: deprecate bumps it, and
+            // a remove carrying the old revision is refused as stale by the library.
+            const next = Number(result?.payload?.revision ?? result?.payload?.case?.revision ?? result?.payload?.record?.revision)
+            if (Number.isSafeInteger(next)) setCaseRevision(next)
+            setDeprecated(true)
+            setDeprecating(false)
+            setCaseNotice('Deprecated with a reason. Remove it now?')
+            setRevision((value) => value + 1)
+          }
+          else setCaseNotice((result?.code ?? 'refused') + ': ' + (result?.message ?? 'the case was not deprecated'))
+        }, (error) => { setCaseBusy(false); setCaseNotice(errorText(error)) })
+      }
+      const confirmRemove = () => {
+        setCaseBusy(true)
+        setCaseNotice(null)
+        Promise.resolve(runCaseCommand(remote, sessionId, { op: 'remove', id: caseId, expectedRevision: Number(caseRevision ?? state.record?.revision ?? state.record?.rev ?? 0) })).then((result) => {
+          setCaseBusy(false)
+          if (result?.ok === true) { CASE_RECORD_CACHE.delete(key); setDeprecated(false); setCaseNotice('Removed. The case is no longer read.'); setRevision((value) => value + 1) }
+          else setCaseNotice((result?.code ?? 'refused') + ': ' + (result?.message ?? 'the case was not removed'))
+        }, (error) => { setCaseBusy(false); setCaseNotice(errorText(error)) })
+      }
       useEffect(() => {
         if (CASE_RECORD_CACHE.has(key)) {
           setState({ phase: 'ready', record: CASE_RECORD_CACHE.get(key) })
@@ -2778,11 +3112,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           (error) => { if (!cancelled) setState({ phase: 'error', message: errorText(error) }) },
         )
         return () => { cancelled = true }
-      }, [remote, sessionId, caseId, key])
-      // ONE INDICATOR, NOT TWO. The panel already draws "Reloading the projections…" while it
-      // refreshes; a second "Reading the case…" line under it overlapped it and moved the card.
-      // While the case file is in flight this block draws NOTHING - no line to overlap, no row to
-      // shift. The heading comes back with the data, so the block never shows an empty title.
+      }, [remote, sessionId, caseId, key, revision])
+      // NO LINE WHILE THE CASE FILE IS IN FLIGHT. A "Reading the case…" line under the panel
+      // moved the card and read as the list jumping; the panel draws nothing for a read in
+      // progress, so this block draws nothing either. The heading comes back with the data, so
+      // the block never shows an empty title.
       if (state.phase === 'loading') return null
       if (state.phase !== 'ready') return h('p', { className: 'ps-meta', role: 'status' }, 'The case record could not be read: ' + state.message)
       const record = state.record ?? {}
@@ -2790,9 +3124,51 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const failsWhen = String(record.failsWhen ?? '').trim()
       const oracle = String(record.oracle ?? '').trim()
       if (trigger === '' && failsWhen === '' && oracle === '') return h('p', { className: 'ps-meta' }, 'The case records no limit, no trigger and no oracle.')
+      const submitCase = (draft) => {
+        setCaseBusy(true)
+        setCaseNotice(null)
+        const expectedRevision = Number(state.record?.revision ?? state.record?.rev ?? caseRevision)
+        Promise.resolve(saveCase(remote, sessionId, { ...draft, id: caseId, expectedRevision, requirement: String(record.requirement ?? '') })).then((result) => {
+          setCaseBusy(false)
+          if (result?.ok === true) { CASE_RECORD_CACHE.delete(key); setEditing(false); setCaseNotice('Saved. The case is re-read.'); setRevision((value) => value + 1) }
+          else setCaseNotice((result?.code ?? 'refused') + ': ' + (result?.message ?? 'the case was not saved'))
+        }, (error) => { setCaseBusy(false); setCaseNotice(errorText(error)) })
+      }
+      const deleteCase = () => {
+        setCaseBusy(true)
+        setCaseNotice(null)
+        Promise.resolve(removeCase(remote, sessionId, caseId)).then((result) => {
+          setCaseBusy(false)
+          if (result?.ok === true) { CASE_RECORD_CACHE.delete(key); setEditing(false); setCaseNotice('Deleted. The case is no longer read.'); setRevision((value) => value + 1) }
+          else setCaseNotice((result?.code ?? 'refused') + ': ' + (result?.message ?? 'the case was not deleted'))
+        }, (error) => { setCaseBusy(false); setCaseNotice(errorText(error)) })
+      }
+      if (editing === true) {
+        return h('div', null,
+          h('h4', null, 'What the case does not cover'),
+          h(CaseForm, { caseId, record, busy: caseBusy, notice: caseNotice, onCancel: () => setEditing(false), onSubmit: submitCase, onDelete: () => { setEditing(false); setDeprecating(true) } }),
+        )
+      }
       return h('div', null,
         // The heading arrives with the data, so an in-flight read leaves no titled empty block.
         h('h4', null, 'What the case does not cover'),
+        h('div', { className: 'ps-rowbtns' },
+          h('button', { type: 'button', className: 'ps-btn small', onClick: () => setEditing(true) }, 'Edit case'),
+          // A CASE GOES IN TWO STEPS: the library refuses to remove a live case, so the first
+          // step deprecates it with a reason and the removal only appears after that.
+          deprecated !== true
+            ? h('button', { type: 'button', className: 'ps-btn small', disabled: caseBusy, onClick: () => setDeprecating(true) }, 'Delete case')
+            : h('button', { type: 'button', className: 'ps-btn small', disabled: caseBusy, onClick: () => confirmRemove() }, caseBusy ? 'Removing…' : 'Remove case'),
+        ),
+        deprecating === true
+          ? h('div', { className: 'ps-confirm', role: 'group', 'aria-label': 'Confirm case deletion' },
+              h('p', { className: 'ps-meta' }, 'Step 1: the case is marked deprecated with a reason. Removal is step 2.'),
+              h('input', { type: 'text', value: deprecateReason, placeholder: 'reason', 'aria-label': 'Why the case is deleted', onChange: (event) => setDeprecateReason(event.target.value) }),
+              h('button', { type: 'button', className: 'ps-btn small', disabled: caseBusy || deprecateReason.trim() === '', onClick: () => runDeprecate() }, caseBusy ? 'Marking…' : 'Mark deprecated'),
+              h('button', { type: 'button', className: 'ps-btn small', onClick: () => setDeprecating(false) }, 'Cancel'),
+            )
+          : null,
+        caseNotice === null ? null : h('p', { className: 'ps-meta', role: 'status' }, caseNotice),
         h('dl', { className: 'ps-defs' },
         h('dt', null, 'Case'), h('dd', null, h('code', null, caseId)),
         trigger === '' ? null : h('dt', null, 'Trigger'),
@@ -2864,7 +3240,63 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       }))
     }
 
-    function RequirementCard({ row, coverage, busy, notice, remote, sessionId, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter }) {
+    /* THE OWNER'S FORMS (MC-1..MC-3), drawn IN THE PAGE: a section above the list, never a
+       dialog. Nothing here covers the rows; the list keeps its height and place. */
+    function RequirementForm({ mode, initiatives, busy, notice, onCancel, onSubmit, onIntake }) {
+      const [draft, setDraft] = useState({ initiative: (initiatives ?? [])[0] ?? '', id: '', text: '', criteria: '', document: '', section: '', quote: '', title: '' })
+      const set = (key) => (event) => setDraft({ ...draft, [key]: event.target.value })
+      const text = String(draft.text ?? '').trim()
+      return h('section', { className: 'ps-sec ps-form', 'aria-label': mode === 'initiative' ? 'New initiative' : 'New requirement' },
+        h('h3', null, mode === 'initiative' ? 'New initiative' : 'New requirement'),
+        mode === 'initiative'
+          ? h('label', { className: 'ps-field' }, h('span', null, 'Initiative'), h('input', { type: 'text', value: draft.initiative, placeholder: 'lowercase-name', onChange: set('initiative') }))
+          : h('label', { className: 'ps-field' }, h('span', null, 'Initiative'), h('select', { value: draft.initiative, onChange: set('initiative') }, (initiatives ?? []).map((id) => h('option', { key: id, value: id }, id)))),
+        h('label', { className: 'ps-field' }, h('span', null, 'Id'), h('input', { type: 'text', value: draft.id, placeholder: 'R-3', onChange: set('id') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Text'), h('textarea', { rows: 3, value: draft.text, onChange: set('text') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Criteria, one per line'), h('textarea', { rows: 3, value: draft.criteria, onChange: set('criteria') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Basis document'), h('input', { type: 'text', value: draft.document, placeholder: 'docs/OWNER-BRIEF.md', onChange: set('document') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Section'), h('input', { type: 'text', value: draft.section, placeholder: 'the section it came from', onChange: set('section') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Quote'), h('input', { type: 'text', value: draft.quote, placeholder: 'the words it came from', onChange: set('quote') })),
+        h('div', { className: 'ps-rowbtns' },
+          h('button', { type: 'button', className: 'ps-btn primary', disabled: busy || text === '', onClick: () => onSubmit(draft) }, busy ? 'Creating…' : 'Create'),
+          h('button', { type: 'button', className: 'ps-btn', onClick: onCancel }, 'Cancel'),
+          // THE OWNER'S OWN WORDS: a way into the same one add action, not a second button on the page.
+          mode === 'initiative' || typeof onIntake !== 'function' ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: onIntake }, 'From your words'),
+        ),
+        notice === null || notice === undefined ? null : h('p', { className: 'ps-meta', role: 'status' }, notice),
+      )
+    }
+
+    /* A CASE IS MANAGED WHERE IT IS SHOWN: the card that draws the limit also edits and
+       removes it, through the case library's own update/remove ops. */
+    function CaseForm({ caseId, record, busy, notice, onCancel, onSubmit, onDelete }) {
+      const [draft, setDraft] = useState({
+        title: String(record?.title ?? caseId ?? ''),
+        steps: Array.isArray(record?.steps) ? record.steps.join('\n') : '',
+        expected: String(record?.expected ?? ''),
+        command: String(record?.runCommand ?? record?.testPath ?? ''),
+        quote: '',
+      })
+      const [confirm, setConfirm] = useState(false)
+      const set = (key) => (event) => setDraft({ ...draft, [key]: event.target.value })
+      return h('section', { className: 'ps-sec ps-form', 'aria-label': 'Case ' + caseId },
+        h('h4', null, 'Case ' + caseId),
+        h('label', { className: 'ps-field' }, h('span', null, 'Title'), h('input', { type: 'text', value: draft.title, onChange: set('title') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Steps, one per line'), h('textarea', { rows: 3, value: draft.steps, onChange: set('steps') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Expected outcome'), h('textarea', { rows: 2, value: draft.expected, onChange: set('expected') })),
+        h('label', { className: 'ps-field' }, h('span', null, 'Command'), h('input', { type: 'text', value: draft.command, placeholder: 'node check.mjs', onChange: set('command') })),
+        h('div', { className: 'ps-rowbtns' },
+          h('button', { type: 'button', className: 'ps-btn primary', disabled: busy || String(draft.title).trim() === '' || String(draft.expected).trim() === '', onClick: () => onSubmit(draft) }, busy ? 'Saving…' : 'Save case'),
+          // ONE DELETE PATH, REACHED FROM BOTH PLACES: the button here hands over to the block's
+          // confirmation, which asks for the reason and walks deprecate -> remove with revisions.
+          typeof onDelete === 'function' ? h('button', { type: 'button', className: 'ps-btn small', onClick: onDelete }, 'Delete case') : null,
+          h('button', { type: 'button', className: 'ps-btn', onClick: onCancel }, 'Cancel'),
+        ),
+        notice === null || notice === undefined ? null : h('p', { className: 'ps-meta', role: 'status' }, notice),
+      )
+    }
+
+    function RequirementCard({ row, coverage, busy, notice, remote, sessionId, onClose, onSave, onIntake, onStartWork, onConfirmDraft, onOpenRequirement, onFilter, onRetire, onAcceptRun, onCloseByDecision }) {
       const rootRef = useRef(null)
       const textRef = useRef(null)
       const [draft, setDraft] = useState({
@@ -2885,6 +3317,23 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const [workNotice, setWorkNotice] = useState(null)
       const [draftBusy, setDraftBusy] = useState(false)
       const [draftNotice, setDraftNotice] = useState(null)
+      // MANUAL CONTROL (MC-4): the runs the owner can accept, and the words that close the
+      // requirement. Both are local to the card, so no overlay and no other row is touched.
+      const [acceptBusy, setAcceptBusy] = useState(null)
+      const [acceptNotice, setAcceptNotice] = useState(null)
+      const [decisionReason, setDecisionReason] = useState('')
+      const [decisionStatus, setDecisionStatus] = useState('deferred')
+      const [decisionUntil, setDecisionUntil] = useState('')
+      const [deleteOpen, setDeleteOpen] = useState(false)
+      const [deleteReason, setDeleteReason] = useState('')
+      const [retireBusy, setRetireBusy] = useState(false)
+      const runs = Array.isArray(row.record?.trace)
+        ? row.record.trace.filter((entry) => String(entry?.requirementId ?? '') === String(row.id))
+            .flatMap((entry) => (Array.isArray(entry.tasks) ? entry.tasks : []).flatMap((task) => (Array.isArray(task?.evidence) ? task.evidence.map((evidence) => ({ ...evidence, taskId: task?.taskId })) : [])))
+            .filter((entry) => entry !== null && typeof entry === 'object')
+            .sort((left, right) => String(right.finishedAt ?? '').localeCompare(String(left.finishedAt ?? '')))
+            .slice(0, 5)
+        : []
       const submitWork = async (event) => {
         event.preventDefault()
         if (typeof onStartWork !== 'function' || workBusy) return
@@ -3109,6 +3558,102 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         ),
       ),
 
+      /* ACCEPT (MC-4). The runs this requirement already has, each with its case and verdict,
+         an Accept button per accepted run, a reason field that closes the requirement by a
+         decision, and Delete with its own confirmation. Nothing here covers the panel: every
+         control disables only itself, and the rows above keep their place. */
+      h('section', { className: 'ps-sec ps-accept' },
+        h('h3', null, 'Accept'),
+        runs.length === 0
+          ? h('p', { className: 'ps-meta' }, 'No run is recorded for this requirement. A case run supplies the proof; until then the requirement can only be closed by a decision.')
+          : h('ul', { className: 'ps-runs' }, runs.map((entry, at) => {
+              const runId = String(entry.runId ?? '')
+              const accepted = Number(entry.exitCode) === 0
+              return h('li', { key: runId === '' ? 'run-' + String(at) : runId },
+                h('div', { className: 'ps-runhead' },
+                  h('code', null, runId === '' ? 'run not recorded' : runId),
+                  h('span', { className: 'ps-meta' }, ' · case ' + String(entry.caseId ?? 'not recorded') + ' · ' + (accepted ? 'accepted run' : 'measured refusal') + ' · ' + dateTimeRu(entry.finishedAt)),
+                ),
+                Array.isArray(entry.coveredCriterionIds) && entry.coveredCriterionIds.length > 0
+                  ? h('p', { className: 'ps-meta' }, 'Covers ' + entry.coveredCriterionIds.map(String).join(', '))
+                  : null,
+                h('button', {
+                  type: 'button',
+                  className: 'ps-btn small',
+                  disabled: accepted !== true || runId === '' || acceptBusy !== null || typeof onAcceptRun !== 'function',
+                  title: accepted ? 'Take this run as the proof of the requirement' : 'A refusal is not proof',
+                  onClick: () => {
+                    if (typeof onAcceptRun !== 'function') return
+                    setAcceptBusy(runId)
+                    setAcceptNotice(null)
+                    Promise.resolve(onAcceptRun(row, entry)).then((result) => {
+                      setAcceptBusy(null)
+                      setAcceptNotice(result?.ok === true ? { ok: true, text: 'Run ' + runId + ' accepted. The record is re-read.' } : { ok: false, text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the run was not accepted') })
+                    }, (error) => { setAcceptBusy(null); setAcceptNotice({ ok: false, text: errorText(error) }) })
+                  },
+                }, acceptBusy === runId ? 'Accepting…' : 'Accept run'),
+              )
+            })),
+        /* CLOSE BY A DECISION (MC-4): the service's `decision` op, not an upsert. A deferral
+           carries the date it lasts until; a rejection carries the reason alone. */
+        h('div', { className: 'ps-acceptclose' },
+          h('label', { className: 'ps-field' }, h('span', null, 'Close by decision'),
+            h('select', { value: decisionStatus, onChange: (event) => setDecisionStatus(event.target.value) },
+              h('option', { value: 'deferred' }, 'Defer'),
+              h('option', { value: 'rejected' }, 'Reject'))),
+          decisionStatus === 'deferred'
+            ? h('label', { className: 'ps-field' }, h('span', null, 'Until'),
+                h('input', { type: 'date', value: decisionUntil, onChange: (event) => setDecisionUntil(event.target.value) }))
+            : null,
+          h('label', { className: 'ps-field' }, h('span', null, 'Reason'),
+            h('input', {
+              type: 'text',
+              value: decisionReason,
+              placeholder: 'why the requirement is closed',
+              onChange: (event) => setDecisionReason(event.target.value),
+            })),
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            disabled: decisionReason.trim() === '' || acceptBusy !== null || typeof onCloseByDecision !== 'function' || (decisionStatus === 'deferred' && decisionUntil === ''),
+            title: decisionStatus === 'deferred' ? 'Defer the requirement until that date, with this reason' : 'Reject the requirement with this reason',
+            onClick: () => {
+              if (typeof onCloseByDecision !== 'function') return
+              setAcceptBusy('close')
+              setAcceptNotice(null)
+              Promise.resolve(onCloseByDecision(row, { status: decisionStatus, reason: decisionReason, ownerQuote: decisionReason, expiresAt: decisionUntil })).then((result) => {
+                setAcceptBusy(null)
+                setAcceptNotice(result?.ok === true ? { ok: true, text: 'Decision recorded (' + decisionStatus + '). The record is re-read.' } : { ok: false, text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the decision was not recorded') })
+              }, (error) => { setAcceptBusy(null); setAcceptNotice({ ok: false, text: errorText(error) }) })
+            },
+          }, acceptBusy === 'close' ? 'Sending…' : (decisionStatus === 'deferred' ? 'Defer' : 'Reject')),
+        ),
+        acceptNotice === null ? null : h('p', { className: 'ps-meta ps-acceptnotice', role: 'status' }, acceptNotice.text),
+      ),
+      h('section', { className: 'ps-sec ps-delete' },
+        h('h3', null, 'Delete'),
+        deleteOpen !== true
+          ? h('button', { type: 'button', className: 'ps-btn small', disabled: typeof onRetire !== 'function', onClick: () => setDeleteOpen(true) }, 'Delete requirement')
+          : h('div', { className: 'ps-confirm', role: 'group', 'aria-label': 'Confirm deletion' },
+              h('p', { className: 'ps-meta' }, 'The record keeps this requirement as withdrawn and the plan stops counting it. Say why.'),
+              h('input', { type: 'text', value: deleteReason, placeholder: 'reason', 'aria-label': 'Why the requirement is deleted', onChange: (event) => setDeleteReason(event.target.value) }),
+              h('button', {
+                type: 'button',
+                className: 'ps-btn small',
+                disabled: deleteReason.trim() === '' || retireBusy,
+                onClick: () => {
+                  if (typeof onRetire !== 'function') return
+                  setRetireBusy(true)
+                  Promise.resolve(onRetire(row, deleteReason)).then((result) => {
+                    setRetireBusy(false)
+                    if (result?.ok === true) { setDeleteOpen(false); setDeleteReason('') }
+                    else setAcceptNotice({ ok: false, text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the requirement was not deleted') })
+                  }, (error) => { setRetireBusy(false); setAcceptNotice({ ok: false, text: errorText(error) }) })
+                },
+              }, retireBusy ? 'Deleting…' : 'Delete'),
+              h('button', { type: 'button', className: 'ps-btn small', onClick: () => { setDeleteOpen(false); setDeleteReason('') } }, 'Cancel'),
+            ),
+      ),
       h('section', { className: 'ps-sec' },
         h('h3', null, 'What the owner needs'),
         h('p', { className: 'ps-ownbox' }, requirementOwnerNeed(row)),
@@ -3246,7 +3791,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const entity = data.entities.get(task.id)
       const fm = entity?.frontmatter ?? {}
       const tests = data.index.tests.filter((test) => Array.isArray(test.evidenceRefs) && test.evidenceRefs.some((ref) => ref.kind === 'task' && ref.id === task.id))
-      const sessions = taskSessions(fm, sessionsById)
+      const runs = data.runs ?? {}
+      const sessions = taskSessions(fm, sessionsById, runs)
+      // THE CARD SAYS THE SAME THING THE LIST ROW SAYS (OV-4): working since the child linked, or
+      // waiting for acceptance since it finished. One helper, so the two views cannot disagree.
+      const run = runOfSessions(task.status ?? fm.status, sessions)
       const running = sessions.filter((session) => session.running).length
       const reqIds = requirementIdsOf(task, fm)
       const title = titleOf(entity, task.id)
@@ -3296,6 +3845,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                 running > 0
                   ? h('span', { className: 'ps-count', style: { color: 'var(--ps-ok)' } }, h('span', { className: 'ps-dot', 'aria-hidden': 'true' }), h('b', null, String(running)), ` of ${sessions.length} subagent${sessions.length === 1 ? '' : 's'} running`)
                   : h('span', { className: 'ps-count', style: { color: 'var(--ps-muted)' } }, h('span', { className: 'ps-dot', 'aria-hidden': 'true' }), `${sessions.length} subagent${sessions.length === 1 ? '' : 's'} idle`),
+                run === null ? null : h('span', { className: 'ps-run', title: runTitle({ run }) }, runLabel({ run })),
               ),
         ),
         // THE BADGE IS THE CONTROL, AND THE ONLY STATUS DISPLAY ON THE CARD: it sits in its own
@@ -3386,7 +3936,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                     row.running > 0 ? `${row.running} live` : `${row.sessions.length} idle`),
               row.steps === 0 && row.sessions.length === 0 ? h('span', { className: 'none' }, '—') : null,
             )),
-          h('td', { className: 'ps-updated ps-col-updated', title: row.updatedAt === '' ? 'No updatedAt in the projection' : row.updatedAt }, relativeLabel(row.updatedAt)),
+          h('td', { className: 'ps-updated ps-col-updated' + (row.run === null ? '' : ' ps-running'), title: runTitle(row) }, runLabel(row)),
         ))),
       )
     }
@@ -3406,7 +3956,7 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const choreCount = scoped.filter((task) => isChoreTask(task, data.entities.get(task.id)?.frontmatter)).length
       const visible = hideChores === true ? scoped.filter((task) => !isChoreTask(task, data.entities.get(task.id)?.frontmatter)) : scoped
       const allHidden = hideChores === true && visible.length === 0 && scoped.length > 0
-      const rows = pinOrder(sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById)), sort), statusPinned, orderRef.current)
+      const rows = pinOrder(sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById, data.runs ?? {})), sort), statusPinned, orderRef.current)
       orderRef.current = new Map(rows.map((row, index) => [row.id, index]))
       const kicker = view === 'list' ? 'Task list' : 'Task board'
       return h('div', null,
@@ -3532,10 +4082,9 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       }, label, h('span', { className: 'ps-sortmark', 'aria-hidden': 'true' }, sort.id === id ? (sort.dir === 'asc' ? '↑' : '↓') : '↕')))
       const count = filter === null ? 'tests' : `tests linked to ${filter}`
       return h('div', null,
-        h('div', { className: 'ps-subbar' },
-          h('p', { className: 'ps-kicker', style: { margin: 0 } }, 'Tests'),
-          h('span', { className: 'ps-spacer' }),
-          h('span', { className: 'ps-meta' }, `${all.length} ${count}`, attention > 0 ? h('b', { className: 'ps-attention', style: { marginLeft: 6, color: 'var(--ps-bad)' } }, `${attention} need attention`) : null),
+        h('div', { className: 'ps-topline' },
+          h('p', { className: 'ps-kicker' }, 'Tests'),
+          h('p', { className: 'ps-meta' }, `${all.length} ${count}`, attention > 0 ? h('b', { className: 'ps-attention', style: { marginLeft: 6, color: 'var(--ps-bad)' } }, `${attention} need attention`) : null),
         ),
         rows.length === 0
           ? h('p', { className: 'ps-empty' }, `No test is linked to ${String(filter)}. That is a traceability gap, not an empty registry: clear the filter to see every test.`)
@@ -3789,17 +4338,18 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       const nearest = counts.nearestDeferral !== null && typeof counts.nearestDeferral === 'object' ? counts.nearestDeferral : null
       const sortModes = [['stage', 'by stage'], ['progress', 'by progress'], ['title', 'by title']]
       return h('div', { className: 'ps-plan' },
-        h('p', { className: 'ps-kicker' }, 'Plan'),
+        // THE SAME TOP LINE AS REQUIREMENTS AND TESTS: the title on the left, what the screen
+        // measures on the right, one baseline and one set of paddings.
+        h('div', { className: 'ps-topline' },
+          h('p', { className: 'ps-kicker' }, 'Plan'),
+          h('p', { className: 'ps-plancounts' },
+            'Requirements: ' + numberWord(groupTotals.reduce((sum, group) => sum + group.count, 0)) +
+            groupTotals.map((group) => ' · ' + String(group.count) + ' ' + planGroupWord(group)).join('')),
+        ),
         h(RequirementNotice, { notice, cardOpen: expandedKey !== null }),
         drafts.length === 0 ? null : h('p', { className: 'muted' }, 'Drafts: ' + drafts.map((draft) => String(draft.id) + ' — ' + String(draft.text ?? '')).join('; ')),
         archived.length === 0 ? null : h('p', { className: 'muted' }, 'Auto-archive: ' + archived.map((entry) => String(entry.id) + ' — ' + (String(entry.reason ?? '') || String(entry.archivedAt ?? ''))).join('; ')),
         h('h2', { className: 'ps-planh' }, 'Work plan'),
-        h('p', { className: 'ps-plancounts' },
-          // THE COUNTERS ARE THE SAME GROUPS THE TILES DRAW. Every requirement sits in exactly
-          // one group, so the parts add up to Requirements and "Proven" is the Proven tile; the
-          // old line mixed counts.confirmed under the word proven and an overlapping "in debt".
-          'Requirements: ' + numberWord(groupTotals.reduce((sum, group) => sum + group.count, 0)) +
-          groupTotals.map((group) => ' · ' + String(group.count) + ' ' + planGroupWord(group)).join('')),
         h('p', { className: 'muted' }, nearest === null
           ? 'Next deferral: none'
           : 'Next deferral: ' + dateRu(nearest.expiresAt) + ' · ' + String(nearest.initiative) + '#' + String(nearest.requirementId)),
@@ -4887,6 +5437,48 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
         setReqNotice(null)
         setReqCardKey(key)
       }, [])
+      /* MANUAL CONTROL (MC-1..MC-4). One handler per form: it sends the service's own op,
+         quotes the refusal, and re-reads the record after a successful write - the owner
+         asked to see the result there, not after a page reload. */
+      const createRequirementFromForm = useCallback(async (draft) => {
+        const initiative = String(draft?.initiative ?? '')
+        const record = (dataRef.current?.analysis ?? []).find((entry) => String(entry?.id ?? '') === initiative)
+        if (record === undefined) return { ok: false, code: 'record_missing', message: 'the analysis record ' + initiative + ' is not loaded' }
+        const result = await createRequirement(remote, sessionId, record, draft)
+        if (result.ok === true) { setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
+        return result
+      }, [remote, sessionId])
+
+      const createInitiativeFromForm = useCallback(async (draft) => {
+        const result = await createInitiative(remote, sessionId, draft)
+        if (result.ok === true) { setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
+        return result
+      }, [remote, sessionId])
+
+      const retireRequirementFromCard = useCallback(async (row, reason) => {
+        const result = await retireRequirement(remote, sessionId, row?.record, row?.id, reason)
+        if (result.ok === true) { setReqCardKey(null); setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
+        return result
+      }, [remote, sessionId])
+
+      const acceptRunFromCard = useCallback(async (row, run) => {
+        const result = await acceptRequirementRun(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, taskId: run?.taskId, caseId: run?.caseId, runId: run?.runId })
+        if (result.ok === true) { setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
+        return result
+      }, [remote, sessionId])
+
+      const decideRequirementFromCard = useCallback(async (row, decision) => {
+        const result = await decideRequirement(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, status: decision?.status, reason: decision?.reason, ownerQuote: decision?.ownerQuote, expiresAt: decision?.expiresAt })
+        if (result.ok === true) { setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
+        return result
+      }, [remote, sessionId])
+
+      const removeRequirementFromCard = useCallback(async (row, reason) => {
+        const result = await removeRequirement(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, reason })
+        if (result.ok === true) { setReqCardKey(null); setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
+        return result
+      }, [remote, sessionId])
+
       const saveRequirement = useCallback(async (row, changes) => {
         if (reqBusy) return { ok: false, code: 'busy', message: 'the previous save is still running' }
         setReqBusy(true)
@@ -5340,7 +5932,6 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
           h('span', { className: 'ps-spacer' }),
           h('button', { type: 'button', className: 'ps-btn small', onClick: clearFilter, title: 'Show every mode without the requirement filter' }, 'Clear filter'),
         ),
-        data.phase === 'refreshing' ? h('div', { className: 'ps-filterbar ps-refreshtoast' }, h('span', { className: 'ps-loading' }, 'Reloading the projections…')) : null,
         !ready && data.phase === 'loading' ? h('div', { className: 'ps-main' }, h('p', { className: 'ps-loading' }, 'Reading state/views/index.json…')) : null,
         data.phase === 'empty' ? h('div', { className: 'ps-main' },
           h(Empty, { title: 'This workspace has no generated projections yet' },
@@ -5446,6 +6037,11 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
                   onFilter: setFilter,
                   remote,
                   sessionId,
+                  onCreateRequirement: createRequirementFromForm,
+                  onCreateInitiative: createInitiativeFromForm,
+                  onRetire: removeRequirementFromCard,
+                  onAcceptRun: acceptRunFromCard,
+                  onCloseByDecision: decideRequirementFromCard,
                 })
               : mode === 'plan'
                 ? h(PlanMode, {
@@ -5673,8 +6269,10 @@ body[data-ds-dark-theme] .ps-root { --ps-track: color-mix(in srgb, var(--ps-ink)
       inject: ['slots', 'remote', 'remote.workspaceFiles', 'remote.commands', 'uiWorkspace', 'layout'],
       // The pure count/sort helpers, so the test can exercise what the UI calls instead of a copy.
       __test: {
-        statusRank, sortTasks, taskCounts, activeSubagents, taskRow, chatRootOf, taskSessions, progressLabelOf, parseEntityText,
-        loadWorkspace, loadEntity, relativeLabel,
+        statusRank, sortTasks, taskCounts, activeSubagents, taskRow, chatRootOf, taskSessions, progressLabelOf, parseEntityText, TaskListTable, TaskCard,
+        loadWorkspace, loadEntity, relativeLabel, durationLabel,
+        // THE ROW'S CURRENT RUN (OV-4): the state, the duration label and the tooltip behind it.
+        runOfSessions, runLabel, runTitle,
         requirementIdsOf, TASK_STATUS_CHOICES, taskStatusRequest, parseTaskboardReply, changeTaskStatus, runTaskboard,
         isChoreTask,
         // THE REQUIREMENT MODEL AND ITS ONE WRITE. A test proves the row the analysis record

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "owner-voice",
-  "rev": 8,
+  "rev": 18,
   "status": "ready",
   "createdAt": "2026-12-09T13:11:20.556Z",
-  "updatedAt": "2026-12-09T13:45:02.087Z",
+  "updatedAt": "2026-12-09T17:02:33.727Z",
   "updatedBy": "agent",
   "title": "OWNER-VOICE: каждое высказывание владельца — своё требование",
   "human": {
-    "fromYou": "Согласен с планом - действуй",
+    "fromYou": "закрой 3 оставшихся",
     "status": "в работе",
-    "what": "Цитаты владельца как основание; OV-1 и OV-2 приняты прогонами.",
-    "why": "Запись не могла действовать на сообщении из чата; теперь основание — документ с хешем."
+    "what": "Влияние правки OV-4 снято.",
+    "why": "Справка источника и критерий записаны; прогон принят."
   },
   "requestedSolution": "Завести отдельное требование на каждое высказывание владельца из этой сессии, с его цитатой, возможностью и критериями; повторять тот же разбор для autolabel_pipeline по её сессиям; правило — новое поведение становится новым требованием, привязка к старому только если его возможность покрывает задачу.",
   "businessOutcome": {
@@ -62,12 +62,12 @@
       "capability": "владелец закрывает задачи, не теряя место в списке и не дожидаясь ответа",
       "source": {
         "kind": "document",
+        "specHash": "90a19eab157a77d16262db1fe6f1117e722f1cd091e0f8812cad312883453721",
         "document": {
           "path": "docs/OWNER-STATEMENTS.md",
-          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
           "section": "## Закрытие задачи (9 декабря 2026)"
-        },
-        "specHash": "90a19eab157a77d16262db1fe6f1117e722f1cd091e0f8812cad312883453721"
+        }
       },
       "build": {
         "kind": "tree",
@@ -87,12 +87,12 @@
       "capability": "владелец работает в неподвижном окне, пока сам не обновит",
       "source": {
         "kind": "document",
+        "specHash": "234586217f01d2dedf08646aa07c284c442f988bf184bc4f56f52e9d2bf02344",
         "document": {
           "path": "docs/OWNER-STATEMENTS.md",
-          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
           "section": "## Статичность окна состояний (9 декабря 2026)"
-        },
-        "specHash": "234586217f01d2dedf08646aa07c284c442f988bf184bc4f56f52e9d2bf02344"
+        }
       },
       "build": {
         "kind": "tree",
@@ -106,38 +106,47 @@
       "kind": "FR",
       "text": "После каждого изменения — коммит и пуш, и A/B на скорость с идентичной задачей для замера пункта 4.",
       "acceptance": [
-        "После изменения дерево закоммичено и запушено; A/B на скорость на одной и той же задаче записан с условиями и числами."
+        "После изменения дерево закоммичено и запушено; A/B на скорость с замерами и условиями записан."
       ],
-      "status": "planned",
+      "status": "deferred",
       "capability": "владелец видит выкаченное изменение и его измеренное ускорение",
+      "reason": "Владелец принял A/B-отчёт: разница несущественна, красный на старом клиенте невозможен (измерение, не поведение). Пересмотреть, если база измерения изменится.",
       "source": {
         "kind": "document",
+        "specHash": "a0acaf8b2dc459235e71afa6986ed8fea8a8ffce1153fbc0885d6b2b5a7b0fc7",
         "document": {
           "path": "docs/OWNER-STATEMENTS.md",
-          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
           "section": "## Пуш и A/B (9 декабря 2026)"
-        },
-        "specHash": "a0acaf8b2dc459235e71afa6986ed8fea8a8ffce1153fbc0885d6b2b5a7b0fc7"
-      }
+        }
+      },
+      "expiresAt": "2027-01-15T00:00:00.000Z",
+      "ownerQuote": "Принимаем - разница несущественна"
     },
     {
       "id": "OV-4",
       "kind": "FR",
       "text": "Строка задачи показывает время текущего запуска ребёнка и различает работу и ожидание приёмки.",
       "acceptance": [
-        "Строка задачи показывает время текущего запуска ребёнка, а не первого запуска сессии; статус различает «работает» и «ждёт приёмки»."
+        "Строка задачи показывает время текущего запуска ребёнка, а не время создания сессии, и различает работу и ожидание приёмки."
       ],
-      "status": "planned",
+      "status": "proven",
       "capability": "владелец видит, работает ли агент и сколько",
       "source": {
         "kind": "document",
+        "specHash": "d67ffe768adbf872fe8238a9aff7802fe75f8c8555620c6048f8523b16a3ed2a",
         "document": {
           "path": "docs/OWNER-STATEMENTS.md",
-          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
           "section": "## Время и статус строки задачи (9 декабря 2026)"
-        },
-        "specHash": "6715c21f636fa12c741ebdf69dd8415b4fc006c87e7a6cba329a9ece0bc7ac64"
-      }
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "be21922443096c66cb6c3f120053d8fe680b05bcf3b303fdc85997cfad28e4ff"
+      },
+      "provenAt": "2026-12-09T17:01:38.598Z",
+      "criteriaHash": "17799825e67e3606c9b00da43932625d4f73e2fa0593a1e28fa4ca414b04f324"
     },
     {
       "id": "OV-5",
@@ -148,18 +157,24 @@
         "На требовании с десятью задачами привязка проходит; привязка к другому требованию проходит.",
         "Отказ ничего не пишет в таскборд; тест на прежнем коде красный."
       ],
-      "status": "planned",
+      "status": "proven",
       "capability": "владелец видит, что новые высказывания не тонут в одной абстрактной полке",
       "newRequirementWhy": "OV-1..OV-4 — про поведение окна и строки задачи; ни одно не про то, как задача связывается с требованием. Это правило привязки, а не часть окна.",
       "source": {
         "kind": "document",
+        "specHash": "02cf9965224e08ec945f9819d4c45913cd02f9f842350c1c2fe3525027c9b28c",
         "document": {
           "path": "docs/OWNER-STATEMENTS.md",
-          "sha256": "7dfea018ac91df3299f6d9e4946fd5c2bac7bedfcc1e5e5255a8b7a05b8fecd4",
+          "sha256": "52579d6b7556aaad53c38cf032222f0ca1d1fff6d3787ebcc43ff38ece43261a",
           "section": "## Одно абстрактное требование (9 декабря 2026)"
-        },
-        "specHash": "02cf9965224e08ec945f9819d4c45913cd02f9f842350c1c2fe3525027c9b28c"
-      }
+        }
+      },
+      "build": {
+        "kind": "tree",
+        "hash": "55b8ec14372dbe89cf0d664341a6b39f9a0c815cf01ff251d0ea9a7120a2f663"
+      },
+      "provenAt": "2026-12-09T14:35:46.020Z",
+      "criteriaHash": "48e0f2ca1e3f3cb0f2836b7920f0abe541c38cec29ebb601e31a6eda8491e2a0"
     }
   ],
   "architecture": {
@@ -213,7 +228,18 @@
   ],
   "contracts": [],
   "invariants": [],
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-OV3-AB-ACCEPT",
+      "decision": "Принимаем A/B-отчёт как доказательство OV-3: разница несущественна.",
+      "rationale": "OV-3 требует записи A/B с условиями и числами, а не выигрыша в скорости; старый клиент 531 мс, новый 545 мс, обе версии — 10 изменений, 2 перерисовки, 0 перечитываний. Красный на старом клиенте получить нельзя: это измерение, не поведение. Владелец принял отчёт.",
+      "alternatives": [
+        "Переформулировать OV-3 как измерение без утверждения о скорости",
+        "Отклонить новый клиент как не дающий улучшения"
+      ],
+      "requirementIds": []
+    }
+  ],
   "openQuestions": [],
   "sizing": {
     "class": "L2",
@@ -311,7 +337,14 @@
         "D-BOARD"
       ],
       "status": "planned",
-      "tasks": []
+      "tasks": [
+        {
+          "taskId": "task-mxgd3ojd-20zcwy",
+          "role": "TESTER",
+          "at": "2026-12-09T16:48:14.274Z",
+          "evidence": []
+        }
+      ]
     },
     {
       "requirementId": "OV-4",
@@ -321,8 +354,35 @@
       "dataIds": [
         "D-BOARD"
       ],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxgd3iae-0sc9ie",
+          "role": "BACKEND",
+          "at": "2026-12-09T16:48:06.241Z",
+          "evidence": [
+            {
+              "runId": "mxgdky15-u0m1b-1",
+              "build": {
+                "kind": "tree",
+                "hash": "be21922443096c66cb6c3f120053d8fe680b05bcf3b303fdc85997cfad28e4ff"
+              },
+              "finishedAt": "2026-12-09T17:01:38.598Z",
+              "exitCode": 0,
+              "caseId": "ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxgdin30-dsffxo",
+          "role": "TESTER",
+          "at": "2026-12-09T16:59:52.338Z",
+          "evidence": []
+        }
+      ]
     },
     {
       "requirementId": "OV-5",
@@ -332,25 +392,53 @@
       "dataIds": [
         "D-VIEWS"
       ],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxg5j490-l1xplq",
           "role": "BACKEND",
-          "at": "2026-12-09T13:16:16.719Z",
-          "evidence": []
+          "at": "",
+          "evidence": [
+            {
+              "runId": "mxg8dcep-oknaw-1",
+              "build": {
+                "kind": "tree",
+                "hash": "55b8ec14372dbe89cf0d664341a6b39f9a0c815cf01ff251d0ea9a7120a2f663"
+              },
+              "finishedAt": "2026-12-09T14:35:46.020Z",
+              "exitCode": 0,
+              "caseId": "ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mxg5th01-5oadyx",
           "role": "TESTER",
-          "at": "2026-12-09T13:24:20.358Z",
+          "at": "",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg86c6w-g0s7ct",
+          "role": "TESTER",
+          "at": "",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxg8c8d5-1j7xcl",
+          "role": "TESTER",
+          "at": "",
           "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "c619705d1a41166efb90ef023d640bc6733078e12d68b422b7a9e62306bfde94",
+  "fingerprint": "daed6d769c68bd52d396766354d4e19b66bc3c5c8b064950a41e8de8ace77689",
   "history": [
     {
       "revision": 1,
@@ -415,6 +503,86 @@
       "action": "upsert",
       "status": "ready",
       "summary": "; proven: OV-1, OV-2"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T14:30:19.482Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg86c6w-g0s7ct -> OV-5"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-09T14:34:54.524Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxg8c8d5-1j7xcl -> OV-5"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-09T14:37:09.625Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "; proven: OV-5"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-09T16:48:06.241Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgd3iae-0sc9ie -> OV-4"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-09T16:48:14.274Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgd3ojd-20zcwy -> OV-3"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-09T16:52:20.962Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: OV-3 changed; impacts: 2"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-09T16:59:17.313Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-09T16:59:52.338Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgdin30-dsffxo -> OV-4"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-09T17:02:27.679Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: OV-4 changed; impacts: 1; proven: OV-4"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-09T17:02:33.727Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
     }
   ]
 }

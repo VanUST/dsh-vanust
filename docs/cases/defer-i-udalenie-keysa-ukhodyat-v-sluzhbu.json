@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "defer-i-udalenie-keysa-ukhodyat-v-sluzhbu",
+  "title": "defer-i-udalenie-keysa-ukhodyat-v-sluzhbu",
+  "requirement": "Действие «Defer»/«Close requirement» в карточке отправляет служебную операцию decision (deferred с датой и причиной, rejected с причиной), а удаление кейса идёт двумя шагами: deprecate с причиной, затем remove.",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel; драйвер замера (стенд с настоящим client.js, React и заглушками /analysis и /test-cases, /tmp/ux-close/flows.mjs) не получает путь в репозитории под docs/cases/drivers, поэтому testPath закрепить нельзя.",
+  "human": {
+    "what": "Defer и Reject уходят в службу операцией decision с датой и причиной, а кейс удаляется двумя шагами: deprecate с причиной, затем remove.",
+    "why": "Тестировщик видел только upsert вместо decision и не видел повторных Edit/Delete после сохранения кейса.",
+    "status": "Замерено в браузере: 5 из 5 проверок, decision deferred 2027-03-01 с причиной, deprecate (expectedRevision 9) и remove, тесты 67/67.",
+    "fromYou": "Довести Close requirement/Defer до отправки decision и блок кейса до двух шагов удаления."
+  },
+  "steps": [
+    "Открыть панель Project state на текущем client.js, режим Requirements, раскрыть требование R-3 записи panel-owner-view.",
+    "В блоке Accept выбрать Defer, указать дату и причину, нажать Defer; проверить отправленную команду.",
+    "В блоке предела кейса нажать Edit case, затем Save case; проверить, что вернулись Edit case и Delete case.",
+    "Нажать Delete case, вписать причину, нажать Mark deprecated; проверить команду deprecate и появление Remove case.",
+    "Нажать Remove case; проверить команду remove и то, что до deprecate кнопки Remove не было."
+  ],
+  "expected": "Уходит /analysis {\"op\":\"decision\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"requirementId\":\"R-3\",\"status\":\"deferred\",\"reason\":\"Ждём решения владельца по оболочке\",\"expiresAt\":\"2027-03-01\"} — без upsert. После Save case блок показывает Edit case (1) и Delete case (1). Delete case просит причину и отправляет /test-cases {\"op\":\"deprecate\",\"id\":\"…\",\"expectedRevision\":9,\"reason\":\"кейс устарел\"}, после ответа появляется Remove case, который отправляет /test-cases {\"op\":\"remove\",\"id\":\"…\",\"expectedRevision\":9}. Окно не блокируется, консоль пуста, панельные тесты 67/67.",
+  "tags": [
+    "panel",
+    "manual-control",
+    "decision",
+    "case",
+    "deprecate"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "510931114a24e8f8c8c56229065b04fd7a9483d5b8b490876476e7758b6a5a28"
+    }
+  ],
+  "linkedTaskId": "task-mxg9z830-m8yk6y",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-09T15:38:04.430Z",
+  "updatedAt": "2026-12-09T15:38:04.430Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

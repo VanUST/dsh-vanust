@@ -116,6 +116,8 @@ and the human's panel reach the same service. Every refusal is a value with a na
 | `needs_review` | `task_close` on a task that is not in review |
 | `needs_result` | also `task_close` on a task whose result has no summary — the child settling is not an acceptance |
 | `needs_run` | `task_close` on a task that names `reqIds` and carries no `resultRuns` — a requirement closes on a measured run, not on a summary; nothing is written |
+| `class_mismatch` | `task_close` when the declared class is lighter than the diff measured over the task's own files; the refusal names the heavier class |
+| `verification_lowered` | `task_close` carrying a verification level lower than the recorded one — a close may raise the level, never lower the check it is accepted against |
 | `req_required` | `task_create` with the project-state core mounted and no basis: no `reqId`/`reqIds`, no `chore: true` with a non-empty `choreReason`, and no new requirement with `capability`/`newRequirementWhy`; the refusal names the three exits and the task is not written |
 | `initial_status` | `task_create` with any status other than `open` (or `blocked` with its reason); a task is born open |
 | `needs_revision` | a command-path write without the `expectedRevision` it read |
@@ -142,6 +144,17 @@ what is missing**: an existing summary or evidence list is never rewritten. `tas
 `task_cancel` accept `ids` and perform a batch in one ledger write, returning a per-task result;
 a batch is partial by design and is never reported as a whole-batch success when one row failed.
 
+**One close answers with every blocker, and can take its own row's corrections.** The gates of a
+close — the case gate and its criteria, the class measured over the task's own diff, the result,
+the run — used to answer one at a time, so a row took `close -> update -> close -> update -> close`.
+Now `task_close` returns one refusal whose `findings` lists every blocker with the `action` that
+clears it; the first finding keeps its own code and fields, so an existing caller reads the same
+answer. The close also takes the corrections itself: `changeClass`, `criteria` and a `verification`
+level (per task: the same fields on `results[]`), and every gate is measured on the corrected row.
+A correction that still leaves a violation is refused in the same answer, and nothing is written:
+the row and its file stay as they were. A declared class lighter than the diff is still refused, a
+level is never lowered, and an independent row with no criteria still does not close.
+
 **A task that covers a requirement closes only with a run.** A row that names `reqIds` is
 refused with `needs_run` when the close carries no `resultRuns`, and the refusal names the
 requirements and the missing references; the row, its revision and the file stay as they were. A
@@ -167,7 +180,11 @@ the model tools carry `expectedRevision` in their schema. The `/taskboard` comma
 the panel sends, so it checks it itself: every mutating op (`update`, `note`, `link`, `pause`,
 `resume`, `close`, `cancel`, `remove`, `owner-status`) is refused with `needs_revision` when the
 revision is missing and with `stale` when it moved. A create is the one exception — there is
-nothing to compare yet.
+nothing to compare yet. One read op is the panel's run column: `{op: "runs"}` answers `{runs:
+{[sessionId]: {state, task}}}`, where `state` is `working` for a child the runtime reports running
+(with the `startedAt` its link wrote) or `waiting` for one that ended on a task in review (with
+`endedAt`). It writes nothing and takes no revision; `startedAt` is refreshed on every link, so a
+role session reused for a later turn starts a new run instead of reporting the first one's age.
 
 **The owner can overrule the lifecycle, and only the owner.** The Project state panel's status
 control sends `/taskboard {op: "owner-status", id, expectedRevision, status, reason?}`: any of the

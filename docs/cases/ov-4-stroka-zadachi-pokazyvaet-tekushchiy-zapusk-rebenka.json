@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka",
+  "title": "OV-4: строка задачи показывает текущий запуск ребёнка",
+  "requirement": "Строка задачи показывает время текущего запуска ребёнка и различает работу и ожидание приёмки; время не берётся из возраста сессии или updatedAt задачи.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/ov4-run-row.mjs",
+  "runCommand": "node docs/cases/drivers/ov4-run-row.mjs",
+  "human": {
+    "what": "Строка задачи показывает текущий запуск ребёнка и различает работу и ожидание приёмки.",
+    "why": "Владелец видит, работает ли агент и сколько.",
+    "status": "Драйвер 11/11 на текущих компонентах; прежний код падает.",
+    "fromYou": "Строка показывала 6 часов, хотя агент только начал работать."
+  },
+  "steps": [
+    "Создать временную доску и задачу через настоящий createService(taskboard.mjs).",
+    "linkChild(S1) — board.runs отдаёт working и startedAt текущего запуска.",
+    "client.taskRow/runLabel берут этот запуск, а не updatedAt 6 часов и не createdAt сессии.",
+    "Перепривязать S1 через 25 мс — startedAt сдвигается, панель берёт новый.",
+    "childEnded(S1) — задача review, board.runs отдаёт waiting и endedAt; строка awaiting acceptance."
+  ],
+  "expected": "Строка задачи показывает время текущего запуска ребёнка, а не возраст переиспользованной сессии; состояние различает «working · N min» и «awaiting acceptance · N min»; полное время есть в title. Драйвер: 11 проверок, exit 0 на текущем client.js и taskboard.mjs; на 88ea930 service.runs отсутствует, exit 1.",
+  "tags": [
+    "ov-4",
+    "taskboard",
+    "panel",
+    "run-time"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "0ed6dd34c39323829a9c408ae1b9d0e56ba25ff742804352c98ff3f1e8e5fd52"
+    },
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "2d041c74fdcd5559e93ae218c8c1a90b7ac19ad1d5f13be8ef48108f1501c50b"
+    }
+  ],
+  "linkedTaskId": "task-mxgd3iae-0sc9ie",
+  "criterionId": "AC-1",
+  "reqId": "OV-4",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "20a40fe800161f705ef2bfa3a94a93fd113ee5e841f8ce0fc926407cac0b9d2b",
+  "failsWhen": "Строка показывает возраст сессии или updatedAt задачи вместо текущего запуска ребёнка и не различает работу и ожидание приёмки.",
+  "trigger": "Задача с ребёнком S1: live session работает, затем завершает работу на задаче в review; панель читает /taskboard {op:'runs'}.",
+  "oracle": "Acceptance OV-4: строка показывает время текущего запуска ребёнка, а не первого запуска сессии; состояние различает работу и ожидание приёмки. Проверка драйвера — реальные taskboard.mjs и client.js, экспорт __test.runLabel/runTitle/taskRow и service.runs.",
+  "realism": "Случай владельца 9 декабря: строка при старте показывала working, updatedAt 10:57, «6 часов никто не работал»; сессия роли переиспользована, запуск начался позже.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T17:01:00Z",
+  "revision": 3,
+  "createdAt": "2026-12-09T17:01:13.600Z",
+  "updatedAt": "2026-12-09T17:01:38.608Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T17:01:32.771Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T17:01:38.608Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxgdktkk-fs1ks-1",
+      "at": "2026-12-09T17:01:32.745Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxgd3iae-0sc9ie"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 196,
+      "commandSha256": "35b91d2e48debbc199e59a6b646df93ba4f3bf67fb3ac194254f8783c8cd9531",
+      "testHash": "20a40fe800161f705ef2bfa3a94a93fd113ee5e841f8ce0fc926407cac0b9d2b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "c375dac66ca0b5dfe7a90673d9485787398c75416fdb3e8ea22e5ed66194057e"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        }
+      ],
+      "cwd": "/tmp/old-mc",
+      "cwdRelative": "../../../tmp/old-mc",
+      "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka/mxgdktkk-fs1ks-1/stdout.log",
+      "stderr": "docs/cases/runs/ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka/mxgdktkk-fs1ks-1/stderr.log",
+      "summary": "docs/cases/runs/ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka/mxgdktkk-fs1ks-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxgdky15-u0m1b-1",
+      "at": "2026-12-09T17:01:38.598Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxgd3iae-0sc9ie"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 259,
+      "commandSha256": "35b91d2e48debbc199e59a6b646df93ba4f3bf67fb3ac194254f8783c8cd9531",
+      "testHash": "20a40fe800161f705ef2bfa3a94a93fd113ee5e841f8ce0fc926407cac0b9d2b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "0ed6dd34c39323829a9c408ae1b9d0e56ba25ff742804352c98ff3f1e8e5fd52"
+        },
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "2d041c74fdcd5559e93ae218c8c1a90b7ac19ad1d5f13be8ef48108f1501c50b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka/mxgdky15-u0m1b-1/stdout.log",
+      "stderr": "docs/cases/runs/ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka/mxgdky15-u0m1b-1/stderr.log",
+      "summary": "docs/cases/runs/ov-4-stroka-zadachi-pokazyvaet-tekushchiy-zapusk-rebenka/mxgdky15-u0m1b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T17:01:32.771Z",
+    "runId": "mxgdktkk-fs1ks-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/ov4-run-row.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-mc",
+    "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxgd3iae-0sc9ie"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "lastVerified": {
+    "at": "2026-12-09T17:01:38.608Z",
+    "command": "node docs/cases/drivers/ov4-run-row.mjs",
+    "exitCode": 0,
+    "runId": "mxgdky15-u0m1b-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxgd3iae-0sc9ie"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

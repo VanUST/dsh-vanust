@@ -3,7 +3,10 @@
 Two root-only tools make a delegation brief a product of the project state instead of prose:
 
 - **`delegation_brief`** — for an ACCEPTED REQ it renders the brief: the requirement and its
-  acceptance criteria **verbatim** (each criterion gets a stable `REQ-…-C01` id), the related
+  acceptance criteria **verbatim** (each criterion gets the requirement's own acceptance id,
+  `AC-1`, `AC-2`, … — the ids a case may name, not an invented `REQ-…-C01`), the requirement's
+  basis read from the Analysis Record (document with section and sha256, message, or proposal;
+  or `no basis`) so the gap is visible before the run, the related
   decisions, the tests that must pass with their commands/paths/evidence, the caller's
   non-scope, the required-output sections of the worker's `preset` (the map lives once in
   `lib/required-output.mjs`; an unknown or absent preset renders the general form), and the

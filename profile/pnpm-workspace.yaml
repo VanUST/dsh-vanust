@@ -8,3 +8,10 @@ autoInstallPeers: false
 # the approval placeholder would otherwise abort scripted installs.
 allowBuilds:
   node-pty: true
+# pnpm 11's supply-chain window refuses a version published inside minimumReleaseAge.
+# A convergence installs these pinned versions offline from the store, so it names them
+# here once: without this the plugin install fails and leaves the profile with no
+# dependencies at all (measured 2026-12-10, ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION).
+minimumReleaseAgeExclude:
+  - cc-safety-net@2.9.3
+  - dsh-mobile-plugin

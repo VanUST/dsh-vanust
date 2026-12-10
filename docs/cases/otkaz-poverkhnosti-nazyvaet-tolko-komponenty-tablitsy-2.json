@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "id": "otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2",
+  "title": "Отказ поверхности называет компоненты таблицы и принимает id без слэша",
+  "requirement": "CT-SURFACE (W-3): поверхность кейса — компонент таблицы docs/ARCHITECTURE.md, инструмент профиля или команда GUIDE. Таблица находится по слову «Компоненты» во втором заголовке, id компонента — первое имя в ячейке, в том числе без слэша; отказ перечисляет только эти компоненты (имя и id).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/test-cases/test/surface-names.test.mjs",
+  "runCommand": "node --test plugins/test-cases/test/surface-names.test.mjs",
+  "human": {
+    "what": "Разбор таблицы компонентов принимает id без слэша и раздел «Компоненты и владельцы»",
+    "why": "Валидатор не принимал db-ui из ARCHITECTURE.md рабочего пространства",
+    "status": "проверено",
+    "fromYou": "валидатор ждёт слэш и заголовок «## 2.»"
+  },
+  "steps": [
+    "surfacePolicy находит второй заголовок со словом «Компоненты» и читает первую таблицу под ним",
+    "id — первое имя ячейки: `db-ui` (порт 14084) проходит как компонент с путём db-ui; CAS `objects/` — по имени cas и по id objects",
+    "таблица §2 харнесса даёт те же 14 компонентов; путь из другой таблицы документа компонентом не становится"
+  ],
+  "expected": "На прежнем surface.mjs: тест таблицы рабочего пространства красный, exit 1 (db-ui не компонент). После правки: 9/9, exit 0; на docs/ARCHITECTURE.md рабочего пространства db-ui, objects и cas проходят, отказ на несуществующее имя — 276 символов и называет db-ui; таблица §2 харнесса по-прежнему даёт 14 компонентов, отказ 2089 символов.",
+  "tags": [
+    "surface",
+    "w3",
+    "REQ-331",
+    "workspace-table"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "c2999dc783c67e5c569a1fd31b8a02eeeccd10b1da8fe6b22e3931b83aa8508d"
+    }
+  ],
+  "linkedTaskId": "task-mxhd45dn-nnugaj",
+  "reqId": "REQ-331",
+  "authorRole": "backend",
+  "authorPreset": "backend",
+  "authorSessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+  "purpose": "implementation",
+  "testHash": "0f24603a1bf8c5ec5da9a44f0e3876414eb1cdc3b1155a4b4317ddd4e87bfd4a",
+  "revision": 8,
+  "createdAt": "2026-12-09T16:54:27.750Z",
+  "updatedAt": "2026-12-10T09:40:50.360Z",
+  "createdBy": "backend",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T16:54:38.865Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T16:55:46.188Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T16:55:53.277Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T16:55:53.277Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Отказ поверхности называет только компоненты таблицы §2",
+        "requirement": "CT-SURFACE (W-3): поверхность кейса — компонент таблицы §2 docs/ARCHITECTURE.md, инструмент профиля или команда GUIDE. Отказ записи перечисляет только их (имя и id), а путь из другой таблицы документа не становится допустимой поверхностью.",
+        "expected": "На прежнем surface.mjs: 2 новых теста красные, exit 1 (перечень 3164 символа и содержит tests/w3/surface.test.mjs). После правки: 8/8, exit 0, отказ 2089 символов, только компоненты §2.",
+        "steps": [
+          "surfacePolicy читает таблицу §2 docs/ARCHITECTURE.md и не читает таблицы §3–§4",
+          "canonicalSurfaces(['db-ui']) отказывает: перечень — 14 компонентов §2 с именем и id, инструменты, команды GUIDE",
+          "resolveSurface('Панель состояния') проходит, tests/w3/surface.test.mjs и ctx.on(...) отклоняются"
+        ],
+        "automated": true,
+        "testPath": "plugins/test-cases/test/surface-names.test.mjs",
+        "runCommand": "node --test plugins/test-cases/test/surface-names.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxgcmdrk-rxj8gp"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-10T09:40:13.843Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "Отказ поверхности называет компоненты таблицы и принимает id без слэша",
+        "requirement": "CT-SURFACE (W-3): поверхность кейса — компонент таблицы docs/ARCHITECTURE.md, инструмент профиля или команда GUIDE. Таблица находится по слову «Компоненты» во втором заголовке, id компонента — первое имя в ячейке, в том числе без слэша; отказ перечисляет только эти компоненты (имя и id).",
+        "expected": "На прежнем surface.mjs: тест таблицы рабочего пространства красный, exit 1 (db-ui не компонент). После правки: 9/9, exit 0; на docs/ARCHITECTURE.md рабочего пространства db-ui, objects и cas проходят, отказ на несуществующее имя — 276 символов и называет db-ui; таблица §2 харнесса по-прежнему даёт 14 компонентов, отказ 2089 символов.",
+        "steps": [
+          "surfacePolicy находит второй заголовок со словом «Компоненты» и читает первую таблицу под ним",
+          "id — первое имя ячейки: `db-ui` (порт 14084) проходит как компонент с путём db-ui; CAS `objects/` — по имени cas и по id objects",
+          "таблица §2 харнесса даёт те же 14 компонентов; путь из другой таблицы документа компонентом не становится"
+        ],
+        "automated": true,
+        "testPath": "plugins/test-cases/test/surface-names.test.mjs",
+        "runCommand": "node --test plugins/test-cases/test/surface-names.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxhd45dn-nnugaj"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-10T09:40:42.280Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-10T09:40:50.360Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxgdby17-frrh0-1",
+      "at": "2026-12-09T16:54:38.859Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+        "taskId": "task-mxgcmdrk-rxj8gp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 420,
+      "commandSha256": "c4bdca11e06fc3c07887acc2be8bfc4522079690a668330f9674d39ab67ab52b",
+      "testHash": "5096154f180a92bc7e600bd9bd49111d05d90e95b3a037a87fc13cf3041a4e6b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "0b47246ede4de6a7d824165f3f2cb16cdf9d223088633e88ce1bcd298ce8845d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgdby17-frrh0-1/stdout.log",
+      "stderr": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgdby17-frrh0-1/stderr.log",
+      "summary": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgdby17-frrh0-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxgdddzo-7zlwm-1",
+      "at": "2026-12-09T16:55:46.183Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+        "taskId": "task-mxgcmdrk-rxj8gp"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 407,
+      "commandSha256": "c4bdca11e06fc3c07887acc2be8bfc4522079690a668330f9674d39ab67ab52b",
+      "testHash": "5096154f180a92bc7e600bd9bd49111d05d90e95b3a037a87fc13cf3041a4e6b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a2cee7568aacea8ad5e30facd383031352d17a34d0b0594fea8bfbdda935fe82"
+        }
+      ],
+      "cwd": "/tmp/surface-red-otkaz",
+      "cwdRelative": "../../../tmp/surface-red-otkaz",
+      "head": "78fa9aba3f770e688cef9729bdfc6c468138efbe",
+      "dirty": false,
+      "stdout": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgdddzo-7zlwm-1/stdout.log",
+      "stderr": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgdddzo-7zlwm-1/stderr.log",
+      "summary": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgdddzo-7zlwm-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxgddjgk-muy4e-1",
+      "at": "2026-12-09T16:55:53.271Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+        "taskId": "task-mxgcmdrk-rxj8gp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 396,
+      "commandSha256": "c4bdca11e06fc3c07887acc2be8bfc4522079690a668330f9674d39ab67ab52b",
+      "testHash": "5096154f180a92bc7e600bd9bd49111d05d90e95b3a037a87fc13cf3041a4e6b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "0b47246ede4de6a7d824165f3f2cb16cdf9d223088633e88ce1bcd298ce8845d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgddjgk-muy4e-1/stdout.log",
+      "stderr": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgddjgk-muy4e-1/stderr.log",
+      "summary": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxgddjgk-muy4e-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhd9qw0-jq0u9-1",
+      "at": "2026-12-10T09:40:42.273Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+        "taskId": "task-mxhd45dn-nnugaj"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 283,
+      "commandSha256": "c4bdca11e06fc3c07887acc2be8bfc4522079690a668330f9674d39ab67ab52b",
+      "testHash": "0f24603a1bf8c5ec5da9a44f0e3876414eb1cdc3b1155a4b4317ddd4e87bfd4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "aa7eb95826ef17c18887a9ef2f5a2603383fdabe6587f5c951fe5ce02ed14f2f"
+        }
+      ],
+      "cwd": "/tmp/surface-red-workspace",
+      "cwdRelative": "../../../tmp/surface-red-workspace",
+      "head": "7e850204301d45d798733d78d9c2cc3f10d2a983",
+      "dirty": false,
+      "stdout": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxhd9qw0-jq0u9-1/stdout.log",
+      "stderr": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxhd9qw0-jq0u9-1/stderr.log",
+      "summary": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxhd9qw0-jq0u9-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhd9ww8-me6at-1",
+      "at": "2026-12-10T09:40:50.353Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+        "taskId": "task-mxhd45dn-nnugaj"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 567,
+      "commandSha256": "c4bdca11e06fc3c07887acc2be8bfc4522079690a668330f9674d39ab67ab52b",
+      "testHash": "0f24603a1bf8c5ec5da9a44f0e3876414eb1cdc3b1155a4b4317ddd4e87bfd4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c2999dc783c67e5c569a1fd31b8a02eeeccd10b1da8fe6b22e3931b83aa8508d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxhd9ww8-me6at-1/stdout.log",
+      "stderr": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxhd9ww8-me6at-1/stderr.log",
+      "summary": "docs/cases/runs/otkaz-poverkhnosti-nazyvaet-tolko-komponenty-tablitsy-2/mxhd9ww8-me6at-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-10T09:40:50.360Z",
+    "command": "node --test plugins/test-cases/test/surface-names.test.mjs",
+    "exitCode": 0,
+    "runId": "mxhd9ww8-me6at-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+      "taskId": "task-mxhd45dn-nnugaj"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-10T09:40:42.280Z",
+    "runId": "mxhd9qw0-jq0u9-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/test-cases/test/surface-names.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/surface-red-workspace",
+    "head": "7e850204301d45d798733d78d9c2cc3f10d2a983",
+    "dirty": false,
+    "runBy": {
+      "preset": "backend",
+      "sessionId": "a15080e6-659a-432e-83ff-5a5c7568afb4",
+      "taskId": "task-mxhd45dn-nnugaj"
+    }
+  }
+}

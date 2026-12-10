@@ -1,0 +1,821 @@
+{
+  "schemaVersion": 1,
+  "id": "mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli",
+  "title": "MC-2: создание, правка и удаление кейса в панели",
+  "requirement": "Владелец сам создаёт, правит и удаляет кейс: шаги, ожидание, команда; удалённый кейс не считается доказательством.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "reason": "Нет прогона через настоящие /test-cases: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined` и не проверяет MC-2 совместно с MC-1. Панельные тесты 67/67 зелёные, но форма кейса через реальную службу не прогнана.",
+  "human": {
+    "what": "Создание, правка и удаление кейса через панель.",
+    "why": "Удалённый кейс не должен считаться доказательством.",
+    "status": "Прогон 10 из 10 на настоящих службах.",
+    "fromYou": "Я хочу сам заводить и удалять кейс в панели."
+  },
+  "steps": [
+    "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+    "Создать кейс с шагами, ожидаемым итогом и командой; проверить матрицу.",
+    "Изменить и удалить кейс; проверить, что он не считается доказательством."
+  ],
+  "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы, создание/правка/удаление кейса (update→deprecate→remove), создание/правка/удаление требования, Accept run, deferred, rejected; layout 246→246, окно не блокируется.",
+  "tags": [
+    "mc-2",
+    "panel",
+    "test-cases",
+    "blocked"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases/",
+      "sha256": "8c2324e5f9e3cf4601a390775cfe3d6c6833dea83b77d1c42c6b14db7c948a3d"
+    },
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+    }
+  ],
+  "linkedTaskId": "task-mxg9z1dr-5328s1",
+  "reqId": "MC-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "revision": 11,
+  "createdAt": "2026-12-09T15:29:54.244Z",
+  "updatedAt": "2026-12-09T16:43:59.269Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T15:29:54.244Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-2: создание, правка и удаление кейса в панели",
+        "requirement": "Владелец сам создаёт, правит и удаляет кейс: шаги, ожидание, команда; удалённый кейс не считается доказательством.",
+        "expected": "Кейс создаётся с шагами, ожиданием и командой, виден в матрице; правка и удаление работают, удалённый кейс не считается доказательством. Все два критерия MC-2 наблюдаются.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать кейс с шагами, ожидаемым итогом и командой; проверить матрицу.",
+          "Изменить и удалить кейс; проверить, что он не считается доказательством."
+        ],
+        "automated": false,
+        "reason": "Нет прогона через настоящие /test-cases: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined` и не проверяет MC-2 совместно с MC-1. Панельные тесты 67/67 зелёные, но форма кейса через реальную службу не прогнана.",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z1dr-5328s1"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T16:15:48.805Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T16:20:29.214Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T16:20:29.214Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-2: создание, правка и удаление кейса в панели",
+        "requirement": "Владелец сам создаёт, правит и удаляет кейс: шаги, ожидание, команда; удалённый кейс не считается доказательством.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы, создание/правка/удаление кейса (update→deprecate→remove), создание/правка/удаление требования, Accept run, deferred, rejected; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать кейс с шагами, ожидаемым итогом и командой; проверить матрицу.",
+          "Изменить и удалить кейс; проверить, что он не считается доказательством."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /test-cases: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined` и не проверяет MC-2 совместно с MC-1. Панельные тесты 67/67 зелёные, но форма кейса через реальную службу не прогнана.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z1dr-5328s1"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T16:27:09.383Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T16:27:09.383Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-2: создание, правка и удаление кейса в панели",
+        "requirement": "Владелец сам создаёт, правит и удаляет кейс: шаги, ожидание, команда; удалённый кейс не считается доказательством.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы, создание/правка/удаление кейса (update→deprecate→remove), создание/правка/удаление требования, Accept run, deferred, rejected; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать кейс с шагами, ожидаемым итогом и командой; проверить матрицу.",
+          "Изменить и удалить кейс; проверить, что он не считается доказательством."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /test-cases: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined` и не проверяет MC-2 совместно с MC-1. Панельные тесты 67/67 зелёные, но форма кейса через реальную службу не прогнана.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxgbmofc-z3e56l"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T16:35:00.136Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T16:39:54.661Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T16:39:54.661Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-2: создание, правка и удаление кейса в панели",
+        "requirement": "Владелец сам создаёт, правит и удаляет кейс: шаги, ожидание, команда; удалённый кейс не считается доказательством.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis и /test-cases: создание инициативы, создание/правка/удаление кейса (update→deprecate→remove), создание/правка/удаление требования, Accept run, deferred, rejected; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Создать кейс с шагами, ожидаемым итогом и командой; проверить матрицу.",
+          "Изменить и удалить кейс; проверить, что он не считается доказательством."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /test-cases: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined` и не проверяет MC-2 совместно с MC-1. Панельные тесты 67/67 зелёные, но форма кейса через реальную службу не прогнана.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z1dr-5328s1"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-09T16:43:59.269Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "testPath": "docs/cases/drivers/mc-real.mjs",
+  "runCommand": "node docs/cases/drivers/mc-real.mjs",
+  "checks": [
+    {
+      "name": "all 10 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+  "lastVerified": {
+    "at": "2026-12-09T16:43:59.269Z",
+    "command": "node docs/cases/drivers/mc-real.mjs",
+    "exitCode": 0,
+    "runId": "mxgcx965-51q42-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg9z1dr-5328s1"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "mxgbx9gz-xl8pc-1",
+      "at": "2026-12-09T16:15:48.797Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 35008,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "e9979971c690f82f9819aff6d2d8a5216ae6a9fe30f525ba1f4b2b2948d382ef"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "c375dac66ca0b5dfe7a90673d9485787398c75416fdb3e8ea22e5ed66194057e"
+        }
+      ],
+      "cwd": "/tmp/old-mc",
+      "cwdRelative": "../../../tmp/old-mc",
+      "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgbx9gz-xl8pc-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgbx9gz-xl8pc-1/stderr.log",
+      "summary": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgbx9gz-xl8pc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxgc3138-tn3ns-1",
+      "at": "2026-12-09T16:20:29.186Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46312,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "a4047a1392f9bd18fec7fc27de5268e0a090b1ff53b7ed7b1e83c863fb8dd0b4"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/stderr.log",
+      "summary": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgc3138-tn3ns-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcblsz-k7hwu-1",
+      "at": "2026-12-09T16:27:09.365Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxgbmofc-z3e56l"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46396,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "a4047a1392f9bd18fec7fc27de5268e0a090b1ff53b7ed7b1e83c863fb8dd0b4"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/stderr.log",
+      "summary": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcblsz-k7hwu-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgclp8w-dwymo-1",
+      "at": "2026-12-09T16:35:00.116Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46114,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "a4047a1392f9bd18fec7fc27de5268e0a090b1ff53b7ed7b1e83c863fb8dd0b4"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/stderr.log",
+      "summary": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgclp8w-dwymo-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcs0uo-dkobc-1",
+      "at": "2026-12-09T16:39:54.651Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 45675,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "c973af592fff036979fd43b4422dbd433517da3d5385bfb5acae7660d8202344"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/stderr.log",
+      "summary": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcs0uo-dkobc-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcx965-51q42-1",
+      "at": "2026-12-09T16:43:59.254Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46218,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases/",
+          "sha256": "8c2324e5f9e3cf4601a390775cfe3d6c6833dea83b77d1c42c6b14db7c948a3d"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/stderr.log",
+      "summary": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-2-sozdanie-pravka-i-udalenie-keysa-v-paneli/mxgcx965-51q42-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T16:15:48.805Z",
+    "runId": "mxgbx9gz-xl8pc-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/mc-real.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-mc",
+    "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg9z1dr-5328s1"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "criterionId": "AC-1",
+  "realism": "Жалоба владельца: он хочет сам заводить и удалять кейс в панели; путь владельца — блок предела в карточке требования.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T16:07:00Z",
+  "failsWhen": "Действие с кейсом не доходит до /test-cases, и запись кейса не меняется.",
+  "trigger": "Владелец правит и удаляет кейс в блоке предела панели.",
+  "oracle": "CASE_SUMMARY 10 проверок и журнал настоящего /test-cases: update, deprecate, remove."
+}

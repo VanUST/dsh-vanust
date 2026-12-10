@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate",
+  "title": "PR-2: закрытие с требованием требует прогон и пишет доказательство",
+  "requirement": "Закрытие задачи, связанной с требованием, без ссылки на прогон отклоняется; доказательство приходит только из измеренного прогона.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/close-with-run-public.mjs",
+  "runCommand": "node docs/cases/drivers/close-with-run-public.mjs",
+  "human": {
+    "what": "Закрытие с требованием без прогона отклоняется; с прогоном доказательство пишется в трассу; без требования закрывается как раньше.",
+    "why": "Иначе закрытие снова начнёт жить на словах без измерения.",
+    "status": "Измерено на текущем коде, красный на прежнем.",
+    "fromYou": "Задача с требованием не должна закрываться без прогона, а прогон должен попасть в доказательство."
+  },
+  "steps": [
+    "Открыть task_close на задаче с reqIds без resultRuns: ожидать needs_run, строка review, доска не меняется.",
+    "Закрыть ту же задачу с принятым прогоном: ожидать done, result.runs на строке, два вызова записи (dry-run и запись).",
+    "Повторить с прогоном, который запись отклоняет: ожидать отказ и неизменную строку.",
+    "Закрыть задачу без требования: ожидать done."
+  ],
+  "expected": "Драйвер close-with-run-public.mjs: 4 из 4, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"]. Задача с reqIds без resultRuns отказывает needs_run, статус review и байты доски не меняются. С принятым прогоном задача закрывается, result.runs остаётся на строке, запись получает dry-run и запись (2 вызова). Прогон, который запись отклоняет, останавливает закрытие (case_criterion_required), строка не меняется. Задача без требования закрывается как раньше.",
+  "tags": [
+    "pr-2",
+    "ac-1",
+    "task-close",
+    "needs_run",
+    "trace"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard/",
+      "sha256": "0dd9e80dd56093213458f66a135eac65380ba25292917cb27953ec0b55585a3f"
+    },
+    {
+      "path": "plugins/analysis/",
+      "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+    }
+  ],
+  "linkedTaskId": "task-mxg4pz8h-t78mum",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "PR-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "514ad067fc0430fe93390fdef34d97c3588eabcb37477c6cbce2aa1938bcdce4",
+  "failsWhen": "Задача с требованием закрывается без прогона или без записи доказательства в трассу; прогон без принятия записью всё равно закрывает строку; задача без требования перестаёт закрываться.",
+  "trigger": "task_close задачи с reqIds без resultRuns, с принятым прогоном, с отклонённым прогоном и задачи без требования.",
+  "oracle": "Запись docs/analysis/plan-truth.json PR-2 (REQ-365), AC-1..AC-3: task_close с reqIds без resultRuns — needs_run; с принятым прогоном — доказательство в трассе; без требования — как раньше.",
+  "realism": "Публичный task_close настоящего таскборда на временной доске; analysis — мок, который принимает или отклоняет прогон; реальная строка и байты доски.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T14:40:00.000Z",
+  "checks": [
+    {
+      "name": "all 4 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 4
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-09T14:33:51.697Z",
+  "updatedAt": "2026-12-09T14:34:19.052Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T14:34:06.647Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T14:34:19.052Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxg8b7vu-8p0uf-1",
+      "at": "2026-12-09T14:34:06.635Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg4pz8h-t78mum"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 196,
+      "commandSha256": "e18e43e37760cd0630cd8eeec0b050c723056b3e2a64f542d2f57fb0bc4ca42d",
+      "testHash": "514ad067fc0430fe93390fdef34d97c3588eabcb37477c6cbce2aa1938bcdce4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "22bd371c54c085b369c051bdcacdeb549a8e175dab4e90274da99df0b701384e"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        }
+      ],
+      "cwd": "/tmp/old-prg",
+      "cwdRelative": "../../../tmp/old-prg",
+      "head": "4467ab6c04d9279aeb27d87dafb2f1066f220313",
+      "dirty": false,
+      "stdout": "docs/cases/runs/pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate/mxg8b7vu-8p0uf-1/stdout.log",
+      "stderr": "docs/cases/runs/pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate/mxg8b7vu-8p0uf-1/stderr.log",
+      "summary": "docs/cases/runs/pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate/mxg8b7vu-8p0uf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 3,
+        "fail": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 4 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 4,
+          "pass": false,
+          "reason": "3 is not >= 4"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg8bhd7-btf80-1",
+      "at": "2026-12-09T14:34:19.040Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg4pz8h-t78mum"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 287,
+      "commandSha256": "e18e43e37760cd0630cd8eeec0b050c723056b3e2a64f542d2f57fb0bc4ca42d",
+      "testHash": "514ad067fc0430fe93390fdef34d97c3588eabcb37477c6cbce2aa1938bcdce4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard/",
+          "sha256": "0dd9e80dd56093213458f66a135eac65380ba25292917cb27953ec0b55585a3f"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate/mxg8bhd7-btf80-1/stdout.log",
+      "stderr": "docs/cases/runs/pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate/mxg8bhd7-btf80-1/stderr.log",
+      "summary": "docs/cases/runs/pr-2-zakrytie-s-trebovaniem-trebuet-progon-i-pishet-dokazate/mxg8bhd7-btf80-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 4 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T14:34:06.647Z",
+    "runId": "mxg8b7vu-8p0uf-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/close-with-run-public.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-prg",
+    "head": "4467ab6c04d9279aeb27d87dafb2f1066f220313",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg4pz8h-t78mum"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-09T14:34:19.052Z",
+    "command": "node docs/cases/drivers/close-with-run-public.mjs",
+    "exitCode": 0,
+    "runId": "mxg8bhd7-btf80-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg4pz8h-t78mum"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

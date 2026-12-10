@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "id": "ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy",
+  "title": "OV-5: требование с одиннадцатью задачами не принимает новую без разрешения",
+  "requirement": "Требование, на котором висит больше десяти задач, не принимает новую задачу; владелец может разрешить привязку явно.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/ov5-requirement-limit.mjs",
+  "runCommand": "node docs/cases/drivers/ov5-requirement-limit.mjs",
+  "human": {
+    "what": "Задача к требованию с 11 задачами отклоняется, с 10 проходит, разрешение владельца снимает отказ.",
+    "why": "Полка из задач скрывает требование; привязка должна быть ограничена.",
+    "status": "Измерено на текущем коде, красный на прежнем.",
+    "fromYou": "Требование с одиннадцатью задачами не должно получать новую задачу без моего разрешения."
+  },
+  "steps": [
+    "Создать временную запись анализа: R-SHELF с 11 задачами, R-TEN с 10 задачами.",
+    "Вызвать delegate_task без waiver на R-SHELF: ожидать requirement_task_limit, 0 creates, 0 children.",
+    "Вызвать delegate_task с debtWaiver {reason, by:'human'} на R-SHELF: ожидать созданную задачу.",
+    "Вызвать delegate_task на R-TEN без waiver: ожидать успех."
+  ],
+  "expected": "Драйвер ov5-requirement-limit.mjs: 7 из 7, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"]. Без разрешения delegate_task на требовании с 11 задачами отказывает requirement_task_limit, создаёт 0 задач и 0 детей, запись не меняется. С debtWaiver {reason:\"ship the release first\", by:\"human\"} задача создаётся, creates 1. На требовании с 10 задачами привязка проходит без разрешения. На копии 88ea930 проверки падают.",
+  "tags": [
+    "ov-5",
+    "ac-1",
+    "requirement-limit",
+    "delegate",
+    "waiver"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/",
+      "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+    },
+    {
+      "path": "plugins/orchestrator/",
+      "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+    }
+  ],
+  "linkedTaskId": "task-mxg5j490-l1xplq",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "OV-5",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "fd98224176a7d9b9b9a2f90d67f67ef198328c1115e9539e1cb8f9f56b26d057",
+  "failsWhen": "Публичный путь не применяет limit: delegate_task привязывает задачу к требованию с одиннадцатью задачами без разрешения или не принимает разрешение владельца.",
+  "trigger": "delegate_task на требование с 11 задачами без разрешения и с debtWaiver; отдельно на требование с 10 задачами.",
+  "oracle": "Запись docs/analysis/owner-voice.json OV-5 (REQ-373), критерий AC-1: требование с более чем 10 задачами не принимает новую; 10 задач проходят; waiver {reason, by:\"human\"} снимает отказ. Публичный путь: analysis.gate/store и orchestrator.delegate_task.",
+  "realism": "Публичный delegate_task в оркестраторе, настоящий store и временная запись в /tmp с 11 и 10 задачами; taskboard и subagents — моки, реальный ребёнок не стартует; /taskboard стенд 3199 и :3080 не трогаются.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T14:30:00.000Z",
+  "checks": [
+    {
+      "name": "all 7 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 7
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 6,
+  "createdAt": "2026-12-09T14:30:50.770Z",
+  "updatedAt": "2026-12-09T14:35:46.027Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T14:31:00.713Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T14:31:12.184Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T14:31:12.184Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "OV-5: требование с одиннадцатью задачами не принимает новую без разрешения",
+        "requirement": "Требование, на котором висит больше десяти задач, не принимает новую задачу; владелец может разрешить привязку явно.",
+        "expected": "Драйвер ov5-requirement-limit.mjs: 7 из 7, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\"]. Без разрешения delegate_task на требовании с 11 задачами отказывает requirement_task_limit, создаёт 0 задач и 0 детей, запись не меняется. С debtWaiver {reason:\"ship the release first\", by:\"human\"} задача создаётся, creates 1. На требовании с 10 задачами привязка проходит без разрешения. На копии 88ea930 проверки падают.",
+        "steps": [
+          "Создать временную запись анализа: R-SHELF с 11 задачами, R-TEN с 10 задачами.",
+          "Вызвать delegate_task без waiver на R-SHELF: ожидать requirement_task_limit, 0 creates, 0 children.",
+          "Вызвать delegate_task с debtWaiver {reason, by:'human'} на R-SHELF: ожидать созданную задачу.",
+          "Вызвать delegate_task на R-TEN без waiver: ожидать успех."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/ov5-requirement-limit.mjs",
+        "runCommand": "node docs/cases/drivers/ov5-requirement-limit.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 7 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 7
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg5j490-l1xplq"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T14:35:38.657Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T14:35:46.027Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxg878e6-gkijh-1",
+      "at": "2026-12-09T14:31:00.706Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5j490-l1xplq"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 230,
+      "commandSha256": "7a037bd53f9c6f5fa639f91fb7ce19b0d08ca2cfc632392c825b3901d8154adb",
+      "testHash": "50b97e4ec6b0ab6570ab9604f48403583b5834642606980e22f8f7654e9f1a4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "ddfc6f1ae080233f909ff2b31a2821efb328917bcd593224990f44bbfbdd3e72"
+        }
+      ],
+      "cwd": "/tmp/old-ov5",
+      "cwdRelative": "../../../tmp/old-ov5",
+      "head": "bfbc6bd7cd9bfaef9c367ca7deebad6176be56ee",
+      "dirty": false,
+      "stdout": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg878e6-gkijh-1/stdout.log",
+      "stderr": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg878e6-gkijh-1/stderr.log",
+      "summary": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg878e6-gkijh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 3,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 7,
+          "pass": false,
+          "reason": "3 is not >= 7"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg87h9q-tkqi6-1",
+      "at": "2026-12-09T14:31:12.176Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5j490-l1xplq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 192,
+      "commandSha256": "7a037bd53f9c6f5fa639f91fb7ce19b0d08ca2cfc632392c825b3901d8154adb",
+      "testHash": "50b97e4ec6b0ab6570ab9604f48403583b5834642606980e22f8f7654e9f1a4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg87h9q-tkqi6-1/stdout.log",
+      "stderr": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg87h9q-tkqi6-1/stderr.log",
+      "summary": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg87h9q-tkqi6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg8d6ux-ihnbf-1",
+      "at": "2026-12-09T14:35:38.650Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5j490-l1xplq"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 223,
+      "commandSha256": "7a037bd53f9c6f5fa639f91fb7ce19b0d08ca2cfc632392c825b3901d8154adb",
+      "testHash": "fd98224176a7d9b9b9a2f90d67f67ef198328c1115e9539e1cb8f9f56b26d057",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "ddfc6f1ae080233f909ff2b31a2821efb328917bcd593224990f44bbfbdd3e72"
+        }
+      ],
+      "cwd": "/tmp/old-ov5",
+      "cwdRelative": "../../../tmp/old-ov5",
+      "head": "bfbc6bd7cd9bfaef9c367ca7deebad6176be56ee",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg8d6ux-ihnbf-1/stdout.log",
+      "stderr": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg8d6ux-ihnbf-1/stderr.log",
+      "summary": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg8d6ux-ihnbf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 3,
+        "fail": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 7,
+          "pass": false,
+          "reason": "3 is not >= 7"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 4,
+          "threshold": 0,
+          "pass": false,
+          "reason": "4 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg8dcep-oknaw-1",
+      "at": "2026-12-09T14:35:46.020Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg5j490-l1xplq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 370,
+      "commandSha256": "7a037bd53f9c6f5fa639f91fb7ce19b0d08ca2cfc632392c825b3901d8154adb",
+      "testHash": "fd98224176a7d9b9b9a2f90d67f67ef198328c1115e9539e1cb8f9f56b26d057",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        },
+        {
+          "path": "plugins/orchestrator/",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg8dcep-oknaw-1/stdout.log",
+      "stderr": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg8dcep-oknaw-1/stderr.log",
+      "summary": "docs/cases/runs/ov-5-trebovanie-s-odinnadtsatyu-zadachami-ne-prinimaet-novuy/mxg8dcep-oknaw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 7 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-09T14:35:46.027Z",
+    "command": "node docs/cases/drivers/ov5-requirement-limit.mjs",
+    "exitCode": 0,
+    "runId": "mxg8dcep-oknaw-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg5j490-l1xplq"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-09T14:35:38.657Z",
+    "runId": "mxg8d6ux-ihnbf-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/ov5-requirement-limit.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-ov5",
+    "head": "bfbc6bd7cd9bfaef9c367ca7deebad6176be56ee",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg5j490-l1xplq"
+    }
+  }
+}

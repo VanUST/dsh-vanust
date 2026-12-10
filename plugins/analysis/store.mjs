@@ -42,7 +42,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 
 const LANGUAGE_RULES = JSON.parse(readFileSync(new URL('./language-rules.json', import.meta.url), 'utf8'))
 const HUMAN_PARTS = ['what', 'why', 'status', 'fromYou']
@@ -555,6 +555,41 @@ export function authorityOf(requirement, options = {}) {
   return resolveMessage(requirement, message) === true
     ? { kind, approved: true, message }
     : { kind, approved: false, code: 'authority_message_unresolved' }
+}
+
+/**
+ * The SHAPE of a requirement's basis, for the read path.
+ *
+ * authorityOf answers the proof-time question: is the basis verified against the document bytes and
+ * the message history? This answers only whether a basis is NAMED and complete enough to be
+ * checked. A requirement without one is flagged when the record is written and read, so the gap is
+ * visible before a run instead of arriving as authority_missing when the proof is rejected.
+ *
+ * @returns {kind, code} - code is null when the shape is complete; the codes are the same words
+ *   authorityOf returns, so a reader can act on either.
+ */
+export function basisShapeOf(requirement) {
+  const source = plainObject(requirement?.source) ? requirement.source : null
+  const kind = asString(source?.kind)
+  if (!AUTHORITY_KINDS.includes(kind)) return { kind: null, code: 'authority_missing' }
+  if (kind === 'document') {
+    const document = plainObject(source.document) ? source.document : null
+    if (document === null || asString(document.path) === '' || asString(document.sha256) === '' || asString(document.section) === '') {
+      return { kind, code: 'authority_document_missing' }
+    }
+    return { kind, code: null }
+  }
+  if (kind === 'message') {
+    const message = plainObject(source.message) ? source.message : null
+    if (message === null || asString(message.sessionId) === '' || asString(message.messageId) === '') return { kind, code: 'authority_message_missing' }
+    return { kind, code: null }
+  }
+  const approval = plainObject(source.approval) ? source.approval : null
+  const approvalMessage = plainObject(approval?.message) ? approval.message : null
+  if (approval === null || approvalMessage === null || asString(approvalMessage.sessionId) === '' || asString(approvalMessage.messageId) === '') {
+    return { kind, code: 'authority_approval_required' }
+  }
+  return { kind, code: null }
 }
 
 /**
@@ -1458,6 +1493,16 @@ export function checkRecord(record, context = {}) {
     if (requirement.acceptance.length === 0) addFinding(findings, 'missing_acceptance', 'error', `${path}.acceptance`, `requirement "${requirement.id}" has no acceptance criterion`)
     if (asString(requirement.capability) === '') {
       addFinding(findings, 'capability_missing', 'warning', `${path}.capability`, `requirement "${requirement.id}" states no capability; add one when the requirement is rewritten. Existing records are not rewritten by the read path.`)
+    }
+    // A BASIS IS CHECKED FOR SHAPE BEFORE THE PROOF, NOT AT IT. A requirement with no usable source
+    // can be written, read and delegated; the gap surfaces only when an independent run is refused
+    // (authority_missing), which is exactly the round trip the owner wants removed. The warning is
+    // not a refusal: the deep verification stays authorityOf's job at the proof.
+    if (requirement.draft !== true) {
+      const basis = basisShapeOf(requirement)
+      if (basis.code !== null) {
+        addFinding(findings, 'requirement_basis_missing', 'warning', `${path}.source`, `requirement "${requirement.id}" carries no usable basis (${basis.code}): an independent run over it will be refused, so the proof cannot be accepted. Record the owner's message, the versioned document section, or the proposal with the owner's approval before the run`)
+      }
     }
     if ((requirement.status === 'deferred' || requirement.status === 'rejected') && asString(requirement.reason) === '') {
       addFinding(findings, 'deferred_without_reason', 'error', `${path}.reason`, `requirement "${requirement.id}" is ${requirement.status} without a reason`)
@@ -2435,6 +2480,124 @@ export function createService(config = {}, logger = undefined) {
     return { ok: true, archived, records: archived.length }
   }
 
+  /**
+   * THE OWNER REMOVES A REQUIREMENT FROM THE PLAN (MC-1). The row stays in the record and the
+   * trace stays with it: `archivedAt` takes it out of `activeRequirements` (the plan and its
+   * counters), while the record, its history entry and the trace keep the text and the evidence.
+   * An explicit confirmation and a reason are required; a missing requirement is a refusal,
+   * never a silent no-op.
+   */
+  const archiveRequirement = (cwd, input = {}) => {
+    if (input.confirm !== true) return { ok: false, code: 'confirmation_required', message: 'removing a requirement from the plan needs confirm: true' }
+    const initiative = normalizedInitiative(input.initiative)
+    const requirementId = asString(input.requirementId)
+    if (requirementId === '') return { ok: false, code: 'requirement_required', message: 'removing a requirement from the plan needs requirementId' }
+    const reason = asString(input.reason)
+    if (reason === '') return { ok: false, code: 'reason_required', message: 'removing a requirement from the plan needs a reason; it is recorded with the requirement' }
+    const loaded = load(cwd, initiative)
+    if (loaded.ok !== true) return { ok: false, code: loaded.code, message: loaded.message }
+    if (loaded.exists !== true) return { ok: false, code: 'analysis_required', message: 'no Analysis Record "' + initiative + '" in ' + storeDir(cwd) }
+    if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: loaded.record.rev, message: 'removing a requirement needs the expectedRev it read (current rev ' + loaded.record.rev + ')' }
+    if (input.expectedRev !== loaded.record.rev) return { ok: false, code: 'stale', currentRev: loaded.record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + loaded.record.rev }
+    const requirement = loaded.record.requirements.find((row) => row.id === requirementId)
+    if (requirement === undefined) return { ok: false, code: 'requirement_missing', message: 'requirement "' + requirementId + '" is not in record "' + initiative + '"' }
+    const at = timestamp()
+    const result = upsert(cwd, {
+      initiative,
+      expectedRev: input.expectedRev,
+      patch: { requirements: [{ id: requirementId, archivedAt: at, archiveReason: reason }] },
+      human: input.human,
+      by: 'human',
+    })
+    if (result?.ok === false) return result
+    return { ok: true, rev: result.rev, initiative, requirementId, archivedAt: at, archiveReason: reason, requirement: (result.record?.requirements ?? []).find((row) => row.id === requirementId) ?? null, record: result.record }
+  }
+
+  /**
+   * THE OWNER CLOSES A REQUIREMENT BY DECISION (MC-4): deferred or rejected with a reason and
+   * the owner's own words. The store's own status rules still fire (a deferral needs a date and
+   * a quote, a must-tier deferral is the owner's alone); this method only builds the row.
+   */
+  const decideRequirement = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const requirementId = asString(input.requirementId)
+    if (requirementId === '') return { ok: false, code: 'requirement_required', message: 'closing a requirement by decision needs requirementId' }
+    const status = asString(input.status).toLowerCase()
+    if (!['deferred', 'rejected'].includes(status)) return { ok: false, code: 'status_invalid', message: 'a decision closes a requirement as deferred or rejected; got "' + status + '"' }
+    const reason = asString(input.reason)
+    if (reason === '') return { ok: false, code: 'reason_required', message: 'closing a requirement by decision needs a reason; it is written to the journal' }
+    const quote = asString(input.ownerQuote) || reason
+    const loaded = load(cwd, initiative)
+    if (loaded.ok !== true) return { ok: false, code: loaded.code, message: loaded.message }
+    if (loaded.exists !== true) return { ok: false, code: 'analysis_required', message: 'no Analysis Record "' + initiative + '" in ' + storeDir(cwd) }
+    if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: loaded.record.rev, message: 'a decision needs the expectedRev it read (current rev ' + loaded.record.rev + ')' }
+    if (input.expectedRev !== loaded.record.rev) return { ok: false, code: 'stale', currentRev: loaded.record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + loaded.record.rev }
+    if (!loaded.record.requirements.some((row) => row.id === requirementId)) return { ok: false, code: 'requirement_missing', message: 'requirement "' + requirementId + '" is not in record "' + initiative + '"' }
+    const row = {
+      id: requirementId,
+      status,
+      reason,
+      ownerQuote: quote,
+      source: { by: 'owner', quote },
+      ...(status === 'deferred' ? { expiresAt: asString(input.expiresAt) } : {}),
+    }
+    const result = upsert(cwd, {
+      initiative,
+      expectedRev: input.expectedRev,
+      patch: { requirements: [row] },
+      human: input.human,
+      by: 'human',
+    })
+    if (result?.ok === false) return result
+    return { ok: true, rev: result.rev, initiative, requirementId, status, reason, ownerQuote: quote, requirement: (result.record?.requirements ?? []).find((entry) => entry.id === requirementId) ?? null, record: result.record }
+  }
+
+  /**
+   * THE OWNER OPENS AN INITIATIVE FROM THE PANEL (MC-3): a title and the owner's human layer are
+   * enough for a record the owner then formulates. Everything else keeps the store's defaults.
+   */
+  const createInitiative = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const title = asString(input.title)
+    if (title === '') return { ok: false, code: 'title_required', message: 'a new initiative needs a title' }
+    const result = upsert(cwd, {
+      initiative,
+      expectedRev: 0,
+      patch: { title, ...(plainObject(input.patch) ? input.patch : {}) },
+      human: input.human,
+      by: 'human',
+    })
+    return result
+  }
+
+  /**
+   * THE OWNER REMOVES AN INITIATIVE FROM THE PLAN (MC-3). Confirmation and a reason are required;
+   * a record that carries evidence is refused, because deleting it would delete the proof. The
+   * whole record is written to `docs/analysis/.removed.jsonl` before the file is unlinked, so
+   * the decision leaves a trail; the plan and counters stop counting it.
+   */
+  const removeInitiative = (cwd, input = {}) => {
+    if (input.confirm !== true) return { ok: false, code: 'confirmation_required', message: 'removing an initiative from the plan needs confirm: true' }
+    const reason = asString(input.reason)
+    if (reason === '') return { ok: false, code: 'reason_required', message: 'removing an initiative from the plan needs a reason; it is written to the journal' }
+    const initiative = normalizedInitiative(input.initiative)
+    const loaded = load(cwd, initiative)
+    if (loaded.ok !== true) return { ok: false, code: loaded.code, message: loaded.message }
+    if (loaded.exists !== true) return { ok: false, code: 'analysis_required', message: 'no Analysis Record "' + initiative + '" in ' + storeDir(cwd) }
+    if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: loaded.record.rev, message: 'removing an initiative needs the expectedRev it read (current rev ' + loaded.record.rev + ')' }
+    if (input.expectedRev !== loaded.record.rev) return { ok: false, code: 'stale', currentRev: loaded.record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + loaded.record.rev }
+    const record = loaded.record
+    const evidence = record.requirements.some((requirement) => requirement.status === 'proven' || requirement.status === 'violated')
+      || record.trace.some((row) => (Array.isArray(row.tasks) ? row.tasks : []).some((task) => Array.isArray(task.evidence) && task.evidence.length > 0))
+    if (evidence) {
+      return { ok: false, code: 'initiative_has_evidence', currentRev: record.rev, message: 'initiative "' + initiative + '" carries proven requirements or recorded evidence; close or defer them first, because removing the record would delete the proof' }
+    }
+    const at = timestamp()
+    const path = join(storeDir(cwd), initiative + '.json')
+    appendFileSync(join(storeDir(cwd), '.removed.jsonl'), JSON.stringify({ at, by: 'human', reason, initiative, rev: record.rev, record }) + '\n')
+    unlinkSync(path)
+    return { ok: true, initiative, rev: record.rev, removedAt: at, tombstone: '.removed.jsonl' }
+  }
 
   /** One clarity observation: an address and the owner's verbatim quote; no record is edited. */
   const claritySignal = (cwd, input = {}) => {
@@ -3655,7 +3818,7 @@ export function createService(config = {}, logger = undefined) {
     return { ok: true, green: green.length, requirements: [...new Set(green.map((entry) => entry.requirementId))] }
   }
 
-  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, dir: storeDir }
+  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, createInitiative, archiveRequirement, decideRequirement, removeInitiative, dir: storeDir }
 }
 
 export const service = { createService, fingerprints: { fingerprintOf, requirementSpecHash } }

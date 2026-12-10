@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "posle-sokhraneniya-keysa-knopki-vozvrashchayutsya",
+  "title": "posle-sokhraneniya-keysa-knopki-vozvrashchayutsya",
+  "requirement": "После успешного сохранения кейса форма закрывается, блок кейса снова показывает Edit case и Delete case, а удаление идёт двумя шагами: причина, deprecate с ревизией, затем remove с ревизией.",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": true,
+  "testPath": "docs/cases/drivers/mc-real.mjs",
+  "runCommand": "node docs/cases/drivers/mc-real.mjs",
+  "human": {
+    "what": "После сохранения кейса панель снова показывает кнопки правки и удаления, а удаление идёт двумя шагами с причиной и ревизией.",
+    "why": "Тестировщик видел, что после сохранения кнопки не появляются, и удаление не уходило в службу.",
+    "status": "Прогон драйвера на настоящих службах: 10 из 10, код 0; панельные тесты 67/67.",
+    "fromYou": "После сохранения кейса кнопки правки и удаления не активируются, удаление не отправлено."
+  },
+  "steps": [
+    "Запустить node docs/cases/drivers/mc-real.mjs (настоящие обработчики analysis и test-cases на временной копии state и docs).",
+    "Нажать Edit case, затем Save case; проверить, что форма закрыта и в блоке кейса есть Edit case и Delete case.",
+    "Нажать Edit case, затем Delete case; вписать причину и нажать Mark deprecated.",
+    "Нажать Remove case; проверить команды в журнале."
+  ],
+  "expected": "10 из 10 проверок драйвера проходят, код 0; в журнале test-cases: update (id, steps 7), deprecate с expectedRevision и причиной, remove с expectedRevision; окно не блокируется, строки не двигаются.",
+  "tags": [
+    "panel",
+    "case",
+    "manual-control",
+    "revision"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+    }
+  ],
+  "linkedTaskId": "task-mxg9z830-m8yk6y",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "testHash": "4d1342e3356b2bedfbca80d77b3f02baff3a6ebf7d1931ea31af5356b5e75dba",
+  "failsWhen": "В форме кейса пропадает кнопка удаления или после сохранения блок не возвращает кнопки правки и удаления; тогда удаление не доходит до службы и в журнале остаётся только update.",
+  "trigger": "Открыть карточку требования с кейсом, сохранить кейс, затем удалить его двумя шагами.",
+  "oracle": "Ответы настоящих обработчиков /test-cases в журнале драйвера: update, deprecate, remove с expectedRevision.",
+  "realism": "Драйвер поднимает настоящие обработчики служб на копии state и docs, панель — настоящий client.js в Chromium.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T16:07:00.000Z",
+  "revision": 1,
+  "createdAt": "2026-12-09T16:06:41.051Z",
+  "updatedAt": "2026-12-09T16:06:41.051Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

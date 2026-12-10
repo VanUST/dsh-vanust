@@ -123,9 +123,69 @@ import { gitState, recordRun, runAttempts, shellExec, spawnExec } from './lib/ru
 import { mirrorCase } from './mirror.mjs'
 import { CLOSED, Refusal, appendAudit, deprecateCase, libraryDir, readCase, readCases, removeCaseFile, safeCaseId, writeCase } from './lib/store.mjs'
 import { runMutation } from './lib/mutation.mjs'
-import { assertPublicSurfaces } from './lib/surface.mjs'
+import { canonicalSurfaces } from './lib/surface.mjs'
 
 export { driftFor, slugify, safeCaseId, readCase, writeCase }
+
+/**
+ * The criterion ids a requirement's acceptance gives, or null when the register cannot answer.
+ *
+ * WHY THE CASE COMPARES THEM. A case names the criteria it covers (criterionId and
+ * coveredCriterionIds), and every reader that counts coverage reads the requirement's acceptance
+ * list by position - AC-1, AC-2, ... (the analysis record, the plan projection and the case gate do
+ * the same). A case that names an id the requirement does not have covers nothing, and today the
+ * mismatch surfaces only AFTER a run: the owner measured cases whose ids did not exist and the
+ * testers were sent back. The write reads the same list and refuses, naming the ids it has.
+ *
+ * Null means "not readable": a library outside a workspace with a register (tests, a bare profile)
+ * keeps the old permissive write instead of inventing a refusal from a missing file.
+ */
+function requirementCriterionIds(workspace, reqId) {
+  const id = typeof reqId === 'string' ? reqId.trim() : ''
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id)) return null
+  const path = join(workspace, 'state', 'req', id + '.md')
+  let text
+  try {
+    if (!existsSync(path)) return null
+    text = readFileSync(path, 'utf8')
+  } catch {
+    return null
+  }
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
+  if (frontmatter === null) return null
+  const line = frontmatter[1].split(/\r?\n/).find((row) => row.startsWith('criteria:'))
+  // A requirement whose criteria line is absent names no criterion: it is known and empty.
+  if (line === undefined) return []
+  let list
+  try {
+    list = JSON.parse(line.slice('criteria:'.length).trim())
+  } catch {
+    return null
+  }
+  if (!Array.isArray(list)) return null
+  return list
+    .filter((criterion) => String(criterion).trim() !== '')
+    .map((_, at) => 'AC-' + (at + 1))
+}
+
+/**
+ * Refuse a case whose criterion ids the requirement does not declare. The refusal names the ids
+ * the requirement has, because "criterion id not found" alone leaves the author guessing the rule.
+ */
+function assertKnownCriteria(workspace, reqId, ids) {
+  const requested = (Array.isArray(ids) ? ids : [])
+    .filter((id) => typeof id === 'string' && id.trim() !== '')
+    .map((id) => id.trim())
+  if (requested.length === 0) return
+  const allowed = requirementCriterionIds(workspace, reqId)
+  if (allowed === null) return
+  const unknown = requested.filter((id) => !allowed.includes(id))
+  if (unknown.length === 0) return
+  const offered = allowed.length === 0
+    ? 'it has no acceptance criteria'
+    : 'its acceptance ids are ' + allowed.join(', ')
+  throw new Refusal('CRITERION_UNKNOWN', 'case names criterion ' + unknown.map((id) => '"' + id + '"').join(', ') + '; requirement ' + reqId + ' does not declare it - ' + offered + '. A case covers a criterion only by the id the requirement gives it')
+}
 
 /**
  * The surface entries of a case, hashed now.
@@ -835,12 +895,21 @@ export function createTools(config = {}, env = {}) {
       }
       const dir = dirFor(exec.agent)
       const workspace = workingDir(exec.agent)
+      // THE CRITERIA THE CASE CLAIMS MUST EXIST IN THE REQUIREMENT. Coverage is counted by the
+      // requirement's acceptance ids; a case naming another id is measured and covers nothing, and
+      // the tester learns it only after the run. The refusal names the ids the requirement has.
+      assertKnownCriteria(workspace, reqId, [
+        typeof args.criterionId === 'string' ? args.criterionId.trim() : '',
+        ...(Array.isArray(args.coveredCriterionIds) ? args.coveredCriterionIds : []),
+      ])
       const human = humanFieldProblem(args.human, workspace)
       if (!human.ok) throw new Refusal(human.code, human.message)
       // THE SURFACE IS PUBLIC OR THE CASE IS NOT WRITTEN (ARCH-CASE-1 / W-3). One resolver also
       // serves the library lint; an implementation file would test a refactor detail.
-      const publicSurface = assertPublicSurfaces(surfaces, workspace)
-      if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message + ' (' + publicSurface.path + ')')
+      // A COMPONENT NAMED BY ITS WORDS IS STORED BY ITS ID (2026-12-09). The refusal already ends
+      // with the refused value, so it is not repeated in parentheses here.
+      const publicSurface = canonicalSurfaces(surfaces, workspace)
+      if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message)
       const testHash = automated ? testHashOf({ automated, testPath: args.testPath }, workspace) : null
       const id = slugify(args.title)
       if (existsSync(join(dir, `${id}.json`))) throw new Refusal('CASE_EXISTS', `case "${id}" already exists; update it with case_update or give a different title`)
@@ -860,7 +929,7 @@ export function createTools(config = {}, env = {}) {
         expected: args.expected.trim(),
         ...(typeof args.fixture === 'string' && args.fixture !== '' ? { fixture: args.fixture } : {}),
         tags: Array.isArray(args.tags) ? args.tags.filter((tag) => typeof tag === 'string' && tag !== '') : [],
-        surfaceFiles: surfaceEntries(args.surfaceFiles, workspace),
+        surfaceFiles: surfaceEntries(publicSurface.paths, workspace),
         ...(typeof args.linkedTaskId === 'string' && args.linkedTaskId !== '' ? { linkedTaskId: args.linkedTaskId } : {}),
         ...(typeof args.criterionId === 'string' && args.criterionId.trim() !== '' ? { criterionId: args.criterionId.trim().slice(0, 40) } : {}),
         ...(Array.isArray(args.coveredCriterionIds) && args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').length > 0 ? { coveredCriterionIds: [...new Set(args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim().slice(0, 40)))] } : {}),
@@ -935,6 +1004,8 @@ export function createTools(config = {}, env = {}) {
       fixture: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } },
       surfaceFiles: { type: 'array', items: { type: 'string' } },
       negativeControl: { type: 'string', description: 'Driver control name for a measured red (pass an empty string to clear it).' },
+      criterionId: { type: 'string', description: 'The primary acceptance criterion id the case covers (AC-1), from the requirement acceptance. An id the requirement does not declare is refused (CRITERION_UNKNOWN).' },
+      coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'Every criterion id the case covers (an empty array clears them). An id the requirement does not declare is refused (CRITERION_UNKNOWN).' },
       failsWhen: { type: 'string', description: 'The defect the case must catch (automated acceptance). A change drops the verification.' },
       trigger: { type: 'string', description: 'The public input or sequence that reaches the defect. A change drops the verification.' },
       oracle: { type: 'string', description: 'Where the expected result comes from. A change drops the verification.' },
@@ -1012,11 +1083,17 @@ export function createTools(config = {}, env = {}) {
       if (Array.isArray(args.coveredCriterionIds)) {
         const covered = [...new Set(args.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim().slice(0, 40)))]
         if (covered.length > 0) next.coveredCriterionIds = covered
+        else delete next.coveredCriterionIds
+      }
+      if (typeof args.criterionId === 'string') {
+        const criterionId = args.criterionId.trim().slice(0, 40)
+        if (criterionId === '') delete next.criterionId
+        else next.criterionId = criterionId
       }
       if (Array.isArray(args.surfaceFiles)) {
-        const publicSurface = assertPublicSurfaces(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
-        if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message + ' (' + publicSurface.path + ')')
-        next.surfaceFiles = surfaceEntries(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
+        const publicSurface = canonicalSurfaces(args.surfaceFiles.filter((path) => typeof path === 'string'), workspace)
+        if (publicSurface.ok !== true) throw new Refusal(publicSurface.code, publicSurface.message)
+        next.surfaceFiles = surfaceEntries(publicSurface.paths, workspace)
       }
       if (Array.isArray(args.checks)) next.checks = normalizeChecks(args.checks)
       if (typeof args.negativeControl === 'string') {
@@ -1028,6 +1105,12 @@ export function createTools(config = {}, env = {}) {
       if (caller.human && typeof args.authorPreset === 'string' && args.authorPreset.trim() !== '') next.authorPreset = args.authorPreset.trim()
       if (typeof args.reqId === 'string' && args.reqId.trim() !== '') next.reqId = args.reqId.trim()
       if (typeof args.authorRole === 'string' && args.authorRole.trim() !== '') next.authorRole = args.authorRole.trim()
+      // THE SAME RULE AS THE RECORD: an edited case may not name a criterion the requirement does
+      // not have, and the refusal lists the ids it does have. Checked on the EDITED record, so a
+      // change of reqId is judged against the requirement it now names.
+      if (typeof args.reqId === 'string' || typeof args.criterionId === 'string' || Array.isArray(args.coveredCriterionIds)) {
+        assertKnownCriteria(workspace, next.reqId, [next.criterionId, ...(Array.isArray(next.coveredCriterionIds) ? next.coveredCriterionIds : [])])
+      }
       // THE IMPLEMENTING TASK IS PART OF THE CLAIM (2026-11-27). A case recorded by the verification
       // seat must name the task whose change it judges; before this field was writable the link was
       // fixed at record time, so a case recorded by TESTER could only point at the TESTER task and
@@ -1922,6 +2005,9 @@ export function apply(ctx, config = {}) {
   // as one `/test-cases` JSON command. It executes the very same tool objects (and therefore
   // the same schema, CAS and writer); it never edits docs/cases/ itself.
   const COMMANDS = {
+    // THE OWNER'S CREATE PATH (MC-2): the panel records a case through the same tool the model
+    // uses, so the requirement, the human layer and the schema are the tool's, not a copy.
+    record: 'case_record', create: 'case_record',
     list: 'case_list', detail: 'case_get', get: 'case_get', update: 'case_update',
     verify: 'case_verify', run: 'case_run', suite: 'case_suite', gate: 'case_gate',
     deprecate: 'case_deprecate', remove: 'case_remove', drift: 'case_drift',
@@ -1938,7 +2024,7 @@ export function apply(ctx, config = {}) {
         return { kind: 'error', text: 'test-cases: expected a JSON operation' }
       }
       const toolName = COMMANDS[op?.op]
-      if (toolName === undefined) return { kind: 'error', text: 'test-cases: unknown op (list | detail | update | verify | run | suite | gate | deprecate | remove | drift)' }
+      if (toolName === undefined) return { kind: 'error', text: 'test-cases: unknown op (record | list | detail | update | verify | run | suite | gate | deprecate | remove | drift)' }
       const args = { ...op }
       delete args.op
       try {

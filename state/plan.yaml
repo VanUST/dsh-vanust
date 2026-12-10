@@ -18,16 +18,16 @@ work:
     confirmed: 0
     requirements: 1
     openTasks: []
-  - id: "manual-control"
-    title: "MANUAL-CONTROL: владелец сам создаёт, правит и удаляет треб…"
+  - id: "kit-convergence"
+    title: "KIT-CONVERGENCE: сходимость переживает новые версии сторонн…"
     stage: "ready"
     confirmed: 0
-    requirements: 4
+    requirements: 1
     openTasks: []
   - id: "owner-voice"
     title: "OWNER-VOICE: каждое высказывание владельца — своё требование"
     stage: "ready"
-    confirmed: 2
+    confirmed: 4
     requirements: 5
     openTasks: []
   - id: "panel-performance"
@@ -35,12 +35,6 @@ work:
     stage: "ready"
     confirmed: 0
     requirements: 1
-    openTasks: []
-  - id: "plan-truth"
-    title: "PLAN-TRUTH: одни и те же состояния требований в плане, счёт…"
-    stage: "ready"
-    confirmed: 0
-    requirements: 2
     openTasks: []
   - id: "state-hygiene"
     title: "Чистка журнала проекта: закрытая история не выглядит открыт…"
@@ -51,6 +45,12 @@ work:
   - id: "state-link-correction"
     title: "Исправление связи в журнале: снятие связи"
     stage: "ready"
+    confirmed: 0
+    requirements: 1
+    openTasks: []
+  - id: "device-video"
+    title: "Плеер видео на экране платы rk"
+    stage: "draft"
     confirmed: 0
     requirements: 1
     openTasks: []

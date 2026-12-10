@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "id": "pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie",
+  "title": "PR-1: план, счётчики и трасса дают одно состояние",
+  "requirement": "Владелец видит в плане, счётчиках и трассе одно состояние требования и причину каждого состояния; открытые задачи и отложенные читаются однозначно.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/drivers/plan-truth-public.mjs",
+  "runCommand": "node docs/cases/drivers/plan-truth-public.mjs",
+  "human": {
+    "what": "План, счётчики и трасса показывают одно состояние требования и причину каждого состояния.",
+    "why": "Расхождение заставляет владельца сомневаться, какое состояние верное.",
+    "status": "Измерено на текущих проекциях, красный на прежнем коде.",
+    "fromYou": "Я хочу видеть в плане, счётчиках и трассе одно состояние требования."
+  },
+  "steps": [
+    "Построить модель с тремя открытыми задачами, где trace ссылается на boardId.",
+    "Сверить openTasks плана с журналом.",
+    "Сверить counters unverified и статус planned в плане.",
+    "Проверить, что deferred не в remaining.",
+    "Проверить traceStatusForRequirement для proven/deferred/planned."
+  ],
+  "expected": "Драйвер plan-truth-public.mjs: 4 из 4, exit 0, CASE_SUMMARY coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"]. План связывает все три открытые задачи журнала по boardId; счётчик unverified и план одинаково читают planned; «Осталось» не содержит отложенное; статус строки трассы следует статусу требования (proven/deferred/planned). На копии 88ea930 модуль не экспортирует traceStatusForRequirement, драйвер падает.",
+  "tags": [
+    "pr-1",
+    "ac-1",
+    "plan",
+    "counters",
+    "trace",
+    "boardId"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state/",
+      "sha256": "67a88a9eaf112f7d7709674fbf01dcbf237ac99259d57b15706090612356b160"
+    },
+    {
+      "path": "plugins/analysis/",
+      "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+    }
+  ],
+  "linkedTaskId": "task-mxg4pwac-nusyu9",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ],
+  "reqId": "PR-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "testHash": "ee1234d13fb24cc29e665a2579c36bd37a50e3fcbee7d76a25c2c46acc5cd6e7",
+  "failsWhen": "План, счётчики и трасса расходятся: задача журнала не находится по boardId, planned считается не как unverified, отложенное попадает в «Осталось» или строка трассы не следует статусу требования.",
+  "trigger": "Построить plan.json, counters и trace для требований planned/deferred с тремя открытыми задачами.",
+  "oracle": "Запись docs/analysis/plan-truth.json PR-1 (REQ-364), AC-1..AC-4: связь плана с журналом по boardId; planned нормализуется в unverified; отложенные не в «Осталось»; статус строки трассы совпадает со статусом требования.",
+  "realism": "Публичные проекции plugins/project-state/lib/views.mjs на модели с тремя открытыми задачами, как в autolabel_pipeline; запись plan-truth.json.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T14:40:00.000Z",
+  "checks": [
+    {
+      "name": "all 4 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 4
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-09T14:33:37.120Z",
+  "updatedAt": "2026-12-09T14:34:14.917Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T14:34:02.899Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T14:34:14.917Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxg8b51g-njh8r-1",
+      "at": "2026-12-09T14:34:02.891Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg4pwac-nusyu9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 130,
+      "commandSha256": "059e7d0d8da1678e4c223c66667c3209918d4e59140c911b8a4e819dd17f3506",
+      "testHash": "ee1234d13fb24cc29e665a2579c36bd37a50e3fcbee7d76a25c2c46acc5cd6e7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "aabc8c9afd3c6845111e63d30733772bac2bc67b8ec80ca92ac851cacd5dd79c"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        }
+      ],
+      "cwd": "/tmp/old-prg",
+      "cwdRelative": "../../../tmp/old-prg",
+      "head": "4467ab6c04d9279aeb27d87dafb2f1066f220313",
+      "dirty": false,
+      "stdout": "docs/cases/runs/pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie/mxg8b51g-njh8r-1/stdout.log",
+      "stderr": "docs/cases/runs/pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie/mxg8b51g-njh8r-1/stderr.log",
+      "summary": "docs/cases/runs/pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie/mxg8b51g-njh8r-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 4 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 4,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxg8beb8-oioe9-1",
+      "at": "2026-12-09T14:34:14.910Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg4pwac-nusyu9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 134,
+      "commandSha256": "059e7d0d8da1678e4c223c66667c3209918d4e59140c911b8a4e819dd17f3506",
+      "testHash": "ee1234d13fb24cc29e665a2579c36bd37a50e3fcbee7d76a25c2c46acc5cd6e7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state/",
+          "sha256": "67a88a9eaf112f7d7709674fbf01dcbf237ac99259d57b15706090612356b160"
+        },
+        {
+          "path": "plugins/analysis/",
+          "sha256": "6dd5debee2bfc0c8355d448b941af45d1e227564b9bcc70f5ccc4f90d9e80010"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie/mxg8beb8-oioe9-1/stdout.log",
+      "stderr": "docs/cases/runs/pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie/mxg8beb8-oioe9-1/stderr.log",
+      "summary": "docs/cases/runs/pr-1-plan-schetchiki-i-trassa-dayut-odno-sostoyanie/mxg8beb8-oioe9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 4 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T14:34:02.899Z",
+    "runId": "mxg8b51g-njh8r-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/plan-truth-public.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-prg",
+    "head": "4467ab6c04d9279aeb27d87dafb2f1066f220313",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg4pwac-nusyu9"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-09T14:34:14.917Z",
+    "command": "node docs/cases/drivers/plan-truth-public.mjs",
+    "exitCode": 0,
+    "runId": "mxg8beb8-oioe9-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg4pwac-nusyu9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

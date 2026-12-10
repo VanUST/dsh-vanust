@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "architect-prompt",
-  "rev": 5,
+  "rev": 12,
   "status": "ready",
   "createdAt": "2026-12-09T14:05:33.421Z",
-  "updatedAt": "2026-12-09T14:26:29.791Z",
+  "updatedAt": "2026-12-10T09:30:27.302Z",
   "updatedBy": "agent",
   "title": "ARCHITECT-PROMPT: блок Design and review в пресете архитектора и его проверка",
   "human": {
@@ -136,6 +136,42 @@
           "role": "DEVOPS",
           "at": "2026-12-09T14:26:29.791Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxgd3vi3-0pnmtf",
+          "role": "DEVOPS",
+          "at": "2026-12-09T16:48:23.308Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxgd9fh5-6l1bu1",
+          "role": "TESTER",
+          "at": "2026-12-09T16:52:42.434Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxgdhgz4-hc2bci",
+          "role": "DEVOPS",
+          "at": "2026-12-09T16:58:57.713Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxhcr6s3-fpdx2t",
+          "role": "DEVOPS",
+          "at": "2026-12-10T09:26:16.891Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxhct9rg-5ijn8j",
+          "role": "DEVOPS",
+          "at": "2026-12-10T09:27:54.021Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxhcwk0v-e169wl",
+          "role": "TESTER",
+          "at": "2026-12-10T09:30:27.302Z",
+          "evidence": []
         }
       ]
     }
@@ -182,6 +218,62 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxg81eyo-fjegr0 -> AP-1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T16:48:23.308Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgd3vi3-0pnmtf -> AP-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T16:52:42.434Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgd9fh5-6l1bu1 -> AP-1"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T16:58:57.713Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgdhgz4-hc2bci -> AP-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T17:02:48.724Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxgd9fh5-6l1bu1 -> AP-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-10T09:26:16.891Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhcr6s3-fpdx2t -> AP-1"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-10T09:27:54.021Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhct9rg-5ijn8j -> AP-1"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-10T09:30:27.302Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhcwk0v-e169wl -> AP-1"
     }
   ]
 }

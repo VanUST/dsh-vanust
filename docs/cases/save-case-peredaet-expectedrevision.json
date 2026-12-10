@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "save-case-peredaet-expectedrevision",
+  "title": "save-case-peredaet-expectedrevision",
+  "requirement": "Сохранение кейса из панели отправляет /test-cases update с expectedRevision из записи кейса и только с объявленными полями; после ответа форма закрывается и Edit case/Delete case возвращаются, удаление идёт двумя шагами с ревизиями.",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel; драйвер замера (стенд с настоящим client.js, React и заглушками /analysis и /test-cases, /tmp/ux-close/flows3.mjs) не получает путь в репозитории под docs/cases/drivers, поэтому testPath закрепить нельзя.",
+  "human": {
+    "what": "Сохранение кейса из панели передаёт ревизию записи и только те поля, которые служба объявила; после ответа форма закрывается, кнопки правки и удаления возвращаются.",
+    "why": "Служба отказывала: не хватало ревизии, и форма оставалась открытой.",
+    "status": "Замерено в браузере: update с ревизией 9, форма закрыта, deprecate 9 и remove 9, тесты 67/67.",
+    "fromYou": "Сохранение кейса показывает missing required property \"expectedRevision\"; форма остаётся открытой."
+  },
+  "steps": [
+    "Открыть карточку требования с кейсом в панели Project state (окно 1437×1084), нажать Edit case.",
+    "Нажать Save case; проверить отправленную команду /test-cases update: в ней expectedRevision и только поля id/title/requirement/steps/expected/testPath/runCommand.",
+    "Проверить, что форма закрылась и видны Edit case и Delete case.",
+    "Нажать Delete case, вписать причину, Mark deprecated; проверить deprecate с expectedRevision и причиной.",
+    "Нажать Remove case; проверить remove с expectedRevision."
+  ],
+  "expected": "/test-cases {\"op\":\"update\",\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"expectedRevision\":9,…} без kind и source; форма закрыта (formStillOpen 0), Edit case 1 и Delete case 1; затем deprecate с expectedRevision 9 и причиной «кейс устарел», после ответа Remove case → remove с expectedRevision 9. Панельные тесты 67/67.",
+  "tags": [
+    "panel",
+    "case",
+    "manual-control",
+    "revision"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "10fc373626ef8d37420ad54ae256ba200a19443aa07604b82f2b48f1c3d84ea8"
+    }
+  ],
+  "linkedTaskId": "task-mxg9z830-m8yk6y",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-09T15:52:13.659Z",
+  "updatedAt": "2026-12-09T15:52:13.659Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

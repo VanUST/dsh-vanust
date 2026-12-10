@@ -2,12 +2,12 @@
 
 GENERATED — DO NOT EDIT.
 
-REQ 363 · TASK 988 · TEST 262 · event 8519
+REQ 365 · TASK 1032 · TEST 276 · event 8971
 
 ## Gaps
 
-- REQ without TASK: 152 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
-- TASK without reqId: 612
+- REQ without TASK: 147 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
+- TASK without reqId: 620
 - TEST without reqId: 52
 
 ## Open requirements (5)
@@ -18,12 +18,18 @@ REQ 363 · TASK 988 · TEST 262 · event 8519
 - REQ-114 proposed: Секрет не печатается, а отказы названы.
 - REQ-225 proposed: Владелец видит, что закрытая задача опирается на измеренное поведение продукта через его публичную п
 
-## Open work (6)
+## Open work (12)
 
-- TASK-1017 active: Полный блок Design and review и бюджет 4800: проверки
-- TASK-1018 active: Тестовый стенд и пуш дерева
-- TASK-1013 review: Кейсы OV-1 и OV-2 на критерий AC-1
-- TASK-1014 review: sha256 документа с цитатами владельца
-- TASK-1015 review: Проверить блок Design and review в пресете архитектора
-- TASK-1016 review: 36 прогонов: архитектор со старым и новым блоком
+- TASK-1061 open: Исключение pnpm для dsh-mobile-plugin: живой пин и будущие версии
+- TASK-1062 open: Убрать плагины обоев и питомца из харнесса
+- TASK-1059 active: Закоммитить и запушить изменения (REQ-366)
+- TASK-1022 review: Службы ручного управления: требования, кейсы, план, принятие
+- TASK-1033 review: Оркестратор снимает запись стража при закрытии
+- TASK-1037 review: Строка задачи: текущий запуск и работает/ждёт (REQ-372)
+- TASK-1045 review: Ответы до и после для архитектора (REQ-375)
+- TASK-1054 review: Один предпроверочный путь: id критериев и основание до прогона
+- TASK-1056 review: Выровнять верхнюю строку в трёх режимах (REQ-369)
+- TASK-1057 review: Бриф: id критериев из acceptance и основание
+- TASK-1058 review: Закрытие: все блокеры сразу и исправление в одном вызове
+- TASK-1060 review: Список задач: правый столбец не обрезается (REQ-369)
 

@@ -19,7 +19,13 @@ const SOURCE = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 
 const requirements = SOURCE.slice(SOURCE.indexOf('function RequirementsMode'), SOURCE.indexOf('/* ---------- board mode ---------- */'))
 
 test('the requirements filter row has search, status, weight, only debt and order', () => {
-  assert.match(requirements, /className: 'ps-reqbar'/, 'the filters moved out of the pre-B3 row')
+  // ONE GRID AT THE TOP (owner, 2026-12-10): the title and the actions share the first line,
+  // the search takes the width, and the counter sits on the filter line - not the loose stack
+  // of a heading, two buttons, a bar and a second add button under the counter.
+  assert.match(requirements, /className: 'ps-topline'/, 'the title and actions are not on one line')
+  assert.match(requirements, /className: 'ps-toolbar'/, 'the search is not on its own full-width line')
+  assert.match(requirements, /className: 'ps-filterline'/, 'the counter and the filters are not on one grid line')
+  assert.doesNotMatch(requirements, /Add requirement/, 'a second add action sits under the counter')
   // THE CHROME IS ENGLISH (owner, 2026-12-07): the labels are the UI's words, the requirement
   // text beside them stays in whatever language the record carries.
   for (const label of ['Search', 'Status', 'Weight', 'Only debt', 'Order']) {

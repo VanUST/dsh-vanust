@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "verkhnyaya-stroka-odna-vysota-v-trekh-rezhimakh",
+  "title": "verkhnyaya-stroka-odna-vysota-v-trekh-rezhimakh",
+  "requirement": "Верхняя строка панели состояния стоит на одной высоте в Requirements, Tests и Plan: заголовок и действия в одной строке, поиск во всю ширину, счётчик и фильтры на одной линии, дубля действия добавления нет.",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "human",
+  "automated": false,
+  "reason": "Объём задачи разрешает менять только plugins/project-state-panel; драйвер замера /tmp/ux-close/topgrid.mjs живёт вне репозитория, поэтому testPath закрепить нельзя.",
+  "human": {
+    "what": "Верхняя строка панели одинаковая в трёх режимах: заголовок и кнопки на одной линии, поиск во всю ширину, счётчик и фильтры рядом.",
+    "why": "Владелец видел рваную вёрстку: дубль кнопки добавления, счётчик не по сетке и разная высота верха в режимах.",
+    "status": "Замерено в браузере: topline 64 в Requirements, Tests и Plan, 8 из 8 проверок, тесты 72/72.",
+    "fromYou": "Верхняя часть панели: заголовок и действия в одной строке, одно действие добавления, поиск и счётчик выровнены."
+  },
+  "steps": [
+    "Открыть панель Project state (окно 1437×1084) на настоящем client.js с реальными state/views и docs/analysis.",
+    "Переключить режимы Requirements, Tests, Plan; в каждом сбросить прокрутку основной колонки и замерить верхнюю строку .ps-topline и .ps-kicker.",
+    "Проверить строку действий, ширину поиска, линию счётчика и фильтров, отсутствие дубля Add requirement и горизонтальной прокрутки.",
+    "Открыть форму New requirement, отменить, подождать 2.5 с без действий и сравнить положение первой строки списка."
+  ],
+  "expected": "Во всех трёх режимах toplineTop 64 и kickerTop 64, левый край 226; заголовок и кнопки на одной линии (64/64); поиск 1197 px = ширина колонки; счётчик и фильтры на одной линии (162/166/166); Add requirement 0; scrollWidth = clientWidth = 1437; первая строка 228 до и после простоя.",
+  "tags": [
+    "panel",
+    "layout",
+    "grid"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "cb0aa5b0b0030d2f76f11afc0a8a134d4c2cd478e610023b609315f3450e2c5c"
+    }
+  ],
+  "linkedTaskId": "task-mxhfe1y7-6ra7k2",
+  "reqId": "R-3",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "f5afc128-4ece-424f-91e2-19665085cae5",
+  "purpose": "acceptance",
+  "revision": 1,
+  "createdAt": "2026-12-10T10:48:10.408Z",
+  "updatedAt": "2026-12-10T10:48:10.408Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

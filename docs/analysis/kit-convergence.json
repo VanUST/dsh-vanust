@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "id": "kit-convergence",
+  "rev": 10,
+  "status": "ready",
+  "createdAt": "2026-12-10T11:24:29.530Z",
+  "updatedAt": "2026-12-10T11:46:49.138Z",
+  "updatedBy": "agent",
+  "title": "KIT-CONVERGENCE: сходимость переживает новые версии сторонних плагинов",
+  "human": {
+    "fromYou": "И риск на будущее надо устранить сейчас",
+    "status": "в работе",
+    "what": "Трасса K-1 и влияние правки.",
+    "why": "Задача проверки привязывается к K-1."
+  },
+  "requestedSolution": "Довести исключение пакета из окна выпуска pnpm до всех его версий и синхронизировать пин внешних плагинов с установленной версией.",
+  "businessOutcome": {
+    "problem": "Сторонний плагин выпускает новую версию, окно выпуска pnpm её отвергает, установка падает и оставляет профиль без зависимостей.",
+    "outcome": "Установка и сходимость кита не ломаются из-за новой версии стороннего плагина: профиль остаётся полным, работа продолжается без ручного ремонта.",
+    "successMetrics": []
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-CONV-NOW",
+        "name": "Сходимость падает на новой версии",
+        "actors": [
+          "install.sh",
+          "pnpm"
+        ],
+        "steps": [
+          "сторонний плагин выпускает новую версию",
+          "pnpm отвергает её по окну выпуска",
+          "установка падает, профиль остаётся без зависимостей",
+          "ручной ремонт lockfile и повторная установка"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "P-CONV-T",
+        "name": "Сходимость переживает новую версию",
+        "actors": [
+          "install.sh",
+          "pnpm"
+        ],
+        "steps": [
+          "окно выпуска не применяется к пакетам из известного списка",
+          "установка проходит, профиль полный",
+          "пин совпадает с установленной версией"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "K-1",
+      "kind": "NFR",
+      "text": "Сходимость кита не падает и не ломает профиль при новой версии стороннего плагина.",
+      "acceptance": [
+        "Сходимость проходит без ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION, когда сторонний плагин выпустил новую версию.",
+        "Профиль после сходимости полный: число зависимостей не уменьшается, bundles на месте.",
+        "Пин внешнего плагина в profile/external-plugins.json совпадает с установленной версией; исключение окна выпуска не привязано к одной версии."
+      ],
+      "status": "unverified",
+      "capability": "Установка кита переживает выпуск новых версий плагинов и не оставляет профиль без зависимостей; повторная сходимость не требует ручного ремонта lockfile."
+    }
+  ],
+  "architecture": {
+    "contractImpact": "none",
+    "components": [
+      {
+        "id": "installer",
+        "name": "Установщик и сходимость профиля",
+        "responsibility": "",
+        "owner": "profile/, install.sh, install.ps1, scripts/kit-update.mjs",
+        "owns": [],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [],
+  "contracts": [],
+  "invariants": [],
+  "decisions": [],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L1",
+    "reasons": []
+  },
+  "designRef": null,
+  "goalId": "",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "K-1",
+      "processId": "P-CONV-T",
+      "componentId": "installer",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxhg7h2q-g1f7dh",
+          "role": "DEVOPS",
+          "at": "2026-12-10T11:25:53.711Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "60945dd8388c873f7c4aba72769d9303f58829f4793980ce03edda7a7b388261",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-10T11:24:29.530Z",
+      "editedBy": "agent",
+      "action": "create",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-10T11:24:49.850Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": ""
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-10T11:25:08.544Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-10T11:25:33.869Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-10T11:25:53.711Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhg7h2q-g1f7dh -> K-1"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-10T11:28:32.099Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhg7h2q-g1f7dh -> K-1"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-10T11:31:02.144Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhg7h2q-g1f7dh -> K-1"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-10T11:43:39.473Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhg7h2q-g1f7dh -> K-1"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-10T11:44:56.066Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhg7h2q-g1f7dh -> K-1"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-10T11:46:49.138Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhg7h2q-g1f7dh -> K-1"
+    }
+  ]
+}

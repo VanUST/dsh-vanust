@@ -2658,3 +2658,15 @@
           # removing it is the rollback.
           - id: tool-executor-ptc
             name: '@deepseek-ai/dsh-tool-executor-ptc'
+# ── interface: theme and language ─────────────────────────────────────────────
+# These rows live in the kit, not in $DSH_HOME: a convergence copies this file over
+# the profile's and drops every row it does not carry (measured 2026-12-10, a failed
+# install wiped the machine's theme and language rows this way).
+- id: ui-theme
+  name: "@deepseek-ai/dsh-client-ui-theme"
+  config:
+    preference: dark
+- id: locale
+  name: "@deepseek-ai/dsh-client-locale"
+  config:
+    preference: en

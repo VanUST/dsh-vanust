@@ -11,7 +11,9 @@
  *   against that hash, so a brief whose criteria changed under the worker is refused.
  *
  * INPUTS (renderBrief)
- *   req        the REQ frontmatter (id, title, status, criteria[], body)
+ *   req        the REQ frontmatter (id, title, status, criteria[], analysisRef, body)
+ *   basis      the requirement's basis read from the analysis record (lib/basis.mjs): kind
+ *              document/message/proposal, or none/unknown
  *   decisions  decision frontmatter rows that link this REQ
  *   tests      TEST frontmatter rows that name this REQ (with command/testPath/evidenceRefs)
  *   nonScope   string[] the caller wants excluded (rendered verbatim)
@@ -45,9 +47,17 @@ export function briefableReq(status) {
   return BRIEFABLE_REQ_STATUSES.includes(String(status ?? ''))
 }
 
-/** The stable id of one acceptance criterion (position in the list is not an id). */
+/**
+ * The id of one acceptance criterion: the requirement's own acceptance id, AC-1, AC-2, ...
+ *
+ * WHY NOT REQ-...-C01. The case library validates a case's criterion ids against the requirement's
+ * acceptance ids (AC-n by position, the same rule the plan projection counts). The invented
+ * REQ-...-C01 ids named no criterion the requirement declares, so a case written from the brief
+ * was refused (CRITERION_UNKNOWN) and the tester made another round trip. The brief now prints the
+ * ids the requirement itself gives, and a case can copy them verbatim.
+ */
 export function criterionId(reqId, text, index) {
-  return `${reqId}-C${String(index + 1).padStart(2, '0')}`
+  return `AC-${index + 1}`
 }
 
 /** The criteria of a REQ as `{id, text}` in declaration order. */
@@ -57,11 +67,43 @@ export function criteriaOf(req) {
 }
 
 /**
+ * The basis of the requirement, as lines the reader can act on: the kind, the reference it names
+ * (document with section and sha, message, or proposal with the owner's approval), or that there
+ * is none. The analysis record is the owner of the basis; this only renders what it read.
+ */
+function basisLines(basis) {
+  const lines = []
+  lines.push('## Basis of the requirement')
+  lines.push('')
+  if (basis === undefined || basis === null) {
+    lines.push('- basis not read')
+  } else if (basis.kind === 'none') {
+    lines.push('- no basis (основания нет): ' + basis.message)
+  } else if (basis.kind === 'unknown') {
+    lines.push('- basis unknown: ' + basis.message)
+  } else if (basis.kind === 'document') {
+    if (basis.missing.length > 0) {
+      lines.push('- document: ' + (basis.path === '' ? '(no path)' : basis.path) + ' - incomplete, missing ' + basis.missing.join(', '))
+    } else {
+      lines.push('- document: ' + basis.path + ', section "' + basis.section + '", sha256 ' + basis.sha256)
+    }
+  } else if (basis.kind === 'message') {
+    if (basis.missing.length > 0) lines.push('- message: incomplete, missing ' + basis.missing.join(', '))
+    else lines.push('- message: session ' + basis.sessionId + ', message ' + basis.messageId)
+  } else if (basis.kind === 'proposal') {
+    lines.push(basis.approved
+      ? '- proposal: owner approval in session ' + basis.sessionId + ', message ' + basis.messageId
+      : '- proposal: no owner approval recorded')
+  }
+  return lines
+}
+
+/**
  * Render the brief.
  *
  * @returns {{ok: true, text: string, briefHash: string, criteria: object[]} | {ok: false, code, message}}
  */
-export function renderBrief({ req, decisions = [], tests = [], nonScope = [], role = '', preset = '' }) {
+export function renderBrief({ req, decisions = [], tests = [], nonScope = [], role = '', preset = '', basis = null }) {
   if (req === undefined || req === null) return { ok: false, code: 'feature_required', message: 'no REQ to brief' }
   if (!briefableReq(req.status)) {
     return { ok: false, code: 'feature_required', message: `REQ ${req.id} is "${req.status}"; a brief is rendered for a planned or accepted requirement (${BRIEFABLE_REQ_STATUSES.join(', ')}), not for a finished or rejected one` }
@@ -75,6 +117,8 @@ export function renderBrief({ req, decisions = [], tests = [], nonScope = [], ro
   lines.push(`Requirement (verbatim from ${req.id}):`)
   lines.push('')
   lines.push(clean(req.title))
+  lines.push('')
+  lines.push(...basisLines(basis))
   lines.push('')
   lines.push('## Acceptance criteria (verbatim; return one entry per id)')
   lines.push('')

@@ -689,6 +689,103 @@ export function closeRefusal(task) {
   return acceptanceRefusal(task?.result)
 }
 
+/** One close finding: the refusal and the action that clears it. */
+function closeFinding(code, message, action, extra = {}) {
+  return { code, message, ...(action === undefined ? {} : { action }), ...extra }
+}
+
+/**
+ * The case gate's refusal as one close finding, with the action that clears it. The gate names
+ * an uncovered criterion in `coverage`; the action lists those ids so the caller does not have
+ * to read the whole answer to know what to link.
+ */
+function caseGateFinding(gate) {
+  const uncovered = Array.isArray(gate.coverage)
+    ? gate.coverage.filter((entry) => entry?.covered !== true).map((entry) => entry?.id).filter((id) => typeof id === 'string')
+    : []
+  const action = gate.code === 'CRITERIA_REQUIRED'
+    ? 'pass criteria: [{id, text}, ...] with this close, or record them with task_update criteria'
+    : gate.code === 'CRITERIA_UNCOVERED'
+      ? 'link an acceptable case to every uncovered criterion (' + (uncovered.join(', ') || 'see coverage') + '), then pass its measured run in resultRuns with this close'
+      : gate.code === 'cases_unreadable'
+        ? 'repair or remove the case file(s) named in the message: a file that cannot be read cannot be judged'
+        : 'the linked acceptance case must be measured green by another preset (case_run) with its test file unchanged, and the close passes its run in resultRuns'
+  const extra = {}
+  for (const key of ['coverage', 'blockers', 'evidence', 'errors']) {
+    if (gate[key] !== undefined) extra[key] = gate[key]
+  }
+  return closeFinding(gate.code ?? 'cases_not_green', gate.message, action, extra)
+}
+
+/**
+ * ONE REFUSAL FOR EVERY FINDING. A close used to answer with its first refusal, so a row with a
+ * missing criterion, a class lighter than its diff and no accepted run took three calls to
+ * discover. The first finding keeps its own fields, so a caller that reads `code`, `coverage`
+ * or `blockers` keeps its answer, and `findings` names every other refusal with its action.
+ */
+function closeBlocked(findings, task) {
+  const [first, ...rest] = findings
+  const text = (entry) => (typeof entry.message === 'string' && entry.message !== '' ? entry.message : (entry.code ?? 'refused'))
+  const message = rest.length === 0 ? text(first) : text(first) + '; also: ' + rest.map(text).join('; ')
+  return { ok: false, ...first, message, findings, ...(task === undefined ? {} : { task }) }
+}
+
+/**
+ * THE CORRECTIONS A CLOSE MAY CARRY FOR ITS OWN ROW: the declared class, the acceptance criteria
+ * and a verification level. A wrong class or an empty criteria list used to need `task_update`
+ * and a second close; the same call now states them, and the gates below are measured on the
+ * corrected row, so a correction that still leaves a violation is refused in the same answer.
+ *
+ * The corrections are applied to a COPY. The row is written only together with the close, so a
+ * refused close leaves it exactly as it was.
+ *
+ * A LEVEL MAY BE RAISED, NEVER LOWERED. The level decides whether a case is owed and whether
+ * the criteria must be covered; a close that could lower it would weaken its own gate.
+ *
+ * A batch close states a correction on the row's own entry (`results[]`); a single close states
+ * it on the call. The entry wins, like every other per-task field.
+ */
+function closeCorrections(task, input, incoming) {
+  const row = { ...task }
+  const fields = {}
+  const findings = []
+  const perRow = incoming !== null && typeof incoming === 'object' && typeof incoming.id === 'string' ? incoming : undefined
+  const fix = (key) => (perRow !== undefined && perRow[key] !== undefined ? perRow[key] : input?.[key])
+  const wantedClass = fix('changeClass')
+  if (wantedClass !== undefined && wantedClass !== null && String(wantedClass).trim() !== '') {
+    const next = String(wantedClass).trim()
+    if (!CHANGE_CLASSES.includes(next)) {
+      findings.push(closeFinding('change_class_invalid', 'changeClass "' + next + '" is not one of ' + CHANGE_CLASSES.join(', '), 'pass changeClass as one of ' + CHANGE_CLASSES.join(', ')))
+    } else if (task.changeClass !== next) {
+      row.changeClass = next
+      fields.changeClass = next
+    }
+  }
+  const wantedCriteria = fix('criteria')
+  if (wantedCriteria !== undefined) {
+    const next = criteriaOf(wantedCriteria)
+    if (JSON.stringify(next) !== JSON.stringify(Array.isArray(task.criteria) ? task.criteria : [])) {
+      row.criteria = next
+      fields.criteria = next
+    }
+  }
+  const wantedLevel = fix('verification')
+  if (wantedLevel !== undefined && wantedLevel !== null && String(wantedLevel).trim() !== '') {
+    const next = String(wantedLevel).trim()
+    const current = verificationOf(task.verification)
+    const rank = (value) => VERIFICATION_LEVELS.indexOf(value)
+    if (!VERIFICATION_LEVELS.includes(next)) {
+      findings.push(closeFinding('verification_invalid', 'verification "' + next + '" is not one of ' + VERIFICATION_LEVELS.join(', '), 'pass verification as one of ' + VERIFICATION_LEVELS.join(', ')))
+    } else if (current !== '' && rank(next) < rank(current)) {
+      findings.push(closeFinding('verification_lowered', 'task "' + task.id + '" is recorded at verification ' + current + '; a close may not lower it to ' + next + ', because the level is what the row is accepted against', 'keep ' + current + ' and pass the criteria it requires with this close'))
+    } else if (current !== next) {
+      row.verification = next
+      fields.verification = next
+    }
+  }
+  return { row, fields, findings }
+}
+
 /**
  * FR8: an explicit waiver turns a lifecycle refusal into an accepted, RECORDED decision.
  * A waiver is `{reason, by: 'human'}`: both fields are required, and only the human may waive.
@@ -1317,13 +1414,26 @@ export function shellAreaOwner(files) {
  * required; the acting preset must be that owner too, unless the actor is the human path.
  * The resolution is stored on THIS row only, so it never frees another row's violation.
  */
-function shellResolutionRefusal(files, resolution, actorPreset, actor) {
+function shellResolutionRefusal(files, resolution, actorPreset, actor, callerSessionId = '', rowParentSessionId = '') {
   const reason = typeof resolution?.reason === 'string' ? resolution.reason.trim() : ''
   if (reason === '') {
     return { ok: false, code: 'shell_resolution_reason_required', message: 'shellResolution needs a non-empty reason: what the owner of the area decided about the changed file(s)' }
   }
-  const owner = shellAreaOwner(files)
   const by = typeof resolution?.by === 'string' ? resolution.by.trim().toLowerCase() : ''
+  // THE PARENT SESSION REMOVES A FALSE OR STALE RECORD (REQ-364/365). `root` is not a third
+  // area owner and does not stand in for backend/docs: it is the row's PARENT session (the
+  // orchestrator) saying the record does not describe its child's work, and it needs a reason
+  // like every other resolution. A child, or any session that is not the row's parent, gets the
+  // named refusal; the area-owner rule below is unchanged for the owner path.
+  if (by === 'root') {
+    const caller = typeof callerSessionId === 'string' ? callerSessionId.trim() : ''
+    const parent = typeof rowParentSessionId === 'string' ? rowParentSessionId.trim() : ''
+    if (caller === '' || parent === '' || caller !== parent) {
+      return { ok: false, code: 'shell_resolution_root_required', message: 'shellResolution.by "root" is the row\'s parent session removing a false or stale record; this call comes from ' + (caller === '' ? '(no session)' : caller) + ' while the row\'s parent is ' + (parent === '' ? '(none)' : parent) }
+    }
+    return null
+  }
+  const owner = shellAreaOwner(files)
   if (owner === null || by !== owner) {
     const areas = owner === null ? 'plugins/ is BACKEND and docs/ is DOCS (a mixed record needs each area resolved by its owner)' : owner + ' owns ' + (owner === 'backend' ? 'plugins/' : 'docs/')
     return { ok: false, code: 'shell_resolution_role_required', message: 'shellResolution.by must be the owner of the changed area(s): ' + areas }
@@ -1373,6 +1483,41 @@ function shellViolationRefusal(cwd, row, child) {
 export function shellFilesForTask(cwd, task) {
   const found = shellViolationRefusal(cwd, task, typeof task?.parentSessionId === 'string' ? task.parentSessionId : '')
   return found === null ? [] : found.files
+}
+
+/**
+ * Mark the guard's record RESOLVED, with the reason, once the row it held is closed. The record
+ * itself is not deleted: the ledger keeps what was recorded and who removed it (ROOT for the
+ * parent session's resolution, BACKEND/DOCS for the area owner), so the same decision stays
+ * readable after the row leaves review. Only the named session's record over the files the gate
+ * saw is touched; another row's record is never freed.
+ */
+function resolveShellRecord(cwd, { sessionId, files, by, reason }) {
+  if (typeof sessionId !== 'string' || sessionId === '' || !Array.isArray(files) || files.length === 0) return 0
+  const path = join(cwd, '.dsh', 'proof-guard-violations.json')
+  let records
+  try {
+    records = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return 0
+  }
+  if (!Array.isArray(records)) return 0
+  const at = now()
+  const who = by === 'root' ? 'ROOT' : String(by).toUpperCase()
+  let resolved = 0
+  for (const entry of records) {
+    if (entry === null || typeof entry !== 'object' || entry.sessionId !== sessionId) continue
+    if (entry.resolved !== undefined && entry.resolved !== null) continue
+    const overlap = (Array.isArray(entry.files) ? entry.files : []).filter((file) => files.includes(file))
+    if (overlap.length === 0) continue
+    entry.resolved = { at, by: who, reason: String(reason).slice(0, 500), files: overlap }
+    resolved += 1
+  }
+  if (resolved > 0) {
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, JSON.stringify(records, null, 2) + '\n')
+  }
+  return resolved
 }
 
 /** A role row untouched for this long is a tombstone, not an active specialist. */
@@ -2131,29 +2276,48 @@ function createService(config, logger, hooks = {}) {
    */
   const closeOne = (cwd, board, task, input, incoming) => {
     const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
-    if (!writable(task, chatId, input?.actor, input?.scope)) return { ok: false, code: 'other_chat', chatId: chatOf(task) }
     const from = displayStatus(task.status)
-    if (from === 'cancelled') return { ok: false, code: 'cancelled', task }
     if (from === 'done') return { ok: true, task, interrupted: [], errors: [], note: 'already done' }
+    // THE CORRECTIONS THE CALLER BRINGS: a close may state its own row's class, criteria and
+    // level, and every gate below is measured on the corrected row.
+    const corrected = closeCorrections(task, input, incoming)
+    const row = corrected.row
+    const findings = [...corrected.findings]
+    // EVERY GATE ANSWERS INTO ONE LIST. A missing criterion, a class the diff actually needs and
+    // a run the close lacks are three different fixes; discovering them one call at a time is
+    // what this list removes. The first finding still decides the refusal's code.
+    if (!writable(task, chatId, input?.actor, input?.scope)) {
+      findings.push(closeFinding('other_chat', 'task "' + task.id + '" belongs to another chat', 'pass scope: "workspace" from a root session', { chatId: chatOf(task) }))
+    }
+    if (from === 'cancelled') {
+      findings.push(closeFinding('cancelled', 'task "' + task.id + '" is cancelled and cannot be closed as done', 'open a new task for the work'))
+    }
+    // THE CASE GATE, WHEN THE TEST-CASES ROW IS MOUNTED. It judges the row AS IT WILL BE WRITTEN,
+    // so the criteria supplied with this close are the ones the independent level counts.
+    const gate = typeof hooks.beforeClose === 'function' ? hooks.beforeClose(cwd, task.id, row) : undefined
+    if (gate !== undefined && gate !== null && gate.ok === false) findings.push(caseGateFinding(gate))
     // THE DECLARED CLASS IS RECHECKED AGAINST THE ACTUAL DIFF (ARCH-LANE-1 / B20): a declared
     // class lighter than the classifier's answer would hide a contract/data change behind L0/L1.
-    const declaredClass = CHANGE_CLASSES.includes(task.changeClass) ? task.changeClass : ''
+    const declaredClass = CHANGE_CLASSES.includes(row.changeClass) ? row.changeClass : ''
     if (declaredClass !== '') {
-      const measured = typeof hooks.classifyChange === 'function' ? hooks.classifyChange(task, cwd) : undefined
+      const measured = typeof hooks.classifyChange === 'function' ? hooks.classifyChange(row, cwd) : undefined
       // A MEASUREMENT THAT REFUSES TO GUESS IS A REFUSAL, NOT A CLASS. An empty scope names
       // itself here instead of being turned into a heavier class read off the whole tree.
       if (measured?.refusal !== undefined) {
-        return { ...measured.refusal, declared: declaredClass, actual: measured.class, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [], task }
-      }
-      const actualClass = measured?.class
-      const rank = (value) => CHANGE_CLASSES.indexOf(value)
-      if (CHANGE_CLASSES.includes(actualClass) && rank(actualClass) > rank(declaredClass)) {
-        return { ok: false, code: 'class_mismatch', declared: declaredClass, actual: actualClass, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [], task, message: 'task "' + task.id + '" declared changeClass ' + declaredClass + ' but the actual diff is ' + actualClass + ' (measured by ' + measured.source + '); declare the heavier class before closing' }
+        findings.push({ ...measured.refusal, declared: declaredClass, actual: measured.class, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [], action: 'declare the task scope with task_update scope, then close' })
+      } else {
+        const actualClass = measured?.class
+        const rank = (value) => CHANGE_CLASSES.indexOf(value)
+        if (CHANGE_CLASSES.includes(actualClass) && rank(actualClass) > rank(declaredClass)) {
+          findings.push(closeFinding('class_mismatch', 'task "' + task.id + '" declared changeClass ' + declaredClass + ' but the actual diff is ' + actualClass + ' (measured by ' + measured.source + '); declare the heavier class before closing', 'pass changeClass: "' + actualClass + '" with this close, or record it with task_update changeClass', { declared: declaredClass, actual: actualClass, source: measured.source, baseCommit: measured.baseCommit ?? null, files: measured.files ?? [] }))
+        }
       }
     }
     const next = fillResult(task.result, incoming)
     const refusal = closeRefusal({ status: from, result: next })
-    if (refusal !== null) return { ok: false, code: refusal, task }
+    if (refusal === 'needs_review') findings.push(closeFinding(refusal, 'task "' + task.id + '" is ' + from + '; only a task in review can be accepted', 'move the task to review with task_update status first'))
+    else if (refusal === 'needs_result') findings.push(closeFinding(refusal, 'task "' + task.id + '" has no result summary to accept', 'pass resultSummary with this close'))
+    else if (refusal === 'needs_evidence') findings.push(closeFinding(refusal, 'task "' + task.id + '" has no result evidence to accept', 'pass resultEvidence with this close'))
     // A TASK THAT COVERS A REQUIREMENT CLOSES ONLY WITH A RUN (PR-2). The summary and the
     // evidence list are the closer's word; the requirement's proof is the measured run the
     // Analysis Record admits. The refusal comes before any write, so the row and the trace are
@@ -2162,13 +2326,7 @@ function createService(config, logger, hooks = {}) {
     const requirements = (Array.isArray(task.reqIds) ? task.reqIds : [])
       .filter((id) => typeof id === 'string' && id.trim() !== '')
     if (requirements.length > 0 && runs.length === 0) {
-      return {
-        ok: false,
-        code: 'needs_run',
-        requirements,
-        task,
-        message: 'task "' + task.id + '" covers ' + requirements.join(', ') + ': a close needs the accepted run that proves it - pass resultRuns [{caseId, runId, coveredCriterionIds}] from the case library; a result summary and evidence text are not a run',
-      }
+      findings.push(closeFinding('needs_run', 'task "' + task.id + '" covers ' + requirements.join(', ') + ': a close needs the accepted run that proves it - pass resultRuns [{caseId, runId, coveredCriterionIds}] from the case library; a result summary and evidence text are not a run', 'pass resultRuns with the measured run of each criterion with this close', { requirements }))
     }
     // THE EVIDENCE IS THE RUNS, NOT THE TEXT. The analysis record owns the trace write; the
     // board only carries the references and asks first whether they would be refused, so a
@@ -2179,8 +2337,11 @@ function createService(config, logger, hooks = {}) {
     const implementerPreset = implementerPresetOf(task)
     if (analysis !== undefined && runs.length > 0) {
       const admission = analysis(cwd, { taskId: task.id, runs, implementerPreset, dryRun: true })
-      if (admission !== undefined && admission.ok === false) return { ...admission, task }
+      if (admission !== undefined && admission.ok === false) {
+        findings.push({ ...admission, action: 'pass resultRuns naming a run the Analysis Record admits: its message says what it could not accept' })
+      }
     }
+    if (findings.length > 0) return closeBlocked(findings, task)
     const { interrupted, errors, skipped, gone } = interruptChildren(task, input?.parentSessionId, board)
     if (errors.length > 0) return { ok: false, code: 'interrupt_failed', task, interrupted, errors }
     // WRITE THE TRACE BEFORE THE ROW SAYS DONE. A crash between the two leaves the task open
@@ -2191,6 +2352,9 @@ function createService(config, logger, hooks = {}) {
       evidence = analysis(cwd, { taskId: task.id, runs, implementerPreset })
       if (evidence !== undefined && evidence.ok === false) return { ...evidence, task }
     }
+    // THE CORRECTIONS ARE WRITTEN WITH THE CLOSE, never before it: every refusal above (including
+    // a child that would not stop and a trace the record would not accept) left the row as it was.
+    for (const key of Object.keys(corrected.fields)) task[key] = corrected.fields[key]
     const recorded = JSON.stringify(next) !== JSON.stringify(task.result ?? {})
     task.result = Object.keys(next).length > 0 ? next : undefined
     // THE OWNER'S RESOLUTION IS PART OF THIS ROW'S RECORD (B6-FIX): it names the area owner, the
@@ -2213,7 +2377,10 @@ function createService(config, logger, hooks = {}) {
     // same record the tool returned, and "the child was gone" is the fact that made the close
     // possible without a force flag.
     const settledNote = gone.length > 0 ? `; child ${gone.map((entry) => entry.childId).join(', ')} had disappeared (${gone[0].state})` : ''
-    timeline(task, 'closed', input?.actor === 'human' ? 'human' : 'orchestrator', 'Closed as done' + (recorded ? '; result recorded at acceptance' : '') + settledNote, { sessionIds: interrupted }, timelineLimit)
+    // A CORRECTION THAT CLOSED THE ROW IS ON ITS RECORD: the owner reads what was declared at
+    // the close, not only the fields the row happens to carry afterwards.
+    const correctedNote = Object.keys(corrected.fields).length > 0 ? '; declared at close: ' + Object.keys(corrected.fields).join(', ') : ''
+    timeline(task, 'closed', input?.actor === 'human' ? 'human' : 'orchestrator', 'Closed as done' + (recorded ? '; result recorded at acceptance' : '') + correctedNote + settledNote, { sessionIds: interrupted }, timelineLimit)
     return { ok: true, task, interrupted, errors, skipped, gone, changed: true, resultRecorded: recorded, ...(evidence === undefined ? {} : { evidence }) }
   }
 
@@ -2434,6 +2601,37 @@ function createService(config, logger, hooks = {}) {
     /** The close rule over a task-shaped row, without writing; see `closeRefusal`. */
     closeRefusal: (task) => closeRefusal(task),
     /** One chat's board, or the whole workspace with `all`. */
+    /**
+     * THE CURRENT RUN OF EVERY LINKED CHILD, keyed by session id (OV-4, 2026-12-09).
+     *
+     * The panel used to have no run to show: it drew the TASK's own updatedAt, which says when
+     * the row last changed - the owner read it as "6 hours" of work that had just started. A
+     * child's `startedAt` is written when the session LINKED to this task, so a reused role
+     * session carries the start of THIS run, not the age of the session.
+     *
+     * `working` is a child the runtime reports running now; `waiting` is a child that ended on a
+     * task in review, the owner's «ждёт приёмки». Only those two states are reported: a task
+     * whose child is idle and that is not in review has no run to draw, and the panel falls back
+     * to its updated time.
+     */
+    runs(cwd) {
+      const runs = {}
+      for (const task of readBoard(pathFor(cwd)).tasks) {
+        const live = withLiveChildren(task)
+        const review = displayStatus(task.status) === 'review'
+        for (const child of Array.isArray(live.children) ? live.children : []) {
+          if (child === null || typeof child !== 'object' || typeof child.sessionId !== 'string' || child.sessionId === '') continue
+          const startedAt = typeof child.startedAt === 'string' && child.startedAt !== '' ? child.startedAt : ''
+          if (child.running === true) {
+            runs[child.sessionId] = { state: 'working', task: task.id, ...(startedAt === '' ? {} : { startedAt }) }
+            continue
+          }
+          const endedAt = typeof child.endedAt === 'string' && child.endedAt !== '' ? child.endedAt : ''
+          if (review && endedAt !== '') runs[child.sessionId] = { state: 'waiting', task: task.id, endedAt }
+        }
+      }
+      return { ok: true, runs }
+    },
     list(cwd, options = {}) {
       sweepOnLoad(cwd)
       const chatId = typeof options?.chatId === 'string' ? options.chatId : ''
@@ -3022,7 +3220,11 @@ function createService(config, logger, hooks = {}) {
         const children = Array.isArray(task.children) ? task.children : []
         const existing = children.find((child) => child.sessionId === childId)
         if (existing === undefined) children.push({ sessionId: childId, label, role, status: 'active', startedAt: now(), endedAt: null })
-        else Object.assign(existing, { label, role, status: 'active', endedAt: null })
+        // A LINK IS THE START OF A RUN, AND A ROLE SESSION IS REUSED. Keeping the first link's
+        // `startedAt` on the second link made the row report the age of the session's FIRST run
+        // (the owner read "6 hours" on work that had just begun); the run this row shows starts
+        // now (OV-4, 2026-12-09).
+        else Object.assign(existing, { label, role, status: 'active', startedAt: now(), endedAt: null })
         task.children = children
         task.owner = { kind: 'agent', label, sessionId: childId }
         if (!['done', 'cancelled', 'paused'].includes(displayStatus(task.status))) task.status = 'active'
@@ -3270,11 +3472,14 @@ function createService(config, logger, hooks = {}) {
       const boardSnapshot = readBoard(pathFor(cwd))
       // THE SHELL-AUDIT GATE, hashed: it refuses while the file still carries the content the
       // command left, and stops refusing once the file is back (proof-guard-resolution AC-1).
-      const shell = shellViolationRefusal(cwd, boardSnapshot.tasks.find((entry) => entry.id === id), child)
+      const shellRow = boardSnapshot.tasks.find((entry) => entry.id === id)
+      const shell = shellViolationRefusal(cwd, shellRow, child)
       let shellResolution
       if (shell !== null) {
         if (input?.shellResolution !== undefined && input.shellResolution !== null) {
-          const problem = shellResolutionRefusal(shell.files, input.shellResolution, input.actorPreset, input.actor)
+          const callerSessionId = typeof input?.parentSessionId === 'string' ? input.parentSessionId : ''
+          const rowParentSessionId = typeof shellRow?.parentSessionId === 'string' ? shellRow.parentSessionId : ''
+          const problem = shellResolutionRefusal(shell.files, input.shellResolution, input.actorPreset, input.actor, callerSessionId, rowParentSessionId)
           if (problem !== null) return problem
           shellResolution = { reason: String(input.shellResolution.reason).trim(), by: String(input.shellResolution.by).trim().toLowerCase(), files: shell.files, at: now() }
         } else {
@@ -3330,8 +3535,8 @@ function createService(config, logger, hooks = {}) {
         const refusal = closeRowRefusal(cwd, boardPath, journalRow, frameOwnsRow)
         if (refusal !== null) return { ok: false, code: 'TASK_JOURNAL_MISMATCH', message: refusal }
       }
-      const gate = typeof hooks.beforeClose === 'function' ? hooks.beforeClose(cwd, id) : undefined
-      if (gate !== undefined && gate !== null && gate.ok === false) return gate
+      // THE CASE GATE IS closeOne's, NOT THIS DOOR'S: it is one of several findings the close
+      // returns together, and a gate answered here would hide the class and the run behind it.
       const closed = mutate(cwd, (board) => {
         const task = board.tasks.find((entry) => entry.id === id)
         if (task === undefined) return { value: { ok: false, code: 'not_found' } }
@@ -3361,6 +3566,15 @@ function createService(config, logger, hooks = {}) {
         }
       })
       if (closed?.ok === true) {
+        // THE RECORD IS REMOVED WITH THE ROW, NOT BEFORE IT. A refused close leaves the guard
+        // record open; only the accepted close marks it resolved, with the reason the caller gave.
+        // ONLY `root` REMOVES THE RECORD. The area owner's resolution signs off THIS row and
+        // leaves the record for the row's other rows (the existing row-scoped rule); the parent
+        // session is the one saying the record itself is false or stale, so it is the one that
+        // marks it resolved, with its reason, and the other rows of that session stop refusing.
+        if (shellResolution !== undefined && shell !== null && shellResolution.by === 'root') {
+          resolveShellRecord(cwd, { sessionId: shell.entry.sessionId, files: shell.files, by: shellResolution.by, reason: shellResolution.reason })
+        }
         mirrorTasks(cwd, [closed.task])
       }
       return closed
@@ -3454,6 +3668,9 @@ function createService(config, logger, hooks = {}) {
       if (ids.length === 0) return { ok: false, code: 'invalid', message: 'pass id or ids' }
       if (ids.length > MAX_BATCH) return { ok: false, code: 'batch_too_large', max: MAX_BATCH }
       const perTask = perTaskResults(input)
+      // The guard records to mark resolved AFTER the accepted rows are written: a refused row
+      // must not lose its record, and the record write must not run inside the board lock.
+      const shellResolutions = []
       const batch = mutate(cwd, (board) => {
         const items = []
         let changed = false
@@ -3469,20 +3686,31 @@ function createService(config, logger, hooks = {}) {
           // THE SHELL-AUDIT GATE IS NOT close()'s ALONE: this batch closes through closeOne inside
           // one frame, so a surviving product edit must refuse here too.
           const shell = shellViolationRefusal(cwd, task, typeof input?.parentSessionId === 'string' ? input.parentSessionId : '')
+          let rowShellResolution
           if (shell !== null) {
-            items.push({ id, ok: false, code: 'product_shell_violation', files: shell.files, message: `the shell driven by session ${shell.entry.sessionId} left product file(s) that this role may not edit (${shell.files.slice(0, 5).join(', ')}) and the content is still there` })
-            continue
+            if (input?.shellResolution !== undefined && input.shellResolution !== null) {
+              const callerSessionId = typeof input?.parentSessionId === 'string' ? input.parentSessionId : ''
+              const rowParentSessionId = typeof task?.parentSessionId === 'string' ? task.parentSessionId : ''
+              const problem = shellResolutionRefusal(shell.files, input.shellResolution, input.actorPreset, input.actor, callerSessionId, rowParentSessionId)
+              if (problem !== null) {
+                items.push({ id, ok: false, code: problem.code, message: problem.message, files: shell.files })
+                continue
+              }
+              rowShellResolution = { reason: String(input.shellResolution.reason).trim(), by: String(input.shellResolution.by).trim().toLowerCase(), files: shell.files, at: now() }
+            } else {
+              items.push({ id, ok: false, code: 'product_shell_violation', files: shell.files, message: `the shell driven by session ${shell.entry.sessionId} left product file(s) that this role may not edit (${shell.files.slice(0, 5).join(', ')}) and the content is still there` })
+              continue
+            }
           }
-          const gate = typeof hooks.beforeClose === 'function' ? hooks.beforeClose(cwd, id) : undefined
-          if (gate !== undefined && gate !== null && gate.ok === false) {
-            items.push({ id, ok: false, code: gate.code ?? 'cases_not_green', message: gate.message, ...(Array.isArray(gate.blockers) ? { blockers: gate.blockers } : {}) })
-            continue
-          }
-          const outcome = closeOne(cwd, board, task, input, perTask.has(id) ? perTask.get(id) : input?.result)
+          // THE CASE GATE IS closeOne's HERE TOO: the row's gate is one finding among the class,
+          // the run and the result, and all of them come back in the row's own answer.
+          const outcome = closeOne(cwd, board, task, rowShellResolution === undefined ? input : { ...input, shellResolution: rowShellResolution }, perTask.has(id) ? perTask.get(id) : input?.result)
           if (outcome.ok === false) {
-            items.push({ id, ok: false, code: outcome.code, status: outcome.task?.status, revision: outcome.task?.revision, interrupted: outcome.interrupted, errors: outcome.errors })
+            const { task: refused, ...refusal } = outcome
+            items.push({ id, ...refusal, status: refused?.status, revision: refused?.revision })
             continue
           }
+          if (rowShellResolution !== undefined && rowShellResolution.by === 'root' && shell !== null) shellResolutions.push({ sessionId: shell.entry.sessionId, files: shell.files, by: rowShellResolution.by, reason: rowShellResolution.reason })
           if (outcome.changed === true) changed = true
           items.push({
             id,
@@ -3498,6 +3726,7 @@ function createService(config, logger, hooks = {}) {
         const failed = items.filter((entry) => entry.ok === false).length
         return { changed, value: { ok: failed === 0, requested: ids.length, closed: items.length - failed, failed, results: items } }
       })
+      for (const record of shellResolutions) resolveShellRecord(cwd, record)
       if (batch?.ok === true) mirrorByIds(cwd, batch.results.filter((entry) => entry.ok === true).map((entry) => entry.id))
       return batch
     },
@@ -3754,6 +3983,9 @@ function createService(config, logger, hooks = {}) {
         return { ok: true, task }
       }
       if (kind === 'list') return { ok: true, tasks: this.list(cwd, { chatId, all: op.all === true }) }
+      // The panel's run column: one small read of the children that are working or waiting,
+      // instead of the whole board list on every open (OV-4).
+      if (kind === 'runs') return this.runs(cwd)
       if (kind === 'agents') return { ok: true, agents: this.agents(cwd) }
       // Board-level, so it takes no revision: it acts only on rows whose own children are all
       // settled, and it is idempotent (a reconciled row is no longer `active`).
@@ -4291,7 +4523,7 @@ export function apply(ctx, config = {}) {
      * library guess from the closing session. A row with a role and no recorded preset leaves it
      * unknown, and the case gate then refuses: an unknown implementer is not an independent one.
      */
-    beforeClose(cwd, id) {
+    beforeClose(cwd, id, closing) {
       let cases
       try {
         cases = ctx.get('cases')
@@ -4305,7 +4537,10 @@ export function apply(ctx, config = {}) {
       let verification = ''
       let criteria = []
       try {
-        const task = service.get(cwd, id)
+        // THE ROW AS IT WILL BE WRITTEN, when the caller hands it over: a close may carry its own
+        // corrections (criteria, level), and the gate must count the corrected row, not the one
+        // still on disk.
+        const task = closing !== undefined && closing !== null ? closing : service.get(cwd, id)
         // A task that does not exist is not this gate's refusal to make: the close reports
         // `not_found` itself, with the board as the evidence.
         if (task === undefined || task === null) return undefined
@@ -4779,7 +5014,7 @@ export function apply(ctx, config = {}) {
 
   ctx.tools.register(defineTool({
     name: 'task_close',
-    description: 'Close one task or a batch (ids) as done. The result can arrive in the same call: resultSummary and at least one resultEvidence fill only fields that are missing, so a summary already recorded is never rewritten. A task that is not in review is refused (needs_review); a close with no summary or evidence is refused (needs_result/needs_evidence); a batch returns per-task results and never claims a whole-batch success when one row was refused.',
+    description: 'Close one task or a batch (ids) as done. The result can arrive in the same call: resultSummary and at least one resultEvidence fill only fields that are missing, so a summary already recorded is never rewritten. The corrections can arrive too: changeClass, criteria and a verification level are recorded with the close, so a wrong class or a missing criteria list is one call instead of task_update plus a second close. EVERY blocker comes back in one refusal: findings lists the criteria, the class the diff needs, the case and the run, each with the action that clears it, and the first one keeps its own code. A task that is not in review is refused (needs_review); a close with no summary or evidence is refused (needs_result/needs_evidence); a batch returns per-task results and never claims a whole-batch success when one row was refused.',
     parameters: {
       id: { type: 'string', description: 'Task id for a single close.' },
       ids: { type: 'array', items: { type: 'string' }, description: 'Task ids for a batch close: one ledger write, per-task results, partial by design.' },
@@ -4827,17 +5062,23 @@ export function apply(ctx, config = {}) {
                 },
               },
             },
+            changeClass: { type: 'string', enum: CHANGE_CLASSES, description: 'The declared change class recorded for THIS row with the close; a class still lighter than the row\'s measured diff is refused in the same answer.' },
+            criteria: { type: 'array', items: { type: 'object', properties: { id: { type: 'string', description: 'Stable id, for example AC-1 or REQ-12-C01.' }, text: { type: 'string', description: 'One checkable sentence.' } }, additionalProperties: false }, description: 'Acceptance criteria recorded with this close (the fix for CRITERIA_REQUIRED): an independent close counts these criteria in the same call. A bare string gets AC-n.' },
+            verification: { type: 'string', enum: VERIFICATION_LEVELS, description: 'The verification level recorded for THIS row with the close. It may be raised, never lowered: the level decides whether a case is owed.' },
           },
         },
       },
+      changeClass: { type: 'string', enum: CHANGE_CLASSES, description: 'The declared change class recorded with this close when the actual diff is heavier; the class gate is measured again on the corrected row, and a class still lighter than the diff is refused.' },
+      criteria: { type: 'array', items: { type: 'object', properties: { id: { type: 'string', description: 'Stable id, for example AC-1 or REQ-12-C01.' }, text: { type: 'string', description: 'One checkable sentence.' } }, additionalProperties: false }, description: 'Acceptance criteria recorded with this close (the fix for CRITERIA_REQUIRED): an independent close counts these criteria in the same call. A bare string gets AC-n.' },
+      verification: { type: 'string', enum: VERIFICATION_LEVELS, description: 'The verification level recorded with this close. It may be raised, never lowered: a close that lowered it would drop the check the row is accepted against.' },
       scope: { type: 'string', enum: ['workspace'], description: "'workspace' lets a ROOT agent close a task another chat created (the ledger is one per workspace). Refused for child sessions." },
       shellResolution: {
         type: 'object',
         additionalProperties: false,
-        description: 'The owner of the changed area resolving a product_shell_violation on THIS row: {reason, by}. by is backend for plugins/ and docs for docs/; the session preset must match. Without it the shell gate refuses as before.',
+        description: 'The owner of the changed area resolving a product_shell_violation on THIS row: {reason, by}. by is backend for plugins/ and docs for docs/, and the session preset must match. by "root" is the row\'s PARENT session (the orchestrator) removing a false or stale guard record: the call must come from that parent session, the area rule is not replaced, and the reason is required. Without it the shell gate refuses as before.',
         properties: {
-          reason: { type: 'string', description: 'What the area owner decided about the changed file(s); required and non-empty.' },
-          by: { type: 'string', enum: ['backend', 'docs'], description: 'The owner of the area: backend (plugins/) or docs (docs/).' },
+          reason: { type: 'string', description: 'What the area owner (or the parent session, for by "root") decided about the changed file(s); required and non-empty.' },
+          by: { type: 'string', enum: ['backend', 'docs', 'root'], description: 'backend (plugins/), docs (docs/), or root: the row\'s parent session removing a false or stale guard record.' },
         },
       },
     },
@@ -4857,6 +5098,9 @@ export function apply(ctx, config = {}) {
         ...(widened.scope === undefined ? {} : { scope: widened.scope }),
         ...(Object.keys(result).length === 0 ? {} : { result }),
         ...(Array.isArray(args.results) ? { results: args.results } : {}),
+        ...(args.changeClass === undefined ? {} : { changeClass: args.changeClass }),
+        ...(args.criteria === undefined ? {} : { criteria: args.criteria }),
+        ...(args.verification === undefined ? {} : { verification: args.verification }),
         ...(args.shellResolution === undefined ? {} : { shellResolution: args.shellResolution }),
         actorPreset: executorPreset(ctx, exec.agent),
       }

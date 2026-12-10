@@ -1,0 +1,831 @@
+{
+  "schemaVersion": 1,
+  "id": "mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem",
+  "title": "MC-4: принятие прогона и закрытие требования решением",
+  "requirement": "Владелец принимает требование из карточки: принять измеренный прогон или закрыть решением с причиной.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; форма Accept/Close не проверена совместно с реальным обработчиком. Панельные тесты 67/67 зелёные, но карточка через службу не прогнана.",
+  "human": {
+    "what": "Принятие прогона и закрытие требования решением в карточке.",
+    "why": "Доказательство и причина должны быть записаны.",
+    "status": "Прогон 10 из 10 на настоящих службах.",
+    "fromYou": "Я хочу принять прогон или закрыть требование решением с причиной."
+  },
+  "steps": [
+    "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+    "Открыть карточку требования; проверить список прогонов и Accept run.",
+    "Принять измеренный прогон; проверить доказательство и статус proven.",
+    "Закрыть требование решением deferred/rejected с причиной и цитатой; проверить группу, причину и журнал.",
+    "Проверить отказ чужому или недопущенному прогону."
+  ],
+  "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis: Accept run через upsert с proofRuns; deferred с датой и причиной; rejected; после решения requirement.remove; layout 246→246, окно не блокируется.",
+  "tags": [
+    "mc-4",
+    "panel",
+    "analysis",
+    "blocked"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis/",
+      "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+    },
+    {
+      "path": "plugins/project-state-panel/",
+      "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+    }
+  ],
+  "linkedTaskId": "task-mxg9z1dr-5328s1",
+  "reqId": "MC-4",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+  "purpose": "acceptance",
+  "revision": 11,
+  "createdAt": "2026-12-09T15:30:09.356Z",
+  "updatedAt": "2026-12-09T16:45:36.900Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-09T15:30:09.356Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-4: принятие прогона и закрытие требования решением",
+        "requirement": "Владелец принимает требование из карточки: принять измеренный прогон или закрыть решением с причиной.",
+        "expected": "В карточке есть Accept run со списком прогонов; принятый прогон пишет доказательство и требование становится proven. Без принятого прогона можно закрыть решением deferred/rejected с причиной; причина видна, строка уходит из «Осталось». Решение пишется в журнал с цитатой; чужой/недопущенный прогон не принимается. Все три критерия MC-4 наблюдаются.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Открыть карточку требования; проверить список прогонов и Accept run.",
+          "Принять измеренный прогон; проверить доказательство и статус proven.",
+          "Закрыть требование решением deferred/rejected с причиной и цитатой; проверить группу, причину и журнал.",
+          "Проверить отказ чужому или недопущенному прогону."
+        ],
+        "automated": false,
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; форма Accept/Close не проверена совместно с реальным обработчиком. Панельные тесты 67/67 зелёные, но карточка через службу не прогнана.",
+        "status": "unverified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z830-m8yk6y"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-09T16:18:03.182Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-09T16:22:32.871Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-09T16:22:32.871Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-4: принятие прогона и закрытие требования решением",
+        "requirement": "Владелец принимает требование из карточки: принять измеренный прогон или закрыть решением с причиной.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis: Accept run через upsert с proofRuns; deferred с датой и причиной; rejected; после решения requirement.remove; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Открыть карточку требования; проверить список прогонов и Accept run.",
+          "Принять измеренный прогон; проверить доказательство и статус proven.",
+          "Закрыть требование решением deferred/rejected с причиной и цитатой; проверить группу, причину и журнал.",
+          "Проверить отказ чужому или недопущенному прогону."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; форма Accept/Close не проверена совместно с реальным обработчиком. Панельные тесты 67/67 зелёные, но карточка через службу не прогнана.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z830-m8yk6y"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-09T16:28:59.008Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-09T16:28:59.008Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-4: принятие прогона и закрытие требования решением",
+        "requirement": "Владелец принимает требование из карточки: принять измеренный прогон или закрыть решением с причиной.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis: Accept run через upsert с proofRuns; deferred с датой и причиной; rejected; после решения requirement.remove; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Открыть карточку требования; проверить список прогонов и Accept run.",
+          "Принять измеренный прогон; проверить доказательство и статус proven.",
+          "Закрыть требование решением deferred/rejected с причиной и цитатой; проверить группу, причину и журнал.",
+          "Проверить отказ чужому или недопущенному прогону."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; форма Accept/Close не проверена совместно с реальным обработчиком. Панельные тесты 67/67 зелёные, но карточка через службу не прогнана.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxgbmofc-z3e56l"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-09T16:36:45.212Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-09T16:41:37.892Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-09T16:41:37.892Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "MC-4: принятие прогона и закрытие требования решением",
+        "requirement": "Владелец принимает требование из карточки: принять измеренный прогон или закрыть решением с причиной.",
+        "expected": "Драйвер mc-real.mjs: 10 из 10, exit 0. Реальные /analysis: Accept run через upsert с proofRuns; deferred с датой и причиной; rejected; после решения requirement.remove; layout 246→246, окно не блокируется.",
+        "steps": [
+          "Поднять стенд с настоящими /analysis и /test-cases и текущим client.js.",
+          "Открыть карточку требования; проверить список прогонов и Accept run.",
+          "Принять измеренный прогон; проверить доказательство и статус proven.",
+          "Закрыть требование решением deferred/rejected с причиной и цитатой; проверить группу, причину и журнал.",
+          "Проверить отказ чужому или недопущенному прогону."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/drivers/mc-real.mjs",
+        "runCommand": "node docs/cases/drivers/mc-real.mjs",
+        "reason": "Нет прогона через настоящие /analysis: /tmp/ux-close/manual.mjs использует мок service, падает `afterDelete is not defined`; форма Accept/Close не проверена совместно с реальным обработчиком. Панельные тесты 67/67 зелёные, но карточка через службу не прогнана.",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all 10 checks pass",
+            "metric": "pass",
+            "op": ">=",
+            "threshold": 10
+          },
+          {
+            "name": "no check fails",
+            "metric": "fail",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxg9z1dr-5328s1"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-09T16:45:36.900Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "testPath": "docs/cases/drivers/mc-real.mjs",
+  "runCommand": "node docs/cases/drivers/mc-real.mjs",
+  "checks": [
+    {
+      "name": "all 10 checks pass",
+      "metric": "pass",
+      "op": ">=",
+      "threshold": 10
+    },
+    {
+      "name": "no check fails",
+      "metric": "fail",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+  "lastVerified": {
+    "at": "2026-12-09T16:45:36.900Z",
+    "command": "node docs/cases/drivers/mc-real.mjs",
+    "exitCode": 0,
+    "runId": "mxgczcnq-hvonu-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg9z1dr-5328s1"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "mxgc075k-jlkiu-1",
+      "at": "2026-12-09T16:18:03.175Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z830-m8yk6y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 32410,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "133be1eb53c4cdb969caaa617825fa57ab2fcd17f57b892fb9fcd9c517399554"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "c375dac66ca0b5dfe7a90673d9485787398c75416fdb3e8ea22e5ed66194057e"
+        }
+      ],
+      "cwd": "/tmp/old-mc",
+      "cwdRelative": "../../../tmp/old-mc",
+      "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc075k-jlkiu-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc075k-jlkiu-1/stderr.log",
+      "summary": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc075k-jlkiu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"pass\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"fail\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxgc5of7-89xyp-1",
+      "at": "2026-12-09T16:22:32.830Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z830-m8yk6y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46412,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/stderr.log",
+      "summary": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgc5of7-89xyp-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcdy92-7we52-1",
+      "at": "2026-12-09T16:28:58.996Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxgbmofc-z3e56l"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46584,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/stderr.log",
+      "summary": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcdy92-7we52-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcnxhr-2uven-1",
+      "at": "2026-12-09T16:36:44.940Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46935,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/stderr.log",
+      "summary": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcnxhr-2uven-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgcu7rr-tujci-1",
+      "at": "2026-12-09T16:41:37.881Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46614,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/stderr.log",
+      "summary": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgcu7rr-tujci-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    },
+    {
+      "runId": "mxgczcnq-hvonu-1",
+      "at": "2026-12-09T16:45:36.891Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+        "taskId": "task-mxg9z1dr-5328s1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46033,
+      "commandSha256": "8b0863bb833885fa664de25d08cdcb5b46b51c3f772a2b2fa36bd1812fc22728",
+      "testHash": "01ecb43cc1881dfa72763ddc1b10b026bf496f455169f585d2e39971fe715670",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis/",
+          "sha256": "2ca0e42fa36cb7617364389c2fd5b4aa399d865aa50157b125d3162858a0b7c8"
+        },
+        {
+          "path": "plugins/project-state-panel/",
+          "sha256": "083fd9af96b440a6557242abe900b066008c288a1ee2884ff047fc59816f5e36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "becec108255d2b753e882b540624c0a9b6f94a70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/stdout.log",
+      "stderr": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/stderr.log",
+      "summary": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "checks": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all 10 checks pass",
+          "metric": "pass",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "no check fails",
+          "metric": "fail",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": [
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/manual.json",
+          "sha256": "51bf9a138b4b2339bf1a7f29fcd6255bd64fe7ed5396be975402a80f3f3a13e9",
+          "bytes": 15350
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/mc1-created.png",
+          "sha256": "8fccc34b3ae1aa3922bc91be7319a3d0d8be0fdd30ee6cc45a469972115f03ed",
+          "bytes": 107775
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/mc2-case.png",
+          "sha256": "23a6fcefb1179202ff6763064de0fc8d773c62750133945cefdc22fd5f41f4ad",
+          "bytes": 147569
+        },
+        {
+          "path": "docs/cases/runs/mc-4-prinyatie-progona-i-zakrytie-trebovaniya-resheniem/mxgczcnq-hvonu-1/mc4-card.png",
+          "sha256": "c00907083a989808ff8196b8d53219be3a61b6cdf716d0ce00a9c6b47e221311",
+          "bytes": 153666
+        }
+      ]
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-09T16:18:03.182Z",
+    "runId": "mxgc075k-jlkiu-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/drivers/mc-real.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/old-mc",
+    "head": "250fa247af8aa0bf5a184a8f4508026b1c3ecb51",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "7286389e-d801-4adb-9ec9-d73b63de6db6",
+      "taskId": "task-mxg9z830-m8yk6y"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "criterionId": "AC-1",
+  "realism": "Жалоба владельца: он хочет принять прогон или закрыть требование решением с причиной; путь владельца — карточка требования и запись доказательства.",
+  "realismReviewedBy": "human",
+  "realismReviewedAt": "2026-12-09T16:07:00Z",
+  "failsWhen": "Решение или принятие прогона не доходит до /analysis, и запись требования не меняется.",
+  "trigger": "Владелец принимает прогон и закрывает требование решением в карточке.",
+  "oracle": "CASE_SUMMARY 10 проверок и журнал настоящего /analysis: upsert proofRuns, decision deferred/rejected, requirement.remove."
+}
