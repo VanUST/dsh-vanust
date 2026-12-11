@@ -768,9 +768,21 @@ function keepModelConfigRow(patchPath, saved) {
   return true
 }
 
-/** Plugin package names currently recorded as dependencies of the profile. */
-function installedPluginNames(profileJson) {
-  return Object.keys(profileJson?.dependencies ?? {})
+/** Normalise a dependency spec for comparison: drop `file:`, unify separators and case. */
+function profileSpecPath(value) {
+  return String(value ?? '').replace(/^file:/, '').replace(/\\/g, '/').toLowerCase()
+}
+
+/**
+ * Package names the profile installed FROM THE KIT's tarballs: a `file:` dependency that
+ * points under <kit>/plugins. Only these are the kit's to remove and re-add; a dependency
+ * from a registry (a market plugin such as dshmarket) or a user's own local path is not,
+ * and removing it here uninstalled the plugin on the next launch (measured 2026-12-11).
+ */
+export function installedKitNames(profileJson, kit) {
+  const prefix = profileSpecPath(join(kit, 'plugins')) + '/'
+  const dependencies = profileJson?.dependencies ?? {}
+  return Object.keys(dependencies).filter((name) => profileSpecPath(dependencies[name]).startsWith(prefix))
 }
 
 /**
@@ -785,12 +797,12 @@ function installedPluginNames(profileJson) {
  * bytes against the tarball, because this is exactly the kind of failure that
  * passes quietly.
  */
-function installPlugins({ items, home, profile }) {
+function installPlugins({ items, home, profile, kit }) {
   if (items.length === 0) return { installed: [], skipped: true }
   const profileDir = join(home, 'profiles', profile)
   mkdirSync(profileDir, { recursive: true })
   const pnpm = ['pnpm@11.7.0']
-  const stale = installedPluginNames(readJson(join(profileDir, 'package.json')))
+  const stale = installedKitNames(readJson(join(profileDir, 'package.json')), kit)
   const lockfile = join(profileDir, 'pnpm-lock.yaml')
 
   if (stale.length > 0) runToolVisible('corepack', [...pnpm, 'remove', ...stale], { cwd: profileDir })
@@ -1647,13 +1659,16 @@ async function main(argv) {
   }
   // A plugin renamed inside a tarball leaves its old package behind; install
   // every kit tarball whenever the installed set does not match the kit set.
-  const installedNames = new Set(installedPluginNames(readJson(join(home, 'profiles', opts.profile, 'package.json'))))
+  const installedKit = new Set(installedKitNames(readJson(join(home, 'profiles', opts.profile, 'package.json')), kit))
   const kitNames = new Set(items.plugins.map((p) => p.package).filter(Boolean))
-  const setMismatch = [...kitNames].some((n) => !installedNames.has(n)) || [...installedNames].some((n) => !kitNames.has(n))
+  // Comparing only KIT-OWNED dependencies: a registry plugin (dshmarket) or a local path
+  // the user installed is not a mismatch, and treating it as one re-ran the removable
+  // install on every launch.
+  const setMismatch = [...kitNames].some((n) => !installedKit.has(n)) || [...installedKit].some((n) => !kitNames.has(n))
   const toInstall = setMismatch || stalePkgs.size > 0 ? items.plugins : []
 
   if (toInstall.length) {
-    const result = installPlugins({ items: toInstall, home, profile: opts.profile })
+    const result = installPlugins({ items: toInstall, home, profile: opts.profile, kit })
     applied.push('install-plugins')
     log('plugins.installed', { items: result.installed, ok: result.ok })
     if (!result.ok) throw new Error('plugin install failed; see pnpm output above')

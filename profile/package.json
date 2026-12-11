@@ -2,7 +2,7 @@
   "name": "dsh-profile-web",
   "private": true,
   "dependencies": {
-    "dshmarket": "^1.87.1",
+    "dshmarket": "1.87.1",
     "dsh-web-mobile": "3.3.6"
   },
   "dsh": {
