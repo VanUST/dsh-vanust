@@ -217,7 +217,9 @@ $binDir = Join-Path $DSH_HOME 'bin'
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 $wrapperSource = Join-Path $KIT_DIR 'scripts\dsh-wrapper.ps1'
 $wrapperDestination = Join-Path $binDir 'dsh.ps1'
-$wrapperText = [IO.File]::ReadAllText($wrapperSource).Replace('@KIT_DIR@', $KIT_DIR)
+# The wrapper also carries the pnpm pin: the profile's node_modules is built by this major,
+# and 'dsh plugin ... add' must run the same one whatever pnpm the machine has on PATH.
+$wrapperText = [IO.File]::ReadAllText($wrapperSource).Replace('@KIT_DIR@', $KIT_DIR).Replace('@PNPM_VERSION@', $PNPM_VERSION)
 [IO.File]::WriteAllText($wrapperDestination, $wrapperText, (New-Object System.Text.UTF8Encoding($true)))
 Write-Host "   wrapper: $wrapperDestination (checks the kit before every dsh launch)"
 $pathEntries = @($env:PATH -split ';')

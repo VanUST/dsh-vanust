@@ -365,4 +365,20 @@ if [ -f "$SESSION_WATCH" ] && [ "${DSH_KIT_WATCH:-1}" != "0" ]; then
   ( nohup "$NODE" "$SESSION_WATCH" --home "$HOME_DIR" --backup "$VAULT" >>"$LOG" 2>&1 & ) || true
 fi
 
+# pnpm VERSION FOR THE PROFILE'S NODE_MODULES. The profile is built with the pinned
+# pnpm major (install.ps1/install.sh); the machine's default pnpm may be a different
+# major, and `dsh plugin ... add` runs whatever `pnpm` PATH resolves. Another major
+# refuses the store (pnpm appends its own store-version segment under the store
+# directory), so the pinned version is put in front of PATH for this process and its
+# children only: every other project keeps its own pnpm.
+PNPM_PIN='@PNPM_VERSION@'
+if [ -n "$PNPM_PIN" ] && [ "$PNPM_PIN" != "@PNPM_VERSION@" ] && command -v corepack >/dev/null 2>&1; then
+  PNPM_SHIM_DIR="$HOME_DIR/bin/pnpm-$PNPM_PIN"
+  mkdir -p "$PNPM_SHIM_DIR"
+  printf '#!/bin/sh\nexec corepack pnpm@%s "$@"\n' "$PNPM_PIN" >"$PNPM_SHIM_DIR/pnpm"
+  chmod +x "$PNPM_SHIM_DIR/pnpm"
+  PATH="$PNPM_SHIM_DIR:$PATH"
+  export PATH
+fi
+
 exec "$NODE" "$ENTRY" "$@"

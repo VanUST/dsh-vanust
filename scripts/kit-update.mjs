@@ -409,7 +409,7 @@ export function installLauncher(home, kit) {
   if (!existsSync(source)) return null
   const destination = join(home, 'bin', windows ? 'dsh.ps1' : 'dsh')
   mkdirSync(dirname(destination), { recursive: true })
-  const text = readFileSync(source, 'utf8').replaceAll('@KIT_DIR@', kit)
+  const text = readFileSync(source, 'utf8').replaceAll('@KIT_DIR@', kit).replaceAll('@PNPM_VERSION@', pinnedPnpm(kit) ?? '')
   writeFileSync(destination, windows ? '\uFEFF' + text : text)
   if (!windows) chmodSync(destination, 0o755)
   if (windows) {
@@ -1061,6 +1061,14 @@ async function convergeHarness({ want, enabled, server, machine = [] }) {
   log('harness.installing', { want, have: have ?? 'absent' })
   const ok = runToolVisible('npm', ['install', '-g', '--no-audit', '--no-fund', `@deepseek-ai/dsh@${want}`])
   return { action: ok ? 'installed' : 'failed', have, want }
+}
+
+/** Read the pnpm pin the kit's installer carries (single source of truth). */
+function pinnedPnpm(kit) {
+  const path = join(kit, 'install.ps1')
+  if (!existsSync(path)) return null
+  const match = readFileSync(path, 'utf8').match(/PNPM_VERSION\s*=\s*'([^']+)'/)
+  return match ? match[1] : null
 }
 
 /** Read the harness pin the kit's installers carry (single source of truth). */

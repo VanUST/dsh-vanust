@@ -420,20 +420,45 @@ if ($isWeb) {
   }
 }
 
-# The phone needs the one-time token line the server prints at boot. The wrapper is the
-# launcher the human actually types, so it writes the URL here; start.ps1 does the same for the
-# explicit script path. An empty file means no token, never a stale one.
+# pnpm VERSION FOR THE PROFILE'S NODE_MODULES. The profile is built with the pinned
+# pnpm major (install.ps1); the machine's default pnpm may be a different major, and
+# `dsh plugin ... add` runs whatever `pnpm` PATH resolves. Another major refuses the
+# store (pnpm appends its own store-version segment under the store directory), so the
+# pinned version is put in front of PATH for this process and its children only: every
+# other project keeps its own pnpm.
+$pnpmPin = '@PNPM_VERSION@'
+if ($pnpmPin -match '^\d+\.\d+\.\d+$') {
+  $shimDir = Join-Path (Join-Path $dshHome 'bin') ('pnpm-' + $pnpmPin)
+  $shimFile = Join-Path $shimDir 'pnpm.cmd'
+  $shimBody = '@echo off' + "`r`n" + 'corepack pnpm@' + $pnpmPin + ' %*' + "`r`n"
+  $shimCurrent = if (Test-Path $shimFile) { [IO.File]::ReadAllText($shimFile) } else { '' }
+  if ($shimCurrent -ne $shimBody) {
+    New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+    [IO.File]::WriteAllText($shimFile, $shimBody)
+  }
+  $env:PATH = $shimDir + ';' + $env:PATH
+}
+
+# The URL file is the running server's output, and the server's stderr log is held open by
+# that server: both belong to the 'web' launch. A command such as 'dsh plugin ... add' must
+# not clear the token file, and must not fail because PowerShell cannot open the log a live
+# server already holds (measured 2026-12-11 20:52) - its own stderr goes to the terminal.
+$previousAction = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+if ($isWeb) {
 $urlFile = Join-Path $dshHome 'web-url.txt'
 Set-Content -LiteralPath $urlFile -Value '' -Encoding ascii
 # stderr from the server and its MCP children is data, not a terminating error: with
 # ErrorActionPreference=Stop and 2>&1 the first log line aborted the wrapper and killed the
 # harness (measured 2026-12-06 20:49). Keep the error action permissive and read stdout only.
-$previousAction = $ErrorActionPreference
-$ErrorActionPreference = 'Continue'
 & node $entry @args 2>> (Join-Path $dshHome 'server-stderr.log') | ForEach-Object {
   $line = [string]$_
   Write-Host $line
   if ($line -match '^dsh web: (http\S+)') { Set-Content -LiteralPath $urlFile -Value $matches[1] -NoNewline -Encoding ascii }
+}
+} else {
+  # A command, not the server: its output belongs to the terminal that asked for it.
+  & node $entry @args
 }
 $code = $LASTEXITCODE
 $ErrorActionPreference = $previousAction
