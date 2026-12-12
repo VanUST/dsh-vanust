@@ -786,6 +786,33 @@ export function installedKitNames(profileJson, kit) {
 }
 
 /**
+ * Put the kit-owned dependencies the machine had back into the profile manifest the kit
+ * copy just overwrote. The kit's profile/package.json carries no plugin tarballs (they are
+ * added at install), so a plain copy made every convergence look like a plugin-set mismatch,
+ * reinstalled all tarballs - and with them a registry plugin's platform binaries - on every
+ * boot. A failed download then left the manifest without the tarballs at all (measured
+ * 2026-12-12). Only `file:` dependencies under <kit>/plugins are restored.
+ * @returns true when the written manifest had to change.
+ */
+export function mergeInstalledKitDeps(profileDir, kit, before) {
+  const path = join(profileDir, 'package.json')
+  const after = readJson(path)
+  if (after === null || typeof after !== 'object') return false
+  const beforeDeps = before?.dependencies ?? {}
+  const dependencies = { ...(after.dependencies ?? {}) }
+  let changed = false
+  for (const name of installedKitNames(before, kit)) {
+    if (typeof beforeDeps[name] === 'string' && dependencies[name] === undefined) {
+      dependencies[name] = beforeDeps[name]
+      changed = true
+    }
+  }
+  if (!changed) return false
+  writeFileSync(path, JSON.stringify({ ...after, dependencies }, null, 2) + '\n')
+  return true
+}
+
+/**
  * Install the kit's plugin tarballs into the profile with the pinned pnpm.
  *
  * Why the explicit `remove`, lockfile drop and `store prune`: pnpm keys a
@@ -1583,7 +1610,9 @@ async function main(argv) {
   // The machine's own connection row, read before the kit copy overwrites the file: the kit
   // profile carries no tailnet name, so this row is the only record of the machine's settings.
   const machineConnectionRow = readPatchRowText(patchPath, 'connection')
+  const beforeManifest = readJson(join(home, 'profiles', opts.profile, 'package.json'))
   const writtenFiles = installFiles({ items, home, profile: opts.profile })
+  if (mergeInstalledKitDeps(join(home, 'profiles', opts.profile), kit, beforeManifest)) applied.push('keep-plugin-deps')
   const launcherCopy = installLauncher(home, kit)
   if (launcherCopy !== null) {
     applied.push('write-launcher')
