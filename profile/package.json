@@ -2,8 +2,8 @@
   "name": "dsh-profile-web",
   "private": true,
   "dependencies": {
-    "dshmarket": "1.87.1",
-    "dsh-web-mobile": "3.3.6"
+    "dsh-mobile-plugin": "0.5.182",
+    "dshmarket": "1.87.1"
   },
   "dsh": {
     "profile": {
@@ -11,7 +11,7 @@
         "@deepseek-ai/dsh-base",
         "@deepseek-ai/dsh-web-app",
         "dshmarket",
-        "dsh-web-mobile"
+        "dsh-mobile-plugin"
       ]
     }
   }
