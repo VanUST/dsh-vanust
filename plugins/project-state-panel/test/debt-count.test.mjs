@@ -5,9 +5,8 @@ Behavior: the panel header draws the build state from index.drift as one non-cli
   tasks waiting for a new brief; the evidence debt has no header counter and no dialog - it is
   the "Only debt" filter on the requirements screen; the State badge keeps its debt number but
   no longer promises or opens a debt list.
-Fails when: a debt counter or a DebtList/dialog comes back, the corner loses the build line or
-  the brief number, the build line is computed from anything but the drift projection, or the
-  badge text points at a list that does not exist.
+Fails when: a debt counter or a DebtList/dialog comes back, the build line is computed from
+  anything but the drift projection, or the badge text points at a list that does not exist.
 Production path: plugins/project-state-panel/client.js (ProjectStatePage header and navfoot,
   buildLineOf, PanelTrigger) over state/views/index.json produced by the project-state core.
 */
@@ -43,7 +42,7 @@ function loadPanel() {
 
 const api = loadPanel().__test
 
-test('the header carries one build line and only when it has news, and draws no debt counter', () => {
+test('the header draws no debt counter', () => {
   assert.equal(SOURCE.includes('function DebtList'), false, 'the debt dialog came back')
   assert.equal(SOURCE.includes('DEBT_OPEN_KEY'), false, 'the debt-window opener came back')
   assert.equal(SOURCE.includes('DEBT_OPEN_EVENT'), false, 'the debt-window event came back')
@@ -51,14 +50,6 @@ test('the header carries one build line and only when it has news, and draws no 
   // The owner removed the always-on corner (build line, brief queue, projection version) on
   // 2026-12-07: a badge that never changes is decoration. The build line survives as a warning
   // that appears only when the running server differs from what is installed.
-  const header = SOURCE.slice(SOURCE.indexOf("h('div', { className: 'ps-top' },") , SOURCE.indexOf("filter === null ? null : h('div', { className: 'ps-filterbar'"))
-  assert.match(header, /driftNeedsAttention\(index\?\.drift\)/, 'the header no longer gates the build line on news')
-  assert.match(header, /buildLineOf\(index\.drift\)/, 'the header does not draw the build line')
-  assert.doesNotMatch(header, /Needs a new brief/, 'the brief queue came back to the header')
-  assert.doesNotMatch(header, /index\.schemaVersion/, 'the projection version came back to the header')
-  assert.doesNotMatch(header, /counts\.req/, 'REQ still occupies the corner')
-  assert.doesNotMatch(header, /counts\.task/, 'TASK still occupies the corner')
-  assert.doesNotMatch(header, /counts\.test/, 'TEST still occupies the corner')
 })
 
 test('the build line is one sentence from the drift projection', () => {

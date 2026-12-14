@@ -1,26 +1,42 @@
 ---
 id: TASK-134
 kind: task
-title: "Analysis Record + task decomposition for the designmap redesign"
-status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.764Z
-updatedAt: 2026-11-17T15:52:40.764Z
+title: "Block A1 baseline commit and Block B deadlock fixes (F1-F4) plus E4"
+status: active
+revision: 3
+createdAt: 2026-12-14T09:26:28.661Z
+updatedAt: 2026-12-14T09:26:29.411Z
 acceptance:
-  - text: "analysis_check reports readiness.ok true with readiness state, zero errors"
+  - text: "A1: a branch `harness-workflow-baseline` exists and one commit holds the working tree; `git status --porcelain` is clean and the commit hash is quoted"
     done: false
-  - text: "Every spec requirement (BR-1..3, FR-1..10, NFR-1..4) has acceptance and a trace row"
+  - text: "B1: an intake with capability and acceptance leaves the record `ready`, writes the trace row, and does not create a pending impact; an intake missing them is refused and writes nothing"
     done: false
-  - text: "API-first spike and M0 tasks exist and reference the record"
+  - text: "B2: `analysis_intake` action `resolve` clears all impacts for the orchestrator and returns the record to `ready` with readiness ok; a patch with an authored field is still refused `owner_only_field`"
     done: false
-boardId: task-mwj4bec2-q44n2p
-inline: true
-nonScope: ["plugin code changes (M0–M4 belong to specialist tasks)", "installing or restarting the live :3080 profile"]
-resultEvidence: ["docs/analysis/designmap-redesign.json rev 2 status ready; analysis_check readiness.ok true, errors 0 (completion in_progress: 17 planned, expected at start)", "17 requirements (BR-1..3, FR-1..10, NFR-1..4) with acceptance and trace rows, 4 components, 5 data owners, 5 contracts, 5 invariants, 8 decisions, 2 open questions, L2 sizing", "Spike tasks tasked: task-mwj4d9ka-tcvwpx (BACKEND §12 host APIs) and task-mwj4da1o-lik5t8 (UX/UI React Flow in-panel proof)", "Milestone tasks created: M0 task-mwj4eqc2-6uznd6, M1 task-mwj4eqgt-rx37sd, M2 task-mwj4eql4-49ja0b, M3 task-mwj4eqpl-a6043y, M4 task-mwj4equ1-jk1d31"]
-resultSummary: "Recorded the redesign as a ready L2 initiative and decomposed it into gated work: two API-first spikes per spec §12, five milestone tasks (M0 core, M1 read-only panel, M2 edit mode, M3 living doc, M4 packaging), plus the pinned scene contract (docs/designmap/SCENE-CONTRACT.md) that lets M0 and M1 proceed against one artifact."
-scope: [docs/analysis/designmap-redesign.json, "taskboard tasks for the designmap initiative"]
+  - text: "B3: `task_close` with a run on an unapproved-basis requirement closes the row and writes evidence; the requirement stays `unverified` with the reason; the `proven` transition still refuses `authority_approval_required`"
+    done: false
+  - text: "B4: a task blocked on an owner decision does not count against BOARD_WIP_LIMIT; both counts are printed; six owner-blocked rows do not refuse a delegation"
+    done: false
+  - text: "E4: `task_wait` returns the closed task's evidence (`named_wait_evidence_count` non-zero)"
+    done: false
+  - text: "tests of the touched plugins pass, quoting commands and exit codes"
+    done: false
+boardId: task-mxn2iqjb-z5675o
+nonScope: ["A2 install/restart, C1–C4 checks, D persona budget, E1–E3 — other blocks", "no commit after the baseline one except the baseline itself: the branch commit is A1, then work continues in the working tree", "no restart"]
+owner:
+  kind: agent
+  label: BACKEND
+  sessionId: a0e50417-0ce1-44d2-86bf-d50222c95b2c
+preset: backend
+reqIds: [R-INTAKE, R-CLOSE, R-WAIT]
+role: BACKEND
+scope: [plugins/analysis/, plugins/taskboard/, plugins/orchestrator/orchestrator.mjs, plugins/orchestrator/lib/, "git branch harness-workflow-baseline and one baseline commit"]
+sessions:
+  - sessionId: a0e50417-0ce1-44d2-86bf-d50222c95b2c
+    label: BACKEND
+    role: BACKEND
+    status: active
+    createdAt: 2026-12-14T08:51:32.942Z
 ---
 
-Turn the owner's design map v1 spec into a ready Analysis Record (business outcome, process AS-IS/TO-BE, requirements with acceptance, architecture/data/contracts, invariants, decisions, open questions, L2 sizing) and create the milestone tasks with owners, so the API-first gate and M0–M4 can be delegated.
-
-Migrated from .dsh/taskboard.json (task task-mwj4bec2-q44n2p, revision 4).
+Do Block A1 and Block B of the reviewer's order (PLAN.md section 'Reviewer order, 2026-12-14 — Blocks A–E'), plus E4. A1: create branch `harness-workflow-baseline` and commit the working tree (so HEAD becomes the baseline every later red/green compares against). B1 (F1): analysis intake produces a complete draft — capability and acceptance are required (refuse the intake if absent, write nothing), the trace row is created with it, and appending a requirement with contractImpact none does not push a pending impact. B2 (F2): `analysis_intake` gains action `resolve` with `{initiative, expectedRev, resolveImpacts:'all'}` allowed for the orchestrator (it authors no field), and when the last impact resolves with readiness ok the record returns to `ready` without an explicit status patch. B3 (F3): `task_close` accepts the accepted case run, writes the evidence and closes the row even when the requirement's basis is a proposal; the requirement's move to `proven` still requires the owner basis (`authority_approval_required` moves to the proven transition). B4 (F4): rows blocked on an owner decision do not count against BOARD_WIP_LIMIT; print both counts. E4: fix `child-wait.mjs` to read the board's evidence path (`task.result.evidence`) with `named_wait_evidence_count` non-zero. Prove each by a test or driver with exit codes; run the touched plugins' test suites (background job for long ones) and report the failures honestly.

@@ -1,11 +1,12 @@
 /*
 PROOF: the change class is counted from the diff, checked against the declaration, and L0 stays light
 Behavior: computeChangeClass answers L0 for one local file, L1 for contained multi-file work, and L2
-  for a contract/architecture/data path or an architectureImpact; delegate_task refuses a declared
-  class that disagrees (change_class_mismatch); the analysis gate passes L0 without a record and
-  refuses L2 with analysis_required.
+  for a contract/architecture/data path or an architectureImpact; delegate_task lets a declared
+  class HEAVIER than the diff start (it only adds gates) and refuses one LIGHTER than the diff
+  (change_class_mismatch) naming the class the diff answers; the analysis gate passes L0 without a
+  record and refuses L2 with analysis_required.
 Fails when: one local file needs a record, a contract path is classified below L2, a declared class
-  is accepted when the diff says otherwise, or an L0/L2 gate changes.
+  LIGHTER than the diff is accepted, a HEAVIER declaration is refused, or an L0/L2 gate changes.
 Production path: plugins/orchestrator/orchestrator.mjs (computeChangeClass, delegate_task) and
   plugins/analysis/store.mjs (gate).
 */
@@ -28,11 +29,14 @@ test('one local file is L0, contained work is L1, contract or data is L2', () =>
   assert.equal(computeChangeClass({ scope: ['plugins/x/a.mjs'], architectureImpact: true }), 'L2')
 })
 
-test('a declared class that disagrees with the diff is refused by name', async () => {
+test('a declared class lighter than the diff is refused by name, a heavier one is not', async () => {
   const source = await import('node:fs/promises').then(({ readFile }) => readFile(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8'))
   assert.match(source, /change_class_mismatch/, 'the mismatch code is gone')
   assert.match(source, /computeChangeClass\(\{ scope: args\.scope, architectureImpact: args\.architectureImpact === true \}\)/, 'delegate_task does not count the class')
-  assert.match(source, /args\.changeClass !== computedClass/, 'the declaration is not compared with the diff')
+  // RAISE-ONLY: the refusal fires on a LOWER weight, and the answer names the accepted declaration.
+  assert.match(source, /CLASS_WEIGHT\[declaredClass\].*< CLASS_WEIGHT\[computedClass\]/, 'the declaration is not compared by weight with the diff')
+  assert.match(source, /acceptedChangeClass: computedClass/, 'the refusal does not name the accepted declaration')
+  assert.doesNotMatch(source, /args\.changeClass !== computedClass/, 'the old any-mismatch refusal is back')
 })
 
 test('L0 passes without a record; L2 without a record is analysis_required', async () => {

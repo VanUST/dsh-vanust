@@ -89,7 +89,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { request as httpRequest } from 'node:http'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // ── argument parsing ───────────────────────────────────────────────────────
@@ -361,11 +361,21 @@ function hashFile(path) {
  * The same list and the same canonical JSON are used by the launcher (dsh-wrapper.sh calls
  * this file with --profile-hash before exec) and by the state record written after --apply.
  * A missing file is hashed as null, never skipped: absent is part of the composition.
+ *
+ * WHAT IT COVERS: the composition the kit owns and a launch reads as written - the rows in
+ * `cordis.patch.yml` and the MCP server spec. An apply writes both before `buildState`, so
+ * the recorded hash is the hash of the bytes the next launch loads, and two measurements of
+ * an unchanged machine are equal.
+ *
+ * WHAT IT MUST NOT COVER: `package.json` and `pnpm-workspace.yaml`, which pnpm rewrites
+ * during an install (the manifest gains the installed plugin versions, the workspace file its
+ * resolved `minimumReleaseAgeExclude` rows). A snapshot taken before that write then reads
+ * `behind` forever although nothing the launch loads changed. The loaded plugin set is
+ * compared as `pluginVersions`, not as manifest bytes, so a changed plugin still reads
+ * behind; `cordis.yml` stays out too, because the harness composes it at start.
  */
 const profileFileList = (profile) => [
   join('profiles', profile, 'cordis.patch.yml'),
-  join('profiles', profile, 'package.json'),
-  join('profiles', profile, 'pnpm-workspace.yaml'),
   'mcp-servers.json',
 ]
 
@@ -610,6 +620,14 @@ function installFiles({ items, home, profile }) {
   const written = []
   for (const item of [...items.profile, ...items.rules]) {
     if (!item.hash) { warn(`kit file missing, skipped: ${item.src}`); continue }
+    // THE PROFILE MANIFEST BELONGS TO PNPM, NOT TO THE KIT. The kit's `profile/package.json`
+    // declares no dependencies; copying it over the profile's own manifest erases the installed
+    // plugin set, so the drift check that follows sees an empty profile and every apply widens to
+    // all plugins. pnpm writes this file itself when it adds or removes a package.
+    if (/(^|\/)package\.json$/.test(item.dst)) {
+      log('files.manifest-kept', { path: item.dst, reason: 'pnpm owns the profile manifest' })
+      continue
+    }
     const dst = join(home, item.dst)
     mkdirSync(dirname(dst), { recursive: true })
     copyFileSync(item.src, dst)
@@ -836,36 +854,87 @@ function reconcileBundles(kit, profileDir) {
 /**
  * Install the kit's plugin tarballs into the profile with the pinned pnpm.
  *
- * Why the explicit `remove`, lockfile drop and `store prune`: pnpm keys a
- * `file:` dependency by its path string and remembers the resolved snapshot in
- * the profile lockfile, so a tarball that kept its filename but changed its
- * bytes is served from that snapshot — the new code silently never lands.
- * Dropping the lockfile and pruning the store before re-adding forces the
- * tarball on disk to be read again. The caller then verifies the installed
- * bytes against the tarball, because this is exactly the kind of failure that
- * passes quietly.
+ * The work is PROPORTIONAL TO THE DRIFT: only the packages named in `items` are removed and
+ * re-added. Removing every installed plugin and re-adding the whole kit made a one-plugin
+ * change pay for all of them, which is what dominated a repack at 10-40 minutes of pnpm.
+ *
+ * Why the lockfile drop and `store prune` are kept as a CONDITION: pnpm keys a `file:`
+ * dependency by its path string and remembers the resolved snapshot in the profile lockfile, so
+ * a tarball that kept its filename but changed its bytes is served from that snapshot - the new
+ * code silently never lands. A repack normally bumps the version and the filename, so the new
+ * path is absent from the lockfile and pnpm resolves fresh; the drop and the prune happen only
+ * when the lockfile already names a tarball filename being added, and again on the fallback
+ * retry. The caller then verifies the installed bytes against the tarball, because this is
+ * exactly the kind of failure that passes quietly.
  */
-function installPlugins({ items, home, profile, kit }) {
+/**
+ * A CONVERGENCE MUST NOT WAIT ON A NETWORK IT DOES NOT NEED. Measured 2026-12-11: `pnpm add`
+ * with a dropped lockfile hung twice (8 and 11 minutes) trying to resolve over the network,
+ * while the same install with `npm_config_offline=true` finished in 4.7 s. Every kit tarball
+ * is on disk, so the fetch phases prefer the local store, retry twice with a short timeout,
+ * and every child is bounded: a stall surfaces as a named failure (ETIMEDOUT, printed by
+ * `runVisible`) instead of an idle spinner. An external package that genuinely needs the
+ * network still resolves once the local store cannot answer.
+ */
+const PNPM_EXEC = {
+  env: {
+    ...process.env,
+    npm_config_prefer_offline: 'true',
+    npm_config_fetch_retries: '2',
+    npm_config_fetch_timeout: '20000',
+  },
+  timeout: 300_000,
+  killSignal: 'SIGTERM',
+}
+
+/**
+ * PURPOSE
+ *   Install the named plugin tarballs into the profile with the pinned pnpm, proportional to the drift.
+ * INPUTS
+ *   items - {id, package, src}; home - harness home; profile - profile name; kit - kit root; runner - pnpm executor.
+ * OUTPUTS
+ *   {installed, ok}; the caller verifies the installed bytes against the tarball.
+ * KEYWORDS
+ *   plugin install, pnpm, tarball, lockfile, fallback
+ */
+export function installPlugins({ items, home, profile, kit, runner = runToolVisible }) {
   if (items.length === 0) return { installed: [], skipped: true }
   const profileDir = join(home, 'profiles', profile)
   mkdirSync(profileDir, { recursive: true })
   const pnpm = ['pnpm@11.7.0']
-  const stale = installedPluginNames(readJson(join(profileDir, 'package.json')))
   const lockfile = join(profileDir, 'pnpm-lock.yaml')
+  // THE INSTALL IS PROPORTIONAL TO THE DRIFT. Removing every installed plugin and re-adding the
+  // whole kit made a one-plugin change pay for all of them (10-40 minutes of pnpm per repack).
+  // Only the packages being installed are removed first; the others stay untouched.
+  const target = new Set(items.map((p) => p.package).filter(Boolean))
+  const stale = installedPluginNames(readJson(join(profileDir, 'package.json')))
+  const removing = stale.filter((name) => target.has(name))
+  if (removing.length > 0) runner('corepack', [...pnpm, 'remove', ...removing], { cwd: profileDir, exec: PNPM_EXEC })
 
-  if (stale.length > 0) runToolVisible('corepack', [...pnpm, 'remove', ...stale], { cwd: profileDir })
-  if (existsSync(lockfile)) {
+  // THE SAME-FILENAME HAZARD. pnpm keys a `file:` dependency by its path string and remembers
+  // the resolved snapshot in the profile lockfile, so a tarball that kept its filename but
+  // changed its bytes is served from that snapshot and the new code silently never lands.
+  // A repack normally bumps the version AND the filename, so the new path is absent from the
+  // lockfile and pnpm resolves fresh; the hazard exists only when the lockfile already names
+  // one of the tarball filenames being added. That case keeps the treatment: drop the lockfile
+  // and prune the store before adding.
+  const lockText = existsSync(lockfile) ? readFileSync(lockfile, 'utf8') : ''
+  const reusedName = items.some((item) => {
+    const name = basename(String(item.src ?? ''))
+    return name !== '' && lockText.includes(name)
+  })
+  if (reusedName) {
     try {
       rmSync(lockfile, { force: true })
-      log('plugins.lockfile-dropped', { path: lockfile })
+      log('plugins.lockfile-dropped', { path: lockfile, reason: 'a tarball filename is unchanged and may resolve from the stored snapshot' })
     } catch (error) {
       warn(`could not drop ${lockfile}: ${error.message.split('\n')[0]}`)
     }
+    runner('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir, exec: PNPM_EXEC })
   }
-  runToolVisible('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir })
 
   const external = externalPluginSpecs(kit)
-  const add = () => runToolVisible('corepack', [...pnpm, 'add', ...items.map((p) => p.src), ...external], { cwd: profileDir })
+  const add = () => runner('corepack', [...pnpm, 'add', ...items.map((p) => p.src), ...external], { cwd: profileDir, exec: PNPM_EXEC })
   let ok = add()
   if (!ok) {
     // pnpm 11's supply-chain window refuses a transitive package published inside
@@ -873,10 +942,20 @@ function installPlugins({ items, home, profile, kit }) {
     // drop above does not reach (`node_modules/.pnpm/lock.yaml`). Measured 2026-12-10: the
     // first add leaves the profile with no dependencies at all, and the treatment that works
     // is the full clear of node_modules, not the lockfile alone. One retry, bounded, so a
-    // genuine failure still surfaces on the second attempt.
+    // genuine failure still surfaces on the second attempt. The lockfile drop and the store
+    // prune are part of this fallback too, so a same-filename tarball still lands when the
+    // first add was served from a stale snapshot.
     warn('plugin install failed; clearing node_modules and retrying once (pnpm supply-chain window)')
     rmSync(join(profileDir, 'node_modules'), { recursive: true, force: true })
-    runToolVisible('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir })
+    if (existsSync(lockfile)) {
+      try {
+        rmSync(lockfile, { force: true })
+        log('plugins.lockfile-dropped', { path: lockfile, reason: 'install fallback' })
+      } catch (error) {
+        warn(`could not drop ${lockfile}: ${error.message.split('\n')[0]}`)
+      }
+    }
+    runner('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir, exec: PNPM_EXEC })
     ok = add()
   }
   return { installed: items.map((p) => p.id), ok }
@@ -1515,6 +1594,20 @@ async function main(argv) {
     return 0
   }
 
+  // B-3: an apply rewrites the profile files and the plugin build the machine will
+  // compose, but a running `dsh web` keeps the composition it loaded at boot. Installing
+  // under it leaves the process on its OLD build until a restart it never got (the
+  // taskboard answers "the taskboard is reloading", subagent activation fails). Refuse
+  // before the first write and name the pid and the restart step; the profile is not
+  // touched and the process stays as it was.
+  if (opts.mode === 'apply' && server !== null) {
+    const pids = server.pids.length > 0 ? `pid ${server.pids.join(', ')}` : 'pid unknown on this platform'
+    const message = `refusing --apply: a dsh web server is running on this profile (${pids} on port ${server.port}; ${server.http.detail}). It keeps the build it composed at boot, so installing now would leave it on the old build. Stop the server, run this --apply again, then start it again — the profile is composed at boot.`
+    if (JSON_MODE) emit({ ok: false, error: message, server: serverView(server, opts.port) })
+    else process.stderr.write(`error: ${message}\n`)
+    return 1
+  }
+
   const harnessPin = pinnedHarness(kit)
 
   log('kit.inventory', { kit, home, profile: opts.profile, mode: opts.mode })
@@ -1588,6 +1681,12 @@ async function main(argv) {
   const compactionFlash = inspectCompactionFlash(kit)
   if (compactionFlash.state === 'unpatched') plan.push({ action: 'patch-harness-compaction-flash', items: [compactionFlash.path] })
   log('harness.compaction-flash', { state: compactionFlash.state ?? 'unknown', path: compactionFlash.path ?? 'none' })
+  // A patcher that cannot answer (state "error") is not a patcher with nothing to do: the four
+  // harness presets keep thresholdRatio 0.8 while this says so. It stayed invisible for weeks
+  // because `error` was excluded from both the plan and the warning; the reason now travels.
+  if (!['patched', 'unpatched', 'absent', 'script-missing'].includes(compactionFlash.state)) {
+    warn(`Deepseek-flash compaction patch could not be inspected (state: ${compactionFlash.state ?? 'unknown'}; ${compactionFlash.detail ?? 'no detail'}); the harness presets keep thresholdRatio 0.8 — run the script by hand to see why`)
+  }
 
   if (!drift && plan.length === 0) {
     log('kit.current', { state: statePath(home) })
@@ -1610,7 +1709,13 @@ async function main(argv) {
       else log('tailnet.current', { name: tailnet.name })
       const settled = buildState({ items, kit, repo, harness: harnessPin, home, profile: opts.profile })
       writeFileSync(statePath(home), `${JSON.stringify(settled, null, 2)}\n`)
-      log('kit.state-written', { path: statePath(home), actions: [] })
+      // `none`, not an empty string: a line ending in `actions=` reads as a truncated log.
+      const actionList = keepApplied.length > 0 ? keepApplied : 'none'
+      log('kit.state-written', { path: statePath(home), actions: actionList })
+      // A converge that found nothing to do still ends with a verdict, in the same words as one
+      // that applied something: ending at `actions=` left the human unable to tell "already
+      // converged" from "stopped early", which is how a converged machine read as a broken one.
+      log('kit.applied', { actions: actionList, restart: 'not required — nothing to apply, the machine already matches the kit' })
     }
     emit({ ok: true, kit, home, profile: opts.profile, drift: null, plan, applied: keepApplied, harness: harnessPin, repo, server: serverView(server, opts.port) })
     return 0
@@ -1639,6 +1744,12 @@ async function main(argv) {
   // The machine's own connection row, read before the kit copy overwrites the file: the kit
   // profile carries no tailnet name, so this row is the only record of the machine's settings.
   const machineConnectionRow = readPatchRowText(patchPath, 'connection')
+  // THE INSTALLED PLUGIN SET IS READ BEFORE THE KIT COPY OVERWRITES IT. `installFiles` writes the
+  // kit's profile `package.json` (which declares no dependencies) over the profile's own file, and
+  // the drift decision below then compared against that empty copy: `setMismatch` was true on
+  // every apply, so every apply removed and re-added all 29 plugins and dropped the lockfile.
+  // Measured 2026-12-11: a two-plugin repack removed 42 files and 106 MB from the store.
+  const installedBeforeKitCopy = readJson(join(home, 'profiles', opts.profile, 'package.json'))
   const writtenFiles = installFiles({ items, home, profile: opts.profile })
   const launcherCopy = installLauncher(home, kit)
   if (launcherCopy !== null) {
@@ -1686,12 +1797,18 @@ async function main(argv) {
   // every kit tarball whenever the installed set does not match the kit set.
   const externalSpecs = externalPluginSpecs(opts.kit ?? KIT_DEFAULT)
   const externalNames = new Set(externalSpecs.map(externalName).filter(Boolean))
-  const installedAll = new Set(installedPluginNames(readJson(join(home, 'profiles', opts.profile, 'package.json'))))
+  const installedAll = new Set(installedPluginNames(installedBeforeKitCopy))
   const installedNames = new Set([...installedAll].filter((n) => !externalNames.has(n)))
   const kitNames = new Set(items.plugins.map((p) => p.package).filter(Boolean))
   const externalMissing = externalSpecs.some((s) => !installedAll.has(externalName(s)))
   const setMismatch = externalMissing || [...kitNames].some((n) => !installedNames.has(n)) || [...installedNames].some((n) => !kitNames.has(n))
-  const toInstall = setMismatch || stalePkgs.size > 0 ? items.plugins : []
+  // THE SET OF PACKAGES TO INSTALL IS THE DRIFT, NOT THE KIT. `installPlugins` already removes
+  // and re-adds only what it is given, but handing it every tarball threw that away: a one-plugin
+  // repack removed and re-added all 29, and the measured 12 s was the lockfile's, not the drift's.
+  // A renamed or removed package still needs the whole set (the old package has to go), which is
+  // what `setMismatch` covers; otherwise only the drifted tarballs are installed.
+  const drifted = items.plugins.filter((p) => p.package && stalePkgs.has(p.package))
+  const toInstall = setMismatch ? items.plugins : drifted
 
   if (toInstall.length) {
     const result = installPlugins({ items: toInstall, home, profile: opts.profile, kit: opts.kit ?? KIT_DEFAULT })

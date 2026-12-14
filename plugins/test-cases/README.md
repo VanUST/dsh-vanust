@@ -13,14 +13,14 @@ a golden hash) is part of the durable case; the measurement is part of the run.
 
 | Preset | Tools |
 |---|---|
-| `orchestrator` | `case_record`, `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — intake, the gate, and the repair of its OWN records (retarget the requirement, change the purpose; a foreign case stays AUTHOR_ONLY; retirement stays the library owner's), never a claimed verification |
-| `backend` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_get`, `case_list`, `case_mutate` — the role that owns the case repairs its text and records the observation |
+| `orchestrator` | `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — the gate, the read of the library, and the repair of its OWN records (retarget the requirement, change the purpose; a foreign case stays AUTHOR_ONLY; retirement stays the library owner's), never a case it records or a verification it claims |
+| `backend` | `case_verify`, `case_run`, `case_suite`, `case_get`, `case_list`, `case_mutate` — the implementer runs the case that proves its change and reports the reproduction; the acceptance case belongs to TESTER, so an implementer neither records nor edits one |
 | `reviewer` | `case_get`, `case_list`, `case_run`, `case_gate`, `case_verify` — records an observation, never edits the case it judges |
 | `critic` | `case_get`, `case_list`, `case_run` |
 | `tester` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_mutate` — the independent acceptance tester: authors the cases, measures the red and the green, never edits product code |
 | `ux` | `case_record`, `case_list` |
 | `research` | `case_get`, `case_list` |
-| `docs` | `case_record`, `case_list`, `case_get` |
+| `docs` | `case_get`, `case_list` — reads the library and records no case |
 | `devops` | `case_get`, `case_list`, `case_run` — runs an acceptance case the tester wrote against the live deployment; it never authors one, because a deployment that writes its own oracle can make itself green |
 | `gatherer` | none — an empty row in the map means no case tool at all |
 | no preset (standard/headless) | all twelve (deliberate: the library stays usable outside the orchestrated presets; this row is the one place the table leaves the policy) |
@@ -41,7 +41,7 @@ All tools return a JSON value; a refusal is `{ ok:false, code, message }` with a
 | tool | rule |
 |---|---|
 | `case_record` | one case; `automated:true` needs `testPath`+`runCommand`, otherwise a `reason`; optional `checks`, `negativeControl`, `source`, `linkedTaskId`, `purpose`. An automated ACCEPTANCE case also needs a non-empty `surfaceFiles` (`SURFACE_FILES_REQUIRED`). The AUTHOR is taken from the calling session (`authorPreset`, `authorSessionId`); an agent that names another author is refused `AUTHOR_IMMUTABLE`, and its `authorRole` is its own preset. For an automated case the sha256 of `testPath` is frozen as `testHash` |
-| `case_update` | compare-and-set on `revision`, and **the author's or a human's** (`AUTHOR_ONLY` for any other agent); re-attribution is refused (`AUTHOR_IMMUTABLE`). A changed requirement, expected outcome, steps, checks, surface list, automation or test binding returns the case to `stale` and drops its evidence and red; a changed command or test also re-pins `testHash` and drops the recorded red. **`linkedTaskId` is writable**: re-pointing the case at the task whose change it judges drops the verification (the green artifact named the previous task, `RUN_MISMATCH`) and KEEPS the wrong-product red, so one fresh green re-verifies it against the implementing row |
+| `case_update` | compare-and-set on `revision`, and **the author's or a human's** (`AUTHOR_ONLY` for any other agent); re-attribution is refused (`AUTHOR_IMMUTABLE`). A changed requirement, expected outcome, steps, checks, surface list, automation or test binding returns the case to `stale` and drops its evidence. The recorded red is keyed on the TEST BYTES and the command: re-pointing `testPath` at a file with the same bytes (a move, a copy) keeps it, changed bytes or a changed command drop it. A call that writes nothing new - only the id and the revision, or the same values again - answers with the record unchanged: no new revision, no history entry, and no human layer (the layer is owed by a changed record). **`linkedTaskId` is writable**: re-pointing the case at the task whose change it judges drops the verification (the green artifact named the previous task, `RUN_MISMATCH`) and KEEPS the wrong-product red, so one fresh green re-verifies it against the implementing row |
 | `case_verify` | the **manual** report: `{command, output, exitCode, cwd}` typed by the caller, stamped `source: manual`, the directory recorded with it. On an AUTOMATED case a manual pass is an OBSERVATION: the case stays `unverified` and `lastVerified` stays null (a case already verified by the runner keeps that verification); a manual failure sets `failing`. A documented-only case is unchanged |
 | `case_run` | **executes** the stored `runCommand` (1–5 runs, timeout) in `cwd` — absolute or workspace-relative, default the session workspace — and records the measured result with that directory (`cwd`, `cwdRelative`) and WHO ran it (`runBy: {preset, sessionId}`, from the session); `mode:"red"` runs the negative control and must FAIL. Refuses a case with no `testHash` (`TEST_HASH_MISSING`) or whose test file no longer hashes to it (`TEST_CHANGED`). Use `cwd` for a red-first run in a COPY of the tree instead of pinning the command to one checkout |
 | `case_suite` | runs every automated case matching tag/kind/status, records each with the same `runBy` and the same test-hash binding, writes `docs/cases/runs/suites/<id>.json`; a case it could not bind is reported with `skipped` and makes the suite not green |
@@ -326,8 +326,13 @@ errors }`) in which every entry carries the reason it is in the group.
 THE TASK ROW NAMES ITS CASES. `case_record { linkedTaskId }` attaches the new case to the row
 (`caseIds`), through the taskboard service; without the service the case is still written and the
 answer says `linked: false` with a warning, and the orchestrator attaches it with
-`task_update { caseIds: [...] }`. The link lives on the row because the library is a directory of
+`task_update { caseIds: [...] }`. The row's list is kept because the library is a directory of
 files: a deleted file cannot be distinguished from a task that never had a case.
+
+THE CASE NAMES THE TASK, AND THE GATE READS IT FROM THE CASE. The gate adds every open acceptance
+case whose `linkedTaskId` is the task to the row's list, so a relink through `case_update` is
+visible without a second table to keep in step. The record owns the link; the row's list is what
+makes a deleted file `CASE_MISSING`.
 
 The plugin provides `ctx.provide('cases', { gateForTask })`. The taskboard looks it up on
 `task_close` and passes the row's own `preset` (`orchestrator` for an inline task) and its
@@ -344,6 +349,9 @@ The plugin provides `ctx.provide('cases', { gateForTask })`. The taskboard looks
   fresh task must not inherit that ambiguity.
 - **a row written before the link** (no `caseIds`): the previous scan by `linkedTaskId`, where an
   unreadable file blocks every task question because its link is inside the file nobody can read.
+
+A RETIRED case (`deprecated` or `superseded`) is skipped by both modes: it keeps its requirement
+and its history, but it owes no answer to a task and is not evidence for one.
 
 A linked automated ACCEPTANCE case that is not acceptable evidence refuses the close with
 `cases_not_green`, names the case and says which fact refused it. A row with a role

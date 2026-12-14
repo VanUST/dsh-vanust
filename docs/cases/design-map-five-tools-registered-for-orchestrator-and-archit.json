@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "id": "design-map-five-tools-registered-for-orchestrator-and-archit",
+  "title": "Design-map five tools registered for orchestrator and architect only",
+  "requirement": "W2-T0 standing check for W2-T1: the design-map family's five tools (map_list, map_read, map_lint, map_edit, map_render) are registered for the orchestrator and architect rosters and only there, so deleting the dead designmap entry keeps the family mounted. (Task reqIds name REQ-010; the behaviour itself is the per-preset roster R-HOST / REQ-009.)",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w2/designmap-roster.mjs",
+  "runCommand": "node tests/w2/designmap-roster.mjs",
+  "human": {
+    "what": "Пять инструментов карты дизайна подключены только оркестратору и архитектору.",
+    "why": "Удаление мёртвой записи W2-T1 не должно снять семейство с этих двух рост.",
+    "status": "на проверке",
+    "fromYou": "W2-T0, строка W2-T1."
+  },
+  "steps": [],
+  "expected": "profile/cordis.patch.yml mounts @cc/dsh-designmap for exactly the orchestrator and architect presets; the shipped plugin registers exactly map_list, map_read, map_lint, map_edit and map_render for those two rosters and no map tool for any other seat.",
+  "tags": [
+    "w2",
+    "designmap",
+    "roster",
+    "standing"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/designmap",
+      "sha256": "37156e13c8e05144f3ffa0e46f33e428474c411f81bb986b1f88b5db8a5b2392"
+    }
+  ],
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-2"
+  ],
+  "reqId": "REQ-009",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "8e3914ad3921479d43993f05ad12dfd614eb30427442f937577c05a7e98e693f",
+  "failsWhen": "One of the five design-map tools is missing from the orchestrator or architect roster, the profile names a different preset set, or another seat receives a map tool.",
+  "trigger": "The kit profile mounts @cc/dsh-designmap with its presets list, and apply() receives agent/created for each seat; the driver fires every preset (orchestrator, architect and eleven others) and reads the tool names the plugin registers.",
+  "oracle": "R-HOST (REQ-009) acceptance AC-2 (per-preset tool rosters) and PLAN.md W2-T0; the five tool names are the design-map family named by PLAN.md and the profile comment.",
+  "realism": "The profile mount the kit boots: the same designmap insert with presets [orchestrator, architect], and the shipped dist/index.mjs the profile loads, driven through apply -> agent/created -> tools.register.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-10T15:37:00.000Z",
+  "checks": [
+    {
+      "name": "no failed probe",
+      "metric": "failedProbes",
+      "op": "<=",
+      "threshold": 0
+    },
+    {
+      "name": "every roster checked",
+      "metric": "probes",
+      "op": ">=",
+      "threshold": 14
+    }
+  ],
+  "negativeControl": "break-roster",
+  "revision": 5,
+  "createdAt": "2026-12-10T15:31:12.804Z",
+  "updatedAt": "2026-12-10T15:32:23.663Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-10T15:31:36.355Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-10T15:32:08.042Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-roster\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-10T15:32:15.983Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-roster\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-10T15:32:23.663Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxhpt00v-x0azt-1",
+      "at": "2026-12-10T15:31:35.988Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 260,
+      "commandSha256": "0a6f4108cb6152409c058766be5f83a295c63cfde30097a4e269068a6a6b4ef9",
+      "testHash": "8e3914ad3921479d43993f05ad12dfd614eb30427442f937577c05a7e98e693f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "37156e13c8e05144f3ffa0e46f33e428474c411f81bb986b1f88b5db8a5b2392"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhpt00v-x0azt-1/stdout.log",
+      "stderr": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhpt00v-x0azt-1/stderr.log",
+      "summary": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhpt00v-x0azt-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 14
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every roster checked",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 14,
+          "threshold": 14,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhptoum-3r9mu-1",
+      "at": "2026-12-10T15:32:08.024Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "control": "break-roster",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 141,
+      "commandSha256": "0a6f4108cb6152409c058766be5f83a295c63cfde30097a4e269068a6a6b4ef9",
+      "testHash": "8e3914ad3921479d43993f05ad12dfd614eb30427442f937577c05a7e98e693f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "147e5291494424543b6905f962451de6955f6f37ce9147f5746821205a49e416"
+        }
+      ],
+      "cwd": "/tmp/w2-ver-HFj4QR/tree",
+      "cwdRelative": "../../../tmp/w2-ver-HFj4QR/tree",
+      "head": "6f11807a21c2d9e87cc3d9d5fc77ae2a7cef8818",
+      "dirty": true,
+      "stdout": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhptoum-3r9mu-1/stdout.log",
+      "stderr": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhptoum-3r9mu-1/stderr.log",
+      "summary": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhptoum-3r9mu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"failedProbes\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "every roster checked",
+          "metric": "probes",
+          "op": ">=",
+          "measured": null,
+          "threshold": 14,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"probes\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhptuya-naw4o-1",
+      "at": "2026-12-10T15:32:15.964Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "control": "break-roster",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 174,
+      "commandSha256": "0a6f4108cb6152409c058766be5f83a295c63cfde30097a4e269068a6a6b4ef9",
+      "testHash": "8e3914ad3921479d43993f05ad12dfd614eb30427442f937577c05a7e98e693f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "147e5291494424543b6905f962451de6955f6f37ce9147f5746821205a49e416"
+        }
+      ],
+      "cwd": "/tmp/w2-ver-HFj4QR/tree",
+      "cwdRelative": "../../../tmp/w2-ver-HFj4QR/tree",
+      "head": "6f11807a21c2d9e87cc3d9d5fc77ae2a7cef8818",
+      "dirty": true,
+      "stdout": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhptuya-naw4o-1/stdout.log",
+      "stderr": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhptuya-naw4o-1/stderr.log",
+      "summary": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhptuya-naw4o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 2,
+        "probes": 14
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 2,
+          "threshold": 0,
+          "pass": false,
+          "reason": "2 is not <= 0"
+        },
+        {
+          "name": "every roster checked",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 14,
+          "threshold": 14,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhpu0fz-qaglz-1",
+      "at": "2026-12-10T15:32:23.171Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 244,
+      "commandSha256": "0a6f4108cb6152409c058766be5f83a295c63cfde30097a4e269068a6a6b4ef9",
+      "testHash": "8e3914ad3921479d43993f05ad12dfd614eb30427442f937577c05a7e98e693f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "37156e13c8e05144f3ffa0e46f33e428474c411f81bb986b1f88b5db8a5b2392"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhpu0fz-qaglz-1/stdout.log",
+      "stderr": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhpu0fz-qaglz-1/stderr.log",
+      "summary": "docs/cases/runs/design-map-five-tools-registered-for-orchestrator-and-archit/mxhpu0fz-qaglz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 14
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every roster checked",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 14,
+          "threshold": 14,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-10T15:32:23.663Z",
+    "command": "node tests/w2/designmap-roster.mjs",
+    "exitCode": 0,
+    "runId": "mxhpu0fz-qaglz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": null
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-10T15:32:15.983Z",
+    "runId": "mxhptuya-naw4o-1",
+    "exitCode": 1,
+    "control": "break-roster",
+    "command": "node tests/w2/designmap-roster.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w2-ver-HFj4QR/tree",
+    "head": "6f11807a21c2d9e87cc3d9d5fc77ae2a7cef8818",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": null
+    }
+  }
+}

@@ -268,6 +268,16 @@
       "pack": "scripts/pack-plugin.mjs",
       "mounted": true,
       "note": "ChatGPT Plus/Pro device sign-in for the orchestrator"
+    },
+    {
+      "id": "host-kit",
+      "package": "@cc/dsh-host-kit",
+      "tarballPrefix": "cc-dsh-host-kit",
+      "provenance": "in-repo",
+      "source": "plugins/host-kit",
+      "pack": "scripts/pack-plugin.mjs",
+      "mounted": false,
+      "note": "Unmounted library: the four host-adapter functions the plugins share"
     }
   ]
 }

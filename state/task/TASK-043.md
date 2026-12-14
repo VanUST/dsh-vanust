@@ -1,21 +1,23 @@
 ---
 id: TASK-043
 kind: task
-title: "Probe: does a fresh child have shell access?"
-status: cancelled
-revision: 2
-createdAt: 2026-11-17T15:52:39.478Z
-updatedAt: 2026-11-17T15:52:39.478Z
-acceptance:
-  - text: "The report contains the three command outputs and exit codes, or the exact tool error that prevented them"
-    done: false
-boardId: task-mwao4fo3-8vsgu1
-nonScope: ["no writes, no installs, no server restart in this probe"]
-ownerRole: BACKEND
-role: BACKEND
-scope: ["read-only shell commands in /home/iustimov/dsh-kit"]
+title: "E-W2c: mount and install the delta tool"
+status: done
+revision: 6
+createdAt: 2026-12-11T09:06:22.717Z
+updatedAt: 2026-12-11T09:09:19.388Z
+boardId: task-mxirheve-hs50lm
+chore: true
+choreReason: "analysis_delta, the revision-carrying answers and the delta store path are on disk only: the profile does not mount the tool and the installed build predates it."
+nonScope: ["No other plugin, no docs", "No restart, no session data"]
+owner:
+  kind: agent
+  label: DEVOPS
+preset: devops
+resultEvidence: ["profile/cordis.patch.yml: analysis_delta added to families.orchestrator.allow (73b482fa… → 184e2378…); dsh --profile web --dump-config → exit 0, families 1, analysis_delta 1 at line 1635", "pack-plugin → 0.1.53 → 0.1.54, tarball sha256 488c0fe0…; installed 0.1.54: analysis_delta 1 hit, delta 7 hits in store.mjs; sha256 67bf29bc… / de3d4791… equal the archive bytes", "kit-update --apply --no-tools --keep-model-config → exit 0; kit-update --check --json → drift null, plan []; installed profile sha256 equals the source"]
+resultSummary: "analysis_delta is mounted in the profile and shipped in @cc/dsh-analysis 0.1.54: the installed build registers the tool and carries the delta path, byte-identical to the archive, and kit-update reports no drift."
+role: DEVOPS
+scope: [plugins/cc-dsh-analysis-0.1.54.tgz]
 ---
 
-Determine whether a child agent started now has working shell and file tools. Run exactly: `pwd`, `which bash`, `ls /home/iustimov/dsh-kit/plugins | head -5`, and print each command with its exit code. Change nothing.
-
-Migrated from .dsh/taskboard.json (task task-mwao4fo3-8vsgu1, revision 2).
+Ship the delta: name analysis_delta in the orchestrator family's allow row, repack @cc/dsh-analysis to 0.1.54, install and apply, and prove from outside that the dumped profile names the tool and the installed build registers it, with kit-update reporting no drift.

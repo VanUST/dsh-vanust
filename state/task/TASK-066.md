@@ -1,36 +1,23 @@
 ---
 id: TASK-066
 kind: task
-title: "Fix design-map: empty write wipes the scene, validation holes"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.764Z
-updatedAt: 2026-11-17T15:52:39.764Z
-acceptance:
-  - text: "`design_map write` with no nodes is refused with a named code unless an explicit clear flag is passed; a `write` over an existing non-empty scene also requires the current revision (compare-and-set), so a stale writer cannot wipe a human's map"
-    done: false
-  - text: "Scene validation refuses duplicate node ids, a node that is not an object, an edge whose from/to is not a known node, and unknown ids in remove; each refusal leaves the file byte-identical"
-    done: false
-  - text: "The panel's save path is subject to the same node/edge caps as the tool (5000 elements cannot be saved while the tool caps at 1000)"
-    done: false
-  - text: "Proven with probes: empty write refused and 5-element scene intact; duplicate id refused; ghost edge refused; stale rev refused; panel cap enforced; a valid upsert still works"
-    done: false
-boardId: task-mwatqfo1-ro5zcj
-nonScope: ["no change to the panel UX beyond surfacing the refusals", "no taskboard or rules changes"]
+title: "Install the five packed plugins without losing profile dependencies"
+status: done
+revision: 9
+createdAt: 2026-12-11T09:58:23.469Z
+updatedAt: 2026-12-11T10:41:35.538Z
+boardId: task-mxitcaxu-pwdazv
+chore: true
+choreReason: "Five plugins changed since the last install (analysis, orchestrator, taskboard, proof-guard, outline), so the archives and the installed profile lag the sources."
+nonScope: ["No profile content change beyond the install", "No restart, no docs"]
 owner:
   kind: agent
-  label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
-role: BACKEND
-scope: ["plugins/design-map/index.js + client.js", "plugins/design-map/README.md and package.json + tarball"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+  label: DEVOPS
+preset: devops
+resultEvidence: ["kit-update --apply --no-tools --keep-model-config → exit 0, wall 7.36 s; log: files.manifest-kept profiles/web/package.json, then pnpm remove of exactly the five old archives and add of exactly the five new ones", "profile manifest: 34 dependencies and 29 @cc entries before and after; installed analysis 0.1.56, orchestrator 0.1.125, taskboard 0.1.132, proof-guard 0.1.13, outline 0.1.7, each byte-identical to its archive", "check-portability → 24/24 PASS, exit 0; kit-update --check --json → drift null, plan [], exit 0"]
+resultSummary: "The install is narrow and safe at last: the five drifted plugins were replaced, the profile kept all 34 dependencies (29 @cc), the wall time fell to 7.36 s from tens of minutes, and the portability and drift checks are green."
+role: DEVOPS
+scope: [scripts/kit-update.mjs]
 ---
 
-Close the design-map data-loss and validation holes found by the adversarial test: an empty `write` currently deletes a 5-element scene despite the module claiming it is refused; duplicate ids, non-object nodes and edges to unknown nodes are accepted or silently dropped; a whole-scene write has no revision check; and the panel path bypasses the caps.
-
-Migrated from .dsh/taskboard.json (task task-mwatqfo1-ro5zcj, revision 8).
+Install the five packed plugins and prove the install is now narrow and safe: the profile keeps its dependency count, only the five drifted plugins are touched, and the checks stay green.

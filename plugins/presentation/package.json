@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-presentation",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Two tools that render a JSON spec into one standalone HTML document: presentation (an animated deck with five themes, fragments and a keyboard player) and dashboard (KPI tiles, SVG charts and status lists). The harness's Sidebar document preview displays them; nothing is fetched at view time.",
   "type": "module",
   "main": "index.js",
@@ -26,6 +26,7 @@
   "license": "MIT",
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2"
+    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
+    "@cc/dsh-host-kit": "^0.1.2"
   }
 }

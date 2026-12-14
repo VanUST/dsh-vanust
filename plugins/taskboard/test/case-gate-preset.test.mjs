@@ -77,7 +77,8 @@ test('a role task hands the gate its preset; the refusal names the case and the 
   assert.equal(closed.ok, false, JSON.stringify(closed))
   assert.equal(closed.code, 'cases_not_green')
   assert.match(closed.message, /probe-case/, 'the refusal does not name the case')
-  assert.match(closed.message, /the implementer ran it/, 'the refusal does not say why')
+  // W2-T5: the sentence comes from the case library (REASONS.SELF_RUN), so it is the one the library declares.
+  assert.match(closed.message, /the case was run by the implementer/, 'the refusal does not say why')
   assert.deepEqual(closed.blockers.map((entry) => entry.id), ['probe-case'])
 })
 
@@ -128,7 +129,7 @@ test('a close whose row names a case that is gone refuses by name', () => {
   assert.equal(closed.ok, false)
   assert.equal(closed.code, 'cases_not_green')
   assert.match(closed.message, /gone-case/)
-  assert.match(closed.message, /not in the library any more/)
+  assert.match(closed.message, /not in the library/)
 })
 
 test('an unreadable case file refuses the close by name, not by silence', () => {
@@ -153,7 +154,7 @@ test('a role row with no recorded preset leaves the implementer unknown instead 
   assert.equal(asked.length, 1)
   assert.equal(asked[0].context.implementerPreset, undefined)
   assert.equal(closed.ok, false)
-  assert.match(closed.message, /independence cannot be shown/)
+  assert.match(closed.message, /independence cannot be established/)
 })
 
 test('a close without a case gate keeps the legacy behaviour, and a missing task is not the gate\'s refusal', () => {

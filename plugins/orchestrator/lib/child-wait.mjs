@@ -10,12 +10,15 @@ PURPOSE
 
 INPUTS
   get(taskId) -> task | undefined   the taskboard row, read fresh on every tick
+  list() -> task[]                   optional: the rows of this chat's board, read fresh on every tick; a
+                                     status transition or a result appearing on ANY of them ends the wait
+                                     and is named in `changed` (which task, from/to status, result appeared)
   timeoutMs                          the hard ceiling of the call (default 120 000 ms)
   pollMs                             how often the ledger is re-read while the child runs
   signal                             optional AbortSignal: the wait ends with the current state, the child keeps working
 
 OUTPUTS
-  waitForTask/taskOutcome: { taskId, state, timedOut, interrupted?, task, result?, evidence, children, waitedMs, polls }
+  waitForTask/taskOutcome: { taskId, state, timedOut, interrupted?, task, result?, evidence, children, waitedMs, polls, changed? }
   waitValue(outcome): the tool answer - a field with no value is ABSENT, never undefined (lossless JSON)
   deliverWaitMessage: the message the wait carries to the working child, and the note in the task history
   state: 'done', 'running', 'paused', 'missing'.
@@ -98,16 +101,69 @@ function sleepOrAbort(ms, signal, sleep) {
  * the CURRENT state labelled `interrupted: true` and the child keeps working; only `task_stop` and
  * `task_cancel` stop a child.
  */
-export async function waitForTask({ get, taskId, timeoutMs = 120000, pollMs = 1000, now = Date.now, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), signal }) {
+/** One board row as change detection sees it: its identity, status and result text. */
+function boardRowSignature(task) {
+  if (task === undefined || task === null) return null
+  return {
+    id: typeof task.id === 'string' ? task.id : '',
+    status: typeof task.status === 'string' ? task.status : 'unknown',
+    result: typeof task.resultSummary === 'string' && task.resultSummary !== ''
+      ? task.resultSummary
+      : (typeof task?.result?.summary === 'string' ? task.result.summary : ''),
+  }
+}
+
+/** The board as the wait first saw it: task id -> its status and result text. */
+function boardSnapshot(rows) {
+  const snapshot = new Map()
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const signature = boardRowSignature(row)
+    if (signature !== null && signature.id !== '') snapshot.set(signature.id, signature)
+  }
+  return snapshot
+}
+
+/** What changed on the board since the snapshot: a task appeared, its status moved, or its result arrived. */
+function boardChanges(snapshot, rows) {
+  const changed = []
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const now = boardRowSignature(row)
+    if (now === null || now.id === '') continue
+    const before = snapshot.get(now.id)
+    if (before === undefined) {
+      changed.push({ taskId: now.id, status: now.status, appeared: true })
+      continue
+    }
+    const statusMoved = before.status !== now.status
+    const resultAppeared = before.result === '' && now.result !== ''
+    const resultChanged = before.result !== '' && before.result !== now.result
+    if (!statusMoved && !resultAppeared && !resultChanged) continue
+    changed.push({
+      taskId: now.id,
+      status: now.status,
+      ...(statusMoved ? { statusFrom: before.status } : {}),
+      ...(resultAppeared ? { resultAppeared: true } : {}),
+      ...(resultChanged ? { resultChanged: true } : {}),
+    })
+  }
+  return changed
+}
+
+export async function waitForTask({ get, list, taskId, timeoutMs = 120000, pollMs = 1000, now = Date.now, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), signal }) {
   const started = now()
   let polls = 0
+  let snapshot = null
   for (;;) {
     polls += 1
     const task = get(taskId)
     const outcome = taskOutcome(task)
     const waitedMs = now() - started
-    const base = { taskId, status: outcome.status, task: task ?? null, evidence: outcome.evidence, children: outcome.children, waitedMs, polls, ...(outcome.result === undefined ? {} : { result: outcome.result }) }
+    const board = typeof list === 'function' ? (list() ?? []) : []
+    if (snapshot === null) snapshot = boardSnapshot(board)
+    const changed = boardChanges(snapshot, board)
+    const base = { taskId, status: outcome.status, task: task ?? null, evidence: outcome.evidence, children: outcome.children, waitedMs, polls, ...(outcome.result === undefined ? {} : { result: outcome.result }), ...(changed.length > 0 ? { changed } : {}) }
     if (outcome.state !== 'running') return { ...base, state: outcome.state, timedOut: false }
+    if (changed.length > 0) return { ...base, state: outcome.state, timedOut: false }
     if (waitedMs >= timeoutMs) return { ...base, state: 'running', timedOut: true }
     if (isAborted(signal)) return { ...base, state: 'running', timedOut: false, interrupted: true }
     const remaining = Math.max(0, timeoutMs - waitedMs)
@@ -142,6 +198,7 @@ export function waitValue(outcome) {
     }),
     ...(outcome?.result === undefined ? {} : { result: outcome.result }),
     evidence,
+    ...(Array.isArray(outcome?.changed) && outcome.changed.length > 0 ? { changed: outcome.changed } : {}),
     ...(outcome?.timedOut === true ? { note: 'the task is still running; wait again or end the turn and let the child report arrive as an event' } : {}),
   }
   // ONE GUARANTEE, NOT A LIST OF FIELD RULES: whatever this shape carries, no property is

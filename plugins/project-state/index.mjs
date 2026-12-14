@@ -30,16 +30,27 @@
  */
 
 import { createStateService, resolveProjectRoot } from './lib/core.mjs'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { workingDir } = hostKit
 
 export const name = '@cc/dsh-project-state'
 /** The row owns no MODEL tool; it needs the command Remote for the panel's one write. */
 export const inject = ['commands']
-
-/** The workspace of the invoking session, or the host process directory. */
-function workingDir(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
 
 /**
  * A TASK's status is a board transition, not a state field.

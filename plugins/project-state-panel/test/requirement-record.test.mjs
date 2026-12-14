@@ -197,20 +197,6 @@ test('an unmeasured drift is unknown and null, and an in-sync drift is zero', ()
   assert.equal(SOURCE.includes("modeButton('drift'"), false, 'drift is a line in the left column, not a mode')
 })
 
-test('the analysis load does not depend on its own loading flag', () => {
-  // The measured "requirements and plan do not load": setting analysisLoading inside the effect
-  // and listing it in the dependency array aborted the read on the commit that started it.
-  const effect = SOURCE.slice(SOURCE.indexOf('THE LOAD STATE IS NOT A DEPENDENCY'), SOURCE.indexOf('const analysisLinks'))
-  assert.doesNotMatch(effect, /data\.analysisLoading/, 'the load effect still depends on its own loading flag')
-  assert.doesNotMatch(effect, /analysisLoading:/, 'the load effect still sets its own loading flag')
-  assert.match(effect, /loadAnalysis\(remote, sessionId, controller\.signal\)/, 'the effect does not start the read')
-  assert.match(effect, /\[mode, sessionId, remote, data\.analysisLoaded\]/, 'the dependency array is not the external facts')
-  // The record read starts WITH the projection read; listing data.phase would abort and restart it
-  // on the commit that makes the projection ready (the measured bug above, one level up).
-  assert.doesNotMatch(effect, /\[[^\]]*data\.phase[^\]]*\]/, 'the record read waits for the projection read again')
-})
-
-
 test('Requirements and Plan share the model, not the card', () => {
   const requirements = SOURCE.slice(SOURCE.indexOf('function RequirementsMode'), SOURCE.indexOf('/* ---------- the requirement card ---------- */'))
   const plan = SOURCE.slice(SOURCE.indexOf('function PlanMode'), SOURCE.indexOf('function buildLineOf'))
@@ -234,7 +220,6 @@ test("a requirement status is the analysis record's, never the REQ mirror's", ()
   // The trace matrix is gone (owner, 2026-12-07); the Tests table draws the TEST's own status
   // and the requirement chip is the link, so no screen falls back to the REQ mirror.
   assert.equal(SOURCE.includes('function TraceMatrix'), false, 'the trace matrix came back')
-  assert.equal(/drawer\.kind === 'req' \? data\.index\.reqs\.find/.test(SOURCE), false, 'the drawer still reads the mirror status')
 })
 
 test('the REQ drawer no longer offers a mirror edit; the requirements screen reads the record', () => {

@@ -1,0 +1,81 @@
+{
+  "checks": [
+    {
+      "name": "create sends upsert with a patch",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"opName\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"requirements\":2,\"proofRuns\":false,\"steps\":null},{\"name\":\"analysis\",\"op\":\"upsert\",\"opName\":\"upsert\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"requirements\":null,\"proofRuns\":true,\"steps\":null}]"
+    },
+    {
+      "name": "accept sends a proofRun upsert",
+      "pass": true,
+      "detail": "[[\"upsert\",false],[\"upsert\",true],[\"decision\",false],[\"requirement.remove\",false]]"
+    },
+    {
+      "name": "decision is deferred with a date and a reason",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"decision\",\"opName\":\"decision\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"id\":\"R-3\",\"status\":\"deferred\",\"reason\":\"Ждём решения владельца по оболочке\",\"expiresAt\":\"2027-03-01\",\"ownerQuote\":\"Ждём решения владельца по оболочке\",\"requirements\":null,\"proofRuns\":false,\"steps\":null}]"
+    },
+    {
+      "name": "remove reaches requirement.remove",
+      "pass": true,
+      "detail": "[\"upsert\",\"upsert\",\"decision\",\"requirement.remove\"]"
+    },
+    {
+      "name": "no command was refused by the declared schema",
+      "pass": true,
+      "detail": "[]"
+    }
+  ],
+  "service": [
+    {
+      "name": "analysis",
+      "op": "upsert",
+      "opName": "upsert",
+      "initiative": "architect-prompt",
+      "expectedRev": 5,
+      "requirements": 2,
+      "proofRuns": false,
+      "steps": null
+    },
+    {
+      "name": "analysis",
+      "op": "upsert",
+      "opName": "upsert",
+      "initiative": "panel-owner-view",
+      "expectedRev": 82,
+      "requirements": null,
+      "proofRuns": true,
+      "steps": null
+    },
+    {
+      "name": "analysis",
+      "op": "decision",
+      "opName": "decision",
+      "initiative": "panel-owner-view",
+      "expectedRev": 82,
+      "id": "R-3",
+      "status": "deferred",
+      "reason": "Ждём решения владельца по оболочке",
+      "expiresAt": "2027-03-01",
+      "ownerQuote": "Ждём решения владельца по оболочке",
+      "requirements": null,
+      "proofRuns": false,
+      "steps": null
+    },
+    {
+      "name": "analysis",
+      "op": "requirement.remove",
+      "opName": "requirement.remove",
+      "initiative": "panel-owner-view",
+      "expectedRev": 82,
+      "id": "R-3",
+      "reason": "владелец удалил требование",
+      "requirements": null,
+      "proofRuns": false,
+      "steps": null
+    }
+  ],
+  "refusals": [],
+  "consoleErrors": [],
+  "pageErrors": []
+}

@@ -1,0 +1,865 @@
+{
+  "panel": "/home/iustimov/dsh-kit/plugins/project-state-panel/client.js",
+  "panelSha": "aebcfef2f0dee373129811f1c2fc3cb080a74998db2c071721562a5409370806",
+  "mode": "ok",
+  "delay": 1200,
+  "target": "TASK-984",
+  "samples": {
+    "before": {
+      "rows": 954,
+      "mainScrollTop": 0,
+      "main": {
+        "top": 52,
+        "height": 1032,
+        "left": 212
+      },
+      "nav": {
+        "top": 52,
+        "height": 1032,
+        "left": 0
+      },
+      "table": {
+        "top": 118.9,
+        "height": 70869.1,
+        "left": 226
+      },
+      "first": [
+        {
+          "id": "openactivene",
+          "top": 146.9,
+          "height": 86.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 233.3,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 291.7,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 350,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 408.4,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 466.8,
+          "height": 86.4,
+          "left": 226
+        }
+      ],
+      "target": {
+        "top": 146.9,
+        "height": 86.4,
+        "left": 226
+      },
+      "notice": null,
+      "loading": null,
+      "disabledSelects": 0,
+      "disabledButtons": 0,
+      "ariaBusy": [],
+      "overlays": []
+    },
+    "during": [
+      {
+        "ms": 438,
+        "rows": 954,
+        "mainScrollTop": 0,
+        "main": {
+          "top": 52,
+          "height": 1032,
+          "left": 212
+        },
+        "nav": {
+          "top": 52,
+          "height": 1032,
+          "left": 0
+        },
+        "table": {
+          "top": 118.9,
+          "height": 70869.1,
+          "left": 226
+        },
+        "first": [
+          {
+            "id": "openactivene",
+            "top": 146.9,
+            "height": 86.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 233.3,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 291.7,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 350,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 408.4,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 466.8,
+            "height": 86.4,
+            "left": 226
+          }
+        ],
+        "target": {
+          "top": 146.9,
+          "height": 86.4,
+          "left": 226
+        },
+        "notice": null,
+        "loading": null,
+        "disabledSelects": 1,
+        "disabledButtons": 0,
+        "ariaBusy": [],
+        "overlays": []
+      },
+      {
+        "ms": 469,
+        "rows": 954,
+        "mainScrollTop": 0,
+        "main": {
+          "top": 52,
+          "height": 1032,
+          "left": 212
+        },
+        "nav": {
+          "top": 52,
+          "height": 1032,
+          "left": 0
+        },
+        "table": {
+          "top": 118.9,
+          "height": 70869.1,
+          "left": 226
+        },
+        "first": [
+          {
+            "id": "openactivene",
+            "top": 146.9,
+            "height": 86.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 233.3,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 291.7,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 350,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 408.4,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 466.8,
+            "height": 86.4,
+            "left": 226
+          }
+        ],
+        "target": {
+          "top": 146.9,
+          "height": 86.4,
+          "left": 226
+        },
+        "notice": null,
+        "loading": null,
+        "disabledSelects": 1,
+        "disabledButtons": 0,
+        "ariaBusy": [],
+        "overlays": []
+      },
+      {
+        "ms": 502,
+        "rows": 954,
+        "mainScrollTop": 0,
+        "main": {
+          "top": 52,
+          "height": 1032,
+          "left": 212
+        },
+        "nav": {
+          "top": 52,
+          "height": 1032,
+          "left": 0
+        },
+        "table": {
+          "top": 118.9,
+          "height": 70869.1,
+          "left": 226
+        },
+        "first": [
+          {
+            "id": "openactivene",
+            "top": 146.9,
+            "height": 86.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 233.3,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 291.7,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 350,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 408.4,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 466.8,
+            "height": 86.4,
+            "left": 226
+          }
+        ],
+        "target": {
+          "top": 146.9,
+          "height": 86.4,
+          "left": 226
+        },
+        "notice": null,
+        "loading": null,
+        "disabledSelects": 1,
+        "disabledButtons": 0,
+        "ariaBusy": [],
+        "overlays": []
+      }
+    ],
+    "after": {
+      "rows": 954,
+      "mainScrollTop": 0,
+      "main": {
+        "top": 52,
+        "height": 1032,
+        "left": 212
+      },
+      "nav": {
+        "top": 52,
+        "height": 1032,
+        "left": 0
+      },
+      "table": {
+        "top": 118.9,
+        "height": 80590.5,
+        "left": 226
+      },
+      "first": [
+        {
+          "id": "openactivene",
+          "top": 146.9,
+          "height": 86.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 233.3,
+          "height": 75.8,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 309,
+          "height": 75.8,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 384.8,
+          "height": 75.8,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 460.6,
+          "height": 75.8,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 536.4,
+          "height": 103.8,
+          "left": 226
+        }
+      ],
+      "target": {
+        "top": 146.9,
+        "height": 86.4,
+        "left": 226
+      },
+      "notice": {
+        "top": 58,
+        "height": 28.8,
+        "left": 1044,
+        "text": "TASK-984 is now done; the state journal records the change",
+        "position": "fixed"
+      },
+      "loading": null,
+      "disabledSelects": 0,
+      "disabledButtons": 0,
+      "ariaBusy": [],
+      "overlays": []
+    },
+    "probeHover": {
+      "cx": 825,
+      "cy": 245,
+      "hitTag": "DIV",
+      "hitCls": "ps-cellchips",
+      "insideNeighbourRow": true,
+      "neighbourText": "openactiveneeds-rebriefreviewblockeddone",
+      "hoveredRowHovered": true
+    },
+    "midNav": {
+      "disabled": false,
+      "ariaDisabled": null
+    },
+    "afterClick": {
+      "ms": 671,
+      "drawer": true
+    },
+    "statusAfter": {
+      "present": true,
+      "status": "active",
+      "rowIndex": 0,
+      "text": "openactiveneeds-rebriefreviewblockeddonecancelledT"
+    },
+    "probeLog": {
+      "log": [
+        {
+          "at": 3264,
+          "kind": "command",
+          "command": "/taskboard {\"op\":\"get\",\"id\":\"task-mxevzwh3-asrvls\"}"
+        },
+        {
+          "at": 3264,
+          "kind": "command",
+          "command": "/taskboard {\"op\":\"owner-status\",\"id\":\"task-mxevzwh3-asrvls\",\"expectedRevision\":3,\"status\":\"done\"}"
+        },
+        {
+          "at": 4464,
+          "kind": "reply",
+          "mode": "ok",
+          "op": "owner-status",
+          "id": "task-mxevzwh3-asrvls",
+          "status": "done"
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 275,
+          "ms": 58
+        },
+        {
+          "start": 478,
+          "ms": 971
+        },
+        {
+          "start": 2970,
+          "ms": 268
+        },
+        {
+          "start": 3646,
+          "ms": 365
+        },
+        {
+          "start": 4033,
+          "ms": 200
+        },
+        {
+          "start": 4465,
+          "ms": 236
+        },
+        {
+          "start": 4729,
+          "ms": 212
+        },
+        {
+          "start": 4985,
+          "ms": 167
+        }
+      ],
+      "reads": [
+        {
+          "path": "state/views/index.json",
+          "ms": 36,
+          "bytes": 439089
+        },
+        {
+          "path": "state/views/coverage.json",
+          "ms": 53,
+          "bytes": 115206
+        },
+        {
+          "path": "state/views/plan.json",
+          "ms": 54,
+          "bytes": 40894
+        },
+        {
+          "path": "docs/analysis/board-and-panel-extras.json",
+          "ms": 13,
+          "bytes": 14626
+        },
+        {
+          "path": "docs/analysis/child-wait-control.json",
+          "ms": 14,
+          "bytes": 13873
+        },
+        {
+          "path": "docs/analysis/harness-child-wait.json",
+          "ms": 14,
+          "bytes": 7670
+        },
+        {
+          "path": "docs/analysis/harness-review.json",
+          "ms": 24,
+          "bytes": 50283
+        },
+        {
+          "path": "docs/analysis/init-audit.json",
+          "ms": 28,
+          "bytes": 7959
+        },
+        {
+          "path": "docs/analysis/init-board.json",
+          "ms": 28,
+          "bytes": 14325
+        },
+        {
+          "path": "docs/analysis/init-execution.json",
+          "ms": 29,
+          "bytes": 37604
+        },
+        {
+          "path": "docs/analysis/init-intake.json",
+          "ms": 29,
+          "bytes": 14618
+        },
+        {
+          "path": "docs/analysis/init-language.json",
+          "ms": 29,
+          "bytes": 23742
+        },
+        {
+          "path": "docs/analysis/init-location.json",
+          "ms": 29,
+          "bytes": 16079
+        },
+        {
+          "path": "docs/analysis/init-panel.json",
+          "ms": 29,
+          "bytes": 25080
+        },
+        {
+          "path": "docs/analysis/init-truth.json",
+          "ms": 31,
+          "bytes": 35603
+        },
+        {
+          "path": "docs/analysis/init-wave3.json",
+          "ms": 32,
+          "bytes": 54905
+        },
+        {
+          "path": "docs/analysis/panel-owner-view.json",
+          "ms": 32,
+          "bytes": 44712
+        },
+        {
+          "path": "docs/analysis/panel-performance.json",
+          "ms": 33,
+          "bytes": 10781
+        },
+        {
+          "path": "docs/analysis/phone-access.json",
+          "ms": 35,
+          "bytes": 12931
+        },
+        {
+          "path": "docs/analysis/state-hygiene.json",
+          "ms": 35,
+          "bytes": 8794
+        },
+        {
+          "path": "docs/analysis/state-link-correction.json",
+          "ms": 35,
+          "bytes": 5973
+        },
+        {
+          "path": "docs/analysis/board-and-panel-extras.json",
+          "ms": 8,
+          "bytes": 14626
+        },
+        {
+          "path": "docs/analysis/child-wait-control.json",
+          "ms": 13,
+          "bytes": 13873
+        },
+        {
+          "path": "docs/analysis/harness-child-wait.json",
+          "ms": 13,
+          "bytes": 7670
+        },
+        {
+          "path": "docs/analysis/harness-review.json",
+          "ms": 13,
+          "bytes": 50283
+        },
+        {
+          "path": "docs/analysis/init-audit.json",
+          "ms": 18,
+          "bytes": 7959
+        },
+        {
+          "path": "docs/analysis/init-board.json",
+          "ms": 18,
+          "bytes": 14325
+        },
+        {
+          "path": "docs/analysis/init-execution.json",
+          "ms": 19,
+          "bytes": 37604
+        },
+        {
+          "path": "docs/analysis/init-intake.json",
+          "ms": 22,
+          "bytes": 14618
+        },
+        {
+          "path": "docs/analysis/init-language.json",
+          "ms": 23,
+          "bytes": 23742
+        },
+        {
+          "path": "docs/analysis/init-location.json",
+          "ms": 23,
+          "bytes": 16079
+        },
+        {
+          "path": "docs/analysis/init-panel.json",
+          "ms": 27,
+          "bytes": 25080
+        },
+        {
+          "path": "docs/analysis/init-truth.json",
+          "ms": 27,
+          "bytes": 35603
+        },
+        {
+          "path": "docs/analysis/init-wave3.json",
+          "ms": 27,
+          "bytes": 54905
+        },
+        {
+          "path": "docs/analysis/panel-owner-view.json",
+          "ms": 29,
+          "bytes": 44712
+        },
+        {
+          "path": "docs/analysis/panel-performance.json",
+          "ms": 30,
+          "bytes": 10781
+        },
+        {
+          "path": "docs/analysis/phone-access.json",
+          "ms": 30,
+          "bytes": 12931
+        },
+        {
+          "path": "docs/analysis/state-hygiene.json",
+          "ms": 30,
+          "bytes": 8794
+        },
+        {
+          "path": "docs/analysis/state-link-correction.json",
+          "ms": 30,
+          "bytes": 5973
+        },
+        {
+          "path": "state/task/TASK-984.md",
+          "ms": 290,
+          "bytes": 1578
+        },
+        {
+          "path": "state/task/TASK-952.md",
+          "ms": 353,
+          "bytes": 1555
+        },
+        {
+          "path": "state/views/index.json",
+          "ms": 239,
+          "bytes": 439088
+        },
+        {
+          "path": "state/views/coverage.json",
+          "ms": 252,
+          "bytes": 115206
+        },
+        {
+          "path": "state/views/plan.json",
+          "ms": 252,
+          "bytes": 40894
+        }
+      ]
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "requests": [
+    {
+      "at": 1796745921748,
+      "url": "/"
+    },
+    {
+      "at": 1796745921761,
+      "url": "/react.js"
+    },
+    {
+      "at": 1796745921761,
+      "url": "/react-dom.js"
+    },
+    {
+      "at": 1796745921762,
+      "url": "/client.js"
+    },
+    {
+      "at": 1796745921904,
+      "url": "/read?path=state%2Fviews%2Findex.json"
+    },
+    {
+      "at": 1796745921904,
+      "url": "/list?dir=docs%2Fanalysis"
+    },
+    {
+      "at": 1796745921904,
+      "url": "/read?path=state%2Fviews%2Fcoverage.json"
+    },
+    {
+      "at": 1796745921904,
+      "url": "/read?path=state%2Fviews%2Fplan.json"
+    },
+    {
+      "at": 1796745921957,
+      "url": "/read?path=docs%2Fanalysis%2Fboard-and-panel-extras.json"
+    },
+    {
+      "at": 1796745921957,
+      "url": "/read?path=docs%2Fanalysis%2Fchild-wait-control.json"
+    },
+    {
+      "at": 1796745921958,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-child-wait.json"
+    },
+    {
+      "at": 1796745921958,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-review.json"
+    },
+    {
+      "at": 1796745921960,
+      "url": "/read?path=docs%2Fanalysis%2Finit-audit.json"
+    },
+    {
+      "at": 1796745921960,
+      "url": "/read?path=docs%2Fanalysis%2Finit-board.json"
+    },
+    {
+      "at": 1796745921960,
+      "url": "/read?path=docs%2Fanalysis%2Finit-execution.json"
+    },
+    {
+      "at": 1796745921960,
+      "url": "/read?path=docs%2Fanalysis%2Finit-intake.json"
+    },
+    {
+      "at": 1796745921960,
+      "url": "/read?path=docs%2Fanalysis%2Finit-language.json"
+    },
+    {
+      "at": 1796745921960,
+      "url": "/read?path=docs%2Fanalysis%2Finit-location.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Finit-panel.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Finit-truth.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Finit-wave3.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-owner-view.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-performance.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Fphone-access.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-hygiene.json"
+    },
+    {
+      "at": 1796745921961,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-link-correction.json"
+    },
+    {
+      "at": 1796745921962,
+      "url": "/list?dir=docs%2Fanalysis"
+    },
+    {
+      "at": 1796745921991,
+      "url": "/read?path=docs%2Fanalysis%2Fboard-and-panel-extras.json"
+    },
+    {
+      "at": 1796745921991,
+      "url": "/read?path=docs%2Fanalysis%2Fchild-wait-control.json"
+    },
+    {
+      "at": 1796745921991,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-child-wait.json"
+    },
+    {
+      "at": 1796745921994,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-review.json"
+    },
+    {
+      "at": 1796745921994,
+      "url": "/read?path=docs%2Fanalysis%2Finit-audit.json"
+    },
+    {
+      "at": 1796745921994,
+      "url": "/read?path=docs%2Fanalysis%2Finit-board.json"
+    },
+    {
+      "at": 1796745921994,
+      "url": "/read?path=docs%2Fanalysis%2Finit-execution.json"
+    },
+    {
+      "at": 1796745921994,
+      "url": "/read?path=docs%2Fanalysis%2Finit-intake.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Finit-language.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Finit-location.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Finit-panel.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Finit-truth.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Finit-wave3.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-owner-view.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-performance.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Fphone-access.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-hygiene.json"
+    },
+    {
+      "at": 1796745921997,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-link-correction.json"
+    },
+    {
+      "at": 1796745924986,
+      "url": "/read?path=state%2Ftask%2FTASK-984.md"
+    },
+    {
+      "at": 1796745925759,
+      "url": "/read?path=state%2Ftask%2FTASK-952.md"
+    },
+    {
+      "at": 1796745926688,
+      "url": "/read?path=state%2Fviews%2Findex.json"
+    },
+    {
+      "at": 1796745926688,
+      "url": "/read?path=state%2Fviews%2Fcoverage.json"
+    },
+    {
+      "at": 1796745926688,
+      "url": "/read?path=state%2Fviews%2Fplan.json"
+    }
+  ]
+}

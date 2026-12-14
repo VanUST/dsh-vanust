@@ -51,6 +51,12 @@ const humanEscape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 function humanExplained(text, name) {
   return new RegExp(humanEscape(name) + '\\s*(?:\\(|—|:|\\s-\\s)', 'i').test(text)
 }
+/**
+ * The human layer {what, why, status, fromYou} is a MECHANICAL MIRROR the orchestrator writes on
+ * create and close - it restates the record for the owner, it does not claim authority. It stays
+ * agent-writable on purpose: only an owner basis (kind:'owner') is restricted to the owner, and
+ * the mirror is not one. A hard refusal here would make the mirror vanish from an agent's writes.
+ */
 export function humanFieldProblem(human, cwd) {
   if (human === undefined || human === null) return { ok: false, code: 'human_required', message: 'human {what, why, status, fromYou} is required for a new or changed record' }
   if (typeof human !== 'object' || Array.isArray(human)) return { ok: false, code: 'human_invalid', message: 'human must be an object with what, why, status, fromYou' }
@@ -200,7 +206,7 @@ export const LIMITS = Object.freeze({
 })
 
 /** The fields that decide whether an analysis is still the analysis the caller read. */
-const SEMANTIC_FIELDS = [
+export const SEMANTIC_FIELDS = [
   'title',
   'requestedSolution',
   'businessOutcome',
@@ -224,10 +230,131 @@ const SEMANTIC_FIELDS = [
  */
 const OBJECT_PATCHES = new Set(['businessOutcome', 'process', 'architecture', 'sizing', 'designRef'])
 /** The only fields a patch may carry. Trace is edited explicitly, never inferred. */
-const PATCHABLE = new Set([
+export const PATCHABLE = new Set([
   ...SEMANTIC_FIELDS,
   'trace',
 ])
+
+/**
+ * The requirement fields an AGENT may name in a patch (CT-WRITE, ARCH-WRITE-1). Execution state is
+ * the requirement's status; everything else - text, criteria, the basis, the plan edges - is the
+ * owner's words and the agent never authors it.
+ */
+export const AGENT_REQUIREMENT_KEYS = ['id', 'status']
+
+/**
+ * The first field of a patch the owner alone may write, as a JSON path, or null.
+ *
+ * Trace (and the evidence under its tasks) is execution state and allowed whole: its rows carry the
+ * requirement link, the process and component mapping and the measured runs. Proof runs are an
+ * INPUT to the write, not a patch field, so they never reach this check.
+ */
+function ownerFieldIn(patch, { reReady = false } = {}) {
+  for (const key of Object.keys(patch)) {
+    if (key === 'trace') continue
+    if (key === 'status' && reReady) continue
+    if (key !== 'requirements') return key
+    const rows = Array.isArray(patch.requirements) ? patch.requirements : []
+    for (let at = 0; at < rows.length; at += 1) {
+      if (!plainObject(rows[at])) continue
+      for (const field of Object.keys(rows[at])) {
+        // E-W2a: the delta's control field names a revision, not content; the mask judges the
+        // fields the delta would write.
+        if (field === 'expectedRev') continue
+        if (!AGENT_REQUIREMENT_KEYS.includes(field)) return `requirements[${at}].${field}`
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * S4 / CT-WRITE: the ONE record field an agent may set is `status`, and only back to `ready` after
+ * an impact it is resolving. Returning the record to ready is readiness mechanics, not authorship:
+ * the impact was recorded, the orchestrator reviewed it, and no owner words moved.
+ *
+ * The conditions are the rule, not a formality. The record must be a reopened draft with a pending
+ * impact; the write must resolve EVERY pending impact; and every resolved impact must come from an
+ * execution-state change (the agent's trace edit or analysis_impact) - an impact from an
+ * owner-authored change waits for the owner, who confirms it from the panel.
+ *
+ * @returns null when this is a legitimate re-ready, or the refusal.
+ */
+function agentReReadyRefusal(current, status, resolveImpacts) {
+  const refuse = (message) => ({
+    ok: false,
+    code: 'owner_only_field',
+    currentRev: current.rev,
+    field: 'status',
+    message: `status is owner-authored: ${message} Nothing was written.`,
+  })
+  if (status !== 'ready') return refuse(`an agent re-readies a reopened record; "${status}" is the owner's call from the panel edit.`)
+  if (current.status !== 'draft') return refuse(`"${current.id}" is ${current.status}; only a reopened (draft) record is re-readied by the orchestrator.`)
+  const pending = Array.isArray(current.pendingImpacts) ? current.pendingImpacts : []
+  if (pending.length === 0) return refuse(`"${current.id}" has no pending impact to resolve; the orchestrator re-readies AFTER an impact, the owner sets readiness otherwise.`)
+  const resolving = resolveImpacts === 'all' ? new Set(pending.map((impact) => impact.id)) : new Set(asStringArray(resolveImpacts))
+  const unresolved = pending.filter((impact) => !resolving.has(impact.id))
+  if (unresolved.length > 0) {
+    return refuse(`"${current.id}" still has ${unresolved.length} unresolved impact(s) (${unresolved.map((impact) => impact.id).join(', ')}); resolve them in this write.`)
+  }
+  for (const impact of pending) {
+    if (impact.source === 'analysis_impact' || asString(impact.by) === 'agent') continue
+    return {
+      ok: false,
+      code: 'owner_confirm_required',
+      currentRev: current.rev,
+      impactId: impact.id,
+      message: `impact "${impact.id}" (${impact.change}) came from an owner-authored change; the owner confirms it from the panel, an agent cannot re-ready past it. Nothing was written.`,
+    }
+  }
+  return null
+}
+
+/** The requirement fields whose value is the owner's words. */
+export const OWNER_REQUIREMENT_FIELDS = ['kind', 'text', 'acceptance', 'capability', 'newRequirementWhy', 'source', 'status', 'reason', 'draft', 'ownerQuote', 'expiresAt', 'tier']
+
+/**
+ * S4: READINESS MUST NOT BECOME A SECOND AUTHORING DOOR. This names the first owner-authored thing
+ * a write moved, or null. The record status, the trace and its mapping, and the requirement status
+ * of an open requirement are execution state and deliberately not here; a closed status is the
+ * owner's decision, so it is (requirementSpecHash already treats those as semantic).
+ */
+function ownerAuthorshipMoved(before, after) {
+  // canonical() returns a re-ordered COPY, so two equal objects are never the same reference:
+  // the comparison has to be over its stable JSON text.
+  const stable = (value) => JSON.stringify(canonical(value))
+  for (const key of SEMANTIC_FIELDS) {
+    if (key === 'requirements' || key === 'status') continue
+    if (stable(before[key]) !== stable(after[key])) return `${key} is owner-authored and changed`
+  }
+  const previous = requirementMap(before.requirements ?? [])
+  for (const requirement of after.requirements ?? []) {
+    const original = previous.get(requirement.id)
+    if (original === undefined) return `requirement "${requirement.id}" is a new owner-authored requirement`
+    const parkedAfter = CLOSED_REQUIREMENT_STATUSES.has(requirement.status)
+    const parkedBefore = CLOSED_REQUIREMENT_STATUSES.has(original.status)
+    for (const field of OWNER_REQUIREMENT_FIELDS) {
+      let wanted = stable(requirement[field])
+      let was = stable(original[field])
+      // An open requirement's status is execution state; a closed one is the owner's decision.
+      if (field === 'status') {
+        wanted = parkedAfter ? requirement.status : 'active'
+        was = parkedBefore ? original.status : 'active'
+      }
+      // The reason belongs to a decision; on an open requirement it carries nothing.
+      if (field === 'reason') {
+        wanted = parkedAfter ? stable(requirement.reason) : ''
+        was = parkedBefore ? stable(original.reason) : ''
+      }
+      if (wanted !== was) return `requirements[${requirement.id}].${field} is owner-authored and changed`
+    }
+  }
+  const kept = new Set((after.requirements ?? []).map((requirement) => requirement.id))
+  for (const requirement of before.requirements ?? []) {
+    if (!kept.has(requirement.id)) return `requirement "${requirement.id}" was removed`
+  }
+  return null
+}
 
 /** A refusal the tool layer can quote as `{ok:false, code, message}`. */
 export class AnalysisError extends Error {
@@ -468,8 +595,14 @@ export function requirementCriteriaHash(requirement) {
   return criteriaHashOf(criteriaOf(requirement).map((criterion) => criterion.text))
 }
 
-/** CT-AUTHORITY: the three kinds of basis a requirement may carry. A record without one is a legacy read. */
-export const AUTHORITY_KINDS = ['message', 'document', 'proposal']
+/**
+ * CT-AUTHORITY: the kinds of basis a requirement may carry. A record without one is a legacy read.
+ *
+ * `owner` is the owner's own words and nobody else can mint them: the quote, the hash over its
+ * bytes and the moment it was captured. A record written before this kind existed (message,
+ * document, proposal) keeps reading; only the owner basis is verified without a file or a history.
+ */
+export const AUTHORITY_KINDS = ['owner', 'message', 'document', 'proposal']
 
 /**
  * CT-AUTHORITY: the keys of a basis, in ONE list.
@@ -479,10 +612,20 @@ export const AUTHORITY_KINDS = ['message', 'document', 'proposal']
  * `kind`/`document`: a document basis was refused as `unknown_key` on the only public write path
  * although the reader understood it. The writer and the reader now read the same list.
  */
-export const AUTHORITY_SOURCE_KEYS = ['by', 'quote', 'kind', 'specHash', 'message', 'document', 'approval']
+export const AUTHORITY_SOURCE_KEYS = ['by', 'quote', 'kind', 'quoteHash', 'capturedAt', 'specHash', 'message', 'document', 'approval']
 export const AUTHORITY_MESSAGE_KEYS = ['sessionId', 'messageId']
 export const AUTHORITY_DOCUMENT_KEYS = ['path', 'sha256', 'section']
 export const AUTHORITY_APPROVAL_KEYS = ['message', 'specHash']
+/**
+ * CT-AUTHORITY (ARCH-AUTH-2): an owner basis names the quote and nothing else. A path, a span, a
+ * message id or a document version in it would be a fact this record cannot check from the quote
+ * bytes, so those keys are refused INSIDE an owner basis rather than stored beside the quote.
+ */
+export const AUTHORITY_OWNER_KEYS = ['kind', 'by', 'quote', 'quoteHash', 'capturedAt']
+const AUTHORITY_OWNER_FOREIGN_KEYS = ['specHash', 'message', 'document', 'approval']
+
+/** The hash an owner basis carries: sha256 over the stored quote bytes, UTF-8. */
+export const quoteHashOf = (quote) => createHash('sha256').update(String(quote ?? ''), 'utf8').digest('hex')
 
 /**
  * The exact text and working criteria one basis approves (CT-AUTHORITY). A basis is tied to these
@@ -516,6 +659,17 @@ export function authorityOf(requirement, options = {}) {
   if (source === null) return { kind: null, approved: false, code: 'authority_missing' }
   const kind = asString(source.kind)
   if (!AUTHORITY_KINDS.includes(kind)) return { kind: null, approved: false, code: 'authority_unknown' }
+  // THE OWNER BASIS IS VERIFIED FROM ITS OWN BYTES (ARCH-AUTH-2). The hash is RECOMPUTED over the
+  // stored quote, never trusted as stored: one changed byte is a different basis, and a caller that
+  // reuses the old hash gets authority_quote_changed instead of an approval. No file, message or
+  // document is read - the quote is the whole basis.
+  if (kind === 'owner') {
+    const quote = asString(source.quote)
+    const quoteHash = asString(source.quoteHash)
+    if (quote === '' || quoteHash === '') return { kind, approved: false, code: 'authority_owner_missing' }
+    if (quoteHashOf(quote) !== quoteHash) return { kind, approved: false, code: 'authority_quote_changed' }
+    return { kind, approved: true, quote, quoteHash }
+  }
   const current = requirementBasisHash(requirement)
   const bound = asString(source.specHash) === current
   const resolveMessage = typeof options.resolveMessage === 'function' ? options.resolveMessage : () => false
@@ -572,6 +726,15 @@ export function basisShapeOf(requirement) {
   const source = plainObject(requirement?.source) ? requirement.source : null
   const kind = asString(source?.kind)
   if (!AUTHORITY_KINDS.includes(kind)) return { kind: null, code: 'authority_missing' }
+  if (kind === 'owner') {
+    const quote = asString(source.quote)
+    const quoteHash = asString(source.quoteHash)
+    if (quote === '' || quoteHash === '') return { kind, code: 'authority_owner_missing' }
+    // The read path checks the hash too: a record read back after a hand edit names the changed
+    // quote instead of staying silently usable until a proof is refused.
+    if (quoteHashOf(quote) !== quoteHash) return { kind, code: 'authority_quote_changed' }
+    return { kind, code: null }
+  }
   if (kind === 'document') {
     const document = plainObject(source.document) ? source.document : null
     if (document === null || asString(document.path) === '' || asString(document.sha256) === '' || asString(document.section) === '') {
@@ -606,6 +769,39 @@ function bindAuthority(requirement) {
   return { ...requirement, source: { ...source, specHash: requirementBasisHash(requirement) } }
 }
 
+/**
+ * CT-AUTHORITY (ARCH-AUTH-2): mint an owner basis from a human-origin submission.
+ *
+ * The hash is never taken from the caller: it is computed here over the quote bytes that will be
+ * stored. A caller that sends a hash of DIFFERENT bytes is refused rather than corrected - that is
+ * the one-byte tamper, and silently rehashing it would make the field decorative. Nothing outside
+ * the quote is part of the basis, so a path, a message id or a document version is refused too.
+ */
+function mintOwnerBasis(source, path, now) {
+  const quote = asString(source.quote)
+  if (quote === '') return { ok: false, code: 'authority_quote_required', message: `${path}.quote: an owner basis needs the owner's verbatim quote; the quote is empty` }
+  for (const foreign of AUTHORITY_OWNER_FOREIGN_KEYS) {
+    if (source[foreign] !== undefined && source[foreign] !== null) {
+      return { ok: false, code: 'authority_source_foreign', message: `${path}.${foreign}: an owner basis is the owner's quote alone; ${foreign} cannot be part of it` }
+    }
+  }
+  const actual = quoteHashOf(quote)
+  const claimed = asString(source.quoteHash)
+  if (claimed !== '' && claimed !== actual) {
+    return { ok: false, code: 'authority_quote_hash_mismatch', message: `${path}.quoteHash: the recorded hash does not describe the stored quote bytes (sha256 over the quote is ${actual}); nothing was written` }
+  }
+  return { ok: true, source: { kind: 'owner', by: 'owner', quote, quoteHash: actual, capturedAt: asString(source.capturedAt) || now } }
+}
+
+/**
+ * The agent's version of the same payload: the words are kept as a proposal, the draft flag is
+ * forced, and the owner's capture time and hash are dropped - an agent did not capture anything.
+ */
+function ownerProposalOf(source) {
+  const quote = asString(source.quote)
+  return { kind: 'proposal', by: 'agent', ...(quote === '' ? {} : { quote }) }
+}
+
 function normalizeCriteria(value, path) {
   if (value === undefined || value === null) return undefined
   const rows = arrayAt(value, path).map((entry, at) => {
@@ -633,7 +829,7 @@ function normalizeBasisObject(value, path, keys) {
 
 /**
  * CT-AUTHORITY: the basis beside the legacy quote. A record written before `kind` existed keeps
- * exactly its old shape; a new basis carries one of the three kinds and the reference it names.
+ * exactly its old shape; a new basis names one of the kinds and the reference that kind carries.
  */
 function normalizeSource(value, path) {
   if (value === undefined || value === null) return undefined
@@ -643,6 +839,20 @@ function normalizeSource(value, path) {
   const quote = asString(raw.quote)
   const kind = asString(raw.kind)
   if (kind !== '' && !AUTHORITY_KINDS.includes(kind)) invalid(`source.kind must be one of ${AUTHORITY_KINDS.join(', ')}`, `${path}.kind`)
+  const quoteHash = asString(raw.quoteHash)
+  const capturedAt = asString(raw.capturedAt)
+  // CT-AUTHORITY (ARCH-AUTH-2): an owner basis is the quote, its hash and the capture moment. Any
+  // reference to something outside the quote is refused here, where every write path passes, so a
+  // path or a message id cannot ride along beside an owner's words.
+  if (kind === 'owner') {
+    if (by !== 'owner') invalid("an owner basis is written by the owner: source.by must be 'owner'", `${path}.by`)
+    for (const key of AUTHORITY_OWNER_FOREIGN_KEYS) {
+      if (raw[key] !== undefined && raw[key] !== null) invalid(`an owner basis is the owner's quote alone; ${key} cannot be part of it`, `${path}.${key}`)
+    }
+    if (quote === '') invalid("an owner basis needs the owner's verbatim quote", `${path}.quote`)
+    if (quoteHash === '') invalid('an owner basis needs quoteHash, the sha256 of the stored quote bytes', `${path}.quoteHash`)
+    return { kind, by: 'owner', quote, quoteHash, ...(capturedAt === '' ? {} : { capturedAt }) }
+  }
   const specHash = asString(raw.specHash)
   const message = normalizeBasisObject(raw.message, `${path}.message`, AUTHORITY_MESSAGE_KEYS)
   const document = normalizeBasisObject(raw.document, `${path}.document`, AUTHORITY_DOCUMENT_KEYS)
@@ -882,6 +1092,11 @@ function normalizeImpacts(value) {
       id: asString(entry.id),
       at: asString(entry.at),
       source: asString(entry.source) || 'impact',
+      // S4 / CT-WRITE: WHO CAUSED the reopening. An agent may re-ready past an impact it caused
+      // itself (trace or analysis_impact); an impact from an owner-authored change waits for the
+      // owner. A record written before this field reads as unknown origin, which the re-ready
+      // rule treats as owner-caused - the conservative side.
+      ...(asString(entry.by) === '' ? {} : { by: asString(entry.by) }),
       kind: asString(entry.kind) || 'requirement',
       requirementId: asString(entry.requirementId),
       targetId: asString(entry.targetId),
@@ -909,7 +1124,7 @@ function normalizeImpacts(value) {
  * does not replace the semantic readiness check: missing acceptance, ownership roles and
  * unresolved trace are findings there, not structural projection errors.
  */
-const TOP_LEVEL_KEYS = new Set([
+export const TOP_LEVEL_KEYS = new Set([
   'schemaVersion', 'id', 'rev', 'status', 'createdAt', 'updatedAt', 'updatedBy',
   'title', 'requestedSolution', 'businessOutcome', 'process', 'requirements',
   'architecture', 'data', 'contracts', 'invariants', 'decisions', 'openQuestions',
@@ -917,15 +1132,37 @@ const TOP_LEVEL_KEYS = new Set([
   'fingerprint', 'history', 'human',
 ])
 
+/**
+ * PURPOSE
+ *   Validate a normalized record: every finding in one pass, ok when none is an error.
+ * INPUTS
+ *   raw - the record to validate; options - allowAmbiguousOwnership/requireContent/enforceLimits/tolerateUnknownKeys.
+ * OUTPUTS
+ *   {ok, findings} - findings carry code, severity, path and message.
+ * KEYWORDS
+ *   validation, findings, strict, record
+ */
 export function validateStrict(raw, options = {}) {
   const findings = []
   const add = (code, path, message, extra) => findings.push({ code, path, message, severity: 'error', ...(extra === undefined ? {} : extra) })
+  // E-W1 / E-D8: A READER TOLERATES WHAT A NEWER WRITER ADDED. With this option an unknown key is
+  // a named WARNING, so a record written by a newer shape stays readable by an older reader (the
+  // quoteHash crash: a newer plugin wrote it, an older one could not read the record at all). The
+  // option is never passed on a WRITE: every write keeps the strict refusal below.
+  const tolerant = options.tolerateUnknownKeys === true
+  const unknownKey = (path, key, label) => {
+    if (tolerant) {
+      findings.push({ code: 'unknown_key', path, message: `${label} "${key}" was written by a newer shape; this reader ignores it and keeps the record readable`, severity: 'warning', key })
+      return
+    }
+    add('unknown_key', path, `${label} "${key}"`)
+  }
   if (!plainObject(raw)) {
     add('invalid_type', '', 'the record must be a JSON object')
     return { ok: false, findings }
   }
   for (const key of Object.keys(raw)) {
-    if (!TOP_LEVEL_KEYS.has(key)) add('unknown_key', key, `unknown top-level key "${key}"`)
+    if (!TOP_LEVEL_KEYS.has(key)) unknownKey(key, key, 'unknown top-level key')
   }
   const keys = (value, path, allowed) => {
     if (!plainObject(value)) {
@@ -933,7 +1170,7 @@ export function validateStrict(raw, options = {}) {
       return null
     }
     for (const key of Object.keys(value)) {
-      if (!allowed.includes(key)) add('unknown_key', path === '' ? key : `${path}.${key}`, `unknown key "${key}"`)
+      if (!allowed.includes(key)) unknownKey(path === '' ? key : `${path}.${key}`, key, 'unknown key')
     }
     return value
   }
@@ -1045,7 +1282,10 @@ export function validateStrict(raw, options = {}) {
   const requirements = list(raw, 'requirements', 'requirements')
   for (let at = 0; at < requirements.length; at += 1) {
     const path = `requirements[${at}]`
-    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt'])
+    // E-W2a: `expectedRev` is a delta's CONTROL field (the record revision the row was read at),
+    // accepted here so a one-field delta passes validation, and never stored: mergePatchByIds strips
+    // it after the compare-and-set.
+    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt', 'expectedRev'])
     if (item === null) continue
     const id = string(item, 'id', `${path}.id`, true)
     if (id !== '') requirementIds.add(id)
@@ -1063,6 +1303,9 @@ export function validateStrict(raw, options = {}) {
     string(item, 'expiresAt', `${path}.expiresAt`)
     string(item, 'ownerQuote', `${path}.ownerQuote`, false, LIMITS.reason)
     string(item, 'by', `${path}.by`)
+    if (item.expectedRev !== undefined && !Number.isSafeInteger(item.expectedRev)) {
+      add('invalid_type', `${path}.expectedRev`, 'must be an integer revision: the rev the delta was read at')
+    }
     string(item, 'provenAt', `${path}.provenAt`)
     string(item, 'criteriaHash', `${path}.criteriaHash`)
     if (item.ownerReview !== undefined && typeof item.ownerReview !== 'boolean') add('invalid_type', `${path}.ownerReview`, 'must be a boolean')
@@ -1073,9 +1316,11 @@ export function validateStrict(raw, options = {}) {
       // and a new basis names its kind instead of claiming an author in `by`.
       const by = string(source, 'by', `${path}.source.by`)
       if (by !== '' && by !== 'owner' && by !== 'agent') add('invalid_enum', `${path}.source.by`, "source.by must be 'owner' or 'agent'")
-      string(source, 'quote', `${path}.source.quote`, false, LIMITS.reason)
+      const quote = string(source, 'quote', `${path}.source.quote`, false, LIMITS.reason)
       const kind = string(source, 'kind', `${path}.source.kind`)
       if (kind !== '' && !AUTHORITY_KINDS.includes(kind)) add('invalid_enum', `${path}.source.kind`, `source.kind must be one of ${AUTHORITY_KINDS.join(', ')}`)
+      const quoteHash = string(source, 'quoteHash', `${path}.source.quoteHash`)
+      string(source, 'capturedAt', `${path}.source.capturedAt`)
       string(source, 'specHash', `${path}.source.specHash`)
       const basisMessage = (value, at) => {
         if (value === null) return
@@ -1096,6 +1341,19 @@ export function validateStrict(raw, options = {}) {
         keys(approval, `${path}.source.approval`, AUTHORITY_APPROVAL_KEYS)
         string(approval, 'specHash', `${path}.source.approval.specHash`)
         basisMessage(object(approval, 'message', `${path}.source.approval.message`), `${path}.source.approval.message`)
+      }
+      // CT-AUTHORITY (ARCH-AUTH-2): the owner basis is the quote, its hash and the capture moment.
+      // A reference to a path, a message or a document INSIDE it is the defect this kind exists to
+      // close, so it is refused here as an unknown key rather than stored beside the owner's words.
+      if (kind === 'owner') {
+        if (by !== 'owner') add('invalid_enum', `${path}.source.by`, "an owner basis is written by the owner: source.by must be 'owner'")
+        if (quote === '') add('missing_field', `${path}.source.quote`, "an owner basis needs the owner's verbatim quote")
+        if (quoteHash === '') add('missing_field', `${path}.source.quoteHash`, 'an owner basis needs quoteHash, the sha256 of the stored quote bytes')
+        for (const foreign of AUTHORITY_OWNER_FOREIGN_KEYS) {
+          if (source[foreign] !== undefined) add('unknown_key', `${path}.source.${foreign}`, `an owner basis is the owner's quote alone; ${foreign} cannot be part of it`)
+        }
+      } else if (source.quoteHash !== undefined || source.capturedAt !== undefined) {
+        add('unknown_key', `${path}.source.quoteHash`, `quoteHash and capturedAt belong to the owner basis; this source names kind "${kind}"`)
       }
     }
     const build = object(item, 'build', `${path}.build`)
@@ -1333,7 +1591,8 @@ export function validateStrict(raw, options = {}) {
     }
   }
 
-  return { ok: findings.length === 0, findings }
+  // ok means "nothing an ERROR refuses"; a tolerated unknown key is a warning and keeps the record readable.
+  return { ok: findings.filter((finding) => finding.severity === 'error').length === 0, findings }
 }
 
 /** Validate and normalize one stored document. Throws AnalysisError on a structural defect. */
@@ -1677,7 +1936,18 @@ function mergePatchByIds(patch, current) {
     // entire record, and the way a status-only trace row lost its tasks.
     const merged = (Array.isArray(stored) ? stored : []).map((row) => {
       const next = keyed.get(asString(row?.[key]))
-      return next === undefined || !plainObject(row) ? (next ?? row) : { ...row, ...next }
+      if (next === undefined || !plainObject(row)) return (next ?? row)
+      // E-W2a: A DELTA NAMES THE REV IT WAS READ AT. The stored row merges field by field, so a
+      // delta `{id, fields..., expectedRev}` changes one field without resending the row; a rev
+      // that moved under it refuses as stale before anything is written. `expectedRev` is control,
+      // not content: it never reaches the stored row.
+      if (next.expectedRev !== undefined) {
+        if (!Number.isSafeInteger(next.expectedRev) || next.expectedRev !== current.rev) {
+          throw new AnalysisError('stale', `the delta for "${asString(row?.[key])}" was read at rev ${String(next.expectedRev)}, the record is at rev ${current.rev}; nothing was written`, { currentRev: current.rev, expectedRev: next.expectedRev })
+        }
+      }
+      const { expectedRev, ...fields } = next
+      return { ...row, ...fields }
     })
     const seen = new Set(merged.map((row) => asString(row?.[key])))
     for (const row of rows) {
@@ -1693,11 +1963,27 @@ function mergePatchByIds(patch, current) {
 
 function mergePatch(current, patch) {
   const merged = JSON.parse(JSON.stringify(current))
+  // E-W1b: EVERY unknown top-level key is refused in ONE answer, each named. Throwing on the first
+  // made a caller fix ten typos in ten round trips. The code and the single-key message are the
+  // ones the old throw produced; only the grouping is new.
+  const unknown = []
   for (const key of Object.keys(patch)) {
     const value = patch[key]
-    if (!PATCHABLE.has(key)) throw new AnalysisError('unknown_field', `patch field "${key}" is not part of the Analysis Record; allowed: ${[...PATCHABLE].join(', ')}`)
+    if (!PATCHABLE.has(key)) {
+      unknown.push(key)
+      continue
+    }
     if (OBJECT_PATCHES.has(key) && plainObject(value) && plainObject(merged[key])) merged[key] = { ...merged[key], ...value }
     else merged[key] = value
+  }
+  if (unknown.length > 0) {
+    const allowed = [...PATCHABLE].join(', ')
+    const message = unknown.length === 1
+      ? `patch field "${unknown[0]}" is not part of the Analysis Record; allowed: ${allowed}`
+      : `patch fields ${unknown.map((key) => `"${key}"`).join(', ')} are not part of the Analysis Record; allowed: ${allowed}`
+    throw new AnalysisError('unknown_field', message, {
+      findings: unknown.map((key) => ({ code: 'unknown_field', path: key, severity: 'error', message: `patch field "${key}" is not part of the Analysis Record; allowed: ${allowed}` })),
+    })
   }
   return merged
 }
@@ -1969,9 +2255,12 @@ export function createService(config = {}, logger = undefined) {
     }
   }
 
-  const load = (cwd, initiative) => {
+  // READ TOLERANCE, WRITE STRICTNESS. `tolerateUnknownKeys` is passed by the READ paths only
+  // (read, list, check, the close-guard's loadAll, the projections); every writer calls without it,
+  // so a stored key this version does not know still refuses the write instead of being erased.
+  const load = (cwd, initiative, options = {}) => {
     const path = recordPath(cwd, initiative)
-    if (!existsSync(path)) return { exists: false, ok: true, path }
+    if (!existsSync(path)) return { exists: false, ok: true, path, unknownKeys: [] }
     let raw
     try {
       raw = JSON.parse(readFileSync(path, 'utf8'))
@@ -1981,7 +2270,8 @@ export function createService(config = {}, logger = undefined) {
     // Reading never writes, so content limits are not enforced here: a record stored by an
     // earlier version (or before a limit existed) stays legible rather than becoming
     // unreadable. Every WRITE path validates with the limits enforced.
-    const validation = validateStrict(raw, { allowAmbiguousOwnership: true, requireContent: false, enforceLimits: false })
+    const tolerant = options.tolerateUnknownKeys === true
+    const validation = validateStrict(raw, { allowAmbiguousOwnership: true, requireContent: false, enforceLimits: false, tolerateUnknownKeys: tolerant })
     if (!validation.ok) {
       return { exists: true, ok: false, code: 'invalid_record', message: validation.findings[0]?.message ?? 'invalid record', findings: validation.findings, path }
     }
@@ -1994,6 +2284,8 @@ export function createService(config = {}, logger = undefined) {
         path,
         fingerprint: fingerprintStatusOf(record),
         ambiguousOwnership: ambiguousOwnershipOf(record),
+        // The keys this reader ignored, named: the caller reports them as warnings.
+        unknownKeys: tolerant ? validation.findings.filter((finding) => finding.severity === 'warning') : [],
       }
     } catch (error) {
       return { exists: true, ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error), path }
@@ -2015,9 +2307,16 @@ export function createService(config = {}, logger = undefined) {
     return null
   }
 
-  const describe = (record, fingerprintState = fingerprintStatusOf(record)) => {
+  const describe = (record, fingerprintState = fingerprintStatusOf(record), tolerated = []) => {
     const fingerprintMatches = fingerprintState.matches
-    const check = checkRecord(record, { fingerprintMatches, legacyFingerprint: fingerprintState.legacy, legacyVersion: fingerprintState.version })
+    const base = checkRecord(record, { fingerprintMatches, legacyFingerprint: fingerprintState.legacy, legacyVersion: fingerprintState.version })
+    // A tolerated unknown key is REPORTED, not swallowed: the check the caller reads carries it as
+    // a warning (analysis_check, the read, the projections), and it never turns the record unready.
+    const check = tolerated.length === 0 ? base : {
+      ...base,
+      findings: [...base.findings, ...tolerated],
+      warnings: (base.warnings ?? 0) + tolerated.length,
+    }
     const completion = completionOf(record, check)
     return {
       rev: record.rev,
@@ -2036,7 +2335,7 @@ export function createService(config = {}, logger = undefined) {
   const read = (cwd, input = {}) => {
     archiveStale(cwd)
     const initiative = normalizedInitiative(input.initiative)
-    const loaded = load(cwd, initiative)
+    const loaded = load(cwd, initiative, { tolerateUnknownKeys: true })
     if (!loaded.ok) return { ok: false, code: loaded.code, message: loaded.message }
     if (!loaded.exists) return { ok: true, exists: false, initiative }
     return {
@@ -2046,7 +2345,7 @@ export function createService(config = {}, logger = undefined) {
       record: loaded.record,
       humanMissing: loaded.record.human === undefined,
       ambiguousOwnership: loaded.ambiguousOwnership === true,
-      ...describe(loaded.record, loaded.fingerprint),
+      ...describe(loaded.record, loaded.fingerprint, loaded.unknownKeys),
     }
   }
 
@@ -2058,7 +2357,7 @@ export function createService(config = {}, logger = undefined) {
     for (const name of readdirSync(path).filter((entry) => entry.endsWith('.json')).sort()) {
       const initiative = name.slice(0, -'.json'.length)
       if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) continue
-      const loaded = load(cwd, initiative)
+      const loaded = load(cwd, initiative, { tolerateUnknownKeys: true })
       if (!loaded.ok) {
         records.push({ id: initiative, ok: false, code: loaded.code, message: loaded.message })
         continue
@@ -2075,6 +2374,7 @@ export function createService(config = {}, logger = undefined) {
         legacyFingerprint: loaded.fingerprint?.legacy === true ? { recognized: true, version: loaded.fingerprint.version } : null,
         ambiguousOwnership: loaded.ambiguousOwnership === true,
         stale: staleOf(loaded.record, loaded.fingerprint ?? { matches: false }),
+        unknownKeys: (loaded.unknownKeys ?? []).length,
       })
     }
     return { ok: true, records }
@@ -2134,11 +2434,76 @@ export function createService(config = {}, logger = undefined) {
     }
     const patch = input.patch === undefined ? {} : input.patch
     if (!plainObject(patch)) return { ok: false, code: 'invalid_patch', message: 'patch must be an object' }
+    // CT-WRITE (ARCH-WRITE-1): AN AGENT CHANGES EXECUTION STATE, NEVER TRUTH. A patch that names an
+    // explicit agent origin may touch requirements[].status, trace (with its evidence), the proof
+    // runs it passes and the mechanical human layer; any other field is the owner's and the refusal
+    // names it. A caller that names no origin is the store's own method or a trusted composition
+    // (the panel reaches the store with by:'human'), not an agent door.
+    // THE RULE IS ABOUT EDITS: the first write of a record is how a proposal is created, and an
+    // agent's owner basis there becomes a proposal plus a draft (W1-T1), so nothing is authored.
+    if (exists && input.by === 'agent') {
+      // S4: the record status may come back to ready when the write is a re-ready of a reopened
+      // record and every impact it resolves is execution state. Any other status value, or a
+      // record that was not reopened by an impact, stays the owner's.
+      const statusRefusal = patch.status === undefined ? null : agentReReadyRefusal(current, patch.status, input.resolveImpacts)
+      if (statusRefusal !== null) return statusRefusal
+      const field = ownerFieldIn(patch, { reReady: patch.status !== undefined })
+      if (field !== null) {
+        return {
+          ok: false,
+          code: 'owner_only_field',
+          currentRev: current.rev,
+          field,
+          message: `${field} is owner-authored: an agent writes execution state (requirements[].status, trace, proofRuns, evidence, the human layer); the owner writes the text, criteria, basis, plan and decisions from the panel edit. Nothing was written.`,
+        }
+      }
+    }
+    const now = timestamp()
+    // CT-AUTHORITY / ARCH-AUTH-2: AN OWNER BASIS IS MINTED, NEVER SUBMITTED. The panel names its
+    // origin `by: 'human'`; every other caller - the model tool, a plugin, a test - is an agent.
+    // A submitted kind:'owner' that is NEW or CHANGED is minted for the human origin, with the hash
+    // computed here over the stored quote bytes; the same payload from an agent is stored as a
+    // proposal plus a draft, so the record never claims words the owner did not send it.
+    // A row whose basis is byte-identical to the stored one is a PASS-THROUGH (confirm and the
+    // auto-archive resubmit whole lists, and an editor may resend what it read): demoting it would
+    // erase a basis the owner really gave.
+    const origin = input.by === 'human' ? 'human' : 'agent'
+    // CANONICAL() RETURNS AN OBJECT, SO ITS RESULT CANNOT BE COMPARED WITH !==: every owner basis
+    // read as a NEW submission, and a rewrite that resent an unchanged row demoted it to a
+    // proposal plus a draft. The stable JSON of the canonical value is the comparison the rule
+    // meant: same bytes, same basis, no submission.
+    const storedSources = new Map((current.requirements ?? []).map((row) => [asString(row?.id), plainObject(row?.source) ? JSON.stringify(canonical(row.source)) : '']))
+    let submitted = patch
+    if (Array.isArray(patch.requirements)) {
+      const rows = []
+      for (let at = 0; at < patch.requirements.length; at += 1) {
+        const row = patch.requirements[at]
+        const source = plainObject(row) && plainObject(row.source) ? row.source : null
+        const isSubmission = source !== null && asString(source.kind) === 'owner' && storedSources.get(asString(row.id)) !== JSON.stringify(canonical(source))
+        if (!isSubmission) {
+          rows.push(row)
+          continue
+        }
+        if (origin !== 'human') {
+          rows.push({ ...row, draft: true, source: ownerProposalOf(source) })
+          continue
+        }
+        const minted = mintOwnerBasis(source, `requirements[${at}].source`, now)
+        if (minted.ok !== true) return { ok: false, code: minted.code, currentRev: current.rev, message: minted.message }
+        rows.push({ ...row, source: minted.source })
+      }
+      submitted = { ...patch, requirements: rows }
+    }
     let merged
     try {
-      merged = mergePatch(current, exists ? mergePatchByIds(patch, current) : patch)
+      merged = mergePatch(current, exists ? mergePatchByIds(submitted, current) : submitted)
     } catch (error) {
-      return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
+      return {
+        ok: false,
+        code: error?.code ?? 'invalid_record',
+        message: error?.message ?? String(error),
+        ...(Array.isArray(error?.details?.findings) ? { findings: error.details.findings } : {}),
+      }
     }
     // A trace row that omits `tasks` keeps the links it already has: updating a status or a
     // process mapping must not erase the task -> evidence trace as a side effect.
@@ -2154,7 +2519,6 @@ export function createService(config = {}, logger = undefined) {
         return inherited === undefined ? row : { ...row, tasks: inherited }
       })
     }
-    const now = timestamp()
     merged.id = initiative
     merged.schemaVersion = SCHEMA_VERSION
     merged.rev = current.rev + 1
@@ -2304,6 +2668,21 @@ export function createService(config = {}, logger = undefined) {
         message: `the trace still links task(s) ${[...oldTaskIds].join(', ')}; removing a task link from a ${current.status} record is refused. Update the requirement status or evidence instead.`,
       }
     }
+    // S4: READINESS IS NOT A SECOND AUTHORING DOOR. An agent may bring the record to ready only
+    // when no owner-authored field moved in this write: a text, criterion or basis change waits
+    // for the owner. The mask above names fields; this guard reads the result, so a future widening
+    // of the mask cannot turn readiness into authorship.
+    if (exists && input.by === 'agent' && next.status === 'ready') {
+      const moved = ownerAuthorshipMoved(current, next)
+      if (moved !== null) {
+        return {
+          ok: false,
+          code: 'owner_confirm_required',
+          currentRev: current.rev,
+          message: `${moved}; the owner confirms an authorship change from the panel, readiness alone cannot. Nothing was written.`,
+        }
+      }
+    }
     const semanticImpacts = []
     if (exists && (current.status === 'ready' || current.status === 'completed')) {
       for (const change of changes) {
@@ -2329,6 +2708,7 @@ export function createService(config = {}, logger = undefined) {
           id: `impact-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
           at: now,
           source: 'upsert',
+          by: next.updatedBy,
           kind: impact.kind,
           requirementId: impact.requirementId,
           targetId: '',
@@ -2339,6 +2719,7 @@ export function createService(config = {}, logger = undefined) {
       }
       if (patch.status === undefined) next.status = 'draft'
     }
+    const pendingBefore = next.pendingImpacts.length
     if (input.resolveImpacts !== undefined) {
       if (input.resolveImpacts === 'all') next.pendingImpacts = []
       else if (Array.isArray(input.resolveImpacts)) {
@@ -2351,6 +2732,9 @@ export function createService(config = {}, logger = undefined) {
         return { ok: false, code: 'invalid_resolve', message: "resolveImpacts must be 'all' or an array of impact ids" }
       }
     }
+    // THE RESOLVED PATH IS VISIBLE IN THE HISTORY: how many impacts this revision closed, not only
+    // that the revision happened.
+    const resolvedCount = pendingBefore - next.pendingImpacts.length
     if (next.designRef !== null && next.designRef.at === '') next.designRef.at = now
     next.fingerprint = fingerprintOf(next)
     const readiness = checkRecord(next, { fingerprintMatches: true })
@@ -2362,20 +2746,29 @@ export function createService(config = {}, logger = undefined) {
       return { ok: false, code: 'completion_blocked', currentRev: current.rev, findings: [...readiness.findings, ...completion.findings], message: `"${initiative}" cannot be completed: ${completion.findings.find((finding) => finding.severity === 'error')?.message ?? completion.message}` }
     }
     const migrating = exists && fingerprintState.legacy === true
-    const proofNote = proof.proven === undefined || proof.proven.length === 0 ? '' : `; proven: ${proof.proven.join(', ')}`
-    next.history = [...next.history, {
-      revision: next.rev,
-      at: now,
-      editedBy: next.updatedBy,
-      action: migrating ? 'migrate' : (exists ? 'upsert' : 'create'),
-      status: next.status,
-      summary: (migrating
+    // A re-ready is its own action in the history: the record went back to ready on an impact the
+    // orchestrator resolved, not on an edit of the owner's analysis.
+    const reReady = exists && input.by === 'agent' && next.status === 'ready' && current.status === 'draft'
+    const action = migrating ? 'migrate' : (exists ? (reReady ? 're-ready' : 'upsert') : 'create')
+    const notes = [
+      migrating
         ? `migrated the ${fingerprintState.version} semantic fingerprint to the current schema${semanticImpacts.length > 0 ? `; impacts: ${semanticImpacts.length}` : ''}`
         : (input.acceptHandEdit === true
           ? 'accepted a hand edit'
           : (changes.length > 0
             ? `requirements: ${changes.map((change) => `${change.id} ${change.kind}`).join(', ')}${semanticImpacts.length > 0 ? `; impacts: ${semanticImpacts.length}` : ''}`
-            : (semanticImpacts.length > 0 ? `impacts: ${semanticImpacts.length}` : '')))) + proofNote,
+            : (semanticImpacts.length > 0 ? `impacts: ${semanticImpacts.length}` : ''))),
+      reReady ? 'the orchestrator resolved every pending impact and returned the record to ready' : '',
+      proof.proven === undefined || proof.proven.length === 0 ? '' : `proven: ${proof.proven.join(', ')}`,
+      resolvedCount === 0 ? '' : `resolved ${resolvedCount} impact(s)`,
+    ].filter((note) => note !== '')
+    next.history = [...next.history, {
+      revision: next.rev,
+      at: now,
+      editedBy: next.updatedBy,
+      action,
+      status: next.status,
+      summary: notes.join('; '),
     }].slice(-historyLimit)
     write(loaded.path, next)
     return {
@@ -2414,11 +2807,20 @@ export function createService(config = {}, logger = undefined) {
     // proposal quoting the owner - readable, never an approval on its own.
     const basis = plainObject(input.source) ? { by: 'owner', quote, ...input.source } : { by: 'owner', quote, kind: 'proposal' }
     const requirement = { id, kind: 'FR', text, acceptance: [], status: 'unverified', source: basis, draft: true, updatedAt: now }
-    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements: [...current.requirements, requirement] }, human: input.human })
+    // The origin travels with the draft: the panel's own submission can mint an owner basis, the
+    // agent tool cannot (ARCH-AUTH-2).
+    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements: [...current.requirements, requirement] }, human: input.human, by: input.by })
   }
 
-  /** Confirmation: one operation removes the draft flag, keeps the quote, and lets the mirror run. */
+  /**
+   * Confirmation: one operation removes the draft flag, keeps the quote, and lets the mirror run.
+   * It is the OWNER's act (CT-WRITE): an explicit agent origin is refused before anything is read
+   * or written, so the panel is the only door that confirms a draft.
+   */
   const confirmRequirement = (cwd, input = {}) => {
+    if (input.by === 'agent') {
+      return { ok: false, code: 'human_origin_required', message: 'confirm is the owner action: the panel confirms a draft, an agent cannot; nothing was written' }
+    }
     const initiative = normalizedInitiative(input.initiative)
     const id = asString(input.id).trim()
     if (id === '') return { ok: false, code: 'intake_id_required', message: 'confirm needs the draft requirement id' }
@@ -2430,9 +2832,22 @@ export function createService(config = {}, logger = undefined) {
     if (draft.draft !== true) return { ok: false, code: 'intake_not_draft', message: 'requirement ' + id + ' is not a draft' }
     const now = timestamp()
     const approvalMessage = plainObject(input.approval) && plainObject(input.approval.message) ? input.approval.message : undefined
+    // A HUMAN CONFIRMATION IS THE OWNER'S ACT ON THE WORDS THEY GAVE (CT-AUTHORITY). The agent's
+    // draft carries the owner's verbatim quote as a proposal, which has no separate approval
+    // message to resolve; leaving it a proposal made every draft unconfirmable
+    // (authority_approval_required). The human door mints the owner basis from that quote here.
+    // An explicit agent origin never reaches this point (refused above), and a proposal that
+    // already carries the owner's approval keeps the approval path instead of being rewritten.
+    let nextSource = plainObject(draft.source) ? draft.source : undefined
+    if (input.by === 'human' && asString(nextSource?.kind) === 'proposal' && approvalMessage === undefined && !plainObject(nextSource?.approval)) {
+      const minted = mintOwnerBasis(nextSource, `requirements[${id}].source`, now)
+      if (minted.ok !== true) return { ok: false, code: minted.code, currentRev: current.rev, message: minted.message }
+      nextSource = minted.source
+    }
     const requirements = current.requirements.map((requirement) => {
       if (requirement.id !== id) return requirement
       const next = { ...requirement, draft: false, updatedAt: now }
+      if (nextSource !== undefined) next.source = nextSource
       // AN APPROVAL OF A PROPOSAL IS A SEPARATE OWNER MESSAGE, BOUND TO THIS TEXT (CT-AUTHORITY).
       // It is attached here, not inferred from the edit; the agent stays the author.
       if (asString(requirement.source?.kind) === 'proposal' && approvalMessage !== undefined) {
@@ -2447,7 +2862,9 @@ export function createService(config = {}, logger = undefined) {
     if (authority.approved !== true) {
       return { ok: false, code: 'authority_required', message: `requirement "${id}" stays a draft: its basis is not an approval (${authority.code}). Record the owner's message, the document with its sha256 and section, or an approval bound to this text and its criteria` }
     }
-    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements }, human: input.human })
+    // THE ORIGIN TRAVELS WITH THE WRITE. Without it the minted owner basis reached upsert as an
+    // agent submission and was demoted back to a proposal plus a draft in the same call.
+    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements }, human: input.human, by: input.by })
   }
 
   /**
@@ -2571,6 +2988,16 @@ export function createService(config = {}, logger = undefined) {
   }
 
   /**
+   * THE ONE EVIDENCE RULE BOTH DELETES ASK. A slice of a record carries proof when a requirement
+   * is proven or violated, or a trace task recorded an evidence entry. removeInitiative asks it
+   * about the whole record; deleteRequirement asks it about the one requirement and its trace row,
+   * so a single delete cannot drop what the initiative delete already protects.
+   */
+  const carriesEvidence = (requirements, trace) =>
+    requirements.some((requirement) => requirement.status === 'proven' || requirement.status === 'violated')
+    || trace.some((row) => (Array.isArray(row.tasks) ? row.tasks : []).some((task) => Array.isArray(task.evidence) && task.evidence.length > 0))
+
+  /**
    * THE OWNER REMOVES AN INITIATIVE FROM THE PLAN (MC-3). Confirmation and a reason are required;
    * a record that carries evidence is refused, because deleting it would delete the proof. The
    * whole record is written to `docs/analysis/.removed.jsonl` before the file is unlinked, so
@@ -2587,8 +3014,7 @@ export function createService(config = {}, logger = undefined) {
     if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: loaded.record.rev, message: 'removing an initiative needs the expectedRev it read (current rev ' + loaded.record.rev + ')' }
     if (input.expectedRev !== loaded.record.rev) return { ok: false, code: 'stale', currentRev: loaded.record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + loaded.record.rev }
     const record = loaded.record
-    const evidence = record.requirements.some((requirement) => requirement.status === 'proven' || requirement.status === 'violated')
-      || record.trace.some((row) => (Array.isArray(row.tasks) ? row.tasks : []).some((task) => Array.isArray(task.evidence) && task.evidence.length > 0))
+    const evidence = carriesEvidence(record.requirements, record.trace)
     if (evidence) {
       return { ok: false, code: 'initiative_has_evidence', currentRev: record.rev, message: 'initiative "' + initiative + '" carries proven requirements or recorded evidence; close or defer them first, because removing the record would delete the proof' }
     }
@@ -2597,6 +3023,176 @@ export function createService(config = {}, logger = undefined) {
     appendFileSync(join(storeDir(cwd), '.removed.jsonl'), JSON.stringify({ at, by: 'human', reason, initiative, rev: record.rev, record }) + '\n')
     unlinkSync(path)
     return { ok: true, initiative, rev: record.rev, removedAt: at, tombstone: '.removed.jsonl' }
+  }
+
+
+  /**
+   * THE OWNER DELETES ONE REQUIREMENT (W8-T2 / R-CONTROL), and the record stays whole.
+   *
+   * NEVER A SECOND WRITER: each component closes what it owns. The taskboard closes its own rows
+   * through the closeTask adapter BEFORE the record changes; the case library marks its own cases
+   * through orphanCase and the cases are REPORTED, never deleted here; the state core appends the
+   * plan event through journal. The record itself removes its own requirement row and its trace
+   * row, then writes a tombstone line in the same file and envelope as removeInitiative
+   * (docs/analysis/.removed.jsonl) so the removal explains itself to a reader of the history.
+   *
+   * The call requires the revision it read, a reason, and the owner origin: a delete is a
+   * decision, not an edit an agent makes mid-task.
+   */
+  const deleteRequirement = (cwd, input = {}) => {
+    const initiative = normalizedInitiative(input.initiative)
+    const id = asString(input.id)
+    const reason = asString(input.reason)
+    if (id === '') return { ok: false, code: 'requirement_id_required', message: 'deleteRequirement needs the requirement id' }
+    if (reason === '') return { ok: false, code: 'reason_required', message: 'deleting a requirement needs a reason; it is written to the tombstone and the plan journal' }
+    if (asString(input.by) !== 'human') return { ok: false, code: 'owner_required', message: 'deleting a requirement is the owner action: pass by:"human" from the panel; an agent retires a requirement by status or reports the defect' }
+    const loaded = load(cwd, initiative)
+    if (loaded.ok !== true) return { ok: false, code: loaded.code, message: loaded.message }
+    if (loaded.exists !== true) return { ok: false, code: 'analysis_required', message: 'no Analysis Record "' + initiative + '" in ' + storeDir(cwd) }
+    const record = loaded.record
+    if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: record.rev, message: 'deleting a requirement needs the expectedRev it read (current rev ' + record.rev + ')' }
+    if (input.expectedRev !== record.rev) return { ok: false, code: 'stale', currentRev: record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + record.rev }
+    const requirement = record.requirements.find((row) => row.id === id)
+    if (requirement === undefined) return { ok: false, code: 'requirement_not_found', currentRev: record.rev, message: 'no requirement "' + id + '" in "' + initiative + '"' }
+    const traceRow = record.trace.find((row) => row.requirementId === id)
+    // THE EVIDENCE GUARD DECIDES FIRST: a proven or violated requirement, or one whose trace
+    // recorded evidence, is the proof the initiative delete already refuses to drop. The orphaned
+    // cases below stay information; this refusal happens before the board closes or cases are
+    // marked, so a refused delete leaves every component as it was.
+    if (carriesEvidence([requirement], traceRow === undefined ? [] : [traceRow])) {
+      return {
+        ok: false,
+        code: 'requirement_has_evidence',
+        currentRev: record.rev,
+        requirementId: id,
+        message: 'requirement "' + id + '" carries a proven status or recorded evidence; the initiative delete refuses the same proof (initiative_has_evidence), because removing the row would delete it. Retire the requirement by status (deferred or rejected with a reason) instead.',
+      }
+    }
+    const taskIds = [...new Set((traceRow?.tasks ?? []).map((task) => asString(task.taskId)).filter((taskId) => taskId !== ''))]
+    const caseIds = [...new Set((traceRow?.tasks ?? [])
+      .flatMap((task) => (Array.isArray(task.evidence) ? task.evidence : []))
+      .map((entry) => asString(entry?.caseId))
+      .filter((caseId) => caseId !== ''))]
+    const closeTask = typeof input.closeTask === 'function' ? input.closeTask : null
+    if (taskIds.length > 0 && closeTask === null) {
+      return {
+        ok: false,
+        code: 'board_door_required',
+        currentRev: record.rev,
+        tasks: taskIds,
+        message: 'requirement "' + id + '" is traced to ' + taskIds.length + ' task(s) (' + taskIds.join(', ') + '); close each through the taskboard first and pass closeTask - this writer does not edit another component\'s rows',
+      }
+    }
+    // THE BOARD CLOSES ITS OWN ROWS FIRST.
+    const closedTasks = []
+    for (const taskId of taskIds) {
+      const closed = closeTask(taskId, { initiative, requirementId: id })
+      if (closed?.ok !== true) {
+        return {
+          ok: false,
+          code: 'board_close_failed',
+          currentRev: record.rev,
+          taskId,
+          closedTasks,
+          message: 'the taskboard refused to close "' + taskId + '" (' + asString(closed?.code) + ': ' + asString(closed?.message) + '); nothing was deleted',
+        }
+      }
+      closedTasks.push(taskId)
+    }
+    // THE CASE LIBRARY MARKS ITS OWN CASES; THE RECORD ONLY REPORTS THEM.
+    const orphanCase = typeof input.orphanCase === 'function' ? input.orphanCase : null
+    const orphanedCases = []
+    const orphanErrors = []
+    for (const caseId of caseIds) {
+      if (orphanCase === null) {
+        orphanedCases.push({ caseId, marked: false, reason: 'the case adapter was not passed, so nothing in docs/cases was touched' })
+        continue
+      }
+      try {
+        const marked = orphanCase(caseId, { initiative, requirementId: id })
+        if (marked?.ok === true) orphanedCases.push({ caseId, marked: true })
+        else {
+          orphanedCases.push({ caseId, marked: false })
+          orphanErrors.push({ caseId, code: asString(marked?.code) || 'refused', message: asString(marked?.message) })
+        }
+      } catch (error) {
+        orphanedCases.push({ caseId, marked: false })
+        orphanErrors.push({ caseId, code: 'threw', message: String(error).slice(0, 200) })
+      }
+    }
+    // THE RECORD REMOVES ITS OWN REQUIREMENT AND ITS TRACE ROW.
+    const now = timestamp()
+    const next = JSON.parse(JSON.stringify(record))
+    next.requirements = record.requirements.filter((row) => row.id !== id)
+    next.trace = record.trace.filter((row) => row.requirementId !== id)
+    // NO ROW MAY POINT AT A REQUIREMENT THAT IS GONE: a decision that named it loses the link,
+    // and a pending impact that described it is dropped with the row it described.
+    next.decisions = record.decisions.map((decision) => ({
+      ...decision,
+      requirementIds: (Array.isArray(decision.requirementIds) ? decision.requirementIds : []).filter((requirementId) => requirementId !== id),
+    }))
+    next.pendingImpacts = (record.pendingImpacts ?? [])
+      .filter((impact) => asString(impact?.requirementId) !== id)
+      .map((impact) => (plainObject(impact?.affected)
+        ? { ...impact, affected: { ...impact.affected, requirementIds: (Array.isArray(impact.affected.requirementIds) ? impact.affected.requirementIds : []).filter((requirementId) => requirementId !== id) } }
+        : impact))
+    next.rev = record.rev + 1
+    next.updatedAt = now
+    next.updatedBy = 'human'
+    next.history = [...record.history, {
+      revision: next.rev,
+      at: now,
+      editedBy: 'human',
+      action: 'delete-requirement',
+      status: record.status,
+      summary: 'deleted requirement ' + id + ': ' + reason,
+    }].slice(-historyLimit)
+    const validation = validateStrict(next)
+    if (!validation.ok) {
+      return {
+        ok: false,
+        code: 'invalid_record',
+        currentRev: record.rev,
+        findings: validation.findings,
+        message: 'removing "' + id + '" would leave ' + validation.findings.length + ' finding(s); first: ' + validation.findings[0].path + ': ' + validation.findings[0].message,
+      }
+    }
+    next.fingerprint = fingerprintOf(next)
+    write(loaded.path, next)
+    // THE TOMBSTONE, in the same file and envelope as the initiative removal.
+    let tombstoneWritten = true
+    let tombstoneError
+    try {
+      appendFileSync(join(storeDir(cwd), '.removed.jsonl'), JSON.stringify({ at: now, by: 'human', reason, initiative, rev: next.rev, requirementId: id, requirement, tasks: taskIds, cases: caseIds }) + '\n')
+    } catch (error) {
+      tombstoneWritten = false
+      tombstoneError = error.message
+    }
+    // THE PLAN TOMBSTONE IS THE STATE CORE'S, through its own door: this store writes no state file.
+    const journal = typeof input.journal === 'function' ? input.journal : null
+    let journaled = false
+    let journalError
+    if (journal !== null) {
+      try {
+        journaled = journal({ kind: 'requirement-removed', initiative, requirementId: id, rev: next.rev, reason, at: now }) === true
+      } catch (error) {
+        journalError = error.message
+      }
+    }
+    return {
+      ok: true,
+      initiative,
+      rev: next.rev,
+      requirementId: id,
+      tombstone: '.removed.jsonl',
+      tombstoneWritten,
+      ...(tombstoneError === undefined ? {} : { tombstoneError }),
+      closedTasks,
+      orphanedCases,
+      ...(orphanErrors.length === 0 ? {} : { orphanErrors }),
+      journaled,
+      ...(journalError === undefined ? {} : { journalError }),
+    }
   }
 
   /** One clarity observation: an address and the owner's verbatim quote; no record is edited. */
@@ -2613,10 +3209,10 @@ export function createService(config = {}, logger = undefined) {
 
   const check = (cwd, input = {}) => {
     const initiative = normalizedInitiative(input.initiative)
-    const loaded = load(cwd, initiative)
+    const loaded = load(cwd, initiative, { tolerateUnknownKeys: true })
     if (!loaded.ok) return { ok: false, code: loaded.code, message: loaded.message }
     if (!loaded.exists) return { ok: false, code: 'analysis_required', message: `no Analysis Record "${initiative}" in ${storeDir(cwd)}` }
-    const described = describe(loaded.record)
+    const described = describe(loaded.record, loaded.fingerprint, loaded.unknownKeys)
     const forCompletion = input.forCompletion === true
     const findings = forCompletion ? [...described.check.findings, ...described.completion.findings] : described.check.findings
     return {
@@ -2665,6 +3261,8 @@ export function createService(config = {}, logger = undefined) {
       id: `impact-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       at: now,
       source: 'analysis_impact',
+      // The agent asked what this change affects; the reopening is execution state it may close.
+      by: 'agent',
       kind,
       requirementId,
       targetId,
@@ -2758,10 +3356,12 @@ export function createService(config = {}, logger = undefined) {
     for (const name of readdirSync(path).filter((entry) => entry.endsWith('.json')).sort()) {
       const initiative = name.slice(0, -'.json'.length)
       if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(initiative)) continue
-      const loaded = load(cwd, initiative)
+      // THE CLOSE-GUARD AND THE PROJECTIONS READ TOLERANTLY: a record written by a newer shape
+      // must not make a task unclosable just because an old reader does not know one key.
+      const loaded = load(cwd, initiative, { tolerateUnknownKeys: true })
       if (loaded.exists !== true) continue
       if (loaded.ok === true) {
-        records.push({ initiative, record: loaded.record, fingerprint: loaded.fingerprint, ambiguousOwnership: loaded.ambiguousOwnership })
+        records.push({ initiative, record: loaded.record, fingerprint: loaded.fingerprint, ambiguousOwnership: loaded.ambiguousOwnership, unknownKeys: loaded.unknownKeys })
         continue
       }
       let text = ''
@@ -3362,6 +3962,11 @@ export function createService(config = {}, logger = undefined) {
       if (requirement === undefined) {
         return { ok: false, code: 'analysis_required', message: `task "${id}" is traced to a requirement that "${initiative}" no longer holds` }
       }
+      // A DRAFT IS NOT AN OWNER REQUIREMENT (CT-WRITE / CT-AUTHORITY): it is the agent's proposal
+      // waiting for the owner, with no basis the record can act on, so it can never be proven.
+      // Holding its task in review would trap finished work behind a requirement the owner has
+      // not taken up. A confirmed requirement keeps the last-task refusal below unchanged.
+      if (requirement.draft === true) continue
       // Every criterion of every requirement this task is traced to, so a run for a sibling
       // requirement is skipped here instead of refusing the close (CT-INDEPENDENCE).
       const siblingCriteria = new Set()
@@ -3437,7 +4042,7 @@ export function createService(config = {}, logger = undefined) {
     // changes no product bytes, so it must not require the heavy document. The orchestrator
     // passes the resolved role and preset; an unrecognised name stays gated (fail closed). The
     // exemption is the composition, not the label: `gatherer` has no write or edit tool at all.
-    const readOnly = new Set(['research', 'reviewer', 'critic', 'gatherer'])
+    const readOnly = new Set(['research', 'reviewer', 'gatherer'])
     const explicit = klass !== undefined
       || asString(input.initiative) !== ''
       || asStringArray(input.requirementIds).length > 0
@@ -3818,7 +4423,7 @@ export function createService(config = {}, logger = undefined) {
     return { ok: true, green: green.length, requirements: [...new Set(green.map((entry) => entry.requirementId))] }
   }
 
-  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, createInitiative, archiveRequirement, decideRequirement, removeInitiative, dir: storeDir }
+  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, deleteRequirement, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, createInitiative, archiveRequirement, decideRequirement, removeInitiative, dir: storeDir }
 }
 
 export const service = { createService, fingerprints: { fingerprintOf, requirementSpecHash } }

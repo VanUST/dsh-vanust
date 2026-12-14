@@ -1,38 +1,23 @@
 ---
 id: TASK-065
 kind: task
-title: "Adversarial test of the delivery"
+title: "W10-T2+T3: a check for the purpose block, applied where we worked"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.751Z
-updatedAt: 2026-11-17T15:52:39.751Z
-acceptance:
-  - text: "The taskboard invariants are attacked through the real registered tools/command on a temp workspace: role-less creation, illegal transitions, CAS races, malformed board JSON, cross-chat writes, and a bounded fuzz of transition sequences; every accepted-but-illegal or rejected-but-legal case is reported with the exact input"
-    done: false
-  - text: "The project-rules guard is attacked with at least five bypass shapes (relative path, cd, symlink, variable-built path, tee/sed -i/node -e) and the report states which bypasses actually work"
-    done: false
-  - text: "The design map is fed malformed scenes (missing elements, duplicate ids, wrong types, non-JSON, huge input, rev conflicts) and the result is either a named refusal or a preserved scene - never a corrupted file; atomic write is checked"
-    done: false
-  - text: "The Rules panel byte round-trip (known 104->103 bytes) is reproduced and the exact loss named"
-    done: false
-  - text: "Every finding is reproducible with the exact command and the smallest input, quoted with exit codes; work happens in /tmp fixtures only and the repository is never modified"
-    done: false
-boardId: task-mwatgtkb-kq0p51
-nonScope: ["no fixes - report only", "never modify the kit repository, install anything or restart a server", "out of scope: image-window, session-store and start.sh/ps1 (another chat's uncommitted work)"]
+revision: 6
+createdAt: 2026-12-11T09:56:22.322Z
+updatedAt: 2026-12-11T10:02:24.901Z
+boardId: task-mxit9pct-whvshw
+chore: true
+choreReason: "PLAN.md W10-T2 and W10-T3: the purpose line only appears where a block exists, and no file has one yet, so the standard needs a check and one module written to it."
+nonScope: ["No mass edit of the whole repository", "No profile, no docs, no test deletion"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["node scripts/check-inline-docs.mjs --only <the seven touched modules> → clean, exit 0 (before: 6 findings, exit 1)", "node scripts/check-inline-docs.mjs --sample 2 → 74 findings across the whole tree, exit 1; the untouched modules are reported, not edited", "outline through the product path shows purpose for validateStrict, apply (analysis, taskboard, proof-guard), computeChangeClass", "node --check on every edited file → exit 0"]
+resultSummary: "The purpose standard is checkable: a new read-only check counts modules without the four-field block and exports without a docstring per area with a bounded sample, and the seven modules this programme touched carry the block, with the outline showing their purpose."
 role: BACKEND
-scope: ["/tmp fixtures and disposable copies only", "the committed plugin sources under plugins/ as the target under test"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [scripts/check-inline-docs.mjs]
 ---
 
-Adversarially test the delivered features through their real interfaces: try to bypass the taskboard lifecycle invariants, the project-rules human-only guard, the design-map scene validation and the cache contract, and report reproducible failures with minimal inputs - or an explicit what-was-tried-and-what-could-not-be-broken report.
-
-Migrated from .dsh/taskboard.json (task task-mwatgtkb-kq0p51, revision 8).
+Make the purpose standard real: a check that reports exported symbols without the four-field block or a mechanical docstring (counts plus a sample), and the block written on the modules this programme touched, with the check green on them and the outline showing their purpose.

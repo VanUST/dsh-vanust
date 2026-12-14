@@ -1870,90 +1870,30 @@ function createPageTools({ defineTool: defineTool2, pageHostFor }) {
 }
 
 // index.js
+import { createRequire } from "node:module";
+var hostKit = (() => {
+  const load = createRequire(import.meta.url);
+  for (const specifier of ["@cc/dsh-host-kit", "../host-kit/index.mjs", "../../host-kit/index.mjs"]) {
+    try {
+      return load(specifier);
+    } catch (error) {
+      if (error?.code !== "MODULE_NOT_FOUND" && error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
+    }
+  }
+  throw new Error("@cc/dsh-host-kit is not installed next to this plugin");
+})();
+var { installPresetGate, workingDir } = hostKit;
 var name = "designmap";
 var inject = ["tools", "commands"];
 var DEFAULT_PRESETS = ["orchestrator"];
-function agentCwd(agent) {
-  const cwd = agent?.session?.header?.cwd;
-  return typeof cwd === "string" && cwd.length > 0 ? cwd : process.cwd();
-}
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.("toolFamilies")?.presetFor?.(agent?.session);
-    if (typeof resolved === "string" && resolved.trim() !== "") return resolved;
-  } catch {
-  }
-  try {
-    const projected = ctx.get?.("agentPresets")?.presetForSession?.(agent?.session);
-    if (typeof projected === "string" && projected.trim() !== "") return projected;
-  } catch {
-  }
-  try {
-    const header = agent?.session?.header?.agentPreset;
-    return typeof header === "string" && header !== "" ? header : void 0;
-  } catch {
-    return void 0;
-  }
-}
-function installPresetGate(ctx, { allowed, tools = [], toolsFor, onInstalled }) {
-  const installed = /* @__PURE__ */ new Map();
-  const resolve2 = (agent) => {
-    try {
-      return presetOf(ctx, agent);
-    } catch {
-      return void 0;
-    }
-  };
-  const sync = (agent, presetOverride) => {
-    if (agent === void 0 || agent === null) return;
-    try {
-      const preset = typeof presetOverride === "string" && presetOverride !== "" ? presetOverride : resolve2(agent);
-      const current = installed.get(agent);
-      if (current !== void 0 && current.preset === preset) return;
-      if (current !== void 0) {
-        for (const dispose of current.disposers) {
-          try {
-            dispose();
-          } catch {
-          }
-        }
-        installed.delete(agent);
-      }
-      if (typeof preset !== "string" || !allowed(preset)) return;
-      const selected = typeof toolsFor === "function" ? toolsFor(preset) : tools;
-      const disposers = selected.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === "function");
-      installed.set(agent, { preset, disposers });
-      onInstalled?.(agent, preset);
-    } catch {
-    }
-  };
-  ctx.on("agent/created", ({ agent }) => sync(agent));
-  if (typeof ctx.root?.on === "function") {
-    ctx.root.on("session/event", (session, event) => {
-      if (event?.type !== "agent-preset/selected") return;
-      let live;
-      try {
-        live = ctx.get?.("agents")?.get?.(session?.id);
-      } catch {
-        live = void 0;
-      }
-      if (live !== void 0 && live !== null) sync(live, event?.data?.agentPreset);
-    });
-  }
-  ctx.on("agent/pre-step", (payload, next) => {
-    sync(payload?.agent);
-    return next();
-  }, { prepend: true });
-  return sync;
-}
 function apply(ctx, config = {}) {
   const dirName = typeof config.dir === "string" && config.dir !== "" ? config.dir : "designmap";
   const presets = Array.isArray(config.presets) && config.presets.length > 0 ? config.presets : DEFAULT_PRESETS;
-  const pageHostFor = (exec) => ({ designmapDir: join4(agentCwd(exec.agent), dirName) });
+  const pageHostFor = (exec) => ({ designmapDir: join4(workingDir(exec.agent), dirName) });
   const pageTools = createPageTools({ defineTool, pageHostFor });
   installPresetGate(ctx, {
     tools: pageTools,
-    allowed: (preset) => presets.includes(preset)
+    allows: (preset) => presets.includes(preset)
   });
   ctx.commands.register({
     name: "designmap",

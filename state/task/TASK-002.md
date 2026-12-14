@@ -1,36 +1,34 @@
 ---
 id: TASK-002
 kind: task
-title: "UX/UI review — Tasks panel"
+title: "W0-T5a parser fixtures (plan-kit.md, plan-autolabel.md)"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:38.975Z
-updatedAt: 2026-11-17T15:52:38.975Z
+revision: 7
+createdAt: 2026-12-10T14:35:28.353Z
+updatedAt: 2026-12-10T14:48:54.767Z
 acceptance:
-  - text: "primary buttons and count badges are readable in the dark theme (no white text on a white brand fill) and remain readable in light theme"
+  - text: "tests/fixtures/plan-kit.md exists and sha256(PLAN.md) == sha256(tests/fixtures/plan-kit.md); byte sizes equal"
     done: false
-  - text: "title/status/objective/scope/non-scope/acceptance/result/evidence controls fit at 1280px and the detail pane stacks below the board when the taskboard container is narrower than ~920px"
+  - text: "tests/fixtures/plan-autolabel.md exists, was obtained from git history (name the exact command), is 65,363 bytes and 497 lines, and its sha256 is recorded"
     done: false
-  - text: "scope/non-scope/acceptance evidence show at least three lines without clipping at the default height"
+  - text: "If the autolabel fixture is nowhere in the repository history, the task reports BLOCKED with every search it ran (git log --all --follow, git rev-list --all -- path, git cat-file) — it is never synthesized or downloaded"
     done: false
-  - text: "keyboard focus outlines and form labels are preserved; no horizontal page overflow"
+  - text: "The answer records both paths, byte sizes, line counts and sha256 values"
     done: false
-  - text: "report the exact edits and a short browser/static evidence note; no autotests"
+  - text: "No tracked file other than the two fixtures was created or modified"
     done: false
-boardId: task-mvjkuoen-efrhz0
-nonScope: ["do not edit profile/, inventory, package versions, tarballs, or any other plugin", "do not run kit-update, pnpm, or a dsh server; do not touch the live 3080 process", "do not add tests, new dependencies, or a new RPC layer", "do not change the task JSON shape or the command protocol"]
+boardId: task-mxhnsqi6-qrlsdq
+chore: true
+choreReason: "Parser fixtures are test data for wave W7-T2; no requirement covers creating them and the Analysis Record does not exist yet."
+nonScope: ["PLAN.md itself must not be edited, moved or registered", "docs/ and docs/analysis/ must not be created or touched (the restore task owns state/ and docs/analysis)", "No test file, no parser, no product code", "No git add/commit/restore/checkout", "No report file: put the sha256/byte/line record in your answer"]
 owner:
   kind: agent
-  label: "UX/UI review — Tasks panel"
-  sessionId: f6619d24-2b44-4f0a-94a9-2a73b0a1b91d
-resultArtifacts: [plugins/taskboard/client.js, reports/harness-integration/assets/taskboard-live.png]
-resultEvidence: ["node --check plugins/taskboard/client.js exit 0", "browser fixture: dark primary 18.08:1, light 18.9:1; 918/920px container stacked; 921px two columns; page scrollWidth == clientWidth", "live dsh 3092 after 0.1.8 install: Tasks panel detail at 1280 shows all four scope lines and Save/New task/count controls readable", "screenshot reports/harness-integration/assets/taskboard-live.png"]
-resultSummary: "CSS-only UX pass shipped as taskboard 0.1.8 and verified live at 1280: semantic primary fill/foreground pair, 84/96px fields, container-query stacking with the defeating 1200px rule removed, primary hover/disabled states. The taskboard detail now shows the full 4-line scope/non-scope/acceptance without clipping."
-scope: [plugins/taskboard/client.js, plugins/taskboard/README.md]
-sessions:
-  - sessionId: f6619d24-2b44-4f0a-94a9-2a73b0a1b91d
+  label: TESTER
+preset: tester
+resultEvidence: ["sha256sum PLAN.md tests/fixtures/plan-kit.md → f8d6347c7ec194c13d70da71ebf26a2dc5affe4cfc4893ad4e2a547a65219257 for both", "sha256sum tests/fixtures/plan-autolabel.md → a1a451871ae3f2749c6eee87eb890f0a2eff27b20690e1d882c87f4464b0c528; wc -c -l → 65363 497", "cmp PLAN.md tests/fixtures/plan-kit.md → identical; cmp /home/iustimov/tasks/autolabel_pipeline/PLAN.md tests/fixtures/plan-autolabel.md → identical", "git cat-file -e HEAD:tests/fixtures/plan-autolabel.md → exit 128; git log --all --follow -- tests/fixtures/plan-autolabel.md → 0 lines; no 65,363-byte blob among all objects", "git status delta from this task: only '?? tests/fixtures/'"]
+resultSummary: "Both parser fixtures exist and are byte-verified: tests/fixtures/plan-kit.md is PLAN.md byte-for-byte (39,526 B, 365 lines); tests/fixtures/plan-autolabel.md is 65,363 B and 497 lines, byte-identical to its only source, and matches D20's stated size and line count. One brief premise was falsified and is recorded: the autolabel document is not in dsh-kit git history at all; it was copied byte-exactly from the owner's uncommitted working copy of the neighbouring autolabel project."
+role: TESTER
+scope: [tests/fixtures/plan-kit.md, tests/fixtures/plan-autolabel.md]
 ---
 
-Review the current Tasks taskboard UI and make a focused, shippable UX/UI improvement to plugins/taskboard/client.js: readable primary controls in both themes, a form that fits and stacks at narrow panel widths, and honest multi-line editing. Do not rewrite the plugin; keep the existing slot registrations and data flow.
-
-Migrated from .dsh/taskboard.json (task task-mvjkuoen-efrhz0, revision 5).
+Create the two plan-parser fixtures the programme needs (PLAN.md D20), byte-exactly, and record their identity in your answer. This is test data, not product code and not a test: no test file is written, no parser is implemented here.

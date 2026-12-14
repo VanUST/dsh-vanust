@@ -1,0 +1,2374 @@
+{
+  "panel": "/tmp/ux-layout/before/client.js",
+  "panelSha": "70212fca5a8bdea3b799ce39bfc6a82e20ddfa2848d604a3c7cf761fd6342dfd",
+  "states": [
+    {
+      "name": "owner-1437x1084: no card crosses the main column",
+      "pass": true,
+      "detail": "cards over=0px at requirement #0; main scroll-client=0 closed=0; rows with overflow=0/43; css viewport=[1437,1084]"
+    },
+    {
+      "name": "owner-1437x1084: no horizontal scroll on the page",
+      "pass": true,
+      "detail": "{\"scroll\":1437,\"client\":1437}"
+    },
+    {
+      "name": "owner-1437x1084-at-125pct: no card crosses the main column",
+      "pass": false,
+      "detail": "cards over=220px at requirement #39; main scroll-client=206 closed=0; rows with overflow=6/43; css viewport=[1150,867]"
+    },
+    {
+      "name": "owner-1437x1084-at-125pct: no horizontal scroll on the page",
+      "pass": true,
+      "detail": "{\"scroll\":1150,\"client\":1150}"
+    },
+    {
+      "name": "1499x1126: no card crosses the main column",
+      "pass": true,
+      "detail": "cards over=0px at requirement #0; main scroll-client=0 closed=0; rows with overflow=0/43; css viewport=[1499,1126]"
+    },
+    {
+      "name": "1499x1126: no horizontal scroll on the page",
+      "pass": true,
+      "detail": "{\"scroll\":1499,\"client\":1499}"
+    },
+    {
+      "name": "1280x1084: no card crosses the main column",
+      "pass": false,
+      "detail": "cards over=90px at requirement #39; main scroll-client=76 closed=0; rows with overflow=4/43; css viewport=[1280,1084]"
+    },
+    {
+      "name": "1280x1084: no horizontal scroll on the page",
+      "pass": true,
+      "detail": "{\"scroll\":1280,\"client\":1280}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "report": [
+    {
+      "state": "owner-1437x1084",
+      "cssViewport": [
+        1437,
+        1084
+      ],
+      "dpr": 1,
+      "closed": {
+        "main": {
+          "w": 1225,
+          "client": 1225,
+          "scroll": 1225,
+          "over": 0
+        },
+        "list": {
+          "w": 1197,
+          "client": 1197,
+          "scroll": 1197,
+          "over": 0
+        },
+        "editor": null,
+        "worstRow": {
+          "right": 1423,
+          "over": 0
+        },
+        "cardOver": 0,
+        "clipped": [],
+        "metas": null,
+        "doc": {
+          "scroll": 1437,
+          "client": 1437
+        }
+      },
+      "worst": {
+        "index": 0,
+        "over": 0,
+        "state": {
+          "main": {
+            "w": 1225,
+            "client": 1225,
+            "scroll": 1225,
+            "over": 0
+          },
+          "list": {
+            "w": 1197,
+            "client": 1197,
+            "scroll": 1197,
+            "over": 0
+          },
+          "editor": {
+            "w": 1197,
+            "client": 1197,
+            "scroll": 1197,
+            "over": 0
+          },
+          "worstRow": {
+            "right": 1423,
+            "over": 0
+          },
+          "cardOver": 0,
+          "clipped": [],
+          "metas": [
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1169,
+              "ws": "nowrap",
+              "text": "Why: владелец оставляет сигнал"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 917,
+              "ws": "nowrap",
+              "text": "Text and weight are saved with"
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 215,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 21:00 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:59 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:59 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:59 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:57 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:57 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 200,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:57 · agent · "
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1169,
+              "ws": "nowrap",
+              "text": "The requirement has no REQ mir"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1169,
+              "ws": "nowrap",
+              "text": "Deferral, withdrawal and repla"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 426,
+              "ws": "nowrap",
+              "text": "One save: text, weight and cri"
+            }
+          ],
+          "doc": {
+            "scroll": 1437,
+            "client": 1437
+          }
+        }
+      },
+      "finalState": {
+        "main": {
+          "w": 1225,
+          "client": 1225,
+          "scroll": 1225,
+          "over": 0
+        },
+        "list": {
+          "w": 1197,
+          "client": 1197,
+          "scroll": 1197,
+          "over": 0
+        },
+        "editor": {
+          "w": 1197,
+          "client": 1197,
+          "scroll": 1197,
+          "over": 0
+        },
+        "worstRow": {
+          "right": 1423,
+          "over": 0
+        },
+        "cardOver": 0,
+        "clipped": [],
+        "metas": [
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1169,
+            "ws": "nowrap",
+            "text": "Why: владелец оставляет сигнал"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 917,
+            "ws": "nowrap",
+            "text": "Text and weight are saved with"
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 215,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 21:00 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:59 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:59 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:59 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:57 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:57 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 200,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:57 · agent · "
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1169,
+            "ws": "nowrap",
+            "text": "The requirement has no REQ mir"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1169,
+            "ws": "nowrap",
+            "text": "Deferral, withdrawal and repla"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 426,
+            "ws": "nowrap",
+            "text": "One save: text, weight and cri"
+          }
+        ],
+        "doc": {
+          "scroll": 1437,
+          "client": 1437
+        }
+      },
+      "perRow": [
+        {
+          "i": 0,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 1,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 2,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 3,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 4,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 5,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 6,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 7,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 8,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 9,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 10,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 11,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 12,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 13,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 14,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 15,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 16,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 17,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 18,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 19,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 20,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 21,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 22,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 23,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 24,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 25,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 26,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 27,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 28,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 29,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 30,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 31,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 32,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 33,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 34,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 35,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 36,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 37,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 38,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 39,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 40,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 41,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 42,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        }
+      ],
+      "shot": "/tmp/ux-layout/before-out/owner-1437x1084.png"
+    },
+    {
+      "state": "owner-1437x1084-at-125pct",
+      "cssViewport": [
+        1150,
+        867
+      ],
+      "dpr": 1.25,
+      "closed": {
+        "main": {
+          "w": 938,
+          "client": 938,
+          "scroll": 938,
+          "over": 0
+        },
+        "list": {
+          "w": 910,
+          "client": 910,
+          "scroll": 910,
+          "over": 0
+        },
+        "editor": null,
+        "worstRow": {
+          "right": 1136,
+          "over": 0
+        },
+        "cardOver": 0,
+        "clipped": [],
+        "metas": null,
+        "doc": {
+          "scroll": 1150,
+          "client": 1150
+        }
+      },
+      "worst": {
+        "index": 39,
+        "over": 220,
+        "state": {
+          "main": {
+            "w": 938,
+            "client": 938,
+            "scroll": 1144,
+            "over": 206
+          },
+          "list": {
+            "w": 910,
+            "client": 910,
+            "scroll": 1130,
+            "over": 220
+          },
+          "editor": {
+            "w": 1130,
+            "client": 1130,
+            "scroll": 1130,
+            "over": 0
+          },
+          "worstRow": {
+            "right": 1356,
+            "over": 220
+          },
+          "cardOver": 220,
+          "clipped": [
+            {
+              "cls": "",
+              "s": 1430,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            },
+            {
+              "cls": "",
+              "s": 1294,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            },
+            {
+              "cls": "",
+              "s": 2438,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            },
+            {
+              "cls": "",
+              "s": 1287,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            }
+          ],
+          "metas": [
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1102,
+              "ws": "nowrap",
+              "text": "Why: владелец видит, у каких т"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 850,
+              "ws": "nowrap",
+              "text": "Text and weight are saved with"
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 23:05 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 23:01 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 23:00 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:54 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:21 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:16 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:12 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:11 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:08 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:07 · agent · "
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1102,
+              "ws": "nowrap",
+              "text": "The requirement has no REQ mir"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1102,
+              "ws": "nowrap",
+              "text": "Deferral, withdrawal and repla"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 426,
+              "ws": "nowrap",
+              "text": "One save: text, weight and cri"
+            }
+          ],
+          "doc": {
+            "scroll": 1150,
+            "client": 1150
+          }
+        }
+      },
+      "finalState": {
+        "main": {
+          "w": 938,
+          "client": 938,
+          "scroll": 1144,
+          "over": 206
+        },
+        "list": {
+          "w": 910,
+          "client": 910,
+          "scroll": 1130,
+          "over": 220
+        },
+        "editor": {
+          "w": 1130,
+          "client": 1130,
+          "scroll": 1130,
+          "over": 0
+        },
+        "worstRow": {
+          "right": 1356,
+          "over": 220
+        },
+        "cardOver": 220,
+        "clipped": [
+          {
+            "cls": "",
+            "s": 1430,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          },
+          {
+            "cls": "",
+            "s": 1294,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          },
+          {
+            "cls": "",
+            "s": 2438,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          },
+          {
+            "cls": "",
+            "s": 1287,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          }
+        ],
+        "metas": [
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1102,
+            "ws": "nowrap",
+            "text": "Why: владелец видит, у каких т"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 850,
+            "ws": "nowrap",
+            "text": "Text and weight are saved with"
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 23:05 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 23:01 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 23:00 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:54 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:21 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:16 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:12 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:11 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:08 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:07 · agent · "
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1102,
+            "ws": "nowrap",
+            "text": "The requirement has no REQ mir"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1102,
+            "ws": "nowrap",
+            "text": "Deferral, withdrawal and repla"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 426,
+            "ws": "nowrap",
+            "text": "One save: text, weight and cri"
+          }
+        ],
+        "doc": {
+          "scroll": 1150,
+          "client": 1150
+        }
+      },
+      "perRow": [
+        {
+          "i": 0,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 1,
+          "over": 50,
+          "mainOver": 36,
+          "listOver": 50
+        },
+        {
+          "i": 2,
+          "over": 17,
+          "mainOver": 3,
+          "listOver": 17
+        },
+        {
+          "i": 3,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 4,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 5,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 6,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 7,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 8,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 9,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 10,
+          "over": 159,
+          "mainOver": 145,
+          "listOver": 159
+        },
+        {
+          "i": 11,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 12,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 13,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 14,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 15,
+          "over": 148,
+          "mainOver": 134,
+          "listOver": 148
+        },
+        {
+          "i": 16,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 17,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 18,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 19,
+          "over": 177,
+          "mainOver": 163,
+          "listOver": 177
+        },
+        {
+          "i": 20,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 21,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 22,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 23,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 24,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 25,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 26,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 27,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 28,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 29,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 30,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 31,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 32,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 33,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 34,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 35,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 36,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 37,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 38,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 39,
+          "over": 220,
+          "mainOver": 206,
+          "listOver": 220
+        },
+        {
+          "i": 40,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 41,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 42,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        }
+      ],
+      "shot": "/tmp/ux-layout/before-out/owner-1437x1084-at-125pct.png"
+    },
+    {
+      "state": "1499x1126",
+      "cssViewport": [
+        1499,
+        1126
+      ],
+      "dpr": 1,
+      "closed": {
+        "main": {
+          "w": 1287,
+          "client": 1287,
+          "scroll": 1287,
+          "over": 0
+        },
+        "list": {
+          "w": 1259,
+          "client": 1259,
+          "scroll": 1259,
+          "over": 0
+        },
+        "editor": null,
+        "worstRow": {
+          "right": 1485,
+          "over": 0
+        },
+        "cardOver": 0,
+        "clipped": [],
+        "metas": null,
+        "doc": {
+          "scroll": 1499,
+          "client": 1499
+        }
+      },
+      "worst": {
+        "index": 0,
+        "over": 0,
+        "state": {
+          "main": {
+            "w": 1287,
+            "client": 1287,
+            "scroll": 1287,
+            "over": 0
+          },
+          "list": {
+            "w": 1259,
+            "client": 1259,
+            "scroll": 1259,
+            "over": 0
+          },
+          "editor": {
+            "w": 1259,
+            "client": 1259,
+            "scroll": 1259,
+            "over": 0
+          },
+          "worstRow": {
+            "right": 1485,
+            "over": 0
+          },
+          "cardOver": 0,
+          "clipped": [],
+          "metas": [
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1231,
+              "ws": "nowrap",
+              "text": "Why: владелец оставляет сигнал"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 979,
+              "ws": "nowrap",
+              "text": "Text and weight are saved with"
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 215,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 21:00 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:59 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:59 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:59 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:57 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:57 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 200,
+              "ws": "nowrap",
+              "text": "· 4 Dec 2026, 20:57 · agent · "
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1231,
+              "ws": "nowrap",
+              "text": "The requirement has no REQ mir"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1231,
+              "ws": "nowrap",
+              "text": "Deferral, withdrawal and repla"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 426,
+              "ws": "nowrap",
+              "text": "One save: text, weight and cri"
+            }
+          ],
+          "doc": {
+            "scroll": 1499,
+            "client": 1499
+          }
+        }
+      },
+      "finalState": {
+        "main": {
+          "w": 1287,
+          "client": 1287,
+          "scroll": 1287,
+          "over": 0
+        },
+        "list": {
+          "w": 1259,
+          "client": 1259,
+          "scroll": 1259,
+          "over": 0
+        },
+        "editor": {
+          "w": 1259,
+          "client": 1259,
+          "scroll": 1259,
+          "over": 0
+        },
+        "worstRow": {
+          "right": 1485,
+          "over": 0
+        },
+        "cardOver": 0,
+        "clipped": [],
+        "metas": [
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1231,
+            "ws": "nowrap",
+            "text": "Why: владелец оставляет сигнал"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 979,
+            "ws": "nowrap",
+            "text": "Text and weight are saved with"
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 215,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 21:00 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:59 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:59 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:59 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:57 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:57 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 200,
+            "ws": "nowrap",
+            "text": "· 4 Dec 2026, 20:57 · agent · "
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1231,
+            "ws": "nowrap",
+            "text": "The requirement has no REQ mir"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1231,
+            "ws": "nowrap",
+            "text": "Deferral, withdrawal and repla"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 426,
+            "ws": "nowrap",
+            "text": "One save: text, weight and cri"
+          }
+        ],
+        "doc": {
+          "scroll": 1499,
+          "client": 1499
+        }
+      },
+      "perRow": [
+        {
+          "i": 0,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 1,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 2,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 3,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 4,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 5,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 6,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 7,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 8,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 9,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 10,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 11,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 12,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 13,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 14,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 15,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 16,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 17,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 18,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 19,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 20,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 21,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 22,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 23,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 24,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 25,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 26,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 27,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 28,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 29,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 30,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 31,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 32,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 33,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 34,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 35,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 36,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 37,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 38,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 39,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 40,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 41,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 42,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        }
+      ],
+      "shot": "/tmp/ux-layout/before-out/1499x1126.png"
+    },
+    {
+      "state": "1280x1084",
+      "cssViewport": [
+        1280,
+        1084
+      ],
+      "dpr": 1,
+      "closed": {
+        "main": {
+          "w": 1068,
+          "client": 1068,
+          "scroll": 1068,
+          "over": 0
+        },
+        "list": {
+          "w": 1040,
+          "client": 1040,
+          "scroll": 1040,
+          "over": 0
+        },
+        "editor": null,
+        "worstRow": {
+          "right": 1266,
+          "over": 0
+        },
+        "cardOver": 0,
+        "clipped": [],
+        "metas": null,
+        "doc": {
+          "scroll": 1280,
+          "client": 1280
+        }
+      },
+      "worst": {
+        "index": 39,
+        "over": 90,
+        "state": {
+          "main": {
+            "w": 1068,
+            "client": 1068,
+            "scroll": 1144,
+            "over": 76
+          },
+          "list": {
+            "w": 1040,
+            "client": 1040,
+            "scroll": 1130,
+            "over": 90
+          },
+          "editor": {
+            "w": 1130,
+            "client": 1130,
+            "scroll": 1130,
+            "over": 0
+          },
+          "worstRow": {
+            "right": 1356,
+            "over": 90
+          },
+          "cardOver": 90,
+          "clipped": [
+            {
+              "cls": "",
+              "s": 1430,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            },
+            {
+              "cls": "",
+              "s": 1294,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            },
+            {
+              "cls": "",
+              "s": 2438,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            },
+            {
+              "cls": "",
+              "s": 1287,
+              "c": 888,
+              "ws": "normal",
+              "text": ""
+            }
+          ],
+          "metas": [
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1102,
+              "ws": "nowrap",
+              "text": "Why: владелец видит, у каких т"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 850,
+              "ws": "nowrap",
+              "text": "Text and weight are saved with"
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 23:05 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 23:01 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 23:00 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:54 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:21 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:16 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:12 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:11 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 213,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:08 · agent · "
+            },
+            {
+              "h": 13,
+              "lines": 1,
+              "w": 201,
+              "ws": "nowrap",
+              "text": "· 5 Dec 2026, 22:07 · agent · "
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1102,
+              "ws": "nowrap",
+              "text": "The requirement has no REQ mir"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 1102,
+              "ws": "nowrap",
+              "text": "Deferral, withdrawal and repla"
+            },
+            {
+              "h": 16,
+              "lines": 1,
+              "w": 426,
+              "ws": "nowrap",
+              "text": "One save: text, weight and cri"
+            }
+          ],
+          "doc": {
+            "scroll": 1280,
+            "client": 1280
+          }
+        }
+      },
+      "finalState": {
+        "main": {
+          "w": 1068,
+          "client": 1068,
+          "scroll": 1144,
+          "over": 76
+        },
+        "list": {
+          "w": 1040,
+          "client": 1040,
+          "scroll": 1130,
+          "over": 90
+        },
+        "editor": {
+          "w": 1130,
+          "client": 1130,
+          "scroll": 1130,
+          "over": 0
+        },
+        "worstRow": {
+          "right": 1356,
+          "over": 90
+        },
+        "cardOver": 90,
+        "clipped": [
+          {
+            "cls": "",
+            "s": 1430,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          },
+          {
+            "cls": "",
+            "s": 1294,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          },
+          {
+            "cls": "",
+            "s": 2438,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          },
+          {
+            "cls": "",
+            "s": 1287,
+            "c": 888,
+            "ws": "normal",
+            "text": ""
+          }
+        ],
+        "metas": [
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1102,
+            "ws": "nowrap",
+            "text": "Why: владелец видит, у каких т"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 850,
+            "ws": "nowrap",
+            "text": "Text and weight are saved with"
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 23:05 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 23:01 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 23:00 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:54 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:21 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:16 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:12 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:11 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 213,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:08 · agent · "
+          },
+          {
+            "h": 13,
+            "lines": 1,
+            "w": 201,
+            "ws": "nowrap",
+            "text": "· 5 Dec 2026, 22:07 · agent · "
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1102,
+            "ws": "nowrap",
+            "text": "The requirement has no REQ mir"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 1102,
+            "ws": "nowrap",
+            "text": "Deferral, withdrawal and repla"
+          },
+          {
+            "h": 16,
+            "lines": 1,
+            "w": 426,
+            "ws": "nowrap",
+            "text": "One save: text, weight and cri"
+          }
+        ],
+        "doc": {
+          "scroll": 1280,
+          "client": 1280
+        }
+      },
+      "perRow": [
+        {
+          "i": 0,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 1,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 2,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 3,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 4,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 5,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 6,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 7,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 8,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 9,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 10,
+          "over": 29,
+          "mainOver": 15,
+          "listOver": 29
+        },
+        {
+          "i": 11,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 12,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 13,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 14,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 15,
+          "over": 18,
+          "mainOver": 4,
+          "listOver": 18
+        },
+        {
+          "i": 16,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 17,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 18,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 19,
+          "over": 47,
+          "mainOver": 33,
+          "listOver": 47
+        },
+        {
+          "i": 20,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 21,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 22,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 23,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 24,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 25,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 26,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 27,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 28,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 29,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 30,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 31,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 32,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 33,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 34,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 35,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 36,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 37,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 38,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 39,
+          "over": 90,
+          "mainOver": 76,
+          "listOver": 90
+        },
+        {
+          "i": 40,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 41,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        },
+        {
+          "i": 42,
+          "over": 0,
+          "mainOver": 0,
+          "listOver": 0
+        }
+      ],
+      "shot": "/tmp/ux-layout/before-out/1280x1084.png"
+    }
+  ]
+}

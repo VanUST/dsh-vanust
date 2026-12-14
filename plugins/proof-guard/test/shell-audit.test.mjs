@@ -132,9 +132,11 @@ test('a shell edit of the product is recorded against the session', async () => 
 test('another session write in the same window is not attributed to the shell', async () => {
   const cwd = workspace()
   const { runShell, finish, runWrite } = harness(cwd)
-  // The tester's shell opens its window; a DOCS session writes a tracked product file meanwhile.
+  // The tester's shell opens its window; a DOCS session writes a tracked document meanwhile.
+  // W6-T1: a docs session may not write product code, so the fixture names a registered document
+  // the docs preset owns; the property under test is the writer memory, not the ownership rule.
   const { exec } = await runShell()
-  await runWrite({ path: 'src/product.mjs', content: 'export default 3\n', sessionId: 'sess-docs', preset: 'docs' })
+  await runWrite({ path: 'docs/GUIDE.md', content: '# Guide\n', sessionId: 'sess-docs', preset: 'docs' })
   await finish(exec)
   assert.deepEqual(violationsFor(cwd, 'sess-tester'), [], 'another session write was attributed to the tester shell')
   // NO WRITER IN THE NEXT WINDOW: the same file changed by the shell itself is still recorded.

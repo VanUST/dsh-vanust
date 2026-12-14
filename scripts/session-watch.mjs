@@ -81,7 +81,7 @@ function backupOf(argv) {
   const given = take(argv, '--backup')
   if (given) return resolve(given)
   if (process.env.DSH_SESSION_BACKUPS) return resolve(process.env.DSH_SESSION_BACKUPS)
-  return join(KIT, '.cache', 'session-backups')
+  return join(homedir(), '.cache', 'dsh-kit', 'session-backups')
 }
 
 /** The newest snapshot that carries a readable files.json, or null. */
@@ -174,7 +174,7 @@ function main(argv) {
   const home = homeOf(argv)
   const backup = backupOf(argv)
   const interval = Math.max(1, positive(take(argv, '--interval'), '--interval', 2))
-  const snapshotEvery = positive(take(argv, '--snapshot-every'), '--snapshot-every', 60)
+  const snapshotEvery = positive(take(argv, '--snapshot-every'), '--snapshot-every', 900)
   const once = has(argv, '--once')
   const quiet = has(argv, '--quiet')
 

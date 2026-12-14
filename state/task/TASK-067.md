@@ -1,36 +1,23 @@
 ---
 id: TASK-067
 kind: task
-title: "Fix project-rules: fail closed on a mangled file, resolve symlinks in the guard"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.776Z
-updatedAt: 2026-11-17T15:52:39.776Z
-acceptance:
-  - text: "The prompt section's first text() call never throws: an invalid-UTF-8 or oversize .dsh/rules.md yields an empty section (and one log line), and the session starts; refresh() keeps the last good text as before"
-    done: false
-  - text: "The panel's read op surfaces the refusal as an error instead of throwing, so a broken rules file can still be fixed from the panel"
-    done: false
-  - text: "The write/edit guard resolves symlinks before comparing (a symlink to .dsh/rules.md is refused) and the measured bypass list is reduced or the residual is documented with the exact shapes"
-    done: false
-  - text: "Proven: invalid UTF-8 / oversize file -> section text empty, no throw, session-level prompt assembly not broken; symlink write refused; existing denials still hold"
-    done: false
-boardId: task-mwatqfsx-yf74c6
-nonScope: ["no change to the human-only ownership rule", "the byte-exact panel read is T13 - not this task"]
+title: "E-W5b+E-W4c: resilient wait and an honest attach"
+status: done
+revision: 6
+createdAt: 2026-12-11T10:02:20.713Z
+updatedAt: 2026-12-11T10:05:34.761Z
+boardId: task-mxithdqh-va6fxp
+chore: true
+choreReason: "OWNER-ADDENDUM E-W5 and E-W4: a wait that times out must detach without killing the child and be resumable by id, and the delegation gate must let a genuine chore through on L0 and treat an attach as a reference rather than a full call."
+nonScope: ["No taskboard change, no case library change", "No profile, no docs"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["wait probe with fake clocks: the first wait returns state running, timedOut true, the child active and zero stop calls; the second wait by the same id returns the child's result with zero stop calls", "attach probe through the real delegate_task: ok, revision 2, patch keys status/role/preset/priority/owner/scope, title/objective/acceptance unchanged and the row keeps its own words", "chore on an L0 row with no reqIds → ok, task created", "session-reuse.test.mjs 5/5 exit 0; the orchestration suite keeps its three known reds (live record, two destructive-guard environment rows)"]
+resultSummary: "A timed-out wait detaches without stopping the child and resumes by id; an attach adds a reference, returns the new revision and never rewrites the row's title, objective or acceptance; a chore with a reason passes on an L0 row without a requirement."
 role: BACKEND
-scope: [plugins/project-rules/index.js, "plugins/project-rules/README.md + package.json + tarball"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/orchestrator/lib/child-wait.mjs]
 ---
 
-Make project rules fail closed: a mangled or oversize .dsh/rules.md currently throws on the first section render, which can break prompt assembly for every agent in the workspace; and the guard's perimeter should resolve symlinks and document the residual bash shapes.
-
-Migrated from .dsh/taskboard.json (task task-mwatqfsx-yf74c6, revision 8).
+Close the two flow items the addendum names: a wait that times out detaches, leaves the child alive and resumes by id; and the delegation gate lets a genuine chore through on L0 while an attach stays a reference that never rewrites the row's title, objective or acceptance.

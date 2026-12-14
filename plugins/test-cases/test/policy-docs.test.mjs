@@ -72,9 +72,12 @@ test('negative control expect-pre-fix: the merged table row and a backend withou
   assert.equal(DEFAULT_ROLE_TOOLS.backend.includes('case_update'), false, 'the pre-fix backend row carried no case_update')
 })
 
-test('backend owns case_update and case_verify; the roles that judge never edit', () => {
-  assert.ok(DEFAULT_ROLE_TOOLS.backend.includes('case_update'), 'backend lost case_update: the owner of a case cannot repair its text')
+test('the acceptance case belongs to TESTER; the implementer runs it and the judging roles never edit it', () => {
+  assert.equal(DEFAULT_ROLE_TOOLS.backend.includes('case_record'), false, 'backend records its own acceptance case: a signature, not a measurement (P2.2)')
+  assert.equal(DEFAULT_ROLE_TOOLS.backend.includes('case_update'), false, 'backend edits the case it is judged by (P2.2)')
   assert.ok(DEFAULT_ROLE_TOOLS.backend.includes('case_verify'), 'backend lost case_verify')
+  assert.ok(DEFAULT_ROLE_TOOLS.backend.includes('case_run'), 'backend lost case_run: it can no longer run the case that proves its change')
+  assert.ok(DEFAULT_ROLE_TOOLS.tester.includes('case_record'), 'the tester seat lost case_record: nobody authors the acceptance case')
   assert.ok(DEFAULT_ROLE_TOOLS.reviewer.includes('case_verify'), 'reviewer lost case_verify')
   assert.equal(DEFAULT_ROLE_TOOLS.reviewer.includes('case_update'), false, 'reviewer judges the change and must not edit the case')
   assert.equal(DEFAULT_ROLE_TOOLS.critic.includes('case_update'), false, 'critic judges the change and must not edit the case')
@@ -116,9 +119,10 @@ test('registration registers the row and nothing else; critic and reviewer canno
   assert.ok(critic.sections[0].text.includes('case_run'))
 
   const backend = registration('backend', cwd)
-  assert.ok(backend.registered.includes('case_update'), 'backend was told it owns the case but was not registered case_update')
+  assert.equal(backend.registered.includes('case_update'), false, 'backend was registered case_update: it authors no acceptance case (P2.2)')
+  assert.equal(backend.registered.includes('case_record'), false, 'backend was registered case_record: it authors no acceptance case (P2.2)')
   assert.ok(backend.registered.includes('case_verify'))
-  assert.ok(backend.sections[0].text.includes('case_update'))
+  assert.equal(backend.sections[0].text.includes('case_update'), false, 'the backend prompt named a verb it cannot call')
   assert.equal(backend.sections[0].text.includes('case_remove'), false, 'the backend prompt named a verb outside its row')
 
   const reviewer = registration('reviewer', cwd)

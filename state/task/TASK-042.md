@@ -1,38 +1,23 @@
 ---
 id: TASK-042
 kind: task
-title: "Research: existing tools/plugins that fit each DSH role"
+title: "E-W2b: the delta tool and a revision in every answer"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.466Z
-updatedAt: 2026-11-17T15:52:39.466Z
-acceptance:
-  - text: "Every candidate has a URL that was actually fetched in this session and a last-release/maintenance signal"
-    done: false
-  - text: "Each entry names the integration path in DSH terms (mcp-servers.json entry or the exact CLI command) and a one-line verdict: adopt / maybe / reject"
-    done: false
-  - text: "Nothing already shipped in DSH is proposed again; rejections say why (dead, licence, needs paid key, duplicates an installed tool)"
-    done: false
-  - text: "The report is at most 200 lines and ends with a single ranked 'top 8 by value/cost' list"
-    done: false
-  - text: "The final message summarises the picks in <=15 lines and names the file"
-    done: false
-boardId: task-mwan6yq0-b408mh
-nonScope: ["no edits to any file except .dsh/research/role-tooling.md", "no installs, no config changes, no plugin work - this is research only", "do not touch plugins/, profile/, rules/, scripts/ or the uncommitted scripts/session-store.mjs", "no paid SaaS that needs a private API key unless it also has a free/local mode", "no generic advice ('use Lighthouse') without the exact package, URL and integration command"]
+revision: 6
+createdAt: 2026-12-11T09:04:35.189Z
+updatedAt: 2026-12-11T09:07:39.883Z
+boardId: task-mxirf41f-2avgrz
+chore: true
+choreReason: "OWNER-ADDENDUM E-W2: the delta exists in the store but no tool reaches it, so an agent still resends whole rows and every mutation response still hides the revision the next call needs."
+nonScope: ["No store.mjs edit", "No profile row (a following DEVOPS row)", "No docs"]
 owner:
   kind: agent
-  label: RESEARCH
-  sessionId: b814419b-19e4-4dd2-b8fc-e4d82dcc91c0
-ownerRole: RESEARCH
-role: RESEARCH
-scope: ["web_search and web_fetch of official project pages, GitHub repos, npm and MCP server listings", "write exactly one report file: /home/iustimov/dsh-kit/.dsh/research/role-tooling.md", "read the installed harness docs under /home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/*/README.md to see what DSH already ships"]
-sessions:
-  - sessionId: b814419b-19e4-4dd2-b8fc-e4d82dcc91c0
-    label: RESEARCH
-    role: RESEARCH
-    status: sleeping
+  label: BACKEND
+preset: backend
+resultEvidence: ["copy of the live record, fresh process: analysis_delta ok, rev 24, applied status; stale delta refused with currentRev 24 and the file unchanged; owner field refused naming requirements[0].text", "every mutation answer carries a revision: upsert refusal human_required rev 24, impact ok rev 25, stale impact currentRev 25, intake rev 26, upsert success rev 27, stale upsert currentRev 27; clarity_signal reports rev null (it writes the clarity journal, not the record)", "node --test plugins/analysis/test/*.test.mjs → 71 pass, 0 fail, EXIT 0"]
+resultSummary: "analysis_delta applies one requirement-field delta through the store path (73 bytes instead of 776) and answers with the new revision; a stale revision refuses with the current one and writes nothing; every analysis mutation answer now carries the revision the next call needs."
+role: BACKEND
+scope: [plugins/analysis/analysis.mjs]
 ---
 
-Produce a verified shortlist of EXISTING tools that fit six agent roles in the DeepSeek Harness (DSH), including the integration path for each (MCP server, CLI the agent runs, npm package, or skill). The human explicitly asked "поищи в интернете" for these roles and for the system-map plugin, so breadth matters, but every entry must be verified by fetching its page. Do not recommend anything already shipped in DSH.
-
-Migrated from .dsh/taskboard.json (task task-mwan6yq0-b408mh, revision 6).
+Expose the delta: a tool that applies one requirement-row change through the store's delta path and answers with the new revision, and make every analysis mutation answer carry the current revision so the next call always has its expectedRev. Prove the delta path, the stale refusal and the rev in each answer, with the suite green.

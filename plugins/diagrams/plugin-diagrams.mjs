@@ -17,19 +17,26 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { KINDS, THEMES, renderDiagram } from './render.mjs'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { workingDir } = hostKit
 
 /** Default file name; a stable name keeps repeated renders at one path instead of littering. */
 const DEFAULT_OUT = 'diagram.html'
-
-/**
- * Resolves the workspace directory a diagram is written into.
- * @param exec - Tool-exec context, possibly undefined.
- * @returns Absolute path of the session working directory, or of the process cwd.
- */
-function workingDir(exec) {
-  const cwd = exec?.agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
 
 /**
  * Resolves the output path, refusing a name that is not a usable string.
@@ -304,7 +311,7 @@ export function diagramTool(defineTool) {
         if (exported.source === null) {
           return Promise.resolve(lossless({ ok: false, errors: exported.errors }))
         }
-        const cwdExport = workingDir(exec)
+        const cwdExport = workingDir(exec?.agent)
         const exportPath = targetPath(exportTarget(args?.out, format === 'mermaid' ? 'mmd' : 'd2'), cwdExport)
         if (exportPath === null) {
           return Promise.resolve(lossless({ ok: false, errors: ['out: expected a usable file name'] }))
@@ -332,7 +339,7 @@ export function diagramTool(defineTool) {
       if (result.html === null) {
         return Promise.resolve(lossless({ ok: false, errors: result.errors, warnings: result.warnings }))
       }
-      const cwd = workingDir(exec)
+      const cwd = workingDir(exec?.agent)
       const target = targetPath(args?.out, cwd)
       if (target === null) {
         return Promise.resolve(lossless({ ok: false, errors: ['out: expected a usable file name'] }))

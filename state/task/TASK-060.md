@@ -1,38 +1,23 @@
 ---
 id: TASK-060
 kind: task
-title: "Add the CRITIC role: adversarial general tester"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.686Z
-updatedAt: 2026-11-17T15:52:39.686Z
-acceptance:
-  - text: "A seventh specialist preset `critic` exists next to ux/backend/research/reviewer/docs; it activates and its persona states the job (break it within the brief's constraints, report only, never fix, never touch production data or product code)"
-    done: false
-  - text: "delegate_task maps CRITIC / CRITIC-GENERAL / TESTER / QA to the critic preset; the role enum, PRESET_IDS, ROLE_PRESETS and the tool description say seven specialists, and a live child's header records agentPreset=critic"
-    done: false
-  - text: "The critic child's tool list has bash + filesystem (read/write for fixtures) + web + jobs + skills + taskboard, and NO browser: UI crash testing stays with UX/UI"
-    done: false
-  - text: "The live child can prove the role in one run: given a small service or algorithm, it produces a reproducible failure (exact command/fixture, observed failure, smallest input) or a clear 'could not break it, tried X, untested Y' report"
-    done: false
-  - text: "The orchestrator ROOT_POLICY role sentence and delegate_task error texts are updated from six to seven, docs (README/USERGUIDE/DEPLOYMENT) list the role, make verify green, versions bumped and packed"
-    done: false
-boardId: task-mwar6ny9-2j8za8
-nonScope: ["no browser/MCP for this role (T7 decides the MCP placement; UI testing stays UX/UI)", "no changes to the reviewer role: reviewer judges a diff, critic attacks a running behaviour", "no sandbox/artifact_write work here (T7)", "no commits; no :3080 restart"]
+title: "W2-T2+T4: declared dependency and one shipping rule"
+status: done
+revision: 6
+createdAt: 2026-12-11T09:45:21.345Z
+updatedAt: 2026-12-11T09:51:52.394Z
+boardId: task-mxisvjho-nvwgq0
+chore: true
+choreReason: "PLAN.md W2-T2 and W2-T4: the orchestrator uses delegation-brief without declaring it, and the plugins' files lists are neither checked against what ships nor derived from a stated rule."
+nonScope: ["No plugin behaviour change", "No profile, no docs, no test deletion"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["node scripts/check-portability.mjs → [PASS] plugins:files-match-shipping-rule, 24/24 checks, exit 0", "negative control on a /tmp copy: a missing file, an uncovered import and a glob are each reported by name", "absence probe: both import specifiers give MODULE_NOT_FOUND and the throw names the file and both package names", "orchestrator 0.1.123 → 0.1.124 with peerDependencies on @cc/dsh-delegation-brief; skills 0.1.18 → 0.1.19 with 20 explicit skill paths instead of the glob"]
+resultSummary: "The orchestrator declares its delegation-brief peer dependency with the absence behaviour unchanged, and one shipping rule module now decides what a plugin ships: the check reads it, every files list matches the disk, and the one real finding (a skills glob) is an explicit list."
 role: BACKEND
-scope: ["profile/cordis.patch.yml: the critic preset (persona + tool set) and the docs rows", "plugins/orchestrator/orchestrator.mjs: PRESET_IDS/ROLE_PRESETS (qa/tester -> critic, audit stays reviewer), role enum and the six->seven wording", "README.md, USERGUIDE.md, rules/DEPLOYMENT.md role table", "packed tarballs"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/cc-dsh-orchestrator-0.1.123.tgz]
 ---
 
-Add a general critic/adversarial tester as a seventh specialist role: an agent whose brief is to try to break the algorithm/service within the stated constraints, find realistic non-trivial inputs and sequences that crash, hang, corrupt state or return a wrong answer, and report reproducible failures without fixing anything or touching production data. It is deliberately separate from UX/UI testing (interfaces) and from the reviewer (judges a diff).
-
-Migrated from .dsh/taskboard.json (task task-mwar6ny9-2j8za8, revision 6).
+Close the two packaging rows: declare the orchestrator's delegation-brief dependency with its absence behaviour unchanged, state one shipping rule for plugin archives, and make every files list and the check agree with that rule and with the disk.

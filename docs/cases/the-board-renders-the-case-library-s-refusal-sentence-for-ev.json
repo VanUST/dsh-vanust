@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "the-board-renders-the-case-library-s-refusal-sentence-for-ev",
+  "title": "The board renders the case library's refusal sentence for every code",
+  "requirement": "W2-T0 standing check for W2-T5: one refusal sentence per code - the task board and the case library expose the same code set and the same sentences; the board reads the case library's map instead of keeping a second copy. This case is red on the current tree (the maps differ) and becomes green only after W2-T5.",
+  "kind": "regression",
+  "status": "unverified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w2/refusal-prose.mjs",
+  "runCommand": "node tests/w2/refusal-prose.mjs",
+  "human": {
+    "what": "Одна отказная фраза на код: доска берёт фразу из библиотеки кейсов.",
+    "why": "Сейчас карты расходятся на 15 фразах; W2-T5 должен свести их в одну.",
+    "status": "красный до W2-T5",
+    "fromYou": "W2-T0, строка W2-T5."
+  },
+  "steps": [],
+  "expected": "For every code the case library exports in REASONS, the task board's close refusal renders exactly REASONS[code]; the board keeps no second sentence and no code is missing (REALISM_UNSIGNED included).",
+  "tags": [
+    "w2",
+    "prose",
+    "refusal",
+    "standing"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "e2b7786c9afa69b686c9a290d49832bc014957450b2081a1f1fe673199da435f"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "REQ-011",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "b1b0b36a9c42a224342f1cfe61118396b10fe56530c2ee40764f8490dfc73bc0",
+  "failsWhen": "The board renders a different sentence from the case library for a code (a second copy drifted), or a code the case library declares falls back to a generic sentence (REALISM_UNSIGNED today).",
+  "trigger": "A task in review links one acceptance case; the fake case-gate service answers each close with a blocker whose reason is one REASONS code, and the driver reads the sentence the board's refusal prints for that case.",
+  "oracle": "R-PROSE (REQ-011) acceptance AC-1 (the same refusal code yields the same sentence from the tool and the board) and PLAN.md W2-T0/W2-T5; the sentences are the case library's exported REASONS.",
+  "realism": "The board's real close path: a task in review with one linked case, the plugin's own beforeClose hook, and the case library's blocker codes; the row it judges is W2-T5, which makes the board import the case library's map.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-10T15:31:12.000Z",
+  "checks": [
+    {
+      "name": "one sentence per code",
+      "metric": "differingCodes",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "no failed probe",
+      "metric": "failedProbes",
+      "op": "<=",
+      "threshold": 0
+    },
+    {
+      "name": "every code probed",
+      "metric": "probes",
+      "op": ">=",
+      "threshold": 21
+    }
+  ],
+  "revision": 2,
+  "createdAt": "2026-12-10T15:31:28.687Z",
+  "updatedAt": "2026-12-10T15:32:38.032Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-10T15:32:38.032Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxhpubyx-gxpoe-1",
+      "at": "2026-12-10T15:32:38.019Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 182,
+      "commandSha256": "eb8805c9bfc71646766cfc6a1af1aa73b8141107b7f1e98f365524e66c6ffba3",
+      "testHash": "b1b0b36a9c42a224342f1cfe61118396b10fe56530c2ee40764f8490dfc73bc0",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b34883cff1b9271c8488a79f4f9d1a75862deca47c3fb58fac4fe7e3ce2696c1"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/tmp/w2-prose-KNLHnV/tree",
+      "cwdRelative": "../../../tmp/w2-prose-KNLHnV/tree",
+      "head": "40170809ca6da42cef43c3371a5270e085800861",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-board-renders-the-case-library-s-refusal-sentence-for-ev/mxhpubyx-gxpoe-1/stdout.log",
+      "stderr": "docs/cases/runs/the-board-renders-the-case-library-s-refusal-sentence-for-ev/mxhpubyx-gxpoe-1/stderr.log",
+      "summary": "docs/cases/runs/the-board-renders-the-case-library-s-refusal-sentence-for-ev/mxhpubyx-gxpoe-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 15,
+        "probes": 21,
+        "differingCodes": 15
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "one sentence per code",
+          "metric": "differingCodes",
+          "op": "==",
+          "measured": 15,
+          "threshold": 0,
+          "pass": false,
+          "reason": "15 is not == 0"
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 15,
+          "threshold": 0,
+          "pass": false,
+          "reason": "15 is not <= 0"
+        },
+        {
+          "name": "every code probed",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 21,
+          "threshold": 21,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-10T15:32:38.032Z",
+    "runId": "mxhpubyx-gxpoe-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node tests/w2/refusal-prose.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w2-prose-KNLHnV/tree",
+    "head": "40170809ca6da42cef43c3371a5270e085800861",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": null
+    }
+  }
+}

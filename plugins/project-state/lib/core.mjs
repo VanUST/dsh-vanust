@@ -129,8 +129,10 @@ export function acceptanceList(value) {
 }
 
 /**
- * The sessions of a TASK as `[{sessionId, label, role, status}]`. The session id is the
- * only required field and repeats are folded, so a list-of-maps frontmatter stays readable.
+ * The sessions of a TASK as `[{sessionId, label, role, status, createdAt?}]`. The session id is
+ * the only required field and repeats are folded, so a list-of-maps frontmatter stays readable.
+ * `createdAt` is when the SESSION was created, which is not when it was linked to this task: a
+ * role session is reused, so its age and the run's start are two different facts.
  */
 export function sessionList(value) {
   if (!Array.isArray(value)) return []
@@ -141,11 +143,20 @@ export function sessionList(value) {
     const sessionId = typeof item.sessionId === 'string' ? item.sessionId.trim() : ''
     if (sessionId === '' || seen.has(sessionId)) continue
     seen.add(sessionId)
+    // THE SESSION'S OWN START IS KEPT, not only the fields the register happened to list. The
+    // runtime header stores it as epoch ms; a writer may already have turned it into an ISO
+    // string. Both are accepted, the string form is what the file records.
+    const createdAt = typeof item.createdAt === 'string' && item.createdAt.trim() !== ''
+      ? item.createdAt.trim().slice(0, 40)
+      : Number.isSafeInteger(item.createdAt) && item.createdAt >= 0
+        ? new Date(item.createdAt).toISOString()
+        : undefined
     rows.push({
       sessionId,
       ...(typeof item.label === 'string' && item.label.trim() !== '' ? { label: item.label.trim().slice(0, 200) } : {}),
       ...(typeof item.role === 'string' && item.role.trim() !== '' ? { role: item.role.trim().slice(0, 200) } : {}),
       ...(typeof item.status === 'string' && item.status.trim() !== '' ? { status: item.status.trim().slice(0, 40) } : {}),
+      ...(createdAt === undefined ? {} : { createdAt }),
     })
   }
   return rows
@@ -363,7 +374,9 @@ export function createStateService(options = {}) {
     // MEASURED CHANGES ONLY, AND UNMEASURED IS NAMED (ARCH-DRIFT-2). A run not started
     // through the launcher has no composition, and an event written before this decision
     // carries {} without a source; neither may be read as "zero plugins". The profile hash
-    // covers four profile files, not node_modules, so each side is comparable on its own.
+    // covers the composition files the kit writes before its snapshot (cordis.patch.yml, the
+    // MCP server spec), not node_modules and not the files pnpm rewrites, so a fresh restart
+    // on an unchanged composition reads in-sync while a hand-edited file still reads behind.
     const unmeasured = []
     const profileKnown = running !== null && installed !== null
       && running.profileHash !== null && installed.profileHash !== null

@@ -1,32 +1,29 @@
 ---
 id: TASK-125
 kind: task
-title: "Финальный regression attack"
+title: "Acceptance case: one acceptance seat and the prompt-layer gates"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.614Z
-updatedAt: 2026-11-17T15:52:40.614Z
+revision: 6
+createdAt: 2026-12-14T08:54:53.150Z
+updatedAt: 2026-12-14T09:17:11.730Z
 acceptance:
-  - text: "Для каждого прежнего дефекта: FIXED или актуальный FAIL с output"
+  - text: "case_record returns caseId for an automated acceptance case linked to TASK-121 (board id task-mxn1408y-snjvd2) with failsWhen, trigger, oracle, realism, testPath, runCommand and surfaceFiles"
     done: false
-  - text: "Подтвердить отсутствие обхода draft→unlink→ready→close и fresh attach без flag"
+  - text: "a measured red exists: the driver fails in a `git archive HEAD` copy (exit non-zero) and the run is recorded with mode red against that copy"
     done: false
-  - text: "Дать PASS/FAIL verdict и точные команды/exit codes, без новых пожеланий"
+  - text: "a measured green exists: the driver passes on the workspace tree and the run is recorded"
     done: false
-boardId: task-mwf70qxo-7je7r2
-nonScope: ["Никаких production edits/live state/second server/commit/push", "Не начинать новые направления атак, DoS или UI"]
+  - text: "the return names caseId, the green runId and the criterion ids the case covers"
+    done: false
+boardId: task-mxn1e6gw-uhv1th
+nonScope: ["no product edit, no profile or profile-adjacent edit", "do not invent criteria beyond the requirement's AC ids", "no restart"]
 owner:
   kind: agent
-  label: CRITIC
-  sessionId: 9f0a510f-2325-4a38-bdc5-c6bd060ba7d1
-ownerRole: CRITIC
-preset: critic
-resultEvidence: ["node scripts/analysis-before-decomposition-proof.mjs → 93/93 exit 0 (/tmp/regression-baseline.log)", "/tmp/dsh-attack2/attack2.mjs и attack2b.mjs: forged role/fresh attach/goal unlink → analysis_required/goal_link_locked; trace unlink refused; hand edit → fingerprint_mismatch; acceptHandEdit repair PASS", "node /tmp/reg-f4.mjs: merge-conflict record с task id → analysis_stale; без id → untraced residual", "Scratch mutation без trace_task_removal → 91/93 exit 1 (/tmp/regression-mutation.log)"]
-resultSummary: "Финальный CRITIC regression verdict PASS для 0.1.4/0.1.43: все прежние F1–F6 и round-4 обходы закрыты, 93/93 green, meaningful mutation 91/93 red. Разрешённые non-last/batch/legacy/repair пути работают. Единственный residual — malformed record без literal task/goal id не может быть атрибутирован."
-role: CRITIC
-scope: ["Повторить F1–F6, B1–B9 и round-4 draft unlink/restart legacy/disposition/mapping на disposable copies", "Запустить baseline 93/93 и одну meaningful mutation, которая должна дать red", "Проверить разрешённые non-last close, proven batch, explicit legacy и hand-edit repair пути"]
+  label: TESTER
+preset: tester
+reqIds: [R-SEAT, R-CLOSE, R-DOC]
+role: TESTER
+scope: [tests/, docs/cases/]
 ---
 
-Прогнать уже существующие attack repros против 0.1.4/0.1.43 и подтвердить, что прежние обходы закрыты. Не искать новые классы атак; нужен короткий regression verdict перед push.
-
-Migrated from .dsh/taskboard.json (task task-mwf70qxo-7je7r2, revision 7).
+Write, record and measure ONE automated acceptance case for the prompt-layer change of 2026-12-14, so the tasks traced to R-SEAT and R-CLOSE can close with a measured run instead of a text claim. The behaviour: the tree offers exactly one acceptance seat (no `preset-critic`; the role spelling `CRITIC` resolves to the tester preset), the playbooks gate accepts that tree (exit 0), and the backend seat is not granted `case_record`/`case_update`. The driver is a test file you own under tests/ that invokes the kit's own gates as a user would. The wrong product is `git archive HEAD` in /tmp (already at /tmp/verify-head if still present, otherwise make a fresh one): there the playbooks gate exits 1, so the driver must fail. Record the red and then the green, link the case to the implementing task's board id `task-mxn1408y-snjvd2`, and return the case id and run ids.

@@ -1,28 +1,23 @@
 ---
 id: TASK-029
 kind: task
-title: "Refactor the UX/UI testing skill set and routing"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.299Z
-updatedAt: 2026-11-17T15:52:39.299Z
-acceptance:
-  - text: "ui-testing points to each specialized skill with a one-line routing rule"
-    done: false
-  - text: "Each specialized body states what it owns that ui-testing does not"
-    done: false
-  - text: "No snippet references an undefined variable"
-    done: false
-  - text: "make verify passes; installed tarball matches source"
-    done: false
-boardId: task-mw95rb5g-0oy0vh
-nonScope: ["Adding/removing skills", "Other shipped skills", "Changing the test harness beyond snippet proof"]
-resultArtifacts: [plugins/skills/skills/ui-testing.md, plugins/skills/skills/test-run-observability.md, plugins/skills/skills/a11y-keyboard-audit.md, plugins/cc-dsh-skills-0.1.15.tgz, .cache/skill-verification/REPORT.md, .cache/ux-skills-proof/REPORT.md]
-resultEvidence: ["ui-testing.md now has the routing table; grep 'Six skills go deeper' = 1", "reviewer fixture .cache/skill-verification: 45 claim rows, 43 pass, 2 defects (D1, D2)", "D1 fix proof: old expression '' vs fixed 'Chord' for the labelled textbox", "D2 fix proof: default gate exit 0; REQUIRED_STEPS=bridge.read,missing.step → exit 1 with missing listed", "Maestro: --include-tags smoke .maestro/ selects flow; nightly excludes; explicit smoke.yaml ignores tags; no path → Missing required parameter", "PowerShell 7.4.6: win-install.ps1 PARSE_OK; Expand-Archive of a maestro/ zip leaves maestro/bin; win-trace.ps1 PARSE_OK", "vitest 5 passed; Playwright 3 passed; make verify 17/17", "installed @cc/dsh-skills 0.1.15; sha256 53212d2128e48533f565196a258701074120c538a7a79d6ef8e215c6f16583ff"]
-resultSummary: "Refactored the set into a routed family: ui-testing now carries a six-row 'when this is not enough' table and each specialized body states what it owns. Closed the remaining snippet defects (ignoreMask declared, canvas before-state used, 'roughly a third' removed, Windows tar-glob fixed) and fixed the defects the independent reviewer found: D1 labelled-input accessible name (aria-label || labels[0] || textContent) and D2 required-step gate (REQUIRED_STEPS diff, exit 1). Maestro tag semantics were tested and corrected (directory-only filter, explicit path required). Shipped as @cc/dsh-skills 0.1.15."
-scope: ["plugins/skills/skills/ui-testing.md (routing section)", "plugins/skills/skills/{canvas-test-bridge,property-based-domain-tests,visual-golden-tests,a11y-keyboard-audit,maestro-mobile-flows,test-run-observability}.md", "plugins/skills/index.js whenToUse only", "skills tarball + installed profile"]
+title: "E-W1b: analysis_schema and grouped findings"
+status: done
+revision: 6
+createdAt: 2026-12-11T08:44:11.610Z
+updatedAt: 2026-12-11T08:47:27.937Z
+boardId: task-mxiqotgl-eojf9x
+chore: true
+choreReason: "OWNER-ADDENDUM E-W1 second half: an agent should learn the shape of any write in one call instead of reading the validator, and a malformed patch must answer with every finding at once."
+nonScope: ["No store.mjs edit (if a shared constant is missing, import what exists or derive it; report design_problem rather than editing the second file)", "No change to the refusal codes' text", "No docs"]
+owner:
+  kind: agent
+  label: BACKEND
+preset: backend
+resultEvidence: ["fresh node process, apply() through a fake ctx: analysis_schema ok true, shape.record 26 keys, ownerOnly.record 16 with their refusal codes, ownerOnly.requirement 5, source kinds owner/message/document/proposal, sampleMatchesValidator true", "ten-field malformed requirement patch → invalid_record with 10 named findings in one response (requirements[0].bad1…bad10)", "node --test plugins/analysis/test/*.test.mjs → 71 pass, 0 fail, EXIT 0"]
+resultSummary: "analysis_schema returns the record's shape, enums, source kinds, owner-only fields with their refusal codes and a worked example, all derived from the same validator the writes use (the example is re-validated on every call); a ten-field malformed requirement patch answers with ten named findings in one response."
+role: BACKEND
+scope: [plugins/analysis/analysis.mjs]
 ---
 
-Apply the audit verdict: make ui-testing the routing hub to the five specialized skills, add a one-line boundary to each specialized body, remove the last snippet defects (undefined ignoreMask, unused before in the canvas example, test-run-observability overlap), and ship the result as one tarball.
-
-Migrated from .dsh/taskboard.json (task task-mw95rb5g-0oy0vh, revision 4).
+Add the analysis_schema tool: one read-only call returns the Analysis Record's shape (top level, requirement, source kinds, trace, decisions), the owner-only fields with the refusal each produces, and a worked example, all derived from the validator the writes already use. Make the patch validator answer with every finding in one response. Prove both: the schema matches the validator on a copy, and a ten-field malformed patch returns ten named findings.

@@ -1,0 +1,205 @@
+{
+  "panelSha": "d361191296ae173b7c79d9e0acf49774e21333ed7a91ce8384ba10edf4459c41",
+  "runs": [
+    {
+      "name": "with-mutation 1437: the Mutation line is printed",
+      "pass": true,
+      "detail": "Mutation: 0 measured, 0 not catching"
+    },
+    {
+      "name": "with-mutation 1437: the line is visible and styled like the other projection lines",
+      "pass": true,
+      "detail": "{\"rect\":{\"top\":308,\"left\":10,\"width\":192,\"height\":33},\"fontSize\":\"11px\",\"color\":\"rgb(0, 0, 0)\",\"className\":\"ps-navcounts\",\"title\":\"Cases measured against a break (case_mutate) and cases that stayed green on it\",\"visible\":true}"
+    },
+    {
+      "name": "with-mutation 1437: no horizontal overflow and the list did not move",
+      "pass": true,
+      "detail": "{\"doc\":{\"scroll\":1437,\"client\":1437},\"mainOver\":0,\"table\":{\"top\":119,\"left\":226,\"width\":1197,\"height\":71766}}"
+    },
+    {
+      "name": "with-mutation 1280: the Mutation line is printed",
+      "pass": true,
+      "detail": "Mutation: 0 measured, 0 not catching"
+    },
+    {
+      "name": "with-mutation 1280: the line is visible and styled like the other projection lines",
+      "pass": true,
+      "detail": "{\"rect\":{\"top\":308,\"left\":10,\"width\":192,\"height\":33},\"fontSize\":\"11px\",\"color\":\"rgb(0, 0, 0)\",\"className\":\"ps-navcounts\",\"title\":\"Cases measured against a break (case_mutate) and cases that stayed green on it\",\"visible\":true}"
+    },
+    {
+      "name": "with-mutation 1280: no horizontal overflow and the list did not move",
+      "pass": true,
+      "detail": "{\"doc\":{\"scroll\":1280,\"client\":1280},\"mainOver\":0,\"table\":{\"top\":119,\"left\":226,\"width\":1040,\"height\":72844}}"
+    },
+    {
+      "name": "without-mutation 1437: a projection without mutation says \"not measured\"",
+      "pass": true,
+      "detail": "Mutation: not measured"
+    },
+    {
+      "name": "without-mutation 1280: a projection without mutation says \"not measured\"",
+      "pass": true,
+      "detail": "Mutation: not measured"
+    }
+  ],
+  "observations": {
+    "with-mutation-1437": {
+      "line": "Mutation: 0 measured, 0 not catching",
+      "lineEl": {
+        "rect": {
+          "top": 308,
+          "left": 10,
+          "width": 192,
+          "height": 33
+        },
+        "fontSize": "11px",
+        "color": "rgb(0, 0, 0)",
+        "className": "ps-navcounts",
+        "title": "Cases measured against a break (case_mutate) and cases that stayed green on it",
+        "visible": true
+      },
+      "main": {
+        "top": 52,
+        "left": 212,
+        "width": 1225,
+        "height": 1032
+      },
+      "table": {
+        "top": 119,
+        "left": 226,
+        "width": 1197,
+        "height": 71766
+      },
+      "nav": {
+        "top": 52,
+        "left": 0,
+        "width": 212,
+        "height": 1032
+      },
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      },
+      "mainOver": 0
+    },
+    "with-mutation-1280": {
+      "line": "Mutation: 0 measured, 0 not catching",
+      "lineEl": {
+        "rect": {
+          "top": 308,
+          "left": 10,
+          "width": 192,
+          "height": 33
+        },
+        "fontSize": "11px",
+        "color": "rgb(0, 0, 0)",
+        "className": "ps-navcounts",
+        "title": "Cases measured against a break (case_mutate) and cases that stayed green on it",
+        "visible": true
+      },
+      "main": {
+        "top": 52,
+        "left": 212,
+        "width": 1068,
+        "height": 972
+      },
+      "table": {
+        "top": 119,
+        "left": 226,
+        "width": 1040,
+        "height": 72844
+      },
+      "nav": {
+        "top": 52,
+        "left": 0,
+        "width": 212,
+        "height": 972
+      },
+      "doc": {
+        "scroll": 1280,
+        "client": 1280
+      },
+      "mainOver": 0
+    },
+    "without-mutation-1437": {
+      "line": "Mutation: not measured",
+      "lineEl": {
+        "rect": {
+          "top": 308,
+          "left": 10,
+          "width": 192,
+          "height": 17
+        },
+        "fontSize": "11px",
+        "color": "rgb(0, 0, 0)",
+        "className": "ps-navcounts",
+        "title": "Cases measured against a break (case_mutate) and cases that stayed green on it",
+        "visible": true
+      },
+      "main": {
+        "top": 52,
+        "left": 212,
+        "width": 1225,
+        "height": 1032
+      },
+      "table": {
+        "top": 119,
+        "left": 226,
+        "width": 1197,
+        "height": 71766
+      },
+      "nav": {
+        "top": 52,
+        "left": 0,
+        "width": 212,
+        "height": 1032
+      },
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      },
+      "mainOver": 0
+    },
+    "without-mutation-1280": {
+      "line": "Mutation: not measured",
+      "lineEl": {
+        "rect": {
+          "top": 308,
+          "left": 10,
+          "width": 192,
+          "height": 17
+        },
+        "fontSize": "11px",
+        "color": "rgb(0, 0, 0)",
+        "className": "ps-navcounts",
+        "title": "Cases measured against a break (case_mutate) and cases that stayed green on it",
+        "visible": true
+      },
+      "main": {
+        "top": 52,
+        "left": 212,
+        "width": 1068,
+        "height": 972
+      },
+      "table": {
+        "top": 119,
+        "left": 226,
+        "width": 1040,
+        "height": 72844
+      },
+      "nav": {
+        "top": 52,
+        "left": 0,
+        "width": 212,
+        "height": 972
+      },
+      "doc": {
+        "scroll": 1280,
+        "client": 1280
+      },
+      "mainOver": 0
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

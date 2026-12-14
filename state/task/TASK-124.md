@@ -1,34 +1,38 @@
 ---
 id: TASK-124
 kind: task
-title: "Публикационный review analysis"
-status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.598Z
-updatedAt: 2026-11-17T15:52:40.598Z
+title: "Register the measured prompt dump and re-run the batch gates"
+status: review
+revision: 4
+createdAt: 2026-12-14T08:53:42.465Z
+updatedAt: 2026-12-14T08:54:40.514Z
 acceptance:
-  - text: "Чёткий APPROVE или CHANGES_REQUIRED; любой blocker имеет реальный current repro, а не повтор старого отчёта"
+  - text: "docs/INDEX.md carries one row for PRESET-PROMPTS.md with path, type, owner, purpose, next review date, last review date and links"
     done: false
-  - text: "Таблица закрытых findings и команд/exit codes независимых запусков"
+  - text: "`node scripts/check-documentation.mjs` exits 0, or its remaining failure is quoted exactly"
     done: false
-  - text: "Проверить, что proof действительно содержит и проходит 93 checks, cases и tarballs соответствуют source"
+  - text: "`node scripts/check-prompt-budget.mjs` exits 0 and its eleven prefix lines name presets, not line numbers; the architect prefix byte count is quoted"
     done: false
-  - text: "Явно перечислить accepted residuals и почему они не блокируют agreed vertical slice"
+  - text: "`node scripts/check-prompt-playbooks.mjs`, `node scripts/audit-preset-composition.mjs --surface-lint` and `node --test plugins/test-cases/test/policy-docs.test.mjs` exit 0"
     done: false
-boardId: task-mwf70qe5-m2ekae
-nonScope: ["Read-only; никаких source/cases/task/profile правок, commit/push или второго сервера", "Не предлагать новые features и не пересматривать принятые ограничения: mixed batch atomic, legacyAttach как explicit declaration, raw-text malformed detection"]
+  - text: "`git diff --stat docs/INDEX.md` shows one added row"
+    done: false
+boardId: task-mxn1clic-jgcinw
+nonScope: ["no edit outside docs/INDEX.md", "no move or rename of PRESET-PROMPTS.md", "no rewrite of the measurement's text"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 40bf4624-01ff-449c-aa7c-9eaa90b14945
-ownerRole: REVIEWER
-preset: reviewer
-resultEvidence: ["node scripts/analysis-before-decomposition-proof.mjs → 93/93 exit 0 (/tmp/final-proof.out); make verify → 17/17 + documentation ok; legacy 27/27,15/15,26/26,13/13", "Current repros: forged role/fresh attach/process/goal unlink/hand edit/stale CAS/draft unlink все отклоняются; non-last close и proven batch разрешены", "Live :3081 task_close denial, update_goal denial и positive task_close status done; synthetic positive update_goal PASS; :3080 PID/profile hash неизменны", "Tarballs 0.1.4/0.1.43 byte-match source; owner cases rev10 verified; :3081 и test records очищены"]
-resultSummary: "Финальный REVIEWER: APPROVE для 0.1.4/0.1.43. Все B1–B9/F1–F6 закрыты, 93/93 и packaging/legacy checks green, live denials и positive task_close подтверждены. Residuals задокументированы и не блокируют vertical slice."
-role: REVIEWER
-scope: ["Запустить текущий proof, make verify и legacy taskboard proofs; проверить source/tarball/diff/staged состав", "Повторить minimal repro всех прежних findings: forged role, fresh/explicit legacy, process/disposition/trace mapping, malformed, non-last/last/batch, goal unlink, hand-edit repair, link CAS, draft unlink, design drift, read-only opt-in", "Сверить live denial task_close/update_goal и live positive task_close; positive update_goal оценить по synthetic proof и решить, блокирует ли это push", "Проверить owner cases rev10/drift, :3080 hashes и cleanup"]
+  label: DOCS
+  sessionId: 0b6cd3d0-34f1-4e4e-a4ca-836f4e1551d1
+preset: docs
+reqIds: [R-DOC]
+role: DOCS
+scope: [docs/INDEX.md]
+sessions:
+  - sessionId: 0b6cd3d0-34f1-4e4e-a4ca-836f4e1551d1
+    label: DOCS
+    role: DOCS
+    status: sleeping
+    createdAt: 2026-12-14T08:53:39.041Z
 ---
 
-Дать финальный publish verdict по замороженному diff 0.1.4/0.1.43. Проверить только ранее зафиксированные B1–B9/F1–F6 и round-4 residuals, реальные proofs/пакет/документацию. Не расширять scope. Если блокеров нет — APPROVE с явными residual limitations.
-
-Migrated from .dsh/taskboard.json (task task-mwf70qe5-m2ekae, revision 7).
+`node scripts/check-documentation.mjs` exits 1 with `document_unregistered PRESET-PROMPTS.md`: the measured prompt dump of 2026-12-14 sits at the repository root and the registry does not name it. Add ONE row to `docs/INDEX.md` that registers it — it is the measured prompt floor PLAN.md item P1.2 relies on, owner orchestrator, purpose stated in one clause — then run the doc gate and the four gates of this batch and quote each with its exit code.

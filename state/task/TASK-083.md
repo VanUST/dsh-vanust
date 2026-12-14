@@ -1,41 +1,30 @@
 ---
 id: TASK-083
 kind: task
-title: "Enforce roles on every child agent"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:40.014Z
-updatedAt: 2026-11-17T15:52:40.014Z
-acceptance:
-  - text: "The orchestrator cannot launch a task-bearing child through direct subagent/subagent_fork; attempted use returns a clear refusal naming delegate_task."
-    done: false
-  - text: "delegate_task and legitimate internal subagent startActivation/sendMessage remain functional."
-    done: false
-  - text: "A real child launched by delegate_task proves agent-preset/selected matches its role, role persona/instructions are present, and its tool set differs by role (e.g. reviewer has no write/edit)."
-    done: false
-  - text: "The audit records which historical children were compliant and which three were generic, with session evidence."
-    done: false
-  - text: "make verify and exact proof commands/output/exit codes pass/recorded."
-    done: false
-boardId: task-mwc0hfs8-b8mhxs
-nonScope: ["Do not remove generic subagent capability from non-orchestrator agents unless evidence requires it.", "Do not alter delegate_task's correct role-preset behavior or existing raw task history.", "No live :3080 restart during proof; use headless/second profile.", "No autotests."]
+title: "Change order §5: decide the six claims"
+status: done
+revision: 5
+createdAt: 2026-12-11T11:37:25.011Z
+updatedAt: 2026-12-11T11:42:36.857Z
+boardId: task-mxiwvn30-9temh8
+chore: true
+choreReason: "CHANGE ORDER 1 §5: six claims must be confirmed or withdrawn by a command or a quoted file line before any work is built on them; nothing is implemented on a remembered fact."
+nonScope: ["No code change, no docs change, no plan edit", "No delegation of the implementation of any claim"]
 owner:
   kind: agent
-  label: BACKEND
-  sessionId: 913d5bfc-967b-4ad7-b79e-16f378fa25a8
-ownerRole: BACKEND
-preset: backend
-resultEvidence: ["reports/role-enforcement/audit-sessions.json: compliant 913d/backend, e69c/reviewer, b7de/ux, cfdf/docs; generic a89c, 92a, 63ee with no preset and full tools", "reports/role-enforcement/evidence.json: direct subagent refused; delegate_task reviewer child preset=reviewer with no write/edit and reviewer persona", "plugins/orchestrator/orchestrator.mjs: root-only tools.guard for subagent/subagent_fork", "plugins/cc-dsh-orchestrator-0.1.25.tgz: repacked source", "reports/role-enforcement/make-verify.txt: 17/17 packaging and documentation ok"]
-resultSummary: "Audit found four role-delegated children with correct preset, persona and restricted tools, and three generic direct-subagent children with no preset and the full root tool set. The cause was direct subagent/subagent_fork bypassing delegate_task. A root-only monotonic tools.guard now denies those direct tools and names delegate_task; a real second-server proof showed the refusal and then a legitimate delegate_task reviewer child with reviewer preset, reviewer persona and no write/edit. Orchestrator package is 0.1.25 and make verify is green."
-role: BACKEND
-scope: [plugins/orchestrator/, "profile/cordis.patch.yml or directly related preset/tool policy", reports/role-enforcement/, "directly related tests/checks/docs"]
+  label: REVIEWER
+  sessionId: 8ea1672b-1ec6-4d84-bfde-d0abae0fb5ce
+preset: reviewer
+resultEvidence: ["each claim decided with a command and exit code or file:line: 1 confirmed (baselineThreshold checks.mjs:123-130, runner test 1 pass), 2 confirmed as policy text and withdrawn as measurement (the only '42 sessions' occurrence is the policy sentence), 3 confirmed (store.mjs:1857-1862, HEAD 1601-1602), 4 confirmed for the case tools (exec.actor test-cases.mjs:408, panel :2118) and withdrawn as the universal discriminator (state uses origin human, analysis uses by human), 5 confirmed (store.mjs:4378", "gates run: runner baseline ratchet 1 pass, invariant 3 pass, authorRole 1 pass; the analysis proof is red with human_required before its legacy section"]
+resultSummary: "The six claims are decided: four confirmed, two narrowed (the 42-session measurement is a remembered number, and exec.actor is the case library's discriminator rather than the system's), with the red analysis proof named as the reason no green run can carry claim 3."
+role: REVIEWER
+scope: [scripts/test-all.mjs]
 sessions:
-  - sessionId: 913d5bfc-967b-4ad7-b79e-16f378fa25a8
-    label: BACKEND
-    role: BACKEND
+  - sessionId: 8ea1672b-1ec6-4d84-bfde-d0abae0fb5ce
+    label: REVIEWER
+    role: REVIEWER
     status: sleeping
+    createdAt: 2026-12-11T09:23:08.669Z
 ---
 
-Close the audited role-enforcement gap: direct subagent/subagent_fork calls from the orchestrator can create children with no agent preset, no role persona and the root tool set, even when the taskboard labels them BACKEND. Enforce that every delegated child that performs task work starts through delegate_task with a real preset, and prove actual agent-preset/selected plus role-specific tools.
-
-Migrated from .dsh/taskboard.json (task task-mwc0hfs8-b8mhxs, revision 7).
+Decide the six claims of the change order: for each, find the mechanism it names and report confirmed or withdrawn with the exact evidence, so the remaining waves rest on what the tree does and not on a remembered fact.

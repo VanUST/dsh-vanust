@@ -25,7 +25,6 @@ export const ROLE_WORK = Object.freeze({
   backend: ['read', 'write', 'run', 'close'],
   tester: ['read', 'run', 'cases'],
   reviewer: ['read'],
-  critic: ['read', 'run'],
   docs: ['read', 'write'],
   devops: ['read', 'write', 'run'],
   architect: ['read', 'design', 'delegate'],

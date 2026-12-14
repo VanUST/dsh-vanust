@@ -14,13 +14,17 @@ Production path: plugins/orchestrator/destructive-guard.mjs, registered by
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { destructiveToolDenial, touchesProtected } from '../destructive-guard.mjs'
 
 const call = (name, args) => ({ name, args })
 const deny = (name, args) => assert.equal(typeof destructiveToolDenial(call(name, args)), 'string', name + ' must be denied')
 const allow = (name, args) => assert.equal(destructiveToolDenial(call(name, args)), undefined, name + ' must be allowed')
-const home = join(homedir(), '.dsh')
+// The guard's home root (protectedRoots() in plugins/orchestrator/destructive-guard.mjs):
+// DSH_HOME when it is absolute, else ~/.dsh. Both sides name the same root.
+const home = process.env.DSH_HOME && isAbsolute(process.env.DSH_HOME)
+  ? resolve(process.env.DSH_HOME)
+  : join(homedir(), '.dsh')
 
 test('the automatic $home trap is refused', () => {
   deny('pwsh', { command: 'Remove-Item $home -Recurse -Force' })

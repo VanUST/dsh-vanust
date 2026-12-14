@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-diagrams",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "One tool that renders a JSON diagram spec into a standalone HTML file with inline SVG in the workspace; the harness's Sidebar document preview displays it (flowcharts and algorithms, layered system architecture, sequence diagrams, state machines; five themes, dependency-free layout engine).",
   "type": "module",
   "main": "index.js",
@@ -22,6 +22,7 @@
   "license": "MIT",
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2"
+    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
+    "@cc/dsh-host-kit": "^0.1.2"
   }
 }

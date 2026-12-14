@@ -1,36 +1,23 @@
 ---
 id: TASK-069
 kind: task
-title: "Fix orchestrator: refuse-to-start on failed attach, board_full, depth-only root"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.804Z
-updatedAt: 2026-11-17T15:52:39.804Z
-acceptance:
-  - text: "delegate_task stops before starting a child when the taskboard refuses the attach or link (ok:false from update OR linkChild): the task ends blocked with the named code and no child session is created; the chatless-row case (owner null passing the foreign check but the write refused with other_chat) is covered"
-    done: false
-  - text: "A refused create (e.g. board_full) does not proceed to a brief or a child: the tool returns the code instead of task.id undefined"
-    done: false
-  - text: "Root detection uses the same parentSession walk as the taskboard (a subagent child reporting depth 0 with origin subagent/parentSession does not get the root policy or delegate_task)"
-    done: false
-  - text: "Proven with probes: chatless row -> refused + blocked, no child; board_full -> refused; a depth-0 subagent child is treated as a child"
-    done: false
-boardId: task-mwatx3aa-ueck8o
-nonScope: ["no taskboard file changes (the taskboard fix owns the store)", "no preset changes beyond the root-policy decision"]
+title: "W8-T1: the owner's panel verbs, including delete"
+status: done
+revision: 6
+createdAt: 2026-12-11T10:07:59.449Z
+updatedAt: 2026-12-11T10:19:35.254Z
+boardId: task-mxitomcj-vuwk15
+chore: true
+choreReason: "PLAN.md W8-T1: the owner's delete writer exists but nothing calls it — the panel has no verb for it, so the capability is unreachable from where the owner works."
+nonScope: ["No change to the delete writer itself", "No UI design work beyond the verbs; the dialogs are a following row"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["panel command handler probe on a copy of the live record: requirement.remove with confirm → ok, rev 24, 15 requirements, R-AUTH gone, tombstone .removed.jsonl, three board rows cancelled, journal event requirement_removed:R-AUTH", "orphan report: the linked case is listed with marked false and the reason that the case adapter was not passed, so nothing under docs/cases was touched", "node --test plugins/analysis/test/*.test.mjs → 71 pass; node --test plugins/project-state-panel/test/*.test.mjs → 72 pass"]
+resultSummary: "The owner's panel verb now deletes instead of archiving: requirement.remove routes through the delete writer with human origin, the board closes its rows, the record drops the row and its trace, the tombstone explains it, and orphaned cases are listed in the answer."
 role: BACKEND
-scope: [plugins/orchestrator/orchestrator.mjs, "packed tarball"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/project-state-panel/index.mjs]
 ---
 
-Fix the delegation-failure modes the review found in the orchestrator: a refused taskboard attach or link no longer lets a child start (orphan work against an unowned task, and the CAS race hidden), a refused create no longer proceeds, and root detection follows parentSession instead of depth alone.
-
-Migrated from .dsh/taskboard.json (task task-mwatx3aa-ueck8o, revision 7).
+Give the owner a door: panel verbs for the edits and for deleting a requirement, each routed through the owning service with human origin and the three adapters, so the capability the writer provides is reachable and nothing writes another component's files.

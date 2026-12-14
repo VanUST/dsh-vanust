@@ -1,26 +1,30 @@
 ---
 id: TASK-094
 kind: task
-title: "Test cases panel proof, round 2"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:40.172Z
-updatedAt: 2026-11-17T15:52:40.172Z
-acceptance:
-  - text: "Panel reachable at http://127.0.0.1:3082 and shows this workspace's cases"
-    done: false
-  - text: "Each of the four owner requirements judged visible/absent with a screenshot path"
-    done: false
-  - text: "Console and failed-network evidence captured"
-    done: false
-  - text: "Verdict recorded on the taskboard with concrete evidence, defects delegated rather than patched"
-    done: false
-boardId: task-mwc63eg6-qa5b47
-inline: true
-nonScope: ["Editing plugins/test-cases or plugins/taskboard source (a UX/UI child owns fixes)", "Restarting or touching the :3080 install", "Running make verify or repacking"]
-scope: ["reports/test-cases-panel/ proof artifacts and screenshots", "docs/cases/ case evidence for the four owner requirements"]
+title: "Drift: the profile hash must not count the launcher's own files"
+status: done
+revision: 5
+createdAt: 2026-12-11T12:51:48.050Z
+updatedAt: 2026-12-11T13:03:07.324Z
+boardId: task-mxizj31t-4y9o3y
+chore: true
+choreReason: "The drift block reads behind forever because the hash covers files the launcher itself writes at start (cordis.yml) and files written after the state snapshot, so the signal no longer means 'the running build is older'."
+nonScope: ["No profile file change, no restart, no panel change"]
+owner:
+  kind: agent
+  label: BACKEND
+  sessionId: 5ab0be4c-a853-4a48-a8a6-55a4a3fcaa07
+preset: backend
+resultEvidence: ["one fixture, old code: 9a8b1791 twice, then 32bddee6 after a pnpm-style write; new code: bf8e3db0 before and after the same write", "end to end through the real installer state builder, the real --profile-hash and the real projection: unchanged profile in-sync 0, after the pnpm write in-sync 0, plugin version change behind 1, hand edit of cordis.patch.yml behind 1", "tests/b2 12 pass, tests/b22 7 pass, state-feed 29 pass, project-state 82 pass; kit-update --check reports drift null"]
+resultSummary: "The profile fingerprint now covers only the two files the kit writes before the state snapshot, so an install no longer makes a fresh restart look behind, while a changed plugin version or a hand-edited profile file still reads behind."
+role: BACKEND
+scope: [scripts/lib/profile-hash.mjs]
+sessions:
+  - sessionId: 5ab0be4c-a853-4a48-a8a6-55a4a3fcaa07
+    label: BACKEND
+    role: BACKEND
+    status: sleeping
+    createdAt: 2026-12-11T12:24:16.898Z
 ---
 
-Prove the Test cases panel in the real running GUI (:3082) after the usability fix: list rows carry an explicit status label, a terminal case can be removed through the host with confirmation, the detail pane can be collapsed/restored, long detail content scrolls, and the prior 22 checks still hold. Record what is observed with screenshots and console/network evidence; do not change plugin source in this task.
-
-Migrated from .dsh/taskboard.json (task task-mwc63eg6-qa5b47, revision 2).
+Make the drift signal mean what it says: the profile hash must ignore files the launcher writes at start, so a server started on an unchanged profile reads in-sync, while a real change still reads behind.

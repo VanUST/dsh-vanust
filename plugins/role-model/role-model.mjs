@@ -94,6 +94,24 @@ export const DEFAULT_QUOTA_CODES = ['QUOTA', 'ACCOUNT_QUOTA']
  * Codes that mean "this route cannot serve anything": no provider configuration, or a credential
  * that is absent, invalid or refused. A route with one of these is switched away from, not retried.
  */
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+export const { presetOf } = hostKit
+
 export const DEFAULT_UNAVAILABLE_CODES = ['PI_AI_ERROR', 'MISSING_CREDENTIAL', 'INVALID_CREDENTIAL', 'AUTH', 'NO_CREDENTIAL_STORE']
 
 /** Reasoning levels this harness understands, in ascending cost. */
@@ -151,35 +169,6 @@ export function normalizeConfig(config = {}) {
   }
 }
 
-/**
- * Resolve the preset in force for one agent, through the deployment's own policy owner first.
- *
- * The policy owner (`toolFamilies.presetFor`) resolves a selection made after creation; the
- * preset registry projection does the same without the policy row; the creation header is the
- * last resort, and it names the preset the agent was BORN on. Reading only the header is how a
- * session switched mid-life keeps being described as its first role.
- *
- * @param ctx - Cordis context.
- * @param agent - Agent whose session is asked about.
- * @returns The preset id, or undefined.
- */
-export function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved !== '') return resolved
-  } catch {
-    // No policy owner in this composition: fall through to the projection.
-  }
-  try {
-    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-    if (typeof projected === 'string' && projected !== '') return projected
-  } catch {
-    // A bare assembly has no preset projection.
-  }
-  const header = agent?.session?.header?.agentPreset
-  return typeof header === 'string' && header !== '' ? header : undefined
-}
-
 /** Stable key for one route, used for comparison only. */
 const routeKey = (route) => `${route?.provider ?? ''}/${route?.model ?? ''}/${route?.reasoningEffort ?? ''}`
 
@@ -229,7 +218,7 @@ export async function initialRoute(ctx, agent, policy, seenSelection = false, pr
   // primary with no credential record cannot serve the child's first request at all.
   const childHeader = agent?.session?.header
   const child = childHeader?.origin === 'subagent' || (typeof childHeader?.delegationDepth === 'number' && childHeader.delegationDepth > 0)
-  const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(ctx, agent)
+  const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
   const rule = preset === undefined ? undefined : policy.roles[preset]
   if (rule === undefined) return { route: null }
   if (typeof agent?.model?.select !== 'function') return { route: null }
@@ -273,7 +262,7 @@ export async function initialRoute(ctx, agent, policy, seenSelection = false, pr
  */
 export function fallbackDecision(ctx, agent, policy, failure, alreadySwitched = false) {
   if (alreadySwitched) return { action: 'ignore', reason: 'already-switched' }
-  const preset = presetOf(ctx, agent)
+  const preset = presetOf(agent, ctx)
   const rule = preset === undefined ? undefined : policy.roles[preset]
   if (rule === undefined) return { action: 'ignore', reason: 'no-rule' }
   if (rule.fallback === undefined) return { action: 'ignore', reason: 'no-fallback' }
@@ -372,7 +361,7 @@ export function apply(ctx, config = {}) {
       agent.model.select(decision.route)
       if (typeof sessionId === 'string') ownSelections.set(sessionId, routeKey(decision.route))
       if (decision.cause !== undefined) {
-        const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(ctx, agent)
+        const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
         ctx.logger.warn(`role-model: ${preset} runs on ${decision.from?.provider}/${decision.from?.model}, which is not usable (no credential record for llm-pi-ai/${decision.from?.provider}); this session starts on the fallback ${decision.route.provider}/${decision.route.model} [${decision.cause}]`)
       }
     } catch (error) {

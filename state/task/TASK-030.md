@@ -1,36 +1,23 @@
 ---
 id: TASK-030
 kind: task
-title: "Independent end-to-end verification of the five web testing skills"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.312Z
-updatedAt: 2026-11-17T15:52:39.312Z
-acceptance:
-  - text: "Every claim in the report cites a command and its observed output/exit code"
-    done: false
-  - text: "At least two executed claims per skill, including one negative case that must fail"
-    done: false
-  - text: "A mismatch is reported as a defect with the exact expected/observed values, not smoothed over"
-    done: false
-  - text: "The fixture is reproducible: its path and run commands are in the report"
-    done: false
-boardId: task-mw95rb6f-nrx2dg
-nonScope: ["Editing plugins/ or any shipped file", "Repacking/installing the plugin", "Maestro flow execution", "Windows execution"]
+title: "E-W1c: grouped unknown patch keys and the exported mask"
+status: done
+revision: 6
+createdAt: 2026-12-11T08:47:13.654Z
+updatedAt: 2026-12-11T08:52:20.187Z
+boardId: task-mxiqspih-qwkk0g
+chore: true
+choreReason: "Two defects from the E-W1b row: mergePatch aborts on the first unknown patch key, and the agent-writable mask is duplicated in analysis.mjs; the mask must be exported from its owner so the copy dies."
+nonScope: ["No analysis.mjs edit in this row", "No change to the write path's accepted keys", "No docs"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 1a8e8eed-08a0-413f-8f03-7982b9d7279f
-ownerRole: REVIEWER
-role: REVIEWER
-scope: [".cache/skill-verification/ (new fixture, tests, artifacts)", "read-only access to plugins/skills/skills/*.md and .cache/ux-skills-proof/node_modules"]
-sessions:
-  - sessionId: 1a8e8eed-08a0-413f-8f03-7982b9d7279f
-    label: REVIEWER
-    role: REVIEWER
-    status: sleeping
+  label: BACKEND
+preset: backend
+resultEvidence: ["fresh node process: ten unknown top-level patch keys → one answer, unknown_field, findings 10 with paths bad1…bad10, message naming all ten; bytes unchanged, rev 1", "one unknown key still answers with one finding, same text as before", "exports present: AGENT_REQUIREMENT_KEYS [id,status], OWNER_REQUIREMENT_FIELDS 12, SEMANTIC_FIELDS 16, PATCHABLE 17, TOP_LEVEL_KEYS 27", "node --test plugins/analysis/test/*.test.mjs → 71 pass, 0 fail, EXIT 0", "live record reads unchanged: rev 23, ready"]
+resultSummary: "mergePatch now reports every unknown top-level patch key in one answer with one named finding per key, and the mask constants are exported from store.mjs so a second file can import the rule instead of restating it."
+role: BACKEND
+scope: [plugins/analysis/store.mjs]
 ---
 
-A fresh reviewer executes the testable claims of canvas-test-bridge, property-based-domain-tests, visual-golden-tests, a11y-keyboard-audit and test-run-observability against a fixture, records command/output/exit code per claim, and names every mismatch. Maestro is out of scope (no Android target).
-
-Migrated from .dsh/taskboard.json (task task-mw95rb6f-nrx2dg, revision 7).
+In store.mjs: collect every unknown top-level patch key and return them all as named findings instead of throwing on the first; export the constants the agent-writable mask is built from, so analysis.mjs can import the rule instead of restating it. Prove with ten unknown keys in one response and with the plugin suite green.

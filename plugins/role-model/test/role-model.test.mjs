@@ -176,15 +176,15 @@ test('the service names the role primary for the delegation tool', () => {
 test('the preset in force comes from the policy owner before the creation header', () => {
   const { ctx } = harness({ roles: { architect: ASTRA } }, { presetFor: () => 'architect' })
   const { agent } = makeAgent({ preset: 'backend' })
-  assert.equal(presetOf(ctx, agent), 'architect')
+  assert.equal(presetOf(agent, ctx), 'architect')
 })
 
 test('an unknown preset resolves through the header', () => {
   const { ctx } = harness({ roles: { architect: ROLE } })
   const { agent } = makeAgent({ preset: 'architect' })
-  assert.equal(presetOf(ctx, agent), 'architect')
+  assert.equal(presetOf(agent, ctx), 'architect')
   const nothing = { session: { header: {} } }
-  assert.equal(presetOf(ctx, nothing), undefined)
+  assert.equal(presetOf(nothing, ctx), undefined)
 })
 
 test('a quota failure switches the NEXT turn to the fallback and does not claim a retry', async () => {

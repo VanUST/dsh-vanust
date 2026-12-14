@@ -1,14 +1,21 @@
 ---
 id: TASK-054
 kind: task
-title: probe-2
+title: "Stop the install hanging on the network"
 status: cancelled
 revision: 2
-createdAt: 2026-11-17T15:52:39.613Z
-updatedAt: 2026-11-17T15:52:39.613Z
-boardId: task-mwaqgy85-n8fc7r
+createdAt: 2026-12-11T09:36:27.457Z
+updatedAt: 2026-12-11T09:38:26.985Z
+boardId: task-mxisk45w-fqfogv
+chore: true
+choreReason: "The install hung twice for 8 and 11 minutes inside pnpm add while resolving over the network; local tarballs need no network, so a convergence must prefer offline and be bounded."
+nonScope: ["No change to what a convergence installs or to the drift definition", "No install, no restart in this row"]
+owner:
+  kind: agent
+  label: BACKEND
+preset: backend
+role: BACKEND
+scope: [scripts/kit-update.mjs]
 ---
 
-Probe task created at human request; no work assigned.
-
-Migrated from .dsh/taskboard.json (task task-mwaqgy85-n8fc7r, revision 1).
+Run the install's pnpm commands with offline-preferring settings and a bound, so a missing network fails fast instead of hanging; prove the environment and a simulated stall through the runner shim.

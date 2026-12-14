@@ -1,0 +1,198 @@
+{
+  "panelSha": "e7873b8a1b9ecb507ac9420831b65f44db73eca715d999e559eff7bd26e5d707",
+  "runs": [
+    {
+      "name": "basis: document and section are shown",
+      "pass": true,
+      "detail": "{\"document\":{\"value\":\"docs/OWNER-BRIEF.md\",\"inFold\":false},\"section\":{\"value\":\"## Подписи панели (8 декабря 2026)\",\"inFold\":false},\"by\":{\"value\":\"the owner\",\"inFold\":false},\"quote\":\"«Подписи на английском.»\"}"
+    },
+    {
+      "name": "build of the last run is visible outside the folded block",
+      "pass": true,
+      "detail": "{\"build\":{\"value\":\"tree, 77f49c934d39…\",\"inFold\":false},\"fingerprint\":{\"value\":\"7f5755815bcf…\",\"inFold\":false},\"foldedOpen\":[false,false,false,false,false,false]}"
+    },
+    {
+      "name": "fingerprint is shown as a fingerprint, not as the build",
+      "pass": true,
+      "detail": "{\"build\":\"tree, 77f49c934d39…\",\"fingerprint\":\"7f5755815bcf…\"}"
+    },
+    {
+      "name": "case limit comes from the case file",
+      "pass": true,
+      "detail": "{\"notCovered\":\"Подписи оболочки плана остаются русскими или смешанными при английской оболочке,\",\"trigger\":\"Открыть экран плана при готовой проекции state/views/plan.js\"}"
+    },
+    {
+      "name": "card is not clipped",
+      "pass": true,
+      "detail": "{\"cardScroll\":1197,\"cardClient\":1197,\"cardRight\":1423,\"mainRight\":1437,\"overflowsMain\":false}"
+    },
+    {
+      "name": "opening the card does not re-read the analysis record",
+      "pass": true,
+      "detail": "analysis reads before/after: 36/36; case reads: 1"
+    },
+    {
+      "name": "second open reads the case file no again",
+      "pass": true,
+      "detail": "case reads: 1 -> 1"
+    },
+    {
+      "name": "unverified with an old accepted run shows the reason beside it",
+      "pass": true,
+      "detail": "Unverified although this run passed: the criteria changed after it (PX-AC-2). The run proves the wording it measured, not the current one."
+    },
+    {
+      "name": "the card still shows the old run and its state",
+      "pass": true,
+      "detail": "{\"lastRun\":{\"value\":\"mxelwu79-ywrw0-1\",\"inFold\":false},\"runState\":{\"value\":\"passing\",\"inFold\":false}}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "real": {
+    "readsBefore": {
+      "analysis": 36,
+      "case": 0
+    },
+    "readsAfter": {
+      "analysis": 36,
+      "case": 1
+    },
+    "openMs": 143,
+    "open": true,
+    "basis": {
+      "document": {
+        "value": "docs/OWNER-BRIEF.md",
+        "inFold": false
+      },
+      "section": {
+        "value": "## Подписи панели (8 декабря 2026)",
+        "inFold": false
+      },
+      "by": {
+        "value": "the owner",
+        "inFold": false
+      },
+      "quote": "«Подписи на английском.»"
+    },
+    "build": {
+      "value": "tree, 77f49c934d39…",
+      "inFold": false
+    },
+    "fingerprint": {
+      "value": "7f5755815bcf…",
+      "inFold": false
+    },
+    "lastRun": {
+      "value": "mxelwu79-ywrw0-1",
+      "inFold": false
+    },
+    "runState": {
+      "value": "passing",
+      "inFold": false
+    },
+    "caseLimit": {
+      "case": {
+        "value": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "inFold": false
+      },
+      "trigger": {
+        "value": "Открыть экран плана при готовой проекции state/views/plan.json, где метки групп и названия записи на русском, и сохранить из карточки правку текста, веса и критериев требования.",
+        "inFold": false
+      },
+      "notCovered": {
+        "value": "Подписи оболочки плана остаются русскими или смешанными при английской оболочке, текст записи переводится вместо того, чтобы остаться на своём языке, либо правка трёх полей требования уходит несколькими сохранениями или меняет чужую строку.",
+        "inFold": false
+      }
+    },
+    "staleReason": null,
+    "foldedOpen": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "clip": {
+      "cardScroll": 1197,
+      "cardClient": 1197,
+      "cardRight": 1423,
+      "mainRight": 1437,
+      "overflowsMain": false
+    }
+  },
+  "unverified": {
+    "readsBefore": {
+      "analysis": 36,
+      "case": 0
+    },
+    "readsAfter": {
+      "analysis": 36,
+      "case": 1
+    },
+    "openMs": 101,
+    "open": true,
+    "basis": {
+      "document": {
+        "value": "docs/OWNER-BRIEF.md",
+        "inFold": false
+      },
+      "section": {
+        "value": "## Подписи панели (8 декабря 2026)",
+        "inFold": false
+      },
+      "by": {
+        "value": "the owner",
+        "inFold": false
+      },
+      "quote": "«Подписи на английском.»"
+    },
+    "build": {
+      "value": "tree, 77f49c934d39…",
+      "inFold": false
+    },
+    "fingerprint": {
+      "value": "7f5755815bcf…",
+      "inFold": false
+    },
+    "lastRun": {
+      "value": "mxelwu79-ywrw0-1",
+      "inFold": false
+    },
+    "runState": {
+      "value": "passing",
+      "inFold": false
+    },
+    "caseLimit": {
+      "case": {
+        "value": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "inFold": false
+      },
+      "trigger": {
+        "value": "Открыть экран плана при готовой проекции state/views/plan.json, где метки групп и названия записи на русском, и сохранить из карточки правку текста, веса и критериев требования.",
+        "inFold": false
+      },
+      "notCovered": {
+        "value": "Подписи оболочки плана остаются русскими или смешанными при английской оболочке, текст записи переводится вместо того, чтобы остаться на своём языке, либо правка трёх полей требования уходит несколькими сохранениями или меняет чужую строку.",
+        "inFold": false
+      }
+    },
+    "staleReason": "Unverified although this run passed: the criteria changed after it (PX-AC-2). The run proves the wording it measured, not the current one.",
+    "foldedOpen": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "clip": {
+      "cardScroll": 1197,
+      "cardClient": 1197,
+      "cardRight": 1423,
+      "mainRight": 1437,
+      "overflowsMain": false
+    }
+  }
+}

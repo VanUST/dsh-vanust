@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "name": "Build comes from the run the row names",
+      "pass": true,
+      "detail": "{\"value\":\"tree, aaaaaaaaaaaa…\",\"inFold\":false,\"title\":\"The recorded run of mxelwu79-ywrw0-1\"}"
+    },
+    {
+      "name": "Build is not the record newest-entry build",
+      "pass": true,
+      "detail": "{\"build\":\"tree, aaaaaaaaaaaa…\",\"title\":\"The recorded run of mxelwu79-ywrw0-1\"}"
+    },
+    {
+      "name": "the build row is outside the folded block",
+      "pass": true,
+      "detail": "{\"inFold\":false}"
+    },
+    {
+      "name": "the fingerprint stays a separate fact",
+      "pass": true,
+      "detail": "{\"build\":\"tree, aaaaaaaaaaaa…\",\"fingerprint\":\"7f5755815bcf…\"}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "measured": {
+    "build": {
+      "value": "tree, aaaaaaaaaaaa…",
+      "inFold": false,
+      "title": "The recorded run of mxelwu79-ywrw0-1"
+    },
+    "fingerprint": {
+      "value": "7f5755815bcf…",
+      "inFold": false,
+      "title": null
+    },
+    "lastRun": {
+      "value": "mxelwu79-ywrw0-1",
+      "inFold": false,
+      "title": null
+    },
+    "folded": [
+      "Recorded evidenceRunmxelwu79-ywrw0-1Buildtree, aaaaaaaaaaaa…Completed9 Dec 2026, 13:00Exit code0 — accepted runCasenot r",
+      "Record historyrev 77 · 9 Dec 2026, 15:06 · agent · link_tasktask-mxg30t36-q8az12 -> R-1rev 76 · 9 Dec 2026, 15:02 · agen",
+      "Start workThe requirement has no REQ mirror, so a task cannot link to it.",
+      "DecisionDeferral, withdrawal and replacement are separate decisions: they write the requirement status, not its text, we",
+      "DeferReasonDate (UTC)Owner quoteDefer",
+      "Withdraw or replaceOwner quoteWithdrawReplacement requirement idReplace"
+    ]
+  }
+}

@@ -15,7 +15,7 @@
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { register } from 'node:module'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { existsSync } from 'node:fs'
 
 const HELP = `Usage: node scripts/accept-task.mjs --id <task> --run <caseId>:<runId> [options]
@@ -100,10 +100,25 @@ const taskboard = await load(taskboardPath)
 const { apply } = taskboard
 const { createService } = await load(analysisPath)
 const { computeChangeClass } = existsSync(orchestratorPath) ? await load(orchestratorPath) : { computeChangeClass: null }
-
-const analysis = createService({}, { warn() {}, info() {}, error() {} })
-const registry = new Map([['analysis', analysis]])
+// CT-INDEPENDENCE: THE RECORD ASKS THE CASE LIBRARY, NOT THIS SCRIPT. The mounted plugin wires
+// this adapter in analysis.mjs; a headless close built the service without it, so the record saw
+// "unknown provenance" for every run, admitted none, and recordEvidence returned written:0 while
+// the row closed - a close that looked accepted and proved nothing. The rule is imported, never
+// re-implemented: the same runVerdictOf the cases service calls.
+const { runVerdictOf } = await load(fileURLToPath(new URL('../plugins/test-cases/lib/acceptance.mjs', import.meta.url)))
+const serviceFor = (registry) => (cwdForVerdict, query = {}) => {
+  let implementerPreset = typeof query.implementerPreset === 'string' ? query.implementerPreset : ''
+  if (implementerPreset === '' && typeof query.taskId === 'string' && query.taskId !== '') {
+    // The mounted plugin derives the implementer from the taskboard's row for that task; so does
+    // this door, so a run made by another preset is admitted and a self-run is still refused.
+    try { implementerPreset = String(registry.get('taskboard')?.get?.(cwdForVerdict, query.taskId)?.preset ?? '') } catch { implementerPreset = '' }
+  }
+  return runVerdictOf(cwdForVerdict, { ...query, ...(implementerPreset === '' ? {} : { implementerPreset }) })
+}
+const registry = new Map()
 if (typeof computeChangeClass === 'function') registry.set('changeClass', { classify: (input) => computeChangeClass(input) })
+const analysis = createService({ independence: serviceFor(registry) }, { warn() {}, info() {}, error() {} })
+registry.set('analysis', analysis)
 const ctx = {
   logger: { warn() {}, info() {}, error() {} },
   provide(name, service) { registry.set(name, service); return service },

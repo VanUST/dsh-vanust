@@ -1,19 +1,30 @@
 ---
 id: TASK-108
 kind: task
-title: "Taskboard: аренда ребёнка и workspace-scope записей"
+title: "Prototype: English, no demo scaffolding"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.369Z
-updatedAt: 2026-11-17T15:52:40.369Z
-boardId: task-mwdnodn1-u3hp2m
-inline: true
-nonScope: ["не менять UI-клиент taskboard", "не трогать другие плагины"]
-resultEvidence: ["node scripts/taskboard-lease-proof.mjs → 'taskboard lease proof: PASS (27/27 checks)', exit 0", "RED-FIRST: node scripts/taskboard-lease-proof.mjs --taskboard reports/taskboard-lease-red-first/taskboard-before.mjs --orchestrator reports/taskboard-lease-red-first/orchestrator-before.mjs → 9/27, exit 1 (18 FAIL), лог reports/taskboard-lease-red-first/red.log", "Регрессии: node scripts/taskboard-close-stop-proof.mjs → 40/40; node scripts/taskboard-role-proof.mjs → 15/15", "Гейты: check-documentation ok (21 плагин), check-portability 17/17", "kit-update --apply → устанавливает cc-dsh-taskboard-0.1.52 и cc-dsh-orchestrator-0.1.34; повторный --check → drift: None", "Кейс docs/cases/a-child-session-serves-one-task.json (automated, testPath scripts/taskboard-lease-proof.mjs, runCommand node scripts/taskboard-lease-proof.mjs)"]
-resultSummary: "Архитектурно исправлено в taskboard: аренда «ребёнок ↔ одна задача» на строке роли, linkChild переносит аренду (move + запись в таймлайн прежней задачи), interruptChildren останавливает только арендуемого ребёнка и сообщает skipped, childEnded/stop освобождают аренду, orchestrator больше не переиспользует занятую роль. Кросс-чат запись открыта осознанно: scope: 'workspace' у task_note/task_update только для корневого агента, с атрибуцией чата в таймлайне. Доказано red-first: 9/27 на прежних модулях → 27/27 на новых; старые proof-скрипты остались зелёными (40/40, 15/15). Гейты зелёные, kit-update установил 0.1.52/0.1.34, drift: None. Коммит 2013ffc запушен."
-scope: [plugins/taskboard/taskboard.mjs, "scripts/taskboard-lease-proof.mjs (новый proof)", plugins/taskboard/README.md]
+revision: 5
+createdAt: 2026-12-11T14:09:48.887Z
+updatedAt: 2026-12-11T14:26:49.339Z
+boardId: task-mxj2bjhy-dlxif8
+chore: true
+choreReason: "The owner asked for the prototype in English without the demonstration scaffolding: the role switch, the demo datasets and the simulated run control were only there to show how it would look."
+nonScope: ["No change to the panel plugin itself", "No change to the visual system or layout"]
+owner:
+  kind: agent
+  label: UX/UI
+  sessionId: d17c6943-ec85-43f3-86f9-cc26ffbbf406
+preset: ux
+resultEvidence: ["node prototypes/state/verify.mjs → exit 0: 10 states, 10 axe audits with zero violations, map viewModeEnabled true (11 elements, unchanged after an attempt to edit), case dialog without a run control", "the negative control catches an unnamed button (button-name), so the audit can fail", "0 cyrillic lines in the prototype page; the states empty, loading and error are reachable through ?state=", "screenshots for plan, requirement, case dialog, document, map (normal and full screen), empty, loading, error, dark theme and 390 px width"]
+resultSummary: "The prototype is English and free of the demonstration scaffolding: no role switch, no dataset selector, no simulated run, the map is read-only, and its own verify passes with ten states and ten clean axe audits."
+role: UX/UI
+scope: [prototypes/state/index.html]
+sessions:
+  - sessionId: d17c6943-ec85-43f3-86f9-cc26ffbbf406
+    label: UX/UI
+    role: UX/UI
+    status: sleeping
+    createdAt: 2026-12-11T14:09:44.799Z
 ---
 
-В taskboard ввести явную аренду «ребёнок ↔ одна задача»: linkChild переносит аренду с прежней задачи, interruptChildren не останавливает ребёнка, чья аренда принадлежит другой задаче; закрытие задачи больше не убивает работу, переданную в неё позже. Плюс workspace-scope для записи из другого чата корневым агентом.
-
-Migrated from .dsh/taskboard.json (task task-mwdnodn1-u3hp2m, revision 4).
+Turn the prototype into an English page without the demonstration scaffolding: no role switch, no demo datasets, no simulated run, with the map read-only, and its own verify script still passing.

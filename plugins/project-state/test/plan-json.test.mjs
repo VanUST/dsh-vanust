@@ -5,14 +5,19 @@ Behavior: planGroupsOf places every requirement in the FIRST group whose test pa
   "remaining", and a status no group names gets its own "other" group - nothing is dropped and nothing
   is listed twice. renderPlanJson builds the machine plan from the same planSections the human plans
   read: initiatives in plan.md order with id/title/order/status, the counters and the six action
-  groups, each requirement with id, mirrored reqId, title, status, weight, debt, criteria and covered
-  counts, the working task and the evidence state; plus the plan-wide counters and the nearest
+  groups, each requirement with id, mirrored reqId, title, status, weight, draft flag, debt, criteria
+  and covered counts, each criterion with the case and the accepted run that cover it, every traced
+  task on the board, the working task and the evidence state; the plan-wide counters count the
+  record's OWN live requirements (drafts included) and name the drafts; the items list joins each
+  initiative to its live requirements while the ledger has no plan-item entity; plus the nearest
   deferral, the traced open tasks, the live decisions, and drafts/archived/lost proofs as separate
   lists. regenerateViews writes plan.json next to plan.md and plan.yaml, and an input that could not
   be read makes complete:false with the problems named instead of a smaller plan called complete.
-Fails when: a group filters the full list (a requirement twice), a requirement disappears, drafts or
-  archived rows enter a total, the plan claims a completeness it did not measure, plan.json is not
-  written by regenerateViews, or plan.md/plan.yaml stop being exactly their renderers' text.
+Fails when: a group filters the full list (a requirement twice), a requirement disappears from the
+  groups or from the item join, an archived row enters a total, the headcount stops agreeing with the
+  record the plan reads, a criterion loses its covering case or accepted run, a traced task vanishes,
+  the plan claims a completeness it did not measure, plan.json is not written by regenerateViews, or
+  plan.md/plan.yaml stop being exactly their renderers' text.
 Production path: plugins/project-state/lib/views.mjs (planSections, PLAN_GROUPS, planGroupsOf,
   planProjection, renderPlanJson, renderViews) and regenerateViews in
   plugins/project-state/lib/core.mjs.
@@ -74,7 +79,7 @@ function model() {
 /** The case library: one standing case covers AC-1 of R-1; R-2 and R-12 each lost their case. */
 function cases() {
   return [
-    { id: 'case-1', reqId: 'REQ-001', status: 'verified', coveredCriterionIds: ['AC-1'], updatedAt: '2026-12-05T00:00:00.000Z' },
+    { id: 'case-1', reqId: 'REQ-001', status: 'verified', coveredCriterionIds: ['AC-1'], updatedAt: '2026-12-05T00:00:00.000Z', lastVerified: { runId: 'run-1', exitCode: 0 } },
     { id: 'case-2', reqId: 'R-2', status: 'stale', coveredCriterionIds: [], updatedAt: '2026-12-04T00:00:00.000Z' },
     { id: 'case-3', reqId: 'R-12', status: 'stale', coveredCriterionIds: [], updatedAt: '2026-12-03T00:00:00.000Z' },
   ]
@@ -118,22 +123,27 @@ test('every requirement sits in exactly one group, the first that matches', () =
 
   // THE ROW THE OLD CLIENT LISTED TWICE is in the decision group only.
   assert.equal(idsIn(group('remaining')).includes('R-1'), false, 'R-1 is not listed in two groups')
-  // NOTHING IS LOST OR DUPLICATED: every live requirement once, drafts and archived rows nowhere.
+  // NOTHING IS LOST OR DUPLICATED IN THE WORK GROUPS: every non-draft requirement once; the draft
+  // and the archived row are not work. The plan's headcount is the RECORD's, so it names them too.
   const listed = entry.groups.flatMap((candidate) => candidate.requirements.map((requirement) => requirement.id))
   assert.deepEqual([...listed].sort(), ['R-1', 'R-11', 'R-12', 'R-2', 'R-3', 'R-4', 'R-5', 'R-6', 'R-7', 'R-8'].sort())
   assert.equal(new Set(listed).size, listed.length, 'no requirement appears twice')
-  assert.equal(listed.length, plan.counts.requirements)
-  assert.equal(plan.counts.requirements, 10)
+  assert.equal(plan.counts.requirements, 11, 'the record holds eleven live requirements: these ten and one draft')
+  assert.equal(plan.counts.drafts, 1)
+  assert.equal(listed.length, plan.counts.requirements - plan.counts.drafts)
 })
 
 test('the plan carries the counters, the deferral, open tasks and decisions, with drafts apart', () => {
   const plan = planOf()
   assert.deepEqual(plan.counts, {
-    requirements: 10,
+    // THE RECORD'S OWN HEADCOUNT, drafts included: the old plan counted only the work rows and said
+    // "0 requirements" over a record that held them; the draft is counted here and named separately.
+    requirements: 11,
+    drafts: 1,
     confirmed: 1,
     inDebt: 1,
     proven: 3,
-    unverified: 3,
+    unverified: 4,
     violated: 1,
     deferred: 1,
     backlog: 1,
@@ -171,8 +181,19 @@ test('a requirement row carries the REQ it mirrors, its proof and its working ta
   assert.equal(first.covered, 1, 'only the standing case counts, and only the criteria the row declares')
   assert.deepEqual(first.workingTask, { id: 'TASK-1', title: 'Работа по R-1', status: 'active' })
   assert.equal(first.evidence.state, 'standing')
+  assert.equal(first.draft, false)
   assert.deepEqual(first.evidence.verified, ['case-1'])
   assert.deepEqual(first.evidence.coveredCriterionIds, ['AC-1'])
+  // EACH CRITERION NAMES THE CASE AND THE ACCEPTED RUN THAT COVER IT; an uncovered one stays empty.
+  assert.deepEqual(first.evidence.criteria, [
+    { id: 'AC-1', text: 'первое', covered: true, case: 'case-1', run: 'run-1' },
+    { id: 'AC-2', text: 'второе', covered: false, case: '', run: '' },
+  ])
+  // EVERY TRACED TASK THE BOARD STILL HAS, open or closed: the row says what executes the requirement.
+  assert.deepEqual(first.tasks, [
+    { id: 'TASK-1', title: 'Работа по R-1', status: 'active' },
+    { id: 'TASK-9', title: 'Закрытая работа', status: 'done' },
+  ])
   // A requirement whose only case fell says so, and a requirement with no case says that too.
   assert.equal(row('R-2').evidence.state, 'failed')
   assert.deepEqual(row('R-2').evidence.failed.map((entry) => entry.id), ['case-2'])
@@ -302,7 +323,24 @@ test('the real analysis records build a plan with every requirement listed once'
   const duplicates = listed.filter((id, at) => listed.indexOf(id) !== at)
   assert.deepEqual(duplicates, [], 'a requirement is listed more than once')
   assert.deepEqual([...listed].sort(), [...expected].sort())
-  assert.equal(plan.counts.requirements, expected.length)
+  // THE HEADCOUNT AGREES WITH THE RECORD, NOT WITH THE WORK GROUPS: every live requirement - the
+  // draft rows this record keeps too - so a plan over an all-draft record is not reported as empty.
+  const live = records.flatMap((record) => (Array.isArray(record.requirements) ? record.requirements : [])
+    .filter((requirement) => requirement !== null && typeof requirement === 'object' && requirement.archivedAt === undefined)
+    .map((requirement) => String(record.id) + '#' + String(requirement.id)))
+  assert.equal(plan.counts.requirements, live.length)
+  assert.equal(plan.counts.drafts, live.filter((key) => !expected.includes(key)).length)
+  // THE ITEM JOIN carries every live requirement with its criteria and tasks; with no plan-item
+  // entity in the ledger an initiative stands in for one and says so.
+  assert.equal(plan.items.length, plan.initiatives.length)
+  for (const item of plan.items) {
+    assert.equal(item.source, 'initiative')
+    assert.equal(item.requirements.length, item.counts.requirements)
+    for (const requirement of item.requirements) {
+      assert.equal(requirement.criteria, requirement.evidence.criteria.length)
+      assert.equal(requirement.evidence.criteria.filter((criterion) => criterion.covered).length, requirement.covered)
+    }
+  }
   assert.equal(plan.initiatives.length, records.length)
   // Every initiative is drawable from this file alone: an id, a title and at least the six groups.
   for (const entry of plan.initiatives) {

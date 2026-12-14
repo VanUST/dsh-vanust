@@ -1,34 +1,47 @@
 ---
 id: TASK-120
 kind: task
-title: "Независимо проверить analysis-контур"
+title: "Prompt layer facts before any prompt edit (PLAN-EXTRA P1.1)"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.533Z
-updatedAt: 2026-11-17T15:52:40.533Z
+revision: 5
+createdAt: 2026-12-14T08:43:16.586Z
+updatedAt: 2026-12-14T08:53:59.518Z
 acceptance:
-  - text: "Каждый finding имеет severity, path:line, минимальный reproduction/команду и фактический результат"
+  - text: "Q1 answered with the grep result for preset-critic and for critic in the role registry (PRESET_IDS/ROLE_PRESETS), quoted with lines"
     done: false
-  - text: "Отдельно перечислены подтверждённые сильные стороны и команды/exit codes независимых запусков"
+  - text: "Q2 answered: which tool-budget row is live for the orchestrator and the exact numbers in it"
     done: false
-  - text: "Ясно сказано, какие заявления BACKEND подтверждены, а какие нет"
+  - text: "Q3 answered: current line anchors (ROOT_POLICY, its registration, freezePerTurn, file length) and the byte length of each preset prefix"
     done: false
-  - text: "Вердикт: APPROVE / CHANGES_REQUIRED; список только действительно блокирующих push изменений отделён от follow-up"
+  - text: "Q4 answered: every profile location that grants or withholds case_record/case_update per preset, quoted"
     done: false
-boardId: task-mwf4oi2q-trbl9p
-nonScope: ["Read-only: не редактировать source, cases, taskboard или evidence", "Не перезапускать/обновлять :3080, не устанавливать пакеты и не менять live profile", "Не запускать второй сервер: реальная browser proof уже есть, проверь её артефакты и deterministic proofs", "Не делать commit/push и не исправлять findings самостоятельно"]
+  - text: "Q5 answered: PROMPT_BUDGET_BYTES and what check-prompt-budget.mjs enforces, quoted"
+    done: false
+  - text: "Q6 answered: how many presets carry the documentation block and whether check-prompt-playbooks.mjs parses it"
+    done: false
+  - text: "Q7 answered: current research-first prompt text and its gate, quoted"
+    done: false
+  - text: "Q8 answered: where ponytail text reaches a session today (persona? skill only?), quoted"
+    done: false
+boardId: task-mxn0z6du-ypjlkp
+chore: true
+choreReason: "Read-only verification that gates every persona edit in this session; it changes no behaviour and implements no requirement."
+nonScope: ["no edit, no write, no git checkout/stash/clean", "do not draw conclusions about what should change — only what is"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 40bf4624-01ff-449c-aa7c-9eaa90b14945
-ownerRole: REVIEWER
-preset: reviewer
-resultEvidence: ["node /tmp/review-probe.mjs: RESEARCH no changeClass и legacy attach → analysis_required; task_close с 2 planned requirements → done; L1 non-architecture после design rev 7→8 → analysis_stale; add/remove ready requirement → pending:0 и потерянный trace", "node scripts/analysis-before-decomposition-proof.mjs → 45/45 exit 0; make verify → 17/17 + documentation ok exit 0; taskboard lease/role/chat-scope/limit proofs → 27/27, 15/15, 26/26, 13/13 exit 0", "/tmp/analysis-evidence и live check: :3080 PID 651458/profile sha256 9d11… не изменились; :3081 закрыт"]
-resultSummary: "Независимый REVIEWER дал CHANGES_REQUIRED и подтвердил пять блокеров: read-only роли и legacy attach ошибочно gated; task_close/goal completion не связан с Analysis Record; design drift блокирует non-architecture L1; add/remove requirements обходит impact и стирает trace активной задачи. Команды и второй сервер подтверждены, tarballs/source совпадают, :3080 не изменён."
-role: REVIEWER
-scope: ["Прочитать git status/diff всех изменений и новые plugins/analysis, orchestrator gate, proof, profile/inventory/docs/cases", "Запустить scripts/analysis-before-decomposition-proof.mjs, make verify и релевантные legacy proofs; проверить exit codes", "Сверить second-server evidence в /tmp/analysis-evidence, включая реальные tool calls и неизменность :3080", "Проверить особенно: отсутствие task_close/goal completion enforcement, design drift для non-architecture L1, default/ read-only RESEARCH REVIEWER CRITIC, attach legacy, смысл analysis_impact write vs dry-run, пакетные tarballs"]
+  label: CONTEXT
+  sessionId: 479841ca-f309-4e75-ae22-d6feddfaff9c
+preset: gatherer
+resultEvidence: ["read-only report 2026-12-14: `check-prompt-playbooks` exit 1 with `[FAIL] preset critic — the profile has no preset row with a persona prefix`, `[FAIL] preset coverage — no persona row for critic`, `[FAIL] a persona for every role with case tools`", "`grep preset-critic` in the profile: no row; `plugins/orchestrator/orchestrator.mjs:226` `critic: 'tester'`", "live budget row quoted: `profile/cordis.patch.yml:402-417` `tools: 51`, `recommended: 42`; prefix bytes architect 4580, tester 4366, orchestrator 2896", "anchors re-derived: `ROOT_POLICY` `orchestrator.mjs:588`, registered `:2368`, `freezePerTurn` `:459`, file 2476 lines"]
+resultSummary: "The prompt layer was measured before any edit: no `preset-critic` row exists and `critic` is a role spelling for the tester seat, the playbooks gate was exit 1 for exactly that reason, one live tool-budget row reads `tools: 51 / recommended: 42`, the architect prefix had 220 B spare, and the documentation block is in 10 personas rather than 11."
+role: CONTEXT
+scope: [profile/cordis.patch.yml, plugins/orchestrator/orchestrator.mjs, plugins/research-first/research-first.mjs, plugins/skills/skills/, scripts/check-prompt-budget.mjs, scripts/check-prompt-playbooks.mjs, scripts/check-role-table.mjs, plugins/tool-families/, PRESET-PROMPTS.md]
+sessions:
+  - sessionId: 479841ca-f309-4e75-ae22-d6feddfaff9c
+    label: CONTEXT
+    role: CONTEXT
+    status: sleeping
+    createdAt: 2026-12-14T08:43:12.964Z
 ---
 
-Провести независимый acceptance/code review нереализованного к публикации diff analysis-before-decomposition. Судить по согласованному контракту и реальным запускам, а не по отчёту BACKEND: найти функциональные несоответствия, регрессии ролей, слабые доказательства и проблемы состава пакета. Дать чёткий verdict и минимальные обязательные исправления до push.
-
-Migrated from .dsh/taskboard.json (task task-mwf4oi2q-trbl9p, revision 7).
+Replace guesses with readings about the prompt layer of this kit, so the persona edits that follow cite file:line instead of a plan's remembered numbers. Answer the eight questions below, each claim with `file:line` and a quoted line, and keep what you SAW apart from what you INFER. Report only; edit nothing.

@@ -1,0 +1,837 @@
+{
+  "schemaVersion": 1,
+  "id": "one-host-adapter-defines-the-four-decisions-and-twelve-plugi",
+  "title": "One host adapter and unchanged rosters, measured in one run",
+  "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; each historical seat-resolution variant appears in exactly one implementation (AC-1) and per-preset tool rosters are unchanged by the migration (AC-2).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w5/host-adapter.mjs",
+  "runCommand": "node tests/w5/host-adapter.mjs",
+  "human": {
+    "what": "Один прогон доказывает оба критерия R-HOST: адаптер и неизменные ростеры.",
+    "why": "Запись не принимает доказательство, покрывающее только один критерий.",
+    "status": "измеряется",
+    "fromYou": "R-HOST (REQ-009), AC-1 + AC-2."
+  },
+  "steps": [],
+  "expected": "One run measures both R-HOST criteria. AC-1: plugins/host-kit/index.mjs defines presetOf, surfaceAllows, workingDir and installPresetGate exactly once each and at least twelve plugin packages load it through '@cc/dsh-host-kit' with the '../host-kit/index.mjs' fallback; leftover out-of-adapter definitions are reported. AC-2: the same run executes tests/w5/rosters.mjs, which compares the pre-migration and current roster computations on the same current profile and reports zero differing rosters across every preset.",
+  "tags": [
+    "w5",
+    "host-kit",
+    "r-host",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "47cf94ad7689dd1384f41bf5b45026ef74205464896d3d82693e79012ffcdfaa"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "7ca408f1bc2d819b16501e3196685c8b8524be0d07321474cf5a5fcfe1dd1eb5"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "25bfd4fa182641017a18f5b19fcba36d6b594c082523b5079883169718ce6428"
+    },
+    {
+      "path": "plugins/designmap",
+      "sha256": "79cab458e79f4b0ad35d9529cbbeeb3aa3f9e3cf51d8f8b32c858c1c8c619bff"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "REQ-009",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "1b8a8b2906b8009989221b9dc29957fee6490279ebc396a12b9a4b3e09251b7d",
+  "failsWhen": "AC-1 catches an absent adapter, a missing or duplicated host decision, or fewer than twelve consumers. AC-2 catches a roster computation that disagrees with the pre-migration one on any preset.",
+  "trigger": "The driver scans plugins for the four host decisions and their consumers (AC-1), then executes tests/w5/rosters.mjs and merges its differingRosters/presetsCompared metrics (AC-2); both read the tree they run in.",
+  "oracle": "R-HOST (REQ-009) AC-1 (one implementation of the four host decisions, consumed by the plugins) and AC-2 (per-preset tool rosters unchanged), measured by the two checks in one driver; the roster side reads the pre-migration tool-families computation from commit 1418c5b7.",
+  "realism": "The real tree: plugins/host-kit and its consumers, plus the real tool-families computation and the current profile. The red copy carries both named defects: no adapter and a roster computation that ignores the allow list.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-11T13:00:00.000Z",
+  "checks": [
+    {
+      "name": "all four decisions in the adapter",
+      "metric": "hostKitFunctions",
+      "op": "==",
+      "threshold": 4
+    },
+    {
+      "name": "at least twelve consumers",
+      "metric": "consumers",
+      "op": ">=",
+      "threshold": 12
+    },
+    {
+      "name": "no roster differs",
+      "metric": "differingRosters",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "every preset compared",
+      "metric": "presetsCompared",
+      "op": ">=",
+      "threshold": 10
+    }
+  ],
+  "negativeControl": "break-adapter",
+  "revision": 10,
+  "createdAt": "2026-12-11T12:57:23.707Z",
+  "updatedAt": "2026-12-11T13:23:01.120Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-11T12:57:41.169Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-adapter\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-11T12:58:07.416Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-11T12:58:07.416Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "One host adapter defines the four decisions and twelve plugins load it",
+        "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; each historical seat-resolution variant appears in exactly one implementation (AC-1).",
+        "expected": "plugins/host-kit/index.mjs defines presetOf, surfaceAllows, workingDir and installPresetGate exactly once each; at least twelve plugin packages load the adapter through '@cc/dsh-host-kit' with the '../host-kit/index.mjs' fallback; the definitions of the four names that still sit outside the adapter are counted and reported.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w5/host-adapter.mjs",
+        "runCommand": "node tests/w5/host-adapter.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all four decisions in the adapter",
+            "metric": "hostKitFunctions",
+            "op": "==",
+            "threshold": 4
+          },
+          {
+            "name": "twelve consumers load it",
+            "metric": "consumers",
+            "op": ">=",
+            "threshold": 12
+          },
+          {
+            "name": "remaining variants reported",
+            "metric": "remainingVariants",
+            "op": ">=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "break-adapter",
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-11T12:59:08.781Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-11T12:59:08.781Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "One host adapter defines the four decisions and twelve plugins load it",
+        "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; each historical seat-resolution variant appears in exactly one implementation (AC-1).",
+        "expected": "plugins/host-kit/index.mjs defines presetOf, surfaceAllows, workingDir and installPresetGate exactly once each; at least twelve plugin packages load the adapter through '@cc/dsh-host-kit' with the '../host-kit/index.mjs' fallback; the definitions of the four names that still sit outside the adapter are counted and reported.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w5/host-adapter.mjs",
+        "runCommand": "node tests/w5/host-adapter.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all four decisions in the adapter",
+            "metric": "hostKitFunctions",
+            "op": "==",
+            "threshold": 4
+          },
+          {
+            "name": "twelve consumers load it",
+            "metric": "consumers",
+            "op": ">=",
+            "threshold": 12
+          },
+          {
+            "name": "remaining variants reported",
+            "metric": "remainingVariants",
+            "op": ">=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "break-adapter",
+        "linkedTaskId": "task-mxixv2bk-dbntd8"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-11T13:14:35.187Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-11T13:14:35.187Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "One host adapter defines the four decisions and twelve plugins load it",
+        "requirement": "R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; each historical seat-resolution variant appears in exactly one implementation (AC-1).",
+        "expected": "plugins/host-kit/index.mjs defines presetOf, surfaceAllows, workingDir and installPresetGate exactly once each; at least twelve plugin packages load the adapter through '@cc/dsh-host-kit' with the '../host-kit/index.mjs' fallback; the definitions of the four names that still sit outside the adapter are counted and reported.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w5/host-adapter.mjs",
+        "runCommand": "node tests/w5/host-adapter.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "all four decisions in the adapter",
+            "metric": "hostKitFunctions",
+            "op": "==",
+            "threshold": 4
+          },
+          {
+            "name": "twelve consumers load it",
+            "metric": "consumers",
+            "op": ">=",
+            "threshold": 12
+          },
+          {
+            "name": "remaining variants reported",
+            "metric": "remainingVariants",
+            "op": ">=",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": "break-adapter",
+        "linkedTaskId": "task-mxizu44x-5w79c2"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-11T13:22:57.558Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-adapter\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-11T13:23:01.120Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxizqx18-5dppr-1",
+      "at": "2026-12-11T12:57:41.140Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "control": "break-adapter",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 300,
+      "commandSha256": "f41a9608bcadcf7002fe89e52150557071c6a319c6267753a8da3a0bdd0607f5",
+      "testHash": "59e799feb6605158711a1b2e6f4fdd75f3471b74dd703e5bd071e313eefee35c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "32c29b01458e2baa37a52956dbdda4deb900d2192cbed1a498b0c617676ccc9a"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b34883cff1b9271c8488a79f4f9d1a75862deca47c3fb58fac4fe7e3ce2696c1"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "67a88a9eaf112f7d7709674fbf01dcbf237ac99259d57b15706090612356b160"
+        },
+        {
+          "path": "plugins/designmap",
+          "sha256": "f204fbf67aac45409e4158dfef46f887f3ec4ee0931c9b39046bf2bf7b537781"
+        }
+      ],
+      "cwd": "/tmp/w5-host-Atk6k7/tree",
+      "cwdRelative": "../../../tmp/w5-host-Atk6k7/tree",
+      "head": "933538d5a7be22fd67d53bb35ec0a3ba1095dac9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizqx18-5dppr-1/stdout.log",
+      "stderr": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizqx18-5dppr-1/stderr.log",
+      "summary": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizqx18-5dppr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "hostKitFunctions": 0,
+        "consumers": 0,
+        "remainingVariants": 38
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all four decisions in the adapter",
+          "metric": "hostKitFunctions",
+          "op": "==",
+          "measured": 0,
+          "threshold": 4,
+          "pass": false,
+          "reason": "0 is not == 4"
+        },
+        {
+          "name": "twelve consumers load it",
+          "metric": "consumers",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 12,
+          "pass": false,
+          "reason": "0 is not >= 12"
+        },
+        {
+          "name": "remaining variants reported",
+          "metric": "remainingVariants",
+          "op": ">=",
+          "measured": 38,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxizr7tl-v1pwi-1",
+      "at": "2026-12-11T12:58:06.944Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12095,
+      "commandSha256": "f41a9608bcadcf7002fe89e52150557071c6a319c6267753a8da3a0bdd0607f5",
+      "testHash": "59e799feb6605158711a1b2e6f4fdd75f3471b74dd703e5bd071e313eefee35c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "72f3dcdc4d3cbb684d91eb1835e9a707bde65663a145cc29a13237251e60b993"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cd6fe83f093aae9b2913365219108bdc29bf0eba047e469f8659ea9b9197ebd3"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "8c8f6048581e6af8e5c92e042fed40bc75aea1fffb05ecb114f0c14626af5ec7"
+        },
+        {
+          "path": "plugins/designmap",
+          "sha256": "37156e13c8e05144f3ffa0e46f33e428474c411f81bb986b1f88b5db8a5b2392"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizr7tl-v1pwi-1/stdout.log",
+      "stderr": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizr7tl-v1pwi-1/stderr.log",
+      "summary": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizr7tl-v1pwi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "hostKitFunctions": 4,
+        "consumers": 12,
+        "remainingVariants": 11
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all four decisions in the adapter",
+          "metric": "hostKitFunctions",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        },
+        {
+          "name": "twelve consumers load it",
+          "metric": "consumers",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "remaining variants reported",
+          "metric": "remainingVariants",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxizss6n-2qlhi-1",
+      "at": "2026-12-11T12:59:08.268Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxixv2bk-dbntd8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 370,
+      "commandSha256": "f41a9608bcadcf7002fe89e52150557071c6a319c6267753a8da3a0bdd0607f5",
+      "testHash": "59e799feb6605158711a1b2e6f4fdd75f3471b74dd703e5bd071e313eefee35c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "72f3dcdc4d3cbb684d91eb1835e9a707bde65663a145cc29a13237251e60b993"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cd6fe83f093aae9b2913365219108bdc29bf0eba047e469f8659ea9b9197ebd3"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "8c8f6048581e6af8e5c92e042fed40bc75aea1fffb05ecb114f0c14626af5ec7"
+        },
+        {
+          "path": "plugins/designmap",
+          "sha256": "37156e13c8e05144f3ffa0e46f33e428474c411f81bb986b1f88b5db8a5b2392"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizss6n-2qlhi-1/stdout.log",
+      "stderr": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizss6n-2qlhi-1/stderr.log",
+      "summary": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxizss6n-2qlhi-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "hostKitFunctions": 4,
+        "consumers": 12,
+        "remainingVariants": 11
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all four decisions in the adapter",
+          "metric": "hostKitFunctions",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        },
+        {
+          "name": "twelve consumers load it",
+          "metric": "consumers",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "remaining variants reported",
+          "metric": "remainingVariants",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxj0cn98-lflwj-1",
+      "at": "2026-12-11T13:14:34.847Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 233,
+      "commandSha256": "f41a9608bcadcf7002fe89e52150557071c6a319c6267753a8da3a0bdd0607f5",
+      "testHash": "59e799feb6605158711a1b2e6f4fdd75f3471b74dd703e5bd071e313eefee35c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "47cf94ad7689dd1384f41bf5b45026ef74205464896d3d82693e79012ffcdfaa"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "7ca408f1bc2d819b16501e3196685c8b8524be0d07321474cf5a5fcfe1dd1eb5"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "25bfd4fa182641017a18f5b19fcba36d6b594c082523b5079883169718ce6428"
+        },
+        {
+          "path": "plugins/designmap",
+          "sha256": "79cab458e79f4b0ad35d9529cbbeeb3aa3f9e3cf51d8f8b32c858c1c8c619bff"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0cn98-lflwj-1/stdout.log",
+      "stderr": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0cn98-lflwj-1/stderr.log",
+      "summary": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0cn98-lflwj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "hostKitFunctions": 4,
+        "consumers": 17,
+        "remainingVariants": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all four decisions in the adapter",
+          "metric": "hostKitFunctions",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        },
+        {
+          "name": "twelve consumers load it",
+          "metric": "consumers",
+          "op": ">=",
+          "measured": 17,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "remaining variants reported",
+          "metric": "remainingVariants",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxj0nezx-mrdng-1",
+      "at": "2026-12-11T13:22:57.504Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "control": "break-adapter",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 385,
+      "commandSha256": "f41a9608bcadcf7002fe89e52150557071c6a319c6267753a8da3a0bdd0607f5",
+      "testHash": "1b8a8b2906b8009989221b9dc29957fee6490279ebc396a12b9a4b3e09251b7d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "32c29b01458e2baa37a52956dbdda4deb900d2192cbed1a498b0c617676ccc9a"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b34883cff1b9271c8488a79f4f9d1a75862deca47c3fb58fac4fe7e3ce2696c1"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "67a88a9eaf112f7d7709674fbf01dcbf237ac99259d57b15706090612356b160"
+        },
+        {
+          "path": "plugins/designmap",
+          "sha256": "f204fbf67aac45409e4158dfef46f887f3ec4ee0931c9b39046bf2bf7b537781"
+        }
+      ],
+      "cwd": "/tmp/w5-combined-toUlpZ/tree",
+      "cwdRelative": "../../../tmp/w5-combined-toUlpZ/tree",
+      "head": "37a5f6d6ac7b25c0185278fdaab0acc53af755ab",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0nezx-mrdng-1/stdout.log",
+      "stderr": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0nezx-mrdng-1/stderr.log",
+      "summary": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0nezx-mrdng-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "hostKitFunctions": 0,
+        "consumers": 0,
+        "remainingVariants": 38,
+        "differingRosters": 11,
+        "presetsCompared": 11
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "all four decisions in the adapter",
+          "metric": "hostKitFunctions",
+          "op": "==",
+          "measured": 0,
+          "threshold": 4,
+          "pass": false,
+          "reason": "0 is not == 4"
+        },
+        {
+          "name": "at least twelve consumers",
+          "metric": "consumers",
+          "op": ">=",
+          "measured": 0,
+          "threshold": 12,
+          "pass": false,
+          "reason": "0 is not >= 12"
+        },
+        {
+          "name": "no roster differs",
+          "metric": "differingRosters",
+          "op": "==",
+          "measured": 11,
+          "threshold": 0,
+          "pass": false,
+          "reason": "11 is not == 0"
+        },
+        {
+          "name": "every preset compared",
+          "metric": "presetsCompared",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxj0nhhi-7jzwu-1",
+      "at": "2026-12-11T13:23:00.761Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxizu44x-5w79c2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 408,
+      "commandSha256": "f41a9608bcadcf7002fe89e52150557071c6a319c6267753a8da3a0bdd0607f5",
+      "testHash": "1b8a8b2906b8009989221b9dc29957fee6490279ebc396a12b9a4b3e09251b7d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "47cf94ad7689dd1384f41bf5b45026ef74205464896d3d82693e79012ffcdfaa"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "7ca408f1bc2d819b16501e3196685c8b8524be0d07321474cf5a5fcfe1dd1eb5"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "25bfd4fa182641017a18f5b19fcba36d6b594c082523b5079883169718ce6428"
+        },
+        {
+          "path": "plugins/designmap",
+          "sha256": "79cab458e79f4b0ad35d9529cbbeeb3aa3f9e3cf51d8f8b32c858c1c8c619bff"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0nhhi-7jzwu-1/stdout.log",
+      "stderr": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0nhhi-7jzwu-1/stderr.log",
+      "summary": "docs/cases/runs/one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0nhhi-7jzwu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "hostKitFunctions": 4,
+        "consumers": 17,
+        "remainingVariants": 0,
+        "differingRosters": 0,
+        "presetsCompared": 11
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "all four decisions in the adapter",
+          "metric": "hostKitFunctions",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        },
+        {
+          "name": "at least twelve consumers",
+          "metric": "consumers",
+          "op": ">=",
+          "measured": 17,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "no roster differs",
+          "metric": "differingRosters",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every preset compared",
+          "metric": "presetsCompared",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-11T13:23:01.120Z",
+    "command": "node tests/w5/host-adapter.mjs",
+    "exitCode": 0,
+    "runId": "mxj0nhhi-7jzwu-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxizu44x-5w79c2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxizu44x-5w79c2",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-11T13:22:57.558Z",
+    "runId": "mxj0nezx-mrdng-1",
+    "exitCode": 1,
+    "control": "break-adapter",
+    "command": "node tests/w5/host-adapter.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w5-combined-toUlpZ/tree",
+    "head": "37a5f6d6ac7b25c0185278fdaab0acc53af755ab",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxizu44x-5w79c2"
+    }
+  }
+}

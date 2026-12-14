@@ -1,43 +1,29 @@
 ---
 id: TASK-078
 kind: task
-title: "Make code-search tools actually used"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.933Z
-updatedAt: 2026-11-17T15:52:39.933Z
-acceptance:
-  - text: "The pack mounts the actual @deepseek-ai/dsh-hooks-claude-code bridge with Serena activate/remind/cleanup for DSH."
-    done: false
-  - text: "A real agent session proves hook activation and reminder behavior without destabilizing the prompt cache or adding dynamic system-prompt churn."
-    done: false
-  - text: "All roles retain the same tools; read-only guards remain effective."
-    done: false
-  - text: "The benchmark child receives an updated overlay and proof path for a separate adoption run on the same pinned worktree."
-    done: false
-  - text: "Provisioning installs the pinned hooks bridge and its required protocol dependency on a fresh machine without manual symlinks or live-profile writes."
-    done: false
-  - text: "make verify passes and exact evidence is recorded."
-    done: false
-boardId: task-mwby8fe1-zddnpw
-nonScope: ["Do not alter the completed official baseline/enhanced evidence or benchmark prompts.", "No live :3080 profile changes/restart during proof.", "No autotest files and no change to read-only tool boundaries.", "Do not force tool calls when exact built-in grep/glob is genuinely the cheapest route; reminders should address repeated exploratory reads/searches."]
+title: "W9-T1: finish the panel split after dropping the source-text slices"
+status: done
+revision: 10
+createdAt: 2026-12-11T11:04:04.783Z
+updatedAt: 2026-12-11T11:29:58.806Z
+boardId: task-mxivopfj-6khik6
+chore: true
+choreReason: "PLAN.md W9-T1: the panel is one generated-looking file with no build step, so the plan screen and the dialogs cannot be added without editing a file nobody can review in pieces."
+nonScope: ["No new screen or dialog", "No other panel behaviour change", "No profile, no docs"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 913d5bfc-967b-4ad7-b79e-16f378fa25a8
-ownerRole: BACKEND
 preset: backend
-resultEvidence: ["reports/code-search/adoption/hooks-integration.md: hook activation, deny-then-allow and cleanup", "reports/code-search/adoption/hook-evidence.json and hook-payloads.jsonl: 1 deny / 4 calls / 10 events", "node scripts/provision-tools.mjs --check --only hooks-bridge from clean state: MISSING exit 1; --apply installed 33 packages exit 0; then ok and import exit 0", "reports/code-search/adoption/comparison.json: 3 hook denies, Serena find_symbol x5, Octocode x0, correctness 1.0 both arms", "make verify: 17/17 portability and documentation ok once the concurrent design-map tarball was not mid-edit; sibling-only failure recorded in make-verify-hooks.txt"]
-resultSummary: "Serena's official DSH hooks bridge is mounted in the common workspace pack and proven: SessionStart activation injected context, three consecutive greps produced pass/pass/deny/pass, and Stop cleaned project-local hook state. The sandboxed-HOME persistence defect was fixed with SERENA_HOME under the project. The pinned bridge and protocol dependency are now installed reproducibly by provision-tools, proven from a clean state. The clean adoption benchmark then recorded 3 hook denies and Serena use in two tasks, but Octocode remained unused and the overall sample showed higher prompt/call cost, so adoption is partial and no efficiency gain is claimed."
+resultEvidence: ["node build-client.mjs → client.js 335.4 KiB, sha256 8d896206…; rebuilding from src/ is byte-identical to the evidence bundle", "surface comparison against HEAD: 82 __test keys before and after with the same key set, the same value types and primitive values, the same inject list and the same apply registrations, exit 0", "node --test plugins/project-state-panel/test/*.test.mjs → 66 pass, exit 0; test-all --only project-state-panel 15/15; project-state + taskboard suites 211 pass, exit 0", "freshness gate: one corrupted byte in a scratch copy → [FAIL] project-state-panel:bundle-fresh, exit 1; restored → [PASS], baseline moved from 23/24 to 24/25"]
+resultSummary: "The panel is now built from 13 src modules by the same bundler as the design map into one committed client.js: the __test surface, inject list and apply registrations are identical to HEAD, the panel suites are green on the bundle, and the freshness gate catches a stale panel bundle."
 role: BACKEND
-scope: ["profile/code-search* and directly related pack/hook configuration", "plugins/ and scripts/ only if required by the hook integration", "reports/code-search/adoption/ for proof"]
+scope: [plugins/project-state-panel/client.js]
 sessions:
-  - sessionId: 913d5bfc-967b-4ad7-b79e-16f378fa25a8
+  - sessionId: 597b98fe-a084-44f4-a914-ebf4b1904839
     label: BACKEND
     role: BACKEND
     status: sleeping
+    createdAt: 2026-12-11T10:22:48.174Z
 ---
 
-Close the measured adoption gap: official enhanced agents received Serena+Octocode and static routing but made zero calls. Integrate Serena's DSH activation/reminder/cleanup hooks (or a better existing Harness seam) into the common workspace pack, prove reminders fire on real grep/read/bash behavior, and enable a fair rerun.
-
-Migrated from .dsh/taskboard.json (task task-mwby8fe1-zddnpw, revision 10).
+Finish the panel split: remove the four assertions that slice the source text, keep every behavioural check, then move the panel to a built bundle whose __test surface is identical, and extend the freshness gate so a stale panel bundle is caught.

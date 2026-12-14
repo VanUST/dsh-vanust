@@ -1,15 +1,18 @@
 ---
 id: TEST-010
 kind: test
-title: "Design map arrows follow a dragged node"
-status: unverified
-revision: 1
-createdAt: 2026-11-17T15:52:43.772Z
-updatedAt: 2026-11-17T15:52:43.772Z
-authorRole: orchestrator
-caseId: design-map-arrows-follow-a-dragged-node
-evidenceRefs: []
-frozenHash: 6a38810421eb0c35dc631b18f4a532307bda0f78c4b5f9de4eaa838e1040611e
+title: "task_wait wakes on a neighbour task's change and still returns a finished named task or times out"
+status: verified
+revision: 3
+createdAt: 2026-12-14T09:18:16.146Z
+updatedAt: 2026-12-14T09:18:30.115Z
+authorRole: tester
+caseId: task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur
+command: "node --test tests/acceptance-task-wait.test.mjs"
+evidenceRefs: [mxn28df6-qk2tm-1:red:fail, mxn28jvz-d7ufk-1:green:pass]
+frozenHash: 3ac69b7a611bb7682dd80a4adb724c1c91e67753b877476b3fdd666b40dfb501
+reqId: REQ-017
+testPath: tests/acceptance-task-wait.test.mjs
 ---
 
-Владелец: при перетаскивании узла карты дизайна стрелки не меняют положения — они должны следовать за узлом, а после отпускания вставать по правилам раскладки.
+The orchestrator's task wait wakes on a change of any task on the board, not only the named one: a neighbouring task that finishes while the wait runs is reported with which task changed and how (R-WAIT AC-1, REQ-017). A named task that finishes still returns its result, and a timeout returns the current state without stopping the child.

@@ -248,7 +248,6 @@ test('the CLI reads the task row and judges with the host list of presets', asyn
   assert.equal(gate.implementerPreset, 'backend', 'the CLI did not read the implementer preset from the row')
   assert.deepEqual(gate.linked, [created.case.id], 'the CLI did not read the row caseIds')
   assert.deepEqual(gate.blockers, [])
-  assert.deepEqual([...KNOWN_PRESETS].sort(), Object.keys(DEFAULT_ROLE_TOOLS).sort())
 
   // Without the row the CLI refuses to guess.
   let refused

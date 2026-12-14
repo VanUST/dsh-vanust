@@ -58,15 +58,25 @@
  *     `TEST_REQUIRED`; a red run without a control -> `NEGATIVE_CONTROL_REQUIRED`; a control
  *     that exits 0 -> `NEGATIVE_CONTROL_DID_NOT_FAIL`.
  *   - a declared check whose metric is absent from the summary FAILS (`metric_missing`), it does
- *     not pass; `runs>1` with a mixed outcome is recorded as `flaky`.
+ *     not pass; `runs>1` with a mixed outcome is recorded as `flaky`. The summary contract the
+ *     driver must write (CASE_SUMMARY: metrics/hashes/artifacts/coveredCriterionIds/notes) is
+ *     named in the case_record and case_run text, not only enforced after the run.
+ *   - an agent's realism sign-off must name a preset other than the author: `"human"` is
+ *     `REALISM_SIGNOFF_HUMAN_CLAIM`, other free text `REALISM_SIGNOFF_NOT_A_PRESET`; the owner's
+ *     human review is written through the panel.
  *   - `case_verify` on an automated case records a MANUAL observation: a pass leaves the status
  *     unverified (a measured run is what verifies), a failure is `failing`. A documented-only
  *     case is unchanged: its observation is all the evidence it can have.
  *   - `case_update` is the AUTHOR's or a human's: an agent that is not the recorded author gets
  *     `AUTHOR_ONLY`, and no agent may change `authorPreset`/`authorRole` (`AUTHOR_IMMUTABLE`).
- *     A changed expected/steps/checks/surfaceFiles/automation drops the verification (`stale`);
+ *     A human-origin edit passes that check and is recorded as `action: "owner-edit"` with
+ *     `overridesAuthor` naming the author it bypassed. A changed expected/steps/checks/surfaceFiles/automation drops the verification (`stale`);
  *     switching automation OFF or an acceptance case to `implementation` is refused to an agent
- *     (`AUTOMATED_IMMUTABLE`/`PURPOSE_IMMUTABLE`) and needs a human waiver otherwise.
+ *     (`AUTOMATED_IMMUTABLE`/`PURPOSE_IMMUTABLE`) and needs a human waiver otherwise. A call that
+ *     writes nothing new answers the record as it stands: no revision and no human layer (the
+ *     layer is owed by a CHANGED record). A re-pin of `testPath` to the SAME test bytes keeps the
+ *     recorded red - a move or a copy names the same check - while changed bytes or a changed
+ *     command drop it.
  *   - `case_run` and `case_suite` execute only the test file the case recorded: no `testHash` is
  *     `TEST_HASH_MISSING` (re-record the case), different bytes are `TEST_CHANGED`.
  *   - a superseded/deprecated case is CLOSED: edits, runs and verifications refuse `CASE_CLOSED`.
@@ -124,6 +134,23 @@ import { mirrorCase } from './mirror.mjs'
 import { CLOSED, Refusal, appendAudit, deprecateCase, libraryDir, readCase, readCases, removeCaseFile, safeCaseId, writeCase } from './lib/store.mjs'
 import { runMutation } from './lib/mutation.mjs'
 import { canonicalSurfaces } from './lib/surface.mjs'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { presetOf, surfaceAllows, workingDir } = hostKit
 
 export { driftFor, slugify, safeCaseId, readCase, writeCase }
 
@@ -213,20 +240,25 @@ export const inject = ['tools', 'systemPrompt', 'commands']
 /** Tools every tester role gets: the full library, including execution and evidence. */
 export const ALL_TOOLS = ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_remove', 'case_drift', 'case_mutate']
 /**
- * The root set: record a human requirement, read the library, check the gate, and REPAIR THE
- * ORCHESTRATOR'S OWN RECORDS - retarget the requirement and change the purpose. Retirement
- * (case_deprecate) is the LIBRARY OWNER'S power, not the author's: an author who can retire a case
- * can remove the proof that judges them, so the tester keeps that verb. The author rule in
- * case_update still refuses a foreign record (AUTHOR_ONLY), and the set never claims a run.
+ * The root set: read the library, check the gate, and REPAIR THE ORCHESTRATOR'S OWN RECORDS -
+ * retarget the requirement and change the purpose. The root does NOT record a case: recording
+ * belongs to the role that observed the behaviour (the tester authors and runs an acceptance
+ * case; backend, ux and docs record what they saw), so the seat that judges a delegation cannot
+ * mint the proof of its own child. Retirement (case_deprecate) is the LIBRARY OWNER'S power, not
+ * the author's: an author who can retire a case can remove the proof that judges them, so the
+ * tester keeps that verb. The author rule in case_update still refuses a foreign record
+ * (AUTHOR_ONLY), and the set never claims a run.
  */
-export const INTAKE_TOOLS = ['case_record', 'case_update', 'case_list', 'case_get', 'case_drift', 'case_gate']
+export const INTAKE_TOOLS = ['case_update', 'case_list', 'case_get', 'case_drift', 'case_gate']
 
 /**
  * Per-preset tool policy.
  *
- * WHY ROLE-AWARE AT ALL. The human states requirements in chat; the orchestrator is the intake
- * point, so it must be able to record a case (source human, status unverified) and read the
- * library - but it must not be able to claim a verification it never ran. The role that owns
+ * WHY ROLE-AWARE AT ALL. The human states requirements in chat; the case is recorded by the
+ * role that observed the behaviour (the tester authors the acceptance case; backend, ux and docs
+ * record what they saw), never by the orchestrator that judges the delegation - the root reads
+ * the library and checks the gate, but it must not be able to mint the proof of its own child or
+ * to claim a verification it never ran. The role that owns
  * the work (backend) also repairs the case: it has case_update and case_verify, because a case
  * whose text is wrong is the owner's to fix, and a manual observation is theirs to record. A
  * role that JUDGES the change (reviewer) may record an observation but never edits the case it
@@ -235,47 +267,8 @@ export const INTAKE_TOOLS = ['case_record', 'case_update', 'case_list', 'case_ge
  * A session without a preset (standard/headless) gets the whole surface so the library is
  * usable outside the orchestrated presets; that is a deliberate default, not an oversight.
  */
-/**
- * The preset in force: the tool-families service owns the resolution (projection first,
- * remembered selection, creation header last). Reading `agent.session.header.agentPreset`
- * here resolved the preset the session was CREATED with — the profile default `orchestrator`
- * — so every seat received the orchestrator intake set and the verify/run set never reached
- * a worker. The lookup is guarded because a composition without the service must not fail a
- * session creation.
- */
-/**
- * The role-surface policy: a per-agent tool is registered only when the preset's row admits
- * it. `tools.restrict` cannot mask a tool registered into the agent's own layer, so the
- * registration itself has to ask. No tool-families row (or no service) admits everything.
- */
-function surfaceAllows(ctx, agent, name) {
-  try {
-    return ctx.get?.('toolFamilies')?.allows?.(agent, name) !== false
-  } catch {
-    return true
-  }
-}
 
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved.trim() !== '') return resolved
-  } catch {
-    // No policy owner in this composition: fall back to the projection.
-  }
-  try {
-    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-    if (typeof projected === 'string' && projected.trim() !== '') return projected
-  } catch {
-    // No projection either: the creation header is the last fallback.
-  }
-  try {
-    const header = agent?.session?.header?.agentPreset
-    return typeof header === 'string' && header !== '' ? header : undefined
-  } catch {
-    return undefined
-  }
-}
+
 
 /**
  * Keep one agent's case tools in line with its CURRENT preset.
@@ -301,7 +294,7 @@ function installCaseGate(ctx, { policy, tools, showSection }) {
   const sync = (agent) => {
     if (agent === undefined || agent === null) return
     try {
-      const preset = presetOf(ctx, agent)
+      const preset = presetOf(agent, ctx)
       const current = installed.get(agent)
       if (current !== undefined && current.preset === preset) return
       if (current !== undefined) {
@@ -316,7 +309,7 @@ function installCaseGate(ctx, { policy, tools, showSection }) {
       }
       // Fail closed: an unrecognised or unlisted preset gets NO case tools.
       const granted = Array.isArray(policy[preset]) ? policy[preset] : []
-      const selected = granted.filter((name) => tools[name] !== undefined && surfaceAllows(ctx, agent, name)).map((name) => tools[name])
+      const selected = granted.filter((name) => tools[name] !== undefined && surfaceAllows(agent, name, ctx)).map((name) => tools[name])
       if (selected.length > 0) {
         const disposers = selected.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === 'function')
         installed.set(agent, { preset, disposers })
@@ -350,7 +343,9 @@ function installCaseGate(ctx, { policy, tools, showSection }) {
 // map - gatherer included - gets NO case tools.
 export const DEFAULT_ROLE_TOOLS = {
   orchestrator: INTAKE_TOOLS,
-  backend: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_get', 'case_list', 'case_mutate'],
+  // The implementer runs and reads; it does not author or edit the acceptance case (P2.2): a case
+  // it wrote about its own change is a signature, not a measurement.
+  backend: ['case_verify', 'case_run', 'case_suite', 'case_get', 'case_list', 'case_mutate'],
   reviewer: ['case_get', 'case_list', 'case_run', 'case_gate', 'case_verify'],
   critic: ['case_get', 'case_list', 'case_run'],
   // The independent acceptance tester: it authors and runs cases and never edits the case it
@@ -359,7 +354,9 @@ export const DEFAULT_ROLE_TOOLS = {
   tester: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_mutate'],
   ux: ['case_record', 'case_list'],
   research: ['case_get', 'case_list'],
-  docs: ['case_record', 'case_list', 'case_get'],
+  // The docs role reads the library and records no case: a case belongs to the role that
+  // measured it.
+  docs: ['case_get', 'case_list'],
   // The runtime lane: it runs an acceptance case the tester wrote against the live deployment,
   // and it never authors one - a deployment that writes its own oracle can make itself green.
   devops: ['case_get', 'case_list', 'case_run'],
@@ -369,10 +366,12 @@ export const DEFAULT_ROLE_TOOLS = {
 const STATUSES = ['unverified', 'verified', 'failing', 'flaky', 'stale', 'superseded', 'deprecated']
 const KINDS = ['regression', 'scenario']
 
-/** Resolve the session workspace the same way the other host plugins do. */
-function workingDir(agent) {
-  return agent?.session?.header?.cwd ?? process.cwd()
-}
+/**
+ * THE DRIVER'S SUMMARY CONTRACT, NAMED WHERE THE TESTER READS IT BEFORE THE FIRST RUN. The runner
+ * passes the file path in CASE_SUMMARY; a driver that writes nothing measured nothing, and a
+ * declared check whose metric the summary does not carry fails the run (metric_missing).
+ */
+export const SUMMARY_CONTRACT = 'The driver writes its measurement as JSON to the path in $CASE_SUMMARY: {"metrics": {name: number}, "hashes": {name: "sha256:..."}, "artifacts": [file names], "coveredCriterionIds": [criterion ids], "notes"?: string}; a declared check reads metrics[metric], and a metric the summary does not carry fails the run (metric_missing).'
 
 /**
  * Who is calling, taken from the INVOCATION and never from a caller-supplied field.
@@ -766,7 +765,7 @@ export function createTools(config = {}, env = {}) {
 
   const record = defineTool({
     name: 'case_record',
-    description: 'Persist ONE observed test case in docs/cases/. Use after exploring and reproducing the behaviour, never to speculate. automated:true REQUIRES testPath + runCommand (a real test file and the exact command) and freezes the test file hash; automated:false REQUIRES a reason (why it cannot be a test) plus steps and expected. The AUTHOR is taken from the calling session (an agent cannot name another one). purpose:"acceptance" (default) can close a task; "implementation" is your own test and never closes one. source:human records a requirement stated by the human (status unverified, no verification claimed).',
+    description: 'Persist ONE observed test case in docs/cases/. Use after exploring and reproducing the behaviour, never to speculate. automated:true REQUIRES testPath + runCommand (a real test file and the exact command) and freezes the test file hash; automated:false REQUIRES a reason (why it cannot be a test) plus steps and expected. The AUTHOR is taken from the calling session (an agent cannot name another one). purpose:"acceptance" (default) can close a task; "implementation" is your own test and never closes one. source:human records a requirement stated by the human (status unverified, no verification claimed). ' + SUMMARY_CONTRACT,
     parameters: {
       title: { type: 'string', required: true, description: 'Short outcome-focused title; it becomes the case id.' },
       requirement: { type: 'string', required: true, description: 'The business requirement this case protects, in one or two sentences.' },
@@ -775,7 +774,7 @@ export function createTools(config = {}, env = {}) {
       expected: { type: 'string', required: true, description: 'The observable expected outcome.' },
       automated: { type: 'boolean', description: 'true when a real test file exists and was run; false for documented-only.' },
       testPath: { type: 'string', description: 'Repository-relative path of the test that encodes this case (automated only).' },
-      runCommand: { type: 'string', description: 'Exact command that runs that test (automated only).' },
+      runCommand: { type: 'string', description: 'Exact command that runs that test (automated only). The driver must write the measurement to $CASE_SUMMARY (JSON: metrics, hashes, artifacts, coveredCriterionIds, notes?); a declared check reads metrics[metric] and a missing metric fails the run.' },
       reason: { type: 'string', description: 'Why this case cannot be automated (documented-only only).' },
       fixture: { type: 'string', description: 'Optional fixture/seed the case needs.' },
       tags: { type: 'array', items: { type: 'string' }, description: 'Free tags for filtering.' },
@@ -790,7 +789,7 @@ export function createTools(config = {}, env = {}) {
       waiver: { type: 'object', additionalProperties: false, description: 'Explicit waiver of test_req_required: {reason, by: "human"}; written to the state journal.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
       checks: {
         type: 'array',
-        description: 'Typed checks case_run evaluates from the driver\'s CASE_SUMMARY: {name?, metric, op?, threshold?|expected?|baseline?, band?, unit?}. A check with none of threshold/expected/baseline is refused.',
+        description: 'Typed checks case_run evaluates from the driver\'s CASE_SUMMARY: {name?, metric, op?, threshold?|expected?|baseline?, band?, unit?}. A check with none of threshold/expected/baseline is refused. The check reads metrics[metric] from the CASE_SUMMARY JSON; a metric the summary does not carry fails the run (metric_missing).',
         items: {
           type: 'object', additionalProperties: false,
           properties: {
@@ -813,7 +812,7 @@ export function createTools(config = {}, env = {}) {
       // REALISM SIGN-OFF (P1 residual, S4). Presence of failsWhen/trigger/oracle/realism is
       // checkable; whether the scenario is REAL is a judgement. It is recorded as a sign-off by a
       // preset that did not write the case, and an independent task counts only signed cases.
-      realismReviewedBy: { type: 'string', description: 'Who confirmed that the scenario is real (a preset id other than the author, or "human"). Required for an automated acceptance case; a self-sign-off is refused.' },
+      realismReviewedBy: { type: 'string', description: 'Which preset confirmed that the scenario is real: a preset id other than the author, never a free-text name. Required for an automated acceptance case; the author\'s own preset is refused (REALISM_SIGNOFF_SELF) and an agent cannot claim a human review (REALISM_SIGNOFF_HUMAN_CLAIM). A human review is recorded by the owner through the panel.' },
       realismReviewedAt: { type: 'string', description: 'ISO time of that confirmation, recorded with the case.' },
       criterionId: { type: 'string', description: 'The acceptance criterion this case covers (the id from the task, for example AC-1). An independent task closes only when every criterion has an acceptable case that names it.' },
       coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'All criterion ids this case measures (CASE_SUMMARY.coveredCriterionIds). criterionId stays the first for old readers; a run refreshes this set from the driver summary.' },
@@ -879,14 +878,29 @@ export function createTools(config = {}, env = {}) {
       // A SIGN-OFF, NOT A BOOLEAN. The scenario is real when somebody who was not the author says
       // so; the record keeps who and when, so a reader can weigh it. An automated acceptance case
       // without one is refused, and the author cannot sign for itself.
-      const reviewedBy = typeof args.realismReviewedBy === 'string' ? args.realismReviewedBy.trim() : ''
+      let reviewedBy = typeof args.realismReviewedBy === 'string' ? args.realismReviewedBy.trim() : ''
       const reviewedAt = typeof args.realismReviewedAt === 'string' ? args.realismReviewedAt.trim() : ''
       if (automated && purpose === 'acceptance') {
         if (reviewedBy === '' || reviewedAt === '') {
-          throw new Refusal('REALISM_SIGNOFF_REQUIRED', 'an automated acceptance case needs a realism sign-off: pass realismReviewedBy (a preset that did not author this case, or "human") and realismReviewedAt (ISO time); presence of the four fields is checkable, whether the scenario is real is a judgement somebody must make')
+          throw new Refusal('REALISM_SIGNOFF_REQUIRED', 'an automated acceptance case needs a realism sign-off: pass realismReviewedBy (a preset that did not author this case) and realismReviewedAt (ISO time); presence of the four fields is checkable, whether the scenario is real is a judgement somebody must make')
         }
-        if (!caller.human && reviewedBy.toLowerCase() === caller.authorPreset.toLowerCase()) {
-          throw new Refusal('REALISM_SIGNOFF_SELF', 'the author cannot confirm its own scenario as real; ask another preset (a reviewer) or a human to sign it')
+        // A SIGN-OFF NAMES A PRESET, NOT A CLAIM. "human" used to pass as a free string, so an
+        // agent could write the owner's review itself; the owner's review is recorded through the
+        // panel (exec.actor === "human"), never asserted by a tool call. The named preset is
+        // normalised to the policy row's id and must differ from the author's.
+        const signer = knownPresets.find((preset) => preset.toLowerCase() === reviewedBy.toLowerCase())
+        const others = knownPresets.filter((preset) => preset.toLowerCase() !== caller.authorPreset.toLowerCase())
+        if (!caller.human && reviewedBy.toLowerCase() === 'human') {
+          throw new Refusal('REALISM_SIGNOFF_HUMAN_CLAIM', `realismReviewedBy cannot name "human" from a tool call: a human review is recorded by the owner through the panel, never asserted by an agent. Pass a preset that did not author this case (one of ${others.join(', ')})`)
+        }
+        if (reviewedBy.toLowerCase() !== 'human') {
+          if (signer === undefined) {
+            throw new Refusal('REALISM_SIGNOFF_NOT_A_PRESET', `realismReviewedBy takes a preset id, not free text: pass one of ${others.join(', ')} - never the author's own preset (${caller.authorPreset}); a human review is recorded by the owner through the panel`)
+          }
+          if (signer.toLowerCase() === caller.authorPreset.toLowerCase()) {
+            throw new Refusal('REALISM_SIGNOFF_SELF', `realismReviewedBy cannot be the author's own preset (${caller.authorPreset}); name another preset (${others.join(', ')}) or have the owner record a human review through the panel`)
+          }
+          reviewedBy = signer
         }
         if (Number.isNaN(Date.parse(reviewedAt))) throw new Refusal('REALISM_SIGNOFF_INVALID', 'realismReviewedAt must be an ISO date')
       }
@@ -1025,10 +1039,17 @@ export function createTools(config = {}, env = {}) {
       },
     }
   const CASE_UPDATE_FIELDS = new Set(Object.keys(CASE_UPDATE_PARAMS))
+  /**
+   * The fields a case_update call may actually write, compared before the write to decide whether
+   * the call changes anything. Derived fields (revision, updatedAt, history, status) are absent on
+   * purpose; `testHash` is present, because a re-pin that lands on other bytes IS a change even
+   * when the path and the command are the same.
+   */
+  const CASE_UPDATE_WRITTEN_FIELDS = ['title', 'requirement', 'expected', 'steps', 'tags', 'automated', 'testPath', 'runCommand', 'reason', 'fixture', 'surfaceFiles', 'checks', 'negativeControl', 'linkedTaskId', 'reqId', 'authorRole', 'criterionId', 'coveredCriterionIds', 'failsWhen', 'trigger', 'oracle', 'realism', 'testHash']
 
   const update = defineTool({
     name: 'case_update',
-    description: 'Edit a case with compare-and-set on its revision. Every edit keeps the previous text in history and records editedBy, so a contradicting requirement is resolved without losing either version. Refuses on a stale revision (REVISION_CONFLICT) or a closed case.',
+    description: 'Edit a case with compare-and-set on its revision. The recorded author or a human may edit (an agent cannot edit another author\'s case: AUTHOR_ONLY); a human through the panel also passes that check and the edit is recorded in history as action "owner-edit", naming the author it overrides. Every edit keeps the previous text in history and records editedBy, so a contradicting requirement is resolved without losing either version. Refuses on a stale revision (REVISION_CONFLICT) or a closed case.',
     parameters: CASE_UPDATE_PARAMS,
     output: OUTPUT,
     execute: (args, exec) => guarded(async () => {
@@ -1045,7 +1066,7 @@ export function createTools(config = {}, env = {}) {
       }
       const dir = dirFor(exec.agent)
       const workspace = workingDir(exec.agent)
-      const { record: existing } = readCase(dir, args.id)
+      const { record: existing, path: existingPath } = readCase(dir, args.id)
       checkRevision(existing, args.expectedRevision)
       // THE ORACLE IS THE AUTHOR'S, OR A HUMAN'S. A case is a claim about a behaviour; whoever
       // carries out the work must not be able to rewrite the claim after seeing the result. An
@@ -1069,8 +1090,10 @@ export function createTools(config = {}, env = {}) {
         }
       }
       const next = { ...existing }
+      // THE HUMAN LAYER IS OWED BY A CHANGED RECORD, NOT BY EVERY CALL (owner review F3). The check
+      // below is deferred until the write set is known: a call that passes only the id and the
+      // revision reads a record, it does not change one.
       const human = humanFieldProblem(args.human, workingDir(exec.agent))
-      if (!human.ok && (existing.human !== undefined || args.human !== undefined)) throw new Refusal(human.code, human.message)
       if (human.ok) next.human = human.value
       for (const field of ['title', 'requirement', 'expected', 'testPath', 'runCommand', 'reason', 'fixture', 'failsWhen', 'trigger', 'oracle', 'realism']) {
         if (typeof args[field] === 'string') next[field] = args[field]
@@ -1168,13 +1191,29 @@ export function createTools(config = {}, env = {}) {
       } else if (next.automated !== true) {
         delete next.testHash
       }
+      // AN EDIT THAT WRITES NOTHING NEW IS NOT AN EDIT (owner review F3). When every field this
+      // call may write already holds the value it is given, the answer is the record itself: no
+      // new revision, no history entry, and no human layer - a reader checking a record is not
+      // asked to sign a change it did not make.
+      const nothingWritten = CASE_UPDATE_WRITTEN_FIELDS.every((field) => JSON.stringify(next[field] ?? null) === JSON.stringify(existing[field] ?? null))
+        && purposeOf(next.purpose) === purposeOf(existing.purpose)
+        && (args.human === undefined || (human.ok && JSON.stringify(human.value) === JSON.stringify(existing.human ?? null)))
+      if (nothingWritten) {
+        return { ok: true, changed: false, case: summary(existing), path: relative(workspace, existingPath) }
+      }
+      if (!human.ok && (existing.human !== undefined || args.human !== undefined)) throw new Refusal(human.code, human.message)
       // Attribution comes from the INVOCATION, not from a caller-supplied field: a tool call is
       // an agent edit, the panel command passes actor 'human'. `source` records who stated the
       // requirement; it is not evidence that a human edited this revision.
       const editedBy = exec.actor === 'human' ? 'human' : 'agent'
+      // AN OWNER EDIT IS NAMED, NOT JUST ATTRIBUTED. `editedBy` says who wrote the revision; the
+      // action says it came through the owner's door, and `overridesAuthor` names the author whose
+      // authorship the human bypassed. The agent branch above is unchanged and records a plain
+      // `edit`.
+      const overridesAuthor = caller.human && author !== null && author.toLowerCase() !== caller.authorPreset.toLowerCase() ? author : null
       next.revision = existing.revision + 1
       next.updatedAt = new Date().toISOString()
-      next.history = [...(existing.history ?? []), { revision: existing.revision, at: existing.updatedAt, editedBy, snapshot: { title: existing.title, requirement: existing.requirement, expected: existing.expected, steps: existing.steps, automated: existing.automated, testPath: existing.testPath, runCommand: existing.runCommand, reason: existing.reason, status: existing.status, checks: existing.checks ?? [], negativeControl: existing.negativeControl ?? null, linkedTaskId: existing.linkedTaskId ?? null } }]
+      next.history = [...(existing.history ?? []), { revision: existing.revision, at: existing.updatedAt, editedBy, action: caller.human ? 'owner-edit' : 'edit', ...(overridesAuthor === null ? {} : { overridesAuthor }), snapshot: { title: existing.title, requirement: existing.requirement, expected: existing.expected, steps: existing.steps, automated: existing.automated, testPath: existing.testPath, runCommand: existing.runCommand, reason: existing.reason, status: existing.status, checks: existing.checks ?? [], negativeControl: existing.negativeControl ?? null, linkedTaskId: existing.linkedTaskId ?? null } }]
       // ANY change to the ORACLE (requirement, expected outcome, steps, checks, surface) or to the
       // automation/test binding invalidates the previous verification: the evidence measured a
       // claim this case no longer makes. The case goes stale and its evidence is dropped, so a
@@ -1209,7 +1248,13 @@ export function createTools(config = {}, env = {}) {
         // A changed command or test invalidates the recorded red as well: it was observed against
         // bytes this case no longer names. A changed threshold does not (the driver still breaks
         // the same assertion), so the red survives a checks-only edit.
-        if (bindingChanged) {
+        //
+        // THE RED IS KEYED ON THE BYTES, NOT ON THE SPELLING OF THE PATH (owner review F5). A re-pin
+        // that lands on the same bytes names the same check - a file moved or copied, the path
+        // written again after a reviewer looked at it - so the recorded red still stands and the
+        // tester is not sent to repeat a run that is expected to fail. Changed bytes, a changed
+        // command or automation switched off still drop it.
+        if (hashChanged || next.automated !== existing.automated || next.runCommand !== existing.runCommand) {
           delete next.redFirst
           next.degraded = next.automated === true ? false : existing.degraded === true
         }
@@ -1279,7 +1324,7 @@ export function createTools(config = {}, env = {}) {
    */
   const run = defineTool({
     name: 'case_run',
-    description: 'Execute a case\'s STORED runCommand and record the measured result: exit code, duration, stdout/stderr under docs/cases/runs/, the driver\'s CASE_SUMMARY checks and its artifacts. A green run with no recorded red is a measurement but NOT a verification (needsRed); mode "red" runs the negative control (CASE_NEGATIVE_CONTROL) and must FAIL. Only this measured evidence reaches status verified; case_verify is the manual report.',
+    description: 'Execute a case\'s STORED runCommand and record the measured result: exit code, duration, stdout/stderr under docs/cases/runs/, the driver\'s CASE_SUMMARY checks and its artifacts. ' + SUMMARY_CONTRACT + ' A green run with no recorded red is a measurement but NOT a verification (needsRed); mode "red" runs the negative control (CASE_NEGATIVE_CONTROL) and must FAIL. Only this measured evidence reaches status verified; case_verify is the manual report.',
     parameters: {
       id: { type: 'string', required: true },
       expectedRevision: { type: 'number', required: true, description: 'The revision you read. A mismatch is refused, so two runs cannot race a record.' },
@@ -1805,6 +1850,9 @@ export function sectionText(granted = ALL_TOOLS) {
   if (has('case_record')) {
     lines.push('  case_record persists ONE observed case: source human for a requirement the human stated (status unverified), a named reason when it cannot be a test, a real testPath + runCommand when it can, and linkedTaskId of the task that implements it.')
   }
+  if (has('case_record') || has('case_run')) {
+    lines.push('  ' + SUMMARY_CONTRACT)
+  }
   if (has('case_run')) {
     lines.push('  case_run EXECUTES an automated case\'s stored runCommand and records the MEASUREMENT (exit code, duration, checks, artifacts under docs/cases/runs/, and the directory it ran in - pass cwd for a red-first run in a COPY of the tree instead of pinning the command with `cd /abs/path`). Declare checks on the case - {metric, op, threshold} reads the driver\'s CASE_SUMMARY JSON, {baseline: true} ratchets against the recorded baseline, runs>1 gives median/p95 and records a mixed outcome as flaky.')
   }
@@ -1971,7 +2019,7 @@ export function apply(ctx, config = {}) {
     mirror: (agent, record) => scheduleMirror(agent, record),
     // The preset the REGISTRATION resolved, so a case records the same preset its tools were
     // granted for; the session header is the fallback inside callerIdentity.
-    presetFor: (agent) => presetOf(ctx, agent),
+    presetFor: (agent) => presetOf(agent, ctx),
     taskPresetFor,
     taskRowFor,
     linkCase,
@@ -1996,6 +2044,27 @@ export function apply(ctx, config = {}) {
         : taskPresetFor(cwd, query.taskId),
     }),
     flushMirror: async (cwd) => { await (mirrorQueue.get(cwd) ?? Promise.resolve()) },
+    // THE ANALYSIS RECORD'S DOOR FOR THE CASES A DELETED REQUIREMENT LEAVES BEHIND (W8-T2b).
+    // The library is the one writer of docs/cases: it deprecates each case through the SAME store
+    // the case_deprecate tool uses - a reason and a history entry, status 'deprecated', never a
+    // deletion - and answers with the status it reached. A case that is already closed is reported
+    // as already marked, not as a failure.
+    orphanCase: (cwd, input = {}) => {
+      const caseId = typeof input.caseId === 'string' ? input.caseId.trim() : ''
+      const reason = typeof input.reason === 'string' ? input.reason.trim() : ''
+      if (caseId === '') return { ok: false, code: 'CASE_ID_REQUIRED', message: 'orphanCase needs the case id the deleted requirement leaves behind' }
+      if (reason === '') return { ok: false, code: 'REASON_REQUIRED', message: 'deprecating an orphaned case needs a reason; it goes into the case history' }
+      try {
+        const { record } = deprecateCase(libraryDir(cwd, config), caseId, { reason, editedBy: 'human' })
+        return { ok: true, caseId, status: record.status, revision: record.revision }
+      } catch (error) {
+        if (error instanceof Refusal && error.code === 'CASE_CLOSED') {
+          return { ok: true, caseId, status: 'deprecated', alreadyMarked: true }
+        }
+        if (error instanceof Refusal) return { ok: false, code: error.code, message: error.message }
+        return { ok: false, code: typeof error?.code === 'string' ? error.code : 'orphan_failed', message: String(error?.message ?? error).slice(0, 200) }
+      }
+    },
   })
   if (typeof ctx.effect === 'function') ctx.effect(() => providedCases)
   const showSection = config.shownInPrompt !== false

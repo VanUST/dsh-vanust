@@ -9,8 +9,8 @@ Behavior: the panel's one data object carries the chosen status the moment the b
   cached (pre-write) index.
 Fails when: the badge only changes after the command answers (the owner's measured "nothing
   changes" - the controlled select repainted the old value for ~1.5 s), a refusal leaves the
-  optimistic value, a status write re-reads the projections, Refresh keeps the pins, the header
-  re-reads on a status event, or a reload overwrites a just-written status with the cached index.
+  optimistic value, Refresh keeps the pins, the header re-reads on a status event, or a reload
+  overwrites a just-written status with the cached index.
   CASE_NEGATIVE_CONTROL=expect-pre-fix asserts the pre-fix shape (no applyTaskStatus helper, the
   success-only inline patch, no cache guard), which fails on the fixed file.
 Production path: plugins/project-state-panel/client.js - changeStatus, applyTaskStatus, the
@@ -89,19 +89,12 @@ test('the badge patches before the command and restores on a refusal', () => {
   assert.match(body, /dispatchEvent\(new CustomEvent\(STATE_CHANGED_EVENT\)\)/, 'the header is not told about the write')
 })
 
-test('a status change does not re-read the projections, and Refresh drops the pinned rows', () => {
+test('Refresh drops the pinned rows and re-reads the views once', () => {
   // THE FIRST-PAINT CACHE GUARD STAYS: a refresh may not repaint an older read over live data.
   assert.match(SOURCE, /previous\.phase === 'ready' \|\| previous\.phase === 'refreshing'/)
 
-  // THE STATUS WRITE IS ONE PATCH AND ONE COMMAND. No reload token, no re-read of the record.
-  const changeStart = SOURCE.indexOf('const changeStatus = useCallback')
-  const changeEnd = SOURCE.indexOf("// THE OWNER\'S HAND EDIT", changeStart)
-  assert.ok(changeStart >= 0 && changeEnd > changeStart, 'changeStatus is not in the source')
-  const change = SOURCE.slice(changeStart, changeEnd)
-  assert.doesNotMatch(change, /setReloadToken/, 'a status change re-reads the projections')
-  assert.doesNotMatch(change, /setData\(\(previous\) => \(\{ \.\.\.previous, analysis:/, 'a status change re-reads the record')
-
   // REFRESH IS THE ONE PLACE THAT DROPS THE PINS AND RE-READS THE VIEWS ONCE.
+  const changeStart = SOURCE.indexOf('const changeStatus = useCallback')
   const refreshStart = SOURCE.indexOf('const refreshViews = useCallback')
   assert.ok(refreshStart >= 0 && refreshStart < changeStart, 'refreshViews is not before changeStatus')
   const refresh = SOURCE.slice(refreshStart, changeStart)

@@ -70,15 +70,13 @@ cost a retry.
   per page; a click advances the slide, which is also how the previewed frame takes the
   keyboard.
 - **`@cc/dsh-designmap`** — the system design map as one Excalidraw page per map under
-  `designmap/pages/<slug>.excalidraw`, edited by the human in **Project state → Design map**
-  — always editable, full height, with a full-screen control — and by the orchestrator and
-  the architect through five host tools (`map_list`, `map_read`, `map_lint`, `map_edit`,
-  `map_render`). `map_edit` draws a whole scheme with the `diagram` op and `map_lint` names
-  every readability defect with a repair; `map_render` renders a page to a clean PNG/SVG
-  with Excalidraw itself in a headless browser. The page file is the only store — there is
-  no model, view, overlay, annotation or manifest behind it. The five tools are gated to the
-  orchestrator and architect presets, so a delegated specialist cannot rewrite the design it
-  was asked to work inside.
+  `designmap/pages/<slug>.excalidraw`. **The owner alone draws it**, in **Project state →
+  Design map** — always editable, full height, with a full-screen control. The agent side is
+  read-only: `map_list`, `map_read` and `map_lint` are granted to the orchestrator and the
+  architect, `map_lint` names every readability defect with a repair, and a needed change is
+  reported to the owner. No preset carries `map_edit` or `map_render`, so a delegated
+  specialist cannot rewrite the design it was asked to work inside. The page file is the only
+  store — there is no model, view, overlay, annotation or manifest behind it.
 - **`@cc/dsh-test-cases`** — the observed test-case library in `docs/cases/`. Twelve host tools (`case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_remove`, `case_drift`) over one JSON file per case: compare-and-set edits keep history, an automated case records its test path, exact run command and the observed red/green runs, a documented-only case keeps steps, expected behaviour and the reason it cannot be a test. `case_run` executes the stored command through the host shell and records the measurement (exit code, duration, the declared checks evaluated over the driver's `CASE_SUMMARY`); a green run with no recorded red is a measurement, not a verification — the measured red is `case_run` with `mode:'red'` and a negative control. A changed surface file or a missing test marks a case stale instead of deleting the requirement; `case_gate` and the taskboard refuse to close a task whose linked automated case is not verified; the orchestrator gets the intake subset — `case_record`, `case_update`, `case_list`, `case_get`, `case_drift`, `case_gate` — so it records a human requirement, repairs its OWN records and reads the library, but never claims a verification and never retires a case: `case_deprecate` stays the library owner's. The rule is observe first, then persist — no speculative tests.
 - **`@cc/dsh-analysis`** — analysis before decomposition. One repo-tracked
   `docs/analysis/<initiative>.json` per initiative keeps the business outcome **separate**
@@ -86,12 +84,13 @@ cost a retry.
   and data ownership, contract impact, invariants, decisions, open questions, the design-map
   revision and a trace of requirement → process → component → task → evidence. Writes are
   compare-and-set on `rev` and atomic; a semantic fingerprint catches a hand edit. Four
-  root-only tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`)
-  check completeness rather than JSON shape. `delegate_task` reads the service through
+  analysis tools (`analysis_read`, `analysis_upsert`, `analysis_check`, `analysis_impact`) are
+  granted by preset — the architect owns `analysis_upsert` and writes the record, the root reads
+  and checks — and they check completeness rather than JSON shape. `delegate_task` reads the service through
   `ctx.get('analysis')`, so a composition without the row keeps the legacy behaviour: an L0
   question/local fix passes without a document, while L1/L2 are refused `analysis_required`
   without a ready record and `analysis_stale` after an affected change or a moved design
-  map. A read-only **preset** (`RESEARCH`/`CONTEXT`/`REVIEWER`/`CRITIC`) and a `taskId` attach with explicit `legacyAttach:true` are exempt; a write-capable preset behind a read-only role label is gated. A
+  map. A read-only **preset** (`RESEARCH`/`CONTEXT`/`REVIEWER`) and a `taskId` attach with explicit `legacyAttach:true` are exempt; a write-capable preset behind a read-only role label is gated. A
   monotonic completion guard refuses `task_close` while a traced requirement is still planned
   and refuses `update_goal action:"complete"` while a linked `goalId` record is incomplete;
   adding/removing a requirement, a breaking architecture edit or a bare `designRef` bump
@@ -113,6 +112,11 @@ cost a retry.
   2026-11-05 and lets the harness's own pool set the ceiling instead
   (`subagent.maxActiveSubagents: 64`). The package and tarball stay, so re-enabling it
   is one profile row, and `plugins/inventory.json` records `mounted: false`.
+- **`@cc/dsh-host-kit`** — shipped but **not mounted**: the one host adapter the kit's plugins
+  import — `presetOf`, `installPresetGate`, `surfaceAllows`, `workingDir` — so the preset in
+  force, the tool gate, the workspace and the surface allowance are decided in one place.
+  Twelve consumer manifests declare it, and `plugins/host-kit/README.md` names the nine copies
+  it replaced.
 - **`@cc/dsh-godot-mcp`** — keeps a deployment's MCP server list declarative so it
   transfers between machines instead of being configured per machine. The harness's own
   MCP client bridge does the connecting; this plugin owns the canonical list, resolves
@@ -223,8 +227,8 @@ invent a justification.
   `codex_signin_cancel` withdraws it. The pi-ai flow writes the grant; the tools never see a
   token.
 - **Role presets** — eleven `@deepseek-ai/dsh-agent-preset` declarations in
-  `profile/cordis.patch.yml`: `orchestrator`, `ux`, `presenter`, `backend`, `devops`,
-  `research`, `gatherer`, `reviewer`, `critic`, `tester`, `docs`. **`presenter`** makes an idea
+  `profile/cordis.patch.yml`: `orchestrator`, `architect`, `ux`, `presenter`, `backend`, `devops`,
+  `research`, `gatherer`, `reviewer`, `tester`, `docs`. **`presenter`** makes an idea
   land for a person outside the subject: it storyboards the explanation, renders it with
   `presentation`/`dashboard`/`diagram` and proves every slide in a browser — the deck is
   the deliverable, and a slide nobody looked at is not finished. **`devops`** owns the running
@@ -234,27 +238,24 @@ invent a justification.
   A role is its persona and its tool list, not a request in the brief: the orchestrator has no
   shell, but it DOES carry `write`/`edit` (a small self-evident change is its own to make; a
   change whose proof is a command's output still goes to a role that can run one), research has
-  no shell, the reviewer and the critic have
-  their `write`/`edit` tools disabled (both keep `bash`, and a shell can write - the rule is
-  the tool surface, not a jail). **`gatherer`** (`CONTEXT`) is reconnaissance for the
-  orchestrator: read/grep/glob/bash with no write or edit tool, it maps the current
-  architecture and algorithm and returns one `file:line`-cited report, so the root designs from
-  the report instead of filling its own context with the reading. New
+  no shell, and the reviewer has its `write`/`edit` tools disabled (it keeps `bash`, and a
+  shell can write - the rule is the tool surface, not a jail). **`gatherer`** (`CONTEXT`) is
+  reconnaissance for the orchestrator: read/grep/glob/bash with no write or edit tool, it maps the
+  current architecture and algorithm and returns one `file:line`-cited report, so the root designs
+  from the report instead of filling its own context with the reading. New
   chats default to the orchestrator; `standard` stays in the picker as the hands-on escape
   hatch. The kit's role-specific tools gate on the same id (`papers_*` research,
   `diagram` for orchestrator + UX).
-  **`critic` is the adversary**: an adversarial general tester whose brief is to break a
-  running algorithm or service on a disposable copy, find realistic non-trivial inputs that
-  crash, hang, corrupt state or return a wrong answer, and report the smallest reproducible
-  failure — never a fix. It is not the reviewer (which judges a diff) and not UX/UI (which
-  tests an interface); `delegate_task` maps CRITIC / CRITIC-GENERAL to it.
-  **`tester` is the independent acceptance tester**: it writes the acceptance case and its
-  test/driver from the requirement and the task constraints, never from the implementation;
-  its `write`/`edit` tools are scoped to `docs/cases/` and the test roots by `proof-guard`
-  (`WRITE_SCOPE` otherwise), and it never fixes product code. A case records `failsWhen`,
-  `trigger`, `oracle` and `realism`; a red run is made against the previous version or a named
-  wrong implementation, not only against `CASE_NEGATIVE_CONTROL`. `delegate_task` maps
-  TESTER / QA / TEST to it.
+  **`tester` is the independent acceptance tester and the one acceptance seat**: it writes the
+  acceptance case and its test/driver from the requirement and the task constraints, never from
+  the implementation, and it attacks a running behaviour on a disposable copy — realistic
+  non-trivial inputs that crash, hang, corrupt state or return a wrong answer — reporting the
+  smallest reproducible failure, never a fix. It is not the reviewer (which judges a diff) and
+  not UX/UI (which tests an interface). Its `write`/`edit` tools are scoped to `docs/cases/` and
+  the test roots by `proof-guard` (`WRITE_SCOPE` otherwise), and it never fixes product code.
+  A case records `failsWhen`, `trigger`, `oracle` and `realism`; a red run is made against the
+  previous version or a named wrong implementation, not only against `CASE_NEGATIVE_CONTROL`.
+  `delegate_task` maps TESTER / QA / TEST / CRITIC / CRITIC-GENERAL to it.
 - **`@cc/dsh-papers`** — the literature-research tool family: `papers_search` across arXiv
   and Hugging Face, `papers_trending` for the HF daily list, and `papers_download` to save an
   arXiv PDF under `.dsh/papers/` with a `pdftotext` extraction. No API key; one source can

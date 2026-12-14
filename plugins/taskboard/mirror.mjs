@@ -57,6 +57,8 @@ export function reqRefusal() {
  * The sessions come from `childSessionIds`, the one-child-one-task lease, not from the
  * historical `children[]` rows: a session handed to another task must not be offered as
  * this task's executor. `owner.sessionId` is the linked child the lease already names.
+ * `createdAt` is when the SESSION was created (captured at the link from the runtime header),
+ * not when it was linked here: a role session is reused, and the register keeps both ages.
  */
 export function taskSpecifics(task) {
   const strings = (value) => (Array.isArray(value) ? value.map((item) => String(item).trim()).filter((item) => item !== '') : [])
@@ -75,6 +77,7 @@ export function taskSpecifics(task) {
       ...(typeof child?.label === 'string' && child.label !== '' ? { label: child.label } : {}),
       ...(typeof child?.role === 'string' && child.role !== '' ? { role: child.role } : {}),
       ...(typeof child?.status === 'string' && child.status !== '' ? { status: child.status } : {}),
+      ...(typeof child?.sessionStartedAt === 'string' && child.sessionStartedAt !== '' ? { createdAt: child.sessionStartedAt } : {}),
     })
   }
   const result = task?.result !== null && typeof task?.result === 'object' ? task.result : {}

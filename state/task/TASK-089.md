@@ -1,31 +1,23 @@
 ---
 id: TASK-089
 kind: task
-title: "Long job state probe"
+title: "Host-kit as a package, not a relative path"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.105Z
-updatedAt: 2026-11-17T15:52:40.105Z
-acceptance:
-  - text: "reports the job id"
-    done: false
-boardId: task-mwc2z8j6-afuis0
+revision: 6
+createdAt: 2026-12-11T12:24:21.792Z
+updatedAt: 2026-12-11T12:52:22.980Z
+boardId: task-mxiyjx0y-9tf86k
+chore: true
+choreReason: "The host-kit migration imports by relative path, which resolves in the checkout and not in the installed profile, so the installed plugins would fail to load; the module must be a package dependency like the others."
+nonScope: ["No design change to the four functions", "No profile row, no docs"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: a074e0fa-62f2-4c1c-aaf0-cf300baba0cb
-ownerRole: BACKEND
 preset: backend
-resultEvidence: ["Child start line: bash -> 'started background job bash-926fabba758b43a9' (job id issued at launch)", "Poll 1 (job_output, no wait): 'tick 1 15:14:12 ... tick 5 15:14:52', '[status: running]'", "Poll 2 (job_output, wait 30000 ms): 'tick 6 15:15:02', 'PROBE_DONE', '[status: completed, exit code: 0]'", "job_list: 'bash-926fabba758b43a9 [bash] completed' — same job id as the launch", "task_get task-mwc2z8j6-afuis0 revision 6: child session a074e0fa-62f2-4c1c-aaf0-cf300baba0cb recorded as completed, started 12:14:06Z, ended 12:15:26Z"]
-resultSummary: "One managed background job was started and polled to a terminal state: job id bash-926fabba758b43a9, completed with exit code 0 after ~60 s. The launch → poll → terminal-state loop works: a no-wait job_output read returns partial output plus [status: running], and a follow-up job_output with wait=30000 returns the tail plus [status: completed, exit code: 0]. Deviation from the brief: the child ran an instrumented 6×10 s tick loop instead of a bare `sleep 45`. The job semantics under test (background start, job id, polling, exit code) are the same, but the evidence covers a ~60 s loop with visible progress, not literally a silent 45 s sleep. Child also created an empty reports/job-probe/ directory as a side effect; no files were written."
+resultEvidence: ["profile-shaped probe: pnpm add of host-kit plus five consumers in one command, exit 0, and all five import by package name with no sibling node_modules/@cc/host-kit present", "checkout probe: the 14 migrated files load through the fallback path, exit 0 each", "every consumer suite green except the two pre-existing reds (orchestrator 109/112, test-cases 98/99), reproduced identically in a copy of the tree with the loader reverted"]
+resultSummary: "The host adapter is installable: twelve plugins load @cc/dsh-host-kit by package name with a sibling fallback for the checkout, declare the dependency, and a profile-shaped install resolves and imports all of them."
 role: BACKEND
-sessions:
-  - sessionId: a074e0fa-62f2-4c1c-aaf0-cf300baba0cb
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/host-kit/package.json]
 ---
 
-Run a managed background job and report it
-
-Migrated from .dsh/taskboard.json (task task-mwc2z8j6-afuis0, revision 8).
+Make the host adapter installable: the migrated plugins import it as a package and declare it, host-kit ships as a library package, and an import probe from a profile-shaped directory resolves it, with every suite green.

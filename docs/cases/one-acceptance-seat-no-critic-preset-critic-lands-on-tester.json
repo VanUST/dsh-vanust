@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "id": "one-acceptance-seat-no-critic-preset-critic-lands-on-tester",
+  "title": "One acceptance seat: no critic preset, CRITIC lands on tester, playbooks gate green",
+  "requirement": "The specialist catalog offers one acceptance seat: the tester's tools and the critic's tools in one preset, and no critic preset exists (R-SEAT AC-1). The prompt-layer tree must pass the kit's own playbooks gate, and the backend seat is not granted case_record or case_update.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-seat.test.mjs",
+  "runCommand": "node --test tests/acceptance-seat.test.mjs",
+  "human": {
+    "what": "Один приёмочный стол: отдельного критика нет, написание CRITIC ведёт к тестировщику, бэкенду не выдают запись и правку кейса",
+    "why": "Владелец решил свести критика и тестировщика в один пресет",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "один приёмочный стол, без отдельного критика"
+  },
+  "steps": [
+    "node --test tests/acceptance-seat.test.mjs in the repository root",
+    "the test reads profile/cordis.patch.yml preset rows and the tool-families allow lists, imports presetForRole from plugins/orchestrator/orchestrator.mjs and resolves 'CRITIC', and spawns node scripts/check-prompt-playbooks.mjs",
+    "it asserts: no preset-critic row, tester preset present, presetForRole('CRITIC') === 'tester', backend allow list lacks case_record and case_update, tester keeps case_record/case_update/run/gate/verify, playbooks gate exits 0 with one persona line per preset and the case-tools line"
+  ],
+  "expected": "exit 0: no critic preset row, CRITIC resolves to tester, backend has neither case_record nor case_update, tester keeps the acceptance case tools, check-prompt-playbooks exits 0 and prints one [PASS] preset <name> persona line per profile preset plus the persona-for-every-preset-with-case-tools line",
+  "tags": [
+    "prompt-layer",
+    "seat",
+    "acceptance-seat"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+    },
+    {
+      "path": "plugins/orchestrator/orchestrator.mjs",
+      "sha256": "327ebf527b016b9775deac1ea9d28fc69689c4d4a74d1bfb1b6fcdaf859029b6"
+    },
+    {
+      "path": "scripts/check-prompt-playbooks.mjs",
+      "sha256": "4cb9d2b30649f010c36271bcb0d9a3f4a05f37955b1349220d244ad6f3fd1396"
+    },
+    {
+      "path": "scripts/check-role-table.mjs",
+      "sha256": "040b43da0aa1278d8c7b684dc1b43f2e34490b33adf5863af0bee1b0a4ce9e11"
+    },
+    {
+      "path": "plugins/test-cases/test-cases.mjs",
+      "sha256": "1f07d91ee43bf03503982ea35fa1809d87894897870272c09a444f82c1e0e4a8"
+    }
+  ],
+  "linkedTaskId": "task-mxn1408y-snjvd2",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "REQ-016",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "b9a7697ca2ecf07e2c365f3b9cecff7af72fc38fc56e98a3892ac249200c3e43",
+  "failsWhen": "The catalog still offers a separate critic preset, or the role spelling CRITIC resolves anywhere but the tester preset, or the backend seat keeps case_record/case_update, or the playbooks gate rejects the tree or drops a persona/case-tools line.",
+  "trigger": "node --test tests/acceptance-seat.test.mjs at the repository root: reads profile/cordis.patch.yml preset rows and tool-families allow lists, calls presetForRole('CRITIC') from plugins/orchestrator/orchestrator.mjs, and runs node scripts/check-prompt-playbooks.mjs as make verify does.",
+  "oracle": "R-SEAT AC-1 (REQ-016): the catalog offers one acceptance seat — the tester's tools and the critic's tools in one preset, and no critic preset exists; the task statement that the backend seat is not granted case_record/case_update; the kit's playbooks gate must accept the tree (exit 0) and print one persona line per preset.",
+  "realism": "TASK-121's prompt-layer change (board task task-mxn1408y-snjvd2) and the owner's one-acceptance-seat decision recorded in R-SEAT; the same playbooks gate make verify runs.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T08:56:21Z",
+  "checks": [
+    {
+      "name": "playbooks gate exits 0",
+      "metric": "playbooks_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "no critic preset row",
+      "metric": "critic_preset_rows",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "CRITIC resolves to tester",
+      "metric": "critic_resolves_to_tester",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "backend has no case_record",
+      "metric": "backend_case_record",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "backend has no case_update",
+      "metric": "backend_case_update",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "tester keeps case_record",
+      "metric": "tester_case_record",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "tester keeps case_update",
+      "metric": "tester_case_update",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "persona lines present",
+      "metric": "persona_lines_for_presets",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "revision": 3,
+  "createdAt": "2026-12-14T08:56:34.890Z",
+  "updatedAt": "2026-12-14T08:57:01.775Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T08:56:59.412Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T08:57:01.775Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxn1gxlf-tvnou-1",
+      "at": "2026-12-14T08:56:59.406Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn1408y-snjvd2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 460,
+      "commandSha256": "f4f9fb5999cbf6e76f7ae3879fabc12c83be8daa9bf74e7adfd32b033f86dc66",
+      "testHash": "b9a7697ca2ecf07e2c365f3b9cecff7af72fc38fc56e98a3892ac249200c3e43",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "7131e327461dcd91c6a1d5fe110c727fadaeb3c887bbd4ae5a63ab60220b28d1"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "097da3a2fc15eb11e987e1ed29fb03c1524b591b90227932f17a7dc63918bb90"
+        },
+        {
+          "path": "scripts/check-prompt-playbooks.mjs",
+          "sha256": "6d84bbf904ca3c9a4c1e10f6eeabce78bf354afa14483a4629a8bb8af7258330"
+        },
+        {
+          "path": "scripts/check-role-table.mjs",
+          "sha256": "040b43da0aa1278d8c7b684dc1b43f2e34490b33adf5863af0bee1b0a4ce9e11"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "444a9594389a48c3878f45fab568df5d36585a41d585522131ed034871129d2b"
+        }
+      ],
+      "cwd": "/tmp/seat-head",
+      "cwdRelative": "../../../tmp/seat-head",
+      "head": "aa5d028fb95e84b523ac77cbfea85f86dd80d71f",
+      "dirty": false,
+      "stdout": "docs/cases/runs/one-acceptance-seat-no-critic-preset-critic-lands-on-tester/mxn1gxlf-tvnou-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-no-critic-preset-critic-lands-on-tester/mxn1gxlf-tvnou-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-no-critic-preset-critic-lands-on-tester/mxn1gxlf-tvnou-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "playbooks_exit": 0,
+        "preset_rows": 12,
+        "critic_preset_rows": 1,
+        "persona_lines_for_presets": 12,
+        "critic_resolves_to_tester": 0,
+        "backend_block_found": 1,
+        "backend_case_record": 1,
+        "backend_case_update": 1,
+        "tester_block_found": 1,
+        "tester_case_record": 1,
+        "tester_case_update": 1,
+        "tester_case_run": 1,
+        "tester_case_gate": 1,
+        "tester_case_verify": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "playbooks gate exits 0",
+          "metric": "playbooks_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "no critic preset row",
+          "metric": "critic_preset_rows",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "CRITIC resolves to tester",
+          "metric": "critic_resolves_to_tester",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "backend has no case_record",
+          "metric": "backend_case_record",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "backend has no case_update",
+          "metric": "backend_case_update",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "tester keeps case_record",
+          "metric": "tester_case_record",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tester keeps case_update",
+          "metric": "tester_case_update",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "persona lines present",
+          "metric": "persona_lines_for_presets",
+          "op": ">=",
+          "measured": 12,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxn1gzeb-cwrdu-1",
+      "at": "2026-12-14T08:57:01.768Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn1408y-snjvd2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 472,
+      "commandSha256": "f4f9fb5999cbf6e76f7ae3879fabc12c83be8daa9bf74e7adfd32b033f86dc66",
+      "testHash": "b9a7697ca2ecf07e2c365f3b9cecff7af72fc38fc56e98a3892ac249200c3e43",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+        },
+        {
+          "path": "plugins/orchestrator/orchestrator.mjs",
+          "sha256": "327ebf527b016b9775deac1ea9d28fc69689c4d4a74d1bfb1b6fcdaf859029b6"
+        },
+        {
+          "path": "scripts/check-prompt-playbooks.mjs",
+          "sha256": "4cb9d2b30649f010c36271bcb0d9a3f4a05f37955b1349220d244ad6f3fd1396"
+        },
+        {
+          "path": "scripts/check-role-table.mjs",
+          "sha256": "040b43da0aa1278d8c7b684dc1b43f2e34490b33adf5863af0bee1b0a4ce9e11"
+        },
+        {
+          "path": "plugins/test-cases/test-cases.mjs",
+          "sha256": "1f07d91ee43bf03503982ea35fa1809d87894897870272c09a444f82c1e0e4a8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-no-critic-preset-critic-lands-on-tester/mxn1gzeb-cwrdu-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-no-critic-preset-critic-lands-on-tester/mxn1gzeb-cwrdu-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-no-critic-preset-critic-lands-on-tester/mxn1gzeb-cwrdu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "playbooks_exit": 0,
+        "preset_rows": 11,
+        "critic_preset_rows": 0,
+        "persona_lines_for_presets": 11,
+        "critic_resolves_to_tester": 1,
+        "backend_block_found": 1,
+        "backend_case_record": 0,
+        "backend_case_update": 0,
+        "tester_block_found": 1,
+        "tester_case_record": 1,
+        "tester_case_update": 1,
+        "tester_case_run": 1,
+        "tester_case_gate": 1,
+        "tester_case_verify": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "playbooks gate exits 0",
+          "metric": "playbooks_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "no critic preset row",
+          "metric": "critic_preset_rows",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "CRITIC resolves to tester",
+          "metric": "critic_resolves_to_tester",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "backend has no case_record",
+          "metric": "backend_case_record",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "backend has no case_update",
+          "metric": "backend_case_update",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "tester keeps case_record",
+          "metric": "tester_case_record",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tester keeps case_update",
+          "metric": "tester_case_update",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "persona lines present",
+          "metric": "persona_lines_for_presets",
+          "op": ">=",
+          "measured": 11,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-14T08:56:59.412Z",
+    "runId": "mxn1gxlf-tvnou-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-seat.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/seat-head",
+    "head": "aa5d028fb95e84b523ac77cbfea85f86dd80d71f",
+    "dirty": false,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn1408y-snjvd2"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-14T08:57:01.775Z",
+    "command": "node --test tests/acceptance-seat.test.mjs",
+    "exitCode": 0,
+    "runId": "mxn1gzeb-cwrdu-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn1408y-snjvd2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}

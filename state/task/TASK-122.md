@@ -1,34 +1,33 @@
 ---
 id: TASK-122
 kind: task
-title: "Финально проверить исправления analysis"
+title: "Prove the prompt-layer change and finish the one-plan merge"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.564Z
-updatedAt: 2026-11-17T15:52:40.564Z
+revision: 6
+createdAt: 2026-12-14T08:49:22.281Z
+updatedAt: 2026-12-14T09:17:05.975Z
 acceptance:
-  - text: "Вердикт APPROVE или CHANGES_REQUIRED с воспроизведёнными facts path:line и command/output/exit code"
+  - text: "PLAN-EXTRA.md is gone and `git status --porcelain PLAN-EXTRA.md` shows the deletion, with no reference to it left outside state/ records"
     done: false
-  - text: "Отдельно перечислить закрытые прошлые findings и подтвердить реальные 70/70, make verify, legacy proofs"
+  - text: "check-prompt-playbooks exits 0 and prints one persona line per preset plus the preset-with-case-tools line"
     done: false
-  - text: "Не принимать заявления BACKEND без чтения кода; явно сказать, какие acceptance остались лишь заявленными"
+  - text: "check-prompt-budget exits 0 and quotes the max prefix in bytes, the architect prefix in bytes, and the absence of any retired-rule finding"
     done: false
-  - text: "Если blockers есть, дать минимальный исчерпывающий список для последней fix-итерации"
+  - text: "check-role-table and audit-preset-composition --surface-lint exit 0"
     done: false
-boardId: task-mwf5rlph-cfhsy3
-nonScope: ["Read-only, никаких правок source/cases/tasks/profile и никакого commit/push", "Не запускать/перезапускать :3080 или второй сервер", "Не требовать косметические переписывания и новые фичи сверх согласованного вертикального среза"]
+  - text: "node --test plugins/test-cases/test/policy-docs.test.mjs and plugins/orchestrator/test/role-spellings.test.mjs exit 0"
+    done: false
+  - text: "make verify exits 0 (or its first failing line is quoted exactly)"
+    done: false
+boardId: task-mxn170oi-i7l5oi
+nonScope: ["no edits, no restarts, no new files", "no fixing a red gate — report it"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 40bf4624-01ff-449c-aa7c-9eaa90b14945
-ownerRole: REVIEWER
-preset: reviewer
-resultEvidence: ["node /tmp/review2-probe.mjs, review2b/c/d/e.mjs: role RESEARCH+preset backend и fresh attach запускают child; process edit pending:0; malformed task_close/update_goal проходят; non-last close и mixed batch отклоняются; goalId unlink разрешает goal; benign upsert ребазирует fingerprint; stale expectedRev игнорируется", "node scripts/analysis-before-decomposition-proof.mjs → 70/70 exit 0; make verify → 17/17 + docs ok; taskboard proofs 27/27,15/15,26/26,13/13", "Final :3081 session содержит только analysis_upsert/check, не task_close/update_goal; :3080 PID/profile hash неизменны"]
-resultSummary: "Повторный REVIEWER: CHANGES_REQUIRED. Подтверждены forged-role read-only bypass, fresh-task legacy bypass, отсутствие process impact, malformed fail-open, multi-task over-block, goalId unlink, fingerprint rebase, linkTask без expectedRev и отсутствие реальной guard pipeline на втором сервере."
-role: REVIEWER
-scope: ["Новые запуски полного proof, make verify и необходимых legacy checks; чтение final source/tarball/diff", "Проверить все прежние 5 REVIEWER blockers и CRITIC deferred/architecture findings", "Отдельно проверить: read-only по preset против подделанной role RESEARCH с backend preset; multi-task requirement close/batch; malformed record при task_close/goal; process/trace/openQuestions/decisions/status changes; goalId fingerprint; linkTask expectedRev; hand-edit fingerprint rebase", "Проверить second-server final evidence и :3080 hashes, не запуская сервер заново"]
+  label: TESTER
+preset: tester
+reqIds: [R-CLOSE, R-SEAT, R-DOC]
+role: TESTER
+scope: [PLAN-EXTRA.md]
 ---
 
-Повторно проверить финальный diff после fix-итерации. Подтвердить, что все прошлые blockers закрыты без новых регрессий, и дать публикационный verdict. Особое внимание не общему числу PASS, а соответствию фактического кода заявленной семантике и реальной guard pipeline.
-
-Migrated from .dsh/taskboard.json (task task-mwf5rlph-cfhsy3, revision 7).
+Prove the prompt-layer change of 2026-12-14 and finish the one-plan merge. Two jobs: (1) delete `PLAN-EXTRA.md` — the owner asked for one plan file and its content is now carried in `PLAN.md` — after a grep shows nothing outside `state/` records still names it; (2) run the tree gates and the two tests that cover the changed surfaces, quoting each command with its exit code and output.

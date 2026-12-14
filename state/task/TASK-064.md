@@ -1,36 +1,23 @@
 ---
 id: TASK-064
 kind: task
-title: "Review the delivery for defects"
+title: "W10-T1: the outline carries the purpose line"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.738Z
-updatedAt: 2026-11-17T15:52:39.738Z
-acceptance:
-  - text: "Every finding names severity, file:line and a reproduction or a cited code path; no style opinions without a defect"
-    done: false
-  - text: "The review covers all three commits (f80d7b8 per-chat taskboard, 3768de6 role presets, b5adb7a lifecycle/design-map/project-rules/toolchain/critic), including client-host contract mismatches and the gated plugins"
-    done: false
-  - text: "The review explicitly checks the uncommitted other-chat work is out of scope and does not blame it on this delivery"
-    done: false
-  - text: "A ranked list of defects (P0 data loss/security, P1 wrong behaviour, P2 doc/UX) is in the task note and the final message; no fixes are made"
-    done: false
-boardId: task-mwatgtf7-p2c4kg
-nonScope: ["no code changes, no commits, no installs, no server restart", "out of scope: the uncommitted image-window plugin, session-store guard, start.sh/ps1 and Makefile from another chat", "no style-only findings"]
+revision: 6
+createdAt: 2026-12-11T09:54:00.383Z
+updatedAt: 2026-12-11T09:56:26.569Z
+boardId: task-mxit6ny8-jd9rwk
+chore: true
+choreReason: "PLAN.md W10-T1: the outline returns signatures but not the one line that says what a symbol is for, so an agent still reads bodies to find out and pays for the whole file."
+nonScope: ["No change to which languages are parsed", "No new gate, no docs"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 1abe39dd-1c5d-40a9-964e-fbb5c15562b5
-ownerRole: REVIEWER
-role: REVIEWER
-scope: ["read-only inspection of the committed tree", "the five changed plugins, profile/cordis.patch.yml, scripts/provision-tools.mjs, scripts/check-*.mjs, docs"]
-sessions:
-  - sessionId: 1abe39dd-1c5d-40a9-964e-fbb5c15562b5
-    label: REVIEWER
-    role: REVIEWER
-    status: sleeping
+  label: BACKEND
+preset: backend
+resultEvidence: ["probe on a temp file: depth 1 attaches purpose only, depth 2 attaches purpose and keywords, the body marker never appears in the output, and a declaration without a block keeps exactly the previous keys", "measured on plugins/orchestrator/orchestrator.mjs (190,270 B): depth 1 outline 8,330 B before and after (95.6% saving), depth 2 13,158 B before and after (93.1%), two runs byte-identical", "node --test plugins/outline/test/*.test.mjs → 4 pass, 0 fail, exit 0 (9 declarations, 4 tests)"]
+resultSummary: "The outline can carry the purpose: a contiguous PURPOSE/INPUTS/OUTPUTS/KEYWORDS block above a declaration contributes a one-line purpose (and keywords at depth 2 and deeper), bodies are never returned, and a file without the block is unchanged byte for byte."
+role: BACKEND
+scope: [plugins/outline/index.mjs]
 ---
 
-Independent review of the delivered changes for defects: read the three commits and the surrounding code, and report logic errors, contract mismatches (client vs host), guard bypasses, regressions and documentation lies, each with file:line and a reproduction.
-
-Migrated from .dsh/taskboard.json (task task-mwatgtf7-p2c4kg, revision 7).
+Attach the purpose to the outline: a contiguous PURPOSE/INPUTS/OUTPUTS/KEYWORDS block above a declaration gives the outline its PURPOSE line and keywords, without returning bodies; measure the byte cost on orchestrator.mjs and prove two runs are byte-identical.

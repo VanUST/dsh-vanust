@@ -1,36 +1,23 @@
 ---
 id: TASK-063
 kind: task
-title: "Rules panel: byte-exact save (trailing newline)"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.726Z
-updatedAt: 2026-11-17T15:52:39.726Z
-acceptance:
-  - text: "The Rules panel round-trips a file byte-exactly, including a trailing newline: load a 104-byte file, save unchanged, sha256 identical; the byte counter shows the true file size"
-    done: false
-  - text: "A textarea that starts with a trailing newline does not lose it on save; the panel never trims, normalizes or re-encodes the text"
-    done: false
-  - text: "Proven on a second server with a real browser: load -> save untouched -> sha256 comparison; then edit -> save -> exact bytes"
-    done: false
-  - text: "make verify green, project-rules version bumped and packed"
-    done: false
-boardId: task-mwasplky-fr6s0x
-nonScope: ["no change to the human-only guard or the design-map gate", "no new panel features beyond the byte-exact round trip"]
+title: "W6-T1: only the docs role writes registered documents"
+status: done
+revision: 6
+createdAt: 2026-12-11T09:51:48.238Z
+updatedAt: 2026-12-11T09:54:04.931Z
+boardId: task-mxit3u0k-729oot
+chore: true
+choreReason: "PLAN.md W6-T1: any preset can write the registered documents today, so the docs rule exists only in prose and one agent can rewrite the architecture it is judged by."
+nonScope: ["No change to the case library, the taskboard or the analysis plugin", "No profile edit, no docs content edit"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["probe through the write listener: docs/ARCHITECTURE.md refused for orchestrator, backend, tester and architect with DOCS_OWNER naming the path, the docs preset and notes/; allowed for docs", "docs refused on plugins/analysis/analysis.mjs and on docs/analysis/probe.json; designmap/pages/a.excalidraw refused for docs and backend; notes/scratch.md allowed for all five presets; tests/probe.test.mjs allowed for tester", "the registry is read from docs/INDEX.md: nine registered documents listed, no hand-kept list in the guard", "node --test plugins/proof-guard/test/*.test.mjs → 14 pass, 0 fail, exit 0"]
+resultSummary: "The documentation rule is mechanical: a registered document is writable only by the docs preset, refused before the tool runs with a message naming the path, the docs preset and notes/; docs is refused on product code and on design-map pages, and notes/ is open to everyone."
 role: BACKEND
-scope: [plugins/project-rules/client.js, "plugins/project-rules/package.json + packed tarball"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/proof-guard/proof-guard.mjs]
 ---
 
-Fix the Rules panel round-trip: the panel reports 103 bytes for a 104-byte file and drops the trailing newline in the textarea, so saving untouched content rewrites 103 bytes. Make load/save byte-exact (including the trailing newline) and prove it with a sha256 comparison in a real browser.
-
-Migrated from .dsh/taskboard.json (task task-mwasplky-fr6s0x, revision 7).
+Make the documentation rule real: the guard refuses every preset but docs on a registered document, before the tool runs, naming the path, the docs preset and notes/; docs may write the registered set but not product code and not the design map; notes/ stays open to everyone. Prove with one quoted refusal per preset.

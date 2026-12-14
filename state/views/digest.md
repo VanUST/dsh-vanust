@@ -2,34 +2,22 @@
 
 GENERATED — DO NOT EDIT.
 
-REQ 365 · TASK 1032 · TEST 276 · event 8971
+REQ 17 · TASK 134 · TEST 10 · event 1137
 
 ## Gaps
 
-- REQ without TASK: 147 (REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, …)
-- TASK without reqId: 620
-- TEST without reqId: 52
+- REQ without TASK: 12 (REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-012, REQ-013, REQ-014, …)
+- TASK without reqId: 116
 
-## Open requirements (5)
+## Open work (9)
 
-- REQ-111 proposed: Инструмент начинает вход в OpenAI (ChatGPT Plus/Pro) и отдаёт владельцу ссылку и код подтверждения.
-- REQ-112 proposed: После подтверждения запись llm-pi-ai/openai-codex лежит в хранилище харнесса и маршрут openai-codex 
-- REQ-113 proposed: Вход можно отменить и повторить, не оставив зависший поток.
-- REQ-114 proposed: Секрет не печатается, а отказы названы.
-- REQ-225 proposed: Владелец видит, что закрытая задача опирается на измеренное поведение продукта через его публичную п
-
-## Open work (12)
-
-- TASK-1061 open: Исключение pnpm для dsh-mobile-plugin: живой пин и будущие версии
-- TASK-1062 open: Убрать плагины обоев и питомца из харнесса
-- TASK-1059 active: Закоммитить и запушить изменения (REQ-366)
-- TASK-1022 review: Службы ручного управления: требования, кейсы, план, принятие
-- TASK-1033 review: Оркестратор снимает запись стража при закрытии
-- TASK-1037 review: Строка задачи: текущий запуск и работает/ждёт (REQ-372)
-- TASK-1045 review: Ответы до и после для архитектора (REQ-375)
-- TASK-1054 review: Один предпроверочный путь: id критериев и основание до прогона
-- TASK-1056 review: Выровнять верхнюю строку в трёх режимах (REQ-369)
-- TASK-1057 review: Бриф: id критериев из acceptance и основание
-- TASK-1058 review: Закрытие: все блокеры сразу и исправление в одном вызове
-- TASK-1060 review: Список задач: правый столбец не обрезается (REQ-369)
+- TASK-134 active: Block A1 baseline commit and Block B deadlock fixes (F1-F4) plus E4
+- TASK-103 review: Analysis: confirm a draft, keep the owner basis
+- TASK-115 review: One plan: consolidate the four documents
+- TASK-123 review: Repack the two edited plugins and prove the tree gate green
+- TASK-124 review: Register the measured prompt dump and re-run the batch gates
+- TASK-126 review: Block 0.1 apply-guard and 0.5 un-poison the signals (B-3, B-5, B-6)
+- TASK-131 review: Fix task_wait: wake on any board change, not only the named task (R-WAIT)
+- TASK-132 review: Repack the orchestrator plugin after the task_wait fix
+- TASK-133 review: Acceptance case: task_wait wakes on any board change (R-WAIT)
 

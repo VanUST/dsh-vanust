@@ -1,18 +1,18 @@
 ---
 id: TEST-004
 kind: test
-title: "Analysis reports all validation errors"
+title: "A long brief drops the tail with a note and never a contract field"
 status: verified
-revision: 2
-createdAt: 2026-11-17T15:52:43.630Z
-updatedAt: 2026-11-18T13:02:05.693Z
-authorRole: orchestrator
-caseId: analysis-reports-all-validation-errors
-command: "node scripts/analysis-before-decomposition-proof.mjs"
-evidenceRefs: [mwm4ry3m-07o4o-1:green:pass]
-frozenHash: 327c67e84a7a78702ff62073a3544a5ba809a4142d60d9da992b15b4388a13a7
-reqId: ""
-testPath: scripts/analysis-before-decomposition-proof.mjs
+revision: 4
+createdAt: 2026-12-10T15:31:21.355Z
+updatedAt: 2026-12-10T15:32:27.823Z
+authorRole: tester
+caseId: a-long-brief-drops-the-tail-with-a-note-and-never-a-contract
+command: "node tests/w2/brief-degradation.mjs"
+evidenceRefs: [mxhpt8qc-a6829-1:green:pass, mxhptxzr-kskjp-1:red:fail, mxhpu41c-ma346-1:green:pass]
+frozenHash: 95cc4fa10156157dbad29ebb9040783e706253afa25a31f6b2f822b826050dfa
+reqId: REQ-010
+testPath: tests/w2/brief-degradation.mjs
 ---
 
-Несколько независимых ошибок Analysis Record должны возвращаться одним списком за один вызов, без серии fail-fast раундов и без частичной записи.
+W2-T0 standing check for W2-T2: when a delegation brief does not fit, the explanatory tail is dropped with a named note and the task contract is never truncated; a contract that cannot fit is refused brief_too_long, not cut. Anchored to the task's REQ-010 (hygiene wave); the behaviour is the orchestrator's brief assembly.

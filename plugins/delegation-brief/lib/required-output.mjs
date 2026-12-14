@@ -1,13 +1,13 @@
 /**
  * PURPOSE
  *   One owner of the delegation brief's required-output form: the map preset → {artifact,
- *   sections} (11 child presets and the root row), the general form used when a preset is not in
+ *   sections} (10 child presets and the root row), the general form used when a preset is not in
  *   the map, and the render function both brief renderers call — `renderBrief` in
  *   plugins/orchestrator/orchestrator.mjs and `renderBrief` in lib/brief.mjs.
  *
  * WHY THE FORM IS DATA
- *   Twelve literal skeletons in the twelve personas are twelve owners of one form: they drift
- *   apart, and a change to the report shape has to be made twelve times. The brief already
+ *   Eleven literal skeletons in the eleven personas are eleven owners of one form: they drift
+ *   apart, and a change to the report shape has to be made eleven times. The brief already
  *   renders the required output and already knows the preset, so the shape lives here once and
  *   both renderers read it. The common part — proof by a run, and what the worker did NOT
  *   verify — stays in CHILD_POLICY (plugins/orchestrator/orchestrator.mjs); this module carries
@@ -66,20 +66,31 @@ export const REQUIRED_OUTPUT = {
     artifact: 'вердикт',
     sections: ['VERDICT (APPROVE|NITS|BLOCK)', 'FINDINGS (severity·file:line·repro·expected)', 'GATES RUN', 'NOT CHECKED'],
   },
+  // THE ONE ACCEPTANCE SEAT (R-SEAT): the tester's case form and the critic's attack report in
+  // one row. The measurement sections come first (the case and its two runs), then the finding the
+  // seat reports when the product breaks - the critic's own words, kept verbatim.
   tester: {
-    artifact: 'кейс и два прогона',
-    sections: ['CASE (id·failsWhen·trigger·oracle·realism)', 'RED (wrong-product·cwd·command·exit)', 'GREEN', 'DEFECT→implementer', 'NOT ENCODED'],
-  },
-  critic: {
-    artifact: 'воспроизводимый отказ',
-    sections: ['FINDING (severity)', 'REPRO (command·fixture·smallest input)', 'OBSERVED', 'COPY USED', 'TRIED AND HELD', 'UNTESTED'],
+    artifact: 'кейс, два прогона и воспроизводимый отказ',
+    sections: [
+      'CASE (id·failsWhen·trigger·oracle·realism)',
+      'RED (wrong-product·cwd·command·exit)',
+      'GREEN',
+      'DEFECT→implementer',
+      'NOT ENCODED',
+      'FINDING (severity)',
+      'REPRO (command·fixture·smallest input)',
+      'OBSERVED',
+      'COPY USED',
+      'TRIED AND HELD',
+      'UNTESTED',
+    ],
   },
   docs: {
     artifact: 'исправленная дока',
     sections: ['CORRECTED (file·what was false)', 'DELETED', 'LINKS+COMMANDS RUN', 'DECISION RECORDED', 'NOT TOUCHED'],
   },
-  // The twelfth row: the root is the reader of ROOT_POLICY, not the receiver of a brief. It is
-  // kept here so the map names all twelve compositions, and it renders the general form.
+  // The eleventh row: the root is the reader of ROOT_POLICY, not the receiver of a brief. It is
+  // kept here so the map names all eleven compositions, and it renders the general form.
   orchestrator: { artifact: '', sections: [] },
 }
 

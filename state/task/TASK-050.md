@@ -1,29 +1,23 @@
 ---
 id: TASK-050
 kind: task
-title: "Fix audit P0/P1: notify display, proof-guard edits, skill-evolve registry, cleanup"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.561Z
-updatedAt: 2026-11-17T15:52:39.561Z
-acceptance:
-  - text: "notify passes the resolved DISPLAY to the one env object it spawns with, and a non-zero overlay exit no longer clears the finished list; proven with a probe that fakes the notifier and shows DISPLAY=:1 and that a failed exit keeps the card state"
-    done: false
-  - text: "proof-guard allows editing an existing test file that has no PROOF header while still refusing to CREATE a test without one; both directions proven with a probe"
-    done: false
-  - text: "skill-evolve's inventory includes the in-process registered skill names (or refuses to evolve a name the runtime registry owns), proven by counting 39 + 20 = 59 and by an evolve attempt on a packaged name"
-    done: false
-  - text: "DEPLOYMENT's 'twelve plugins' count matches the table; work-modes is removed from install.sh/inventory/tarballs (or documented why it stays installed)"
-    done: false
-  - text: "godot-mcp either stops claiming mcp__godot__* tools when none are registered or is demoted to the presets; decision recorded"
-    done: false
-  - text: "make verify green, versions bumped+repacked where code changed"
-    done: false
-boardId: task-mwap3cpq-yjgdhv
-nonScope: ["MCP rows moving into presets - that is a separate design decision (do not change mcp-servers.json or the home-layer rows here)", "the other chat's uncommitted session-store guard and image-window plugin - report, never edit", "any change to role presets, taskboard or design-map"]
-scope: ["plugins/notify, plugins/proof-guard, plugins/skill-evolve, plugins/godot-mcp, install.sh/inventory.json (work-modes removal), rules/DEPLOYMENT.md count", "the three supporting probes under /tmp"]
+title: "W3-T1: classify every test before any deletion"
+status: done
+revision: 6
+createdAt: 2026-12-11T09:23:11.157Z
+updatedAt: 2026-12-11T11:37:36.224Z
+boardId: task-mxis2yz6-ykv8ef
+chore: true
+choreReason: "PLAN.md W3-T1: before any test is deleted, every test file must be classified and its invariant row named, so the deletion list is the owner's to approve and nothing silently disappears."
+nonScope: ["No deletion, no edit, no new test", "No product code"]
+owner:
+  kind: agent
+  label: REVIEWER
+preset: reviewer
+resultEvidence: ["classification table: 160 files — 121 keep, 29 D1, 3 D1+D3, 5 D3, 1 D4, 1 D1 red-mode-only; 4 whole-file deletions plus plugins/designmap/test/index.test.mjs with W2-T1; one whole-file migration (role-spellings)", "node scripts/test-all.mjs --list → 190 of 190 steps selected, exit 0 (126 plugin tests + 10 scripts/test + 34 acceptance tests + 20 proof scripts)", "node scripts/check-role-table.mjs → 21 PASS, exit 0; with a profile missing the two allow lines → still 21 PASS, exit 0 (the blind spot the migration must close)", "B13_PROFILE/B16_PROFILE probes → exit 1 with 'analysis_intake is missing from the root allow-list' and 'clarity_signal is missing…'"]
+resultSummary: "Every one of 160 test files is classified with the invariant row it guards or an explicit 'no row': 121 keep, 33 need named line deletions, 4 files go whole plus designmap/index.test.mjs with W2-T1, and one file migrates into check-role-table; the migration target cannot yet see the two mounting assertions, which the report names with a repro."
+role: REVIEWER
+scope: [tests/b7/change-class.test.mjs]
 ---
 
-Fix the two P0 and the small P1/P2 defects the 2026-11-10 audit found, except the MCP placement decision and the other chat's uncommitted work: the notify DISPLAY loss, proof-guard denying edits to legacy tests, skill-evolve's blind spot for packaged skills, the stale plugin count, work-modes dead weight, and godot-mcp's overclaim. Prove each with a probe, bump/repack the changed plugins, keep make verify green.
-
-Migrated from .dsh/taskboard.json (task task-mwap3cpq-yjgdhv, revision 1).
+Classify every test file for the reduction wave: one row per file with its class (D1-D4 or KEEP), the invariant row it guards, and a verdict, so the owner approves a concrete list before anything is deleted.

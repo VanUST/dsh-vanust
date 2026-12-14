@@ -16,6 +16,23 @@ import { join } from 'node:path'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { createCommandHandler } from './src/command.mjs'
 import { createPageTools } from './src/page-tools.mjs'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. The shipped host half is bundled into dist/, one
+// directory deeper than this source, so its sibling fallback climbs two levels.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs', '../../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { installPresetGate, workingDir } = hostKit
 
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'designmap'
@@ -26,104 +43,6 @@ export const inject = ['tools', 'commands']
 /** Presets that receive the page tools by default. */
 const DEFAULT_PRESETS = ['orchestrator']
 
-/** Resolve the session workspace an agent call runs against. */
-function agentCwd(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
-
-/**
- * The preset in force: the tool-families service owns the resolution (projection first,
- * remembered selection, creation header last). Reading `agent.session.header.agentPreset`
- * here resolved the preset the session was CREATED with — the profile default
- * `orchestrator` — so every seat received the orchestrator tool set. The lookup is
- * guarded because a composition without the service must not fail a session creation.
- */
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved.trim() !== '') return resolved
-  } catch {
-    // No policy owner in this composition: fall back to the projection.
-  }
-  try {
-    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-    if (typeof projected === 'string' && projected.trim() !== '') return projected
-  } catch {
-    // No projection either: the creation header is the last fallback.
-  }
-  try {
-    const header = agent?.session?.header?.agentPreset
-    return typeof header === 'string' && header !== '' ? header : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
- * Keep one agent's tools in line with its CURRENT preset.
- *
- * WHY DEFERRED. A seat selected on a blank session is committed as an
- * `agent-preset/selected` event; a plugin that only listens on `agent/created` keeps the
- * creation-time answer. The event is raised on the ROOT context (this row and the preset
- * registry are siblings), and it can arrive AFTER the agent exists, so the previous set is
- * disposed before the new one is registered — a duplicate registration would throw.
- */
-function installPresetGate(ctx, { allowed, tools = [], toolsFor, onInstalled }) {
-  const installed = new Map()
-  const resolve = (agent) => {
-    try {
-      return presetOf(ctx, agent)
-    } catch {
-      return undefined
-    }
-  }
-  const sync = (agent, presetOverride) => {
-    if (agent === undefined || agent === null) return
-    try {
-      const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : resolve(agent)
-      const current = installed.get(agent)
-      if (current !== undefined && current.preset === preset) return
-      if (current !== undefined) {
-        for (const dispose of current.disposers) {
-          try {
-            dispose()
-          } catch {
-            // A disposer that fails must not take the session down.
-          }
-        }
-        installed.delete(agent)
-      }
-      if (typeof preset !== 'string' || !allowed(preset)) return
-      const selected = typeof toolsFor === 'function' ? toolsFor(preset) : tools
-      const disposers = selected.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === 'function')
-      installed.set(agent, { preset, disposers })
-      onInstalled?.(agent, preset)
-    } catch {
-      // Never throw into agent/created: an exception there cancels the session creation.
-    }
-  }
-  ctx.on('agent/created', ({ agent }) => sync(agent))
-  if (typeof ctx.root?.on === 'function') {
-    ctx.root.on('session/event', (session, event) => {
-      if (event?.type !== 'agent-preset/selected') return
-      let live
-      try {
-        live = ctx.get?.('agents')?.get?.(session?.id)
-      } catch {
-        live = undefined
-      }
-      if (live !== undefined && live !== null) sync(live, event?.data?.agentPreset)
-    })
-  }
-  // The last line of defence: the first request header is derived after pre-step.
-  ctx.on('agent/pre-step', (payload, next) => {
-    sync(payload?.agent)
-    return next()
-  }, { prepend: true })
-  return sync
-}
-
 /**
  * @param ctx - Cordis host context.
  * @param config - `{dir?: string, presets?: string[]}`.
@@ -133,13 +52,13 @@ function installPresetGate(ctx, { allowed, tools = [], toolsFor, onInstalled }) 
 export function apply(ctx, config = {}) {
   const dirName = typeof config.dir === 'string' && config.dir !== '' ? config.dir : 'designmap'
   const presets = Array.isArray(config.presets) && config.presets.length > 0 ? config.presets : DEFAULT_PRESETS
-  const pageHostFor = (exec) => ({ designmapDir: join(agentCwd(exec.agent), dirName) })
+  const pageHostFor = (exec) => ({ designmapDir: join(workingDir(exec.agent), dirName) })
 
   const pageTools = createPageTools({ defineTool, pageHostFor })
 
   installPresetGate(ctx, {
     tools: pageTools,
-    allowed: (preset) => presets.includes(preset),
+    allows: (preset) => presets.includes(preset),
   })
 
   ctx.commands.register({

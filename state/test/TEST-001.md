@@ -1,17 +1,18 @@
 ---
 id: TEST-001
 kind: test
-title: "A child session serves one task"
-status: stale
-revision: 1
-createdAt: 2026-11-17T15:52:43.547Z
-updatedAt: 2026-11-17T15:52:43.547Z
-authorRole: orchestrator
-caseId: a-child-session-serves-one-task
-command: "node scripts/taskboard-lease-proof.mjs"
-evidenceRefs: []
-frozenHash: 44a0f533e6d0638ddc5319023cb5caa8f6cf69e4db48b2659a2fe738e4b48a2f
-testPath: scripts/taskboard-lease-proof.mjs
+title: "Agent submission mints a proposal and a draft, not an owner basis"
+status: verified
+revision: 6
+createdAt: 2026-12-10T14:53:51.825Z
+updatedAt: 2026-12-11T09:21:51.282Z
+authorRole: tester
+caseId: agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b
+command: "node tests/w1/authority-basis.mjs"
+evidenceRefs: [mxhoixfc-3xthy-1:red:fail, mxhp7y8d-yttt7-1:green:pass, mxhqtd9a-k6nyr-1:green:pass, mxir62wz-jec39-1:green:pass, mxis1cw9-b01gh-1:green:pass]
+frozenHash: a2345a88d6a031b905dc47557fd2c8868ce48f6d85b5f7121c6d2c68fa9ab8af
+reqId: REQ-001
+testPath: tests/w1/authority-basis.mjs
 ---
 
-One child session serves one task at a time: handing it to a second task must transfer the lease so the first task can no longer stop it, a role whose session is still running must not receive a second brief, and a root agent must be able to write another chat's task on purpose without widening that right to children.
+R-AUTH / REQ-001: a requirement's basis is the owner's own words, verified by recomputing a hash over the stored quote; only a human-origin submission mints it, and an agent submission becomes a proposal awaiting the owner's approval (acceptance AC-1..AC-3).

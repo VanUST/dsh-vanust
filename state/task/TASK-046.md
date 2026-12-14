@@ -1,32 +1,23 @@
 ---
 id: TASK-046
 kind: task
-title: "Probe: REVIEWER role tool surface"
+title: "W2-T3: a gate that catches a stale bundle"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.513Z
-updatedAt: 2026-11-17T15:52:39.513Z
-acceptance:
-  - text: "The report lists the exact tool names and states whether write and edit exist"
-    done: false
-  - text: "The report shows pwd output proving the shell works, and nothing was written"
-    done: false
-boardId: task-mwaoakdq-k3lsjj
-nonScope: ["no writes of any kind", "do not use the shell to create the probe file"]
+revision: 6
+createdAt: 2026-12-11T09:11:52.179Z
+updatedAt: 2026-12-11T09:34:44.306Z
+boardId: task-mxiroh1w-e3n082
+chore: true
+choreReason: "PLAN.md W2-T3: the committed designmap bundle can drift from its source with no gate saying so, so a stale artifact passes every check."
+nonScope: ["No change to the designmap source or the committed bundle", "No other check file, no profile change", "No docs"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: f8e38bf9-2a2a-4640-9c5f-ee0bd544643b
-ownerRole: REVIEWER
-role: REVIEWER
-scope: ["read-only shell commands in /home/iustimov/dsh-kit"]
-sessions:
-  - sessionId: f8e38bf9-2a2a-4640-9c5f-ee0bd544643b
-    label: REVIEWER
-    role: REVIEWER
-    status: sleeping
+  label: BACKEND
+preset: backend
+resultEvidence: ["red: one corrupted byte in the scratch bundle → [FAIL] designmap:bundle-fresh, \"dist/index.mjs: the committed bytes differ from a fresh build, so the bundle is stale\", exit 1", "green: the scratch copy restored → [PASS] designmap:bundle-fresh, 22/23 checks pass", "committed bundle unchanged by both probes: sha256 e12be732… (dist/index.mjs) and 9d612503… (client.js) before and after", "the overall exit stays 1 because tarball:matches-source is red on project-state and taskboard sources changed without a repack — a separate row"]
+resultSummary: "check-portability now rebuilds the designmap bundle in a temporary copy and compares it byte-for-byte with the committed dist/index.mjs and client.js, naming the differing file; a corrupted scratch byte is red and the restored bytes are green, while the committed bundle is only read."
+role: BACKEND
+scope: [scripts/check-portability.mjs]
 ---
 
-Report the exact tool surface of your session. Run `pwd; echo exit=$?`. List the exact names of every tool you can call and state explicitly whether `write` and `edit` are among them. Do not write anything, including through the shell.
-
-Migrated from .dsh/taskboard.json (task task-mwaoakdq-k3lsjj, revision 6).
+Close the stale-bundle hole: check-portability rebuilds the designmap bundle into a temporary directory and compares it with the committed dist/index.mjs and client.js, naming the differing file and failing; prove the check with a corrupted scratch byte (red) and the restored bytes (green).

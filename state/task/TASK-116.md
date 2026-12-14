@@ -1,35 +1,23 @@
 ---
 id: TASK-116
 kind: task
-title: "Remove shell bypass from live orchestrator"
+title: "One plan: merge five documents, delete the rest"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.481Z
-updatedAt: 2026-11-17T15:52:40.481Z
-acceptance:
-  - text: "Live/isolated fresh orchestrator header has write/edit but 0 bash and 0 pwsh tools."
-    done: false
-  - text: "Host policy remains consistent: orchestrator cannot execute shell, and a new chat gets the corrected surface."
-    done: false
-  - text: "No other preset or Hindsight/cross-chat behavior changes."
-    done: false
-  - text: "Exact proof command/output and next-boot requirement reported; probe cleanup."
-    done: false
-boardId: task-mwewxkqs-03d6ag
-nonScope: ["Не менять write/edit, Playwright, Hindsight или другие роли.", "Не добавлять shell оркестратору.", "Не останавливать :3080; если нужен restart, только сообщить."]
+revision: 6
+createdAt: 2026-12-14T07:57:45.614Z
+updatedAt: 2026-12-14T08:29:59.044Z
+boardId: task-mxmzcpso-llxz27
+chore: true
+choreReason: "The merge could not be written from the docs preset, which owns only registered documents; the plan lives at the repository root and must be written by a role that can, then the four sources deleted."
+nonScope: ["No code, no tests, no profile", "Do not invent plan items: consolidate what the five documents say", "Do not edit docs/INDEX.md in this row"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: df2a7125-9152-4106-9d22-c4f180fc00f7
-ownerRole: BACKEND
 preset: backend
-resultArtifacts: [profile/cordis.patch.yml, docs/cases/orchestrator-header-carries-no-shell-tools.json]
-resultEvidence: ["Live red header session-ed90220d seq 1502: 98 tools, bash=true, pwsh=false, write/edit/read=true.", "node /tmp/proof-tool-families.mjs: BEFORE surface 98 bash=true; AFTER deny=['bash'] surface 97 bash=false; write/edit/read remain; ux/backend/reviewer/critic/research/docs identical before/after.", "profile/cordis.patch.yml:272 orchestrator deny ['mcp__godot__*','bash','pwsh']; make verify 17/17 + documentation ok; kit-update --check plans write-profile-files only; :3080 untouched, probe stopped."]
-resultSummary: "Остаточный shell-разрыв закрыт в kit: orchestrator tool-families deny теперь `['mcp__godot__*','bash','pwsh']`. Live header был 98 tools с bash; decision proof на реальных 98 именах даёт 97 tools, write/edit/read сохранены, bash удалён; остальные preset deny lists не изменены. Нужен следующий boot для применения профиля; :3080 не трогали."
+resultEvidence: ["PLAN.md rewritten as the single plan: 362 lines, sections Outcome, Current state, Precedence and conflicts (13 named conflicts), Remaining order R1/R2/R3/Release, then the item tables", "ids placed before deletion and after: 69/69 PLAN, 13/13 addendum, 23/23 addition 2, 38/38 change order, 38/38 addition 5 — 181 of 181, exit 0", "the four sources removed with literal paths (rm -v, exit 0), and the tree now holds none of them", "status counts of the 69 PLAN items: 16 DONE, 43 PARTIAL, 9 NOT STARTED, 1 DROPPED, each row carrying the artifact that proves it", "five items the audit found closed without an artifact stay marked: W1-T4, W3-T2, W7-T1, W7-T2 and the change order's section 4 claim"]
+resultSummary: "The five plan documents are one plan: every id placed and proved by grep, each item with a status and the artifact that proves it, thirteen conflicts named with the revision that wins, the unapproved proposals kept apart, and the four source files deleted."
 role: BACKEND
-scope: ["profile/cordis.patch.yml tool-families orchestrator deny", "targeted proof fresh orchestrator request/header", "pack/install/kit-update and docs/case if needed"]
+scope: [PLAN.md]
 ---
 
-На live 0.2.2 orchestrator в request/header всё ещё виден host-global `bash` (и потенциально `pwsh`), хотя политика говорит, что shell у оркестратора нет. Закрыть этот разрыв через preset-aware tool-families: у orchestrator должны остаться read/write/edit и разрешённые families, но не должно быть bash/pwsh; проверить fresh header, установить kit reproducibly и назвать необходимость следующего boot, если HMR не применяет изменения.
-
-Migrated from .dsh/taskboard.json (task task-mwewxkqs-03d6ag, revision 8).
+Write one root plan: every id of the five documents with an honest status and its evidence, the revision precedence stated, the unapproved proposals kept apart, and the four source files deleted only after a grep proves the merged file holds their ids.

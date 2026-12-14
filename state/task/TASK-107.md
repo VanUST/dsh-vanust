@@ -1,35 +1,23 @@
 ---
 id: TASK-107
 kind: task
-title: "Проверка роли BACKEND после отката PTC"
+title: "Panel: port the prototype shell"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.356Z
-updatedAt: 2026-11-17T15:52:40.356Z
-acceptance:
-  - text: "одна команда выполнена, её вывод приведён дословно"
-    done: false
-  - text: "ни один файл в workspace не изменён"
-    done: false
-boardId: task-mwdmywit-xxoudl
-nonScope: ["не менять файлы, не создавать задач, не делегировать дальше", "не трогать git и серверы"]
+revision: 6
+createdAt: 2026-12-11T14:06:50.641Z
+updatedAt: 2026-12-11T14:21:28.687Z
+boardId: task-mxj27rya-hosg8e
+chore: true
+choreReason: "The owner's new prototype replaces the panel's shell: rail navigation, a Russian interface, a plan-first layout and modal sheets. Porting starts with the shell every screen sits in."
+nonScope: ["No screen content yet: the plan, board, requirement, case, docs and map views keep their current rendering and get ported in the next rows", "No change to the services or the projections"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 7c4be27d-fc12-43dd-a9c2-280c31780b0c
-ownerRole: BACKEND
 preset: backend
-resultEvidence: ["Ребёнок выполнил bash: echo backend-ok; uname -s → 'backend-ok' / 'Linux', exit code 0", "Последний request/header его сессии: 77 инструментов, bash присутствует, run_code отсутствует — откат PTC действует", "У сессии 0 неуспешных assistant/attempt после рестарта (прежний INVALID_REQUEST defer_loading больше не воспроизводится)"]
-resultSummary: "Живая проверка после рестарта: роль BACKEND снова работает в native-режиме. Прямой bash-вызов выполнен (echo backend-ok; uname -s → backend-ok / Linux, exit 0), в заголовке запроса 77 инструментов с bash и без run_code, неуспешных попыток в сессии нет. Откат PTC подтверждён на живой роли."
+resultEvidence: ["panel suite 66/66 exit 0; client.js rebuilt by the plugin's own script (351.1 KiB), bundle freshness check passes", "observation on the built client with live projections: rail with six sections, hero with one real action, state strip with generatedAt and lastSeq, three metric counters, loading/empty/error states, sheet opens with Escape closing it", "no role switch, no demo dataset selector and no simulated run: the owner's corrections are applied"]
+resultSummary: "The panel shell follows the prototype: rail navigation with the brand and six sections, theme control, hero with one real action, state and metric strips, callouts, loading/empty/error and a modal sheet — in English, on real projections, with the role switch, demo data and simulated run left out."
 role: BACKEND
-scope: ["одна команда оболочки"]
-sessions:
-  - sessionId: 7c4be27d-fc12-43dd-a9c2-280c31780b0c
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/project-state-panel/src/styles.mjs]
 ---
 
-Минимальная проверка живости роли BACKEND после рестарта с откатом PTC: выполнить одну простую команду оболочки (например `echo backend-ok` или `uname -s`) и дословно вернуть её вывод. Ничего не читать и не менять сверх этого.
-
-Migrated from .dsh/taskboard.json (task task-mwdmywit-xxoudl, revision 6).
+Port the panel's shell to the owner's prototype: the rail navigation, top bar, hero, state and metric strips, callouts, empty/loading/error states and the modal sheet, in Russian, with the real projections and real commands behind every control.

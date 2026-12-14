@@ -90,7 +90,7 @@ function violations() {
   // A TOGGLE EXISTS ONLY WHILE A DRAWER EXISTS: a control that switches nothing is a dead end,
   // and the rail's own close button already covers the drawer's lifetime.
   if (!/drawer === null\s*\? null\s*: h\('button', \{[^}]*'aria-controls': 'ps-rail'/.test(panel)) found.push('the detail-column toggle is drawn without a drawer to toggle')
-  if (!/h\('div', \{ className: 'ps-rail', id: 'ps-rail', hidden: !\(railOpen && drawer !== null\) \}/.test(panel)) found.push('the ps-rail is not present-and-hidden while the drawer is closed (the toggle would point at an absent element)')
+  if (!/h\(\s*'div',\s*\{\s*className: 'ps-rail',\s*id: 'ps-rail',\s*hidden: !\(railOpen && drawer !== null\)\s*\}/.test(panel)) found.push('the ps-rail is not present-and-hidden while the drawer is closed (the toggle would point at an absent element)')
   if (!/className: railOpen && drawer !== null \? 'ps-shell' : 'ps-shell ps-no-rail'/.test(panel)) found.push('the shell does not drop the third column while the rail is closed')
   if (!/\.ps-shell\.ps-no-rail \{ grid-template-columns: 212px minmax\(0, 1fr\); \}/.test(panel)) found.push('the grid keeps the third column when the rail is hidden (no .ps-shell.ps-no-rail rule)')
   return found

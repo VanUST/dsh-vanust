@@ -1,31 +1,30 @@
 ---
 id: TASK-061
 kind: task
-title: "Case library: exploratory testing persisted as reproducible cases"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.698Z
-updatedAt: 2026-11-17T15:52:39.698Z
-acceptance:
-  - text: "A plugin @cc/dsh-test-cases provides the library: case_record (title, requirement, kind regression|scenario, steps, fixture, expected, automated true|false, testPath+runCommand when automated, reason when not, tags, surface files), case_list/case_get, and case_verify (record a run: commit, date, passed/failed, evidence). The tool is the ONLY writer, so the schema cannot drift; files live in the repo (docs/cases/) and survive a session"
-    done: false
-  - text: "The workflow is enforced in the rules and personas: explore with the role's own tools FIRST, reproduce the case, THEN persist it; a case that can be automated stores its test path + exact run command, a case that cannot is stored with automated:false, its steps and a named reason - the requirement is never dropped"
-    done: false
-  - text: "Autotests are written only for cases that were observed (red first: break the code, the test fails; restore, it passes), and cases for behaviour that must keep working are recorded the same way. Quote the negative control"
-    done: false
-  - text: "Drift is detectable: a script/tool flags a case when its test file is missing or a recorded surface file changed since lastVerified, showing 'needs re-verification' without deleting the requirement; a case whose test is gone degrades to documented-only with the reason"
-    done: false
-  - text: "The deployment rule 'no autotests' becomes 'no speculative tests: explore and observe first, then persist the case'; ROOT_POLICY, CHILD_POLICY and the relevant skills say that"
-    done: false
-  - text: "Proof in a real project: create one automated case (real test, red/green), one documented-only case, run the drift check after touching a surface file and quote the flag; a real browser/tool session shows the critic producing a case from an exploration"
-    done: false
-  - text: "make verify green, versions bumped and packed, docs updated"
-    done: false
-boardId: task-mware39u-r8843h
-nonScope: ["no test framework or runner vendor: cases point at the project's own runner (npm/pytest/cargo/playwright); the library is not a CI", "no automatic deletion or rewrite of existing tests or docs", "no changes to the sandbox/MCP/project-rules/design-map work", "no commits; no :3080 restart"]
-scope: ["new plugin plugins/test-cases/ (host tools + schema + drift check), docs/cases/ as the library root", "profile/cordis.patch.yml row; access for critic/ux/backend/reviewer + read for the orchestrator", "ROOT_POLICY/CHILD_POLICY no-autotest rule; the proof-not-tests skill wording", README/USERGUIDE/DEPLOYMENT]
+title: "W2-T6: measure the case library's weight"
+status: done
+revision: 5
+createdAt: 2026-12-11T09:45:31.191Z
+updatedAt: 2026-12-11T09:50:13.934Z
+boardId: task-mxisvnz1-ebgv8a
+chore: true
+choreReason: "PLAN.md W2-T6: the case library mixes durable records with derived run output, and nobody has measured which part is weight that can be pruned without losing evidence."
+nonScope: ["No deletion, no edit, no case retirement", "No product code"]
+owner:
+  kind: agent
+  label: GATHERER
+  sessionId: 1487d666-dd3a-48f1-9dcc-9f7769a10c57
+preset: gatherer
+resultEvidence: ["measured tree: 98 files / 168,124 B — 6 case records 82,561 B (49.1%), 1 journal 10,443 B (6.2%), 91 run files 75,120 B (44.7%)", "runs/ is gitignored (.gitignore:59) and reproducible from the stored command and test hash (test-cases.mjs:1305-1317, runner.mjs:203-264)", "prune criterion: keep the lastVerified and redFirst directories per case → 12 historical runs / 31,339 B removable, 11 load-bearing runs / 43,781 B kept", "HEAD holds 233 files / 3,936,042 B against 6 records in the tree: 232 tracked files (3,641,125 B) are deleted in the worktree with no commit that records it"]
+resultSummary: "The case library was measured: 98 files / 168 KB in the tree, of which runs are 44.7% and reproducible, and 12 historical runs (31 KB) can be pruned while keeping the load-bearing 11; the report also flags that 232 tracked files are deleted in the worktree with nothing recording the retirement."
+role: GATHERER
+scope: [docs/cases/README.md]
+sessions:
+  - sessionId: 1487d666-dd3a-48f1-9dcc-9f7769a10c57
+    label: GATHERER
+    role: GATHERER
+    status: sleeping
+    createdAt: 2026-12-11T09:45:27.127Z
 ---
 
-Turn every test performed by a role into durable, reproducible knowledge: a repo-tracked library of test cases where the agent explores and observes first, then persists the case - as an autotest when its actions are portable, or as a documented case with steps and expected outcome when they are not. The library keeps the business requirement even when its test drifts, flags cases that need re-verification, and proves each automated case red-first.
-
-Migrated from .dsh/taskboard.json (task task-mware39u-r8843h, revision 4).
+Measure the case library's weight: how much is durable record and how much is derived run output, which part can be pruned with a stated criterion, and what each prune would cost in evidence.

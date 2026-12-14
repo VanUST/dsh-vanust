@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "a-long-brief-drops-the-tail-with-a-note-and-never-a-contract",
+  "title": "A long brief drops the tail with a note and never a contract field",
+  "requirement": "W2-T0 standing check for W2-T2: when a delegation brief does not fit, the explanatory tail is dropped with a named note and the task contract is never truncated; a contract that cannot fit is refused brief_too_long, not cut. Anchored to the task's REQ-010 (hygiene wave); the behaviour is the orchestrator's brief assembly.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w2/brief-degradation.mjs",
+  "runCommand": "node tests/w2/brief-degradation.mjs",
+  "human": {
+    "what": "Длинный бриф теряет только хвост с пометкой, контракт не режется.",
+    "why": "Рефакторинг зависимости W2-T2 не должен сокращать контракт ребёнка.",
+    "status": "на проверке",
+    "fromYou": "W2-T0, строка W2-T2."
+  },
+  "steps": [],
+  "expected": "A brief whose generic tail exceeds the limit keeps every contract field (objective, scope, non-scope, inputs, acceptance, criteria) and carries a 'Brief shortened at <limit> characters' note; a contract that cannot fit is refused with code brief_too_long and returned whole, never shortened; a brief that fits is rendered whole with no note.",
+  "tags": [
+    "w2",
+    "brief",
+    "degradation",
+    "standing"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "REQ-010",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "75bff26765b8bd0b133b8f4ac329e09062ffe0f0bb2d6f61ce060a033a4122db",
+  "failsWhen": "A long brief loses an input, a criterion or the objective instead of adding the note, a brief is silently truncated, or an over-limit contract is cut instead of refused.",
+  "trigger": "renderBrief with a task whose inputs and criteria fill the contract but whose generic tail exceeds the limit, and briefLimitRefusal with a limit below the contract; the driver renders both paths and reads the note, the fields and the refusal code.",
+  "oracle": "PLAN.md W2-T0 and the documented contract of plugins/orchestrator/orchestrator.mjs (renderBrief / briefLimitRefusal): the generic tail is dropped with a note, the task contract is refused by name when it cannot fit, never cut.",
+  "realism": "A real delegation brief with 400 inputs and two criteria, the shape a wave brief has; the row it judges is W2-T2, which must declare the delegation-brief dependency without changing the brief's behaviour.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-10T15:31:12.000Z",
+  "checks": [
+    {
+      "name": "no failed probe",
+      "metric": "failedProbes",
+      "op": "<=",
+      "threshold": 0
+    },
+    {
+      "name": "all three probes ran",
+      "metric": "probes",
+      "op": ">=",
+      "threshold": 3
+    }
+  ],
+  "negativeControl": "break-brief",
+  "revision": 4,
+  "createdAt": "2026-12-10T15:31:21.236Z",
+  "updatedAt": "2026-12-10T15:32:27.799Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-10T15:31:47.218Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-10T15:32:19.911Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-brief\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-10T15:32:27.799Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxhpt8qc-a6829-1",
+      "at": "2026-12-10T15:31:47.214Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 156,
+      "commandSha256": "a25cf945a1eafd10373f62ca2dc7d00672a53c38e033c289ae52b4b084876e3d",
+      "testHash": "75bff26765b8bd0b133b8f4ac329e09062ffe0f0bb2d6f61ce060a033a4122db",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhpt8qc-a6829-1/stdout.log",
+      "stderr": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhpt8qc-a6829-1/stderr.log",
+      "summary": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhpt8qc-a6829-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhptxzr-kskjp-1",
+      "at": "2026-12-10T15:32:19.907Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "control": "break-brief",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 171,
+      "commandSha256": "a25cf945a1eafd10373f62ca2dc7d00672a53c38e033c289ae52b4b084876e3d",
+      "testHash": "75bff26765b8bd0b133b8f4ac329e09062ffe0f0bb2d6f61ce060a033a4122db",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "34cc37f286e6cadb02ab53e0fb835b3a1e2df0b34d998f021d139cef85a4d671"
+        }
+      ],
+      "cwd": "/tmp/w2-ver-HFj4QR/tree",
+      "cwdRelative": "../../../tmp/w2-ver-HFj4QR/tree",
+      "head": "6f11807a21c2d9e87cc3d9d5fc77ae2a7cef8818",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhptxzr-kskjp-1/stdout.log",
+      "stderr": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhptxzr-kskjp-1/stderr.log",
+      "summary": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhptxzr-kskjp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 3,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not <= 0"
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhpu41c-ma346-1",
+      "at": "2026-12-10T15:32:27.795Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 205,
+      "commandSha256": "a25cf945a1eafd10373f62ca2dc7d00672a53c38e033c289ae52b4b084876e3d",
+      "testHash": "75bff26765b8bd0b133b8f4ac329e09062ffe0f0bb2d6f61ce060a033a4122db",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhpu41c-ma346-1/stdout.log",
+      "stderr": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhpu41c-ma346-1/stderr.log",
+      "summary": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxhpu41c-ma346-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-10T15:32:27.799Z",
+    "command": "node tests/w2/brief-degradation.mjs",
+    "exitCode": 0,
+    "runId": "mxhpu41c-ma346-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": null
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "redFirst": {
+    "at": "2026-12-10T15:32:19.911Z",
+    "runId": "mxhptxzr-kskjp-1",
+    "exitCode": 1,
+    "control": "break-brief",
+    "command": "node tests/w2/brief-degradation.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w2-ver-HFj4QR/tree",
+    "head": "6f11807a21c2d9e87cc3d9d5fc77ae2a7cef8818",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": null
+    }
+  }
+}

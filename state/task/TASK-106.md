@@ -1,35 +1,23 @@
 ---
 id: TASK-106
 kind: task
-title: "Живая проверка PTC и проекции run_code после рестарта"
-status: cancelled
-revision: 2
-createdAt: 2026-11-17T15:52:40.340Z
-updatedAt: 2026-11-17T15:52:40.340Z
-acceptance:
-  - text: "в ответе процитирована команда/вызов и наблюдаемый размер вывода"
-    done: false
-  - text: "указано, каким инструментом ты выполнял программу (имя инструмента из твоего набора), и был ли это run_code"
-    done: false
-  - text: "не создано и не изменено ни одного файла в workspace"
-    done: false
-boardId: task-mwdmsvsa-8l2eje
-nonScope: ["не менять файлы в workspace", "не создавать задач и не делегировать дальше", "не трогать git и не перезапускать серверы"]
+title: "Release: pack and install the session's fixes"
+status: done
+revision: 7
+createdAt: 2026-12-11T13:52:07.557Z
+updatedAt: 2026-12-11T14:47:29.726Z
+boardId: task-mxj1ov4i-1q58ad
+chore: true
+choreReason: "Nine plugins changed in the tree and the installed profile still carries the old builds, so the fixed close gate, the panel control, the drift ratchet and the removed orchestrator tools are not in force."
+nonScope: ["No source edits, no docs, no restart"]
 owner:
   kind: agent
-  label: BACKEND
-  sessionId: 7c4be27d-fc12-43dd-a9c2-280c31780b0c
-ownerRole: BACKEND
-preset: backend
-role: BACKEND
-scope: ["одна программа, печатающая ~12 000 символов", "чтение своего результата"]
-sessions:
-  - sessionId: 7c4be27d-fc12-43dd-a9c2-280c31780b0c
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+  label: DEVOPS
+preset: devops
+resultEvidence: ["check-portability 25/25; kit-update --check drift null; eight plugins repacked and installed; installed analysis sources hash equal to the tree"]
+resultSummary: "The session's fixes are installed; the running server keeps the previous build until the restart the owner made."
+role: DEVOPS
+scope: [plugins/cc-dsh-analysis-0.1.59.tgz]
 ---
 
-Проверить живую конфигурацию после рестарта: выполнить одну программу, печатающую около 12 000 символов детерминированного текста, и отчитаться наблюдаемым результатом — каким инструментом выполнялась программа (ожидается run_code, режим PTC) и что вернулось в ответе: полный текст или проекция с баннером и путём к spill-файлу.
-
-Migrated from .dsh/taskboard.json (task task-mwdmsvsa-8l2eje, revision 6).
+Ship the session's fixes: repack the changed plugins, install them into the profile, and prove portability and the installer's plan are clean while naming plainly that the running server keeps the old build until the owner restarts.

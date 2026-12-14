@@ -1,39 +1,23 @@
 ---
 id: TASK-080
 kind: task
-title: "Review readable design-map layout"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.970Z
-updatedAt: 2026-11-17T15:52:39.970Z
-acceptance:
-  - text: "Severity-ranked findings with file:line and reproduction."
-    done: false
-  - text: "Verify measured label sizing across DejaVu fallback, collision with plain rectangles, cycle/back-edge and human-position preservation."
-    done: false
-  - text: "Verify all prior HIGH/MEDIUM/LOW findings are closed: plain-rectangle validation, remove bindings, human arrows to plain shapes, styling preservation, SAFETY fallback, empty labels and asserting evidence."
-    done: false
-  - text: "Verify validator can fail and packed tarball matches final source."
-    done: false
-boardId: task-mwbzp025-8sckxk
-nonScope: ["No edits and no live :3080 profile changes.", "Do not re-run full browser proof unless a specific visual defect needs reproduction."]
+title: "Repack and install the panel split and the case fixes"
+status: done
+revision: 10
+createdAt: 2026-12-11T11:27:06.869Z
+updatedAt: 2026-12-11T11:31:13.370Z
+boardId: task-mxiwicnc-4and79
+chore: true
+choreReason: "The panel, the case library and several other plugins changed; their archives are behind the sources, so portability is red and the installed profile keeps the old bytes."
+nonScope: ["No source edits, no docs, no restart"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: e69c228f-ee58-4a75-b566-2cdd82504074
-ownerRole: REVIEWER
-preset: reviewer
-resultEvidence: ["reports/design-map-layout/validator.log: A-L + G2 all assert PASS, exit 0", "reports/design-map-layout/font-metrics.log: DejaVu max 1.169 < SAFETY 1.20, exit 0", "make verify exit 0: 17/17 packaging and documentation", "0.1.21 packaged index/layout/package/README sha256 equal source", "reviewer reproductions: plain-rect overlap/crossing now refused; remove bindings cleaned; human arrows preserved"]
-resultSummary: "Independent review ran twice. First pass found one HIGH (validation ignored plain human rectangles), three MEDIUM (dangling remove bindings, detached human arrows to plain shapes, insufficient DejaVu safety margin) and LOW evidence/empty-label/comment issues. All HIGH/MEDIUM and the actionable LOWs were closed and re-reviewed; final remaining notes are documented risks (rebuilt arrows re-route, rotated label offset, untracked delivery files), not defects. Packaging/source equality and make verify were checked."
-role: REVIEWER
-scope: ["Read/run plugins/design-map and reports/design-map-layout artifacts", "Temporary copies/fixtures outside product scenes"]
-sessions:
-  - sessionId: e69c228f-ee58-4a75-b566-2cdd82504074
-    label: REVIEWER
-    role: REVIEWER
-    status: sleeping
+  label: DEVOPS
+preset: devops
+resultEvidence: ["initial state reported before any change: check-portability exit 1 (24/25, tarball:matches-source on the panel and test-cases), kit-update drift null", "panel built from src and packed 0.1.114 → 0.1.115, test-cases 0.1.69 → 0.1.70; installed client.js sha256 8d896206… and test-cases.mjs 4d885ae6… equal their archives", "kit-update --apply → exit 0, wall 9.19 s; plugins.installed names exactly those two; profile dependencies 34 before and after", "check-portability → 25/25 PASS, exit 0; kit-update --check --json → drift null, plan [], exit 0"]
+resultSummary: "The interrupted install is finished: the panel split and the case-library fixes are packed and installed as panel 0.1.115 and test-cases 0.1.70, a narrow 9.19 s install with the profile's 34 dependencies intact, portability at 25/25 and no drift."
+role: DEVOPS
+scope: [plugins/cc-dsh-project-state-panel-0.1.115.tgz]
 ---
 
-Independently review the design-map layout pipeline and rendered evidence. Look for geometry, graph-layout, CAS/preservation, validation and packaging defects rather than restating the implementation.
-
-Migrated from .dsh/taskboard.json (task task-mwbzp025-8sckxk, revision 8).
+Repack and install every drifted plugin — the panel included, after its build — and leave the tree consistent: portability green, no drift, a narrow install with the profile's dependencies intact.

@@ -18,7 +18,7 @@
  *   script's own location.
  *
  * OUTPUTS
- *   One PASS line per preset, one for preset coverage, one for the roles that carry case tools
+ *   One PASS line per preset, one for preset coverage, one for the presets that carry case tools
  *   and one for the child policy, then `prompt playbooks ok` and exit 0; the failing claims on
  *   stderr and exit 1.
  *
@@ -38,6 +38,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_ROLE_TOOLS } from '../plugins/test-cases/test-cases.mjs'
+import { profileCaseVerbs } from './check-role-table.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const failures = []
@@ -51,10 +52,14 @@ function claim(name, ok, detail) {
 /**
  * The anchor each preset must keep.
  *
- * Eleven roles name the two directions of a false result with the same words, because they are
+ * Eleven presets name the two directions of a false result with the same words, because they are
  * the same idea seen from the oracle and from the probe. The orchestrator states them in its own
  * sentence - it closes tasks, so its false positive is a closure and its false negative is
  * ceremony - and is checked for its own phrasing rather than bent to the other eleven.
+ *
+ * `critic` is NOT one of them. It is a role spelling that resolves to the tester seat (R-SEAT;
+ * the owner of the alias rule is `ROLE_PRESETS` in plugins/orchestrator/orchestrator.mjs), so it
+ * has no persona of its own, and a row here demanded one that the tree correctly does not have.
  */
 const PLAYBOOK = {
   orchestrator: ['Two ways it becomes false', 'The opposite failure'],
@@ -66,7 +71,6 @@ const PLAYBOOK = {
   research: ['False positive:', 'False negative:'],
   gatherer: ['False positive:', 'False negative:'],
   reviewer: ['False positive:', 'False negative:'],
-  critic: ['False positive:', 'False negative:'],
   tester: ['False positive:', 'False negative:'],
   docs: ['False positive:', 'False negative:'],
 }
@@ -107,7 +111,8 @@ function childPolicy(text) {
   return lines.slice(start, end + 1).join('\n')
 }
 
-const rows = personas(readFileSync(join(KIT, 'profile', 'cordis.patch.yml'), 'utf8'))
+const profileText = readFileSync(join(KIT, 'profile', 'cordis.patch.yml'), 'utf8')
+const rows = personas(profileText)
 
 for (const [preset, anchors] of Object.entries(PLAYBOOK)) {
   const persona = rows.get(preset)
@@ -133,18 +138,30 @@ claim(
   'preset coverage',
   present.length > 0 && absent.length === 0 && unknown.length === 0,
   absent.length === 0 && unknown.length === 0
-    ? `${present.length} preset rows, exactly the twelve this check knows`
+    ? `${present.length} preset rows, exactly the presets this check knows`
     : [...absent.map((preset) => `no persona row for ${preset}`), ...unknown.map((preset) => `row ${preset} is not a preset this check knows`)].join('; '),
 )
 
-// A role that carries case tools must have a persona to carry its playbook.
-const roles = Object.keys(DEFAULT_ROLE_TOOLS)
-const roleMissing = roles.filter((preset) => !rows.has(preset))
-claim(
-  'a persona for every role with case tools',
-  roleMissing.length === 0,
-  roleMissing.length === 0 ? `${roles.length} DEFAULT_ROLE_TOOLS presets covered` : `no persona row for ${roleMissing.join(', ')}`,
-)
+// A preset that the profile GRANTS case tools to must have a persona to carry its playbook. The
+// question is asked of the deployed surface - the tool-families allow list, parsed once by
+// check-role-table.mjs - and not of the role map: `DEFAULT_ROLE_TOOLS` is keyed by role SPELLING,
+// and `critic` is a spelling that resolves to the tester seat, not a preset with a persona.
+try {
+  const caseSeated = [...profileCaseVerbs(profileText).keys()]
+    .filter((preset) => (DEFAULT_ROLE_TOOLS[preset] ?? []).length > 0)
+  const roleMissing = caseSeated.filter((preset) => !rows.has(preset))
+  claim(
+    'a persona for every preset with case tools',
+    caseSeated.length > 0 && roleMissing.length === 0,
+    caseSeated.length === 0
+      ? 'the tool-families row grants case tools to no preset, so this claim measured nothing'
+      : roleMissing.length === 0
+        ? `${caseSeated.length} presets with case tools have a persona row`
+        : `no persona row for ${roleMissing.join(', ')}`,
+  )
+} catch (error) {
+  claim('a persona for every preset with case tools', false, error instanceof Error ? error.message : String(error))
+}
 
 const policy = childPolicy(readFileSync(join(KIT, 'plugins', 'orchestrator', 'orchestrator.mjs'), 'utf8'))
 if (policy === null) {

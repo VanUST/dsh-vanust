@@ -1,0 +1,241 @@
+{
+  "panelSha": "4be55e0c6a8ca68b2892c6236d4f676ba34d9d757fcdfb4055b232757becb1fb",
+  "runs": [
+    {
+      "name": "basis: document and section are shown",
+      "pass": true,
+      "detail": "{\"document\":{\"value\":\"docs/OWNER-BRIEF.md\",\"inFold\":false},\"section\":{\"value\":\"## Подписи панели (8 декабря 2026)\",\"inFold\":false},\"by\":{\"value\":\"the owner\",\"inFold\":false},\"quote\":\"«Подписи на английском.»\"}"
+    },
+    {
+      "name": "Build comes from the run the row names, not the record newest entry",
+      "pass": true,
+      "detail": "{\"build\":{\"value\":\"tree, aaaaaaaaaaaa…\",\"inFold\":false},\"fingerprint\":{\"value\":\"7f5755815bcf…\",\"inFold\":false},\"foldedOpen\":[false,false,false,false,false,false]}"
+    },
+    {
+      "name": "fingerprint is shown as a fingerprint, not as the build",
+      "pass": true,
+      "detail": "{\"build\":\"tree, aaaaaaaaaaaa…\",\"fingerprint\":\"7f5755815bcf…\"}"
+    },
+    {
+      "name": "case limit comes from the case file",
+      "pass": true,
+      "detail": "{\"notCovered\":\"Подписи оболочки плана остаются русскими или смешанными при английской оболочке,\",\"trigger\":\"Открыть экран плана при готовой проекции state/views/plan.js\"}"
+    },
+    {
+      "name": "card is not clipped",
+      "pass": true,
+      "detail": "{\"cardScroll\":1197,\"cardClient\":1197,\"cardRight\":1423,\"mainRight\":1437,\"overflowsMain\":false}"
+    },
+    {
+      "name": "opening the card does not re-read the analysis record",
+      "pass": true,
+      "detail": "analysis reads before/after: 36/36; case reads: 1"
+    },
+    {
+      "name": "second open reads the case file no again",
+      "pass": true,
+      "detail": "case reads: 1 -> 1"
+    },
+    {
+      "name": "Plan: the card shows the basis",
+      "pass": true,
+      "detail": "Document | docs/OWNER-BRIEF.md | Section | Материал прогона и граница класса (8 декабря 2026) | Stated by | agent"
+    },
+    {
+      "name": "Plan: the card is not clipped",
+      "pass": true,
+      "detail": "{\"scroll\":604,\"client\":604,\"right\":1411,\"mainRight\":1423,\"overflows\":false}"
+    },
+    {
+      "name": "Plan: the limit block carries case data, not a read error",
+      "pass": true,
+      "detail": "What the case does not cover | Case | kartochka-trebovaniya-pokazyvaet-dokazatelstvo-iz-coverage-j | Trigger | Открытие карточки требования в панели при проекции coverage.json: строка со state stale и неизвестным отпечатком, строка uncovered с причиной, недоступная проекция, неполная проекция и проекция без строки требования. | Not covered | Карточка требования показывает только объект доказательства из анализа, поэтому устаревший кейс или неизвестная сборка выглядят как действующее доказательство, а нечитаемая проекция покрытия выглядит как «доказательств нет». | Oracle | docs/analysis/panel-owner-view.json R-1 (REQ-353), PV-AC-1..2 и docs/OWNER-BRIEF.md (sha256 39587a29f92e4c43d7b962fcafbc7c668ed1f0b90c270a5ea172500f47ddd45d): владелец видит, держится ли доказательство требования сейчас, и почему нет; нечитаемая или неполная проекция не выдаётся за доказательство."
+    },
+    {
+      "name": "unverified with an old accepted run shows the reason beside it",
+      "pass": true,
+      "detail": "Unverified although this run passed: the run does not cover PX-AC-2. It proves the criteria it measured; the rest wait for their own run."
+    },
+    {
+      "name": "the card still shows the old run and its state",
+      "pass": true,
+      "detail": "{\"lastRun\":{\"value\":\"mxelwu79-ywrw0-1\",\"inFold\":false},\"runState\":{\"value\":\"passing\",\"inFold\":false}}"
+    },
+    {
+      "name": "unreadable coverage: no \"does not cover\" reason",
+      "pass": true,
+      "detail": "null"
+    },
+    {
+      "name": "unreadable coverage: the card says only that it is not measured",
+      "pass": true,
+      "detail": "Not measured"
+    },
+    {
+      "name": "unreadable coverage: card is not clipped",
+      "pass": true,
+      "detail": "{\"scroll\":1197,\"client\":1197,\"right\":1423,\"mainRight\":1437,\"overflows\":false}"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "pageErrors": [],
+  "real": {
+    "readsBefore": {
+      "analysis": 36,
+      "case": 0
+    },
+    "readsAfter": {
+      "analysis": 36,
+      "case": 1
+    },
+    "openMs": 148,
+    "open": true,
+    "basis": {
+      "document": {
+        "value": "docs/OWNER-BRIEF.md",
+        "inFold": false
+      },
+      "section": {
+        "value": "## Подписи панели (8 декабря 2026)",
+        "inFold": false
+      },
+      "by": {
+        "value": "the owner",
+        "inFold": false
+      },
+      "quote": "«Подписи на английском.»"
+    },
+    "build": {
+      "value": "tree, aaaaaaaaaaaa…",
+      "inFold": false
+    },
+    "fingerprint": {
+      "value": "7f5755815bcf…",
+      "inFold": false
+    },
+    "lastRun": {
+      "value": "mxelwu79-ywrw0-1",
+      "inFold": false
+    },
+    "runState": {
+      "value": "passing",
+      "inFold": false
+    },
+    "caseLimit": {
+      "case": {
+        "value": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "inFold": false
+      },
+      "trigger": {
+        "value": "Открыть экран плана при готовой проекции state/views/plan.json, где метки групп и названия записи на русском, и сохранить из карточки правку текста, веса и критериев требования.",
+        "inFold": false
+      },
+      "notCovered": {
+        "value": "Подписи оболочки плана остаются русскими или смешанными при английской оболочке, текст записи переводится вместо того, чтобы остаться на своём языке, либо правка трёх полей требования уходит несколькими сохранениями или меняет чужую строку.",
+        "inFold": false
+      }
+    },
+    "staleReason": null,
+    "foldedOpen": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "clip": {
+      "cardScroll": 1197,
+      "cardClient": 1197,
+      "cardRight": 1423,
+      "mainRight": 1437,
+      "overflowsMain": false
+    }
+  },
+  "unverified": {
+    "readsBefore": {
+      "analysis": 36,
+      "case": 0
+    },
+    "readsAfter": {
+      "analysis": 36,
+      "case": 1
+    },
+    "openMs": 111,
+    "open": true,
+    "basis": {
+      "document": {
+        "value": "docs/OWNER-BRIEF.md",
+        "inFold": false
+      },
+      "section": {
+        "value": "## Подписи панели (8 декабря 2026)",
+        "inFold": false
+      },
+      "by": {
+        "value": "the owner",
+        "inFold": false
+      },
+      "quote": "«Подписи на английском.»"
+    },
+    "build": {
+      "value": "not recorded",
+      "inFold": false
+    },
+    "fingerprint": {
+      "value": "7f5755815bcf…",
+      "inFold": false
+    },
+    "lastRun": {
+      "value": "mxelwu79-ywrw0-1",
+      "inFold": false
+    },
+    "runState": {
+      "value": "passing",
+      "inFold": false
+    },
+    "caseLimit": {
+      "case": {
+        "value": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "inFold": false
+      },
+      "trigger": {
+        "value": "Открыть экран плана при готовой проекции state/views/plan.json, где метки групп и названия записи на русском, и сохранить из карточки правку текста, веса и критериев требования.",
+        "inFold": false
+      },
+      "notCovered": {
+        "value": "Подписи оболочки плана остаются русскими или смешанными при английской оболочке, текст записи переводится вместо того, чтобы остаться на своём языке, либо правка трёх полей требования уходит несколькими сохранениями или меняет чужую строку.",
+        "inFold": false
+      }
+    },
+    "staleReason": "Unverified although this run passed: the run does not cover PX-AC-2. It proves the criteria it measured; the rest wait for their own run.",
+    "foldedOpen": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "clip": {
+      "cardScroll": 1197,
+      "cardClient": 1197,
+      "cardRight": 1423,
+      "mainRight": 1437,
+      "overflowsMain": false
+    }
+  },
+  "coverageOff": {
+    "reason": null,
+    "measured": "Not measured",
+    "clip": {
+      "scroll": 1197,
+      "client": 1197,
+      "right": 1423,
+      "mainRight": 1437,
+      "overflows": false
+    }
+  }
+}

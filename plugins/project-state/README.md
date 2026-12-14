@@ -39,7 +39,7 @@ the register and the board cannot disagree about what one acceptance unit covers
 | `steps` / `stepsDone` | list / number | the plan and its progress; `stepsDone` is dropped when `steps` is cleared |
 | `role`, `preset`, `inline` | scalar / bool | the assignment: a specialist role or inline work, never both |
 | `owner` | `{kind, label, sessionId?}` | who took it; `sessionId` names the linked child |
-| `sessions` | list of `{sessionId, label, role, status}` | the child sessions that serve the task; the State panel opens one by this id. `status` is what was recorded at write time — LIVE running/idle is not stored here, because it belongs to the runtime (the panel and `task_list` read it from the session/agents service) |
+| `sessions` | list of `{sessionId, label, role, status, createdAt?}` | the child sessions that serve the task; `createdAt` is when the session itself was created, not when it was linked here; the State panel opens one by this id. `status` is what was recorded at write time — LIVE running/idle is not stored here, because it belongs to the runtime (the panel and `task_list` read it from the session/agents service) |
 | `resultSummary`, `resultEvidence`, `resultArtifacts` | string / lists | the accepted result |
 | `body` | text | the objective, exactly what the Tasks panel calls `objective` |
 

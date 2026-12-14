@@ -5,7 +5,9 @@ Behavior: the /analysis command creates and edits a requirement, removes it from
   initiative from a title and removes it with confirmation and a tombstone; a decision closes a
   requirement as deferred or rejected with the owner's reason written to the journal; an
   acceptance carries proofRuns through the same admission the tool uses, so a run the case
-  library does not accept is refused and nothing is written.
+  library does not accept is refused and nothing is written. (CT-WRITE) The agent's intake tool
+  drafts but is refused with human_origin_required on confirm and archive; those two are the
+  panel's acts.
 Fails when: the panel can only edit what already exists (no create, no remove, no initiative),
   a removal erases the requirement row or its trace, a decision or removal needs no confirmation
   or writes no journal entry, or an inadmissible run is accepted through the panel.
@@ -38,27 +40,40 @@ const REQUIREMENT = {
 function harness(cwd, { events = [], cases } = {}) {
   const commands = new Map()
   const registry = new Map()
+  const tools = new Map()
+  const handlers = []
   registry.set('ccProjectState', {
     open: () => ({ journal: async (event) => { events.push(event) } }),
     regenerateViews: async () => ({ ok: true }),
   })
   if (cases !== undefined) registry.set('cases', cases)
+  // The board's own close door: deleteRequirement closes the rows through it, never by editing files.
+  registry.set('taskboard', {
+    get: (cwd, id) => ({ id, revision: 1, status: 'active', chatId: 'owner-session' }),
+    update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2 } }),
+  })
   const ctx = {
     logger: { warn() {}, info() {} },
     provide(name, service) { registry.set(name, service); return service },
     effect(fn) { const out = fn(); return typeof out === 'function' ? out : () => {} },
     get(name) { return registry.get(name) },
     commands: { register(command) { commands.set(command.name, command); return () => {} } },
-    tools: { register() { return () => {} } },
-    on() {},
+    tools: { register(tool) { tools.set(tool.name, tool); return () => {} } },
+    on(event, handler) { if (event === 'agent/created') handlers.push(handler) },
   }
   apply(ctx)
+  // The root agent the plugin mounts its model tools for: the same shape mirror.test builds.
+  const root = {
+    session: { id: 'owner-session', header: { cwd, delegationDepth: 0 } },
+    ctx: { tools: { register(tool) { tools.set(tool.name, tool); return () => {} }, guard() {} }, systemPrompt: { section() {} } },
+  }
+  for (const handler of handlers) handler({ agent: root })
   const command = commands.get('analysis')
   const call = async (op) => {
     const out = await command.handler({ rawInput: JSON.stringify(op), agent: { id: 'owner-session', session: { header: { cwd } } } })
     return out.kind === 'success' ? { ok: true, value: JSON.parse(out.text) } : { ok: false, text: out.text }
   }
-  return { call, service: registry.get('analysis'), events }
+  return { call, service: registry.get('analysis'), events, tools, root }
 }
 
 async function workspace() {
@@ -115,12 +130,17 @@ test('the panel creates and edits a requirement and removes it from the plan, ke
   assert.equal(stillThere.requirements[0].archivedAt, undefined)
   const removed = await call({ op: 'requirement.remove', initiative: 'panel', requirementId: 'R-1', reason: 'the owner dropped it', confirm: true, expectedRev: stillThere.rev })
   assert.equal(removed.ok, true, JSON.stringify(removed))
+  // W8-T2: the panel verb is the owner's DELETE: the row and its trace leave the record, the
+  // board closes its own rows through its own writer, and a tombstone explains the removal.
   const after = await readRecord(cwd)
-  const row = after.requirements.find((entry) => entry.id === 'R-1')
-  assert.equal(row.archivedAt, removed.value.archivedAt)
-  assert.equal(row.archiveReason, 'the owner dropped it')
-  assert.equal(after.trace.find((entry) => entry.requirementId === 'R-1').tasks[0].taskId, 'TASK-1', 'the trace is kept')
-  assert.equal(service.activeRequirements(after).some((entry) => entry.id === 'R-1'), false, 'the requirement left the active plan')
+  assert.equal(after.requirements.some((entry) => entry.id === 'R-1'), false, 'the requirement is gone')
+  assert.equal(after.trace.some((entry) => entry.requirementId === 'R-1'), false, 'the trace row is gone')
+  assert.equal(removed.value.rev, after.rev, 'the answer names the new revision')
+  assert.deepEqual(removed.value.closedTasks, ['TASK-1'], 'the board closed the traced row first')
+  assert.equal(removed.value.tombstone, '.removed.jsonl')
+  const tombstone = await readFile(join(cwd, 'docs', 'analysis', '.removed.jsonl'), 'utf8')
+  assert.match(tombstone, /"requirementId":"R-1"/)
+  assert.match(tombstone, /"reason":"the owner dropped it"/)
   assert.equal(events.at(-1).code, 'requirement_removed')
   assert.equal(events.at(-1).reason, 'the owner dropped it')
   assert.equal(events.at(-1).by, 'human')
@@ -202,4 +222,23 @@ test('the panel accepts a measured run through proofRuns and refuses a run the l
   assert.equal(requirement.status, 'proven')
   const evidence = record.trace.find((row) => row.requirementId === 'R-1').tasks.find((task) => task.taskId === 'TASK-1').evidence
   assert.deepEqual(evidence.map((entry) => entry.caseId + '/' + entry.runId), ['CASE-1/RUN-1'])
+})
+
+test('the agent intake tool drafts but cannot confirm or archive', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'manual-control-'))
+  const { tools, root, service } = harness(cwd)
+  const seeded = service.upsert(cwd, { initiative: 'panel', by: 'human', human: HUMAN, patch: { title: 'Panel control', requirements: [REQUIREMENT] } })
+  assert.equal(seeded.ok, true, JSON.stringify(seeded))
+  const intake = tools.get('analysis_intake')
+  assert.ok(intake !== undefined, 'analysis_intake is not mounted for the root agent')
+  const exec = { agent: root }
+  const draft = await intake.execute({ initiative: 'panel', action: 'draft', id: 'R-2', text: 'The owner wants a second requirement.', quote: 'владелец просит второе требование', human: HUMAN }, exec)
+  assert.equal(draft.ok, true, JSON.stringify(draft))
+  // CT-WRITE: confirm and archive are the owner's acts; this tool is the agent door.
+  const confirm = await intake.execute({ initiative: 'panel', action: 'confirm', id: 'R-2', human: HUMAN }, exec)
+  assert.equal(confirm.ok, false, JSON.stringify(confirm))
+  assert.equal(confirm.code, 'human_origin_required')
+  const archive = await intake.execute({ initiative: 'panel', action: 'archive', human: HUMAN }, exec)
+  assert.equal(archive.ok, false, JSON.stringify(archive))
+  assert.equal(archive.code, 'human_origin_required')
 })

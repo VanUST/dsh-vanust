@@ -174,8 +174,25 @@ function humanFieldProblem(human, cwd) {
 
 import { checkRow as checkJournalRow } from './lib/journal.mjs'
 import { createStore, exportText, SNAPSHOT_EVERY } from './lib/store.mjs'
+import { createRequire } from 'node:module'
 import { homedir, hostname } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+export const { workingDir } = hostKit
 
 /** Ledger format version. A different version is refused, never reinterpreted. */
 const BOARD_VERSION = 1
@@ -215,12 +232,6 @@ export const name = 'taskboard'
 /** The tools and command registries are required. */
 export const inject = ['tools', 'commands']
 
-/** Resolve the session workspace, falling back to the process directory. */
-export function workingDir(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
-
 /** A fresh task id: sortable enough for a board, unique enough for one workspace. */
 function taskId() {
   return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
@@ -257,30 +268,37 @@ function statusOf(value, fallback = 'open') {
 /**
  * Why the case gate refused one acceptance case, in the words the closer reads.
  *
- * The case library returns stable codes; a close that printed `SELF_RUN` would send the reader to
- * another file to find out what happened. The raw code stays on the blocker for the tools.
+ * ONE OWNER FOR THE SENTENCE (W2-T5). The case library declares the wording for every refusal
+ * code in `REASONS` (plugins/test-cases/lib/acceptance.mjs); the board renders THAT sentence and
+ * keeps no second copy, so the same refusal reads the same wherever it appears. The library is
+ * loaded through the two layouts a plugin runs in - the installed profile
+ * (`@cc/dsh-test-cases`) and a checkout (`../test-cases`) - with `createRequire`, which returns
+ * the ESM namespace synchronously. A composition without the library still closes tasks: the
+ * generic sentence below is the only wording the board owns. The raw code stays on the blocker
+ * for the tools; no refusal condition changes here.
  */
-const CASE_GATE_REASON = {
-  CASE_MISSING: 'the task links to a case that is not in the library any more',
-  CASE_FOREIGN: 'it belongs to another task',
-  CASE_UNLINKED: 'it names no task of its own',
-  CASE_NOT_ACCEPTANCE: 'it is not an automated acceptance case',
-  DEGRADED: 'its test file is gone, so the case was degraded to documented-only',
-  RUN_ARTIFACT_MISSING: 'the run it was verified by left no artifact',
-  RUN_MISMATCH: 'the run artifact does not match the recorded run',
-  TEST_CHANGED: 'its test file changed after the verification',
-  STALE: 'it is stale: a surface file changed after the verification',
-  SELF_AUTHORED: 'the implementer authored it',
-  SELF_RUN: 'the implementer ran it',
-  NOT_MEASURED: 'confirmed manually, not measured by a run',
-  UNKNOWN_PRESET: 'its author or run is not a known preset',
-  IMPLEMENTER_UNKNOWN: 'the implementer preset is unknown, so independence cannot be shown',
-  LEGACY_NO_AUTHOR: 'it records no author',
-  LEGACY_NO_RUN_BY: 'it records no preset for the run that verified it',
-  SURFACE_FILES_MISSING: 'it names no surface files, so a changed surface cannot be noticed',
-  TEST_HASH_MISSING: 'it records no hash of its test file',
-  NOT_VERIFIED: 'its status is not verified',
-}
+const CASE_LIBRARY = createRequire(import.meta.url)
+const CASE_GATE_REASON = (() => {
+  const candidates = ['@cc/dsh-test-cases/lib/acceptance.mjs', '../test-cases/lib/acceptance.mjs']
+  // The library's export map publishes the package, not every file in it, so the installed
+  // profile is reached through the package manifest the map DOES publish.
+  try {
+    candidates.push(join(dirname(CASE_LIBRARY.resolve('@cc/dsh-test-cases/package.json')), 'lib', 'acceptance.mjs'))
+  } catch {
+    // The checkout has no installed package entry; the relative candidate covers it.
+  }
+  for (const specifier of candidates) {
+    try {
+      const loaded = CASE_LIBRARY(specifier)
+      if (loaded !== null && typeof loaded === 'object' && loaded.REASONS !== null && typeof loaded.REASONS === 'object') {
+        return loaded.REASONS
+      }
+    } catch {
+      // Try the next layout.
+    }
+  }
+  return {}
+})()
 
 /** One refusal line: which case, which fact. */
 function describeBlocker(entry) {
@@ -2392,6 +2410,21 @@ function createService(config, logger, hooks = {}) {
    * keeps the field absent rather than claiming either.
    */
   const liveSession = typeof hooks.liveSession === 'function' ? hooks.liveSession : () => undefined
+  /**
+   * WHEN THE SESSION ITSELF WAS CREATED, when the runtime still holds it. startedAt is when the
+   * session was LINKED to this task, and a role session is reused: its own start says how old
+   * the session is, the link says how long THIS run has been going (OV-4 follow-up,
+   * 2026-12-10). A session the runtime no longer holds answers nothing and the board keeps the
+   * value it captured when the link wrote the child row.
+   */
+  const sessionStartedAtOf = (childId) => {
+    try {
+      const value = typeof hooks.sessionStartedAt === 'function' ? hooks.sessionStartedAt(childId) : undefined
+      return typeof value === 'string' && value !== '' ? value : undefined
+    } catch {
+      return undefined
+    }
+  }
   const withLiveChildren = (task) => {
     // A CLOSED TASK CANNOT BE WORKING: its session may be running for a DIFFERENT task (a
     // role session is reused), so liveness is reported only on `active` rows. A review/done
@@ -2607,7 +2640,8 @@ function createService(config, logger, hooks = {}) {
      * The panel used to have no run to show: it drew the TASK's own updatedAt, which says when
      * the row last changed - the owner read it as "6 hours" of work that had just started. A
      * child's `startedAt` is written when the session LINKED to this task, so a reused role
-     * session carries the start of THIS run, not the age of the session.
+     * session carries the start of THIS run; `sessionStartedAt` carries when the session itself
+     * was created (OV-4 follow-up, 2026-12-10), because those are two different ages.
      *
      * `working` is a child the runtime reports running now; `waiting` is a child that ended on a
      * task in review, the owner's «ждёт приёмки». Only those two states are reported: a task
@@ -2622,12 +2656,25 @@ function createService(config, logger, hooks = {}) {
         for (const child of Array.isArray(live.children) ? live.children : []) {
           if (child === null || typeof child !== 'object' || typeof child.sessionId !== 'string' || child.sessionId === '') continue
           const startedAt = typeof child.startedAt === 'string' && child.startedAt !== '' ? child.startedAt : ''
+          // BOTH MARKS, AND THEY ARE DIFFERENT FACTS: startedAt is this run on the task (the
+          // link), sessionStartedAt is when the session was created. A reused role session
+          // makes the two diverge, and a row that showed only the first read as younger than
+          // the session the orchestrator reports on (OV-4 follow-up, 2026-12-10). The child row
+          // keeps the capture, so the mark survives the runtime dropping the session; the hook
+          // refreshes it for a row linked before the capture existed.
+          const sessionStartedAt = typeof child.sessionStartedAt === 'string' && child.sessionStartedAt !== ''
+            ? child.sessionStartedAt
+            : sessionStartedAtOf(child.sessionId)
+          const marks = {
+            ...(startedAt === '' ? {} : { startedAt }),
+            ...(sessionStartedAt === undefined ? {} : { sessionStartedAt }),
+          }
           if (child.running === true) {
-            runs[child.sessionId] = { state: 'working', task: task.id, ...(startedAt === '' ? {} : { startedAt }) }
+            runs[child.sessionId] = { state: 'working', task: task.id, ...marks }
             continue
           }
           const endedAt = typeof child.endedAt === 'string' && child.endedAt !== '' ? child.endedAt : ''
-          if (review && endedAt !== '') runs[child.sessionId] = { state: 'waiting', task: task.id, endedAt }
+          if (review && endedAt !== '') runs[child.sessionId] = { state: 'waiting', task: task.id, ...marks, endedAt }
         }
       }
       return { ok: true, runs }
@@ -3219,12 +3266,16 @@ function createService(config, logger, hooks = {}) {
         if (typeof task.preset !== 'string' && typeof agent?.preset === 'string' && agent.preset !== '') task.preset = agent.preset
         const children = Array.isArray(task.children) ? task.children : []
         const existing = children.find((child) => child.sessionId === childId)
-        if (existing === undefined) children.push({ sessionId: childId, label, role, status: 'active', startedAt: now(), endedAt: null })
+        // THE SESSION'S OWN START IS CAPTURED AT THE LINK, from the runtime header: after the
+        // process that held the session is gone the header is no longer reachable here, and the
+        // board would lose the only fact that tells a reused session from a fresh one.
+        const sessionStartedAt = sessionStartedAtOf(childId)
+        if (existing === undefined) children.push({ sessionId: childId, label, role, status: 'active', startedAt: now(), endedAt: null, ...(sessionStartedAt === undefined ? {} : { sessionStartedAt }) })
         // A LINK IS THE START OF A RUN, AND A ROLE SESSION IS REUSED. Keeping the first link's
         // `startedAt` on the second link made the row report the age of the session's FIRST run
         // (the owner read "6 hours" on work that had just begun); the run this row shows starts
         // now (OV-4, 2026-12-09).
-        else Object.assign(existing, { label, role, status: 'active', startedAt: now(), endedAt: null })
+        else Object.assign(existing, { label, role, status: 'active', startedAt: now(), endedAt: null, ...(sessionStartedAt === undefined ? {} : { sessionStartedAt }) })
         task.children = children
         task.owner = { kind: 'agent', label, sessionId: childId }
         if (!['done', 'cancelled', 'paused'].includes(displayStatus(task.status))) task.status = 'active'
@@ -3261,8 +3312,9 @@ function createService(config, logger, hooks = {}) {
           if (task === undefined) return { value: undefined }
           const children = Array.isArray(task.children) ? task.children : []
           const child = children.find((entry) => entry.sessionId === childId)
-          if (child === undefined) children.push({ sessionId: childId, label: task.owner?.label ?? 'child', role: task.owner?.label ?? 'child', status: 'sleeping', startedAt: now(), endedAt: now(), stopReason: info?.stopReason ?? null })
-          else Object.assign(child, { status: 'sleeping', endedAt: now(), stopReason: info?.stopReason ?? null })
+          const sessionStartedAt = sessionStartedAtOf(childId)
+          if (child === undefined) children.push({ sessionId: childId, label: task.owner?.label ?? 'child', role: task.owner?.label ?? 'child', status: 'sleeping', startedAt: now(), endedAt: now(), stopReason: info?.stopReason ?? null, ...(sessionStartedAt === undefined ? {} : { sessionStartedAt }) })
+          else Object.assign(child, { status: 'sleeping', endedAt: now(), stopReason: info?.stopReason ?? null, ...(child.sessionStartedAt === undefined && sessionStartedAt !== undefined ? { sessionStartedAt } : {}) })
           task.children = children
           const stillRunning = children.some((entry) => entry.status === 'active' || entry.status === 'paused')
           // A child settling is the runtime reporting work finished, not the human claiming
@@ -4109,6 +4161,16 @@ function createService(config, logger, hooks = {}) {
  * @param ctx - Cordis context.
  * @param config - Raw plugin config.
  */
+/**
+ * PURPOSE
+ *   Register the taskboard service and its tools; the board file is the one owner of task rows.
+ * INPUTS
+ *   ctx - Cordis context; config - file, linksFile, lockWaitMs.
+ * OUTPUTS
+ *   None; provides the taskboard service.
+ * KEYWORDS
+ *   taskboard, tasks, rows, service, registration
+ */
 export function apply(ctx, config = {}) {
   /**
    * The chat a session belongs to: walk `parentSession` up the live agent tree, so a
@@ -4482,6 +4544,18 @@ export function apply(ctx, config = {}) {
       try {
         const agent = ctx.get('agents')?.get(childId)
         return agent === undefined ? false : agent.status === 'running'
+      } catch {
+        return undefined
+      }
+    },
+    // WHEN THE SESSION WAS CREATED, from the runtime's own header (createdAt, epoch ms). A
+    // role session outlives one task, so this is not the run's start: the link-time startedAt
+    // is. A session the runtime no longer holds answers undefined and the board keeps what the
+    // link captured.
+    sessionStartedAt(childId) {
+      try {
+        const createdAt = ctx.get('agents')?.get(childId)?.session?.header?.createdAt
+        return Number.isSafeInteger(createdAt) && createdAt >= 0 ? new Date(createdAt).toISOString() : undefined
       } catch {
         return undefined
       }

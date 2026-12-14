@@ -1,31 +1,23 @@
 ---
 id: TASK-084
 kind: task
-title: "Role proof"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:40.034Z
-updatedAt: 2026-11-17T15:52:40.034Z
-acceptance:
-  - text: "READY replied"
-    done: false
-boardId: task-mwc0nsef-bmdxrm
+title: "Change order §4: a proven requirement is not deleted silently"
+status: done
+revision: 6
+createdAt: 2026-12-11T11:37:37.532Z
+updatedAt: 2026-12-11T11:42:51.535Z
+boardId: task-mxiwvsbz-1pijxl
+chore: true
+choreReason: "CHANGE ORDER 1 §4: the hard delete must align with removeInitiative, which refuses a record that carries evidence — the new requirement delete currently deletes a proven requirement's row and only reports its cases."
+nonScope: ["No change to the initiative delete", "No UI, no docs"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 7bed13e8-97d0-4e57-ac8d-aa54d0382b8d
-ownerRole: REVIEWER
-preset: reviewer
-resultEvidence: ["Child session 7bed13e8-97d0-4e57-ac8d-aa54d0382b8d closing message: READY", "task_get timeline event child_finished at 2026-11-11T11:09:12.510Z: 'Child settled (completed): READY'", "Child status: sleeping, stopReason: completed"]
-resultSummary: "REVIEWER child 7bed13e8-97d0-4e57-ac8d-aa54d0382b8d ran to completion and replied with the single word READY, matching the stated acceptance criterion. The child settled in ~3.1s (started 11:09:09.410Z, ended 11:09:12.510Z, stopReason completed)."
-role: REVIEWER
-sessions:
-  - sessionId: 7bed13e8-97d0-4e57-ac8d-aa54d0382b8d
-    label: REVIEWER
-    role: REVIEWER
-    status: sleeping
+  label: BACKEND
+preset: backend
+resultEvidence: ["probe on a copy of the live record through createService: R-AUTH and R-WRITE refused with requirement_has_evidence naming the requirement and pointing at initiative_has_evidence; the copy is byte-identical to the live record after both refusals", "R-CONTROL without evidence deletes: rev 23 → 24, its row and trace row gone, the tombstone written", "the initiative delete keeps its own refusal (initiative_has_evidence, currentRev 23); node --test plugins/analysis/test/*.test.mjs → 71 pass, exit 0", "one predicate carriesEvidence now serves both deletes (store.mjs:2977)"]
+resultSummary: "The requirement delete now honours the same evidence protection as the initiative delete through one shared predicate: a proven requirement is refused by name and kept, one without evidence still deletes with its tombstone, and nothing is written on a refusal."
+role: BACKEND
+scope: [plugins/analysis/store.mjs]
 ---
 
-Reply with the single word READY and nothing else. Do not use any tools.
-
-Migrated from .dsh/taskboard.json (task task-mwc0nsef-bmdxrm, revision 5).
+Align the requirement delete with the protection the initiative delete already has: a requirement whose trace carries evidence is refused by name and kept; a requirement without evidence deletes as today.

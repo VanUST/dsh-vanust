@@ -611,6 +611,17 @@ function casesByRequirement(cases) {
   return byReq
 }
 
+/**
+ * The run the case library recorded as accepted: its own `lastVerified`, and only when that run
+ * exited 0. The plan never re-derives a verdict from the runs list - the library already decided.
+ */
+function acceptedRunIdOf(entry) {
+  const last = entry?.lastVerified
+  if (last === null || typeof last !== 'object') return ''
+  if (typeof last.runId !== 'string' || last.runId === '') return ''
+  return last.exitCode === 0 ? last.runId : ''
+}
+
 /** When a case last changed: its record's `updatedAt`, else the clock of its last recorded run. */
 function caseWhen(entry) {
   if (typeof entry.updatedAt === 'string' && entry.updatedAt !== '') return entry.updatedAt
@@ -711,14 +722,26 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
       const verified = [...new Set(linked
         .filter((entry) => String(entry.status) === 'verified')
         .map((entry) => String(entry.id)))].sort()
-      const covered = new Set()
-      for (const entry of linked) {
+      // WHICH CASE AND RUN COVER EACH CRITERION. The plan screen draws a criterion beside the case
+      // that measured it, so the join is made here once: the first verified case in id order that
+      // declares the criterion, and the run that case's own record accepted. A verified case with
+      // no recorded run still covers the criterion - the library's verdict is `verified` - and the
+      // run stays empty rather than naming one the library never accepted. plan.md and plan.yaml
+      // never read these keys, so their bytes do not move.
+      const coveredBy = new Map()
+      for (const entry of [...linked].sort(byId)) {
         if (String(entry.status) !== 'verified') continue
-        for (const id of coveredIdsOf(entry)) covered.add(String(id))
+        const run = acceptedRunIdOf(entry)
+        for (const id of coveredIdsOf(entry)) {
+          const key = String(id)
+          if (!coveredBy.has(key)) coveredBy.set(key, { case: String(entry.id), run })
+        }
       }
-      return { failed, standing, verified, covered: [...covered].sort() }
+      return { failed, standing, verified, covered: [...coveredBy.keys()].sort(), coveredBy }
     }
-    const proof = new Map(requirements.map((requirement) => [requirement.id, proofOf(requirement)]))
+    // EVERY LIVE REQUIREMENT HAS PROOF, DRAFT OR NOT: the item join reports the criteria a draft
+    // already has measured, and the work groups read the same map.
+    const proof = new Map(allRequirements.map((requirement) => [requirement.id, proofOf(requirement)]))
     const lostProof = (requirement) => proof.get(requirement.id).failed
     // A REQUIREMENT IS CONFIRMED BY ITS STATUS AND BY ITS EVIDENCE. The analysis record keeps the
     // status it had; the plan stops counting the requirement as confirmed when the cases that prove
@@ -764,12 +787,18 @@ function planSections(initiatives, model = { tasks: [] }, cases = []) {
       .map((id) => taskOf(id))
     const openIds = new Set(openTasks.map((task) => task.id))
     const tasksByRequirement = new Map()
+    const tasksByRequirementAll = new Map()
     for (const [requirementId, ids] of tracedByRequirement) {
       // The trace id is a board id; the plan row and the panel name the journal id.
-      const open = [...new Set([...ids].map(taskOf).filter((task) => task !== undefined && openIds.has(task.id)).map((task) => task.id))].sort()
+      const resolved = [...new Set([...ids].map(taskOf).filter((task) => task !== undefined).map((task) => task.id))].sort()
+      const open = resolved.filter((id) => openIds.has(id))
       if (open.length > 0) tasksByRequirement.set(requirementId, open)
+      // A CLOSED TASK STILL EXECUTED THE REQUIREMENT: the item row names every traced task the
+      // board has, and only `workingTask` is narrowed to the open one. A trace link to a row the
+      // board no longer has is a stale link in the record, not work.
+      if (resolved.length > 0) tasksByRequirementAll.set(requirementId, resolved.map((id) => taskOf(id)))
     }
-    return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks, proof, tasksByRequirement }
+    return { record, requirements, drafts, archived, confirmed, remaining, returned, provenWithoutCapability, lostProof, openTasks, proof, tasksByRequirement, tasksByRequirementAll }
   })
   rows.sort((a, b) => planStageRank(a.record.status) - planStageRank(b.record.status) || byId(a.record, b.record))
   // The open-work section lists only work that is actionable NOW (an open task); a remaining
@@ -866,7 +895,11 @@ export function planGroupsOf(requirements = []) {
 function planCounts(requirements, confirmed, debtKnown) {
   const list = Array.isArray(requirements) ? requirements : []
   return {
+    // THE RECORD'S OWN HEADCOUNT, drafts included: a plan that says "0 requirements" while the
+    // record holds sixteen hides the work instead of reporting it. `drafts` says how many of
+    // those still wait for the owner's confirmation, and a draft is a flag, not a status.
     requirements: list.length,
+    drafts: list.filter((requirement) => requirement.draft === true).length,
     // `confirmed` keeps plan.md's meaning (proven, carries a capability, its proof still stands);
     // the status counters below count the statuses the analysis record stores.
     confirmed,
@@ -881,6 +914,66 @@ function planCounts(requirements, confirmed, debtKnown) {
 }
 
 /**
+ * ONE PLAN ROW, shared by the work groups and the item join: the fields a row draws, the REQ it is
+ * mirrored to, each criterion with the case and the accepted run that cover it, and the tasks the
+ * trace says execute it. Read from the row planSections already derived - nothing is re-derived
+ * from a task's status, and a criterion no case covers keeps an empty case and run.
+ *
+ * @param {object} row - one initiative as planSections returns it.
+ * @param {object} requirement - the analysis requirement this row draws.
+ * @param {{bridged: Map, openById: Map, debt: boolean|null}} join - the REQ bridge, the board rows
+ *   of this initiative's open tasks, and the debt answer for this requirement.
+ */
+function planRequirementRow(row, requirement, { bridged, openById, debt }) {
+  const proof = row.proof.get(requirement.id) ?? { failed: [], standing: false, verified: [], covered: [], coveredBy: new Map() }
+  const criteria = criteriaOfRaw(requirement)
+  const declared = new Set(criteria.map((criterion) => criterion.id))
+  const covered = proof.covered.filter((id) => declared.has(id))
+  const coveredSet = new Set(covered)
+  const working = (row.tasksByRequirement.get(requirement.id) ?? [])
+    .map((id) => openById.get(id))
+    .find((task) => task !== undefined)
+  return {
+    id: String(requirement.id),
+    // THE REQ THE PANEL LINKS TO: the mirror's id from the model, null when the record has none.
+    reqId: bridged.get(requirement.id) ?? null,
+    title: requirementTitleOf(requirement),
+    status: requirementStatusOf(requirement),
+    tier: requirementTierOf(requirement),
+    // THE RECORD'S INTAKE FLAG, NOT A STATUS: a draft waits for the owner's confirmation. The row
+    // says so instead of hiding the requirement, and the work groups still count only confirmed work.
+    draft: requirement.draft === true,
+    // null, not false, when the Analysis Record is not mounted: the plan does not know.
+    debt,
+    criteria: criteria.length,
+    covered: covered.length,
+    // THE TASK THAT WORKS IT NOW: the first traced task the journal still has open, by id.
+    workingTask: working === undefined ? null : { id: working.id, title: String(working.title ?? ''), status: String(working.status ?? 'unknown') },
+    // EVERY TRACED TASK THE BOARD HAS, open or closed, by id: the row says what executes it, not
+    // only what is running now.
+    tasks: (row.tasksByRequirementAll.get(requirement.id) ?? [])
+      .map((task) => ({ id: task.id, title: String(task.title ?? ''), status: String(task.status ?? 'unknown') })),
+    evidence: {
+      state: proof.standing ? 'standing' : (proof.failed.length > 0 ? 'failed' : 'none'),
+      verified: proof.verified,
+      failed: proof.failed,
+      coveredCriterionIds: covered,
+      // EACH CRITERION WITH WHAT MEASURED IT: the id and text the record declares, the verified case
+      // that covers it, and the run that case's record accepted. Empty case and run mean no case
+      // covers the criterion - the row says that instead of guessing at a run.
+      criteria: criteria.map((criterion) => ({
+        id: criterion.id,
+        text: criterion.text,
+        covered: coveredSet.has(criterion.id),
+        case: proof.coveredBy.get(criterion.id)?.case ?? '',
+        run: proof.coveredBy.get(criterion.id)?.run ?? '',
+      })),
+    },
+    ...(typeof requirement.expiresAt === 'string' && requirement.expiresAt !== '' ? { expiresAt: requirement.expiresAt } : {}),
+  }
+}
+
+/**
  * `plan.json`: the MACHINE plan the panel's Plan screen draws, built from the SAME planSections the
  * two human plans read, so the three projections cannot disagree about what the plan is.
  *
@@ -888,13 +981,15 @@ function planCounts(requirements, confirmed, debtKnown) {
  * requirements into rows and ran its own PLAN_GROUPS. One rule in two places meant two answers, and
  * the owner saw a requirement twice. The core owns the derivation; the panel reads this file.
  *
- * WHAT IT CARRIES. Per initiative, in plan.md's order: id, title, order, status, the record's human
- * layer when it has one, the counters and the action groups, each requirement with the fields a row
- * draws (id, the REQ it is mirrored to, title, status, weight, debt, criteria/covered counts, the
- * working task and the evidence state), and the traced open tasks. Beside them: the plan-wide
- * counters and the nearest deferral, the flat open-task list, the live decisions, and the drafts,
- * archived rows, lost proofs and proven-without-capability rows as SEPARATE lists - they are not in
- * any total.
+ * WHAT IT CARRIES. `items` is the spine: one entry per initiative (the fallback `source` while the
+ * ledger has no plan-item entity), each with EVERY live requirement of its record - a draft too -
+ * and, per requirement, its criteria with the covering case and the run the case library accepted,
+ * plus the tasks the trace names on the board. `initiatives` is the same record in plan.md's order
+ * with the counters and the six action groups; a requirement sits in exactly one group or, when it
+ * is a draft, in the `drafts` list, and it is never in both. Beside them: the plan-wide counters
+ * (the record's own headcount, drafts included) and the nearest deferral, the flat open-task list,
+ * the live decisions, and the archived rows, lost proofs and proven-without-capability rows as
+ * SEPARATE lists - they are not in any total.
  *
  * INCOMPLETENESS IS DATA, NOT AN EMPTY PLAN. `complete`/`inputs`/`problems` come from the caller
  * (core.mjs knows which input reads failed); a partial read says so instead of looking small.
@@ -903,58 +998,53 @@ export function planProjection(initiatives = [], model = { tasks: [] }, cases = 
   const { rows, provenWithoutCapability, withoutProof, reqIds } = planSections(initiatives, model, cases)
   const debtView = debtProjection(options.debt)
   const debtKeys = new Set((debtView?.items ?? []).map((item) => String(item.initiative) + '#' + String(item.requirementId)))
-  const initiativesOut = rows.map((row, order) => {
+  // ONE JOIN PER INITIATIVE, read three times below: the work groups, the item's requirements and
+  // the plan-wide headcount. The item join is made from `live`, which is every requirement the
+  // record keeps - the work rows plus the drafts it has not confirmed - so a plan whose whole
+  // record is still draft is not reported as an empty plan.
+  const joins = rows.map((row) => {
     const bridged = reqIds.get(row.record.id) ?? new Map()
     const openById = new Map(row.openTasks.map((task) => [task.id, task]))
-    const requirements = row.requirements.map((requirement) => {
-      const proof = row.proof.get(requirement.id) ?? { failed: [], standing: false, verified: [], covered: [] }
-      const criteria = criteriaOfRaw(requirement)
-      const declared = new Set(criteria.map((criterion) => criterion.id))
-      const covered = proof.covered.filter((id) => declared.has(id))
-      const working = (row.tasksByRequirement.get(requirement.id) ?? [])
-        .map((id) => openById.get(id))
-        .find((task) => task !== undefined)
-      return {
-        id: String(requirement.id),
-        // THE REQ THE PANEL LINKS TO: the mirror's id from the model, null when the record has none.
-        reqId: bridged.get(requirement.id) ?? null,
-        title: requirementTitleOf(requirement),
-        status: requirementStatusOf(requirement),
-        tier: requirementTierOf(requirement),
-        // null, not false, when the Analysis Record is not mounted: the plan does not know.
-        debt: debtView === undefined ? null : debtKeys.has(String(row.record.id) + '#' + String(requirement.id)),
-        criteria: criteria.length,
-        covered: covered.length,
-        // THE TASK THAT WORKS IT NOW: the first traced task the journal still has open, by id.
-        workingTask: working === undefined ? null : { id: working.id, title: String(working.title ?? ''), status: String(working.status ?? 'unknown') },
-        evidence: {
-          state: proof.standing ? 'standing' : (proof.failed.length > 0 ? 'failed' : 'none'),
-          verified: proof.verified,
-          failed: proof.failed,
-          coveredCriterionIds: covered,
-        },
-        ...(typeof requirement.expiresAt === 'string' && requirement.expiresAt !== '' ? { expiresAt: requirement.expiresAt } : {}),
-      }
+    const rowOf = (requirement) => planRequirementRow(row, requirement, {
+      bridged,
+      openById,
+      debt: debtView === undefined ? null : debtKeys.has(String(row.record.id) + '#' + String(requirement.id)),
     })
-    return {
-      id: String(row.record.id),
-      title: String(row.record.title ?? ''),
-      order,
-      status: String(row.record.status ?? 'unknown'),
-      ...(row.record.human === undefined ? {} : {
-        human: {
-          what: String(row.record.human.what ?? ''),
-          why: String(row.record.human.why ?? ''),
-          status: String(row.record.human.status ?? ''),
-          fromYou: String(row.record.human.fromYou ?? ''),
-        },
-      }),
-      counts: planCounts(requirements, row.confirmed.length, debtView !== undefined),
-      groups: planGroupsOf(requirements),
-      openTasks: row.openTasks.map((task) => ({ id: task.id, title: String(task.title ?? ''), status: String(task.status ?? 'unknown') })),
-    }
+    const live = [...row.requirements, ...row.drafts.filter((requirement) => requirement.archivedAt === undefined)].sort(byId)
+    return { row, live, requirements: row.requirements.map(rowOf), liveRows: live.map(rowOf) }
   })
-  const requirements = initiativesOut.flatMap((initiative) => initiative.groups.flatMap((group) => group.requirements))
+  const humanOf = (record) => (record.human === undefined ? {} : {
+    human: {
+      what: String(record.human.what ?? ''),
+      why: String(record.human.why ?? ''),
+      status: String(record.human.status ?? ''),
+      fromYou: String(record.human.fromYou ?? ''),
+    },
+  })
+  const initiativesOut = joins.map(({ row, liveRows, requirements }, order) => ({
+    id: String(row.record.id),
+    title: String(row.record.title ?? ''),
+    order,
+    status: String(row.record.status ?? 'unknown'),
+    ...humanOf(row.record),
+    counts: planCounts(liveRows, row.confirmed.length, debtView !== undefined),
+    groups: planGroupsOf(requirements),
+    openTasks: row.openTasks.map((task) => ({ id: task.id, title: String(task.title ?? ''), status: String(task.status ?? 'unknown') })),
+  }))
+  // THE ITEM JOIN, AND ITS FALLBACK. A plan item is a ledger entity the owner writes; the ledger
+  // has none yet, so each initiative stands in for one and says so in `source`. The item carries
+  // every live requirement of its record with the criteria, the covering case and run, and the
+  // tasks the trace names - the spine the plan screen draws. When the owner writes items, this is
+  // the list they replace, not the human plan.
+  const items = joins.map(({ row, liveRows }, order) => ({
+    id: String(row.record.id),
+    title: String(row.record.title ?? ''),
+    order,
+    status: String(row.record.status ?? 'unknown'),
+    source: 'initiative',
+    counts: planCounts(liveRows, row.confirmed.length, debtView !== undefined),
+    requirements: liveRows,
+  }))
   // THE NEAREST DEFERRAL, not a computed age: the earliest stored deadline, no wall clock, so
   // unchanged state still renders identical bytes. Overdue is the reader's comparison with today.
   const deferrals = initiativesOut
@@ -977,10 +1067,13 @@ export function planProjection(initiatives = [], model = { tasks: [] }, cases = 
     },
     problems: (Array.isArray(options.problems) ? options.problems : []).map((problem) => String(problem)).sort(),
     counts: {
-      ...planCounts(requirements, rows.reduce((total, row) => total + row.confirmed.length, 0), debtView !== undefined),
+      // THE HEADCOUNT IS THE RECORD'S, not the rows the work groups happen to hold: every live
+      // requirement of every initiative, drafts included, so the number agrees with the record.
+      ...planCounts(joins.flatMap(({ liveRows }) => liveRows), rows.reduce((total, row) => total + row.confirmed.length, 0), debtView !== undefined),
       nearestDeferral: deferrals[0] ?? null,
     },
     initiatives: initiativesOut,
+    items,
     openTasks: initiativesOut.flatMap((initiative) => initiative.openTasks.map((task) => ({ initiative: initiative.id, ...task }))),
     decisions: planDecisions(model).map((decision) => ({ id: decision.id, title: decision.title, status: decision.status, initiative: decision.initiative })),
     drafts: rows.flatMap((row) => row.drafts.map((requirement) => ({ initiative: String(row.record.id), id: String(requirement.id), text: String(requirement.text ?? '') }))),

@@ -7,7 +7,9 @@ tree disagrees, the tree wins and this page is the bug.
 
 Дата проверки: 2026-12-08
 
-Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `rules/DEPLOYMENT.md`
+Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `PLAN.md` (the plan
+of record: every item's status, the artifact that proves it, and the order of the remaining work),
+`rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
 `docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
 `docs/TERMINOLOGY.md` (the words a report must use). `docs/` holds this GUIDE, ARCHITECTURE and
@@ -93,7 +95,7 @@ session and frozen for a turn — a prompt change needs a new session or a resta
 ### 2.2 Commands you will actually use
 
 ```bash
-make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity
+make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity, drift (a running build behind the installation fails)
 make test                    # every plugin test, acceptance file and proof script (stops at the first failure)
 make test ONLY=taskboard     # one plugin's tests
 make cases                   # run the case library (TAG=..., ARGS=...)
@@ -154,8 +156,8 @@ they disagree.
 and session reviews are not live documents: their evidence lives in the case library
 (`docs/cases/`), the analysis records (`docs/analysis/`), `reports/` (gitignored) and git history.
 A page whose truth expires in a week does not belong in `docs/`. A plan the owner keeps as the
-programme's source — `PLAN.md` — is a registered domain document, not a runtime record; the
-current state of the work lives in `state/views/`, not in the page.
+programme's source — `PLAN.md` — is the plan of record at the repository root, not a registered
+document and not a runtime record; the current state of the work lives in `state/views/`, not in the page.
 
 ### 2.4 Плагин состояния
 
@@ -182,13 +184,15 @@ The tool list is per preset (§4); the families are:
 - **Taskboard**: `task_create`/`task_update`/`task_get`/`task_list`/`task_note`/`task_link`/
   `task_close`/`task_cancel`/`task_pause`/`task_resume`/`task_stop`, and `task_batch` for a set of
   operations in one step — the ledger of work in flight (§6).
-- **Analysis** (root only): `analysis_read`/`analysis_upsert`/`analysis_check`/`analysis_impact` —
-  the design record and its gates (§7.1).
+- **Analysis** (per preset): `analysis_read`/`analysis_upsert`/`analysis_check`/`analysis_impact` —
+  the design record and its gates (§7.1). The preset decides, not the depth: the architect owns
+  `analysis_upsert`, so a delegated architect child writes the record; the root checks and reads.
 - **Test cases** (per role): `case_record`/`case_update`/`case_run`/`case_suite`/`case_gate`/
   `case_list`/`case_get`/`case_verify`/`case_supersede`/`case_deprecate`/`case_drift` (§7.2).
 - **Delegation** (root only): `delegate_task`, `delegate_review`, `subagent`, `send_message`,
   `list_agents`, `wait_agent`.
-- **Design map** (orchestrator and architect): `map_list`/`map_read`/`map_lint`/`map_edit`/`map_render`.
+- **Design map** (owner draws; agents read): `map_list`/`map_read`/`map_lint` for the root and
+  the architect; no preset has `map_edit`/`map_render`, and a needed change is reported to the owner.
 - **Hindsight memory**: `hindsight_search_pages`/`hindsight_read_page`/`hindsight_reflect`
   (recall) and `hindsight_ingest_document`/`hindsight_capture_initiative` (write). Memory is a past
   record, not a live reading — check a claim against the code before relying on it.
@@ -207,12 +211,12 @@ refused with the sizes it would have cost.
 ## 4. Roles and presets
 
 A **preset** is a tool list plus a persona; a **role** is a name the orchestrator resolves to a
-preset (`ROLE_PRESETS`). Twelve declarations exist: `orchestrator` plus eleven working roles.
+preset (`ROLE_PRESETS`). Eleven declarations exist: `orchestrator` plus ten working roles.
 
 | preset | role names | what it is for | shell | notable tools |
 |---|---|---|---|---|
-| `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map, cases (intake) |
-| `architect` | ARCHITECT, SYSTEM-DESIGNER | one design decision on the expensive route (`gpt-6.2-sol`) | no | read/grep, web, design map, delegation (as root) |
+| `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map (read), cases (intake) |
+| `architect` | ARCHITECT, SYSTEM-DESIGNER | one design decision on the expensive route (`gpt-6.2-sol`) | no | read/grep, web, design map (read), delegation (as root) |
 | `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present, PTC |
 | `presenter` | PRESENTER, SLIDES | decks, boards, diagrams for a non-specialist | yes | presentation, dashboard, diagram, Playwright, PTC |
 | `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner, PTC |
@@ -220,14 +224,13 @@ preset (`ROLE_PRESETS`). Twelve declarations exist: `orchestrator` plus eleven w
 | `research` | RESEARCH | finds what exists outside the repo, cites it | no | papers, web, write |
 | `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
 | `reviewer` | REVIEWER | judges a diff, runs it | yes | case gate, no write/edit tools |
-| `critic` | CRITIC | attacks a running behaviour on a disposable copy | yes | no browser, no fix |
-| `tester` | TESTER, QA | authors and measures the acceptance case | yes | full case surface, scoped write; the Playwright MCP browser for reconnaissance, and the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) as the acceptance evidence |
-| `docs` | DOCS | keeps documentation true | yes | write/edit, web, cases |
+| `tester` | TESTER, QA, CRITIC | the one acceptance seat: authors and measures the acceptance case, and attacks a running behaviour on a disposable copy | yes | full case surface, scoped write, `present` for the artefact it measured; the Playwright MCP browser for reconnaissance, and the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) as the acceptance evidence |
+| `docs` | DOCS | keeps documentation true | yes | write/edit, web, case library (read only) |
 
 Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
 ONE live child session, so close a task (or attach with `taskId`) before the next brief; a role
 outside the table needs an explicit `preset`; `AUDIT` is refused as a name (choose REVIEWER or
-CRITIC). Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
+TESTER). Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
 cannot use a family it was not granted — the brief cannot talk around it.
 
 ## 5. Deployment principles
@@ -460,8 +463,8 @@ the next one — they are the reason §8 points at the rules instead of restatin
 3. **The case could not close its own verifying task.** `case_gate` reads the implementer preset
    from the case's linked task row; when TESTER authors AND runs the case, its own row is refused
    `SELF_AUTHORED`/`SELF_RUN`. Rule: link the case to the task that implemented the change (the
-   `case_update` surface has no `linkedTaskId` today — propose it in §10 or close the verification
-   row through the owner).
+   `case_update` surface carries `linkedTaskId` since 2026-11-27, and the gate now reads that link
+   from the case records themselves — see §"A case can be linked after recording").
 4. **A red measured on the current tree is not a red.** Acceptance evidence needs the wrong
    product: a copy of the previous version (`git archive HEAD` into `/tmp`, byte-verified), the same
    driver, exit 1. Rule: `case_run --red` against that copy with a negative control; never a flag

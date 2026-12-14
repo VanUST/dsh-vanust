@@ -1,34 +1,23 @@
 ---
 id: TASK-040
 kind: task
-title: "Live system-design map both the agent and the human edit"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.441Z
-updatedAt: 2026-11-17T15:52:39.441Z
-acceptance:
-  - text: "The agent can create and update the map through a tool; the human can move/rename/add nodes in the browser and the change is written back to the project-root file"
-    done: false
-  - text: "Round-trip proven in a real browser (Playwright) and by reading the file after the edit"
-    done: false
-  - text: "The map renders legibly at a normal laptop viewport; a stale map is detectable (timestamp/version) so the orchestrator knows it must refresh it"
-    done: false
-boardId: task-mwan6nnm-gskkd2
-nonScope: ["the existing diagrams plugin's render contract unless reuse is chosen and then it is an extension", "the git history of the map via a second store"]
+title: "E-W3c: pack and install the cheap-fact analysis build"
+status: done
+revision: 6
+createdAt: 2026-12-11T09:01:20.828Z
+updatedAt: 2026-12-11T09:06:26.958Z
+boardId: task-mxiray1r-x7hn0s
+chore: true
+choreReason: "The installed analysis plugin 0.1.52 predates analysis_meta, analysis_debt and the imported mask, so the allow rows the profile now names point at tools the installed build does not register."
+nonScope: ["No other plugin, no profile edit beyond applying the existing source file", "No restart, no session data"]
 owner:
   kind: agent
-  label: BACKEND
-  sessionId: 107c5201-38c5-4577-8555-f359da86ffc7
-ownerRole: BACKEND
-role: BACKEND
-scope: ["new plugin under plugins/ (host tool + optional client panel)", "the map file format and its location in the project root", profile/cordis.patch.yml, docs]
-sessions:
-  - sessionId: 107c5201-38c5-4577-8555-f359da86ffc7
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+  label: DEVOPS
+preset: devops
+resultEvidence: ["node scripts/pack-plugin.mjs --dir plugins/analysis → 0.1.52 → 0.1.53, tarball sha256 1faff362…, exit 0", "installed 0.1.53: analysis_meta 1 hit, analysis_debt 1 hit, AGENT_WRITABLE 4 hits; sha256 analysis.mjs 22e970fa… and store.mjs 30ea5646… equal the archive bytes; node --check exit 0", "kit-update --apply --no-tools --keep-model-config → exit 0; kit-update --check --json → drift null, plan []", "dsh --profile web --dump-config → exit 0, families 1, analysis_meta 1, analysis_debt 1, analysis_schema 1; installed profile sha256 73b482fa… equals the source"]
+resultSummary: "@cc/dsh-analysis 0.1.53 is packed and installed: the installed build registers analysis_meta and analysis_debt, carries the imported mask, byte-identical to the archive; the profile is applied and kit-update reports no drift and an empty plan."
+role: DEVOPS
+scope: [plugins/cc-dsh-analysis-0.1.53.tgz]
 ---
 
-A persistent map in the project root that shows the current architecture/algorithm, readable and editable by the agent (JSON/graph through a tool) and by the human visually, and that the orchestrator updates whenever the design changes. Decided against a dead-end tech first: the research child evaluates Excalidraw/tldraw/JSON+SVG and the recommendation is justified by how edits are persisted through the harness.
-
-Migrated from .dsh/taskboard.json (task task-mwan6nnm-gskkd2, revision 15).
+Ship the cheap-fact build: bump and pack @cc/dsh-analysis to 0.1.53, install and apply the profile, and prove from outside that the installed plugin registers analysis_meta and analysis_debt and that kit-update reports no drift. The server is not restarted.

@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-proof-guard",
-  "version": "0.1.12",
+  "version": "0.1.14",
   "description": "Denies a write or edit to a test file unless the content (or the existing file) states a PROOF header naming the production behavior and the failure it prevents; the no-autotest ruling as mechanical friction, with a warn mode for a trial week. No tool, prompt section or session event.",
   "type": "module",
   "main": "proof-guard.mjs",
@@ -14,6 +14,7 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.2"
+    "@deepseek-ai/cordis": "^4.0.2",
+    "@cc/dsh-host-kit": "^0.1.2"
   }
 }

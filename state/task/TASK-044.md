@@ -1,32 +1,23 @@
 ---
 id: TASK-044
 kind: task
-title: "Probe: BACKEND role tool surface"
+title: "E-W5a: close a measured row without proving its requirement"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.490Z
-updatedAt: 2026-11-17T15:52:39.490Z
-acceptance:
-  - text: "The report contains the exact bash path and pwd output, and a list of tool names that includes bash and read and excludes papers_*"
-    done: false
-  - text: "Nothing in the repository was modified"
-    done: false
-boardId: task-mwaoajoi-gt9x21
-nonScope: ["no file writes, no installs, no commits"]
+revision: 6
+createdAt: 2026-12-11T09:07:35.487Z
+updatedAt: 2026-12-11T09:11:56.303Z
+boardId: task-mxiriywz-nl7k00
+chore: true
+choreReason: "OWNER-ADDENDUM E-W5/E-D4: the close-guard refuses the last open task of an unproven requirement, so a measured, tested row cannot be accepted; the guard must keep the requirement unproven instead of blocking the close."
+nonScope: ["No taskboard edit", "No change to how a requirement becomes proven", "No docs, no repack in this row"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 41827c60-5abd-4fba-8fab-6e7db3a9a1ae
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["copy of the live record, guard via apply(): a foreign case is refused naming the requirement's current criteria (AC-1..AC-3); a run covering the requirement's own criterion passes the guard; a close with no run keeps the original refusal naming the task", "after the probe the record is unchanged: rev 23, R-SEAT unverified, debt 0", "node --test plugins/analysis/test/*.test.mjs → 71 pass, 0 fail, EXIT 0"]
+resultSummary: "The deadlock is gone without weakening evidence: a traced row closes on a measured run while its requirement stays unverified and the debt count unchanged; a row without a run, or with a run whose case names no current criterion, is still refused and the refusal names the criterion."
 role: BACKEND
-scope: ["read-only shell commands in /home/iustimov/dsh-kit"]
-sessions:
-  - sessionId: 41827c60-5abd-4fba-8fab-6e7db3a9a1ae
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/analysis/analysis.mjs]
 ---
 
-Report the exact tool surface of your session. Run `which bash; echo exit=$?` and `pwd`, then list the exact names of every tool you can call (from your tool definitions, not from memory of a typical coding agent). Explicitly state whether `papers_search` is among them.
-
-Migrated from .dsh/taskboard.json (task task-mwaoajoi-gt9x21, revision 6).
+Remove the deadlock without weakening evidence: a traced row closes on its own criteria and a measured run even while its requirement stays unverified, and the record keeps showing that requirement as unproven with its debt; a row that owes a case still cannot close without one, and the refusal names the criterion. Prove both directions on a copy of the live record.

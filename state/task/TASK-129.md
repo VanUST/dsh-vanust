@@ -1,36 +1,29 @@
 ---
 id: TASK-129
 kind: task
-title: "Review Analysis Record schema fix"
+title: "Fix task_wait: wake on any board change, not only the named task (R-WAIT)"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.679Z
-updatedAt: 2026-11-17T15:52:40.679Z
+revision: 3
+createdAt: 2026-12-14T09:11:11.463Z
+updatedAt: 2026-12-14T09:17:18.112Z
 acceptance:
-  - text: "Каждый finding имеет severity, path:line и current reproduction с command/output/exit code"
+  - text: "`task_wait` returns when ANY task on this chat's board changes state, not only the named one, and names which task changed and how"
     done: false
-  - text: "Проверить, что ambiguous-read/write-asymmetry не позволяет молча переписать или gate-пропустить невалидную ownership"
+  - text: "a named task that finished still returns its result with evidence as before"
     done: false
-  - text: "Проверить, что aggregate structural errors не прячут semantic readiness errors и что это явно различается"
+  - text: "the wait still gives up at the timeout with the current state and does not stop the child"
     done: false
-  - text: "Ясно указать подтверждённые команды, source/tarball match, owner cases и неизменность :3080"
+  - text: "a test or driver demonstrates a neighbour task finishing while the wait is on another task, with the exit codes"
     done: false
-  - text: "Вердикт и минимальный blocker list; отдельно accepted residual/follow-up"
-    done: false
-boardId: task-mwj2n73a-tmqoef
-nonScope: ["Read-only: не менять source, cases, analysis record, taskboard или profile", "Не запускать/перезапускать :3080 и не создавать второй сервер", "Не делать commit/push и не расширять scope новыми фичами"]
+boardId: task-mxn1z5ec-fdp79v
+nonScope: ["no change to delegation, the board schema or the task lifecycle", "no edit to the taskboard plugin — the wait reads the board, it does not own it", "no commit, no server restart"]
 owner:
   kind: agent
-  label: REVIEWER
-  sessionId: 40bf4624-01ff-449c-aa7c-9eaa90b14945
-ownerRole: REVIEWER
-preset: reviewer
-resultEvidence: ["node /tmp/schema-loss-probe.mjs: over-limit успешная запись + lone surrogate; duplicate открывается следующим вызовом", "node /tmp/schema-ownership-probe.mjs: ambiguous ownership gate ok:true и linkTask rev2; реальная analysis-record-schema-integrity читается с warning и gate ok", "node /tmp/schema-aggregate-probe.mjs: structural refusal не содержит semantic findings при missing acceptance/business outcome", "107/107, make verify 17/17+docs и legacy proofs exit 0; tarballs/source match; :3080 не перезапускался"]
-resultSummary: "REVIEWER CHANGES_REQUIRED: подтверждены silent truncation/Unicode damage, aggregate duplicate gaps, ambiguous ownership gate/linkTask и structural-only aggregate без semantic findings. Strict/CAS/ownership conflict/stateful gates и packaging в остальном подтверждены."
-role: REVIEWER
-scope: ["Прочитать git status/diff, plugins/analysis store/analysis/README, proof и три новых owner cases", "Запустить 107-check proof, make verify и legacy proofs; проверить red/mutation logs и source/tarball hashes", "Проверить strict known keys/types/enums/required content, aggregate independence, atomicity/CAS, ownership migration/conflicts, readiness/completion, designRef.at", "Проверить прежние stateful gates: role/preset, fresh/explicit legacy, impact, trace unlink, malformed, hand edit, link CAS, non-last/last/batch/goal"]
+  label: BACKEND
+preset: backend
+reqIds: [R-WAIT]
+role: BACKEND
+scope: [plugins/orchestrator/orchestrator.mjs, plugins/orchestrator/lib/, plugins/orchestrator/test/]
 ---
 
-Независимо проверить незакоммиченный @cc/dsh-analysis 0.1.7 diff на соответствие analysis-record-schema-integrity. Дать APPROVE/CHANGES_REQUIRED по фактическим запускам и коду, особенно проверяя, что strict/aggregate/ownership changes не нарушают прежние stateful guarantees. Не исправлять код.
-
-Migrated from .dsh/taskboard.json (task task-mwj2n73a-tmqoef, revision 7).
+Fix the bug the owner reported in `task_wait`: the wait is bound to ONE task row, so a neighbouring task that finishes while the wait runs is not seen. Make the wait wake on a change of ANY task on this chat's board (a status transition or a result appearing), keep the existing behaviour for the named task, and report in the answer which task changed and how. Prove it by a test or a driver: start a wait on a slow task, finish a neighbour, show the wait returns that neighbour's change; then show a timeout still returns the current state.

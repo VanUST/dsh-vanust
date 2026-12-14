@@ -1,18 +1,23 @@
 ---
 id: TASK-073
 kind: task
-title: "Move Rules and Design map into the chat header"
+title: "Repack and install the delete-chain plugins"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.857Z
-updatedAt: 2026-11-17T15:52:39.857Z
-boardId: task-mwbvkc9u-28l1pi
-inline: true
-resultEvidence: ["design-map 0.1.12 / project-rules 0.1.9 packed; profile installed; the human confirmed the header chips work after restart", "make verify 17/17 + documentation ok (tarball:matches-source, tarball:version-bumped)", "commits d243d1e plus 221f07b/4a481d7 pushed to origin/main"]
-resultSummary: "Rules and Design map moved from the sidebar Global panels into the conversation header actions slot, rendered as labelled chips next to the Tasks counter (orders 20/30 vs Taskboard's 10); both panels and their open path unchanged. design-map 0.1.12 and project-rules 0.1.9 packed and installed into the profile; the boot hook converges them on the next launch. Verified: gates green, committed and pushed d243d1e; the human confirmed the header chips work."
-scope: [plugins/design-map/client.js, plugins/project-rules/client.js, "package versions + tarballs"]
+revision: 6
+createdAt: 2026-12-11T10:41:29.641Z
+updatedAt: 2026-12-11T10:56:07.278Z
+boardId: task-mxiuvp3o-vktaxp
+chore: true
+choreReason: "Analysis, test-cases and orchestrator sources changed since the last pack, so check-portability reports the archives behind their sources and the installed profile runs older bytes."
+nonScope: ["No source edits, no docs, no restart"]
+owner:
+  kind: agent
+  label: DEVOPS
+preset: devops
+resultEvidence: ["pack-plugin → orchestrator 0.1.126, test-cases 0.1.68, analysis 0.1.57; installed bytes equal the archives", "kit-update --apply → exit 0, wall 8.87 s; plugins.installed names exactly those three; the log shows files.manifest-kept and the profile dependency count 34 before and after", "check-portability → 24/24 PASS, exit 0; kit-update --check --json → drift null, plan [], exit 0"]
+resultSummary: "The three plugins whose sources moved are packed and installed: analysis 0.1.57, orchestrator 0.1.126, test-cases 0.1.68, with a narrow 8.87 s install, the profile's 34 dependencies intact, portability at 24/24 and no drift."
+role: DEVOPS
+scope: [plugins/cc-dsh-analysis-0.1.56.tgz]
 ---
 
-Move the Design map and Rules triggers from the sidebar's global panels into the chat header actions slot, next to the existing Tasks chip, and remove their sidebar entries; keep the panels and their open behaviour unchanged.
-
-Migrated from .dsh/taskboard.json (task task-mwbvkc9u-28l1pi, revision 3).
+Repack and install the plugins whose sources moved, then prove the tree is consistent: portability green, no drift, and an install that touched only the drifted packages.

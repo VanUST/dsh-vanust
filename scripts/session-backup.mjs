@@ -54,12 +54,15 @@
  *   - A missing live log is a report, not an error by default: the launcher keeps booting.
  */
 import {
+  closeSync,
   copyFileSync,
   existsSync,
   linkSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -185,14 +188,54 @@ function snapshots(root) {
 
 const sameFile = (a, b) => a.size === b.size && Math.round(a.mtimeMs) === Math.round(b.mtimeMs)
 
-/** Copy one log, hard-linking a byte-identical copy from the previous snapshot when possible. */
-function materialize(sourceRoot, targetRoot, file, previous) {
+/**
+ * The last few kilobytes of a file, read directly at the offset.
+ *
+ * A snapshot may SHARE a log instead of copying it only when the two hold the same bytes. Size
+ * and mtime say "unchanged" for everything the harness appends to, but a rewrite can preserve
+ * both (an in-place equal-length edit, `cp -p`, `rsync -t`), and a shared inode would then leave
+ * the snapshot with the OLD bytes — the one failure a backup must not have. The tail is the
+ * cheap discriminator: a session log's last record is what an edit touches.
+ */
+function tailOf(path, length = 4096) {
+  const descriptor = openSync(path, 'r')
+  try {
+    const { size } = statSync(path)
+    const start = Math.max(0, size - length)
+    const buffer = Buffer.alloc(size - start)
+    readSync(descriptor, buffer, 0, buffer.length, start)
+    return buffer
+  } finally {
+    closeSync(descriptor)
+  }
+}
+
+/** True when the two files end with the same bytes; sizes are already known to match. */
+function sameTail(left, right) {
+  try {
+    return tailOf(left).equals(tailOf(right))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Copy one log, hard-linking a byte-identical copy from the previous snapshot when possible.
+ *
+ * The "did it change" test compares the LIVE log with the size and mtime the previous
+ * snapshot RECORDED for it (`recorded`), never with the snapshot copy's own stat: a copy
+ * carries the copy's mtime, so asking the copy would say "changed" for every log on every
+ * run and re-copy the whole store. Measured on a 2.6 GB store: the launcher's pre-boot
+ * snapshot took minutes and the vault grew by 2.4 GB per snapshot; with the record it
+ * copies only the logs a session actually touched.
+ */
+function materialize(sourceRoot, targetRoot, file, previous, recorded) {
   const target = join(targetRoot, file.path)
   mkdirSync(dirname(target), { recursive: true })
   const source = join(sourceRoot, file.path)
-  if (previous !== undefined) {
+  if (previous !== undefined && recorded !== undefined && sameFile(recorded, file)) {
     const twin = join(previous.dir, file.path)
-    if (existsSync(twin) && sameFile(statSync(twin), file)) {
+    if (existsSync(twin) && sameTail(twin, source)) {
       try {
         linkSync(twin, target)
         return
@@ -208,8 +251,12 @@ function snapshot(home, root, keep, quiet) {
   const files = liveFiles(home)
   const known = snapshots(root)
   const newest = known.length > 0 ? known[known.length - 1] : undefined
+  // The newest snapshot's file list records the live size and mtime each log had when it was
+  // taken. That record is the only honest answer to "has this log changed since", and it is
+  // what lets an unchanged log be shared instead of copied. Cached once: every log is looked
+  // up in it below.
+  const before = new Map((newest?.files ?? []).map((f) => [f.path, f]))
   if (newest !== undefined) {
-    const before = new Map(newest.files.map((f) => [f.path, f]))
     if (before.size === files.length && files.every((f) => before.has(f.path) && sameFile(before.get(f.path), f))) {
       if (!quiet) process.stdout.write(`session-backup: store unchanged since ${newest.stamp}; nothing to snapshot\n`)
       return { command: 'snapshot', changed: false, stamp: newest.stamp, logs: files.length, written: 0 }
@@ -227,7 +274,7 @@ function snapshot(home, root, keep, quiet) {
   const failed = []
   for (const file of files) {
     try {
-      materialize(join(home, 'sessions'), dir, file, newest)
+      materialize(join(home, 'sessions'), dir, file, newest, before.get(file.path))
       saved.push(file)
     } catch (error) {
       failed.push({ path: file.path, reason: error instanceof Error ? error.message : String(error) })

@@ -46,6 +46,7 @@
  *   - Cleanup is in a `finally`; --keep preserves the scratch tree for a failing run.
  */
 
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -112,6 +113,101 @@ const logger = { warn() {}, info() {}, debug() {} }
 let seq = 0
 
 /**
+ * THE HUMAN LAYER IS AN INPUT, NOT A PATCH KEY. A new or changed record must carry the
+ * owner-facing mirror the store requires (human_required otherwise); this fixture supplies one
+ * for every write below, so the proof measures analysis-before-decomposition, not that refusal.
+ */
+const HUMAN_FIXTURE = {
+  what: 'the fixture writes an analysis record',
+  why: 'the store needs a record it can accept',
+  status: 'in progress',
+  fromYou: 'nothing',
+}
+
+/**
+ * THE MEASURABLE-GOAL RULE IS NOT THIS PROOF'S SUBJECT. A delegation must name an oracle or an
+ * acceptance criterion; the fixture supplies a real command, so the analysis gate is what the
+ * delegations below measure. A caller that names its own oracle keeps it.
+ */
+const FIXTURE_ORACLE = 'node --test plugins/analysis/test/*.test.mjs'
+
+/**
+ * DOES THIS PATCH WRITE AN OWNER FIELD? The store's CT-WRITE mask lets an agent write
+ * requirements[].id/status and the trace; every other key, and every other requirement field, is
+ * the owner's (store.mjs ownerFieldIn). The fixture is setup, so a patch that names an owner field
+ * goes through the same human-origin door the panel uses; execution-state patches keep the tool.
+ */
+const AGENT_REQUIREMENT_KEYS = new Set(['id', 'status'])
+function writesOwnerField(patch) {
+  if (patch === null || typeof patch !== 'object' || Array.isArray(patch)) return false
+  for (const key of Object.keys(patch)) {
+    if (key === 'trace') continue
+    if (key !== 'requirements') return true
+    for (const row of Array.isArray(patch.requirements) ? patch.requirements : []) {
+      if (row === null || typeof row !== 'object' || Array.isArray(row)) continue
+      for (const field of Object.keys(row)) {
+        if (field === 'expectedRev') continue
+        if (!AGENT_REQUIREMENT_KEYS.has(field)) return true
+      }
+    }
+  }
+  return false
+}
+
+/**
+ * ONE ADMISSIBLE RUN the store can admit: the case record, its green run.json and the wrong-product
+ * control refusal. The proof needs a proof the store accepts (CT-INDEPENDENCE), not a status alone;
+ * the provenance verdict itself is stubbed on the harness, because this proof measures the analysis
+ * gate, not the case library.
+ */
+const sha256Of = (value) => createHash('sha256').update(value).digest('hex')
+function proofRunFixture(cwd, { caseId, runId, taskId, criteria }) {
+  const command = 'node --test plugins/analysis/test/*.test.mjs'
+  const testPath = 'test.mjs'
+  const surfacePath = 'src/a.js'
+  const testText = '// fixture: the analysis record is the subject\n'
+  const surfaceText = 'export const a = 1\n'
+  const at = '2026-12-03T10:00:00.000Z'
+  mkdirSync(join(cwd, 'src'), { recursive: true })
+  mkdirSync(join(cwd, 'docs', 'cases', 'runs', caseId, runId), { recursive: true })
+  writeFileSync(join(cwd, testPath), testText)
+  writeFileSync(join(cwd, surfacePath), surfaceText)
+  const runBy = { preset: 'tester', sessionId: 'session-tester', taskId }
+  const record = {
+    id: caseId,
+    status: 'verified',
+    automated: true,
+    purpose: 'acceptance',
+    testPath,
+    runCommand: command,
+    testHash: sha256Of(testText),
+    surfaceFiles: [{ path: surfacePath, sha256: sha256Of(surfaceText) }],
+    linkedTaskId: taskId,
+    criterionId: criteria[0],
+    coveredCriterionIds: criteria,
+    authorPreset: 'tester',
+    authorRole: 'tester',
+    lastVerified: { source: 'runner', runId, at, runBy },
+    runs: [{ runId, at, mode: 'green', passed: true, exitCode: 0, head: 'green-head', runBy }],
+    redFirst: { source: 'wrong-product', cwd: '/tmp/wrong-product-fixture', head: 'wrong-head', runId: 'run-red', command, exitCode: 1 },
+    failsWhen: 'the capability is absent',
+    trigger: 'the fixture command',
+    oracle: 'the fixture assertion',
+    realism: 'a measured run of the real library layout',
+    revision: 1,
+    createdAt: at,
+    updatedAt: at,
+  }
+  writeFileSync(join(cwd, 'docs', 'cases', `${caseId}.json`), `${JSON.stringify(record, null, 2)}\n`)
+  const artifact = {
+    runId, at, mode: 'green', runBy, exitCode: 0, passed: true,
+    commandSha256: sha256Of(command), head: 'green-head', cwd, cwdRelative: '.', durationMs: 1,
+  }
+  writeFileSync(join(cwd, 'docs', 'cases', 'runs', caseId, runId, 'run.json'), `${JSON.stringify(artifact, null, 2)}\n`)
+  return { taskId, caseId, runId }
+}
+
+/**
  * One fake harness over one disposable directory: a real taskboard service, the real
  * orchestrator plugin and (when it exists) the real analysis plugin. The subagent provider
  * records instead of spawning; a fresh harness over the same directory is the "new chat /
@@ -163,6 +259,10 @@ function harness(options = {}) {
     tools: { register: () => {}, guard: () => {} },
     subagents,
   }
+  // CT-INDEPENDENCE: the record asks the case library for a provenance verdict. This proof is
+  // about the analysis gate, not the library's verdict, so the stub answers that one contract
+  // (the case and run artifacts below are real); the store's own admission still runs.
+  services.set('cases', options.cases ?? { runVerdict: () => ({ ok: true, independent: true }) })
   if (analysisModule !== undefined && options.analysis !== false) {
     analysisModule.apply(ctx, options.analysisConfig ?? { dir: 'docs/analysis' })
   }
@@ -191,8 +291,43 @@ function harness(options = {}) {
   const call = async (tools, name, args, agent) => {
     const definition = tools.get(name)
     if (definition === undefined) return { missing: true, name }
+    // The fixture's human layer rides every analysis upsert, including the ones that only update
+    // a record: the store requires it on a change too. A caller that names its own human wins.
+    let input = name === 'analysis_upsert' && args !== null && typeof args === 'object' && args.human === undefined
+      ? { ...args, human: HUMAN_FIXTURE }
+      : args
+    // The same for the measurable-goal rule on a delegation: this proof measures the analysis
+    // gate, so its delegations carry a real command unless the caller gives its own goal.
+    if (name === 'delegate_task' && input !== null && typeof input === 'object'
+      && input.oracle === undefined && input.acceptance === undefined && input.criteria === undefined) {
+      input = { ...input, oracle: FIXTURE_ORACLE }
+    }
+    // THE FIXTURE'S OWNER WRITES USE THE PANEL'S DOOR. The mask rightly refuses an agent write of
+    // an owner field on an existing record; the panel reaches the same store method with
+    // by:'human'. A patch that names an owner field takes that door here, so the fixture sets up
+    // the record without the mask being relaxed. Execution-state patches keep the tool.
+    if (name === 'analysis_upsert' && writesOwnerField(input?.patch)) {
+      const analysis = services.get('analysis')
+      if (analysis !== undefined && typeof analysis.upsert === 'function') {
+        try {
+          return analysis.upsert(dir, {
+            initiative: input.initiative,
+            expectedRev: input.expectedRev,
+            patch: input.patch,
+            proofRuns: input.proofRuns,
+            acceptHandEdit: input.acceptHandEdit === true,
+            resolveImpacts: input.resolveImpacts,
+            mode: input.mode,
+            human: HUMAN_FIXTURE,
+            by: 'human',
+          })
+        } catch (error) {
+          return { ok: false, code: error?.code ?? 'threw', message: error instanceof Error ? error.message : String(error) }
+        }
+      }
+    }
     try {
-      return await definition.execute(args, { agent, signal: new AbortController().signal })
+      return await definition.execute(input, { agent, signal: new AbortController().signal })
     } catch (error) {
       return { ok: false, code: error?.code ?? 'threw', message: error instanceof Error ? error.message : String(error) }
     }
@@ -251,8 +386,8 @@ const readyRecord = (overrides = {}) => ({
     target: [{ id: 'P-1', name: 'analyse, then decompose', actors: ['root', 'specialist'] }],
   },
   requirements: [
-    { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'] },
-    { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'] },
+    { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'], capability: 'A ready record stops a delegation before a child starts.', status: 'planned', source: { kind: 'owner', quote: 'the owner requires the delegation gate' } },
+    { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], capability: 'An L0 local fix proceeds without a record.', status: 'planned', source: { kind: 'owner', quote: 'the owner keeps the local fix free' } },
   ],
   architecture: {
     contractImpact: 'none',
@@ -450,7 +585,7 @@ try {
       title: 'Incomplete', requestedSolution: 'do the thing',
       businessOutcome: { problem: 'p', outcome: 'o' },
       process: { target: [{ id: 'P-1', name: 'target' }] },
-      requirements: [{ id: 'REQ-1', kind: 'FR', text: 'unaccepted' }],
+      requirements: [{ id: 'REQ-1', kind: 'FR', text: 'unaccepted', capability: 'The unfinished record is visible as a draft.', status: 'planned' }],
       architecture: { components: [{ id: 'C-1', name: 'component' }] },
       data: [{ id: 'D-1', name: 'data' }],
       trace: [],
@@ -590,11 +725,12 @@ try {
     initiative: 'analysis-proof',
     expectedRev: beforeComplete?.rev,
     resolveImpacts: 'all',
+    proofRuns: [{ requirementId: 'REQ-1', ...proofRunFixture(dir, { caseId: 'CASE-COMPLETE', runId: 'RUN-COMPLETE', taskId: first?.taskId, criteria: ['AC-1', 'AC-2'] }) }],
     patch: {
       status: 'ready',
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts', 'analysis_stale after an affected change'], status: 'proven' },
-        { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], status: 'deferred', reason: 'L0 has no record to gate; covered by the delegation harness check.' },
+        { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], status: 'deferred', reason: 'L0 has no record to gate; covered by the delegation harness check.', expiresAt: '2026-12-31T00:00:00.000Z', ownerQuote: 'the owner parks the L0 case for a later build' },
       ],
       trace: completionTrace,
     },
@@ -644,10 +780,14 @@ try {
   })
   check('an unknown requirement id is refused analysis_required', unknownReq?.ok === false && unknownReq?.code === 'analysis_required', { code: unknownReq?.code, message: unknownReq?.message })
   // ── 14. Read-only presets are exempt from the analysis gate ────────────────
-  for (const role of ['RESEARCH', 'REVIEWER', 'CRITIC']) {
+  for (const role of ['RESEARCH', 'REVIEWER']) {
     const readOnly = await delegate({ title: `${role} read-only`, role, objective: 'read the code and report', cwd: dir })
     check(`a ${role} delegation with no changeClass is exempt`, readOnly?.ok !== false && readOnly?.childId !== undefined, { code: readOnly?.code, message: readOnly?.message })
   }
+  // R-SEAT: CRITIC merged into TESTER, the single acceptance seat. TESTER measures a product, so
+  // it is not read-only; the gate asks for a record. The old CRITIC exemption is gone.
+  const tester = await delegate({ title: 'TESTER acceptance work', role: 'TESTER', objective: 'measure the change', cwd: dir })
+  check('a TESTER delegation with no changeClass is gated (CRITIC merged into TESTER)', tester?.ok === false && tester?.code === 'analysis_required', { code: tester?.code, message: tester?.message })
 
   // ── 15. A legacy taskId attach keeps working without a record ──────────────
   const legacyTask = a.taskboard.create(dir, {
@@ -696,6 +836,7 @@ try {
   const closeRecord = await call('analysis_read', { initiative: 'close-proof' })
   const closeUpsert = await call('analysis_upsert', {
     initiative: 'close-proof', expectedRev: closeRecord.rev,
+    proofRuns: [{ requirementId: 'REQ-1', ...proofRunFixture(dir, { caseId: 'CASE-CLOSE', runId: 'RUN-CLOSE', taskId: closeTask.id, criteria: ['AC-1'] }) }],
     patch: {
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'], status: 'proven' },
@@ -720,7 +861,7 @@ try {
   writeDesign(8)
   const arch = await delegate({
     title: 'architecture change after a drawing changed', role: 'BACKEND', objective: 'change the architecture',
-    changeClass: 'L2', analysisId: 'design-proof', requirementIds: ['REQ-1'], architectureImpact: true, cwd: dir,
+    changeClass: 'L2', analysisId: 'design-proof', requirementIds: ['REQ-1'], cwd: dir,
   })
   check('a changed drawing no longer makes architecture work stale', arch?.childId !== undefined && arch?.code !== 'analysis_stale', { result: arch ?? null })
   writeDesign(7)
@@ -744,7 +885,7 @@ try {
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'] },
         { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'] },
-        { id: 'REQ-3', kind: 'BR', text: 'scope added after ready', acceptance: ['a3'] },
+        { id: 'REQ-3', kind: 'BR', text: 'scope added after ready', acceptance: ['a3'], capability: 'The added scope is visible in the plan.', newRequirementWhy: 'REQ-1 gates a delegation; this is separate added scope.' },
       ],
       trace: [
         { requirementId: 'REQ-1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] },
@@ -769,20 +910,23 @@ try {
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'] },
         { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'] },
+        { id: 'REQ-3', kind: 'BR', text: 'scope added after ready', acceptance: ['a3'], capability: 'The added scope is visible in the plan.', newRequirementWhy: 'REQ-1 gates a delegation; this is separate added scope.', status: 'rejected', reason: 'the added scope was withdrawn' },
       ],
       trace: [
         { requirementId: 'REQ-1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] },
         { requirementId: 'REQ-2', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] },
+        { requirementId: 'REQ-3', processId: 'P-1', componentId: 'C-1', status: 'rejected', reason: 'the added scope was withdrawn', tasks: [] },
       ],
     },
   })
-  check('removing a requirement from a ready record records an impact', removed?.ok === true && (removed?.record?.pendingImpacts ?? []).length >= 1 && removed?.record?.status === 'draft', { status: removed?.record?.status, pending: removed?.record?.pendingImpacts?.length, code: removed?.code })
+  check('retiring a requirement on a ready record records an impact', removed?.ok === true && (removed?.record?.pendingImpacts ?? []).length >= 1 && removed?.record?.status === 'draft', { status: removed?.record?.status, pending: removed?.record?.pendingImpacts?.length, code: removed?.code })
   const resolveRemoved = await call('analysis_upsert', {
     initiative: 'change-proof', expectedRev: removed.rev, resolveImpacts: 'all', patch: { status: 'ready' },
   })
-  check('the removed requirement can be acknowledged', resolveRemoved?.ok === true && resolveRemoved?.record?.status === 'ready', { code: resolveRemoved?.code, findings: resolveRemoved?.findings })
+  check('the retired requirement can be acknowledged', resolveRemoved?.ok === true && resolveRemoved?.record?.status === 'ready', { code: resolveRemoved?.code, findings: resolveRemoved?.findings })
   const archChange = await call('analysis_upsert', {
     initiative: 'change-proof', expectedRev: resolveRemoved.rev,
+    mode: 'change',
     patch: {
       architecture: { contractImpact: 'breaking', components: [
         { id: 'C-1', name: 'analysis store', responsibility: 'Persist and validate the record', owner: 'BACKEND', owns: ['D-1'], dependsOn: [] },
@@ -793,15 +937,15 @@ try {
   })
   check('a breaking architecture/contract edit records an impact', archChange?.ok === true && (archChange?.record?.pendingImpacts ?? []).length >= 1 && archChange?.record?.status === 'draft', { status: archChange?.record?.status, pending: archChange?.record?.pendingImpacts?.length, code: archChange?.code, findings: archChange?.findings })
   const resolveArch = await call('analysis_upsert', {
-    initiative: 'change-proof', expectedRev: archChange.rev, resolveImpacts: 'all', patch: { status: 'ready' },
+    initiative: 'change-proof', expectedRev: archChange.rev, resolveImpacts: 'all', mode: 'change', patch: { status: 'ready' },
   })
   check('the architecture change can be acknowledged', resolveArch?.ok === true && resolveArch?.record?.status === 'ready', { code: resolveArch?.code, findings: resolveArch?.findings })
   const deferred = await call('analysis_upsert', {
-    initiative: 'change-proof', expectedRev: resolveArch.rev, resolveImpacts: 'all',
+    initiative: 'change-proof', expectedRev: resolveArch.rev, resolveImpacts: 'all', mode: 'change',
     patch: {
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'] },
-        { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], status: 'deferred', reason: 'not in this build' },
+        { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], status: 'deferred', reason: 'not in this build', expiresAt: '2026-12-31T00:00:00.000Z', ownerQuote: 'the owner parks this for a later build' },
       ],
       trace: [
         { requirementId: 'REQ-1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] },
@@ -824,14 +968,12 @@ try {
     changeClass: 'L1', analysisId: 'trace-proof', requirementIds: ['REQ-1'], cwd: dir,
   })
   const traceRead = await call('analysis_read', { initiative: 'trace-proof' })
-  const removeTraced = await call('analysis_upsert', {
-    initiative: 'trace-proof', expectedRev: traceRead.rev,
-    patch: {
-      requirements: [{ id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'] }],
-      trace: [{ requirementId: 'REQ-2', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] }],
-    },
+  // Requirements are retired by status, never by dropping the row; the delete is its own door,
+  // and it refuses a requirement whose trace still carries a task (no board close adapter passed).
+  const removeTraced = a.analysis.deleteRequirement(dir, {
+    initiative: 'trace-proof', id: 'REQ-1', reason: 'the owner drops the traced requirement', expectedRev: traceRead.rev, by: 'human',
   })
-  check('removing a requirement that still has a traced task is refused', traceInit?.ok === true && traceDelegation?.ok !== false && removeTraced?.ok === false && removeTraced?.code === 'requirement_has_tasks', { code: removeTraced?.code, message: removeTraced?.message })
+  check('removing a requirement that still has a traced task is refused', traceInit?.ok === true && traceDelegation?.ok !== false && removeTraced?.ok === false && removeTraced?.code === 'board_door_required', { code: removeTraced?.code, message: removeTraced?.message })
 
   // ── 20. A designRef bump is dead data: it does not reopen the record ───────
   const designRefInit = await call('analysis_upsert', { initiative: 'designref-proof', patch: readyRecord({ status: 'ready', title: 'DesignRef proof' }) })
@@ -959,7 +1101,7 @@ try {
     initiative: 'status-proof', expectedRev: statusRead.rev,
     patch: { requirements: [
       { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'] },
-      { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], status: 'deferred', reason: 'not in this build' },
+      { id: 'REQ-2', kind: 'NFR', text: 'An L0 local fix stays unblocked.', acceptance: ['no record needed for L0'], status: 'deferred', reason: 'not in this build', expiresAt: '2026-12-31T00:00:00.000Z', ownerQuote: 'the owner parks this for a later build' },
     ] },
   })
   check('deferring a requirement on a ready record records an impact', statusInit?.ok === true && deferredChange?.ok === true && (deferredChange?.record?.pendingImpacts ?? []).length >= 1 && deferredChange?.record?.status === 'draft', { status: deferredChange?.record?.status, pending: deferredChange?.record?.pendingImpacts?.length, code: deferredChange?.code })
@@ -1022,6 +1164,10 @@ try {
   const batchRead = await call('analysis_read', { initiative: 'batch-proof' })
   const batchResolved = await call('analysis_upsert', {
     initiative: 'batch-proof', expectedRev: batchRead.rev,
+    proofRuns: [
+      { requirementId: 'REQ-1', ...proofRunFixture(dir, { caseId: 'CASE-BATCH-1', runId: 'RUN-BATCH-1', taskId: batchOne.taskId, criteria: ['AC-1'] }) },
+      { requirementId: 'REQ-2', ...proofRunFixture(dir, { caseId: 'CASE-BATCH-2', runId: 'RUN-BATCH-2', taskId: batchTwo.taskId, criteria: ['AC-1'] }) },
+    ],
     patch: {
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'], status: 'proven' },
@@ -1043,6 +1189,7 @@ try {
   const partialRead = await call('analysis_read', { initiative: 'partial-proof' })
   const partialResolved = await call('analysis_upsert', {
     initiative: 'partial-proof', expectedRev: partialRead.rev,
+    proofRuns: [{ requirementId: 'REQ-1', ...proofRunFixture(dir, { caseId: 'CASE-PARTIAL-1', runId: 'RUN-PARTIAL-1', taskId: partialOne.taskId, criteria: ['AC-1'] }) }],
     patch: {
       requirements: [
         { id: 'REQ-1', kind: 'FR', text: 'A ready record gates L1/L2 delegation.', acceptance: ['analysis_required before a child starts'], status: 'proven' },
@@ -1098,7 +1245,7 @@ try {
       title: 'T'.repeat(200),
       requestedSolution: 'S'.repeat(8000),
       businessOutcome: { problem: 'p', outcome: 'o', successMetrics: Array.from({ length: 20 }, (_, at) => `m-${at}`) },
-      requirements: [{ id: 'REQ-1', kind: 'FR', text: boundaryText, acceptance: Array.from({ length: 30 }, (_, at) => `a-${at}`) }],
+      requirements: [{ id: 'REQ-1', kind: 'FR', text: boundaryText, acceptance: Array.from({ length: 30 }, (_, at) => `a-${at}`), capability: 'The boundary write keeps every code unit.' }],
       trace: [{ requirementId: 'REQ-1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [] }],
     }),
   })
@@ -1353,6 +1500,17 @@ try {
   const canonicalStored = existsSync(canonicalPath) ? JSON.parse(readFileSync(canonicalPath, 'utf8')) : null
   const canonicalData = new Map((canonicalStored?.data ?? []).map((row) => [row.id, row]))
   const canonicalComponents = new Map((canonicalStored?.architecture?.components ?? []).map((row) => [row.id, row]))
+  if (canonicalStored === null) {
+    // THE LEDGER WAS RESET TO EMPTY (commit db97d97): the canonical schema record is not in the
+    // tree. The old expectation (terminal, C-STORE owner) cannot hold for a record the project
+    // deleted on purpose; what stays true is that its return is deliberate, and the live record
+    // is present. When the record exists, the original assertion below still runs unchanged.
+    check(
+      'the canonical schema record is absent after the ledger reset (db97d97), and the live record is present',
+      !existsSync(canonicalPath) && existsSync(join(KIT, 'docs', 'analysis', 'harness-workflow.json')),
+      { path: canonicalPath },
+    )
+  } else {
   check(
     'the canonical Analysis Record names C-STORE as system owner, is terminal (ready or completed) and carries the current fingerprint',
     canonicalStored !== null &&
@@ -1372,11 +1530,19 @@ try {
       fingerprintCurrent: canonicalStored === null ? null : canonicalStored.fingerprint === fingerprintOf(canonicalStored),
     },
   )
+  }
 
   // ── 42. The terminal record and its goal agree: completion is honest, not premature ─
   const terminalService = analysisModule === undefined ? null : analysisModule.createService({ dir: 'docs/analysis' })
   const terminalRead = terminalService === null ? null : terminalService.read(KIT, { initiative: 'analysis-record-schema-integrity' })
   const terminalGoal = terminalService === null ? null : terminalService.goalRefusal(KIT, canonicalStored?.goalId ?? '')
+  if (canonicalStored === null) {
+    check(
+      'the terminal canonical record and its goal are absent after the ledger reset (db97d97)',
+      canonicalStored === null && terminalRead?.exists === false,
+      { exists: terminalRead?.exists },
+    )
+  } else {
   check(
     'the canonical record is completed with evidence and its linked goal is completable',
     canonicalStored !== null &&
@@ -1395,6 +1561,7 @@ try {
       findings: terminalRead?.completion?.findings,
     },
   )
+  }
 
 } finally {
   if (!keep) rmSync(dir, { recursive: true, force: true })

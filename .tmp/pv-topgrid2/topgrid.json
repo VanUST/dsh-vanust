@@ -1,0 +1,169 @@
+{
+  "checks": [
+    {
+      "name": "the title and both actions share one line",
+      "pass": true,
+      "detail": "{\"kicker\":{\"top\":64,\"left\":226,\"w\":957,\"h\":16},\"actions\":[{\"text\":\"New requirement\",\"top\":64,\"left\":1195,\"w\":122,\"h\":24},{\"text\":\"New initiative\",\"top\":64,\"left\":1323,\"w\":100,\"h\":24}]}"
+    },
+    {
+      "name": "the search takes the full width of the content",
+      "pass": true,
+      "detail": "{\"search\":{\"top\":113,\"left\":226,\"w\":1197,\"h\":28},\"content\":{\"top\":228,\"left\":226,\"w\":1197,\"h\":4807}}"
+    },
+    {
+      "name": "the counter and the filters are on one line",
+      "pass": true,
+      "detail": "{\"summary\":{\"top\":162,\"left\":226,\"w\":655,\"h\":17},\"filterTops\":[166,166,166]}"
+    },
+    {
+      "name": "one add action, no duplicate under the counter",
+      "pass": true,
+      "detail": "{\"addButtons\":0}"
+    },
+    {
+      "name": "no horizontal scroll",
+      "pass": true,
+      "detail": "{\"scroll\":1437,\"client\":1437}"
+    },
+    {
+      "name": "the rows stay put while the panel is idle",
+      "pass": true,
+      "detail": "{\"atLoad\":228,\"idle\":228}"
+    },
+    {
+      "name": "Plan, Tests and Requirements share the top grid",
+      "pass": true,
+      "detail": "{\"Plan\":{\"kickerTop\":64,\"kickerLeft\":226,\"top\":true,\"toplineTop\":64,\"mainScroll\":0,\"padTop\":\"12px\"},\"Tests\":{\"kickerTop\":64,\"kickerLeft\":226,\"top\":true,\"toplineTop\":64,\"mainScroll\":0,\"padTop\":\"12px\"},\"Requirements\":{\"kickerTop\":64,\"kickerLeft\":226,\"top\":true,\"toplineTop\":64,\"mainScroll\":0,\"padTop\":\"12px\"}}"
+    },
+    {
+      "name": "the before layout was ragged",
+      "pass": true,
+      "detail": "{\"addButtons\":1,\"actions\":[],\"kicker\":{\"top\":64,\"left\":226,\"w\":1197,\"h\":16}}"
+    }
+  ],
+  "before": {
+    "kicker": {
+      "top": 64,
+      "left": 226,
+      "w": 1197,
+      "h": 16
+    },
+    "actions": [],
+    "search": {
+      "top": 102,
+      "left": 226,
+      "w": 200,
+      "h": 28
+    },
+    "summary": {
+      "top": 138,
+      "left": 226,
+      "w": 1197,
+      "h": 17
+    },
+    "filterTops": [],
+    "container": {
+      "top": 0,
+      "left": 0,
+      "w": 1437,
+      "h": 1084
+    },
+    "content": {
+      "top": 222,
+      "left": 226,
+      "w": 1197,
+      "h": 4807
+    },
+    "docScroll": 1437,
+    "docClient": 1437,
+    "addButtons": 1,
+    "rows": 56,
+    "firstRowTop": 222
+  },
+  "after": {
+    "kicker": {
+      "top": 64,
+      "left": 226,
+      "w": 957,
+      "h": 16
+    },
+    "actions": [
+      {
+        "text": "New requirement",
+        "top": 64,
+        "left": 1195,
+        "w": 122,
+        "h": 24
+      },
+      {
+        "text": "New initiative",
+        "top": 64,
+        "left": 1323,
+        "w": 100,
+        "h": 24
+      }
+    ],
+    "search": {
+      "top": 113,
+      "left": 226,
+      "w": 1197,
+      "h": 28
+    },
+    "summary": {
+      "top": 162,
+      "left": 226,
+      "w": 655,
+      "h": 17
+    },
+    "filterTops": [
+      166,
+      166,
+      166
+    ],
+    "container": {
+      "top": 0,
+      "left": 0,
+      "w": 1437,
+      "h": 1084
+    },
+    "content": {
+      "top": 228,
+      "left": 226,
+      "w": 1197,
+      "h": 4807
+    },
+    "docScroll": 1437,
+    "docClient": 1437,
+    "addButtons": 0,
+    "rows": 56,
+    "firstRowTop": 228
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "tops": {
+    "Plan": {
+      "kickerTop": 64,
+      "kickerLeft": 226,
+      "top": true,
+      "toplineTop": 64,
+      "mainScroll": 0,
+      "padTop": "12px"
+    },
+    "Tests": {
+      "kickerTop": 64,
+      "kickerLeft": 226,
+      "top": true,
+      "toplineTop": 64,
+      "mainScroll": 0,
+      "padTop": "12px"
+    },
+    "Requirements": {
+      "kickerTop": 64,
+      "kickerLeft": 226,
+      "top": true,
+      "toplineTop": 64,
+      "mainScroll": 0,
+      "padTop": "12px"
+    }
+  }
+}

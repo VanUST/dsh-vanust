@@ -4,7 +4,7 @@ Behavior: delegate_task reads debt(cwd) from the analysis service while the Anal
   count is over its threshold and the latest traced closure proved none, and refuses a NEW L1/L2
   task with debt_limit naming the three oldest requirements and the two exits (prove, or defer
   with a reason). An attach (taskId), TESTER, CRITIC and the read-only presets (research,
-  reviewer, critic, gatherer) pass. An explicit debtWaiver {reason, by:"human"} removes the
+  reviewer, gatherer) pass. An explicit debtWaiver {reason, by:"human"} removes the
   refusal and appends the waiver to the state journal; a waiver without a reason or from an agent
   is refused as debt_waiver_invalid and starts nothing. A composition without the analysis
   service skips the gate.

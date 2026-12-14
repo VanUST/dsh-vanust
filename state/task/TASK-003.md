@@ -1,32 +1,25 @@
 ---
 id: TASK-003
 kind: task
-title: "Backend review — taskboard API and lifecycle"
+title: "W1-T1 owner basis in the analysis record"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:38.985Z
-updatedAt: 2026-11-17T15:52:38.985Z
-acceptance:
-  - text: "ranked findings with file:line, severity, reproduction, expected vs actual"
-    done: false
-  - text: "no code edits from the reviewer"
-    done: false
-  - text: "Save/Pause no-op root cause or a precise next probe"
-    done: false
-boardId: task-mvjlpzsl-qcbp5d
-nonScope: ["no edits", "no profile or server changes", "no tests"]
+revision: 8
+createdAt: 2026-12-10T14:48:31.856Z
+updatedAt: 2026-12-10T16:50:07.672Z
+boardId: task-mxho9k2w-9ppp4o
+nonScope: ["No other plugin, no scripts/, no docs/", "tests/w1/ is tester-owned and docs/cases/ is written by the case library only", "Do not add the agent field mask — that is W1-T2"]
 owner:
   kind: agent
-  label: "Backend reviewer"
-  sessionId: c7d8cee5-591a-4871-bce3-2012bdee7b2b
-resultArtifacts: [/tmp/tb-audit/audit.mjs, /tmp/tb-audit/audit-latest.out, /tmp/parent.jsonl]
-resultEvidence: ["Playwright network: /taskboard update/pause -> session/writer-held on 3092 for a session owned by 3080; handler never ran", "DSH session log: taskboard disabled 13:50:33 -> orchestrator pending -> delegate_task inactive context at 13:53:09", "audit.mjs: acceptance done flags and result extras lost; childEnded before link ignored; first child end moved a multi-child task to review; maxTasks trimmed oldest", "host retest after fixes: acceptance done preserved, result artifacts/decisions/risks preserved, third create returns board_full, multi-child first end stays active, second goes review, pause with interrupt error leaves status active"]
-resultSummary: "Read-only audit found and ranked 12 defects. The Save/Pause no-op was cross-host session ownership (3080/3092), not the service; the UI masking is fixed. High findings fixed in source: task_update result/acceptance merge, stored-parent authority, close/fail-closed interrupt, command error detail, multi-child review, maxTasks cap, persisted child links, malformed-ledger refusal. Remaining: pre-link child end, no cross-process lock, config path, repeated lifecycle events."
-scope: [plugins/taskboard/taskboard.mjs, "plugins/taskboard/client.js (read-only command path)", "plugins/orchestrator/orchestrator.mjs (parentSessionId only)"]
-sessions:
-  - sessionId: c7d8cee5-591a-4871-bce3-2012bdee7b2b
+  label: BACKEND
+preset: backend
+reqId: REQ-001
+reqIds: [REQ-001]
+resultEvidence: ["node tests/w1/authority-basis.mjs -> ok AC-1, AC-2, AC-3, failedProbes 0, probes 3, exit 0 (case agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b, run mxhqtd9a-k6nyr-1, surface plugins/analysis 49fed942…)", "node --test plugins/analysis/test/*.test.mjs -> 71 pass, 0 fail, exit 0"]
+resultSummary: "Основание требования: вид owner чеканит только подача владельца, агентская подача того же payload становится предложением и черновиком, хеш цитаты пересчитывается при чтении. Принят измеренный прогон кейса agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b / mxhqtd9a-k6nyr-1."
+role: BACKEND
+scope: [plugins/analysis/store.mjs, plugins/analysis/analysis.mjs, plugins/analysis/test/authority-schema.test.mjs]
+steps: ["Read the current authority path (authorityOf, basisShapeOf, normalizeSource, validateStrict) and the confirm/archive actions", "Add the owner kind to the schema and the normalizer; unknown keys stay refused", "Mint the owner kind only on human-origin submission; an agent submission becomes a proposal plus draft", "Verify on read by recomputing the quote hash; a mismatch is a named refusal", "Deny confirm/archive to agent origin and write nothing on refusal", "Run the analysis plugin tests and quote exit codes"]
+stepsDone: 0
 ---
 
-Audit the taskboard host service and task plugin API for concrete bugs: lifecycle pause/resume/close/remove, parentSessionId and subagent interrupt authority, CAS updates, childEnded/remove races, and the browser /taskboard command path. Return a ranked defect report only; do not edit code.
-
-Migrated from .dsh/taskboard.json (task task-mvjlpzsl-qcbp5d, revision 6).
+W1-T1 (R-AUTH): make the owner's own words a verifiable basis. Add the `owner` source kind to the analysis record: `{kind:'owner', by:'owner', quote, quoteHash, capturedAt}` where quoteHash is sha256 over the stored quote bytes; it is minted only by a human-origin submission, and the read path verifies it by recomputing the hash. An agent submission of the same payload becomes a proposal plus a draft. No path, span, document id or external read may be part of the basis. `confirm` and `archive` stay human-origin only.

@@ -1,36 +1,23 @@
 ---
 id: TASK-068
 kind: task
-title: "Fix taskboard command path: born-done, cleared blocked reason, optional CAS"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.792Z
-updatedAt: 2026-11-17T15:52:39.792Z
-acceptance:
-  - text: "The `/taskboard` command path refuses to create a task in a terminal status (done/cancelled) or paused: a create with status done returns a named code and no row is written"
-    done: false
-  - text: "A blocked task cannot lose its reason: an explicit empty reason on an already-blocked task is refused (needs_reason) while a patch without a reason keeps the current one"
-    done: false
-  - text: "Command-path writes require expectedRevision (a create excepted): a write without it is refused with a named code, so the human panel cannot silently lose a concurrent edit"
-    done: false
-  - text: "Proven with the command path and the model tools: born-done refused, reason-clear refused, no-CAS refused, legal transitions still work"
-    done: false
-boardId: task-mwatqfx8-ko5vw4
-nonScope: ["no change to the tool-path schema beyond the reason semantics", "document that the command registry is the human/client path (agents use tools)"]
+title: "W8-T2: a real delete with a tombstone"
+status: done
+revision: 6
+createdAt: 2026-12-11T10:05:30.252Z
+updatedAt: 2026-12-11T10:08:27.419Z
+boardId: task-mxitlg7d-v5m2tj
+chore: true
+choreReason: "PLAN.md W8-T2: the owner can create a requirement but cannot delete one, so a mistaken row lives forever and every component that refers to it keeps referring."
+nonScope: ["No UI, no docs", "No deletion of anything in this row's proof: the probe runs on a copy"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["copy of the live record (rev 23, 16 requirements): delete R-SEAT → ok, rev 24, requirement and trace row gone, tombstone written to docs/analysis/.removed.jsonl, history action delete-requirement, three board rows closed first through the adapter", "second delete → requirement_not_found; without the board door → board_door_required naming the three tasks and nothing written", "orphan probe: an active linked case is not destroyed — orphanedCases lists it and CASE_NOT_REMOVABLE explains why", "read after the delete returns the record at rev 24 with 15 requirements; node --test plugins/analysis/test/*.test.mjs → 71 pass, 0 fail"]
+resultSummary: "Deleting a requirement is real: the record removes the row and its trace, closes the board rows first through the board's own door, lists the cases it orphans instead of destroying them, writes a tombstone in the existing removed-format and leaves the record readable at the next revision."
 role: BACKEND
-scope: [plugins/taskboard/taskboard.mjs, "plugins/taskboard/README.md + package.json + tarball"]
-sessions:
-  - sessionId: 6440f0b4-97a3-4090-aa7f-d8ca2bb68402
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/analysis/store.mjs]
 ---
 
-Close the taskboard holes the adversarial test found on the command path: a task can be created already done or paused (minting acceptance), a blocked task can have its reason cleared with an explicit empty string, and a write without expectedRevision is accepted, which loses concurrent edits.
-
-Migrated from .dsh/taskboard.json (task task-mwatqfx8-ko5vw4, revision 9).
+Give the owner a real delete: a requirement leaves the record through its own writer, its board row closes first, its tombstone is written in the component's existing removed-format, and the cases it leaves behind are listed rather than destroyed; prove on a copy that replay still reconstructs the history.

@@ -59,8 +59,25 @@
 
 import { spawn, spawnSync } from 'node:child_process'
 import { accessSync, constants, existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { delimiter, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { presetOf, surfaceAllows, workingDir } = hostKit
 
 import { defineTool } from '@deepseek-ai/dsh-tools'
 
@@ -420,6 +437,77 @@ function runOutline(bin, argv, limits) {
   })
 }
 
+
+// ── the PURPOSE block (W10-T1) ─────────────────────────────────────────────
+/**
+ * The headings a declaration doc block may carry. Only these are read: the block is the
+ * declaration's own documentation, not free prose, and an unrecognised heading is ignored.
+ */
+export const PURPOSE_SECTIONS = ['PURPOSE', 'INPUTS', 'OUTPUTS', 'KEYWORDS']
+
+/** How many characters of the PURPOSE line the outline carries. */
+export const PURPOSE_MAX = 120
+
+/**
+ * The PURPOSE line and KEYWORDS of the doc block that sits directly above a declaration.
+ *
+ * The scan is UPWARD and contiguous: the line above the declaration must be the closing *\/ of
+ * a /** block, and a blank line breaks the block. Bodies are never touched - the block is above
+ * the declaration - and a declaration without one returns null so its outline entry is unchanged.
+ *
+ * @param lines - Source split into lines.
+ * @param declarationLine - The declaration line, 1-based, as the parser reports it.
+ * @returns {purpose, keywords}; purpose is null when there is no PURPOSE section, keywords is
+ *   an empty array when there is no KEYWORDS section. Null when there is no contiguous block.
+ */
+export function purposeFromSource(lines, declarationLine) {
+  if (!Array.isArray(lines) || !Number.isInteger(declarationLine) || declarationLine < 2) return null
+  const end = declarationLine - 2
+  if ((lines[end] ?? '').trim() !== '*/') return null
+  let start = end
+  while (start >= 0 && !(lines[start] ?? '').trim().startsWith('/**')) start -= 1
+  if (start < 0) return null
+  const sections = {}
+  let current = null
+  for (let at = start; at <= end; at += 1) {
+    const raw = (lines[at] ?? '').trim().replace(/^\/\*\*?/, '').replace(/\*\/$/, '')
+    const line = raw.replace(/^\*+\s?/, '').trim()
+    if (line === '') { current = null; continue }
+    const heading = line.match(/^(PURPOSE|INPUTS|OUTPUTS|KEYWORDS)\s*:?\s*(.*)$/)
+    if (heading !== null) {
+      current = heading[1]
+      const inline = heading[2].trim()
+      if (inline !== '') sections[current] = [...(sections[current] ?? []), inline]
+      continue
+    }
+    if (current !== null) sections[current] = [...(sections[current] ?? []), line]
+  }
+  const purposeText = (sections.PURPOSE ?? []).join(' ').replace(/\s+/g, ' ').trim()
+  const purpose = purposeText === '' ? null : (purposeText.length > PURPOSE_MAX ? purposeText.slice(0, PURPOSE_MAX - 1).trimEnd() + '…' : purposeText)
+  const keywordText = (sections.KEYWORDS ?? []).join(' ').trim()
+  const keywords = keywordText === '' ? [] : keywordText.split(/\s*,\s*|\s+/).map((word) => word.trim()).filter((word) => word !== '')
+  return { purpose, keywords }
+}
+
+/**
+ * Attach the block above each declaration to its outline entry: PURPOSE at every depth,
+ * KEYWORDS at depth 2 and deeper only (the depth-1 outline stays the cheap table of contents).
+ * A source that cannot be read, or a declaration with no block, leaves the entry byte-identical.
+ */
+function attachPurposes(outline, target, depth) {
+  let text
+  try { text = readFileSync(target, 'utf8') } catch { return outline }
+  const lines = text.split(/\r?\n/)
+  for (const symbol of outline.symbols) {
+    if (symbol === null || typeof symbol !== 'object') continue
+    const block = purposeFromSource(lines, symbol.line)
+    if (block === null) continue
+    if (block.purpose !== null) symbol.purpose = block.purpose
+    if (depth >= 2 && block.keywords.length > 0) symbol.keywords = block.keywords
+  }
+  return outline
+}
+
 /**
  * Outline one file: resolve the path, run the binary, parse its answer.
  *
@@ -448,7 +536,7 @@ export async function buildOutlineResult(args, options = {}) {
     throw new OutlineError(`${BINARY} exited ${run.code}${reason === '' ? '' : `: ${reason}`}`, 'EXIT')
   }
   try {
-    return parseOutlineOutput(run.stdout)
+    return attachPurposes(parseOutlineOutput(run.stdout), target, depth)
   } catch (error) {
     if (error instanceof OutlineError && reason !== '') {
       throw new OutlineError(`${error.message}: ${reason}`, error.code)
@@ -463,16 +551,7 @@ function positiveInteger(value) {
   return Number.isInteger(number) && number > 0 ? number : null
 }
 
-/**
- * The workspace a tool call reads from: the session's cwd, then this process's.
- *
- * @param agent - The executing agent, when the harness provides one.
- * @returns Absolute directory.
- */
-function workingDir(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()
-}
+
 
 /**
  * The prompt section: what the outline is for, how to pair it with `read`, and the
@@ -512,43 +591,6 @@ export function sectionText(installed) {
 }
 
 /**
- * Whether this agent's preset admits one tool name.
- *
- * The policy owner (`toolFamilies`) answers; a composition without that row admits everything,
- * exactly like `tools.restrict` does. A missing service must never remove a tool silently.
- *
- * @param ctx - Cordis context.
- * @param agent - The agent the section is for.
- * @param name - Tool name.
- * @returns false only when the policy positively excludes the name.
- */
-function surfaceAllows(ctx, agent, name) {
-  try {
-    return ctx.get?.('toolFamilies')?.allows?.(agent, name) !== false
-  } catch {
-    return true
-  }
-}
-
-/**
- * The preset in force for one agent, through the policy owner first.
- *
- * @param ctx - Cordis context.
- * @param agent - The agent being synced.
- * @returns The preset id, or undefined in a composition without a preset.
- */
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved !== '') return resolved
-  } catch {
-    // No policy owner: fall through to the creation header.
-  }
-  const header = agent?.session?.header?.agentPreset
-  return typeof header === 'string' && header !== '' ? header : undefined
-}
-
-/**
  * Register the section and the tool.
  *
  * @param ctx - Cordis context; must expose `tools` and `systemPrompt`.
@@ -556,7 +598,6 @@ function presetOf(ctx, agent) {
  */
 export function apply(ctx, config = {}) {
   const policy = {
-    enabled: config.enabled !== false,
     bin: typeof config.bin === 'string' ? config.bin.trim() : DEFAULT_BIN,
     timeoutMs: positiveInteger(config.timeoutMs) ?? DEFAULT_TIMEOUT_MS,
     maxBytes: positiveInteger(config.maxBytes) ?? DEFAULT_MAX_BYTES,
@@ -573,7 +614,7 @@ export function apply(ctx, config = {}) {
   const sections = new WeakMap()
   const syncSection = (agent, presetOverride) => {
     if (agent === null || agent === undefined) return
-    const preset = (typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride :  presetOf(ctx, agent) ) ?? '(none)'
+    const preset = (typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride :  presetOf(agent, ctx) ) ?? '(none)'
     const current = sections.get(agent)
     if (current !== undefined && current.preset === preset) return
     if (current !== undefined) {
@@ -584,7 +625,7 @@ export function apply(ctx, config = {}) {
       }
       sections.delete(agent)
     }
-    if (!surfaceAllows(ctx, agent, 'outline')) return
+    if (!surfaceAllows(agent, 'outline', ctx)) return
     try {
       const order = agent.ctx?.systemPrompt?.getSectionOrder?.('outline:index') ?? FALLBACK_ORDER
       const dispose = agent.ctx.systemPrompt.section({
@@ -673,7 +714,7 @@ export function apply(ctx, config = {}) {
   const toolSeats = new WeakMap()
   const syncTool = (agent, presetOverride) => {
     if (agent === null || agent === undefined) return
-    const preset = (typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride :  presetOf(ctx, agent) ) ?? '(none)'
+    const preset = (typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride :  presetOf(agent, ctx) ) ?? '(none)'
     const current = toolSeats.get(agent)
     if (current !== undefined && current.preset === preset) return
     if (current !== undefined) {
@@ -684,7 +725,7 @@ export function apply(ctx, config = {}) {
       }
       toolSeats.delete(agent)
     }
-    if (!surfaceAllows(ctx, agent, 'outline')) return
+    if (!surfaceAllows(agent, 'outline', ctx)) return
     try {
       const dispose = agent.ctx.tools.register(tool)
       toolSeats.set(agent, { preset, dispose })

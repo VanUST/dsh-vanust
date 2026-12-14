@@ -20,7 +20,9 @@ One JSON ledger per session workspace, `.dsh/taskboard.json`:
 - `status` — open, active, paused, review, done, blocked, cancelled
 - `priority`, `owner`, `reason` (why a task is blocked), `parentId`, `parentSessionId`,
   `dependsOn[]`, `childSessionIds[]`,
-  `children[{sessionId,label,role,status,startedAt,endedAt,stopReason}]`
+  `children[{sessionId,label,role,status,startedAt,endedAt,stopReason,sessionStartedAt?}]`
+  — `startedAt` is when the session was linked to THIS task (the run), `sessionStartedAt` is when
+  the session itself was created (captured from the runtime header at the link)
 - `role` + `preset` on a task, or `inline: true`; `agents[{role,label,sessionId,preset,status,taskCount,lastTaskId}]` for the persistent specialist roster
 - `result { summary, evidence[], artifacts[], decisions[], risks[] }`
 - `timeline[{at, kind, actor, text, sessionId?}]`
@@ -181,10 +183,12 @@ the panel sends, so it checks it itself: every mutating op (`update`, `note`, `l
 `resume`, `close`, `cancel`, `remove`, `owner-status`) is refused with `needs_revision` when the
 revision is missing and with `stale` when it moved. A create is the one exception — there is
 nothing to compare yet. One read op is the panel's run column: `{op: "runs"}` answers `{runs:
-{[sessionId]: {state, task}}}`, where `state` is `working` for a child the runtime reports running
-(with the `startedAt` its link wrote) or `waiting` for one that ended on a task in review (with
-`endedAt`). It writes nothing and takes no revision; `startedAt` is refreshed on every link, so a
-role session reused for a later turn starts a new run instead of reporting the first one's age.
+{[sessionId]: {state, task, startedAt, sessionStartedAt?, endedAt?}}}`, where `state` is
+`working` for a child the runtime reports running or `waiting` for one that ended on a task in
+review, and `startedAt`/`endedAt` are the run's own bounds. `sessionStartedAt` is when the
+SESSION was created, which is a different age: `startedAt` is refreshed on every link, so a role
+session reused for a later turn starts a new run, while its creation stays put. It writes nothing
+and takes no revision.
 
 **The owner can overrule the lifecycle, and only the owner.** The Project state panel's status
 control sends `/taskboard {op: "owner-status", id, expectedRevision, status, reason?}`: any of the

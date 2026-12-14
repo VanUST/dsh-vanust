@@ -1,22 +1,21 @@
 ---
 id: TASK-019
 kind: task
-title: "babysitter: probe-task-result"
-status: cancelled
-revision: 2
-createdAt: 2026-11-17T15:52:39.180Z
-updatedAt: 2026-11-17T15:52:39.180Z
-acceptance:
-  - text: "The babysitter journal shows the run result."
-    done: false
-  - text: "The linked task is reviewed by a human/orchestrator."
-    done: false
-boardId: task-mw3ltmax-c06am8
-nonScope: ["Accepting or rejecting the run; only the human/orchestrator can do that."]
-resultSummary: "Probe run, cancelled: measured what ctx.task returns (the result PAYLOAD, e.g. \"PROBE-OUT\"), which fixed the release-gate process."
-scope: [workspace:/home/iustimov/dsh-kit, babysitter-mode:call, babysitter-harness:internal]
+title: "Merge W6: link the case and re-measure"
+status: done
+revision: 14
+createdAt: 2026-12-10T17:12:05.680Z
+updatedAt: 2026-12-11T09:11:29.686Z
+boardId: task-mxhte78t-g2x3vg
+chore: true
+choreReason: "The row's deliverable is the case link plus its fresh measurement; the requirement's proof waits for its owner basis, and a requirement-linked close would be refused for that reason alone."
+nonScope: ["No product edit, no driver edit", "Change nothing in the case but the linked task"]
+owner:
+  kind: agent
+  label: TESTER
+preset: tester
+role: TESTER
+scope: [docs/cases/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to.json]
 ---
 
-Run babysitter process /home/iustimov/dsh-kit/.babysitter/processes/probe-task-result.mjs in /home/iustimov/dsh-kit (mode call, harness internal).
-
-Migrated from .dsh/taskboard.json (task task-mw3ltmax-c06am8, revision 10).
+Link the seat case to the row that implements it and re-measure it: update the case's linkedTaskId to task-mxhtn624-ra4euu, run the stored command through the case library on the current tree, and report the new run id, exit code, covered criteria and surface hash. Fix nothing.

@@ -1,15 +1,18 @@
 ---
 id: TEST-008
 kind: test
-title: "Context gatherer preset for reconnaissance"
-status: unverified
-revision: 1
-createdAt: 2026-11-17T15:52:43.726Z
-updatedAt: 2026-11-17T15:52:43.726Z
-authorRole: orchestrator
-caseId: context-gatherer-preset-for-reconnaissance
-evidenceRefs: []
-frozenHash: 4c93c80719f5de56e031d83b51bfab9e94250321b12f08a2e72a12048d758b49
+title: "The migration's roster computation matches the pre-migration one"
+status: verified
+revision: 8
+createdAt: 2026-12-11T13:17:50.736Z
+updatedAt: 2026-12-11T13:20:55.587Z
+authorRole: tester
+caseId: every-preset-keeps-its-pre-migration-tool-roster
+command: "node tests/w5/rosters.mjs"
+evidenceRefs: [mxj0gzse-uf9a0-1:red:fail, mxj0h23n-kg0td-1:green:fail, mxj0kqxw-fqaz7-1:red:fail, mxj0kt2k-xriyf-1:green:pass]
+frozenHash: 05037e8ae4c16c8a1b6efc1d75e25a6eff056da85daf0f57fbf666b9c0c56960
+reqId: REQ-009
+testPath: tests/w5/rosters.mjs
 ---
 
-The orchestrator must be able to obtain the current architecture/algorithm understanding without spending its own context: a read-only context-gatherer preset (CONTEXT role) inspects the code and returns one cited report, and ROOT_POLICY requires delegating reconnaissance when understanding is missing and designing from that report.
+R-HOST / REQ-009: host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume; per-preset tool rosters are byte-identical before and after the migration (AC-2). This case compares the roster COMPUTATION on the same profile, not the profile files.

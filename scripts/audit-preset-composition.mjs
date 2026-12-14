@@ -58,7 +58,12 @@ const profilePath = value('--profile') !== '' ? resolve(value('--profile')) : jo
 const home = value('--sessions') !== '' ? resolve(value('--sessions')) : resolveHome()
 const limit = value('--limit') !== '' ? Number(value('--limit')) : 0
 
-const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'critic', 'tester', 'docs']
+// The eleven presets the profile declares. `critic` was listed here and is not one: it is a role
+// spelling that resolves to the tester seat (R-SEAT), so the families table correctly has no row
+// for it and this list demanded one - the same stale copy of the roster that made the playbooks
+// gate red. The owner of the preset list is the profile's `- id: preset-*` rows; this list names
+// them and must move with that file.
+const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'tester', 'docs']
 const utf8 = (text) => Buffer.byteLength(text ?? '', 'utf8')
 const sha1 = (text) => createHash('sha1').update(text).digest('hex').slice(0, 12)
 
@@ -649,10 +654,9 @@ const MATRIX = {
     { task: 'open, update and close a task', playbook: 'shapes the task, delegates, judges, closes', persona: 'Work flows through the taskboard: open the task', needs: ['task_create', 'task_update', 'task_close', 'task_get', 'task_list'] },
     { task: 'delegate with a self-contained brief', playbook: 'delegates', persona: 'delegate with a self-contained brief', needs: ['delegate_task', 'delegation_brief'] },
     { task: 'judge the evidence a child returned', playbook: 'judges', persona: 'then judge the result', needs: ['case_get', 'case_list', 'read'] },
-    { task: 'keep the design map current', playbook: 'decides what should exist', persona: 'Keep the system-design map current whenever the design changes', needs: ['map_edit', 'map_read'] },
     { task: 'edit a file itself', playbook: 'shapes the task', persona: 'you can create and edit files yourself', needs: ['write', 'edit', 'read', 'glob', 'grep'] },
     { task: 'web research for a decision', playbook: 'decides what should exist', persona: 'web research and the design-map tool', needs: ['web_search', 'web_fetch'] },
-    { task: 'record and check the analysis record', playbook: 'the state register carries the reqIds', persona: 'Keep the system-design map current', needs: ['analysis_upsert', 'analysis_check'] },
+    { task: 'record and check the analysis record', playbook: 'the state register carries the reqIds', persona: 'The owner alone draws the system-design map', needs: ['analysis_upsert', 'analysis_check'] },
   ],
   architect: [
     { task: 'read only the named file or subsystem', playbook: 'decides what should exist, from given context', persona: 'read, grep, glob, outline on named files or a named subsystem', needs: ['read', 'grep', 'glob', 'outline'] },
@@ -701,6 +705,7 @@ const MATRIX = {
   critic: [
     { task: 'run the product and quote command, output and exit code', playbook: 'attacks a running behaviour', persona: 'the exact command, the fixture, the observed output or exit code', needs: ['bash'] },
     { task: 'read the code under attack', playbook: 'attacks a running behaviour', persona: 'find realistic, non-trivial inputs', needs: ['read', 'grep', 'glob', 'outline'] },
+    { task: 'reproduce a rendered interface failure in the browser', playbook: 'attacks a running behaviour', persona: 'The Playwright browser is yours for reproducing a rendered failure', needs: ['mcp__playwright__*'] },
     { task: 'read and run the case library', playbook: 'attacks a running behaviour', persona: 'a finding without the exact command, fixture and smallest input', needs: ['case_get', 'case_list', 'case_run'] },
     { task: 'read a long negative run', playbook: 'attacks a running behaviour', persona: 'Track every background job id you start', needs: ['job_output'] },
     { task: 'report to the orchestrator', playbook: 'reports with severity, reproduction and the smallest failing case', persona: 'Report to the orchestrator with severity, reproduction', needs: ['task_note'] },

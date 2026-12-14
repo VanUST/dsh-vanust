@@ -3,7 +3,7 @@ PROOF: a board over the work-in-flight limit delegates only checkers
 Behavior: delegate_task reads this chat's board (the same taskboard.list({ chatId }) read the
   devops lane uses). While more than BOARD_WIP_LIMIT (10) tasks are unclosed — open, active,
   paused, review or blocked, never done or cancelled — it refuses a delegation to any role but
-  TESTER and CRITIC with board_limit, and the refusal names the count, the limit and those two
+  TESTER with board_limit, and the refusal names the count, the limit and the one checker
   roles, while an attach to an already open task (taskId) is allowed: the ceiling is on NEW
   work, not on finishing what is open. At or below the limit, delegation is unchanged.
 Fails when: an executor is started onto an already-overfull board (work piles up faster than it
@@ -94,7 +94,7 @@ test('an executor is refused with board_limit when more than the limit is unclos
       assert.match(String(error.message), /11 unclosed/)
       assert.match(String(error.message), /10/)
       assert.match(String(error.message), /TESTER/)
-      assert.match(String(error.message), /CRITIC/)
+      assert.match(String(error.message), /TESTER/)
       return true
     },
   )
@@ -162,7 +162,7 @@ test('the limit is one constant and the policy text interpolates it', () => {
   assert.match(SOURCE, /more than \$\{BOARD_WIP_LIMIT\} unclosed/)
   assert.match(ROOT_POLICY, /more than 10 unclosed/)
   assert.match(ROOT_POLICY, /board_limit/)
-  assert.match(ROOT_POLICY, /TESTER and CRITIC|tester and critic/i)
+  assert.match(ROOT_POLICY, /only the checker, TESTER/i)
   assert.match(ROOT_POLICY, /verification debt/i, 'the policy names the reason')
   assert.match(ROOT_POLICY, /minimal viable change/i, 'the policy names the principle')
   assert.match(ROOT_POLICY, /waiting for acceptance/i, 'the policy says the count is shown separately')

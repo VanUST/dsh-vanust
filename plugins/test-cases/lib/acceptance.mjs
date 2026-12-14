@@ -43,6 +43,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { driftFor, testHashState } from './schema.mjs'
+import { CLOSED } from './store.mjs'
 
 /**
  * The presets that may author or run a case. A session without one is recorded as `agent`, and
@@ -56,6 +57,15 @@ export const KNOWN_PRESETS = ['orchestrator', 'backend', 'reviewer', 'critic', '
 /** The default purpose: a case written before purposes existed still guards a task. */
 export function purposeOf(value) {
   return value === 'implementation' ? 'implementation' : 'acceptance'
+}
+
+/**
+ * A retired case: superseded or deprecated. It stays in the library and keeps its requirement,
+ * but it owes no answer to a task and is not evidence for one - the same retirement the store
+ * writes (`CLOSED`), read here so the gate and the writer cannot disagree about what closed means.
+ */
+function isClosed(record) {
+  return record !== null && typeof record === 'object' && CLOSED.has(record.status)
 }
 
 /**
@@ -399,15 +409,21 @@ export function runVerdictOf(cwd, options = {}) {
  * The verdict for a task or a case, from the library rows.
  *
  * TWO WAYS TO KNOW WHICH CASES A TASK OWES, and the difference is deliberate:
- *   - `caseIds` (an ARRAY): the task row names its cases. Only those are judged. A named id that is
- *     not in the library is `CASE_MISSING` - deleting the file cannot close the task; an unreadable
- *     named file blocks THAT task alone; an id that is not an automated acceptance case cannot close
- *     it (`CASE_NOT_ACCEPTANCE`). An EMPTY array is a task that owes no case (L0/L1, or a task with
- *     no acceptance case at all), and that is a legitimate green.
+ *   - `caseIds` (an ARRAY): the task row names its cases, and every open acceptance case that NAMES
+ *     this task is added to them - the case record is the owner of the link, so a relink through
+ *     case_update is visible here without a second list (the row's own list is kept because it is
+ *     what makes a deleted case file `CASE_MISSING` instead of a task that owes nothing). A named
+ *     id that is not in the library is `CASE_MISSING`; an unreadable named file blocks THAT task
+ *     alone; an id that is not an automated acceptance case cannot close it (`CASE_NOT_ACCEPTANCE`).
+ *     An EMPTY array with no case naming the task is a task that owes no case, and that is a
+ *     legitimate green.
  *   - `caseIds` ABSENT (a row written before the link existed): fall back to the scan by
  *     `linkedTaskId`, where an unreadable file blocks every task question - its link is inside the
  *     file nobody can read. That fallback is why unrelated broken files can still block a legacy
  *     workspace, and why the row-level link is the fix.
+ *
+ * A RETIRED CASE (superseded or deprecated) is skipped in both: it keeps its requirement and its
+ * history, but it owes no answer to a task and is not evidence for one.
  */
 export function gateRows(rows, options = {}) {
   const workspace = text(options.workspace) ?? process.cwd()
@@ -444,7 +460,16 @@ export function gateRows(rows, options = {}) {
     ...(verdict.surfaceFiles === 0 ? { surfaceFiles: 0 } : {}),
   })
   if (Array.isArray(options.caseIds)) {
-    const wanted = [...new Set(options.caseIds.filter((value) => typeof value === 'string' && value.trim() !== '').map((value) => value.trim()))]
+    const named = [...new Set(options.caseIds.filter((value) => typeof value === 'string' && value.trim() !== '').map((value) => value.trim()))]
+    // THE REVERSE LINK IS READ FROM THE RECORDS (owner review F1). A case that names this task is
+    // owed by it whether or not the row was told: case_update writes the link into the case, and
+    // reading it back here keeps ONE owner for the fact instead of a second list to keep in step.
+    // Only open acceptance cases are added this way: a linked implementation case is not something
+    // the task owes, and a retired one owes nothing either.
+    const derived = taskId === undefined ? [] : rows
+      .filter((row) => row.record !== undefined && row.record !== null && text(row.record.linkedTaskId) === taskId && isAcceptanceCase(row.record) && !isClosed(row.record))
+      .map((row) => row.record.id)
+    const wanted = [...new Set([...named, ...derived])]
     for (const caseId of wanted) {
       const row = rowsById.get(caseId)
       if (row === undefined) {
@@ -456,6 +481,10 @@ export function gateRows(rows, options = {}) {
         continue
       }
       const record = row.record
+      // A RETIRED CASE OWES NOTHING (owner review F6). Deprecation and superseding are the library
+      // owner's retirement; a closed case is neither a blocker nor evidence for the task, so it is
+      // skipped here instead of being counted as a case that failed to verify.
+      if (isClosed(record)) continue
       // A CASE NAMED BY THIS TASK MUST BELONG TO THIS TASK. Otherwise any row could borrow another
       // row's measured case by adding its id: the evidence would be real and about the wrong work.
       if (taskId !== undefined) {
@@ -502,7 +531,7 @@ export function gateRows(rows, options = {}) {
     }
     const record = row.record
     if (taskId !== undefined && record.linkedTaskId !== taskId) continue
-    if (!isAcceptanceCase(record)) continue
+    if (!isAcceptanceCase(record) || isClosed(record)) continue
     const verdict = acceptanceOf(record, base)
     evidence.push(verdict)
     if (verdict.blocked) blockers.push(blockerOf(record, verdict))

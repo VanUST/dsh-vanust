@@ -28,7 +28,7 @@ On `agent/created`, the plugin registers:
 
 The preset decides what the child can actually do, so the role is not a prompt request: the
 orchestrator has no `bash` (it does carry `write`/`edit`), the research role has no shell, the
-reviewer and critic have their `write`/`edit` tools disabled, the gatherer has no `write` or
+reviewer has its `write`/`edit` tools disabled, the gatherer has no `write` or
 `edit` at all, and a child cannot see the tools of another role. A provider without
 `capabilities.agentPreset` is refused before a child exists, because the child would
 silently inherit the orchestrator composition.
@@ -61,16 +61,17 @@ existing delegation depth and concurrency cap still apply.
 
 Every `delegate_task` call names a `role`; the optional `roleDescription` becomes the new
 child's responsibility line, and the optional `preset` is required when the role is a genuine
-specialty outside the kit's eleven. Roles are case-insensitive; one child session per role is the
+specialty outside the kit's ten. Roles are case-insensitive; one child session per role is the
 rule, not one child per task.
 
 **A role label keeps one preset.** Three refusals, all before a task row exists:
 `preset_conflict` - the name is already recorded with another preset (pass `forceRole: true`
 only to deliberately re-compose it); a **legacy** row with no preset - the name is history, not
-a reuse target, and the refusal names the eleven; and an unmapped new role - an explicit valid
+a reuse target, and the refusal names the ten; and an unmapped new role - an explicit valid
 `preset` is required. `AUDIT` maps to nothing on purpose: it was the one label that meant both
 `reviewer` and `critic`, so the answer tells the caller to choose REVIEWER (judge a change) or
-CRITIC (attack a running behaviour) instead of guessing.
+TESTER (measure and attack a running behaviour) instead of guessing; the CRITIC seat is merged
+into TESTER.
 
 **The runtime lane holds one live task.** `DEVOPS` (preset `devops`) owns the running
 deployment, so a delegation that resolves to it is refused with `devops_lane_busy` while this

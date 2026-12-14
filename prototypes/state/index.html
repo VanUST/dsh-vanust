@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<!-- PROTOTYPE_THEME -->
+<title>Project state · Prototype</title>
+<link rel="icon" href="data:,">
+<style>
+:root{font:14px/1.5 system-ui,sans-serif;color-scheme:light}
+body{color:var(--ink);background:var(--canvas);--ink:var(--dsw-alias-label-primary);--muted:var(--dsw-alias-label-secondary);--canvas:var(--dsw-alias-bg-base);--paper:var(--dsw-alias-bg-layer-1);--line:var(--dsw-alias-border-l3);--strong-line:var(--dsw-alias-border-l4);--rail:var(--dsw-specific-sidebar-fill,var(--hover));--rail-text:var(--ink);--accent:color-mix(in srgb,var(--dsw-alias-state-business-primary) 76%,var(--ink));--brand-fill:var(--dsw-alias-button-primary-fill);--brand-hover:var(--dsw-alias-button-primary-hover);--brand-ink:var(--canvas);--mint:color-mix(in srgb,var(--dsw-alias-state-business-primary) 9%,var(--paper));--hover:var(--dsw-alias-interactive-bg-hover-solid);--bad:color-mix(in srgb,var(--dsw-alias-state-error-primary) 58%,var(--ink));--bad-bg:color-mix(in srgb,var(--dsw-alias-state-error-primary) 9%,var(--paper));--warn:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 42%,var(--ink));--warn-bg:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--paper));--ok:color-mix(in srgb,var(--dsw-alias-state-success-primary) 43%,var(--ink));--ok-bg:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,var(--paper));--focus:var(--accent);--radius:9px}
+body[data-ds-dark-theme]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}select{max-width:100%}button:disabled{cursor:not-allowed;opacity:.65}a{color:var(--accent);text-underline-offset:3px} :focus-visible{outline:3px solid var(--focus);outline-offset:3px}h1,h2,h3,h4,p,dd{margin:0}h1,h2,h3,h4{line-height:1.16}h1{font-size:clamp(2rem,4vw,2.85rem);letter-spacing:-.05em}h2{font-size:1.25rem;letter-spacing:-.02em}h3{font-size:1.05rem}h4{font-size:.96rem}ul,ol{margin:0;padding-inline-start:1.35rem}li+li{margin-top:5px}p,dd,li{overflow-wrap:anywhere}code,.mono{font: .84em ui-monospace,monospace;overflow-wrap:anywhere}svg.icon{width:19px;height:19px;flex:none;vertical-align:middle}small,.small{font-size:.86rem}strong{font-weight:680}.muted{color:var(--muted)}.kicker{color:var(--muted);font-size:.73rem;font-weight:720;letter-spacing:.085em;text-transform:uppercase}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip{position:fixed;top:.7rem;left:.7rem;z-index:5;transform:translateY(-180%);padding:10px 14px;background:white}.skip:focus{transform:none}
+.shell{min-height:100vh;display:grid;grid-template-columns:218px minmax(0,1fr)}.rail{position:sticky;top:0;height:100dvh;background:var(--rail);color:var(--rail-text);display:flex;flex-direction:column;padding:24px 14px 14px;overflow:auto}.rail :focus-visible{outline-color:var(--focus)}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 25px;color:var(--ink)}.mark{background:var(--mint);color:var(--accent);display:grid;place-items:center;width:34px;height:34px;border-radius:8px}.brand strong{display:block;font-size:1rem}.brand small{display:block;color:var(--rail-text);font-size:.78rem}.nav-label{margin:0 10px 8px;color:var(--muted)}.nav{display:grid;gap:4px}.nav button{display:flex;align-items:center;text-align:left;gap:10px;padding:9px 10px;min-height:42px;width:100%;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;white-space:nowrap;font-size:.92rem}.nav button:hover{background:var(--hover)}.nav button[aria-current=page]{background:var(--mint);color:var(--canvas);border-color:var(--line);font-weight:720}.rail-end{margin-top:auto;padding-top:18px;border-top:1px solid var(--strong-line)}.nav-main{padding-bottom:23px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(22px,3vw);border-bottom:1px solid var(--line);background:var(--paper);min-height:66px}.top .context{font-weight:690}.prototype{font-size:.76rem;border:1px solid var(--strong-line);color:var(--muted);padding:2px 7px;border-radius:4px;font-weight:720;letter-spacing:.02em}.controls,.actions,.meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.controls{gap:12px}.controls label{color:var(--muted);font-size:.79rem;display:flex;align-items:center;gap:6px}.controls select{min-height:38px;max-width:160px;padding:5px 7px;background:white}.content{max-width:1460px;margin:0 auto;padding:31px max(22px,3vw) 44px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:23px}.hero h1{margin-top:5px}.hero p:not(.kicker){margin-top:7px;color:var(--muted);max-width:61ch}.hero .actions{padding-bottom:2px}.state-strip{display:flex;align-items:center;gap:8px;margin-bottom:18px;font-size:.86rem;color:var(--muted)}.state-strip .icon{width:16px;height:16px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;min-height:32px}.section-title p{margin-top:4px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:26px;background:var(--mint);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.metric{padding:14px 17px 15px;min-width:0}.metric+.metric{border-inline-start:1px solid var(--line)}.metric-label{display:block;font-size:.86rem;font-weight:650}.metric-value{font-size:1.72rem;font-weight:730;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:3px 0 2px}.metric-value span{font-size:1rem;font-weight:560;color:var(--muted);letter-spacing:0}.metrics progress{display:block;width:100%;height:5px;appearance:none;border:0;margin-top:8px;border-radius:15px;overflow:hidden;background:var(--line)}.metrics progress::-webkit-progress-bar{background:var(--line)}.metrics progress::-webkit-progress-value{background:var(--accent)}.metrics progress::-moz-progress-bar{background:var(--accent)}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(308px,1fr);gap:17px;align-items:start}.block,.inspector,details.group{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}.inspector{padding:17px;scroll-margin-top:12px}.inspector h3{line-height:1.22}.inspector-head{display:grid;gap:7px;margin-bottom:15px}.inspector .actions{margin-top:13px}.parts{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.parts h4{margin-bottom:8px}.criteria{list-style:none;padding:0}.criterion{padding:9px 0}.criterion+.criterion{border-top:1px solid var(--line)}.criterion strong{display:block;font-size:.9rem}.criterion .meta{gap:5px 8px;margin-top:5px}.indent{margin:0 11px 11px;padding:1px 0 0 10px;border-inline-start:1px solid var(--line)}.groups{display:grid;gap:8px}.group summary{list-style:none;display:flex;align-items:center;gap:9px;cursor:pointer;padding:12px 11px;min-height:60px}.group summary::-webkit-details-marker{display:none}.group summary:hover{background:var(--hover);border-radius:var(--radius)}.group summary .arr{transition:transform .15s}.group[open] summary .arr{transform:rotate(90deg)}.summary-label{min-width:0;flex:1}.summary-label strong{display:block;overflow-wrap:anywhere}.summary-label small{display:block;margin-top:3px;color:var(--muted)}.row{display:flex;align-items:center;gap:10px;min-width:0;justify-content:space-between;width:100%;text-align:left;background:none;border:1px solid transparent;min-height:47px;border-radius:6px;padding:8px 9px}.row:hover{background:var(--hover)}.row[aria-pressed=true]{background:var(--mint);border-color:var(--strong-line)}.row .label{min-width:0;flex:1}.row strong{display:block;overflow-wrap:anywhere}.row small{color:var(--muted);display:block;margin-top:2px}.row .badge{margin-inline-start:auto}.row+.row{margin-top:2px}.listing{padding:5px}.listing .row+.row:not([aria-pressed=true]){border-top-color:var(--hover)}.badge{display:inline-flex;align-items:center;gap:4px;color:var(--muted);background:var(--hover);padding:1px 7px;border-radius:5px;font-size:.77rem;font-weight:650;line-height:1.48;white-space:normal;width:fit-content}.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.live{background:var(--mint);color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--strong-line);border-radius:7px;background:var(--paper);padding:6px 10px;min-height:36px;font-size:.88rem;font-weight:680;text-align:center}.btn .icon{width:16px;height:16px}.btn:hover{background:var(--hover)}.btn.primary{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--brand-ink)}.btn.primary:hover{background:var(--brand-hover)}.btn.danger{color:var(--bad);border-color:var(--bad)}.btn.solid-danger{color:var(--canvas);background:var(--bad);border-color:var(--bad)}.btn.solid-danger:hover{background:var(--bad)}.btn.text{background:none;border-color:transparent;color:var(--accent);text-align:left}.btn.text:hover{text-decoration:underline;background:var(--hover)}.btn.square{width:40px;padding:0}.btn.compact{font-size:.81rem;min-height:32px;padding:2px 6px}.buttons{display:flex;flex-wrap:wrap;gap:7px}.actions{align-items:flex-start}.callout{border:1px solid var(--line);background:var(--ok-bg);border-radius:8px;padding:11px 13px}.callout p+p{margin-top:4px}.callout.warn{background:var(--warn-bg);border-color:var(--line)}.callout.bad{background:var(--bad-bg);border-color:var(--line);color:var(--bad)}.callout ul{margin-top:6px}.callout .actions{margin-top:10px}.empty{display:grid;gap:8px;padding:24px;border:1px dashed var(--strong-line);border-radius:var(--radius);background:var(--paper);max-width:100%}.empty p{color:var(--muted);max-width:62ch}.empty .actions{margin-top:4px}.toolbar{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.toolbar label,.field{display:grid;gap:4px;min-width:0;font-weight:650;font-size:.86rem}.toolbar .search{flex:1;min-width:min(100%,180px)}input,textarea,select{border:1px solid var(--strong-line);border-radius:6px;padding:7px 8px;background:var(--paper);min-height:38px}textarea{width:100%;resize:vertical;min-height:86px}input[type=checkbox]{min-height:0;width:17px;height:17px;accent-color:var(--accent)}.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.column{min-width:0;background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:9px}.column h3{font-size:.92rem;padding:3px 2px 9px}.column .row{background:var(--paper);border-color:var(--line);margin-top:6px;align-items:flex-start;display:block}.column .badge{margin-top:6px}.doclist{list-style:none;padding:0}.doclist li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 11px}.doclist li+li{border-top:1px solid var(--line)}.doclist .docmain{flex:1;min-width:0}.doclist small{display:block}.doclist .btn{flex:none}.facts{display:grid;grid-template-columns:minmax(100px,.6fr) minmax(0,1.4fr);gap:8px;font-size:.89rem;margin:10px 0}.facts dt{color:var(--muted)}.mapview{margin-top:10px;border:1px solid var(--line);border-radius:7px;background:var(--rail);padding:14px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}.mapnode{border:1px solid var(--strong-line);background:var(--paper);border-radius:6px;padding:6px 8px;font-size:.82rem;font-weight:650}.maparrow{height:1px;width:12px;background:var(--muted)}.logentry{padding:12px;border-bottom:1px solid var(--line)}.logentry:last-child{border:0}.logentry h3,.logentry p{margin-bottom:5px}.wire{display:grid;gap:8px}.wire article{padding:14px;display:grid;gap:6px}.drafts{margin-top:14px;padding:10px 12px}.drafts summary{cursor:pointer}.drafts li{margin-top:5px}
+ dialog{width:min(650px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--paper);color:var(--ink);border:1px solid var(--strong-line);border-radius:12px;padding:0;overscroll-behavior:contain}dialog::backdrop{background:rgba(0,0,0,.54)}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}.modal-head h2{margin-top:4px;font-size:1.35rem}.modal-body{padding:16px 18px;display:grid;gap:12px}.modal-actions{margin-top:3px;display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}.modal-body .field textarea{min-height:70px}.check{display:flex;gap:8px;align-items:flex-start;font-size:.88rem}.check input{flex:none}.drop{padding:12px;border:1px dashed var(--strong-line);border-radius:8px;background:var(--rail)}.drop label{display:grid;gap:6px}.drop input{width:100%;border:0;padding:2px 0}.drop.drag{outline:3px solid var(--accent)}.review-group{display:grid;gap:7px;border:1px solid var(--line);border-radius:8px;padding:9px}.review-row{display:grid;gap:7px;padding:5px 0}.review-row+.review-row{border-top:1px solid var(--line)}#feedback:not(:empty){margin-bottom:13px}.ghost{min-height:8px;background:var(--hover);border-radius:10px}.ghost:nth-child(2){width:60%}.ghost:nth-child(3){width:78%}
+ @media(max-width:1050px){.shell{grid-template-columns:180px minmax(0,1fr)}.rail{padding-inline:10px}.content,.top{padding-inline:17px}.board{grid-template-columns:minmax(0,1fr)}.metric{padding-inline:11px}.split{grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr)}}
+ @media(max-width:850px){.split{grid-template-columns:minmax(0,1fr)}}
+ @media(max-width:640px){.shell{display:block}.rail{position:static;height:auto;padding:9px 12px;display:grid;gap:5px}.brand{padding:0 2px 4px}.mark{width:30px;height:30px}.nav-label{display:none}.nav-main,.rail-end{padding:0;border:0}.nav{display:flex;flex-wrap:wrap;gap:3px}.nav button{width:auto;padding:3px 6px;min-height:34px;font-size:.79rem}.nav button .icon{width:15px;height:15px}.top{align-items:flex-start;flex-direction:column;gap:7px;padding:9px 12px}.controls{gap:5px 10px}.controls label{gap:4px}.controls select{padding:3px 4px;min-height:35px;max-width:135px}.content{padding:18px 12px 27px}.hero{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:16px}.metrics{grid-template-columns:minmax(0,1fr);margin-bottom:17px}.metric{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 6px;padding:7px 11px}.metric+.metric{border-inline-start:0;border-top:1px solid var(--line)}.metric-value{font-size:1.25rem;margin:0}.metrics progress{grid-column:1/-1;margin:2px 0 3px}.board{grid-template-columns:minmax(0,1fr)}.section-title{flex-wrap:wrap}.doclist li{align-items:flex-start;flex-wrap:wrap}.inspector{padding:13px}.group summary{min-height:49px}.state-strip{margin-bottom:12px}.modal-head,.modal-body{padding-inline:12px}}
+ @media(max-width:460px){.indent .row,.inspector .row{align-items:flex-start;flex-direction:column;gap:4px}.indent .row .badge,.inspector .row .badge{margin-inline-start:0}}
+ @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.rail{border-inline-end:1px solid var(--line);padding-top:16px}.brand{padding-bottom:18px}.mark{background:var(--hover);color:var(--ink)}.nav button[aria-current]{background:var(--hover);color:var(--ink)}.nav button[aria-current] .icon{color:var(--accent)}
+.top{min-height:53px;padding-block:8px}.hero{margin-bottom:20px}.hero h1{font-size:clamp(1.65rem,3vw,2.1rem);letter-spacing:-.033em}.content{max-width:1210px;margin-inline:auto}.state-strip{background:transparent}.section-title h2{font-size:1.04rem}
+.plan-summary{display:flex;flex-wrap:wrap;gap:8px 22px;padding:11px 14px;margin-bottom:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);font-size:.87rem}.plan-summary div{display:flex;gap:7px}.plan-summary dt{color:var(--muted)}.plan-summary dd{font-weight:730;font-variant-numeric:tabular-nums}
+.plan-index{list-style:none;padding:0;margin:0}.plan-index li+li{border-top:1px solid var(--line)}.initiative{display:grid;grid-template-columns:30px minmax(0,1.5fr) minmax(140px,1fr) 18px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:14px 15px;border-radius:var(--radius)}.initiative:hover{background:var(--hover)}.initiative :is(strong,small){display:block}.initiative small{color:var(--muted);margin-top:3px;font-size:.86rem}.initiative .progress-cell small{margin:0 0 4px}.initiative .icon{color:var(--muted)}.initiative .plan-symbol{padding:6px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:var(--mint)}.plan-symbol .icon{width:16px;height:16px;color:var(--accent)}.progress-cell progress{display:block;width:100%;max-width:180px;height:6px;accent-color:var(--accent)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:12px}.crumbs .btn{min-height:32px}.plan-body{max-width:920px}.plan-body .inspector{margin-top:10px;padding:20px}.plan-body .section-title{margin-top:19px}.plan-intro{display:grid;gap:8px;margin-bottom:18px}.plan-intro h2{font-size:1.38rem}
+.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.column{background:var(--rail)}.column-head{display:flex;align-items:center;gap:7px;margin-bottom:8px}.column h3{margin:0;font-size:.92rem}.column .row{background:var(--paper)}.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}.board-views{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.board-views .buttons{margin:0}.task-table{width:100%;table-layout:fixed;border-collapse:collapse}.task-table th{text-align:left;color:var(--muted);font-size:.83rem;font-weight:650}.task-table td,.task-table th{padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}.task-table tr:last-child td{border-bottom:0}.task-table th:nth-child(1){width:16%}.task-table th:nth-child(2){width:39%}.task-table th:nth-child(3){width:14%}.task-table th:nth-child(4){width:14%}.task-link{display:block;text-align:left;border:0;background:transparent;padding:0;color:var(--ink);font-weight:670;min-height:26px}.task-link:hover{text-decoration:underline}.task-table tbody tr:hover{background:var(--hover)}.task-table .badge{white-space:normal}.task-sub{display:block;color:var(--muted);font-size:.82rem}
+.doclist li{display:block;padding:0}.doclist .row{padding:13px 15px;min-height:58px}.doclist .row small{overflow-wrap:anywhere}dialog.reader{width:min(920px,calc(100% - 24px));max-height:calc(100dvh - 24px)}.reader .modal-head{position:sticky;top:0;background:var(--paper);z-index:1}.doc-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);font:inherit;line-height:1.6}.reader details{margin-top:12px}.reader summary{cursor:pointer;width:fit-content;color:var(--accent)}
+.mapstage{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.mapstage:fullscreen{border:0;border-radius:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}.mapbar{display:flex;gap:8px;padding:9px 10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--rail)}.mapbar label{display:flex;align-items:center;gap:6px;font-weight:650}.mapbar select{background:var(--paper);border:1px solid var(--strong-line);padding:6px;border-radius:6px;min-height:36px}.mapstage iframe{width:100%;height:clamp(430px,63vh,760px);display:block;border:0}.mapstage:fullscreen iframe{height:100%}.mapnote{padding:10px 12px;border-top:1px solid var(--line);color:var(--muted)}.mapnote summary{width:fit-content;cursor:pointer}.mapnote p{padding:8px 0 0}.mapstatus{font-size:.84rem;color:var(--muted)}
+@media(max-width:1050px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.rail{border-inline-end:0;border-bottom:1px solid var(--line);padding-top:8px}.brand{padding-bottom:4px}.plan-summary{margin-bottom:17px;gap:6px 13px}.initiative{grid-template-columns:27px minmax(0,1fr) 16px;gap:5px 9px;padding:12px 10px}.initiative .progress-cell{grid-column:2;grid-row:2}.initiative>.icon{grid-column:3;grid-row:1}.initiative .progress-cell small{font-size:.78rem}.plan-body .inspector{padding:13px}.board{grid-template-columns:1fr}.task-table th:nth-child(1){width:30%}.task-table th:nth-child(2){width:49%}.task-table th:nth-child(3){width:21%}.task-table :is(th,td):nth-child(n+4){display:none}.task-table :is(th,td){padding:8px 6px}.doc-content{padding:10px}.mapbar label{width:100%}.mapbar select{min-width:0;max-width:78%}.mapstage iframe{height:480px}}
+.controls select{color:var(--ink);background:var(--paper)}.rail .mark{color:var(--accent)}
+.reader .doc-content{max-height:min(65dvh,620px);overflow:auto;scrollbar-gutter:stable}
+@media(max-width:640px){.top .controls{display:flex;flex-wrap:wrap;column-gap:9px;row-gap:5px;width:100%}.top .controls label{width:auto}.controls select{min-height:34px}.task-table .task-sub{font-size:.77rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="rail" aria-label="Panel sections">
+<div class="brand"><span class="mark" id="brand-icon"></span><div><strong>DSH kit</strong><small>Project state panel</small></div></div>
+<div class="kicker nav-label">Project</div><nav class="nav nav-main" aria-label="Project" id="project-nav"></nav>
+<div class="rail-end"><nav class="nav" aria-label="History and help" id="extra-nav"></nav></div>
+</aside>
+<div>
+<header class="top">
+<div class="meta"><span class="context">Project state</span><span class="prototype">Prototype</span></div>
+<div class="controls">
+<label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div>
+</header>
+<main class="content" id="main" tabindex="-1"><div id="hero"></div><div id="feedback" role="status" aria-live="polite"></div><div id="view"></div></main>
+</div>
+</div>
+<dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+<!-- PROTOTYPE_ASSETS -->
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (x='') => String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const paths = {
+ cube:'<path d="m12 2 9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5M12 12v10"/>', plan:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6m-6 4h6m-6 4h4"/>', board:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/>', req:'<path d="M9 6h12M9 12h12M9 18h8M3 6l1 1 2-2m-3 7 1 1 2-2m-3 7 1 1 2-2"/>', case:'<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8"/>', docs:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>', map:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v9h9m-6-12h9v9"/>', log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>', arrow:'<path d="m9 6 6 6-6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', upload:'<path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>', layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>', check:'<path d="m5 12 4 4L19 6"/>', pencil:'<path d="m4 16-1 5 5-1L20 8l-4-4ZM13 7l4 4"/>'
+};
+const icon = (k) => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[k]||'')+'</svg>';
+$('brand-icon').innerHTML=icon('cube');
+const words = {ready:'Ready',draft:'Draft',done:'Done',confirmed:'Confirmed',proven:'Confirmed',unverified:'Unverified',violated:'Criterion not met',deferred:'Deferred',withdrawn:'Withdrawn',replaced:'Replaced',planned:'Planned',open:'Open',active:'In progress',review:'In review',blocked:'Blocked','needs-rebrief':'Needs clarification',cancelled:'Cancelled',verified:'Verified',failing:'Failing',flaky:'Flaky',stale:'Stale',passed:'Passed run',failed:'Run failed','not run':'No run'};
+const tone = {done:'ok',proven:'ok',confirmed:'ok',verified:'ok',passed:'ok',violated:'bad',failed:'bad',failing:'bad',blocked:'bad',review:'warn',draft:'warn',deferred:'warn',stale:'warn',active:'live'};
+const status = (k) => '<span class="badge '+(tone[k]||'')+'">'+esc(words[k]||k||'No data')+'</span>';
+const badge = (t,c='') => '<span class="badge '+c+'">'+esc(t)+'</span>';
+const button = (label,cmd,{id='',cls='',ic='',key=''}={}) => '<button type="button" class="btn '+cls+'" data-do="'+esc(cmd)+'"'+(id?' data-id="'+esc(id)+'"':'')+(key?' id="'+esc(key)+'"':'')+'>'+(ic?icon(ic):'')+esc(label)+'</button>';
+const row = (title,sub,right,cmd,id,pressed=null) => '<button type="button" class="row" data-do="'+cmd+'" data-id="'+esc(id)+'"'+(pressed===null?'':' aria-pressed="'+pressed+'"')+'><span class="label"><strong>'+esc(title)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+right+'</button>';
+const actions = (...v) => '<div class="actions">'+v.join('')+'</div>';
+const callout = (title,body,kind='') => '<div class="callout '+kind+'"><p><strong>'+esc(title)+'</strong></p>'+body+'</div>';
+const empty = (title,text,action='') => '<div class="empty">'+icon('layers')+'<h2>'+esc(title)+'</h2><p>'+esc(text)+'</p>'+(action?actions(action):'')+'</div>';
+const section = (name,body) => '<section class="parts"><h4>'+esc(name)+'</h4>'+body+'</section>';
+const facts = (v) => '<dl class="facts">'+v.filter(([,b])=>b!==undefined&&b!==null&&b!=='').map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl>';
+const date = (d) => d ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'Europe/Moscow'}).format(new Date(d)) : 'No data';
+const labels = {
+ plan:['Plan','Open an initiative to see its requirements.','plan'],
+ board:['Board','What is in progress, in review, and where the owner is needed.','board'],
+ req:['Requirements','What the project must do and what backs it up.','req'],
+ cases:['Cases','Criteria, runs and the last measured result.','case'],
+ docs:['Documents','Open a document to read it.','docs'],
+ map:['Design map','Choose a page to view the diagram.','map'],
+ log:['Journal','What changed and why, including after deletion.','log'],
+ wire:['How this fits together','What the panel reads and where owner actions go.','info']
+};
+const seed = {
+ plans:[{id:'owner-panel',title:'Owner panel',why:'The owner sees the progress and the reason for a refusal without leaving the project.',state:'ready',reqs:['R-01','R-02']},{id:'acceptance',title:'Independent acceptance',why:'A neighbour’s run does not prove someone else’s requirement.',state:'ready',reqs:['R-03']},{id:'registry',title:'Document registry',why:'Every live document has an owner and a review date.',state:'done',reqs:['R-04']}],
+ reqs:[
+ {id:'R-01',title:'The owner sees what covers a criterion',why:'A successful run must be distinguishable from the mere existence of a case.',state:'unverified',tier:'Required',criteria:[{id:'AC-1',title:'Open its case from the criterion',case:'C-01'},{id:'AC-2',title:'The run is visible next to the verdict',case:'C-01'},{id:'AC-3',title:'A criterion without a case stays visible',covered:false}],tasks:['TASK-01','TASK-02']},
+ {id:'R-02',title:'The owner confirms a requirement edit',why:'The analysis record does not change before confirmation.',state:'unverified',tier:'Normal',criteria:[{id:'AC-1',title:'The change is visible before it is written',case:'C-02'}],tasks:['TASK-03']},
+ {id:'R-03',title:'A neighbour’s run does not close a task',why:'Each task closes on its own runs.',state:'proven',tier:'Required',criteria:[{id:'AC-1',title:'Another task’s run is refused',case:'C-03'}],tasks:['TASK-04']},
+ {id:'R-04',title:'A document is visible with its owner',why:'The owner checks the registry records.',state:'proven',tier:'Normal',criteria:[{id:'AC-1',title:'The registry shows the owner',case:'C-04'}],tasks:[]}
+ ],
+ tasks:[{id:'TASK-01',title:'Link a criterion to a run',state:'active',role:'BACKEND',req:'R-01',progress:'1 of 3 steps',updated:'2026-12-11T09:00:00Z',why:'Show the run from the coverage matrix.'},{id:'TASK-02',title:'Check the jump to the case',state:'review',role:'TESTER',req:'R-01',progress:'2 of 2 steps',updated:'2026-12-11T10:00:00Z',why:'Check the path from requirement to run.'},{id:'TASK-03',title:'Check a draft edit',state:'blocked',role:'UX/UI',req:'R-02',waiting:true,why:'The owner has not confirmed the edit yet.'},{id:'TASK-04',title:'Refuse a neighbour’s run',state:'done',role:'BACKEND',req:'R-03'}],
+ cases:[{id:'C-01',title:'From criterion to run',req:'R-01',state:'verified',run:'RUN-01',verdict:'passed',criterion:'AC-1, AC-2',history:[['RUN-01','passed']]},{id:'C-02',title:'The edit is visible before it is written',req:'R-02',state:'failing',run:'RUN-02',verdict:'failed',criterion:'AC-1',history:[['RUN-02','failed']]},{id:'C-03',title:'A neighbour’s run is refused',req:'R-03',state:'verified',run:'RUN-03',verdict:'passed',criterion:'AC-1',history:[['RUN-03','passed']]},{id:'C-04',title:'The document shows its owner',req:'R-04',state:'verified',run:'RUN-04',verdict:'passed',criterion:'AC-1',history:[['RUN-04','passed']]}],
+ docs:[{path:'docs/ARCHITECTURE.md',purpose:'Boundaries and contracts',owner:'architect',reviewed:'2026-12-11',nextReview:'2027-03-04',stale:null,type:'reference'},{path:'docs/GUIDE.md',purpose:'Project navigation',owner:'orchestrator',reviewed:'2026-10-17',nextReview:'2026-12-01',stale:'Review date passed',type:'reference'},{path:'docs/TERMINOLOGY.md',purpose:'Project words',owner:'orchestrator',reviewed:'2026-12-08',nextReview:'2027-03-04',stale:null,type:'reference'}],
+ map:[{id:'acceptance-paths',title:'Acceptance paths',why:'How a run becomes evidence.',nodes:['Criterion','Case','Run','Evidence']},{id:'state-owners',title:'Who writes state',why:'How an action reaches the record owner.',nodes:['State panel','Service','Record','Projection']}],
+ log:[{title:'Evidence accepted',detail:'Run RUN-03 proved requirement R-03.',cmd:'/analysis',id:'R-03'}],drafts:[],drift:{status:'behind',count:3}
+};
+const blank=()=>({plans:[],reqs:[],tasks:[],cases:[],docs:[],map:[],log:[],drafts:[],drift:{status:'unknown',count:null}});
+let seq=10;
+// The prototype counts its example rows itself; the real panel reads the same figures from the service.
+function mockProjection(d){
+ const crit = d.reqs.flatMap(r=>r.criteria);
+ d.metrics={plans:[d.plans.filter(p=>p.state==='done').length,d.plans.length],reqs:[d.reqs.filter(r=>r.state==='proven').length,d.reqs.length],criteria:[crit.filter(c=>d.cases.some(k=>k.id===c.case&&k.verdict==='passed'&&k.state==='verified')).length,crit.length]};
+ return d;
+}
+const demo=mockProjection(structuredClone(seed));
+const emptyData=mockProjection(blank());
+const boot=new URLSearchParams(location.search).get('state');
+const ui={view:'plan',state:['empty','loading','error'].includes(boot)?boot:'',pick:'',initiative:'',layout:'board',q:'',filter:'all'};
+const data=()=>ui.state==='empty'?emptyData:demo;
+const find=(set,id)=>data()[set]?.find(x=>(x.id??x.path)===id);
+const planOf=(id)=>data().plans.find(x=>x.reqs.includes(id));
+function nav(view,id=''){
+ ui.view=view;ui.pick=id;ui.initiative=view==='plan'?(planOf(id)?.id||''):'';ui.q='';ui.filter='all';
+ render();($('detail-title')||$('view-title')).focus();
+}
+function pick(id){ui.pick=id;render();$('detail-title')?.focus();}
+function selectInitiative(id){
+ const was=ui.initiative;const req=ui.pick;
+ ui.initiative=id;ui.pick='';render();
+ const target=id&&id===was&&req ? [...$('view').querySelectorAll('[data-do="pick"]')].find(b=>b.dataset.id===req) : !id&&was ? [...$('view').querySelectorAll('.initiative')].find(b=>b.dataset.id===was) : $('initiative-title');
+ (target||$('view-title')).focus();
+}
+function navMarkup(keys){return keys.map(k=>'<button type="button" data-do="nav" data-id="'+k+'"'+(k===ui.view?' aria-current="page"':'')+'>'+icon(labels[k][2])+esc(labels[k][0])+'</button>').join('');}
+function hero(){
+ const [title,sub]=labels[ui.view];
+ const c = ui.view==='plan'&&!ui.initiative?button('Accept document','intake',{cls:'primary',ic:'upload'}):ui.view==='board'?button('Create task','new-task',{cls:'primary',ic:'plus'}):ui.view==='req'?button('Add requirement','new-req',{cls:'primary',ic:'plus'}):ui.view==='cases'?button('Record case','new-case',{cls:'primary',ic:'plus'}):'';
+ return '<div class="hero"><div><h1 id="view-title" tabindex="-1">'+title+'</h1><p>'+sub+'</p></div>'+(c?actions(c):'')+'</div>';
+}
+function sourceStrip(){
+ const d=data().drift;
+ const source='Prototype · Changes stay on this page';
+ const news = d?.status==='behind'&&d.count!==null ? badge('Server is behind: '+d.count,'warn'):'';
+ return '<div class="state-strip">'+icon('info')+'<span>'+esc(source)+'</span>'+news+'</div>';
+}
+function metrics(){
+ const entries=[['plans','Initiatives closed'],['reqs','Requirements proven'],['criteria','Criteria covered']];
+ return '<dl class="plan-summary" aria-label="Plan progress">'+entries.map(([key,label])=>{
+ const p=data().metrics?.[key];return '<div data-metric="'+key+'"><dt>'+label+'</dt><dd>'+(Number.isFinite(p?.[0])?p[0]+' of '+p[1]:'No data')+'</dd></div>';
+ }).join('')+'</dl>';
+}
+function render(){
+ $('project-nav').innerHTML=navMarkup(['plan','board','req','cases','docs','map']);$('extra-nav').innerHTML=navMarkup(['log','wire']);$('hero').innerHTML=hero();
+ const v=$('view');v.removeAttribute('aria-busy');
+ if(ui.view==='wire'){v.innerHTML=wire();return;}
+ if(ui.state==='loading'){v.setAttribute('aria-busy','true');v.innerHTML='<div class="empty" role="status"><h2>Loading data</h2><p>The panel is waiting for a reply. You can open another section.</p><div class="ghost" aria-hidden="true"></div><div class="ghost" aria-hidden="true"></div></div>';return;}
+ if(ui.state==='error'){
+ const path={plan:'state/views/plan.json',board:'state/views/index.json → tasks',req:'docs/analysis/',cases:'docs/cases/',docs:'state/views/docs.json',map:'Design map → pages',log:'Journal → record history'}[ui.view];
+ v.innerHTML=callout('Could not open the section','<p>The source did not reply: <code>'+esc(path)+'</code>. Read again. The panel does not replace unavailable data with zeros.</p>'+actions(button('Read again','retry',{cls:'primary'})),'bad');return;}
+ v.innerHTML=sourceStrip()+({plan,board,req:requirements,cases,docs,map,log}[ui.view])();
+ if(ui.view==='map')mountMap();
+}
+function reqRow(r){return row(r.title,r.id+' · '+r.tier,status(r.state),'pick',r.id,ui.pick===r.id);}
+function detail(r){
+ if(!r)return '<aside class="inspector" aria-label="Requirement details"><h3>Select a requirement</h3><p class="muted small">Criteria, cases and tasks will appear here.</p></aside>';
+ const crit=r.criteria.map(c=>{
+ const k=find('cases',c.case);
+ const verdict=c.verdict||k?.verdict;
+ const present=c.covered ?? (verdict==='passed'&&k?.state==='verified');
+ const coverage=present===null?badge('Coverage not measured'):present?badge('Covered','ok'):c.case?badge('Not covered','warn'):badge('No case','warn');
+ return '<li class="criterion"><strong>'+esc(c.title)+'</strong><div class="meta">'+badge(c.id)+coverage+(verdict?status(verdict):'')+'</div>'+(c.case?'<div class="meta">'+(k?button('Open case '+k.id,'case',{id:k.id,cls:'text compact'}):badge(c.case))+(c.run||k?.run?'<code>'+esc(c.run||k.run)+'</code>':'')+'</div>':'')+'</li>';
+ }).join('');
+ const tasks=r.tasks.map(id=>find('tasks',id)).filter(Boolean);
+ return '<aside class="inspector" aria-labelledby="detail-title"><div class="inspector-head"><p class="kicker">Requirement</p><h3 id="detail-title" tabindex="-1">'+esc(r.title)+'</h3>'+(r.why?'<p class="muted small">'+esc(r.why)+'</p>':'')+'<div class="meta">'+status(r.state)+badge(r.tier)+'<code>'+esc(r.id)+'</code></div></div>'+section('Owner actions',actions(button('Edit','edit-req',{id:r.id,ic:'pencil'}),button('Decide','decide',{id:r.id}),button('Create task','new-task',{id:r.id}),button('Delete','delete-req',{id:r.id,cls:'danger'})))+section('Criteria and coverage',crit?'<ul class="criteria">'+crit+'</ul>':'<p class="muted small">No criteria.</p>')+(r.decisions?.length?section('Decisions','<ul>'+r.decisions.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'):'')+section('Linked tasks',tasks.length?tasks.map(t=>row(t.title,t.id,status(t.state),'task',t.id)).join(''):'<p class="muted small">No linked tasks.</p>')+'</aside>';
+}
+function plan(){
+ const d=data();
+ if(!d.plans.length)return metrics()+empty('No analysis record yet','Add an initiative or start with a document. Nothing is written until you confirm.',button('Add initiative','new-plan',{cls:'primary'}));
+ const p=find('plans',ui.initiative);
+ if(p){
+ const selected=find('reqs',ui.pick), rs=p.reqs.map(id=>find('reqs',id)).filter(Boolean);
+ const crumb='<nav class="crumbs" aria-label="Plan path">'+button('All initiatives','initiative')+(selected?icon('arrow')+button('To initiative','initiative',{id:p.id}):'')+'</nav>';
+ if(selected)return '<div class="plan-body">'+crumb+detail(selected)+'</div>';
+ return '<div class="plan-body">'+crumb+'<header class="plan-intro"><h2 id="initiative-title" tabindex="-1">'+esc(p.title)+'</h2><p class="muted">'+esc(p.why||'Analysis record')+'</p><div>'+status(p.state)+'</div></header><section aria-labelledby="initiative-reqs"><div class="section-title"><h2 id="initiative-reqs">Requirements</h2>'+button('Add requirement','new-req',{id:p.id,ic:'plus'})+'</div>'+(rs.length?'<div class="block listing">'+rs.map(reqRow).join('')+'</div>':empty('The initiative has no requirements','Requirements from the analysis record will appear here.'))+'</section></div>';
+ }
+ const groups = d.plans.map(p=>{
+ const rs=p.reqs.map(id=>find('reqs',id)).filter(Boolean);
+ const confirmed=rs.filter(r=>r.state==='proven').length;
+ const progress=!rs.length?'No requirements':confirmed+' of '+rs.length+' proven';
+ return '<li><button class="initiative" type="button" data-do="initiative" data-id="'+esc(p.id)+'"><span class="plan-symbol">'+icon('layers')+'</span><span><strong>'+esc(p.title)+'</strong><small>'+esc(p.why||'Analysis record')+'</small></span><span class="progress-cell"><small>'+progress+'</small>'+(rs.length?'<progress aria-hidden="true" value="'+confirmed+'" max="'+rs.length+'"></progress>':'')+'</span>'+icon('arrow')+'</button></li>';
+ }).join('');
+ const drafts=d.drafts?.length?'<details class="block drafts"><summary>Drafts outside the plan</summary><ul>'+d.drafts.map(r=>'<li>'+esc(r.text)+' <code>'+esc(r.id)+'</code></li>').join('')+'</ul></details>':'';
+ return metrics()+'<section aria-labelledby="plan-list"><div class="section-title"><h2 id="plan-list">Initiatives</h2>'+(button('Add initiative','new-plan',{ic:'plus'}))+'</div><ul class="block plan-index">'+groups+'</ul>'+drafts+'</section>';
+}
+function searchForm(label,options){
+ return '<form class="toolbar" id="filters"><label class="search">'+esc(label)+'<input type="search" name="q" value="'+esc(ui.q)+'" placeholder="Title or number"></label><label>Status <select name="status"><option value="all">All statuses</option>'+options.map(k=>'<option value="'+k+'"'+(ui.filter===k?' selected':'')+'>'+esc(words[k]||k)+'</option>').join('')+'</select></label><button class="btn" type="submit">Search</button></form>';
+}
+function matches(r){return (ui.filter==='all'||r.state===ui.filter)&&(''+r.title+' '+r.id).toLocaleLowerCase('ru').includes(ui.q.toLocaleLowerCase('ru'));}
+function requirements(){
+ const list=data().reqs.filter(matches);
+ if(!data().reqs.length)return empty('No requirements','Requirements appear after they are added to the analysis record.',button('Add requirement','new-req',{cls:'primary'}));
+ return searchForm('Find requirement',['proven','unverified','violated','deferred','draft'])+'<div class="split"><section aria-label="Requirement list">'+(list.length?'<div class="block listing">'+list.map(reqRow).join('')+'</div>':empty('No requirements found','Change the query or pick another status.'))+'</section>'+detail(list.find(r=>r.id===ui.pick))+'</div>';
+}
+const taskCols=[['Open',['open']],['In progress',['active']],['Needs clarification',['needs-rebrief']],['In review',['review']],['Blocked',['blocked']],['Closed',['done','cancelled']]];
+function board(){
+ const list=data().tasks.filter(matches);
+ if(!data().tasks.length)return empty('The board is empty','Create a task with a requirement, or give a reason for side work.',button('Create task','new-task',{cls:'primary'}));
+ const controls='<div class="board-views"><h2>Tasks</h2><div class="buttons" role="group" aria-label="Board view">'+['board','list'].map((k,i)=>'<button type="button" class="btn" data-do="layout" data-id="'+k+'" aria-pressed="'+(ui.layout===k)+'">'+icon(i?'req':'board')+['By status','Rows'][i]+'</button>').join('')+'</div></div>';
+ const item=t=>row(t.title,t.id+(t.role?' · '+t.role:'')+(t.waiting?' · Waiting for owner':''),status(t.state),'task',t.id);
+ const table=()=>'<div class="block"><table class="task-table" aria-label="Tasks"><thead><tr>'+['Status','Task','Role','Progress','Updated'].map(label=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+list.map(t=>'<tr><td>'+status(t.state)+(t.waiting?'<small class="task-sub">Waiting for owner</small>':'')+'</td><td><button class="task-link" type="button" data-do="task" data-id="'+esc(t.id)+'">'+esc(t.title)+'</button><small class="task-sub">'+esc(t.id)+(t.req?' · '+esc(t.req):'')+'</small></td><td>'+esc(t.role||'—')+'</td><td>'+esc(t.progress??'No data')+'</td><td>'+esc(date(t.updated))+'</td></tr>').join('')+'</tbody></table></div>';
+ return controls+searchForm('Find task',taskCols.flatMap(([,states])=>states))+(!list.length?empty('No tasks found','Change the query or pick another status.'):ui.layout==='list'?table():'<div class="board">'+taskCols.map(([name,states])=>{
+ const group=list.filter(r=>states.includes(r.state));return '<section class="column" aria-label="'+name+'"><div class="column-head"><h3>'+name+'</h3><span class="count">'+group.length+'</span></div>'+(group.length?group.map(item).join(''):'<p class="muted small">No tasks</p>')+'</section>';
+ }).join('')+'</div>');
+}
+function cases(){
+ const list=data().cases.filter(matches);
+ if(!data().cases.length)return empty('No cases','A case links a check to a requirement and a criterion.',button('Record case','new-case',{cls:'primary'}));
+ return searchForm('Find case',['verified','unverified','failing','stale'])+(list.length?'<div class="block listing">'+list.map(k=>row(k.title,k.id+(k.req?' · '+k.req:''),status(k.state),'case',k.id)).join('')+'</div>':empty('No cases found','Change the query or pick another status.'));
+}
+function docs(){
+ if(!data().docs.length)return empty('The registry is empty','Documents appear when they are added to the project registry.');
+ return '<ul class="block doclist" aria-label="Document registry">'+data().docs.map(d=>'<li>'+row(d.purpose||d.path,d.path+' · '+d.owner,badge(d.stale?'Stale':'Up to date',d.stale?'warn':'ok'),'doc',d.path)+'</li>').join('')+'</ul>';
+}
+function openDoc(doc){
+ const content=window.prototypeAssets?.docs[doc.path];
+ const details=facts([['Path',doc.path],['Type',doc.type],['Owner',doc.owner],['Reviewed',date(doc.reviewed)],['Next review',date(doc.nextReview)]]);
+ sheet(doc.purpose||doc.path,'<div class="modal-body"><div class="meta"><code>'+esc(doc.path)+'</code>'+badge('Read-only')+(doc.stale?badge('Stale: '+doc.stale,'warn'):badge('Up to date','ok'))+'</div>'+(content?'<pre class="doc-content" role="region" aria-label="Document text" tabindex="0">'+esc(content)+'</pre>':callout('Text not included in the snapshot','<p>The registry record is available, but the prototype cannot open this file from the project.</p>','warn'))+'<details><summary>Document details</summary>'+details+'</details></div>');
+ modal.classList.add('reader');modal.scrollTop=0;
+}
+let mapController;
+function map(){
+ if(!data().map.length)return empty('No pages to view','Pages appear after they are added in the design-map editor.');
+ if(!window.prototypeAssets)return empty('The editor is not loaded','Open the built prototype to load the editor.');
+ const p=find('map',ui.pick)||data().map[0];
+ return '<section class="mapstage" id="mapstage" aria-label="Design map editor"><div class="mapbar"><label>Page <select id="map-page">'+data().map.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===p.id?' selected':'')+'>'+esc(m.title)+'</option>').join('')+'</select></label>'+button('Fit','map-fit')+button('Full screen','map-full')+'<span class="mapstatus" id="map-status" role="status">Loading editor…</span></div><iframe sandbox="allow-scripts" title="Excalidraw page" aria-label="Excalidraw page" id="map-frame"></iframe><div class="mapnote"><details><summary>Page description</summary><p id="map-description">'+esc(p.why+' '+p.nodes.join(' → '))+'</p></details></div></section>';
+}
+function mountMap(){
+ const frame=$('map-frame');if(!frame)return;
+ mapController=window.prototypeAssets.mountMap(frame,data().map,$('map-page').value,{editable:false,dataset:'prototype',dark:document.body.hasAttribute('data-ds-dark-theme'),status:()=>{if($('map-frame')===frame)$('map-status').textContent='Read-only';}});
+}
+function leaveMap(next){if(!mapController)return next();const c=mapController;mapController=null; c.stop().finally(next);}
+
+function log(){
+ if(!data().log.length)return empty('No events to view','Edit history and tombstones will appear here.');
+ return '<div class="block">'+[...data().log].reverse().map(e=>'<article class="logentry"><h3>'+esc(e.title)+'</h3><p>'+esc(e.detail)+'</p><div class="meta"><code>'+esc(e.id)+'</code><code>'+esc(e.cmd)+'</code>'+(e.orphans?.length?badge('Orphaned cases: '+e.orphans.join(', '),'warn'):'')+'</div></article>').join('')+'</div>';
+}
+function wire(){
+ const routes=[['Plan, requirements and document intake','/analysis','Creates the analysis record, changes requirements and criteria, accepts decisions and removes requirements. One document, one analysis record; a mixed removal needs separate confirmation.','initiative.create · upsert · intake · decision · requirement.remove'],['Board','/taskboard','Creates tasks, accepts an owner status and note. Closing follows the acceptance rules.','create · owner-status'],['Manual rows and journal','/state','Accepts only edits to manual rows and a request to rebuild projections. The requirement mirror is not edited here.','edit · regenerate'],['Cases','/test-cases','Records and edits cases. Runs happen through the case library in the connected project; this prototype does not simulate one.','update'],['Documents','Read','The review date and staleness come from the registry projection. Edits go to the document owner, not to the panel.','state/views/docs.json'],['Design map','Editor','The panel uses Excalidraw. The owner draws the pages; this stage only shows them.','PageEditor']];
+ return '<div class="wire">'+callout('The prototype does not write to the project','<p>Changes stay in the page memory and reset on reload. Nothing is sent to the project.</p>')+routes.map(([title,cmd,desc,ops])=>'<article class="block"><h2>'+esc(title)+'</h2><div class="meta">'+badge(cmd)+'<code>'+esc(ops)+'</code></div><p>'+esc(desc)+'</p></article>').join('')+'</div>';
+}
+const modal=$('modal');
+let origin, modalKey, draft, pending;
+const closeBtn='<button type="button" class="btn square" aria-label="Close dialog" data-do="close">'+icon('close')+'</button>';
+const label=(name,text,val='',multiline=false,extra='')=>'<label class="field">'+esc(text)+(multiline?'<textarea name="'+name+'" '+extra+'>'+esc(val)+'</textarea>':'<input name="'+name+'" value="'+esc(val)+'" '+extra+'>')+'</label>';
+const select=(name,text,options,value='')=>'<label class="field">'+esc(text)+'<select name="'+name+'">'+options.map(([id,n])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+const check=(name,text)=>'<label class="check"><input type="checkbox" name="'+name+'">'+esc(text)+'</label>';
+const reason=()=>label('reason','Reason', '', true, 'required maxlength="500"');
+const errs='<div id="errors"></div>';
+function sheet(title,body,owner=false,key='read'){
+ if(!modal.open)origin=document.activeElement;
+ modalKey=key;
+ $('modal-content').innerHTML='<div class="modal-head"><div><p class="kicker">'+(owner?'Owner action':'Prototype')+'</p><h2 id="modal-title" tabindex="-1" autofocus>'+esc(title)+'</h2></div>'+closeBtn+'</div>'+body;
+ if(!modal.open)modal.showModal();
+ $('modal-title').focus();
+}
+function form(body,submit='Confirm',danger=false,back=''){
+ return '<form class="modal-body" id="edit-form" novalidate>'+errs+body+'<div class="modal-actions">'+(back?button('Back',back):'')+button('Cancel','close')+'<button type="submit" class="btn '+(danger?'solid-danger':'primary')+'">'+esc(submit)+'</button></div></form>';
+}
+function refused(lines){
+ $('errors').innerHTML=callout('Changes not saved','<ul>'+lines.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>','bad');
+ $('errors').firstElementChild.tabIndex=-1;$('errors').firstElementChild.focus();
+}
+function explain(text){return '<p class="muted small">'+esc(text)+'</p>';}
+function logChange(title,id,detail,cmd,orphans){data().log.push({title,detail,cmd,id,orphans});}
+function apply(message,{view='',id='',after=''}={}){
+ pending={message,view,id,after};modal.close('saved');
+}
+modal.addEventListener('close',()=>{
+ modal.classList.remove('reader');
+ if(!pending&&modalKey==='intake-delete'){pending={message:'Changes saved. Removals cancelled.',after:true};draft=null;}
+ if(!pending){if(origin?.isConnected&&(document.activeElement===document.body||modal.contains(document.activeElement)))origin.focus();return;}
+ const {message,view,id,after}=pending;pending=null;
+ mockProjection(data());
+ if(view){ui.view=view;ui.q='';ui.filter='all';ui.pick=id;}
+ if(id&&ui.view==='plan'){ui.initiative=planOf(id)?.id||'';ui.pick=id;}
+ if(ui.view==='plan'&&ui.pick&&!find('reqs',ui.pick))ui.pick='';
+ render();
+ $('feedback').innerHTML=callout(message,after?actions(button('Open journal','nav',{id:'log',cls:'compact'})):'');
+ ($('feedback').querySelector('button')||$('detail-title')||$('view-title')).focus();
+});
+function saveReq(fields,r,p,what){
+ const texts=fields.criteria.split('\n').map(s=>s.trim()).filter(Boolean);
+ const added=!r;const previous=r?.criteria||[];
+ const criteria=texts.map((title,i)=>{
+ const prior=previous[i];return prior?.title===title?prior:{id:prior?.id||'AC-'+(i+1),title,covered:false};
+ });
+ if(r){r.title=fields.title;r.why=fields.why;r.criteria=criteria;r.state='unverified';r.authority=fields.quote;}
+ else {r={id:what||'R-'+(++seq),title:fields.title,why:fields.why,state:'unverified',tier:fields.tier||'Normal',criteria,tasks:[],authority:fields.quote};data().reqs.push(r);p.reqs.push(r.id);}
+ logChange(added?'Requirement added':'Requirement changed',r.id,fields.reason||'The owner accepted the document.','/analysis');return r;
+}
+function orphansFor(id){return data().cases.filter(k=>k.req===id&&!k.orphaned).map(k=>k.id);}
+function removeReq(r,why){
+ const d=data();const orphans=orphansFor(r.id);
+ for(const c of d.cases.filter(k=>orphans.includes(k.id))){c.orphaned=true;c.state='stale';}
+ d.plans.forEach(p=>{p.reqs=p.reqs.filter(id=>id!==r.id);});
+ d.reqs=d.reqs.filter(x=>x.id!==r.id);
+ logChange('Tombstone: '+r.title,r.id,why,'/analysis',orphans);
+ if(ui.pick===r.id)ui.pick='';
+}
+function deletePreview(r){
+ const orphans=orphansFor(r.id);
+ return callout('Tombstone','<p>'+esc(r.title)+' · <code>'+esc(r.id)+'</code></p><p>The requirement leaves the plan. The journal keeps its title and reason.</p><p>Orphaned cases: '+(orphans.length?orphans.map(x=>'<code>'+esc(x)+'</code>').join(', '):'none')+'.</p>','warn');
+}
+function reqFields(r,p){
+ const plans=data().plans;
+ if(!plans.length)return;
+ const name=r?'Edit requirement':'Add requirement';
+ sheet(name,form((r?explain(r.title+' · '+r.id):select('plan','Plan item',plans.map(x=>[x.id,x.title]),p?.id))+label('title','What the project must do',r?.title||'',true,'required maxlength="500"')+label('why','Why the capability is needed',r?.why||'',true,'required maxlength="500"')+(r?'':select('tier','Tier',[['Normal','Normal'],['Required','Required']]))+label('criteria','Criteria, one per line',r?.criteria.map(c=>c.title).join('\n')||'',true,'required')+label('quote','Owner quote',r?.authority||'',true,'required')+reason()+explain('Confirmation saves the text and its basis. Proven status requires an independent run.')+(r?.state==='proven'?callout('The evidence must be updated','<p>After the edit the new text waits for confirmation.</p>','warn'):'')),true,r?'edit-req':'new-req');
+}
+function taskDialog(t){
+ let b=facts([['Task',t.id],['Role',t.role],['Last change',t.updatedAt?date(t.updatedAt):null],['Last run',t.run],['Note',t.note],['Tags',t.tags?.join(', ')]])+(t.why?'<p>'+esc(t.why)+'</p>':'')+status(t.state);
+ const r=find('reqs',t.req);
+ if(r)b+=actions(button('Open requirement','go-req',{id:r.id,cls:'text'}));
+ if(t.waiting)b+=callout('Waiting for owner','<p>Check the reason before changing the status.</p>','warn');
+ b+=select('state','New status',['open','active','review','blocked','done','cancelled'].map(k=>[k,words[k]]),t.state)+label('note','Note',t.note||'',true)+reason()+explain('Closing requires a run linked to this task.');
+ sheet(t.title,form(b,'Save status'),true,'task');
+}
+function caseDialog(k){
+ const r=find('reqs',k.req);
+ const history=(k.history||[]).map(([id,result])=>'<li><code>'+esc(id)+'</code> '+status(result)+'</li>').join('');
+ sheet(k.title,'<div class="modal-body">'+facts([['Case',k.id],['Criteria',k.criterion||'Not specified'],['Last run',k.run||'No data']])+'<div class="meta">'+status(k.state)+(k.verdict?status(k.verdict):'')+'</div>'+(k.orphaned?callout('Orphaned case','<p>The requirement was removed. Open the journal to see why.</p>'+actions(button('Open journal','modal-nav',{id:'log',cls:'text'})),'warn'):'')+(r?actions(button('Open requirement','go-req',{id:r.id,cls:'text'})):'')+'<h3>Run history</h3>'+(history?'<ul>'+history+'</ul>':explain('This dataset has no history.'))+('<h3>Owner actions</h3>'+actions(button('Edit case','edit-case',{id:k.id}),button('Delete case','delete-case',{id:k.id,cls:'danger'})))+'</div>');
+}
+function caseEdit(k){
+ const reqs=data().reqs;
+ sheet(k?'Edit case':'Record case',form((reqs.length?'':callout('Add a requirement first','<p>A case must be linked to a live requirement.</p>','warn'))+label('title','What the case checks',k?.title||'',false,'required')+select('req','Requirement',[['','Select a requirement'],...reqs.map(r=>[r.id,r.title])],k?.req)+label('criterion','Criteria, comma-separated',k?.criterion||'',false,'required placeholder="AC-1, AC-2"')+reason()+explain('Recording or editing a case is not a run.')),true,k?'edit-case':'new-case');
+}
+const sample='+ R-11 | The list shows decisions | The decision and its reason are visible | Show decisions in the list\n~ R-02 | The owner sees changes before they are written | The preview shows the old and the new text | Clarify the preview\n- R-01 | Coverage is now checked separately';
+function intake(){
+ draft??={text:'',file:'',rows:null,plan:data().plans[0]?.id||''};
+ sheet('Accept document',form('<div class="drop" id="drop"><label>Drop a file or choose one<input type="file" id="intake-file" accept=".txt,.md,text/plain,text/markdown"></label><p class="muted small" id="file-name" role="status">'+esc(draft.file||'One .txt or .md file')+'</p></div>'+label('text','Or paste text',draft.text,true,'required')+explain('Example: + adds a row, ~ changes it, − removes it. Fields are separated by |.')+actions(button('Insert example','sample',{cls:'text compact'}))+(data().plans.length?select('plan','Analysis record',data().plans.map(p=>[p.id,p.title]),draft.plan):label('newPlan','Analysis record title',draft.newPlan||'',false,'required')),'Show changes'),true,'intake');
+}
+function intakeReview(){
+ const p=find('plans',draft.plan);
+ const groups = [['+','Add'],['~','Change'],['-','Delete'],['?','Clarify row']];
+ const rows=groups.map(([op,name])=>{
+ const items=draft.rows.filter(x=>x.op===op);
+ return '<section class="review-group"><h3>'+name+' · '+items.length+'</h3>'+(items.length?items.map(r=>{
+ const pre=find('reqs',r.id);
+ return '<article class="review-row"><p class="small muted">Row '+r.line+'</p>'+label('id'+r.line,'Requirement number',r.id)+(op==='?'?select('op'+r.line,'Action',[['?','Choose action'],['+','Add'],['~','Change'],['-','Delete']]):'')+(op==='~'&&pre?explain('Now: '+pre.title):'')+(op==='-'&&pre?deletePreview(pre):'')+(op!=='-'?label('title'+r.line,'What the project must do',r.title,true)+label('criteria'+r.line,'Criteria, one per line',r.criteria,true):'')+label('reason'+r.line,'Reason',r.reason,true)+'</article>';
+ }).join(''):'<p class="muted small">No rows</p>')+'</section>';
+ }).join('');
+ const mix=draft.rows.some(r=>r.op==='-')&&draft.rows.some(r=>r.op==='+'||r.op==='~');
+ sheet('Review changes',form(explain('Analysis record: '+(p?.title||draft.newPlan||'Not selected')+'. Nothing is recorded yet.')+rows+label('quote','Owner quote',draft.quote||'',true)+ (mix?callout('Removal is separate','<p>Confirm additions and changes first. Then decide separately whether to remove rows. Changes already applied stay.</p>','warn'):'') +(draft.rows.some(r=>r.op==='-')?check('sawRemoval','I checked the tombstones and orphaned cases'):'') ,mix?'Confirm changes':'Confirm changes',!mix&&draft.rows.some(r=>r.op==='-'),'intake-back'),true,'intake-review');
+}
+async function readFile(file){
+ if(!file||modalKey!=='intake'||!modal.open)return;
+ if(!/\.(md|txt)$/i.test(file.name)||file.size>200000){refused(['File: choose a .txt or .md file up to 200 KB.']);return;}
+ const text=await file.text();
+ if(!modal.open||modalKey!=='intake')return;
+ draft.file=file.name;$('file-name').textContent=file.name;$('edit-form').elements.text.value=text; $('errors').replaceChildren();
+}
+function finishIntake(rows,quote){
+ let p=find('plans',draft.plan);
+ if(!p){p={id:'plan-'+(++seq),title:draft.newPlan,state:'ready',reqs:[]};data().plans.push(p);draft.plan=p.id;}
+ for(const r of rows){
+ const pre=find('reqs',r.id);
+ if(r.op==='-')removeReq(pre,r.reason);
+ else saveReq({...r,why:pre?.why||r.reason,quote},pre,p,r.op==='+'?r.id:null);
+ }
+ return p;
+}
+function formValues(form){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));}
+const commandOwner=new Set(['intake','intake-back','sample','new-plan','new-req','edit-req','delete-req','decide','new-task','new-case','edit-case','delete-case','regenerate']);
+let target='';
+function onAction(cmd,id){
+ if(cmd==='nav')return leaveMap(()=>{$('feedback').replaceChildren();nav(id);});
+ if(cmd==='map-fit')return mapController?.fit();
+ if(cmd==='map-full'){const stage=$('mapstage'); (document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()).catch(()=>$('map-status').textContent='Could not enter full screen');return;}
+ if(cmd==='pick')return pick(id);
+ if(cmd==='initiative')return selectInitiative(id);
+ if(cmd==='retry'){ ui.state='';render();$('view-title').focus();return; }
+ if(cmd==='layout'){ui.layout=id;render(); document.querySelector('[data-do="layout"][data-id="'+id+'"]').focus();return;}
+ if(cmd==='close'){modal.close();return;}
+ if(cmd==='go-req'||cmd==='modal-nav'){modal.close();nav(cmd==='go-req'?'req':id,cmd==='go-req'?id:'');return;}
+ const d=data();
+ if(cmd==='sample'){$('edit-form').elements.text.value=data().plans[0]?.id==='owner-panel'&&data().reqs.some(r=>r.id==='R-01')&&data().reqs.some(r=>r.id==='R-02')?sample:'+ R-12 | The list shows the review date | The date is shown next to the owner';$('edit-form').elements.text.focus();return;}
+ if(cmd==='intake-back'){intake();return;}
+ if(cmd==='intake'){draft=null;intake();return;}
+ target=id;
+ const r=find('reqs',id),t=find('tasks',id),k=find('cases',id),doc=find('docs',id);
+ if(cmd==='new-plan')sheet('Create initiative',form(label('title','Initiative title', '',false,'required')+reason()),true,'new-plan');
+ if(cmd==='new-req'||cmd==='edit-req'){
+ if(!d.plans.length){onAction('new-plan','');return;}
+ reqFields(r,find('plans',id));
+ }
+ if(cmd==='delete-req'&&r)sheet('Delete requirement',form(deletePreview(r)+reason()+check('confirm','Delete the requirement from the plan'),'Confirm deletion',true),true,'delete-req');
+ if(cmd==='decide'&&r)sheet('Accept decision',form(explain(r.title+' · '+r.id)+label('title','Decision','',true,'required')+reason()),true,'decide');
+ if(cmd==='new-task')sheet('Create task',form(label('title','Task title','',false,'required')+select('req','Requirement',[['','Side work'],...d.reqs.map(x=>[x.id,x.title])],r?.id)+label('why','What needs to be done','',true,'required')+reason()+explain('For side work, explain why it cannot be avoided.')),true,'new-task');
+ if(cmd==='task'&&t)taskDialog(t);
+ if(cmd==='case'&&k)caseDialog(k);
+ if(cmd==='new-case'||cmd==='edit-case')caseEdit(k);
+ if(cmd==='delete-case'&&k)sheet('Delete case',form(callout(k.title,'<p>The case leaves the active list. Its criteria stay.</p>','warn')+reason()+check('confirm','Delete case'),'Confirm deletion',true),true,'delete-case');
+ if(cmd==='doc'&&doc)return openDoc(doc);
+
+ if(cmd==='regenerate')sheet('Rebuild projections',form(explain('The core re-reads the records. This command does not change history or manual rows.'),'Confirm rebuild'),true,'regenerate');
+}
+function submit(submitted){
+ const f=formValues(submitted);const d=data();const problems=[];
+ const need=(name,msg)=>{if(!f[name])problems.push(msg);};
+ const agree=()=>need('confirm','Confirmation: tick that you want to delete the record.');
+ if(modalKey==='intake'){
+ draft.text=f.text;draft.plan=f.plan||'';draft.newPlan=f.newPlan||'';
+ need('text','Text: paste text or choose a file.');
+ if(!d.plans.length)need('newPlan','Analysis record: enter a title.');
+ if(problems.length)return refused(problems);
+ draft.rows=f.text.split('\n').map((line,i)=>{
+ const m=line.trim().match(/^([+~−-])\s*(.*)$/);
+ const op=m?(m[1]==='−'?'-':m[1]):'?';const [id='',title='',criteria='',why='']=(m?m[2]:line).split('|').map(s=>s.trim());
+ return !line.trim()?null:{line:i+1,op,id,title:op==='-'?'':title,criteria,reason:op==='-'?title:why};
+ }).filter(Boolean);intakeReview();return;
+ }
+ if(modalKey==='intake-review'){
+ const seen=new Set();let regroup=false;
+ for(const r of draft.rows){
+ const prev=r.op;r.op=f['op'+r.line]||r.op;if(prev!==r.op)regroup=true;
+ r.id=f['id'+r.line];r.title=f['title'+r.line]||'';r.criteria=f['criteria'+r.line]||'';r.reason=f['reason'+r.line];
+ const h='Row '+r.line+': ';const existing=find('reqs',r.id);
+ if(r.op==='?')problems.push(h+'choose an action.');
+ if(!/^[A-Z][A-Z0-9_-]*$/.test(r.id))problems.push(h+'enter the requirement number in Latin letters, for example R-11.');
+ if(seen.has(r.id))problems.push(h+'keep one action for requirement '+r.id+'.');seen.add(r.id);
+ if(r.op==='+'&&existing)problems.push(h+'the number is taken. Enter a new one.');
+ if((r.op==='~'||r.op==='-')&&(!existing||(!d.plans.find(p=>p.id===draft.plan)?.reqs.includes(r.id))))problems.push(h+'choose a live requirement from this analysis record.');
+ if(r.op!=='-'&&!r.title)problems.push(h+'describe the capability.');
+ if(r.op!=='-'&&!r.criteria)problems.push(h+'add at least one criterion.');
+ if(!r.reason)problems.push(h+'give a reason.');
+ }
+ draft.quote=f.quote;
+ if(draft.rows.some(r=>r.op!=='-')&&!f.quote)problems.push('Owner quote: paste the exact words.');
+ if(draft.rows.some(r=>r.op==='-')&&!f.sawRemoval)problems.push('Removal: check the tombstones and orphaned cases, then tick the confirmation.');
+ if(regroup){intakeReview();return refused(['The preview was updated. Check the new groups.',...problems]);}
+ if(problems.length)return refused(problems);
+ const up=draft.rows.filter(r=>r.op!=='-'),down=draft.rows.filter(r=>r.op==='-');
+ if(up.length&&down.length){finishIntake(up,f.quote);draft.removals=down;sheet('Confirm removals',form(explain('Additions and changes are already applied to the prototype. Cancel will not undo them.')+down.map(r=>deletePreview(find('reqs',r.id))+'<p class="small">Reason: '+esc(r.reason)+'</p>').join('')+check('confirm','Delete the marked requirements'),'Delete requirements',true),true,'intake-delete');return;}
+ finishIntake(draft.rows,f.quote);draft=null;apply('Changes applied to the prototype',{after:true});return;
+ }
+ if(modalKey==='intake-delete'){
+ agree();if(problems.length)return refused(problems);
+ finishIntake(draft.removals,draft.quote);draft=null;apply('Changes applied; removals are in the journal',{after:true});return;
+ }
+ if(modalKey!=='regenerate')need('reason','Reason: explain why the change is needed.');
+ if(['new-plan','new-task','new-case','edit-case','new-req','edit-req','decide'].includes(modalKey))need('title','Description: fill in the title or text field.');
+ if(['new-req','edit-req'].includes(modalKey)){
+ need('why','Capability: explain why it is needed.');need('criteria','Criteria: add at least one criterion.');need('quote','Owner quote: paste the exact words.');
+ }
+ if(modalKey==='task'&&f.state==='done'&&find('tasks',target)?.state!=='done')problems.push('Status: a task cannot close without its independent run. Leave it in review.');
+ if(modalKey==='new-task')need('why','Task: describe what needs to be done.');
+ if(['edit-case','new-case'].includes(modalKey)){
+ const r=find('reqs',f.req);
+ if(!r)problems.push('Requirement: choose a live row.');
+ need('criterion','Criteria: list the numbers, comma-separated.');
+ if(r&&f.criterion)for(const id of f.criterion.split(',').map(s=>s.trim()))if(!r.criteria.some(c=>c.id===id))problems.push('Criteria: '+id+' is not found in the selected requirement.');
+ }
+ if(modalKey.startsWith('delete-'))agree();
+ if(problems.length)return refused(problems);
+ if(modalKey==='new-plan'){
+ const p={id:'plan-'+(++seq),title:f.title,why:f.reason,state:'ready',reqs:[]};d.plans.push(p);ui.initiative='';logChange('Initiative created',p.id,f.reason,'/analysis');apply('Initiative created',{view:'plan'});
+ }else if(modalKey==='new-req'||modalKey==='edit-req'){
+ const r=saveReq(f,find('reqs',target),find('plans',f.plan));apply('Requirement saved',{id:r.id});
+ }else if(modalKey==='delete-req'){
+ removeReq(find('reqs',target),f.reason);apply('Requirement removed from the plan',{after:true});
+ }else if(modalKey==='decide'){
+ const r=find('reqs',target);(r.decisions??=[]).push(f.title);logChange('Decision: '+f.title,r.id,f.reason,'/analysis');apply('Decision recorded',{id:r.id,after:true});
+ }else if(modalKey==='new-task'){
+ const t={id:'TASK-'+(++seq),title:f.title,why:f.why,req:f.req,state:'open'};d.tasks.push(t);find('reqs',f.req)?.tasks.push(t.id);logChange('Task created',t.id,f.reason,'/taskboard');apply('Task created',{view:'board'});
+ }else if(modalKey==='task'){
+ const t=find('tasks',target);Object.assign(t,{state:f.state,note:f.note,waiting:false});logChange('Task updated',t.id,f.reason,'/taskboard');apply('Task status saved');
+ }else if(modalKey==='new-case'||modalKey==='edit-case'){
+ const k=find('cases',target)||{id:'C-'+(++seq),history:[]};if(modalKey==='new-case')d.cases.push(k);
+ for(const c of d.reqs.flatMap(r=>r.criteria))if(c.case===k.id){delete c.case;c.covered=false;}
+ Object.assign(k,{title:f.title,req:f.req,criterion:f.criterion,state:modalKey==='new-case'?'unverified':'stale',orphaned:false});
+ for(const c of find('reqs',f.req).criteria)if(f.criterion.split(',').map(s=>s.trim()).includes(c.id))c.case=k.id;
+ logChange('Case saved',k.id,f.reason,'/test-cases');apply('Case saved',{view:'cases'});
+ }else if(modalKey==='delete-case'){
+ d.cases=d.cases.filter(k=>k.id!==target);for(const c of d.reqs.flatMap(r=>r.criteria))if(c.case===target){delete c.case;c.covered=false;}
+ logChange('Case deleted',target,f.reason,'/test-cases');apply('Case removed from the list',{after:true});
+ }else if(modalKey==='regenerate'){
+ apply('Rebuild shown on the prototype');
+ }
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-do]');if(!b)return;
+ onAction(b.dataset.do,b.dataset.id||'');
+});
+document.addEventListener('submit',event=>{
+ if(event.target.id==='edit-form'){event.preventDefault();submit(event.target);}
+ if(event.target.id==='filters'){
+ event.preventDefault();const f=formValues(event.target);ui.q=f.q;ui.filter=f.status;render();$('filters').querySelector('input').focus();
+ }
+});
+
+document.addEventListener('change',event=>{
+ if(event.target===$('map-page')){const p=find('map',event.target.value);if(p){ui.pick=p.id;$('map-description').textContent=p.why+' '+p.nodes.join(' → ');mapController?.open(p.id);}return;}
+ if(event.target===$('theme'))leaveMap(()=>{
+ document.body.toggleAttribute('data-ds-dark-theme',$('theme').value==='dark');
+ $('feedback').replaceChildren();render();
+ });
+ if(event.target===$('intake-file'))readFile(event.target.files[0]).catch(()=>refused(['The file was not read. Choose it again or paste the text.']));
+});
+document.addEventListener('fullscreenchange',()=>{const btn=$('mapstage')?.querySelector('[data-do="map-full"]');if(btn){btn.textContent=document.fullscreenElement?'Exit full screen':'Full screen';mapController?.fit();}});
+for(const type of ['dragover','dragleave','drop'])document.addEventListener(type,event=>{
+ const zone=event.target.closest('#drop');if(!zone)return;event.preventDefault();zone.classList.toggle('drag',type==='dragover');
+ if(type==='drop')readFile(event.dataTransfer.files[0]).catch(()=>refused(['The file was not read. Choose it again or paste the text.']));
+});
+render();
+</script>
+</body>
+</html>

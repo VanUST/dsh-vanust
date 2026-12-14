@@ -1,27 +1,23 @@
 ---
 id: TASK-024
 kind: task
-title: "Reclaim ~102 GB of Docker disk on the PC"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.240Z
-updatedAt: 2026-11-17T15:52:39.240Z
-acceptance:
-  - text: "docker system df shows images/volumes/build cache reclaimable near zero"
-    done: false
-  - text: "df -h / shows roughly +100 GB available"
-    done: false
-  - text: "/var/lib/docker measured size drops from ~200 GB"
-    done: false
-  - text: "autolabel/* tagged images and the two running containers still present"
-    done: false
-boardId: task-mw92a7n7-88owmg
-nonScope: ["docker image prune -a (would delete tagged autolabel images)", "removing or restarting running containers", "deleting files outside Docker", "changing /etc/docker/daemon.json without the human's approval"]
-resultEvidence: ["docker buildx prune -f → Total: 72.13GB (first pass)", "docker volume prune -a -f → Total reclaimed space: 13.97GB", "docker image prune -a (human) → 24 images untagged, Total reclaimed space: 0B, df 685G→648G used", "docker system df after that → Build Cache 75.2GB, RECLAIMABLE 73.88GB", "docker buildx prune -f → Total: 73.88GB, df 648G→572G used, 298G free", "final: docker system df Images 1.822GB / Build Cache 1.325GB / Volumes 75MB, all RECLAIMABLE 0B", "docker run ... du -sh /v → 4.0G (was 200G)", "docker ps: corrections-dev and autolabel-dev-postgres still Up"]
-resultSummary: "Docker 200 GB → 4.0 GB; root filesystem 767 GB used / 103 GB free → 572 GB used / 298 GB free (195 GB freed in total). Three passes: (1) build cache 72.13 GB + named volumes 13.97 GB, (2) human's docker image prune -a untagged all 24 stack images (df 685→648 GB), (3) second buildx prune 73.88 GB once the cache stopped being pinned by images (df 648→572 GB). The recurring \"Total reclaimed space: 0B\" is a reference-counting artefact: layers shared between images and build-cache records are released only after both references drop, so images and cache must be pruned in that order."
-scope: ["docker image prune -f", "docker builder prune -f", "docker volume prune -f", "read-only measurement of /var/lib/docker via a throwaway container mount"]
+title: "Cache journal headers in the jsonl persistence backend"
+status: done
+revision: 6
+createdAt: 2026-12-10T17:53:59.762Z
+updatedAt: 2026-12-10T18:05:56.298Z
+boardId: task-mxhuw36y-aqoihk
+chore: true
+choreReason: "The session list re-reads every journal header on each call (1,419 of 1,672 opened in 10 s, 370 GB read since boot); the read lives in the jsonl persistence backend, which the previous row named as the wrong layer."
+nonScope: ["No change to the controller, the query engine, the kit or the profile", "No journal deletion or archiving", "No restart of the live server"]
+owner:
+  kind: agent
+  label: DEVOPS
+preset: devops
+resultEvidence: ["strace on a 2314-journal copy: patched two passes = 2314 opens (second 0); unpatched two passes = 4628 (second 2314); all four runs return sha256 539a643f… over 2314 records", "real directory, fresh process: first pass ~18602140 B / 1829 ms, second pass ~49237 B / 583 ms; three runs, same sha each time", "mutation proof: a new journal and a touched journal both re-read; patched second pass sha equals an unpatched fresh run (47bf7325…), count 2315", "cache bound 4096 header entries; patch is three insertions in dsh-session-persistence-jsonl/lib/index.js (sha256 69efef5f… → b0168f17…); live server PID 3573320 untouched"]
+resultSummary: "The session list no longer re-reads unchanged journals: the jsonl persistence backend caches each journal's generation header and format status keyed by the file revision (dev, ino, size, mtimeNs, ctimeNs), bounded to 4096 headers. A second consecutive list opens no journal and reads ~47 KB instead of ~18.6 MB; a new or touched journal is re-read and the output stays byte-identical."
+role: DEVOPS
+scope: [/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js, "a copied sessions directory under /tmp for the equality proof"]
 ---
 
-Free the space Docker holds invisibly under /var/lib/docker (~200 GB measured) by pruning dangling images (60, 62 GB), the build cache (1132 records, 26 GB) and unused volumes (8 of 11, 14 GB). Tagged/working images and volumes attached to containers must survive. Record before/after numbers as proof.
-
-Migrated from .dsh/taskboard.json (task task-mw92a7n7-88owmg, revision 5).
+Make the session list stop re-reading unchanged journals. In the jsonl persistence backend, cache the generation header and format status per journal keyed by the file revision (dev, ino, size, mtimeNs, ctimeNs), consult it after one stat and skip opening the file when the revision matches; keep the cache bounded to headers only. Prove: a second consecutive list opens no journal, the output equals the unpatched module on a copied directory, a touched journal is re-read, and measure the bytes and time saved over the real directory with a fresh node process.

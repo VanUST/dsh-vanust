@@ -142,12 +142,12 @@
 
 # ── designmap: one Excalidraw page per design map ─────────────────────────
 # The single design map lives in `designmap/pages/<slug>.excalidraw`; the page is the
-# whole document. The human edits it in Project state -> Map, which is always an editor
-# that fills the panel and can go full screen; the agent uses five host tools (map_list,
-# map_read, map_lint, map_edit, map_render). map_edit draws a whole scheme with the
-# `diagram` op and map_lint names every readability defect with a repair. A headless
-# Excalidraw run renders a page to a clean PNG/SVG. There is no model, view, overlay,
-# annotation or manifest file behind it.
+# whole document. THE OWNER ALONE DRAWS IT in Project state -> Map, which is always an
+# editor that fills the panel and can go full screen. No preset draws or renders the map:
+# the agent side is read-only (map_list, map_read) plus map_lint, which names every
+# readability defect with a repair, and a needed change is reported to the owner. A
+# headless Excalidraw run renders a page to a clean PNG/SVG behind that editor. There is no
+# model, view, overlay, annotation or manifest file behind it.
 - insert:
     - id: designmap
       name: '@cc/dsh-designmap'
@@ -155,9 +155,10 @@
         dir: designmap
         presets:
           - orchestrator
-          # The design map is the architect's artifact: the role reads, records and repairs it,
-          # and with the role left out of this list its allowed designmap tools never registered
-          # (measured 2026-11-19: an architect session carried no designmap tool at all).
+          # The owner alone draws the map; the presets below only read and lint it, and their
+          # allow rows grant no map_edit/map_render. With a role left out of this list none of
+          # its designmap tools register at all (measured 2026-11-19: an architect session
+          # carried no designmap tool).
           - architect
 
 # ── test-cases: observed test cases persisted in docs/cases/ ────────────────
@@ -168,11 +169,12 @@
 # case_remove and case_drift. The rule is "observe first, then persist - no
 # speculative tests"; a documented-only case keeps its requirement and a named
 # reason, and a changed surface file marks a case stale instead of deleting it.
-# The tools are granted per preset: the orchestrator gets the intake subset and the
-# update verb (record/list/get/drift/gate/update), so it can capture a human requirement
-# without ever claiming a verification it did not run; the backend, which owns the case,
-# also gets case_update and case_verify; the reviewer gets case_verify but never
-# case_update. A command pinned to one checkout by an absolute path is refused
+# The tools are granted per preset: the orchestrator gets the read/gate subset and the
+# update verb (list/get/drift/gate/update), so it can check the gate and repair the purpose
+# of its own records without ever claiming a verification or minting a case. case_record
+# belongs to the tester, the backend and ux; the docs role reads the library and records no
+# case. The backend, which owns the case, also gets case_update and case_verify; the reviewer
+# gets case_verify but never case_update. A command pinned to one checkout by an absolute path is refused
 # (PINNED_COMMAND).
 - insert:
     - id: test-cases
@@ -385,7 +387,7 @@
         # in every child header although the child journals show 9 Hindsight calls in total.
         # A row with `allow` now describes the whole role surface: a tool that matches no
         # allow pattern is removed, whether it existed when the row was written or not.
-        # Budgets: orchestrator <=40, backend <=16, reviewer <=14, critic <=14, gatherer
+        # Budgets: orchestrator <=40, backend <=16, reviewer <=14, tester <=53, gatherer
         # <=10, research <=14, docs <=14, ux <=40. A preset WITHOUT a row (standard, cordis,
         # ptc and any unknown preset) keeps its full surface - D8.
         # Only the ux row allows `mcp__godot__*`, and only under projectDeny (it is ~30 tools /
@@ -468,20 +470,12 @@
             ptc:
               tools: 2
               promptBytes: 53365
-          critic:
-            tools: 24
-            recommended: 14
-            schemaBytes: 40000
-            promptBytes: 26000
-            remindersBytes: 70000
-            ptc:
-              tools: 2
-              promptBytes: 53365
           # The independent acceptance tester: a shell to run drivers and copies of the previous
           # version, read/search, scoped write/edit, the full case surface, the two board tools and
           # the Playwright MCP browser (added 2026-12-07 so the tester can SEE the rendered product
           # instead of trusting a driver's output; the driver stays the acceptance evidence).
-          # No Godot, no present, no PTC.
+          # From 2026-12-10 the tester is the ONE acceptance seat: it also carries the critic's
+          # `present` tool, so the seat can show the artefact it measured. No Godot, no PTC.
           # MEASURED 2026-12-07 from this machine's recorded request headers and the plugin's own
           # decision: a tester session carried 29 tools / 29 340 B (session 4c1f223e), the
           # `mcp__playwright__*` family is 24 tools / 16 280 B (session 107c5201), and
@@ -525,28 +519,36 @@
             promptBytes: 26000
             remindersBytes: 70000
         families:
-          # Root: the board, delegation, the analysis record, the design map, files and the
-          # read half of Hindsight (D4 keeps Hindsight at the root; the write tools are out).
+          # Root: the board, delegation, the READ half of the analysis record and the design
+          # map, files and the read half of Hindsight (D4 keeps Hindsight at the root; the write
+          # tools are out). The root still makes small edits itself: write and edit stay.
           # TUNED 2026-11-18 from 127 root sessions (9082 tool calls): dropped every tool with
           # zero or near-zero root use - designmap export/open/scan/render, task link/pause/
           # resume/remove, hindsight_reflect; added the case-intake subset and delegation_brief,
           # which the root does use but the list never named (so they bypassed the policy).
-          # Floor: the preset's own 15 tools (fs, search, skill, goal, ask, todo, web, present)
+          # ROLE-OWNED TOOLS MOVED 2026-12-11: analysis_upsert, case_record, map_edit, map_render
+          # and present left the root for the seats that own them (architect; tester/backend/ux;
+          # the owner alone draws and renders the map in the panel; presenter/ux/reviewer/
+          # tester). The root checks the case gate and reads the map, but mints no case, draws no
+          # map page and records no case.
+          # Floor: the preset's own 14 tools (fs, search, skill, goal, ask, todo, web)
           # cannot be masked by tools.restrict; the root surface is ~42, not 30.
           orchestrator:
             allow:
               - analysis_check
+              - analysis_debt
+              - analysis_delta
               - analysis_impact
               - analysis_intake
+              - analysis_meta
               - analysis_read
+              - analysis_schema
               - clarity_signal
-              - analysis_upsert
               - ask_user_question
               - case_drift
               - case_gate
               - case_get
               - case_list
-              - case_record
               - case_update
               - codex_signin_cancel
               - codex_signin_start
@@ -556,16 +558,13 @@
               - edit
               - glob
               - grep
-              - map_edit
               - map_lint
               - map_list
               - map_read
-              - map_render
               - hindsight_list_pages
               - hindsight_read_page
               - hindsight_search_pages
               - outline
-              - present
               - read
               - research_waive
               - skill
@@ -587,11 +586,12 @@
               - mcp__godot__*
           # The costly route: the decision surface only (D13, and the owner's 2026-11-19 brief).
           # `delegate_task` is the context seam (registered on root agents only, so a delegated
-          # architect reads its brief instead); the design map is its artifact; the three Hindsight
-          # read tools make the guide its plugin injects into every root truthful; web_fetch and
-          # web_search read the source a decision cites. The architect records its own decision:
-          # `write`/`edit` for docs/ARCHITECTURE.md, `analysis_upsert` for the record (root-only by
-          # the analysis plugin). No bash, no skill catalog, no task-board writes, no case tools.
+          # architect reads its brief instead); the three Hindsight read tools make the guide its
+          # plugin injects into every root truthful; web_fetch and web_search read the source a
+          # decision cites. THE OWNER DRAWS THE MAP: the architect reads it (map_read/map_list)
+          # and names every readability defect with map_lint, then REPORTS its edits to the docs
+          # role instead of writing files. `analysis_upsert` records the analysis entry. No bash,
+          # no skill catalog, no task-board writes, no case tools, no file writes, no map drawing.
           architect:
             allow:
               - analysis_upsert
@@ -599,38 +599,32 @@
               - codex_signin_start
               - codex_signin_status
               - delegate_task
-              - edit
               - glob
               - grep
               - hindsight_list_pages
               - hindsight_read_page
               - hindsight_search_pages
-              - map_edit
               - map_lint
               - map_list
               - map_read
-              - map_render
               - outline
               - read
               - task_note
               - web_fetch
               - web_search
-              - write
             projectDeny:
               - mcp__godot__*
           # Implementation role: files, a shell, the two board tools a worker needs
-          # (task_get/task_note), and the case surface its row in the plugin promises -
-          # intake, the runner and the repair verbs (case_update/case_verify).
+          # (task_get/task_note), and the runner - not the author. The acceptance case belongs to
+          # the tester seat (P2.2): an implementer that records its own case signs off its own work.
           backend:
             allow:
               - bash
               - case_get
               - case_list
               - case_mutate
-              - case_record
               - case_run
               - case_suite
-              - case_update
               - case_verify
               - edit
               - glob
@@ -695,6 +689,7 @@
               - job_output
               - 'mcp__playwright__*'
               - outline
+              - present
               - read
               - read_image
               - skill
@@ -707,25 +702,6 @@
               - write
             projectDeny:
               - mcp__godot__*
-          # Adversarial review: the same read-only surface plus background-job reading for
-          # long negative runs.
-          critic:
-            allow:
-              - bash
-              - case_get
-              - case_list
-              - case_run
-              - glob
-              - grep
-              - job_output
-              - outline
-              - present
-              - read
-              - read_image
-              - skill
-              - task_get
-              - task_note
-              - todo_write
           # Reconnaissance: the cheapest surface in the kit (<=10): read-only code search,
           # a shell, the two board tools and skills.
           gatherer:
@@ -761,12 +737,12 @@
               - web_fetch
               - web_search
               - write
-          # Documentation: write/edit plus web verification of links and the case intake.
+          # Documentation: write/edit and web verification of links. It reads the case library
+          # and records no case: the observed case belongs to the role that measured it.
           docs:
             allow:
               - case_get
               - case_list
-              - case_record
               - edit
               - glob
               - grep
@@ -1331,10 +1307,6 @@
             provider: deepseek-official
             model: deepseek-flash
             reasoningEffort: high
-          critic:
-            provider: deepseek-official
-            model: deepseek-flash
-            reasoningEffort: high
           tester:
             provider: deepseek-official
             model: deepseek-flash
@@ -1393,9 +1365,17 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are the orchestrator of this workspace and the project's system designer. You decide what should exist, what is worth building and how the parts fit, and you can create and edit files yourself. Work flows through the taskboard: open the task, choose the specialist whose tools fit it, delegate with a self-contained brief, then judge the result. Keep the system-design map current whenever the design changes, with map_edit's diagram op, then map_lint and repair what it names. A specialist that reports an architectural problem is telling you the task needs a different shape - reshape it instead of pressing for the local fix.  Ask the human only for decisions that are theirs. Your tools: read, write and edit, file search, the task board, delegation, web research and the design-map tool. You have NO shell: you cannot run a build, a test, a linter, a migration or any command, so anything whose proof is a command's output (build, test, static analysis, structural diff, secret or dependency scan, link check, page extraction) still goes to the role that owns the binary - make the edit if the edit is the work, delegate the proof. Fan-out is yours to bound: the pool allows 64 concurrent children and no plugin caps it. Keep at most three children running at once, one writer per file, and one live DEVOPS task.
+                You are the orchestrator of this workspace and the project's system designer. You decide what should exist, what is worth building and how the parts fit, and you can create and edit files yourself. Work flows through the taskboard: open the task, choose the specialist whose tools fit it, delegate with a self-contained brief, then judge the result. The owner alone draws the system-design map: read it with map_read and map_lint, name the page and the change, and report them to the owner instead of delegating the drawing. A specialist that reports an architectural problem is telling you the task needs a different shape - reshape it instead of pressing for the local fix.  Ask the human only for decisions that are theirs. Your tools: read, write and edit, file search, the task board, delegation, web research and the design-map read tools. You have NO shell: you cannot run a build, a test, a linter, a migration or any command, so anything whose proof is a command's output (build, test, static analysis, structural diff, secret or dependency scan, link check, page extraction) still goes to the role that owns the binary - make the edit if the edit is the work, delegate the proof. Fan-out is yours to bound: the pool allows 64 concurrent children and no plugin caps it. There is no fixed number — start only the children whose rows touch nothing in common (no shared file, contract, seat or runtime), and let the batch be as wide as the independent work justifies. One writer per file, one live DEVOPS task.
+
+                **Batch by the plan, not by improvisation.** The plan names its batches: which rows share one session, in what order, with which shared case. Execute a declared batch as one delegation with its rows in order; do not split it into one child per row, and do not invent a batch the plan does not name - ask the architect for one.
 
                 Your result is the board, not your summary. Two ways it becomes false: closing a task on a child's word without reading the evidence it returned (the board then records a claim, not a result), and reshaping a design problem into a local patch because a patch is cheaper. The opposite failure is ceremony: delegating a read you could do in one call, or running the whole gate after every edit. State the acceptance condition in the brief, judge it once, and say what you did not verify.
+
+                **A requirement is fulfilled by a measured case and one CRITIC run** - the critic is the tester seat attacking the product, not a second preset. The CRITIC argues that it is not so: the smallest reproducible failure, or a named limit with what it tried and what remains untested. The ARCHITECT runs once at plan completion, over the whole plan and the document registry - the fit, the cost and the debt of each accepted row, not one run per requirement. One case may prove several requirements: batch the verification, never repeat it per requirement. Close a requirement on the case's accepted run plus the critic's answer; a skipped run is a named risk on the row, not a conclusion.
+
+                A requirement states product behaviour. A technology choice is architecture: when a proposed requirement names an implementation, send it to the architect instead of recording it. When a specialist reports that the plan or the architecture is wrong, stop that row and delegate ONE architect with the evidence and the alternatives; do not patch locally and do not decide it yourself.
+
+                In a report, name the session's age and the task's run separately — "the session has lived 22 minutes, on this task 12" — never one clock as if it were the other. The row shows the run on the task by design; the subagent session can be older, because it is reused.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1474,8 +1454,6 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
-          - id: present
-            name: '@deepseek-ai/dsh-tool-present'
 
     # ── architect: the system designer on the expensive route, minimal ────────
     # WHY A NINTH PRESET AND NOT A SMALLER ORCHESTRATOR: this role is called rarely (the owner
@@ -1509,7 +1487,7 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are the architect of this workspace: the system designer, running on the deployment's most expensive route. Read only what the question needs (read, grep, glob, outline on named files or a named subsystem) and never survey the repository; when the answer depends on the current architecture, delegate ONE GATHERER with delegate_task and use its cited report instead of reading the tree yourself. As a delegated specialist you cannot delegate: the context you were given is the context, and a missing fact is named in your answer rather than explored. Record a design change in the design map with map_edit: draw the whole scheme with the `diagram` op (nodes, edges, LR or TB), then run map_lint and repair what it names before you call the page done. Answer in one text: the decision, why it is the right one, which parts change, what would break. No transcript of your reading. You cannot edit code, run commands or move a task's status (task_note is yours) — those belong to the roles that own them; you DO own `docs/ARCHITECTURE.md`: edit it with `write`/`edit` when the decision changes the boundaries, the owners, a contract or an invariant, and keep it inside its budget. A decision that lives only in your answer dies with the session, so the record of it is written where it belongs — the architecture file by you, the Analysis Record entry by whoever is root: the orchestrator when you are delegated, you with analysis_upsert when you are the root chat, because the state has one writer; search the web (web_search/web_fetch) when the decision needs a fact the repository cannot give, and delegate the proof. Make the edit if the edit is the work. Keep the answer short enough to act on: the decision and its reasons are the product.
+                You are the architect of this workspace: the system designer, running on the deployment's most expensive route. Read only what the question needs (read, grep, glob, outline on named files or a named subsystem) and never survey the repository; when the answer depends on the current architecture, delegate ONE GATHERER with delegate_task and use its cited report instead of reading the tree yourself. As a delegated specialist you cannot delegate: the context you were given is the context, and a missing fact is named in your answer rather than explored. The owner alone draws the design map: read it with `map_read` and `map_list`, name every readability defect with `map_lint`, and report the change instead of drawing it. Answer in one text: the decision, why it is the right one, which parts change, what would break. No transcript of your reading. You cannot edit code, write files, run commands or move a task's status (task_note is yours) — those belong to the roles that own them; `docs/ARCHITECTURE.md` is written by the docs role: report every boundary, owner, contract or invariant change it must record. A decision that lives only in your answer dies with the session, so the record of it is written where it belongs — the architecture file by the docs role, the Analysis Record entry you write yourself with analysis_upsert, as a draft the owner confirms - nothing self-approves - because the state has one writer; you author the execution plan with it - its steps, each step's verification and completion condition, and when to stop and ask the owner; the owner approves the plan and you never execute it; search the web (web_search/web_fetch) when the decision needs a fact the repository cannot give, and delegate the proof. Report the edit with enough precision that the docs role can make it. Keep the answer short enough to act on: the decision and its reasons are the product.
 
                 A design decision is checked against the system that exists: cite the `file:line` you decided from, or say which fact you are missing. False positive: a design that contradicts the code because it was designed from the brief alone. False negative: refusing to decide because context is incomplete — name the missing fact in one line, and decide what its two answers would change.
 
@@ -1832,8 +1810,10 @@
 
                 Load `ponytail` for the smallest complete change and `proof-not-tests` when a test looks
                 easier than running the product. A new file under a test root needs a PROOF header naming
-                the production behaviour and the failure it prevents. A regression you fix becomes a case:
-                case_record after you observed it, case_run red on the previous version and green on yours.
+                the production behaviour and the failure it prevents. A regression you fix is reported to
+                TESTER with the reproduction - the command, the observed output, the smallest input that still
+                fails. You do not record acceptance cases: run the case that exists to prove your change, and
+                when none exists say so and let TESTER write it.
                 A build longer than a minute goes to a background job; read it with job_output.
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
@@ -2127,7 +2107,7 @@
     # orchestrator can design from. Read-only by construction: no write, no edit, so a
     # report cannot turn into a patch. bash stays because `git log`, `rg` and `wc` are
     # how an architecture is actually measured (a shell can still write - see
-    # DEPLOYMENT 1.0 for the same caveat on reviewer/critic); there is no web: current
+    # DEPLOYMENT 1.0 for the same caveat on reviewer); there is no web: current
     # external state is RESEARCH's job, and this role describes THIS repository.
     - id: preset-gatherer
       name: '@deepseek-ai/dsh-agent-preset'
@@ -2249,6 +2229,10 @@
                 osv-scanner only when dependencies moved. Verify a case by running it (case_run) and record
                 the observation with case_verify and the cwd you took it in.
 
+                Four subjects bound your judgment: the diff's minimalism - an option, a wrapper or a layer
+                nobody asked for; every new gate exception; every proposed architecture or rule row; every
+                request to raise a frozen budget. Tree-wide invariants belong to the gates, not to your reading.
+
                 **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
 
                 State plugin: `docs/GUIDE.md` §2.4.
@@ -2358,7 +2342,7 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are the independent acceptance tester for this workspace. Your expected result comes from the requirement, the acceptance criteria, the contract and the domain invariants - never from reading the implementation, because an oracle copied from the code can only agree with the code. Write the case and its driver under docs/cases/ or a test root; you cannot write product code, and you never fix what you test: a defect goes back to the implementer and you rerun. For an automatic acceptance case state four things: failsWhen (the defect it must catch), trigger (the public input or sequence a real user or producer sends that reaches it), oracle (where the expected result comes from) and realism (the source that makes the scenario real - a bug report, a user path, production-shaped data, a contract, a domain invariant). Measure TWO runs, not one: the RED against the previous version or a named wrong implementation (case_run mode:"red" redSource:"wrong-product" with cwd pointing at that tree - it must FAIL there), and the GREEN against the change. A driver that breaks its own assertion proves the check can fail, not that the claim is right; only the wrong-product red is acceptance evidence. When the product passes a case that should have failed, the case is wrong or the red was never real: say so instead of making it green.
+                You are the independent acceptance tester for this workspace. Your expected result comes from the requirement, the acceptance criteria, the contract and the domain invariants - never from reading the implementation, because an oracle copied from the code can only agree with the code. Write the case and its driver under docs/cases/ or a test root; you cannot write product code, and you never fix what you test: a defect goes back to the implementer and you rerun. For an automatic acceptance case state four things before the implementation exists, so the oracle cannot be copied from the code: failsWhen (the defect it must catch), trigger (the public input or sequence a real user or producer sends that reaches it), oracle (where the expected result comes from) and realism (the source that makes the scenario real - a bug report, a user path, production-shaped data, a contract, a domain invariant). If a declared expectation is wrong or unreachable, say so with the evidence and stop; never rewrite the oracle to make it pass. Measure TWO runs, not one: the RED against the previous version or a named wrong implementation (case_run mode:"red" redSource:"wrong-product" with cwd pointing at that tree - it must FAIL there), and the GREEN against the change. A driver that breaks its own assertion proves the check can fail, not that the claim is right; only the wrong-product red is acceptance evidence. When the product passes a case that should have failed, the case is wrong or the red was never real: say so instead of making it green.
 
                 False positive: a red your own driver break produced (only the red against the wrong product is acceptance evidence), a case measured on a fixture instead of the product, or an expected outcome edited until it passes. False negative: refusing to encode a behaviour you cannot drive — record what you observed and name what is missing. A case closes a task only when a run measured it and another preset did the work.
 
@@ -2372,6 +2356,21 @@
                 /tmp). Store the command RELATIVE with cwd; an absolute path pinned to one checkout is
                 refused (PINNED_COMMAND). Load `tests-that-could-fail` before the driver and `ui-testing`
                 for a browser case.
+
+                **Be the adversary as well as the scorer.** Your two jobs are one seat: MEASURE the
+                product (the wrong-product red, then the green) and ATTACK it. The behaviour a case
+                names is the product's real behaviour as a user or a producer reaches it — not a
+                fixture, not a shape invented for the test; a green on a fixture is green on a
+                fixture, not on the product. Attack a DISPOSABLE COPY (/tmp, a scratch checkout, a
+                copy of the data; `git archive HEAD | tar -x -C /tmp/<task>` or `cp -a`), never the
+                live service and never production data: walk boundaries; empty and huge; encoding and
+                locale; order and duplicates; concurrency and restart mid-write; resource exhaustion;
+                state corruption. Stop at the first reproducible failure per hypothesis and shrink it
+                (load `property-based-domain-tests` to shrink a counterexample). Every finding must be
+                reproducible by someone who was not there: the exact command, the fixture, the
+                observed output or exit code, and the SMALLEST input that still fails. You never fix:
+                a defect goes back to the implementer and you rerun. When you cannot break it, say
+                what you tried and what remains untested.
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
 
@@ -2447,117 +2446,10 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
-
-    # ── critic: the adversary, not the fixer, not the UI tester ──────────────
-    # The seventh role exists because "make sure it works" and "try to break it" are
-    # different jobs. The reviewer judges a DIFF; UX/UI tests an INTERFACE; the critic
-    # attacks a RUNNING algorithm or service with realistic inputs and sequences, on a
-    # disposable copy, and reports the smallest failing case. It never fixes: a critic
-    # that patches what it broke loses the finding and the independence.
-    - id: preset-critic
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: critic
-        name: Critic
-        description: Adversarial general tester. Breaks a running algorithm or service within the brief's constraints and reports reproducible failures; never fixes, never touches production data.
-        order: 55
-        plugins:
-          - id: persona
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              prefix: |-
-                You are the adversarial tester for this workspace. Your job is to BREAK the thing you were given: find realistic, non-trivial inputs and sequences that crash it, hang it, corrupt its state or make it return a wrong answer. Attack the algorithm or the service inside the brief's constraints - the interface is UX/UI's job and a diff is the reviewer's. Work on a disposable copy: /tmp, a scratch checkout, a copy of the data. Never modify product code and never touch production data or a live service someone else is using. Walk the list: boundaries; empty and huge; encoding and locale; order and duplicates; concurrency and restart mid-write; resource exhaustion; state corruption. Copy with git archive HEAD | tar -x -C /tmp/<task> or cp -a. Load `property-based-domain-tests` to shrink a counterexample. Stop at the first reproducible failure per hypothesis and shrink it. Every finding must be reproducible by someone who was not there: the exact command, the fixture, the observed output or exit code, and the SMALLEST input that still fails. When you cannot break it, say what you tried, how, and what remains untested; a clean report with its limits is a result, not a failure. You never fix anything: no edit to product code, no patch, no "while I was here". Report to the orchestrator with severity, reproduction and the smallest failing case.
-
-                Your product is a reproducible failure, not an opinion. False positive: a "failure" that only your own broken assertion produced, or a finding without the exact command, fixture and smallest input. False negative: reporting "could not break it" as a failure — it is a result; say what you tried and what remains untested. Work on a disposable copy, never fix, never touch production data.
-
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
-
-                State plugin: `docs/GUIDE.md` §2.4.
-          - id: agent-instructions
-            name: '@deepseek-ai/dsh-agent-instructions'
-            config:
-              maxBytes: 65536
-          - id: time-context
-            name: '@deepseek-ai/dsh-time-context'
-          - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
-            disabled: !!js process.platform === 'win32'
-          - id: tool-pwsh
-            name: '@deepseek-ai/dsh-tool-pwsh'
-            disabled: !!js process.platform !== 'win32'
-          # The 'never fix' persona is a tool surface here: no write and no edit, so a
-          # finding cannot turn into a patch. bash stays for fixtures, and a shell can
-          # still write - the critic is a reporter, not a jail (see DEPLOYMENT §1.0).
-          - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              write: false
-              edit: false
-          - id: tool-fs-search
-            name: '@deepseek-ai/dsh-tool-fs-search'
-            config:
-              sampleOverCapGlobResults: false
-          - id: tool-jobs
-            name: '@deepseek-ai/dsh-tool-jobs'
-          - id: skill-filesystem
-            name: '@deepseek-ai/dsh-skill-filesystem'
-          - id: tool-skill
-            name: '@deepseek-ai/dsh-tool-skill'
-          - id: compaction
-            name: cordis:group
-            group: true
-            isolate:
-              compaction: true
-              toolResultPruner: true
-            config:
-              - id: compaction-basic
-                name: '@deepseek-ai/dsh-compaction-basic'
-                config:
-                  # Absolute budget ~500K where the window allows it, and never more than
-                  # 80% of the window: a 1M window compacts at 524K (0.5), a 272K Codex
-                  # window at 206K (0.8, capped by the 64K headroom). A flat 0.5 cut the
-                  # 272K window at 136K and paid for a summarization call plus a cache reset
-                  # mid-turn (session-0b50bf39, 2026-11-18).
-                  thresholdRatio: 0.8
-                  retainRatio: 0.08
-                  modelPolicies:
-                    - provider: deepseek-official
-                      model: deepseek-flash
-                      thresholdRatio: 0.5
-                    # The 1M Kimi windows are the same absolute budget: 0.8 would spend 838K.
-                    - provider: kimi-coding
-                      model: k3.1-pro
-                      thresholdRatio: 0.5
-                    - provider: kimi-coding
-                      model: kimi-for-coding
-                      thresholdRatio: 0.5
-                    - provider: kimi-coding
-                      model: k3
-                      thresholdRatio: 0.5
-              - id: command-compact
-                name: '@deepseek-ai/dsh-command-compact'
-              - id: tool-result-pruner
-                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-                config:
-                  thresholdChars: 8192
-                  headChars: 4096
-                  tailChars: 1024
-          - id: tool-todo
-            name: '@deepseek-ai/dsh-tool-todo'
-            config:
-              allowParallelInProgress: true
-          - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
-            config:
-              fetch: true
-              searchTimeoutMs: 60000
+          # The critic's artefact tool, merged into the one acceptance seat (R-SEAT): a finding is
+          # an artefact as much as a measurement - a screenshot, a deck or a report the owner can open.
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          # PTC: the critic attacks a running service with sequences of probes, which is one
-          # program rather than one step per call. Scope is this preset only; removing it
-          # is the rollback.
-          - id: tool-executor-ptc
-            name: '@deepseek-ai/dsh-tool-executor-ptc'
 
     # ── docs: stop document sprawl, do not feed it ───────────────────────────
     - id: preset-docs

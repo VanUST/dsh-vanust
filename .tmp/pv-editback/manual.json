@@ -1,0 +1,509 @@
+{
+  "panelSha": "22fa475dbdc2092a4c70e894067929d26f5d738d4b97711daad9a69810b85f1b",
+  "checks": [
+    {
+      "name": "MC-1 create sends an upsert with the new requirement",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"proofRuns\":null,\"requirements\":2,\"steps\":null}]"
+    },
+    {
+      "name": "MC-1 edit sends an upsert with changed requirements",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"proofRuns\":null,\"requirements\":2,\"steps\":null}]"
+    },
+    {
+      "name": "MC-3 initiative sends upsert with expectedRev 0",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"architect-prompt\",\"expectedRev\":5,\"proofRuns\":null,\"requirements\":2,\"steps\":null},{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"owner-probe\",\"expectedRev\":0,\"proofRuns\":null,\"requirements\":1,\"steps\":null}]"
+    },
+    {
+      "name": "MC-4 the card lists runs and offers Accept",
+      "pass": true,
+      "detail": "{\"runs\":2,\"acceptEnabled\":true}"
+    },
+    {
+      "name": "MC-4 Accept run sends the accept op with the run id",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"owner-probe\",\"expectedRev\":0,\"proofRuns\":null,\"requirements\":1,\"steps\":null},{\"name\":\"analysis\",\"op\":\"upsert\",\"initiative\":\"panel-owner-view\",\"expectedRev\":82,\"proofRuns\":1,\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "MC-4 deferred sends a decision with reason and date",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"decision\",\"initiative\":\"panel-owner-view\",\"expectedRev\":83,\"id\":\"R-3\",\"proofRuns\":null,\"status\":\"deferred\",\"expiresAt\":\"2027-01-01\",\"reason\":\"владелец откладывает требование до января\",\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "MC-4 rejected sends a decision with reason",
+      "pass": true,
+      "detail": "[{\"name\":\"analysis\",\"op\":\"decision\",\"initiative\":\"panel-owner-view\",\"expectedRev\":84,\"id\":\"R-3\",\"proofRuns\":null,\"status\":\"rejected\",\"reason\":\"владелец отклоняет требование\",\"requirements\":null,\"steps\":null}]"
+    },
+    {
+      "name": "MC-1 delete asks for a reason first and sends the retire upsert",
+      "pass": true,
+      "detail": "{\"confirmVisible\":1,\"last\":[{\"name\":\"analysis\",\"op\":\"requirement.remove\",\"initiative\":\"panel-owner-view\",\"expectedRev\":85,\"id\":\"R-3\",\"proofRuns\":null,\"reason\":\"владелец удалил требование\",\"requirements\":null,\"steps\":null}]}"
+    },
+    {
+      "name": "MC-2 case save and delete reach the case library",
+      "pass": true,
+      "detail": "{\"update\":[{\"name\":\"test-cases\",\"op\":\"update\",\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"proofRuns\":null,\"requirements\":null,\"steps\":7}],\"afterDelete\":[{\"name\":\"test-cases\",\"op\":\"update\",\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"proofRuns\":null,\"requirements\":null,\"steps\":7},{\"name\":\"test-cases\",\"op\":\"deprecate\",\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"proofRuns\":null,\"reason\":\"кейс устарел и удаляется\",\"requirements\":null,\"steps\":null},{\"name\":\"test-cases\",\"op\":\"remove\",\"id\":\"plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi\",\"proofRuns\":null,\"requirements\":null,\"steps\":null}]}"
+    },
+    {
+      "name": "no overlay and no layout shift while the forms work",
+      "pass": true,
+      "detail": "{\"before\":246,\"after\":246,\"overlays\":0,\"doc\":{\"scroll\":1437,\"client\":1437}}"
+    }
+  ],
+  "steps": {
+    "before": {
+      "rows": 56,
+      "firstRowTop": 246,
+      "overlays": 0,
+      "formOpen": false,
+      "acceptList": 0,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    },
+    "formState": {
+      "rows": 56,
+      "firstRowTop": 724,
+      "overlays": 0,
+      "formOpen": true,
+      "acceptList": 0,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    },
+    "cardState": {
+      "rows": 56,
+      "firstRowTop": -3093,
+      "overlays": 0,
+      "formOpen": true,
+      "acceptList": 2,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    },
+    "after": {
+      "rows": 56,
+      "firstRowTop": 246,
+      "overlays": 0,
+      "formOpen": false,
+      "acceptList": 0,
+      "tables": 0,
+      "doc": {
+        "scroll": 1437,
+        "client": 1437
+      }
+    }
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "service": {
+    "afterCreate": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      }
+    ],
+    "afterEdit": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      }
+    ],
+    "afterInitiative": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      }
+    ],
+    "afterAccept": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "proofRuns": 1,
+        "requirements": null,
+        "steps": null
+      }
+    ],
+    "afterDefer": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "proofRuns": 1,
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 83,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "deferred",
+        "expiresAt": "2027-01-01",
+        "reason": "владелец откладывает требование до января",
+        "requirements": null,
+        "steps": null
+      }
+    ],
+    "afterReject": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "proofRuns": 1,
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 83,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "deferred",
+        "expiresAt": "2027-01-01",
+        "reason": "владелец откладывает требование до января",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 84,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "rejected",
+        "reason": "владелец отклоняет требование",
+        "requirements": null,
+        "steps": null
+      }
+    ],
+    "afterDelete": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "proofRuns": 1,
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 83,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "deferred",
+        "expiresAt": "2027-01-01",
+        "reason": "владелец откладывает требование до января",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 84,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "rejected",
+        "reason": "владелец отклоняет требование",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "test-cases",
+        "op": "update",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "requirements": null,
+        "steps": 7
+      },
+      {
+        "name": "test-cases",
+        "op": "deprecate",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "reason": "кейс устарел и удаляется",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "test-cases",
+        "op": "remove",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "requirement.remove",
+        "initiative": "panel-owner-view",
+        "expectedRev": 85,
+        "id": "R-3",
+        "proofRuns": null,
+        "reason": "владелец удалил требование",
+        "requirements": null,
+        "steps": null
+      }
+    ],
+    "afterCase": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "proofRuns": 1,
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 83,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "deferred",
+        "expiresAt": "2027-01-01",
+        "reason": "владелец откладывает требование до января",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 84,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "rejected",
+        "reason": "владелец отклоняет требование",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "test-cases",
+        "op": "update",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "requirements": null,
+        "steps": 7
+      }
+    ],
+    "afterCaseDelete": [
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "architect-prompt",
+        "expectedRev": 5,
+        "proofRuns": null,
+        "requirements": 2,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "owner-probe",
+        "expectedRev": 0,
+        "proofRuns": null,
+        "requirements": 1,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "upsert",
+        "initiative": "panel-owner-view",
+        "expectedRev": 82,
+        "proofRuns": 1,
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 83,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "deferred",
+        "expiresAt": "2027-01-01",
+        "reason": "владелец откладывает требование до января",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "analysis",
+        "op": "decision",
+        "initiative": "panel-owner-view",
+        "expectedRev": 84,
+        "id": "R-3",
+        "proofRuns": null,
+        "status": "rejected",
+        "reason": "владелец отклоняет требование",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "test-cases",
+        "op": "update",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "requirements": null,
+        "steps": 7
+      },
+      {
+        "name": "test-cases",
+        "op": "deprecate",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "reason": "кейс устарел и удаляется",
+        "requirements": null,
+        "steps": null
+      },
+      {
+        "name": "test-cases",
+        "op": "remove",
+        "id": "plan-angliyskaya-obolochka-tekst-zapisi-na-yazyke-zapisi",
+        "proofRuns": null,
+        "requirements": null,
+        "steps": null
+      }
+    ]
+  }
+}

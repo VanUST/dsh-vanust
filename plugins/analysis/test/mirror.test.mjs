@@ -95,7 +95,9 @@ test('a repeat upsert updates the same REQ and never creates a second one', asyn
   const second = await upsert(tool, cwd, {
     initiative: 'budget-gate',
     expectedRev: first.rev,
-    patch: { requirements: [requirement({ text: 'Context budget gate (v2) fails above 1.5x' })] },
+    // CT-WRITE: the tool writes with agent origin, so a repeat edit carries execution state
+    // (the requirement status), not the owner's text; the REQ mirror is what this test measures.
+    patch: { requirements: [{ id: 'FR-1', status: 'planned' }] },
   })
   assert.equal(second.ok, true, JSON.stringify(second))
   const reqs = await readdir(join(cwd, 'state', 'req'))

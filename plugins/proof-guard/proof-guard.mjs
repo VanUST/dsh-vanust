@@ -43,10 +43,27 @@
  *   - A non-test path, or a call with no file path, passes through untouched for an unscoped role.
  */
 
-import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { presetOf } = hostKit
 
 /** What a test path looks like across the ecosystems this deployment touches. */
 export const DEFAULT_TEST_PATTERN = String.raw`(^|/)(__tests__|tests?|specs?)(/|$)|\.(test|spec)\.[cm]?[jt]sx?$|(^|/)test_[^/]+\.py$|_test\.go$`
@@ -159,6 +176,116 @@ export function matchesScope(path, pattern) {
   return scopeRegExp(entry).test(target)
 }
 
+
+// ── the documentation rule (W6-T1) ─────────────────────────────────────────
+/**
+ * WHO WRITES REGISTERED DOCUMENTS.
+ *
+ * The project has one registry of live documents (docs/INDEX.md, or docs/docs.json when it
+ * exists) and one role whose job is to write them. A preset that is not `docs` cannot change a
+ * registered document through write/edit: the guard refuses the call before the tool runs, so a
+ * backend or orchestrator agent cannot rewrite the architecture between runs. `notes/` is the
+ * owner's working area and stays open to every preset, including the docs role itself.
+ *
+ * The documents preset writes the D7 surface from PLAN.md - `docs/**` except the analysis records
+ * and the case library, plus `rules/**`, `README.md` and `AGENTS.md` - and nothing else: product
+ * code belongs to the role that owns it, and `designmap/pages/**` is written by the owner. The
+ * registry is READ from the index on every check (cached by mtime), never kept as a second list.
+ */
+export const DOCS_SURFACE = ['docs/**', 'rules/**', 'README.md', 'AGENTS.md']
+export const DOCS_DATA_ROOTS = ['docs/analysis/', 'docs/cases/']
+export const NOTES_ROOT = 'notes/'
+export const DESIGN_MAP_PAGES = 'designmap/pages/'
+/** The one registered document whose owner is a preset other than docs. */
+const ARCHITECTURE_DOCUMENT = 'docs/ARCHITECTURE.md'
+
+/** Is `normalized` the root itself or under it? */
+function inRoot(normalized, root) {
+  return normalized === root.replace(/\/$/, '') || normalized.startsWith(root)
+}
+
+/** Whether the documents preset may write this path (D7 plus notes/, minus the data roots and maps). */
+export function docsSurfaceAllows(normalized) {
+  if (DOCS_DATA_ROOTS.some((root) => inRoot(normalized, root))) return false
+  if (inRoot(normalized, DESIGN_MAP_PAGES)) return false
+  return DOCS_SURFACE.some((pattern) => matchesScope(normalized, pattern)) || inRoot(normalized, NOTES_ROOT)
+}
+
+/** The registry cache: one entry per index file, invalidated by mtime. */
+const registryCache = new Map()
+
+/**
+ * The registered document paths, from the documents' own index.
+ *
+ * docs/docs.json wins when it exists (an array of paths or of {path} rows); otherwise docs/INDEX.md
+ * is parsed: the first cell of every table row that names a document path. A missing or unreadable
+ * index means no path is registered - the rule fails open on the registry and closed on the role,
+ * because guessing a document list is the one thing this rule exists to prevent.
+ *
+ * @param cwd - Workspace root.
+ * @returns Set of normalized document paths.
+ */
+export function registeredDocuments(cwd) {
+  const json = join(cwd, 'docs', 'docs.json')
+  const markdown = join(cwd, 'docs', 'INDEX.md')
+  const file = existsSync(json) ? json : existsSync(markdown) ? markdown : null
+  if (file === null) return new Set()
+  let stamp
+  try { stamp = statSync(file).mtimeMs } catch { return new Set() }
+  const cached = registryCache.get(file)
+  if (cached !== undefined && cached.stamp === stamp) return cached.documents
+  const documents = new Set()
+  try {
+    const text = readFileSync(file, 'utf8')
+    if (file === json) {
+      const parsed = JSON.parse(text)
+      const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.documents) ? parsed.documents : [])
+      for (const row of rows) {
+        const path = typeof row === 'string' ? row : (row !== null && typeof row === 'object' ? row.path : null)
+        if (typeof path === 'string' && path.trim() !== '') documents.add(normalizePath(path.trim()))
+      }
+    } else {
+      for (const line of text.split('\n')) {
+        const match = line.match(/^\|\s*([^|]+?)\s*\|/)
+        if (match === null) continue
+        const cell = match[1].trim()
+        if (cell === 'Путь' || cell === 'Path') continue
+        if (/^(?:[\w.-]+\/)*[\w.-]+\.(?:md|json|ya?ml|txt)$/i.test(cell)) documents.add(normalizePath(cell))
+      }
+    }
+  } catch {
+    // An unreadable index registers nothing; the role rule below still governs the docs preset.
+  }
+  registryCache.set(file, { stamp, documents })
+  return documents
+}
+
+/**
+ * Why this preset may not write this path, or null when the documentation rule is silent.
+ *
+ * Silence is not permission: the role scope and the PROOF header remain separate gates. The one
+ * rule this function owns is authorship of registered documents and of the design-map pages.
+ */
+export function documentationRefusal(cwd, normalized, preset) {
+  if (inRoot(normalized, NOTES_ROOT)) return null
+  if (inRoot(normalized, DESIGN_MAP_PAGES)) {
+    return 'DOCS_OWNER: "' + normalized + '" is a design map page; the owner writes design maps, not a preset. Put working text under notes/ and report the map change to the owner.'
+  }
+  const registered = registeredDocuments(cwd).has(normalized)
+  // THE ARCHITECT OWNS THE ARCHITECTURE DOCUMENT: exactly one preset on exactly one registered
+  // path. Every other registered document and every other preset keeps the docs-only rule below,
+  // and its refusal text is left untouched.
+  if (registered && preset === 'architect' && normalized === ARCHITECTURE_DOCUMENT) return null
+  if (preset !== 'docs') {
+    return registered
+      ? 'DOCS_OWNER: "' + normalized + '" is a registered document; only the docs preset writes registered documents. Write working notes under notes/ instead, and report the needed document change to the docs role.'
+      : null
+  }
+  if (!docsSurfaceAllows(normalized)) {
+    return 'DOCS_OWNER: the docs preset writes registered documents under docs/ (except docs/analysis and docs/cases), rules/**, README.md and AGENTS.md; "' + normalized + '" is outside that set. Product code and design-map pages belong to their owners, and notes/ is open to every preset.'
+  }
+  return null
+}
 /**
  * Build the policy from raw config.
  *
@@ -232,17 +359,6 @@ function existingContent(path, cwd) {
   }
 }
 
-/** The preset in force for an agent: the resolution when the host mounts it, else the header. */
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved.trim() !== '') return resolved.trim()
-  } catch {
-    // No policy owner in this composition: the creation header is the fallback.
-  }
-  const header = agent?.session?.header?.agentPreset
-  return typeof header === 'string' && header !== '' ? header : ''
-}
 
 /** Default text shown when a write is denied. */
 const DENY_HINT = 'This deployment does not write autotests. Prove behavior by running the product, or, if the human asked for a test, add a PROOF header naming `Behavior:`, `Fails when:` and `Production path:` - and make the test name real production behavior, not a restatement of the implementation.'
@@ -359,6 +475,16 @@ export function violationsFor(cwd, sessionId) {
   }
 }
 
+/**
+ * PURPOSE
+ *   Register the guard: the write/edit gate on test files, role scopes and documents, and the shell audit.
+ * INPUTS
+ *   ctx - Cordis context; config - mode, required markers, roles, testPattern, allowPaths.
+ * OUTPUTS
+ *   None; one pre-execute gate and one post-execute audit listener.
+ * KEYWORDS
+ *   proof guard, write scope, documents, shell audit, pre-execute
+ */
 export function apply(ctx, config = {}) {
   const policy = normalizeConfig(config)
   const pattern = new RegExp(policy.testPattern)
@@ -383,7 +509,7 @@ export function apply(ctx, config = {}) {
   ctx.on('tools/pre-execute', async (exec, next) => {
     if (!shellEnabled || !SHELL_TOOLS.includes(exec?.name)) return next()
     const cwd = exec.agent?.session?.header?.cwd
-    if (policy.roles[presetOf(ctx, exec.agent)] === undefined || typeof cwd !== 'string' || cwd === '') return next()
+    if (policy.roles[presetOf(exec.agent, ctx)] === undefined || typeof cwd !== 'string' || cwd === '') return next()
     const manifest = productManifest(cwd)
     if (manifest !== null) manifests.set(exec, { cwd, manifest, at: Date.now() })
     return next()
@@ -415,8 +541,8 @@ export function apply(ctx, config = {}) {
     for (const file of unexplained) {
       if (after !== null && typeof after[file] === 'string') hashes[file] = after[file]
     }
-    recordViolation(before.cwd, { at: new Date().toISOString(), sessionId, preset: presetOf(ctx, exec.agent), tool: exec.name, files: unexplained, hashes })
-    ctx.logger.warn('proof-guard: the ' + presetOf(ctx, exec.agent) + ' shell changed ' + unexplained.length + ' product file(s): ' + unexplained.slice(0, 5).join(', ') + ' (recorded, not blocked)')
+    recordViolation(before.cwd, { at: new Date().toISOString(), sessionId, preset: presetOf(exec.agent, ctx), tool: exec.name, files: unexplained, hashes })
+    ctx.logger.warn('proof-guard: the ' + presetOf(exec.agent, ctx) + ' shell changed ' + unexplained.length + ' product file(s): ' + unexplained.slice(0, 5).join(', ') + ' (recorded, not blocked)')
     return next()
   })
 
@@ -431,9 +557,24 @@ export function apply(ctx, config = {}) {
     const resolved = resolveWithin(cwd, path)
     const normalized = resolved.relative === '' ? normalizePath(path) : resolved.relative
 
+    // THE DOCUMENTATION RULE RUNS BEFORE THE ROLE SCOPE (W6-T1): a preset that is not `docs` learns
+    // that the path is a registered document, and the docs preset learns that product code or a
+    // design-map page is outside its surface. notes/ is the one working area open to every preset.
+    const preset = presetOf(exec.agent, ctx)
+    if (inRoot(normalized, NOTES_ROOT)) return next()
+    const docsRefusal = documentationRefusal(cwd, normalized, preset)
+    if (docsRefusal !== null) {
+      if (policy.mode === 'warn') {
+        ctx.logger.warn(`proof-guard: ${normalized} is a registered document or design-map page (warn mode; allowing)`)
+      } else {
+        ctx.logger.warn(`proof-guard: denied ${exec.name} to ${normalized} (documentation ownership)`)
+        return { kind: 'deny', reason: docsRefusal }
+      }
+    }
+
     // THE ROLE SCOPE COMES FIRST: a scoped role that writes outside its allowed roots is refused
     // before the content is even read. A path outside the workspace is outside every scope.
-    const scope = policy.roles[presetOf(ctx, exec.agent)]
+    const scope = policy.roles[presetOf(exec.agent, ctx)]
     if (scope !== undefined) {
       // B2: A HARD LINK IS THE SAME FILE UNDER ANOTHER NAME. A path under an allowed root whose
       // inode already has another name (`docs/cases/link.mjs` linked to the product) is the product,
@@ -453,7 +594,7 @@ export function apply(ctx, config = {}) {
           : hardLinked
             ? `"${normalized}" (a hard link: the file already has another name)`
             : `"${normalized}"`
-        const reason = `WRITE_SCOPE: the ${presetOf(ctx, exec.agent)} role writes only cases, drivers and tests (${scope.allow.join(', ')}); ${where} is outside that scope. Report the defect and let the owning role change the product.`
+        const reason = `WRITE_SCOPE: the ${presetOf(exec.agent, ctx)} role writes only cases, drivers and tests (${scope.allow.join(', ')}); ${where} is outside that scope. Report the defect and let the owning role change the product.`
         if (policy.mode === 'warn') {
           ctx.logger.warn(`proof-guard: ${normalized} is outside the role scope (warn mode; allowing)`)
         } else {

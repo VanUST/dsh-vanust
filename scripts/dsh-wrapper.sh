@@ -388,7 +388,7 @@ if [ -n "${DSH_LOADED_PLUGINS:-}" ]; then export DSH_LOADED_PLUGINS; fi
 if [ -f "$KIT/scripts/kit-update.mjs" ]; then
   "$NODE" "$KIT/scripts/kit-update.mjs" --tailnet-row --home "$HOME_DIR" --profile web >>"$LOG" 2>&1 || true
 fi
-VAULT="$KIT/.cache/session-backups"
+VAULT="$HOME/.cache/dsh-kit/session-backups"
 SESSION_BACKUP="$KIT/scripts/session-backup.mjs"
 if [ -f "$SESSION_BACKUP" ]; then
   "$NODE" "$SESSION_BACKUP" restore-latest --home "$HOME_DIR" --backup "$VAULT" --quiet >>"$LOG" 2>&1 || true

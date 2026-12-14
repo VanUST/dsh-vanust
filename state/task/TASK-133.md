@@ -1,37 +1,36 @@
 ---
 id: TASK-133
 kind: task
-title: "Финальная атака schema 0.1.8"
-status: done
-revision: 2
-createdAt: 2026-11-17T15:52:40.746Z
-updatedAt: 2026-11-17T15:52:40.746Z
+title: "Acceptance case: task_wait wakes on any board change (R-WAIT)"
+status: review
+revision: 4
+createdAt: 2026-12-14T09:15:48.268Z
+updatedAt: 2026-12-14T09:18:44.656Z
 acceptance:
-  - text: "Для каждого прежнего дефекта: FIXED или актуальный FAIL с output"
+  - text: "case_record returns a caseId for an automated acceptance case linked to TASK-131's board id task-mxn215sa-tm896c, with failsWhen, trigger, oracle, realism, testPath, runCommand and surfaceFiles"
     done: false
-  - text: "Подтвердить, что 129/129 ловит хотя бы одну mutation и valid paths не блокируются"
+  - text: "a measured wrong-product red exists on a copy of the previous version (the new behaviour absent there makes the driver fail), recorded as a red run against that copy"
     done: false
-  - text: "PASS/FAIL verdict и только реальные residuals; никаких новых пожеланий"
+  - text: "a measured green exists on the workspace tree and is recorded"
     done: false
-boardId: task-mwj3cnu3-kp2gio
-nonScope: ["Никаких production edits/live state/second server/:3080/commit/push", "Не расширять атаки за пределы уже найденных классов"]
+  - text: "the return names caseId, the green runId and the criterion ids the case covers (AC-1, AC-2)"
+    done: false
+boardId: task-mxn250dp-99opxz
+nonScope: ["no product edit, no profile edit", "no restart", "no criteria invented beyond AC-1 and AC-2"]
 owner:
   kind: agent
-  label: CRITIC
-  sessionId: 9f0a510f-2325-4a38-bdc5-c6bd060ba7d1
-ownerRole: CRITIC
-preset: critic
-resultEvidence: ["node scripts/analysis-before-decomposition-proof.mjs → 129/129 exit 0 (/tmp/schema-baseline-018.log)", "/tmp/018-schema-loss-probe.out: limit_exceeded для всех лимитов, Unicode отказ без lone surrogate, duplicate+enum и process duplicate в первом ответе", "/tmp/018-attack.out: genuine 0.1.4 fingerprintMatches:true/legacy recognized, benign upsert ok, hand edit после migration refused", "/tmp/018-schema-ownership-probe.out: read warning, gate/link analysis_stale, ambiguous upsert refused; /tmp/018-limit-atomic.mjs: no new file, existing byteIdentical rev1", "Scratch mutation без limit guard → 125/129 exit 1 (/tmp/018-mutation.log); production не изменён"]
-resultSummary: "Финальный CRITIC PASS для 0.1.8: все прежние silent-loss/Unicode, duplicate aggregate, ambiguous ownership и legacy fingerprint defects закрыты; 129/129 green, mutation 125/129 red, ошибки не пишут/не меняют bytes/rev."
-role: CRITIC
-scope: ["Запустить 129 baseline и существующие /tmp/schema-attack/review repros против current bytes", "Повторить ready/draft trace unlink, malformed, goal unlink, hand-edit rebase, stale CAS, non-last/last/batch, genuine legacy migration и canonical ownership", "Проверить одну meaningful mutation на scratch и отсутствие записи при любых ошибках"]
+  label: TESTER
+  sessionId: 551d980f-76ed-4812-bc45-e09e1e8aadd7
+preset: tester
+reqIds: [R-WAIT]
+role: TESTER
+scope: [tests/, docs/cases/]
 sessions:
-  - sessionId: 9f0a510f-2325-4a38-bdc5-c6bd060ba7d1
-    label: CRITIC
-    role: CRITIC
+  - sessionId: 551d980f-76ed-4812-bc45-e09e1e8aadd7
+    label: TESTER
+    role: TESTER
     status: sleeping
+    createdAt: 2026-12-14T08:49:18.763Z
 ---
 
-Повторить все прежние атаки против 0.1.8 и убедиться, что silent loss, duplicate aggregation, ambiguous gate/link и legacy fingerprint defects закрыты. Не искать новые классы; дать короткий regression verdict и доказательства.
-
-Migrated from .dsh/taskboard.json (task task-mwj3cnu3-kp2gio, revision 6).
+Write, record and measure ONE automated acceptance case for the task_wait fix (R-WAIT): the wait wakes on ANY task change on the board and names the changed task; a finished named task still returns its result and evidence; a timeout returns the state and does not stop the child. Link the case to the implementing task's board id `task-mxn215sa-tm896c` and return caseId, run ids and covered criteria. The wrong product is a clone of HEAD (the fix is uncommitted): there a neighbour finishing does not wake the wait, so the driver must fail.

@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Build @cc/dsh-project-state-panel's client half.
+ *
+ *   node build-client.mjs
+ *
+ * Output — client.js (committed, shipped by package.json "files"):
+ *   a client-module bundle loaded as
+ *   window.__ModuleLoader__.load({ id: '@cc/dsh-project-state-panel', factory(require) { ... } })
+ *
+ * The wrapper is the load-bearing part, exactly as in plugins/designmap/build-client.mjs:
+ * esbuild emits a CJS body whose require("react") and require("@cc/dsh-designmap") must resolve
+ * against the DSH module table at materialization, so the body lives inside the factory the
+ * loader hands its own require to. There is no second toolchain and no second wrapper to drift.
+ *
+ * THE BUNDLER IS THE KIT'S OWN COPY. The kit installs esbuild under plugins/designmap (that
+ * plugin is the one that needs it at build time); this script resolves that copy instead of
+ * adding a dependency. A caller points DSH_PANEL_ESBUILD at another package.json that resolves
+ * esbuild, which is how scripts/check-portability.mjs rebuilds the bundle in a temp copy.
+ */
+import { writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const PKG = '@cc/dsh-project-state-panel'
+
+/** Resolve the kit's esbuild: this plugin's own tree, the designmap copy, or DSH_PANEL_ESBUILD. */
+function loadEsbuild() {
+  const bases = []
+  if (typeof process.env.DSH_PANEL_ESBUILD === 'string' && process.env.DSH_PANEL_ESBUILD !== '') bases.push(process.env.DSH_PANEL_ESBUILD)
+  bases.push(join(HERE, 'package.json'), join(HERE, '..', 'designmap', 'package.json'))
+  for (const base of bases) {
+    try {
+      return createRequire(base)('esbuild')
+    } catch {
+      // try the next candidate; the message below names the one place that must exist
+    }
+  }
+  throw new Error('esbuild not found: the kit bundles with the copy installed under plugins/designmap; set DSH_PANEL_ESBUILD to a package.json that resolves it')
+}
+
+const { build } = loadEsbuild()
+
+/**
+ * The repository writes single-quoted strings; esbuild's printer always emits double quotes. A
+ * few panel tests still read source patterns as text (the D1 class the test-reduction wave has
+ * not finished deleting), so the generated file is normalised back to the repository's quote
+ * style. Cosmetic: the value of a string literal does not change. A literal that contains an
+ * apostrophe keeps double quotes, so no escaping is ever invented.
+ */
+function singleQuoted(source) {
+  let out = ''
+  let at = 0
+  while (at < source.length) {
+    const ch = source[at]
+    if (ch === '"') {
+      let end = at + 1
+      let raw = ''
+      let escaped = false
+      while (end < source.length) {
+        const next = source[end]
+        if (!escaped && next === '"') break
+        raw += next
+        escaped = !escaped && next === '\\'
+        if (next !== '\\') escaped = false
+        end += 1
+      }
+      const value = raw.split('\\"').join('"')
+      out += !value.includes("'") ? "'" + value + "'" : '"' + raw + '"'
+      at = end + 1
+      continue
+    }
+    if (ch === "'") {
+      let end = at + 1
+      let escaped = false
+      while (end < source.length) {
+        const next = source[end]
+        if (!escaped && next === "'") break
+        escaped = !escaped && next === '\\'
+        if (next !== '\\') escaped = false
+        end += 1
+      }
+      out += source.slice(at, end + 1)
+      at = end + 1
+      continue
+    }
+    if (ch === '`') {
+      let end = at + 1
+      let escaped = false
+      while (end < source.length) {
+        const next = source[end]
+        if (!escaped && next === '`') break
+        escaped = !escaped && next === '\\'
+        if (next !== '\\') escaped = false
+        end += 1
+      }
+      out += source.slice(at, end + 1)
+      at = end + 1
+      continue
+    }
+    if (ch === '/' && source[at + 1] === '/') {
+      const end = source.indexOf('\n', at)
+      out += source.slice(at, end === -1 ? source.length : end)
+      at = end === -1 ? source.length : end
+      continue
+    }
+    if (ch === '/' && source[at + 1] === '*') {
+      const end = source.indexOf('*/', at + 2)
+      out += source.slice(at, end === -1 ? source.length : end + 2)
+      at = end === -1 ? source.length : end + 2
+      continue
+    }
+    out += ch
+    at += 1
+  }
+  return out
+}
+
+async function buildClient() {
+  const result = await build({
+    entryPoints: [join(HERE, 'src', 'entry.mjs')],
+    bundle: true,
+    format: 'cjs',
+    platform: 'browser',
+    target: ['chrome120'],
+    external: ['react', '@cc/dsh-designmap'],
+    write: false,
+    minify: false,
+    legalComments: 'none',
+  })
+  const body = singleQuoted(result.outputFiles[0].text)
+  const wrapped = `/* ${PKG} client bundle — generated by build-client.mjs from src/; do not edit. */
+window.__ModuleLoader__.load({
+  id: ${JSON.stringify(PKG)},
+  factory(require) {
+    var module = { exports: {} };
+    var exports = module.exports;
+${body}
+    return module.exports;
+  },
+});
+`
+  await writeFile(join(HERE, 'client.js'), wrapped)
+  return { body: Buffer.byteLength(body), wrapped: Buffer.byteLength(wrapped) }
+}
+
+const client = await buildClient()
+console.log('client.js', (client.wrapped / 1024).toFixed(1), 'KiB (CJS body', (client.body / 1024).toFixed(1), 'KiB)')

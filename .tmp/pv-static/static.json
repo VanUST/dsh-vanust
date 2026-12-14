@@ -1,0 +1,135 @@
+{
+  "panel": "/home/iustimov/dsh-kit/plugins/project-state-panel/client.js",
+  "panelSha": "832dcddcdf1671db60da581452eaca62ee1eaf7bf53eaeca4f22a720a4003387",
+  "steps": [
+    {
+      "name": "idle 6.5 s: no automatic read of the projections",
+      "pass": true,
+      "detail": "views reads during the idle window: 0 (counter 3 to 3)"
+    },
+    {
+      "name": "status changes in place: value new, top/height/index unchanged",
+      "pass": true,
+      "detail": "{\"closed\":{\"top\":5363.4,\"height\":86.4,\"index\":71,\"status\":\"done\"},\"after\":{\"top\":5363.4,\"height\":86.4,\"index\":71,\"status\":\"done\"}}"
+    },
+    {
+      "name": "no read of the projections after the status change",
+      "pass": true,
+      "detail": "views reads: 3 to 3"
+    },
+    {
+      "name": "no reloading line and no automatic notice",
+      "pass": true,
+      "detail": "{\"duringLoading\":null,\"afterLoading\":null,\"duringNotice\":null,\"afterNotice\":null,\"duringToast\":null,\"afterToast\":null}"
+    },
+    {
+      "name": "table does not move",
+      "pass": true,
+      "detail": "{\"closed\":118.9,\"during\":118.9,\"after\":118.9}"
+    },
+    {
+      "name": "Refresh re-reads the projections",
+      "pass": true,
+      "detail": "views reads: 3 to 6"
+    },
+    {
+      "name": "reopening shows the row in its new place",
+      "pass": true,
+      "detail": "{\"refreshed\":{\"top\":5363.4,\"height\":86.4,\"index\":71,\"status\":\"done\"},\"reopened\":{\"top\":5363.4,\"height\":86.4,\"index\":71,\"status\":\"done\"}}"
+    },
+    {
+      "name": "after Refresh the row takes its new place",
+      "pass": true,
+      "detail": "{\"refreshed\":{\"top\":5363.4,\"height\":86.4,\"index\":71,\"status\":\"done\"},\"reopened\":{\"top\":5363.4,\"height\":86.4,\"index\":71,\"status\":\"done\"}}"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "observations": {
+    "closed": {
+      "row": {
+        "top": 5363.4,
+        "height": 86.4,
+        "index": 71,
+        "status": "done"
+      },
+      "tableTop": 118.9,
+      "notice": null,
+      "toast": null,
+      "loading": null,
+      "viewsReads": 3,
+      "allReads": 45
+    },
+    "idle": {
+      "row": {
+        "top": 5363.4,
+        "height": 86.4,
+        "index": 71,
+        "status": "done"
+      },
+      "tableTop": 118.9,
+      "notice": null,
+      "toast": null,
+      "loading": null,
+      "viewsReads": 3,
+      "allReads": 45
+    },
+    "during": {
+      "row": {
+        "top": 5363.4,
+        "height": 86.4,
+        "index": 71,
+        "status": "done"
+      },
+      "tableTop": 118.9,
+      "notice": null,
+      "toast": null,
+      "loading": null,
+      "viewsReads": 3,
+      "allReads": 46
+    },
+    "after": {
+      "row": {
+        "top": 5363.4,
+        "height": 86.4,
+        "index": 71,
+        "status": "done"
+      },
+      "tableTop": 118.9,
+      "notice": null,
+      "toast": null,
+      "loading": null,
+      "viewsReads": 3,
+      "allReads": 46
+    },
+    "refreshed": {
+      "row": {
+        "top": 5363.4,
+        "height": 86.4,
+        "index": 71,
+        "status": "done"
+      },
+      "tableTop": 118.9,
+      "notice": "views refreshed: 0 files, up to date",
+      "toast": "views refreshed: 0 files, up to date",
+      "loading": null,
+      "viewsReads": 6,
+      "allReads": 49
+    },
+    "reopened": {
+      "row": {
+        "top": 5363.4,
+        "height": 86.4,
+        "index": 71,
+        "status": "done"
+      },
+      "tableTop": 118.9,
+      "notice": null,
+      "toast": null,
+      "loading": null,
+      "viewsReads": 3,
+      "allReads": 45
+    },
+    "idleReads": 0
+  }
+}

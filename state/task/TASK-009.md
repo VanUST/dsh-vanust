@@ -1,21 +1,22 @@
 ---
 id: TASK-009
 kind: task
-title: "Audit the four integrations against the running server"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.056Z
-updatedAt: 2026-11-17T15:52:39.056Z
-acceptance:
-  - text: "each feature has its own live evidence"
-    done: false
-  - text: "the found defect is fixed and proven in the running server"
-    done: false
-boardId: task-mvp86bb6-v6pw8p
-resultEvidence: ["RTK live: bash `git log --oneline -40` returned \"[rtk: the `git-log` filter replaced 3026 B ... [+36 lines omitted]\"", "RTK root cause from the plugin's own trace: {\"stage\":\"skip\",\"why\":\"unclassified\",\"command\":\"cd /home/iustimov/dsh-kit && git log --oneline -40\"}", "Headroom live: /stats api_requests 49, requests_compressed 8, and dump-config shows llm-deepseek baseURL http://127.0.0.1:8787", "Headroom gate: start.sh with a foreign listener on 8787 printed 'reason: port 8787 is already held...' and booted without the overlay", "skill-evolve live: zeta-live-audit created, appeared in this session's catalog, parsed by the provider yaml parser, archived, catalog reverted", "babysitter live: babysitter_status on a 501-entry journal returned state completed (seq 501), journalScanned 501, failedTasks [first-task exit 1]", "make verify 17/17 + documentation ok"]
-resultSummary: "All four features named, proven wired in the running server, and stress-tested. RTK was mounted but ineffective: the harness prefixes every shell call with `cd <cwd> &&` and the classifier refused compound commands, so 100% of real commands were skipped while the pristine-command selftest passed. Fixed by unwrapping a leading `cd <path>`, with that exact shape added as a selftest case; proven live (3026 B → compact projection). Headroom was down because the proxy had died before the previous boot, so the launcher correctly refused the overlay; restarted the proxy and applied the overlay, now 49 requests / 8 compressed. No restart was required: a config-triggered plugin re-apply reloads new plugin code."
+title: "W2-T0 standing cases for the hygiene wave"
+status: done
+revision: 7
+createdAt: 2026-12-10T15:24:55.203Z
+updatedAt: 2026-12-10T16:09:06.322Z
+boardId: task-mxhpke49-wc0uhw
+nonScope: ["No product code, no plugin edit, no profile edit", "Do not record a passing green for the prose case: it is red now and becomes green only after W2-T5", "Do not touch tests/w1/ or the W1 cases"]
+owner:
+  kind: agent
+  label: TESTER
+preset: tester
+reqIds: [REQ-010, REQ-011]
+role: TESTER
+scope: [tests/w2/, docs/cases/]
+steps: ["Read the current design-map registration, the brief assembly and the two refusal-prose maps", "Write one driver per behaviour, each able to fail (honour a negative control)", "Measure (a) and (b) green on the current tree; if either is red, report the failure instead of adjusting the expectation", "Measure (c) and record its current red with the exact differing codes", "Record three cases with testPath, runCommand, criterion ids, realism and the linked row each will judge"]
+stepsDone: 0
 ---
 
-For each of the four integrated features, name it, prove it is wired in the RUNNING server, and break it on purpose. Found and fixed one defect the review missed: the rtk classifier refused every real harness command because the harness prefixes each shell call with `cd <cwd> &&`.
-
-Migrated from .dsh/taskboard.json (task task-mvp86bb6-v6pw8p, revision 4).
+Author the standing checks of wave W2 before any of its rows starts. (a) The design-map family's five tools are registered for the orchestrator and architect rosters and only there. (b) When a delegation brief does not fit, explanatory fields are dropped with a note and the contract itself is never truncated; a contract that cannot fit is refused, not cut. (c) One refusal sentence per code: the task board and the case library expose the same code set and the same sentences. Measure (a) and (b) green on the current tree, measure (c) and record its current red with the exact differing codes, and record three cases with their drivers, criteria, realism and the row each will judge.

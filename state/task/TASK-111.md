@@ -1,37 +1,23 @@
 ---
 id: TASK-111
 kind: task
-title: "Write and edit reports/orchestrator-write-fixture.md"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:40.412Z
-updatedAt: 2026-11-17T15:52:40.412Z
-acceptance:
-  - text: "reports/orchestrator-write-fixture.md exists under /home/iustimov/dsh-kit"
-    done: false
-  - text: "After step 1 the file content was the single line FIXTURE-1 (show the evidence you captured at that moment)"
-    done: false
-  - text: "Final file content is exactly two lines, FIXTURE-1 then FIXTURE-2, and nothing else"
-    done: false
-  - text: "You quote the exact commands you ran and their output verbatim"
-    done: false
-boardId: task-mwevbbp5-zqppo2
-nonScope: ["Any other file in the workspace — do not create, edit, move or delete anything else", "Do not touch git state (no add/commit/checkout/stash), no dependency installs, no servers", "Do not change the file's final content beyond the two specified lines — no extra blank lines, headers, or BOM"]
+title: "Plan projection v2: items, criteria, coverage, tasks"
+status: done
+revision: 6
+createdAt: 2026-12-11T14:26:55.897Z
+updatedAt: 2026-12-11T14:39:38.648Z
+boardId: task-mxj2xk0q-5wknwo
+chore: true
+choreReason: "The plan projection still reports schemaVersion 1 without plan items, and its requirement count says zero while the record holds sixteen, so the plan screen the owner's prototype asks for has no spine to draw."
+nonScope: ["No panel change: the screen is a separate row", "No change to the analysis record or the case library"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 9ed59430-e17f-4a76-a284-eefd2f7b5eb2
-ownerRole: BACKEND
 preset: backend
+resultEvidence: ["project-state suite 82/82 exit 0; panel suite 66/66 exit 0", "regeneration against the real record: 16 live requirements, counts.requirements 16 and drafts 16, one item carrying 16 requirements with 11 covered criteria, zero mismatches with the record", "one requirement row shows its three criteria each with the covering case and the accepted run, and its traced tasks with statuses", "two renders are byte-identical, and a second regeneration reports fresh", "the human views plan.md and plan.yaml keep their hashes"]
+resultSummary: "The plan projection carries work again: sixteen live requirements counted from the record rather than zero, each with its criteria and the case and run that cover them, its traced tasks, and the draft flag the owner must clear."
 role: BACKEND
-scope: ["Create /home/iustimov/dsh-kit/reports/orchestrator-write-fixture.md (create the reports/ directory if it does not exist)", "Modify that same file in place so its final content is FIXTURE-1\\nFIXTURE-2\\n", "Run read-only verification commands on that one file (e.g. cat -A, wc -l, od -c) to prove the bytes"]
-sessions:
-  - sessionId: 9ed59430-e17f-4a76-a284-eefd2f7b5eb2
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/project-state/lib/views.mjs]
 ---
 
-Create the file reports/orchestrator-write-fixture.md in the workspace root (/home/iustimov/dsh-kit) whose only content is the single line "FIXTURE-1" (one trailing newline), then edit that same file in place so its content is exactly two lines: "FIXTURE-1" and "FIXTURE-2" (two newline-terminated lines). Do it as two real steps: create-then-edit, so both a create and an edit operation actually happen against the same path.
-
-Migrated from .dsh/taskboard.json (task task-mwevbbp5-zqppo2, revision 5).
+Give the plan screen a spine: a generated plan view that carries items, requirements with their criteria and measured coverage, and the tasks executing them, with counters that agree with the record.

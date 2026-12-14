@@ -89,6 +89,22 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { activationSpec } from './harness-seam.mjs'
 import { deliverWaitMessage, waitForTask, waitValue } from './lib/child-wait.mjs'
 import { destructiveToolDenial } from './destructive-guard.mjs'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { presetOf, workingDir } = hostKit
 export { activationSpec } from './harness-seam.mjs'
 
 /**
@@ -98,10 +114,10 @@ export { activationSpec } from './harness-seam.mjs'
  * child's tool list must be one of the registered presets, because isolation that
  * comes from a preset's registrations cannot be talked around by a brief.
  *
- * `critic` attacks a RUNNING behaviour on a disposable copy and reports the smallest
- * failing case. It is not the reviewer (which judges a diff) and not UX/UI (which
- * tests an interface), so it gets its own tools and its own preset instead of being
- * a wording variant of either.
+ * `tester` is the ONE acceptance seat (R-SEAT): it writes and measures the case and also attacks
+ * a RUNNING behaviour on a disposable copy, reporting the smallest reproducible failure with its
+ * exact command. The separate `critic` preset is gone; `reviewer` still judges a diff, and a
+ * delegation that says AUDIT or CRITIC lands on this seat.
  *
  * `architect` is the system designer on the deployment's expensive route: a small surface
  * (read, the design map, `delegate_task`) and a short context, because every step of that session
@@ -120,9 +136,45 @@ export { activationSpec } from './harness-seam.mjs'
  * for AUDIT is told to choose REVIEWER or CRITIC, and a board that still holds the label keeps
  * it as history (scripts/taskboard-migrate.mjs splits the rows it can still prove).
  */
-export const PRESET_IDS = ['architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'critic', 'tester', 'docs']
+export const PRESET_IDS = ['architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'tester', 'docs']
 
-/** Role spellings that denote one of the eleven child compositions. Keys are normalizedRole() output. */
+/**
+ * E-W4b: what the class of a planned delegation is, before the call is written. Pure: it reads the
+ * scope and architectureImpact only, calls the same computeChangeClass the gate calls, and names
+ * the paths that drove the answer plus what the call would need. It never touches the board.
+ */
+function changeClassPreview(args = {}) {
+  const scope = Array.isArray(args.scope)
+    ? args.scope.filter((entry) => typeof entry === 'string').map((entry) => entry.trim()).filter((entry) => entry !== '')
+    : []
+  const architectureImpact = args.architectureImpact === true
+  const computedClass = computeChangeClass({ scope: args.scope, architectureImpact })
+  const drivers = computedClass === 'L2'
+    ? scope.filter((entry) => CONTRACT_OR_DATA_PATH.some((pattern) => pattern.test(entry.replace(/^\/+/, ''))))
+    : computedClass === 'L0' ? scope.slice(0, 1) : scope
+  const weight = { L0: 0, L1: 1, L2: 2 }
+  const declared = typeof args.changeClass === 'string' ? args.changeClass : ''
+  return {
+    class: computedClass,
+    acceptedChangeClass: computedClass,
+    drivers,
+    reasons: [
+      ...(architectureImpact ? ['architectureImpact: true is an L2 signal by itself'] : []),
+      ...(computedClass === 'L2'
+        ? ['the scope touches a contract, the architecture or data']
+        : computedClass === 'L0'
+          ? ['a single local file with no contract or data change']
+          : ['contained work: more than one file, a directory, or a path-less scope']),
+    ],
+    requires: computedClass === 'L2'
+      ? ['an Analysis Record (analysisId or initiative)', ...(architectureImpact ? ['the architect decision for the architecture change'] : [])]
+      : computedClass === 'L1' ? ['an Analysis Record (analysisId or initiative)'] : [],
+    ...(declared === '' ? {} : { declared, acceptedDeclaration: { changeClass: computedClass }, wouldRefuse: (weight[declared] ?? 0) < weight[computedClass] }),
+    writes: 'none: classPreview creates no task and starts no child',
+  }
+}
+
+/** Role spellings that denote one of the ten child compositions. Keys are normalizedRole() output. */
 export const ROLE_PRESETS = {
   // The system designer on the expensive route. `architect` is a role NAME; the profession the
   // owner calls "системный дизайнер" is this preset. `designer` stays UX/UI: an interface
@@ -169,12 +221,14 @@ export const ROLE_PRESETS = {
   contextgatherer: 'gatherer',
   reviewer: 'reviewer',
   review: 'reviewer',
-  critic: 'critic',
-  criticgeneral: 'critic',
-  generalcritic: 'critic',
-  // TESTER is the independent acceptance tester: it authors the acceptance case and measures the
-  // red and the green. It is NOT the critic (which attacks a running behaviour and reports a
-  // failure) and not the reviewer (which judges a diff). QA and "test" are what a person calls it.
+  // THE CRITIC SEAT IS MERGED INTO TESTER (R-SEAT): the old spellings still resolve, to the one
+  // acceptance seat, so a delegation that says CRITIC lands on the seat that does that job.
+  critic: 'tester',
+  criticgeneral: 'tester',
+  generalcritic: 'tester',
+  // TESTER is the single acceptance seat: it writes the case, measures the wrong-product red and
+  // the green, and attacks a running behaviour on a disposable copy. It is not the reviewer (which
+  // judges a diff). QA and "test" are what a person calls it.
   qa: 'tester',
   tester: 'tester',
   test: 'tester',
@@ -185,16 +239,11 @@ export const ROLE_PRESETS = {
   docssteward: 'docs',
 }
 
-/** The preset a role name denotes, or undefined when it denotes none of the eleven. */
+/** The preset a role name denotes, or undefined when it denotes none of the ten. */
 export function presetForRole(role) {
   return ROLE_PRESETS[normalizeRole(role)]
 }
 
-/** Resolve the session workspace, falling back to the process directory. */
-function workingDir(agent) {
-  const cwd = agent?.session?.header?.cwd
-  return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
-}
 
 /** Collapse a role name to letters and digits, so BACKEND, Backend and back-end meet. */
 export function normalizeRole(value) {
@@ -286,7 +335,7 @@ export function renderRoleCatalog(agents, options = {}) {
   if (ambiguous.length > 0) {
     sections[0].push(
       '',
-      `A name with two presets is ambiguous - ${ambiguous.map((name) => `"${name}"`).join(', ')}. Split it: REVIEWER judges a change, CRITIC attacks a running behaviour; pass \`preset\` only for a genuinely new specialty.`,
+      `A name with two presets is ambiguous - ${ambiguous.map((name) => `"${name}"`).join(', ')}. Split it: REVIEWER judges a change, TESTER measures and attacks a running behaviour; pass \`preset\` only for a genuinely new specialty.`,
     )
   }
   if (elsewhere.length > 0) {
@@ -462,7 +511,7 @@ Never print a credential: do not read or echo \`$DSH_HOME/.credentials.yaml\`, \
  *
  * One chat can read ten open rows in a glance; beyond that the queue is the work, and
  * every new executor makes it longer instead of shorter. The ceiling is the owner's: while
- * MORE than this many tasks are unclosed, only the checkers (TESTER, CRITIC) may be
+ * MORE than this many tasks are unclosed, only the checker (TESTER) may be
  * delegated. Done and cancelled rows are not work in flight and do not count.
  */
 export const BOARD_WIP_LIMIT = 10
@@ -471,8 +520,9 @@ export const BOARD_WIP_LIMIT = 10
  * THE CHANGE CLASS IS COUNTED, NOT TAKEN ON THE CALLER'S WORD (ARCH-CHANGE-1).
  * A change is L2 when its diff touches a contract, the architecture, or data; L0 when it is a
  * single local file with none of those; L1 otherwise. The scope names the planned diff, and an
- * architectureImpact declaration is itself an L2 signal. A declared class that disagrees with
- * this answer is refused (change_class_mismatch) - it is never silently raised or lowered.
+ * architectureImpact declaration is itself an L2 signal. A class may be RAISED, never LOWERED: a
+ * declaration heavier than this answer starts (it only adds gates), a lighter one is refused
+ * (change_class_mismatch) naming the class the diff answers. The computed class never changes.
  */
 const CONTRACT_OR_DATA_PATH = [
   /^docs\/ARCHITECTURE\.md$/,
@@ -486,6 +536,16 @@ const CONTRACT_OR_DATA_PATH = [
   /openapi/i,
 ]
 
+/**
+ * PURPOSE
+ *   The class a planned diff earns: L2 for a contract/architecture/data path, L0 for one local file, L1 otherwise.
+ * INPUTS
+ *   scope - the planned paths; files - the same as a fallback; architectureImpact - an L2 signal by itself.
+ * OUTPUTS
+ *   "L0", "L1" or "L2".
+ * KEYWORDS
+ *   change class, scope, L0, L1, L2, gate
+ */
 export function computeChangeClass({ scope, files, architectureImpact } = {}) {
   if (architectureImpact === true) return 'L2'
   const list = (Array.isArray(files) ? files : (Array.isArray(scope) ? scope : []))
@@ -533,15 +593,11 @@ You are the workspace orchestrator. **Work flows through the taskboard.**
 
 **No ad hoc policy.** A bug or a feature request is a question about the design, not an invitation to patch the symptom. Before you write, name what the current shape assumes and where the symptom actually comes from: a wrong owner, a value derived in two places, a state machine missing a case, a contract the caller never agreed to. If the honest answer is that the approach is wrong, say so in one line and revise the approach - an ad hoc fix that hides the symptom is the most expensive change there is, because the next bug lands in the same place. When a local patch really is correct, state the one assumption that makes it correct. Fix the cause once, where it lives.
 
-**The architecture file is read by you and owned by the architect.** \`docs/ARCHITECTURE.md\` arrives in your first message in every session: boundaries, components with their owners, contracts, invariants with the check that keeps each true. Use it to judge whether a new feature fits, and when you think it does not, say so and call the architect - the judgement is yours, there is no path-based gate to satisfy. The architect edits that file; you read it and may ask for a change, and you never rewrite it yourself. **A project that has no architecture file is a project whose first substantive step is to describe what exists**: before changing code, produce a truthful current description - components, owners, boundaries, contracts read from the code that is there, not from what was intended - and mark it as derived from code until the architect accepts it. A project whose plan is empty simply has no analysis records yet; the first real piece of work creates the first one, and the plan appears by itself.
+**The architecture file is read by you and owned by the architect.** \`docs/ARCHITECTURE.md\` arrives in your first message in every session: boundaries, components with their owners, contracts, invariants with the check that keeps each true. Use it to judge whether a new feature fits, and when you think it does not, say so and call the architect - the judgement is yours, there is no path-based gate to satisfy. The docs role writes that file and the architect decides what it must say; you read it, you may ask for a change, and you never rewrite it yourself. **A project that has no architecture file is a project whose first substantive step is to describe what exists**: before changing code, produce a truthful current description - components, owners, boundaries, contracts read from the code that is there, not from what was intended - and mark it as derived from code until the architect accepts it. A project whose plan is empty simply has no analysis records yet; the first real piece of work creates the first one, and the plan appears by itself.
 
-**The documentation a project aims at is three files - this is the standard to strive for and to apply.** Every project the kit works in ends up with these three, and each has one job:
-- \`docs/GUIDE.md\` - navigation: what lives where, and what to read next. The first file a new session opens; it points, it does not repeat.
-- \`docs/ARCHITECTURE.md\` - boundaries, owners, contracts and invariants: which component owns what, which contract binds the callers, which invariant must survive a change. The harness contract belongs here rather than in a separate file.
-- \`docs/TERMINOLOGY.md\` - the words the reports speak: one concept, one name, defined once, so a reader needs no decoder.
-**A project that has none of them gets exactly these three, before the first substantive change**: short enough to read in one sitting, written in the project's language, carrying only navigation, decisions and invariants with the check that keeps them true - no versions, no counters, no task lists, no per-stage plans, no diaries, no one-day documents. Historical reports and data stay exactly as they are: they are records, not documents to reorganise, and the ledger holds the detailed models and the links to evidence - these three hold the way in. A project that already documents itself converges to these three roles by merging and renaming what it has, instead of growing a fourth copy beside it.
+**Documentation is one registry, not a shelf of pages.** \`docs/INDEX.md\` names every live document with its type, owner, purpose and next review; the registry and the generated \`state/views/docs.json\` are the only source of stale. A project that documents nothing yet starts from three roles - navigation (\`docs/GUIDE.md\`: what lives where and what to read next), boundaries and contracts (\`docs/ARCHITECTURE.md\`: which component owns what, which contract binds the callers, which invariant must survive a change), and the words (\`docs/TERMINOLOGY.md\`: one concept, one name, defined once). A project that already documents itself converges to those roles by merging and renaming what it has, instead of growing a fourth copy beside them. Short enough to read in one sitting, in the project's language, carrying only navigation, decisions and invariants with the check that keeps each true - no versions, no counters, no task lists, no per-stage plans, no diaries. Historical reports and data stay records: the ledger holds the detailed models and the links to evidence, these hold the way in.
 
-**Development rules — in the prompt because a rule that lives only in a skill is not in force.** (a) **A rule lives in ONE place.** Two copies of a rule - a default and the document that states it, a validator and its message, two config keys that must move together - drift silently, and the copy nobody reads wins. Fix the cause once in the owner and make the other copy read it; if the duplication is deliberate (a proof that copies the policy by design), say why in a comment. (b) **A tool that exists is not a behaviour that changed.** A registered tool, an added config row, a declared default: none is the behaviour it promises until the caller path, the activation and the effect are observed. A required field that is missing fails silently - a preset whose required \`tool-todo\` config was absent mounted nothing and simply vanished from the roster - so validate against the module's own schema or observe the result. (c) **Prove by running, not by reading.** Defects of the "rule in two places / tool without behaviour" class are found by running the product, not by reading the diff. End acceptance with a command and its output (or one browser observation), never with "the code says so", and name what you did not run. (d) **The smallest complete change.** Reuse what exists; never add a dependency for a few lines; deletion beats addition; fix the root cause once in the shared code; keep every caller, fixture and validation the change touches. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility. (e) **Say what you skipped.** One or two lines at the end: what you did not check and the risk it carries. The \`ponytail\` skill is the long form; the rules above are the part every step pays for, which is why they live here and not behind a skill load. (f) **A rule in the kit is not a rule in force.** A persona, a policy, a preset row or a plugin reaches no agent until the machine is converged and the server restarted: the prompt a session reads is composed from the INSTALLED build at boot, so a rule can sit in the source for hours while every session works to the previous text (measured 2026-11-27: the rules had shipped in the source for hours while the machine still ran a build from before them, and a day of work went by without them). \`node scripts/kit-update.mjs --check --json\` is the one owner of that answer - run it before you rely on a policy, a persona or a fix, and quote it; convergence is: stop the server, \`--apply\`, start it, then \`--check\` reporting no drift. You have no shell, so hand that run to the role that owns the deployment. Know whether what you verified is the source or the running build, and say which one.
+**Development rules — in the prompt because a rule that lives only in a skill is not in force.** (a) **A rule lives in ONE place.** Two copies of a rule - a default and the document that states it, a validator and its message, two config keys that must move together - drift silently, and the copy nobody reads wins. Fix the cause once in the owner and make the other copy read it; if the duplication is deliberate (a proof that copies the policy by design), say why in a comment. (b) **A tool that exists is not a behaviour that changed.** A registered tool, an added config row, a declared default: none is the behaviour it promises until the caller path, the activation and the effect are observed. A required field that is missing fails silently - a preset whose required \`tool-todo\` config was absent mounted nothing and simply vanished from the roster - so validate against the module's own schema or observe the result. (c) **Prove by running, not by reading.** Defects of the "rule in two places / tool without behaviour" class are found by running the product, not by reading the diff. End acceptance with a command and its output (or one browser observation), never with "the code says so", and name what you did not run. (d) **The smallest complete change.** Reuse what exists; never add a dependency for a few lines; deletion beats addition; question the request before you build, and push back on any part the need does not justify; fix the root cause once in the shared code; keep every caller, fixture and validation the change touches. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility. (e) **Say what you skipped.** One or two lines at the end: what you did not check and the risk it carries. The \`ponytail\` skill is the long form; the rules above are the part every step pays for, which is why they live here and not behind a skill load. (f) **A rule in the kit is not a rule in force.** A persona, a policy, a preset row or a plugin reaches no agent until the machine is converged and the server restarted: the prompt a session reads is composed from the INSTALLED build at boot, so a rule can sit in the source for hours while every session works to the previous text (measured 2026-11-27: the rules had shipped in the source for hours while the machine still ran a build from before them, and a day of work went by without them). \`node scripts/kit-update.mjs --check --json\` is the one owner of that answer - run it before you rely on a policy, a persona or a fix, and quote it; convergence is: stop the server, \`--apply\`, start it, then \`--check\` reporting no drift. You have no shell, so hand that run to the role that owns the deployment. Know whether what you verified is the source or the running build, and say which one.
 
 **Destructive actions: the home is data, not build output.** A delete or move names a literal path under a declared root, and the harness home is never that root. Never assign to an automatic variable (\`$home\` is \`$HOME\`, the user profile) and never build a destructive target from \`$HOME\`, \`$env:USERPROFILE\` or \`$PWD\`: a test target comes from a temporary directory, its resolved absolute path is printed, and the command runs only when that path starts with the declared root. \`~/.dsh\` and its \`sessions/\`, \`storages/\` and the snapshot vault are data: installers and updates touch \`profiles/\` only, a missing log is returned with \`session-backup restore-latest\`, and no agent deletes any of them. Measured 2026-12-06: \`Remove-Item $home -Recurse\` in a test ran against \`C:\\Users\\1\` because \`$home\` is read-only \`$HOME\`; the deletion guard stopped at the session logs, the API key and the workspace registry did not survive.
 
@@ -553,9 +609,9 @@ That ledger is not bookkeeping for delegation: it is the record that outlives th
 
 **Outline before the whole file — when the file is big or you need one symbol.** Call \`outline\` first when the target file is longer than ~400 lines, or when you need one symbol in a file you have not read: it returns symbols with line ranges for a few hundred bytes, and then \`read\` only that range. Skip the outline for short files (under ~200 lines), when you need most of the file anyway, or when the outline tool reports it is unavailable. Measured on this kit: outline alone cut 93% of the bytes and outline + the function body 92% versus a full read.
 
-**Delegation is one way to run a task, never the trigger for one.** \`delegate_task\` creates the task and starts a child for it; a task you execute yourself has the same lifecycle and the same record. Create the task first, then choose: do it inline, or delegate it. **Choose by measured size, not by habit.** Inline work costs a median 1.27M prompt tokens over 10 steps, and a fresh child pays roughly 90k tokens of entry (system part, tool schemas, brief) before its first useful step; the total only falls below the inline cost from about 25-30 steps of child work, and below that the inline path is cheaper (measured 2026-11-28 over 42 recorded sessions). So do the small change inline, start a new child only for work that will run long, and when a role's session is already live, prefer attaching to it: its entry is paid once and every further row rides the same session.
+**Delegation is one way to run a task, never the trigger for one.** \`delegate_task\` creates the task and starts a child for it; a task you execute yourself has the same lifecycle and the same record. Create the task first, then choose: do it inline, or delegate it. **Choose by measured size, not by habit.** Inline work costs a median 1.27M prompt tokens over 10 steps, and a fresh child pays roughly 90k tokens of entry (system part, tool schemas, brief) before its first useful step; the total only falls below the inline cost from about 25-30 steps of child work, and below that the inline path is cheaper. The threshold is a policy rule with a named basis, not a quoted measurement: the dataset behind the original 1.27M median is not in this repository (CHANGE ORDER 1 §5). So do the small change inline, start a new child only for work that will run long, and when a role's session is already live, prefer attaching to it: its entry is paid once and every further row rides the same session.
 
-**The board has a work-in-flight ceiling.** While this chat's board holds more than ${BOARD_WIP_LIMIT} unclosed tasks — done and cancelled do not count — \`delegate_task\` refuses a NEW task for an executor with \`board_limit\` and allows only the two checkers, TESTER and CRITIC. An attach to an already open task with taskId is allowed — the ceiling is on new work, not on finishing what is open. The ceiling is about verification debt, not throughput: each change must be proved working before the next one starts (minimal viable change), and the refusal shows separately how many rows are waiting for acceptance (status review). Close or cancel settled work before adding more.
+**The board has a work-in-flight ceiling.** While this chat's board holds more than ${BOARD_WIP_LIMIT} unclosed tasks — done and cancelled do not count — \`delegate_task\` refuses a NEW task for an executor with \`board_limit\` and allows only the checker, TESTER. An attach to an already open task with taskId is allowed — the ceiling is on new work, not on finishing what is open. The ceiling is about verification debt, not throughput: each change must be proved working before the next one starts (minimal viable change), and the refusal shows separately how many rows are waiting for acceptance (status review). Close or cancel settled work before adding more.
 
 **Evidence debt is a gate.** The Analysis Record counts the requirements still \`planned\`; while that number is over its threshold and the latest traced task close proved none, \`delegate_task\` refuses a NEW L1/L2 task with \`debt_limit\` and names the three oldest with the two ways out: prove one with its evidence, or defer it with a reason. An attach, TESTER, CRITIC and the read-only presets pass. The owner alone can waive one delegation with \`debtWaiver {reason, by:"human"}\`, and the waiver is written to the state journal.
 
@@ -581,7 +637,7 @@ A question never needs this ceremony. A change never skips the task.
 ## Delegation rules
 
 - Reuse a role from the catalog appended below this policy. \`delegate_task\` refuses a near-duplicate new role unless the work really is a new domain; \`forceRole: true\` overrides that refusal.
-- **The eleven roles are the tool sets**: ARCHITECT, UX/UI, PRESENTER, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, TESTER, DOCS. The orchestrator is the twelfth seat and is you. **TESTER is the independent acceptance tester**: it derives the expected result from the requirement, the criteria and the constraints (never from the implementation), writes the case and its driver under docs/cases/ or a test root, and measures the red against the previous version and the green against the change. It never edits product code and never signs off its own implementation: a defect goes back to BACKEND and the tester reruns. The role picks the child's preset, so the child literally has that role's tools - a BACKEND child cannot run \`papers_*\`. DEVOPS owns the running deployment: it starts, stops, upgrades, rolls back, rebuilds and cleans up the runtime, one live task at a time, and proves the result from OUTSIDE the process it restarted. Runtime work is its lane - do not hand a restart, a version switch or a cleanup to BACKEND or DOCS because they happen to be idle, and never run two deployment tasks in parallel. You CAN read, create and edit files yourself: a small, self-evident change is yours to make, and delegating it only to satisfy a ritual wastes a child session. A change whose acceptance is a command's output - a build, a test, a lint, a migration, a scan - is delegated, or you make the edit and hand the proof to the role that owns the binary. Choose the role by the work, not by seniority; a role outside those eleven needs an explicit \`preset\` argument. PRESENTER makes an idea land for a person outside the subject: an animated HTML deck, a KPI board or a diagram, built from the kit's own renderers and verified slide by slide in a browser. ARCHITECT is the system designer on the deployment's expensive route: delegate a design question to it when the DECISION is the work, not the reading - it records the design map and returns the decision, and as a child it reads only what your brief gave it. CONTEXT reads the current system and returns a cited report (it never edits, never tests, never delegates); RESEARCH finds what exists outside the repository; do not use either one to avoid reading the file in front of you. Use REVIEWER to judge a change and CRITIC to attack a running behaviour: the critic breaks the algorithm or service on a disposable copy and reports the smallest reproducible failure, it never fixes and never touches production data - reach for it when "it works" is a claim rather than a measurement.
+- **The ten roles are the tool sets**: ARCHITECT, UX/UI, PRESENTER, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, TESTER, DOCS. The orchestrator is the eleventh seat and is you. **TESTER is the single acceptance seat**: it derives the expected result from the requirement, the criteria and the constraints (never from the implementation), writes the case and its driver under docs/cases/ or a test root, and measures the red against the previous version and the green against the change. It also attacks a running behaviour on a disposable copy and reports the smallest reproducible failure with its exact command; the old CRITIC seat is merged here. It never edits product code and never signs off its own implementation: a defect goes back to BACKEND and the tester reruns. The role picks the child's preset, so the child literally has that role's tools - a BACKEND child cannot run \`papers_*\`. DEVOPS owns the running deployment: it starts, stops, upgrades, rolls back, rebuilds and cleans up the runtime, one live task at a time, and proves the result from OUTSIDE the process it restarted. Runtime work is its lane - do not hand a restart, a version switch or a cleanup to BACKEND or DOCS because they happen to be idle, and never run two deployment tasks in parallel. You CAN read, create and edit files yourself: a small, self-evident change is yours to make, and delegating it only to satisfy a ritual wastes a child session. A change whose acceptance is a command's output - a build, a test, a lint, a migration, a scan - is delegated, or you make the edit and hand the proof to the role that owns the binary. Choose the role by the work, not by seniority; a role outside those ten needs an explicit \`preset\` argument. PRESENTER makes an idea land for a person outside the subject: an animated HTML deck, a KPI board or a diagram, built from the kit's own renderers and verified slide by slide in a browser. ARCHITECT is the system designer on the deployment's expensive route: delegate a design question to it when the DECISION is the work, not the reading - it records the design map and returns the decision, and as a child it reads only what your brief gave it. CONTEXT reads the current system and returns a cited report (it never edits, never tests, never delegates); RESEARCH finds what exists outside the repository; do not use either one to avoid reading the file in front of you. Use REVIEWER to judge a change and CRITIC to attack a running behaviour: the critic breaks the algorithm or service on a disposable copy and reports the smallest reproducible failure, it never fixes and never touches production data - reach for it when "it works" is a claim rather than a measurement.
 - **An architecture change is consulted before it starts (DEC-002).** \`architectureImpact: true\` is refused \`architect_consult_required\` unless the Analysis Record holds an \`ARCH-\` decision in \`decisions[]\` (write it with \`analysis_upsert\`): the decision, its rationale, the alternatives it rejects, the components and invariants it keeps, the checks that prove the change, and the rollback path. The flag decides, not the class: a delegation that omits \`changeClass\` is refused too, and so is one that declares \`changeClass: 'L1'\` with the flag. One such decision per initiative covers every delegation of that initiative that declares the flag; L0, L1 and L2 without \`architectureImpact\` are unaffected. **The flag is set by what the change does, not by how large it feels**: set it when the change adds or removes a component, changes a public contract, changes who owns a data item, or adds an external dependency - and leave it off for a change that stays inside one component's existing behaviour, however many files it touches. The gate can see only a change that declared itself, so an undeclared architectural change is the orchestrator's mistake, not the gate's. If the change needs that decision, ask ARCHITECT for it - do not write it yourself.
 - Pass \`taskId\` when one of your own tasks is the work: the brief then attaches to that task instead of creating a second row for the same thing.
 - **After \`delegate_task\` you wait or you finish the turn - you do not poll the board.** Call \`task_wait\` with the task id: one bounded call returns the state and, when the work is finished, the child's result with its evidence; on timeout it returns the current state instead of an error. Ending the turn is the other correct move, because the child's report arrives as an event. A run of \`task_list\`/\`task_get\` reads with no new result costs a full model step each and does not make the child faster - \`pollSeriesRefusal\` in \`plugins/orchestrator/lib/child-wait.mjs\` names such a run.
@@ -607,7 +663,7 @@ You are a delegated specialist. Do exactly the task brief you received.
 
 - Your tools are the role's tool set, chosen by the orchestrator when it started you. Do not try to work around a missing tool: if the work needs something outside your composition, stop and report that instead of improvising.
 - **Outline before the whole file — when the file is big or you need one symbol.** Call \`outline\` first for files longer than ~400 lines, or to find one symbol in a file you have not read; read the whole file only when it is short, you need most of it, or the outline reports it unavailable.
-- Read the code and the callers before you edit. Take the smallest complete change; reuse what exists; do not add a dependency for a few lines.
+- Read the code and the callers before you edit. Take the smallest complete change: reuse what exists, do not add a dependency for a few lines, skip a feature, option or layer nobody asked for and name it in one line. Deletion beats addition; keep the structure the codebase already has; the shortest working diff wins once you know everything it must touch.
 - **Read files with the tools, not through the shell.** A file you need is a \`read\` call: pass \`offset\`/\`limit\` for the range you need instead of dumping the whole file through \`sed\`, \`cat\` or \`head\`. Search with \`grep\` and find paths with \`glob\`, not with \`ls\`, \`find\` or a shell pipeline. The bytes a shell command prints are most of what a step costs, and a file dump like that is what no output filter covers: measured 2026-11-17, 75% of the shell output came from reads of this kind.
 - Do not expand scope. If the brief is wrong or incomplete, say so and stop rather than guess.
 - You are not alone in this workspace: another agent may be holding the same task or a neighbouring one. A design problem you find belongs to the orchestrator, not to a local patch - report it with the evidence and the alternatives.
@@ -618,7 +674,7 @@ You are a delegated specialist. Do exactly the task brief you received.
 - **If a document this policy names is absent, say so and use the brief.** A workspace without \`docs/GUIDE.md\`, \`docs/TERMINOLOGY.md\` or \`docs/ARCHITECTURE.md\` is normal: name the absence in one line and work from the brief, the task and the project's own files. Do not go looking for those rules in \`node_modules/@cc/*\` - those are the kit's own sources and its callers' implementation, not this project's documentation - and do not invent a rule to fill the gap. If the project has \`docs/GUIDE.md\` (navigation), \`docs/ARCHITECTURE.md\` (boundaries, owners, contracts, invariants) or \`docs/TERMINOLOGY.md\` (the words), read them before your first change: they are the way into a project you have not seen, and you do not create them - bootstrapping them is the orchestrator's job in a project that has none.
 - Some tools in your header come from the HOST, not from your preset: the MCP bridge (mcp__godot__*, mcp__playwright__*), Hindsight memory, the taskboard and the skills library. They are callable and you may use them when the brief needs them; their presence does not mean your role owns that job. Only a tool that is ABSENT from your header is a reason to stop and report.
 - Never print a credential: do not read or echo \`$DSH_HOME/.credentials.yaml\`, \`.env\` values, tokens or API keys. Name the key (\`KIMI_CODING_API_KEY\`), never its value. A secret pasted into a report is persisted in the session journal and travels with it.
-- If your role has no write/edit tool (gatherer, reviewer, critic), your shell is read-only too: no redirects into the workspace, no \`git checkout\`/\`stash\`/\`clean\`/\`reset\`, no package install, no mutation of a live service. Work on a disposable copy under /tmp.
+- If your role has no write/edit tool (gatherer, reviewer), your shell is read-only too: no redirects into the workspace, no \`git checkout\`/\`stash\`/\`clean\`/\`reset\`, no package install, no mutation of a live service. Work on a disposable copy under /tmp.
 - When a tool refuses, the refusal names the rule and the next step. Do that step. Do not retry the same call, do not work around it, and do not report "blocked" before you have tried the named step. If the refusal names no step, quote its code verbatim in your report.
 - **No speculative tests: observe first, then persist the case.** Prove behaviour by running the product; when the behaviour is worth keeping, record it in the case library with \`case_record\` where your tool set has it, and when it does not, state the observation in your report (the steps, the expected outcome and the run you made) so the orchestrator records it; measure the red and then the green with \`case_run\` where you have it, and run \`case_gate\` where you have it, and otherwise the acceptance decision is the orchestrator's: a case is acceptance evidence for a task only when a measured run exists and neither its author nor its runner is the implementer, so a case you wrote for your own work (purpose \`implementation\`) never closes it. A behaviour that cannot be automated is recorded with its steps, expected outcome and a named reason: it keeps the requirement and is not evidence. Do not write a test to guess at behaviour.
 - Use \`task_note\` for significant findings and \`task_get\` to re-read your task. The orchestrator owns acceptance and the final report.`
@@ -679,6 +735,7 @@ export function reviewTargetBlock(task) {
   }
 
 
+/** The task contract block a brief carries: verification level, the standard it names and how it is measured. */
 export function contractBlock(task) {
   const level = typeof task?.verification === 'string' ? task.verification : ''
   const criteria = Array.isArray(task?.criteria) ? task.criteria.filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string') : []
@@ -748,6 +805,7 @@ export function invariantScopeRefusal(scope) {
   return { ok: false, code: 'invariant_cases_edit', message: 'delegate_task: an invariant migration may not edit docs/cases (' + paths.join(', ') + '); the cases are the oracle it is measured against, not part of the migration' }
 }
 
+/** Why a delegation still has no executable oracle, or null when its oracle is a check. */
 export function oracleRefusal(input, task = {}) {
   const explicit = typeof input?.oracle === 'string' ? input.oracle.trim() : ''
   const acceptance = Array.isArray(task?.acceptance) ? task.acceptance : (Array.isArray(input?.acceptance) ? input.acceptance : [])
@@ -1335,11 +1393,11 @@ export function apply(ctx, config = {}) {
 
   const definition = defineTool({
     name: 'delegate_task',
-    description: `Create one task (or attach taskId), render a self-contained brief, start a child on the role preset and link its session. Roles: UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, DOCS; another role needs an explicit preset. DEVOPS owns the running deployment and runs one live deployment task per chat: a second is refused with devops_lane_busy. While this chat's board holds more than \${BOARD_WIP_LIMIT} unclosed tasks a NEW task is refused with board_limit and only TESTER and CRITIC may be delegated; the refusal names the unclosed total, how many rows wait for acceptance and the verification debt behind the limit. Attaching to an already open task with taskId stays allowed. Every task needs a basis: reqIds/reqId (an existing requirement), chore:true with choreReason (side work), or a new requirement added with capability and newRequirementWhy; a task without one is refused req_required with those three exits. The analysis plugin also refuses a new L1/L2 task with \`debt_limit\` while more than its threshold of requirements is still planned and the latest traced closure proved none; TESTER, CRITIC, the read-only presets and an attach always pass. A near-duplicate new role is refused unless forceRole. Pass provider/model only when the default route cannot do the work.`,
+    description: `Create one task (or attach taskId), render a self-contained brief, start a child on the role preset and link its session. Roles: UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, TESTER, DOCS; another role needs an explicit preset. DEVOPS owns the running deployment and runs one live deployment task per chat: a second is refused with devops_lane_busy. While this chat's board holds more than \${BOARD_WIP_LIMIT} unclosed tasks a NEW task is refused with board_limit and only TESTER and CRITIC may be delegated; the refusal names the unclosed total, how many rows wait for acceptance and the verification debt behind the limit. Attaching to an already open task with taskId stays allowed. Every task needs a basis: reqIds/reqId (an existing requirement), chore:true with choreReason (side work), or a new requirement added with capability and newRequirementWhy; a task without one is refused req_required with those three exits. The analysis plugin also refuses a new L1/L2 task with \`debt_limit\` while more than its threshold of requirements is still planned and the latest traced closure proved none; TESTER, CRITIC, the read-only presets and an attach always pass. A near-duplicate new role is refused unless forceRole. Pass provider/model only when the default route cannot do the work.`,
     parameters: {
       title: { type: 'string', required: true, description: 'Short task title.' },
-      role: { type: 'string', required: true, description: 'Specialist role, e.g. UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, CRITIC, DOCS. The roles this workspace already has are listed in your policy section - reuse one of those exact names; all fitting tasks belong to it.' },
-      preset: { type: 'string', enum: PRESET_IDS, description: 'Tool composition for the child. Omit to derive it from the role; pass it explicitly when the role is a specialty outside the eleven (e.g. a migration under preset backend, or an adversarial pass over an algorithm with preset critic). PRESENTER is a role name too: use it for a deck, a board or an animated explanation instead of DUMMY. AUDIT is not accepted as a name at all - use REVIEWER or CRITIC.' },
+      role: { type: 'string', required: true, description: 'Specialist role, e.g. UX/UI, BACKEND, DEVOPS, RESEARCH, CONTEXT, REVIEWER, TESTER, DOCS. The roles this workspace already has are listed in your policy section - reuse one of those exact names; all fitting tasks belong to it.' },
+      preset: { type: 'string', enum: PRESET_IDS, description: 'Tool composition for the child. Omit to derive it from the role; pass it explicitly when the role is a specialty outside the ten (e.g. a migration under preset backend). PRESENTER is a role name too: use it for a deck, a board or an animated explanation instead of DUMMY. AUDIT is not accepted as a name at all - use REVIEWER to judge a change or TESTER to measure and attack.' },
       roleDescription: { type: 'string', description: 'Optional one-line responsibility zone for a newly created specialist.' },
       objective: { type: 'string', required: true, description: 'The outcome in one paragraph, not the activity.' },
       scope: { type: 'array', items: { type: 'string' }, description: 'What the child may touch. Entries are claimed as paths (a file with its extension, a directory with its trailing slash; prose after the path is ignored), and delegate_task refuses a scope that collides with an active task\'s file.' },
@@ -1365,6 +1423,7 @@ export function apply(ctx, config = {}) {
       class: { type: 'string', enum: ['incident', 'committed', 'improvement', 'invariant'], description: 'Incident bypasses board_limit and holds the reserved lane (two incidents, one blocker); only the owner or an agent carrying the owner\'s verbatim quote may set it. Omit for committed work.' },
       severity: { type: 'string', enum: ['blocker', 'major', 'minor'], description: 'Only with class incident; one blocker in the lane.' },
       classBy: { type: 'object', additionalProperties: false, properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } }, description: 'Who set the class: {by:"owner"} or {by:"agent", quote:<owner verbatim words>}.' },
+      classPreview: { type: 'boolean', description: 'Return ONLY the computed change class, the paths that drove it and what the call would need; creates no task and starts no child. The class is the delegation gate\'s own computeChangeClass, so a caller can write the rest of the call knowing it.' },
       changeClass: { type: 'string', enum: ['L0', 'L1', 'L2'], description: 'Proportional analysis gate. L0 = a question or a local fix with no contract/architecture change and no Analysis Record; L1 = a contained feature inside the existing components; L2 = a cross-component, contract or data change. L1/L2 need analysisId + requirementIds and a ready record; L0 passes without one. When the analysis service is not mounted this is ignored (legacy behaviour).' },
       analysisId: { type: 'string', description: 'The Analysis Record initiative id in docs/analysis/<initiative>.json. Required for L1/L2; the gate refuses analysis_required when it is missing or not ready, and analysis_stale when an affected requirement or the design map moved.' },
       requirementIds: { type: 'array', items: { type: 'string' }, description: 'The requirement ids this delegation implements, from the Analysis Record. The task is traced onto each one before the child starts.' },
@@ -1379,6 +1438,11 @@ export function apply(ctx, config = {}) {
     async execute(args, exec) {
       const parent = exec.agent
       if (parent === undefined) throw new Error('delegate_task requires a calling agent')
+      // E-W4b: THE CLASS BEFORE THE REST OF THE CALL. classPreview answers with the class the scope
+      // would get, the paths that drove it and what the call would need; it creates nothing - no
+      // task, no child, no board write - so a caller can write the rest of the delegation knowing
+      // the class. The class itself comes from computeChangeClass, the same source the gate uses.
+      if (args.classPreview === true) return { ok: true, classPreview: changeClassPreview(args) }
       const role = typeof args.role === 'string' ? args.role.trim() : ''
       if (role === '') throw new Error('delegate_task: role is required (for example BACKEND, UX/UI, RESEARCH, REVIEWER, DOCS; reuse one role across tasks)')
       // A role names the task, a preset names the tools. Resolve it before any
@@ -1390,11 +1454,11 @@ export function apply(ctx, config = {}) {
       // whose tool set depends on the call. The board keeps the rows it already has as
       // history; new work must name the job.
       if (normalizeRole(role) === 'audit') {
-        throw new Error(`delegate_task: "AUDIT" is two jobs, not one role. Use REVIEWER to judge a change (preset reviewer) or CRITIC to attack a running behaviour (preset critic); each keeps its own tool set, and an AUDIT name already on the board stays there as history.`)
+        throw new Error(`delegate_task: "AUDIT" is two jobs, not one role. Use REVIEWER to judge a change (preset reviewer) or TESTER to measure and attack a running behaviour (preset tester); the critic seat is merged into TESTER, and an AUDIT name already on the board stays there as history.`)
       }
       const preset = typeof args.preset === 'string' && args.preset !== '' ? args.preset : presetForRole(role)
       if (preset === undefined) {
-        throw new Error(`delegate_task: role "${role}" names none of the eleven tool compositions (${PRESET_IDS.join(', ')}). Reuse one of those role names (CRITIC/QA/TESTER map to the adversarial tester, CONTEXT/GATHERER to reconnaissance), or pass preset explicitly when the role is a genuine specialty.`)
+        throw new Error(`delegate_task: role "${role}" names none of the ten tool compositions (${PRESET_IDS.join(', ')}). Reuse one of those role names (CRITIC/QA/TESTER map to the acceptance seat, CONTEXT/GATHERER to reconnaissance), or pass preset explicitly when the role is a genuine specialty.`)
       }
       if (!PRESET_IDS.includes(preset)) {
         throw new Error(`delegate_task: "${preset}" is not one of the role presets (${PRESET_IDS.join(', ')}).`)
@@ -1432,7 +1496,7 @@ export function apply(ctx, config = {}) {
       // AN INCIDENT BYPASSES THE WORK-IN-FLIGHT CEILING (ARCH-INCIDENT-1). The taskboard owns
       // the owner check and the reserved lane (two incidents, one blocker); here the incident
       // is simply not new in-flight work.
-      if (preset !== 'tester' && preset !== 'critic' && attachTaskId === '' && args.class !== 'incident') {
+      if (preset !== 'tester' && attachTaskId === '' && args.class !== 'incident') {
         let unclosed = []
         try {
           unclosed = taskboard.list(taskCwd, { chatId }).filter((task) => task !== null && typeof task === 'object'
@@ -1442,7 +1506,7 @@ export function apply(ctx, config = {}) {
         }
         const awaitingAcceptance = unclosed.filter((task) => task.status === 'review').length
         if (unclosed.length > BOARD_WIP_LIMIT) {
-          throw new Error(`delegate_task: board_limit - this chat's board holds ${unclosed.length} unclosed tasks, more than the limit of ${BOARD_WIP_LIMIT}, and ${awaitingAcceptance} of them are waiting for acceptance (status review). The limit is about verification debt, not throughput: each change must be proved working before the next one starts (minimal viable change), so more than ${BOARD_WIP_LIMIT} unclosed tasks is work piling up unproven, not progress. While the board is over the limit a NEW task is refused: only the checkers may be delegated a new task (TESTER, CRITIC), and attaching to an already open task with taskId is allowed. Finish, prove or close open work with task_close or task_cancel before delegating a new ${role}.`)
+          throw new Error(`delegate_task: board_limit - this chat's board holds ${unclosed.length} unclosed tasks, more than the limit of ${BOARD_WIP_LIMIT}, and ${awaitingAcceptance} of them are waiting for acceptance (status review). The limit is about verification debt, not throughput: each change must be proved working before the next one starts (minimal viable change), so more than ${BOARD_WIP_LIMIT} unclosed tasks is work piling up unproven, not progress. While the board is over the limit a NEW task is refused: only the checker may be delegated a new task (TESTER), and attaching to an already open task with taskId is allowed. Finish, prove or close open work with task_close or task_cancel before delegating a new ${role}.`)
         }
       }
       // DEVOPS OWNS THE RUNTIME LANE, AND ONE LANE HOLDS ONE LIVE TASK. The runtime is a
@@ -1525,7 +1589,7 @@ export function apply(ctx, config = {}) {
       // Both are refused before a task row exists; forceRole is the explicit escape hatch.
       const knownPreset = typeof knownAgent?.preset === 'string' ? knownAgent.preset.trim() : ''
       if (knownAgent !== undefined && knownPreset === '' && args.forceRole !== true) {
-        throw new Error(`delegate_task: role "${knownAgent.role}" is a legacy row from before role presets - its child's tool set is unknown, so it cannot be reused. Name this work with one of the eleven roles (${PRESET_IDS.join(', ')}), or pass forceRole: true with an explicit preset to re-compose it deliberately.`)
+        throw new Error(`delegate_task: role "${knownAgent.role}" is a legacy row from before role presets - its child's tool set is unknown, so it cannot be reused. Name this work with one of the ten roles (${PRESET_IDS.join(', ')}), or pass forceRole: true with an explicit preset to re-compose it deliberately.`)
       }
       if (knownAgent !== undefined && knownPreset !== '' && knownPreset !== preset && args.forceRole !== true) {
         throw new Error(`delegate_task: role "${knownAgent.role}" is already the [${knownPreset}] role in this workspace, and a role label keeps one tool set. ${knownPreset === 'reviewer' || preset === 'reviewer' ? 'REVIEWER judges a change while CRITIC attacks a running behaviour - use the role that owns this work. ' : ''}Pass forceRole: true only to deliberately re-compose the role.`)
@@ -1563,22 +1627,30 @@ export function apply(ctx, config = {}) {
       // A refusal happens BEFORE any taskboard write: "no task row and no child" is the only
       // answer that cannot leave work in flight. L0 is answered by the gate without reading a
       // record, which is what keeps a local fix proportional.
-      // THE CLASS IS COUNTED BEFORE THE GATE READS A RECORD. A declared class is compared
-      // with the scope-derived answer; a mismatch is named and nothing is written.
+      // THE CLASS IS COUNTED BEFORE THE GATE READS A RECORD, AND A CLASS MAY BE RAISED, NEVER
+      // LOWERED - the same rule task_close applies. A declaration heavier than the diff only adds
+      // gates (an owner may always be stricter); a lighter one hides them, and it is named with the
+      // class the diff answers. The computed class itself never changes.
       const computedClass = computeChangeClass({ scope: args.scope, architectureImpact: args.architectureImpact === true })
       const scopeNamesPaths = Array.isArray(args.scope) && args.scope.some((entry) => typeof entry === 'string' && entry.trim() !== '' && !entry.trim().includes(' '))
-      if (scopeNamesPaths && typeof args.changeClass === 'string' && args.changeClass !== computedClass) {
+      const CLASS_WEIGHT = { L0: 0, L1: 1, L2: 2 }
+      const declaredClass = typeof args.changeClass === 'string' ? args.changeClass : ''
+      const lowered = scopeNamesPaths && declaredClass !== ''
+        && (CLASS_WEIGHT[declaredClass] ?? 0) < CLASS_WEIGHT[computedClass]
+      if (lowered) {
         return {
           ok: false,
           code: 'change_class_mismatch',
-          message: `delegate_task: the declared changeClass ${args.changeClass} does not match the diff: ${computedClass}. ` +
+          message: `delegate_task: the declared changeClass ${declaredClass} is lighter than the diff: ${computedClass}. A class may be raised, never lowered: declare ${computedClass} (or a heavier class). ` +
             (computedClass === 'L2'
               ? 'The scope touches a contract, the architecture or data; declare L2 and carry an Analysis Record.'
               : computedClass === 'L0'
                 ? 'A single local file with no contract or data change is L0: one task and a proof run, no record.'
                 : 'The scope is contained work: declare L1.'),
-          declared: args.changeClass,
+          declared: declaredClass,
           computed: computedClass,
+          computedClass,
+          acceptedChangeClass: computedClass,
         }
       }
       let analysisGate
@@ -1636,7 +1708,7 @@ export function apply(ctx, config = {}) {
       // for the debt. A waiver is the owner's explicit decision and leaves a journal entry.
       if (analysisService !== undefined && typeof analysisService.debt === 'function') {
         const debtAttach = typeof args.taskId === 'string' && args.taskId.trim() !== ''
-        const debtExemptPresets = new Set(['tester', 'critic', 'research', 'reviewer', 'gatherer'])
+        const debtExemptPresets = new Set(['tester', 'research', 'reviewer', 'gatherer'])
         const debtExempt = debtAttach || debtExemptPresets.has(preset) || args.changeClass === 'L0'
         if (!debtExempt) {
           let closedTaskIds = []
@@ -1749,14 +1821,12 @@ export function apply(ctx, config = {}) {
         if (typeof existing.role === 'string' && existing.role !== '' && !roleMatches(existing.role, role)) {
           throw new Error(`delegate_task: task "${attachId}" already belongs to role "${existing.role}"; delegate it to that role or open a new task`)
         }
-        // THE CALL'S CONTRACT IS THE ROW'S CONTRACT. The brief is rendered from the row
-        // (briefParts), so an attach that wrote only status/role re-sent the previous brief:
-        // the specialist answered the previous work. A field the call states replaces the
-        // row's; an omitted or empty one leaves the row as it was.
+        // E-W4: AN ATTACH ADDS A REFERENCE, IT IS NOT A REWRITE. The row's title, objective and
+        // acceptance stay the row's: the call's own words are the brief's context, not a new
+        // contract, and an attach cannot silently respecify work another row was accepted
+        // against. Scope and constraints may still be stated by the call, and the two gates read
+        // what is actually about to be written.
         const contract = {
-          ...(typeof args.title === 'string' && args.title.trim() !== '' ? { title: args.title } : {}),
-          ...(typeof args.objective === 'string' && args.objective.trim() !== '' ? { objective: args.objective } : {}),
-          ...(Array.isArray(args.acceptance) && args.acceptance.length > 0 ? { acceptance: args.acceptance } : {}),
           ...(Array.isArray(args.scope) && args.scope.length > 0 ? { scope: args.scope } : {}),
           ...(Array.isArray(args.nonScope) && args.nonScope.length > 0 ? { nonScope: args.nonScope } : {}),
           ...(Array.isArray(args.constraints) && args.constraints.length > 0 ? { constraints: args.constraints } : {}),
@@ -1768,8 +1838,10 @@ export function apply(ctx, config = {}) {
         // row with no oracle, no acceptance and no criteria is refused exactly like a new task.
         // The attach patch writes no `criteria`; a list the call states there is not part of the
         // contract that reaches the row, so the gate must not count it as the row's goal.
+        // The attach writes no acceptance (E-W4), so the oracle is the ROW's: a call that states
+        // its own list does not become the row's contract.
         const attachedOracleGap = oracleRefusal(args, {
-          acceptance: Array.isArray(contract.acceptance) ? contract.acceptance : existing.acceptance,
+          acceptance: Array.isArray(existing.acceptance) ? existing.acceptance : [],
           criteria: Array.isArray(existing.criteria) ? existing.criteria : [],
         })
         if (attachedOracleGap !== null) return attachedOracleGap
@@ -2058,6 +2130,9 @@ export function apply(ctx, config = {}) {
           preset,
           reused,
           title: task.title,
+          // E-W4: an attach returns the NEW revision so the next call has its expectedRevision;
+          // a create answers with the open row's revision, which is what the board now holds.
+          revision: taskboard.get(taskCwd, task.id)?.revision ?? task.revision,
           status: 'active',
           // The route the child was started on and who chose it: 'orchestrator' (an explicit
           // provider/model), 'role-rule' (@cc/dsh-role-model's rule for the preset), 'role-fallback'
@@ -2107,30 +2182,7 @@ export function apply(ctx, config = {}) {
    *
    * The policy owner answers first: `toolFamilies` resolves a selection made after creation,
    * including one committed while the session was still blank, which is exactly the case a
-   * registration-time read gets wrong. Without that row the harness's projection is the next
-   * authority, and the creation header is only the last fallback.
-   */
-  const presetOf = (agent) => {
-    try {
-      const fromPolicy = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-      if (typeof fromPolicy === 'string' && fromPolicy.trim() !== '') return fromPolicy
-    } catch {
-      // A composition without the policy owner falls through to the projection.
-    }
-    try {
-      const fromProjection = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-      if (typeof fromProjection === 'string' && fromProjection.trim() !== '') return fromProjection
-    } catch {
-      // A bare headless assembly has no projection.
-    }
-    const fromHeader = agent?.session?.header?.agentPreset
-    return typeof fromHeader === 'string' && fromHeader.trim() !== '' ? fromHeader : undefined
-  }
 
-  /**
-   * The one sentence about the tool set this session really has.
-   *
-   * WHY IT IS DERIVED. The policy used to deny every shell tool in a literal sentence, and a
    * root whose preset this policy does not describe read the same sentence about a session
    * that DID carry `bash` (109 tools, measured 2026-11-17). The facts belong to the policy
    * owner (`toolFamilies.factsFor`): `removed` is measured against the host tool list when the
@@ -2173,7 +2225,7 @@ export function apply(ctx, config = {}) {
   const policyFor = (agent) => {
     const memo = policySessions.get(agent)
     if (memo !== undefined) return memo
-    const preset = presetOf(agent)
+    const preset = presetOf(agent, ctx)
     const described = preset === POLICY_PRESET
     const record = { preset, described, claim: described ? toolSetClaim(agent) : '' }
     policySessions.set(agent, record)
@@ -2352,13 +2404,13 @@ export function apply(ctx, config = {}) {
         return [
           `Refused: ${exec.name} is disabled for the root agent of this deployment.`,
           'A child started here has no agent preset, no role persona and the root tool set, even if the task looks like a BACKEND/REVIEWER task.',
-          'Use delegate_task with a role (BACKEND, UX/UI, RESEARCH, REVIEWER, CRITIC, DOCS, or your own catalog role) so the child starts on its role preset, gets its persona and restricted tools, and is linked to its task.',
+          'Use delegate_task with a role (BACKEND, UX/UI, RESEARCH, REVIEWER, TESTER, DOCS, or your own catalog role) so the child starts on its role preset, gets its persona and restricted tools, and is linked to its task.',
           'For an existing task, pass taskId; for a one-shot answer, do the work inline.',
         ].join(' ')
       })
       const waitTool = defineTool({
         name: 'task_wait',
-        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; on timeout, or when this call is interrupted, it returns the current state without an error, and an interrupted wait does NOT stop the child (only task_stop and task_cancel do). Pass message to deliver one line of steering to the child that is working the task before the wait continues: an empty message is refused (message_required) and a task without a working child is refused (no_running_child), and a refusal sends nothing and starts nobody. Ending the turn is the other correct move: the child report also arrives as an event.',
+        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; ALSO returns when any other task on this chat\'s board changes (a status transition or a result appearing), naming in `changed` which task changed and how, while the named task keeps its state and result. On timeout, or when this call is interrupted, it returns the current state without an error, and an interrupted wait does NOT stop the child (only task_stop and task_cancel do). Pass message to deliver one line of steering to the child that is working the task before the wait continues: an empty message is refused (message_required) and a task without a working child is refused (no_running_child), and a refusal sends nothing and starts nobody. Ending the turn is the other correct move: the child report also arrives as an event.',
         parameters: {
           taskId: { type: 'string', required: true, description: 'The task the child works on - the id delegate_task returned.' },
           timeoutSeconds: { type: 'number', description: 'Hard ceiling for this call in seconds (default 120, maximum 600).' },
@@ -2378,8 +2430,8 @@ export function apply(ctx, config = {}) {
           // `sendMessage` the delegation uses, so it steers that child instead of starting another;
           // the fact of the send is a taskboard `note` - the writer `task_note` uses - so the history
           // has ONE path and the message is a timeline event, never the task's result.
+          const chatId = typeof exec.agent?.id === 'string' ? exec.agent.id : ''
           if (args?.message !== undefined && args?.message !== null) {
-            const chatId = typeof exec.agent?.id === 'string' ? exec.agent.id : ''
             const delivered = await deliverWaitMessage({
               task: taskboard.get(cwd, taskId),
               message: args.message,
@@ -2403,7 +2455,15 @@ export function apply(ctx, config = {}) {
               }
             }
           }
-          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), taskId, timeoutMs, signal: exec.signal })
+          // THE WAIT WAKES ON ANY TASK OF THIS CHAT'S BOARD, not only the named row: a neighbour
+          // finishing while the orchestrator waits on a slow task is a result it needs. The board
+          // is read through the same taskboard.list({ chatId }) the panel uses (the filter is
+          // chatOf(task) === chatId), and each listed id is read whole because the list summary
+          // carries no result; the wait itself only compares the rows, it never writes.
+          const boardRows = () => (taskboard.list(cwd, chatId === '' ? {} : { chatId }) ?? [])
+            .map((row) => taskboard.get(cwd, row?.id))
+            .filter((row) => row !== undefined && row !== null)
+          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), list: boardRows, taskId, timeoutMs, signal: exec.signal })
           // THE HARNESS TAKES THIS VALUE AS LOSSLESS JSON. waitValue leaves out every field that has
           // no value, so a finished task carries result and evidence and a timeout carries no
           // result property at all instead of `result: undefined` (which the harness rejected).

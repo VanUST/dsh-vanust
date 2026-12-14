@@ -1,26 +1,23 @@
 ---
 id: TASK-036
 kind: task
-title: "Policy: report once at the end; push notify rework and policy change"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.387Z
-updatedAt: 2026-11-17T15:52:39.387Z
-acceptance:
-  - text: "the deployed system prompt carries the rule after the restart"
-    done: false
-  - text: "the tarball/installed copies match the source"
-    done: false
-  - text: "git status clean and local HEAD equal to origin/main"
-    done: false
-boardId: task-mw9ecikx-y3p9qo
-nonScope: ["changing the delegation brief rules for children", "the notify plugin behaviour (already shipped in 1.1.3)"]
-resultArtifacts: [/home/iustimov/dsh-kit/plugins/orchestrator/orchestrator.mjs, /home/iustimov/dsh-kit/plugins/cc-dsh-orchestrator-0.1.16.tgz, https://github.com/VanUST/dsh-vanust/commit/6e26d72d7fe5dd0af46dcb400a430480c485dd2b]
-resultEvidence: ["grep -n 'Report once' plugins/orchestrator/orchestrator.mjs -> line 231; node --check -> SYNTAX_OK", "node -e import(installed orchestrator) -> 'installed policy has the rule: true'; installed file identical to the kit source", "pack 0.1.15 -> 0.1.16 (sha 401aebe0...), pnpm add into the profile, package.json points at the 0.1.16 tarball", "dsh --profile web --dump-config -> exit 0, no warnings; check-portability 17/17 PASS; check-documentation ok", "git push origin main -> '40b3365..6e26d72  main -> main' (succeeded on retry after gnutls resets); git ls-remote origin main -> 6e26d72d...; git status --porcelain -> 0 lines"]
-resultSummary: "Added the rule to the root policy the agent reads every turn (orchestrator 0.1.16, installed): 'Report once, when the work is done' - no intermediate summaries, the report is written when the work is finished, and a self-continuing goal gets one at the end, not per round. Committed with the notify rework as 6e26d72 and pushed to origin/main; local HEAD equals the remote and the tree is clean. The push needed one retry: the gnutls handshake against github.com failed three times with different TLS errors even over HTTP/1.1 - an intermittent network reset, not a credential problem."
-scope: ["plugins/orchestrator/orchestrator.mjs ROOT_POLICY section (the prompt text)", "rules/DEPLOYMENT.md section 5 (rules not to break while operating)", "the packed orchestrator tarball and the installed profile", "git commit and push to VanUST/dsh-vanust main"]
+title: "E-W3a: analysis_meta, analysis_debt and read selectors"
+status: done
+revision: 6
+createdAt: 2026-12-11T08:57:02.193Z
+updatedAt: 2026-12-11T09:03:10.132Z
+boardId: task-mxir5ehe-swjq1s
+chore: true
+choreReason: "OWNER-ADDENDUM E-W3: the client cannot find one number — rev, debt, provable — without a heavy read; analysis_meta, analysis_debt and read selectors make the facts server-computed and cheap."
+nonScope: ["No store.mjs edit (report design_problem if a shared count is missing)", "No specHash change (that is E-W2/W5-T2)", "No docs, no profile row (the mount is a following row)"]
+owner:
+  kind: agent
+  label: BACKEND
+preset: backend
+resultEvidence: ["fresh process on the live record (sha 448c290e… unchanged before and after, mtime equal): analysis_meta ok true, rev 23, status ready, debt 0, provable 0/16, 16 requirement ids with statuses, 824 bytes", "analysis_read full 40,683 bytes vs selector=meta 824, requirements 1,703, human 322 bytes", "analysis_debt ok true, count 0, threshold 10, items 0 — the same service.debt(cwd) the delegation refusal reads (store debt 0/10)", "node --test plugins/analysis/test/*.test.mjs → 71 pass, 0 fail, EXIT 0"]
+resultSummary: "The small facts are now server-side: analysis_meta returns rev, status, debt, provable N/M and the requirement list in 824 bytes; analysis_debt returns the delegation refusal's own number from the same service.debt call; analysis_read selectors cut the 40,683-byte record to under 2 KB for meta, requirements and human."
+role: BACKEND
+scope: [plugins/analysis/analysis.mjs]
 ---
 
-Add the rule the human asked for to the deployment policy the agent actually reads every turn: no intermediate reports while work is unfinished - the report is written once, when the work is done, and a goal that continues does not get one per round. Then commit and push the notify rework (1.1.3) and this policy change to origin/main.
-
-Migrated from .dsh/taskboard.json (task task-mw9ecikx-y3p9qo, revision 2).
+Give the client the small facts server-side: analysis_meta returns rev, status, debt, provable N/M and the requirement ids with statuses; analysis_debt returns the same number the delegation refusal would give; analysis_read accepts a selector so a 30 KB record reads as under 2 KB. Prove all three against the live record, read-only, and keep the plugin suite green.

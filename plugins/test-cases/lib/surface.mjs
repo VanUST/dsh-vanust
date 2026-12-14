@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
@@ -44,7 +44,7 @@ export function surfacePolicy(cwd = process.cwd()) {
     const trimmed = line.trim().replace(/^\$\s+/, '')
     if (/^(node|npm|npx|pnpm|yarn|make|git|bash|sh|python3?|curl)\b/.test(trimmed)) commands.add(trimmed.replace(/\s+#.*$/, ''))
   }
-  return { components, names, tools, commands }
+  return { components, names, tools, commands, root: cwd }
 }
 
 /**
@@ -122,6 +122,30 @@ export function isInternalPath(path) {
 }
 
 /**
+ * A REPOSITORY FILE OUTSIDE THE COMPONENT TABLE IS A SURFACE (owner review F4, 2026-12-11).
+ *
+ * A compose file that sets a default the product ships is not an implementation detail: a case
+ * over a behaviour the compose file turns on must go stale when that default changes. The resolver
+ * used to accept only a component, a tool or a GUIDE command, so the file was refused as
+ * `surface_internal` and the case had no surface at all - the change stayed invisible.
+ *
+ * The boundary is unchanged where it matters: anything under a plugin is still implementation
+ * (a plugin's own files change when the code is refactored), and so is the library's run output.
+ * A file that does not exist is not a surface either - it could never be hashed.
+ */
+function repositoryFile(value, root) {
+  if (typeof value !== 'string' || value === '') return false
+  if (value.startsWith('/') || value.split('/').includes('..')) return false
+  if (value.startsWith('plugins/') || value.startsWith('state/') || value.startsWith('docs/cases/')) return false
+  if (isInternalPath(value)) return false
+  try {
+    return statSync(join(root, value)).isFile()
+  } catch {
+    return false
+  }
+}
+
+/**
  * Resolve one entry. Returns { ok: true, kind, path } - path is the value a case stores and hashes,
  * which is the component's id when the entry named the component by its words - or
  * { ok: false, code: 'surface_internal', message }.
@@ -158,7 +182,8 @@ export function resolveSurface(entry, policy = surfacePolicy()) {
   // An isolated test workspace may have no docs: the internal-path rule still applies, and an
   // unknown non-internal path is accepted rather than refused for the missing table.
   if (policy.components.length === 0 && policy.tools.size === 0 && policy.commands.size === 0) return { ok: true, kind: 'unresolved', path: value }
-  return { ok: false, code: 'surface_internal', message: 'surface is not a component in docs/ARCHITECTURE.md, an allowed tool, or a GUIDE command: ' + value }
+  if (repositoryFile(value, policy.root ?? process.cwd())) return { ok: true, kind: 'file', path: value }
+  return { ok: false, code: 'surface_internal', message: 'surface is not a component in docs/ARCHITECTURE.md, an allowed tool, a GUIDE command or a repository file: ' + value }
 }
 
 /**
@@ -181,6 +206,7 @@ function catalogue(policy) {
     components.length === 0 ? '' : 'components: ' + components.join(', '),
     policy.tools.size === 0 ? '' : 'tools: ' + [...policy.tools].sort().join(', '),
     policy.commands.size === 0 ? '' : 'GUIDE commands: ' + [...policy.commands].sort().join(', '),
+    'any other file in the checkout outside a plugin (a compose file, a Makefile, README.md)',
   ].filter((group) => group !== '')
   return groups.length === 0 ? 'nothing is allowed here: the workspace has no docs/ARCHITECTURE.md, profile allow list or docs/GUIDE.md' : 'The allowed surfaces are - ' + groups.join('; ')
 }

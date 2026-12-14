@@ -50,9 +50,10 @@
  *   harness, preset, compaction, deepseek-flash, thresholdRatio, patch, idempotent
  */
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -83,11 +84,53 @@ function blockFor(match) {
   ].join(eol)
 }
 
+/**
+ * The npm global roots a harness install can sit in, as absolute paths.
+ *
+ * The kit's node is not always the `npm` first on PATH, so this asks the layout of BOTH:
+ * `npm root -g` (the npm the caller resolves) and the prefix of the interpreter running this
+ * script (`<prefix>/lib/node_modules` on POSIX, `<prefix>/node_modules` on Windows). Asking
+ * instead of guessing is the whole point: the previous candidate list hardcoded
+ * `~/.npm/node_modules`, which on this machine is one segment short of the real
+ * `~/.npm/node/lib/node_modules`, so every convergence reported "no dsh-web-app package
+ * found" and silently left the presets at thresholdRatio 0.8.
+ *
+ * The answer is an INPUT half of this script's output path, so it is bounded and validated: a
+ * 10 s timeout (this runs on every boot), npm's own JavaScript entry beside the interpreter
+ * instead of a `.cmd` shim when it exists, and an absolute path only — a relative or empty
+ * answer is dropped rather than joined onto the cwd.
+ */
+function globalRoots() {
+  const roots = []
+  // npm ships beside the interpreter: `<install>/node_modules/npm` when node sits at the root
+  // of its directory (Windows, and the kit's own npm prefix), otherwise `<prefix>/lib/node_modules/npm`.
+  const nodeDir = dirname(process.execPath)
+  const npmCli = [
+    join(nodeDir, 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+    join(dirname(nodeDir), 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+  ].find((path) => existsSync(path))
+  const shim = process.platform === 'win32'
+  const command = npmCli === undefined ? (shim ? 'npm.cmd' : 'npm') : process.execPath
+  const prefix = npmCli === undefined ? [] : [npmCli]
+  const asked = spawnSync(command, [...prefix, 'root', '-g'], { encoding: 'utf8', timeout: 10_000, shell: shim && npmCli === undefined })
+  const fromNpm = (asked.stdout ?? '').trim()
+  if (fromNpm !== '' && isAbsolute(fromNpm)) roots.push(fromNpm)
+  const nodePrefix = dirname(nodeDir)
+  roots.push(shim ? join(nodeDir, 'node_modules') : join(nodePrefix, 'lib', 'node_modules'))
+  return roots
+}
+
 /** The places the harness package is installed, first that exists wins. */
-function installedPackage() {
+function installedPackage(roots = globalRoots()) {
+  const inGlobalRoot = roots.flatMap((root) => [
+    join(root, '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-web-app'),
+    join(root, '@deepseek-ai', 'dsh-web-app'),
+  ])
   const candidates = [
     process.env.DSH_INSTALL_DIR && join(process.env.DSH_INSTALL_DIR, ...PACKAGE_SEGMENTS),
+    ...inGlobalRoot,
     process.env.APPDATA && join(process.env.APPDATA, 'npm', ...PACKAGE_SEGMENTS),
+    join(homedir(), '.npm', 'node', 'lib', ...PACKAGE_SEGMENTS),
     join(homedir(), '.npm', ...PACKAGE_SEGMENTS),
     process.env.DSH_HOME && join(process.env.DSH_HOME, 'profiles', 'web', ...PACKAGE_SEGMENTS),
     join(homedir(), '.dsh', 'profiles', 'web', ...PACKAGE_SEGMENTS),
@@ -183,7 +226,7 @@ async function main(argv) {
   const inPlace = argv.includes('--in-place')
   const at = argv.indexOf('--package')
   const explicit = at >= 0 && at + 1 < argv.length ? argv[at + 1] : undefined
-  const live = installedPackage()
+  const live = explicit === undefined ? installedPackage() : undefined
   let target = explicit === undefined ? undefined : resolve(explicit)
   let targetKind = explicit === undefined ? 'installed' : 'explicit'
   let stagedFrom
@@ -264,4 +307,20 @@ async function main(argv) {
   return code
 }
 
-process.exitCode = await main(process.argv.slice(2))
+/**
+ * The pieces a test reads directly: the roots npm/this interpreter answer with, and the
+ * package lookup over them. Every CLI path still starts at main() below.
+ */
+export { globalRoots, installedPackage }
+
+/** True when this file is the entry point, false when a test imported it. */
+function invokedDirectly() {
+  if (process.argv[1] === undefined) return false
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+if (invokedDirectly()) process.exitCode = await main(process.argv.slice(2))

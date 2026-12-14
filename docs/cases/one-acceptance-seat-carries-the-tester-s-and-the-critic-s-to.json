@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "id": "one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to",
+  "title": "One acceptance seat carries the tester's and the critic's tools",
+  "requirement": "R-SEAT / REQ-016: the specialist catalog offers one acceptance seat that writes and measures the case against a wrong product and the change, attacks the running product to report the smallest reproducible failure with the exact command, and leaves no separate critic seat (stored criteria AC-3/AC-2/AC-1).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w3/acceptance-seat.mjs",
+  "runCommand": "node tests/w3/acceptance-seat.mjs",
+  "human": {
+    "what": "Одно кресло приёмки: инструменты тестировщика и критика в одном пресете, отдельного критика нет.",
+    "why": "Сейчас критик — отдельный пресет, а тестировщику не хватает его инструмента present.",
+    "status": "красный до слияния",
+    "fromYou": "R-SEAT (REQ-016), слияние W1."
+  },
+  "steps": [],
+  "expected": "The catalog offers exactly one acceptance seat (preset-tester) and no preset-critic; the tester roster carries every tool the pre-merge critic carried, including the case-authoring and attack tools; PRESET_IDS lists tester and no critic; the case library still refuses SELF_AUTHORED/SELF_RUN and the seat itself keeps case_record and case_run.",
+  "tags": [
+    "merge-w1",
+    "seat",
+    "catalog",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "b622970b94a979e718edd4461db5ee0bd2a06a6ce8856b0b3918e0749a6207a3"
+    },
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "184e23781633ef7bf8f5c05fa4bd764c48aa4e6623b29b0de51549534fe11cd2"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "REQ-016",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+  "failsWhen": "A critic preset still exists, the tester roster misses a tool the critic had (present today), the orchestrator still lists critic as a preset, or the acceptance seat loses its case-authoring or attack tools.",
+  "trigger": "The kit profile is read as the catalog: preset blocks for tester and critic and the tool-families allow rows; the orchestrator's PRESET_IDS and the case library's independence codes are read from their modules.",
+  "oracle": "R-SEAT (REQ-016) criteria as stored in docs/analysis/harness-workflow.json: AC-1 (one seat, critic tools in it, no critic preset), AC-2 (writes and measures, attacks a copy and reports the exact command), AC-3 (independence unchanged). The pre-merge critic tool list is the profile's tool-families allow row.",
+  "realism": "The catalog the kit boots: the tool-families allow rows and preset blocks in profile/cordis.patch.yml plus the orchestrator's PRESET_IDS; the seat is the owner's merged acceptance role, and the case itself is authored and run by that seat.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-10T17:20:00.000Z",
+  "checks": [
+    {
+      "name": "no failed probe",
+      "metric": "failedProbes",
+      "op": "<=",
+      "threshold": 0
+    },
+    {
+      "name": "every catalog probe ran",
+      "metric": "probes",
+      "op": ">=",
+      "threshold": 7
+    }
+  ],
+  "negativeControl": "break-seat",
+  "revision": 7,
+  "createdAt": "2026-12-10T17:17:04.730Z",
+  "updatedAt": "2026-12-11T09:22:36.075Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-10T17:17:55.355Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-seat\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-10T17:31:31.046Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-10T17:31:31.046Z",
+      "editedBy": "agent",
+      "snapshot": {
+        "title": "One acceptance seat carries the tester's and the critic's tools",
+        "requirement": "R-SEAT / REQ-016: the specialist catalog offers one acceptance seat that writes and measures the case against a wrong product and the change, attacks the running product to report the smallest reproducible failure with the exact command, and leaves no separate critic seat (stored criteria AC-3/AC-2/AC-1).",
+        "expected": "The catalog offers exactly one acceptance seat (preset-tester) and no preset-critic; the tester roster carries every tool the pre-merge critic carried, including the case-authoring and attack tools; PRESET_IDS lists tester and no critic; the case library still refuses SELF_AUTHORED/SELF_RUN and the seat itself keeps case_record and case_run.",
+        "steps": [],
+        "automated": true,
+        "testPath": "tests/w3/acceptance-seat.mjs",
+        "runCommand": "node tests/w3/acceptance-seat.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "no failed probe",
+            "metric": "failedProbes",
+            "op": "<=",
+            "threshold": 0
+          },
+          {
+            "name": "every catalog probe ran",
+            "metric": "probes",
+            "op": ">=",
+            "threshold": 7
+          }
+        ],
+        "negativeControl": "break-seat",
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-10T17:36:27.448Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-11T08:57:38.185Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-11T09:22:36.075Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxhtlilc-k323t-1",
+      "at": "2026-12-10T17:17:55.347Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "control": "break-seat",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10361,
+      "commandSha256": "daf1aa6e0f4548dbc464b4215af081e46c7e467d0f988e043ba2d84a18d476df",
+      "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "762420ffc435a0bf97669ef5a00df3f2bf94c2e72abe73e5d17cbd7349df9285"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/tmp/w3-seat-KJ03lf/tree",
+      "cwdRelative": "../../../tmp/w3-seat-KJ03lf/tree",
+      "head": "bb51abfa9a8b956d8840815dbaaa029ba402dafa",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhtlilc-k323t-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhtlilc-k323t-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhtlilc-k323t-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 3,
+        "probes": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not <= 0"
+        },
+        {
+          "name": "every catalog probe ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhu37t9-u3b1a-1",
+      "at": "2026-12-10T17:31:31.036Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 187,
+      "commandSha256": "daf1aa6e0f4548dbc464b4215af081e46c7e467d0f988e043ba2d84a18d476df",
+      "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "97d020ad20d29116dac8afb06b0bd22928bd5f1002db50f6a5f9a3add6542157"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "9e33a0826b19b7edf69ce3cd2197eda49c0389c9b6d70cd8743f6525d4c05153"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhu37t9-u3b1a-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhu37t9-u3b1a-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhu37t9-u3b1a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every catalog probe ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhu9khg-mu47b-1",
+      "at": "2026-12-10T17:36:27.436Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxhtn624-ra4euu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 241,
+      "commandSha256": "daf1aa6e0f4548dbc464b4215af081e46c7e467d0f988e043ba2d84a18d476df",
+      "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "20845f861745bc6a0daff61286f1452c3e1a6fa398e9e8ec45c5366b083d48ac"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "9e33a0826b19b7edf69ce3cd2197eda49c0389c9b6d70cd8743f6525d4c05153"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhu9khg-mu47b-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhu9khg-mu47b-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxhu9khg-mu47b-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every catalog probe ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxir67ps-ejatm-1",
+      "at": "2026-12-11T08:57:38.169Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxhtn624-ra4euu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 153,
+      "commandSha256": "daf1aa6e0f4548dbc464b4215af081e46c7e467d0f988e043ba2d84a18d476df",
+      "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "4a44446a024745f90e4e809c30550758650ad45d77ad2d9d20d6fe3b5db95a57"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bcdc7f39a3bf8c7838c81e436d090098237995a9a78ab2d33a4609a28a54b0ff"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxir67ps-ejatm-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxir67ps-ejatm-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxir67ps-ejatm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every catalog probe ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxis2bgn-49yso-1",
+      "at": "2026-12-11T09:22:36.062Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxhtn624-ra4euu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 181,
+      "commandSha256": "daf1aa6e0f4548dbc464b4215af081e46c7e467d0f988e043ba2d84a18d476df",
+      "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "b622970b94a979e718edd4461db5ee0bd2a06a6ce8856b0b3918e0749a6207a3"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "184e23781633ef7bf8f5c05fa4bd764c48aa4e6623b29b0de51549534fe11cd2"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxis2bgn-49yso-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxis2bgn-49yso-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxis2bgn-49yso-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every catalog probe ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-10T17:17:55.355Z",
+    "runId": "mxhtlilc-k323t-1",
+    "exitCode": 1,
+    "control": "break-seat",
+    "command": "node tests/w3/acceptance-seat.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w3-seat-KJ03lf/tree",
+    "head": "bb51abfa9a8b956d8840815dbaaa029ba402dafa",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": null
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-11T09:22:36.075Z",
+    "command": "node tests/w3/acceptance-seat.mjs",
+    "exitCode": 0,
+    "runId": "mxis2bgn-49yso-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxhtn624-ra4euu"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxhtn624-ra4euu"
+}

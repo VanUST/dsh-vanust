@@ -1,41 +1,30 @@
 ---
 id: TASK-088
 kind: task
-title: "Fix sleeping status during active work"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:40.092Z
-updatedAt: 2026-11-17T15:52:40.092Z
-acceptance:
-  - text: "A real running command/background job while a task is active renders as working/running/waiting, never sleeping."
-    done: false
-  - text: "A genuinely idle completed child can still be sleeping."
-    done: false
-  - text: "Task status remains independent from agent state and neither is derived from a stale snapshot."
-    done: false
-  - text: "Regression proof covers synchronous bash, managed background job, child settled, and task closed cases in a real UI/session."
-    done: false
-  - text: "make verify passes."
-    done: false
-boardId: task-mwc2r3rq-xbdhct
-nonScope: ["No cosmetic-only label change if underlying task/agent state is wrong.", "No live :3080 restart during proof.", "No test-cases host/panel changes."]
+title: "The architect may write the architecture"
+status: done
+revision: 5
+createdAt: 2026-12-11T12:24:06.745Z
+updatedAt: 2026-12-11T12:25:48.734Z
+boardId: task-mxiyjp4u-tgbhy3
+chore: true
+choreReason: "The documentation guard refuses the architect on docs/ARCHITECTURE.md, but the policy makes the architect that file's owner; the rule as written blocks its owner."
+nonScope: ["No other document, no other preset", "No change to the docs allow-set"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 913d5bfc-967b-4ad7-b79e-16f378fa25a8
-ownerRole: BACKEND
+  sessionId: 86208adf-ac40-4a42-916a-3e019725616b
 preset: backend
-resultEvidence: ["plugins/taskboard/client.js: normalizeChildren/agentRowsFor/subagentRoster accept sessionsById and running=true overrides stored sleeping", "reports/taskboard-state/done-task-child-running.png: long-job task done, child shown active; running child probe active", "reports/taskboard-state/tasks-panel-running.png: live Tasks view during running work", "plugins/cc-dsh-taskboard-0.1.45.tgz matches source", "make verify exit 0"]
-resultSummary: "Fixed the misleading sleeping badge by merging live session `running` state into taskboard child/role rows. A running child now renders active even if the ledger's last lifecycle value is sleeping; a settled child can still be sleeping. Proof captures active running children and a done task whose child is still active, and make verify passes."
+resultEvidence: ["probe through the real apply() and the pre-execute listener on the live registry: architect allowed on docs/ARCHITECTURE.md; backend still refused there; architect refused on docs/GUIDE.md and docs/TERMINOLOGY.md, all with the unchanged DOCS_OWNER text", "reconstruction of the pre-edit guard on the same probe fails the architect write, so the difference is the change", "node --test plugins/proof-guard/test/*.test.mjs → 14 pass, exit 0"]
+resultSummary: "The architecture file's owner can write it: the architect is allowed on docs/ARCHITECTURE.md alone, every other preset and every other registered document keep the docs-only rule with the unchanged refusal text."
 role: BACKEND
-scope: ["plugins/taskboard host/client and task model/status derivation", "plugins/orchestrator child/task lifecycle only if the state contract requires it", "reports/taskboard-state/ proof"]
+scope: [plugins/proof-guard/proof-guard.mjs]
 sessions:
-  - sessionId: 913d5bfc-967b-4ad7-b79e-16f378fa25a8
+  - sessionId: 86208adf-ac40-4a42-916a-3e019725616b
     label: BACKEND
     role: BACKEND
     status: sleeping
+    createdAt: 2026-12-11T11:16:24.149Z
 ---
 
-Correct the taskboard agent-state model so a child waiting on a running command/background job and an unfinished task is not shown as sleeping. Diagnose whether the defect is in child session status, task status, or the UI's merge of both, then fix the authoritative source once.
-
-Migrated from .dsh/taskboard.json (task task-mwc2r3rq-xbdhct, revision 6).
+Let the architecture file's owner write it: the architect is allowed on docs/ARCHITECTURE.md, every other preset and every other registered document keeps the docs-only rule, and the refusal text is unchanged.

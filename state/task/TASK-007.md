@@ -1,26 +1,25 @@
 ---
 id: TASK-007
 kind: task
-title: "Wire RTK, Headroom, SkillClaw and Babysitter into the kit"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.031Z
-updatedAt: 2026-11-17T15:52:39.031Z
-acceptance:
-  - text: "make verify exits 0"
-    done: false
-  - text: "each integration has a recorded command and output, not a claim"
-    done: false
-  - text: "the live machine is either converged or the one manual step is stated"
-    done: false
-boardId: task-mvp54a99-h2e18i
-nonScope: ["Committing to git", "Restarting the live GUI (the human's call)", "Rewriting the kit's existing plugins"]
-resultArtifacts: [reports/integration-2026-10-26/handoff.html, reports/integration-2026-10-26/wiring.html]
-resultEvidence: ["make verify → 17/17 portability and packaging checks passed; documentation ok (exit 0)", "node scripts/rtk-selftest.mjs → PASS, 5 shrank / 3 passed, 35,746 B saved, exit 0", "dsh headless --patch profile/headroom.patch.yml → PATCH_OK; /stats 0 → 2 requests", "compressed tool_result: usage.input_tokens 19955 → 8208; proxy avg_compression_pct 59.1", "node scripts/babysitter-selftest.mjs → SELFTEST PASSED, run id 01M5VXM4E5GN5DG9NTJZGNYMXD, task status review", "live skill_inventory call in the running GUI: library /home/iustimov/.npm/dsh/skills, archivedEntries 1", "start.sh shim test → \"web --patch /home/iustimov/.npm/dsh/headroom/patch.yml --port 3080\"; HEADROOM=0 → \"web --port 3080\""]
-resultSummary: "All four projects are wired and proven on the running product. RTK: binary (Apache-2.0 oss, 1.1.0) + @cc/dsh-rtk post-execute seam; the model received \"[rtk: the `git-log` filter replaced 7383 B...\" in a real session. Headroom: proxy 0.41.0 in the request path behind a launcher health-gate; 19 955 → 8 208 input tokens on a 61 KB tool result, streaming intact. SkillClaw: native @cc/dsh-skill-evolve over the harness's own SKILL.md root; a written skill appeared in this live session's catalog and was archived live. Babysitter: CLI adapter; one run = one taskboard task ending in review, journal steps as timeline notes. make verify exits 0 (17/17 portability, 15 plugins named, 16 mounted rows documented)."
-scope: ["plugins/rtk, plugins/skill-evolve, plugins/babysitter", "profile/cordis.patch.yml, profile/headroom.patch.yml", "scripts/headroom.mjs, scripts/rtk-selftest.mjs, scripts/babysitter-selftest.mjs", "start.sh, NOTICE, README.md, USERGUIDE.md, rules/DEPLOYMENT.md, plugins/inventory.json"]
+title: "W1-T6 documentation: authority contract and registry cleanup"
+status: done
+revision: 9
+createdAt: 2026-12-10T15:04:52.713Z
+updatedAt: 2026-12-10T16:50:08.349Z
+boardId: task-mxhoum9l-1slmu1
+chore: true
+choreReason: "A documentation row documents the wave; it implements no requirement of its own, so it carries a proof (the documentation gate) rather than a case run."
+nonScope: ["No product code, no tests, no registry row for PLAN.md", "Do not touch docs/GUIDE.md, docs/TERMINOLOGY.md or any other registered document", "Do not re-add the deleted documents"]
+owner:
+  kind: agent
+  label: DOCS
+preset: docs
+resultEvidence: ["node scripts/check-documentation.mjs → documentation ok, EXIT 0", "node scripts/check-glossary.mjs → glossary ok, EXIT 0", "node --test plugins/analysis/test/authority-schema.test.mjs plugins/analysis/test/patch-merge.test.mjs plugins/analysis/test/manual-control.test.mjs → tests 26, pass 26, fail 0", "grep -c 'HARNESS-REVIEW\\|ARCHITECT-HANDOVER' docs/INDEX.md → 0", "docs/ARCHITECTURE.md §2: CT-AUTHORITY rewritten to the owner kind, CT-REQUIREMENT carries the agent mask and the S4 rule; code links corrected"]
+resultSummary: "docs/ARCHITECTURE.md now states what W1 built: CT-AUTHORITY is the owner kind (quote + recomputed hash, minted only by a human-origin write, agent submission is a proposal plus draft, no path/section/version inside), and CT-REQUIREMENT carries the agent field mask, the human-origin intake rule and the S4 re-ready rule, each naming its check. The three deleted documents left docs/INDEX.md; check-documentation and check-glossary both exit 0."
+role: DOCS
+scope: [docs/ARCHITECTURE.md, docs/INDEX.md]
+steps: ["Read the implemented authority and mask behaviour and the current CT-AUTHORITY / CT-REQUIREMENT passages", "Rewrite the authority paragraph: owner kind, quote hash, human-origin mint, proposal otherwise", "Add the agent field mask as a contract statement with its check", "Delete the three registry rows for deleted documents", "Run check-documentation and check-glossary; quote their exit codes"]
+stepsDone: 5
 ---
 
-Integrate the four upstream projects into dsh-kit under the agreed hybrid policy, prove each on the running product, and leave the kit's gate green.
-
-Migrated from .dsh/taskboard.json (task task-mvp54a99-h2e18i, revision 3).
+W1-T6: document what wave W1 actually built. Rewrite the CT-AUTHORITY paragraph in docs/ARCHITECTURE.md to the owner kind (a stored quote with its recomputed hash, minted only by a human-origin submission; an agent submission is a proposal plus draft; no path, span or document identity), add the agent field mask to CT-REQUIREMENT (what an agent may write, the refusal, and the S4 re-ready rule), name the check for each, and remove the three registry rows whose documents are deleted.

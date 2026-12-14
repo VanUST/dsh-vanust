@@ -1,30 +1,23 @@
 ---
 id: TASK-058
 kind: task
-title: probe-backend-ok
+title: "W2-T5: one owner for the refusal prose"
 status: done
-revision: 2
-createdAt: 2026-11-17T15:52:39.662Z
-updatedAt: 2026-11-17T15:52:39.662Z
-acceptance:
-  - text: "The reply is OK"
-    done: false
-boardId: task-mwaqizap-315nzz
-nonScope: ["No file reads, no file writes, no shell commands, no delegation — the entire deliverable is a one-word reply."]
+revision: 6
+createdAt: 2026-12-11T09:40:38.311Z
+updatedAt: 2026-12-11T09:45:30.739Z
+boardId: task-mxisph01-ixfnhi
+chore: true
+choreReason: "PLAN.md W2-T5: the board paraphrases sixteen refusal sentences the case library owns, so the same refusal has two wordings and the driver is red; one owner must provide the text."
+nonScope: ["No change to any refusal condition or code", "No profile, no docs, no test deletion"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 82c31ff0-4350-4b13-a21d-87e7599c7cbd
-ownerRole: BACKEND
+preset: backend
+resultEvidence: ["node tests/w2/refusal-prose.mjs → CASE_SUMMARY {failedProbes 0, probes 21, differingCodes 0}, exit 0 (before: 16 differing codes, exit 1)", "node --test plugins/taskboard/test/*.test.mjs → 129 pass, 0 fail, exit 0", "node scripts/check-role-table.mjs → role table ok, exit 0", "the before/after table names all 16 sentences; no code, status or condition changed"]
+resultSummary: "Refusal prose has one owner: the case library's REASONS map, which the taskboard now reads instead of keeping its own copy; the sixteen divergences are gone and the driver is green, with no refusal code or condition changed."
 role: BACKEND
-scope: [nothing]
-sessions:
-  - sessionId: 82c31ff0-4350-4b13-a21d-87e7599c7cbd
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
+scope: [plugins/taskboard/taskboard.mjs]
 ---
 
-Reply with exactly OK.
-
-Migrated from .dsh/taskboard.json (task task-mwaqizap-315nzz, revision 6).
+Give the refusal prose one owner: export the sentence map from the case library, have the taskboard render it from that import, and clear all sixteen divergences the driver reports, so the same refusal reads the same wherever it appears.

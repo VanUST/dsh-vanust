@@ -1,26 +1,23 @@
 ---
 id: TASK-034
 kind: task
-title: "Push all dsh-kit changes to GitHub (VanUST/dsh-vanust)"
-status: cancelled
-revision: 3
-createdAt: 2026-11-17T15:52:39.363Z
-updatedAt: 2026-11-17T15:52:39.363Z
-acceptance:
-  - text: "git status is clean after the push"
-    done: false
-  - text: "local HEAD equals origin/main"
-    done: false
-  - text: "the commit message names every area of change, including the pre-existing kit work"
-    done: false
-boardId: task-mw9dcddv-gs64ht
-nonScope: ["rewriting existing commits or force-pushing", "committing local app state (.reasonix attachments/tasks) or 627MB of .babysitter run artifacts"]
-resultArtifacts: [https://github.com/VanUST/dsh-vanust/commit/40b336538a88ac2280ecc113c85d5a8b86681173]
-resultEvidence: ["git status --porcelain | wc -l -> 0 (clean)", "git rev-parse HEAD -> 40b336538a88ac2280ecc113c85d5a8b86681173", "git ls-remote origin refs/heads/main -> 40b336538a88ac2280ecc113c85d5a8b86681173 (identical), exit 0", "git push origin main -> 'c113a37..40b3365  main -> main', exit 0 (after git -c http.version=HTTP/1.1)", "git diff --cached --stat -> 53 files changed, 1103 insertions(+), 521 deletions(-): orchestrator 0.1.15, mcp-servers trim, corpus cost fixes, 6 new skills, proof-guard, taskboard client, handoff removal, docs, repacked tarballs", "git status -sb -> '## main...origin/main' with no ahead/behind marker"]
-resultSummary: "Committed all 53 changed/added paths as 40b3365 and pushed to origin/main on github.com/VanUST/dsh-vanust. Local HEAD equals the remote ref and the tree is clean. The first push failed with a gnutls TLS handshake error (git 2.34.1 on HTTP/2 against GitHub, intermittent - ls-remote failed the same way a minute later); pushing over HTTP/1.1 succeeded, and http.version=HTTP/1.1 is now persisted in this repo's local config so later pushes do not hit it. Local app state (.reasonix/attachments, .reasonix/tasks) was added to .gitignore instead of committed."
-scope: ["git history and the GitHub remote VanUST/dsh-vanust (main)", ".gitignore for local application state"]
+title: "E-W4a: a class may be raised, never lowered"
+status: done
+revision: 6
+createdAt: 2026-12-11T08:53:14.954Z
+updatedAt: 2026-12-11T08:54:39.045Z
+boardId: task-mxir0j3v-ycy8mx
+chore: true
+choreReason: "OWNER-ADDENDUM E-W4/E-D4: delegate_task refuses any declared class that differs from the computed one, so declaring a heavier class (which only adds gates) is rejected and the agent guesses in a loop."
+nonScope: ["No change to computeChangeClass's result", "No classPreview tool in this row (a later row)", "No taskboard change"]
+owner:
+  kind: agent
+  label: BACKEND
+preset: backend
+resultEvidence: ["delegate probe: L0 over an L1 diff → refused change_class_mismatch with computedClass L1 and acceptedChangeClass L1; L1 over L1 → starts; L2 over L1 → starts; L1 over L2 → refused with computedClass L2; L2 and L1 over an L0 diff → start", "node --test tests/b7/change-class.test.mjs → 3 pass, 0 fail, EXIT 0 (the test now asserts the weight comparison and acceptedChangeClass)", "node --test plugins/orchestrator/test/*.test.mjs → 112 tests, 109 pass, 3 known reds (R-SEAT in the live record; two destructive-guard rows on untouched files)"]
+resultSummary: "The delegation gate now applies the close's arithmetic: a declared class heavier than the computed diff starts (it only adds gates), a lighter one is refused with the diff's class named as the accepted declaration (acceptedChangeClass), and the computed class stays the single source of truth."
+role: BACKEND
+scope: [plugins/orchestrator/orchestrator.mjs]
 ---
 
-Commit the whole working tree (orchestrator 0.1.15 per-turn prompt freeze, godot MCP domain trim, corpus compaction costing plus the pending kit work that was already uncommitted) and push it to origin/main, leaving the tree clean and local HEAD equal to the remote.
-
-Migrated from .dsh/taskboard.json (task task-mw9dcddv-gs64ht, revision 2).
+Make the delegation gate use the same arithmetic as the close: a declared class heavier than the computed one starts (it only adds gates), a lighter one is refused with the computed class named as the accepted declaration; the computed class itself never changes. Prove both directions and keep the orchestration suite green.

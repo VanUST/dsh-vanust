@@ -169,6 +169,7 @@ verify:
 	node scripts/audit-preset-composition.mjs --surface-lint
 	node scripts/context-budget.mjs
 	node scripts/harness-identity-guard.mjs --check
+	node scripts/check-drift.mjs
 
 # The other half of the gate. The checks above READ the tree - paths, packaging, documentation,
 # schema bytes, session headers - and none of them executes it. This target runs the files that
@@ -179,6 +180,7 @@ verify:
 # runs a subset. It is a separate target on purpose: `verify` stays the cheap reader that needs no
 # session store and no browser.
 test:
+	@$(NODE) scripts/check-drift.mjs
 	@$(NODE) scripts/test-all.mjs $(if $(strip $(ONLY)),--only "$(strip $(ONLY))",)
 
 # The case library's own entry point. `make verify` is the packaging/doc gate; this target RUNS

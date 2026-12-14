@@ -1,0 +1,599 @@
+{
+  "panel": "/tmp/ux-close/before-client.js",
+  "panelSha": "6932a3a59668a6b4c600cd0915a169c00fbebf7519efb485cdcd0ccf7128de61",
+  "mode": "ok",
+  "delay": 1200,
+  "target": "TASK-984",
+  "samples": {
+    "before": {
+      "rows": 954,
+      "mainScrollTop": 0,
+      "main": {
+        "top": 52,
+        "height": 1032,
+        "left": 212
+      },
+      "nav": {
+        "top": 52,
+        "height": 1032,
+        "left": 0
+      },
+      "table": {
+        "top": 118.9,
+        "height": 70869.1,
+        "left": 226
+      },
+      "first": [
+        {
+          "id": "openactivene",
+          "top": 146.9,
+          "height": 86.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 233.3,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 291.7,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 350,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 408.4,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 466.8,
+          "height": 86.4,
+          "left": 226
+        }
+      ],
+      "target": {
+        "top": 146.9,
+        "height": 86.4,
+        "left": 226
+      },
+      "targetStatus": {
+        "value": "active",
+        "disabled": false,
+        "rowDisabled": null
+      },
+      "notice": null,
+      "loading": null,
+      "disabledSelects": 0,
+      "disabledButtons": 0,
+      "ariaBusy": [],
+      "overlays": []
+    },
+    "during": [
+      {
+        "ms": 450,
+        "rows": 954,
+        "mainScrollTop": 0,
+        "main": {
+          "top": 52,
+          "height": 1032,
+          "left": 212
+        },
+        "nav": {
+          "top": 52,
+          "height": 1032,
+          "left": 0
+        },
+        "table": {
+          "top": 118.9,
+          "height": 70869.1,
+          "left": 226
+        },
+        "first": [
+          {
+            "id": "openactivene",
+            "top": 146.9,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 205.3,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 263.7,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 322,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 380.4,
+            "height": 86.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 466.8,
+            "height": 58.4,
+            "left": 226
+          }
+        ],
+        "target": {
+          "top": 4146.8,
+          "height": 86.4,
+          "left": 226
+        },
+        "targetStatus": {
+          "value": "done",
+          "disabled": true,
+          "rowDisabled": null
+        },
+        "notice": null,
+        "loading": null,
+        "disabledSelects": 1,
+        "disabledButtons": 0,
+        "ariaBusy": [],
+        "overlays": []
+      },
+      {
+        "ms": 487,
+        "rows": 954,
+        "mainScrollTop": 0,
+        "main": {
+          "top": 52,
+          "height": 1032,
+          "left": 212
+        },
+        "nav": {
+          "top": 52,
+          "height": 1032,
+          "left": 0
+        },
+        "table": {
+          "top": 118.9,
+          "height": 70869.1,
+          "left": 226
+        },
+        "first": [
+          {
+            "id": "openactivene",
+            "top": 146.9,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 205.3,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 263.7,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 322,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 380.4,
+            "height": 86.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 466.8,
+            "height": 58.4,
+            "left": 226
+          }
+        ],
+        "target": {
+          "top": 4146.8,
+          "height": 86.4,
+          "left": 226
+        },
+        "targetStatus": {
+          "value": "done",
+          "disabled": true,
+          "rowDisabled": null
+        },
+        "notice": null,
+        "loading": null,
+        "disabledSelects": 1,
+        "disabledButtons": 0,
+        "ariaBusy": [],
+        "overlays": []
+      },
+      {
+        "ms": 522,
+        "rows": 954,
+        "mainScrollTop": 0,
+        "main": {
+          "top": 52,
+          "height": 1032,
+          "left": 212
+        },
+        "nav": {
+          "top": 52,
+          "height": 1032,
+          "left": 0
+        },
+        "table": {
+          "top": 118.9,
+          "height": 70869.1,
+          "left": 226
+        },
+        "first": [
+          {
+            "id": "openactivene",
+            "top": 146.9,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 205.3,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 263.7,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 322,
+            "height": 58.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 380.4,
+            "height": 86.4,
+            "left": 226
+          },
+          {
+            "id": "openactivene",
+            "top": 466.8,
+            "height": 58.4,
+            "left": 226
+          }
+        ],
+        "target": {
+          "top": 4146.8,
+          "height": 86.4,
+          "left": 226
+        },
+        "targetStatus": {
+          "value": "done",
+          "disabled": true,
+          "rowDisabled": null
+        },
+        "notice": null,
+        "loading": null,
+        "disabledSelects": 1,
+        "disabledButtons": 0,
+        "ariaBusy": [],
+        "overlays": []
+      }
+    ],
+    "probeHover": {
+      "cx": 825,
+      "cy": 159,
+      "hitTag": "DIV",
+      "hitCls": "ps-cellchips",
+      "insideNeighbourRow": true,
+      "neighbourText": "openactiveneeds-rebriefreviewblockeddone"
+    },
+    "after": {
+      "rows": 954,
+      "mainScrollTop": 0,
+      "main": {
+        "top": 83.4,
+        "height": 1000.6,
+        "left": 212
+      },
+      "nav": {
+        "top": 83.4,
+        "height": 1000.6,
+        "left": 0
+      },
+      "table": {
+        "top": 189.1,
+        "height": 70869.1,
+        "left": 226
+      },
+      "first": [
+        {
+          "id": "openactivene",
+          "top": 217.1,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 275.5,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 333.8,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 392.2,
+          "height": 58.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 450.6,
+          "height": 86.4,
+          "left": 226
+        },
+        {
+          "id": "openactivene",
+          "top": 537,
+          "height": 58.4,
+          "left": 226
+        }
+      ],
+      "target": {
+        "top": 4216.9,
+        "height": 86.4,
+        "left": 226
+      },
+      "targetStatus": {
+        "value": "done",
+        "disabled": false,
+        "rowDisabled": null
+      },
+      "notice": {
+        "top": 95.4,
+        "height": 28.8,
+        "left": 226,
+        "text": "TASK-984 is now done; the state journal records the change",
+        "position": "static"
+      },
+      "loading": "Reloading the projections…",
+      "disabledSelects": 0,
+      "disabledButtons": 0,
+      "ariaBusy": [],
+      "overlays": []
+    },
+    "statusAfter": {
+      "present": true,
+      "status": "done",
+      "rowIndex": 54
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "requests": [
+    {
+      "at": 1796746034460,
+      "url": "/"
+    },
+    {
+      "at": 1796746034476,
+      "url": "/react.js"
+    },
+    {
+      "at": 1796746034476,
+      "url": "/react-dom.js"
+    },
+    {
+      "at": 1796746034476,
+      "url": "/client.js"
+    },
+    {
+      "at": 1796746034617,
+      "url": "/read?path=state%2Fviews%2Findex.json"
+    },
+    {
+      "at": 1796746034617,
+      "url": "/list?dir=docs%2Fanalysis"
+    },
+    {
+      "at": 1796746034617,
+      "url": "/read?path=state%2Fviews%2Fcoverage.json"
+    },
+    {
+      "at": 1796746034617,
+      "url": "/read?path=state%2Fviews%2Fplan.json"
+    },
+    {
+      "at": 1796746034673,
+      "url": "/read?path=docs%2Fanalysis%2Fboard-and-panel-extras.json"
+    },
+    {
+      "at": 1796746034673,
+      "url": "/read?path=docs%2Fanalysis%2Fchild-wait-control.json"
+    },
+    {
+      "at": 1796746034673,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-child-wait.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-review.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-audit.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-board.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-execution.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-intake.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-language.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-location.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-panel.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-truth.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Finit-wave3.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-owner-view.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-performance.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Fphone-access.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-hygiene.json"
+    },
+    {
+      "at": 1796746034674,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-link-correction.json"
+    },
+    {
+      "at": 1796746034683,
+      "url": "/list?dir=docs%2Fanalysis"
+    },
+    {
+      "at": 1796746034706,
+      "url": "/read?path=docs%2Fanalysis%2Fboard-and-panel-extras.json"
+    },
+    {
+      "at": 1796746034706,
+      "url": "/read?path=docs%2Fanalysis%2Fchild-wait-control.json"
+    },
+    {
+      "at": 1796746034706,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-child-wait.json"
+    },
+    {
+      "at": 1796746034706,
+      "url": "/read?path=docs%2Fanalysis%2Fharness-review.json"
+    },
+    {
+      "at": 1796746034707,
+      "url": "/read?path=docs%2Fanalysis%2Finit-audit.json"
+    },
+    {
+      "at": 1796746034707,
+      "url": "/read?path=docs%2Fanalysis%2Finit-board.json"
+    },
+    {
+      "at": 1796746034707,
+      "url": "/read?path=docs%2Fanalysis%2Finit-execution.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Finit-intake.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Finit-language.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Finit-location.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Finit-panel.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Finit-truth.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Finit-wave3.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-owner-view.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Fpanel-performance.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Fphone-access.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-hygiene.json"
+    },
+    {
+      "at": 1796746034714,
+      "url": "/read?path=docs%2Fanalysis%2Fstate-link-correction.json"
+    },
+    {
+      "at": 1796746037807,
+      "url": "/read?path=state%2Ftask%2FTASK-984.md"
+    },
+    {
+      "at": 1796746039394,
+      "url": "/read?path=state%2Fviews%2Findex.json"
+    },
+    {
+      "at": 1796746039396,
+      "url": "/read?path=state%2Fviews%2Fcoverage.json"
+    },
+    {
+      "at": 1796746039397,
+      "url": "/read?path=state%2Fviews%2Fplan.json"
+    }
+  ],
+  "error": "Error: screenshot-only run"
+}

@@ -23,6 +23,23 @@ import { join } from 'node:path'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { parseReturn, renderBrief, briefableReq, BRIEFABLE_REQ_STATUSES } from './lib/brief.mjs'
 import { basisOf } from './lib/basis.mjs'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { presetOf, surfaceAllows, workingDir } = hostKit
 
 export const name = '@cc/dsh-delegation-brief'
 /** Tools are registered per agent; no host-global service. */
@@ -41,33 +58,9 @@ export const SECTION = [
   '  return_unmapped means the return names a criterion the brief does not have. Never invent a criterion id.',
 ].join('\n')
 
-/** The preset in force, resolved through the policy owner when it is mounted. */
-/** The role-surface policy; a preset without a tool-families row admits every tool. */
-function surfaceAllows(ctx, agent, name) {
-  try {
-    return ctx.get?.('toolFamilies')?.allows?.(agent, name) !== false
-  } catch {
-    return true
-  }
-}
 
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved !== '') return resolved
-  } catch {
-    // No policy owner: fall back to the creation header.
-  }
-  try {
-    const header = agent?.session?.header?.agentPreset
-    return typeof header === 'string' && header !== '' ? header : undefined
-  } catch {
-    return undefined
-  }
-}
 
 const out = () => ({ schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] })
-const cwdOf = (agent) => agent?.session?.header?.cwd ?? process.cwd()
 const coreOf = (ctx) => {
   try {
     return ctx.get?.('ccProjectState')
@@ -138,7 +131,7 @@ export function apply(ctx, config = {}) {
     output: out(),
     async execute(args, exec) {
       try {
-        const cwd = cwdOf(exec.agent)
+        const cwd = workingDir(exec.agent)
         const loaded = await loadBrief(coreOf(ctx), { cwd, reqId: args.reqId, role: args.role, nonScope: args.nonScope, analysis: analysisOf(ctx) })
         if (loaded.ok === false) return loaded
         const rendered = renderBrief({ req: loaded.req, decisions: loaded.decisions, tests: loaded.tests, basis: loaded.basis, nonScope: args.nonScope ?? [], role: args.role ?? '', preset: args.preset ?? '' })
@@ -164,7 +157,7 @@ export function apply(ctx, config = {}) {
     output: out(),
     async execute(args, exec) {
       try {
-        const cwd = cwdOf(exec.agent)
+        const cwd = workingDir(exec.agent)
         const loaded = await loadBrief(coreOf(ctx), { cwd, reqId: args.reqId, role: args.role, nonScope: args.nonScope, analysis: analysisOf(ctx) })
         if (loaded.ok === false) return loaded
         const rendered = renderBrief({ req: loaded.req, decisions: loaded.decisions, tests: loaded.tests, basis: loaded.basis, nonScope: args.nonScope ?? [], role: args.role ?? '', preset: args.preset ?? '' })
@@ -189,7 +182,7 @@ export function apply(ctx, config = {}) {
     if (agent === undefined || agent === null) return
     let preset
     try {
-      preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : (presetOf(ctx, agent) ?? '(none)')
+      preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : (presetOf(agent, ctx) ?? '(none)')
     } catch {
       preset = '(none)'
     }
@@ -208,11 +201,11 @@ export function apply(ctx, config = {}) {
     if (preset !== 'orchestrator') return
     try {
       const disposers = []
-      if (surfaceAllows(ctx, agent, briefTool.name)) {
+      if (surfaceAllows(agent, briefTool.name, ctx)) {
         const dispose = agent.ctx.tools.register(briefTool)
         if (typeof dispose === 'function') disposers.push(dispose)
       }
-      if (surfaceAllows(ctx, agent, returnTool.name)) {
+      if (surfaceAllows(agent, returnTool.name, ctx)) {
         const dispose = agent.ctx.tools.register(returnTool)
         if (typeof dispose === 'function') disposers.push(dispose)
       }

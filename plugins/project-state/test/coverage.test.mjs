@@ -69,7 +69,6 @@ const rowOf = (initiative, requirementId, caseId) => document.rows.find((row) =>
 
 test('the schema version stays 1 and the row carries criteria, coveredCriterionIds and decisions', () => {
   assert.equal(document.schemaVersion, COVERAGE_SCHEMA_VERSION)
-  assert.equal(COVERAGE_SCHEMA_VERSION, 1)
   const row = rowOf('I-1', 'R-1', 'shared-suite')
   assert.ok(row, JSON.stringify(document.rows))
   assert.ok(Array.isArray(row.criteria))

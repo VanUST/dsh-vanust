@@ -107,6 +107,23 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, isAbsolute, join } from 'node:path'
+import { createRequire } from 'node:module'
+
+// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
+// a checkout resolves the sibling directory. createRequire returns the ESM namespace
+// synchronously, so the call sites and the four frozen functions are unchanged.
+const hostKit = (() => {
+  const load = createRequire(import.meta.url)
+  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
+    try {
+      return load(specifier)
+    } catch (error) {
+      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
+})()
+const { presetOf, surfaceAllows } = hostKit
 
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'godot-mcp'
@@ -630,7 +647,7 @@ export function apply(ctx, config = {}) {
   const sections = new WeakMap()
   const syncSection = (agent, presetOverride) => {
     if (agent === null || agent === undefined) return
-    const preset = (typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride :  presetOf(ctx, agent) ) ?? '(none)'
+    const preset = (typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride :  presetOf(agent, ctx) ) ?? '(none)'
     const current = sections.get(agent)
     if (current !== undefined && current.preset === preset) return
     if (current !== undefined) {
@@ -641,7 +658,7 @@ export function apply(ctx, config = {}) {
       }
       sections.delete(agent)
     }
-    if (!surfaceAllows(ctx, agent, 'mcp__godot__*') && !surfaceAllows(ctx, agent, 'mcp__playwright__*')) return
+    if (!surfaceAllows(agent, 'mcp__godot__*', ctx) && !surfaceAllows(agent, 'mcp__playwright__*', ctx)) return
     try {
       const dispose = installSection(ctx, { agent, specPath, workspace })
       sections.set(agent, { preset, dispose })
@@ -670,48 +687,7 @@ export function apply(ctx, config = {}) {
   }
 }
 
-/**
- * Whether this agent's preset admits one tool name.
- *
- * @param ctx - Cordis context.
- * @param agent - The agent the section is for.
- * @param name - Tool name.
- * @returns false only when the policy positively excludes the name.
- */
-/**
- * The preset in force for one agent, resolved through the policy owner first.
- *
- * A selection made after the agent was created is committed as `agent-preset/selected`, and the
- * policy owner (`toolFamilies.presetFor`) resolves it; the creation header is the last fallback.
- *
- * @param ctx - Cordis context.
- * @param agent - The agent being synced.
- * @returns The preset id, or undefined in a composition without a preset.
- */
-function presetOf(ctx, agent) {
-  try {
-    const resolved = ctx.get?.('toolFamilies')?.presetFor?.(agent?.session)
-    if (typeof resolved === 'string' && resolved !== '') return resolved
-  } catch {
-    // No policy owner: fall through to the creation header.
-  }
-  try {
-    const projected = ctx.get?.('agentPresets')?.presetForSession?.(agent?.session)
-    if (typeof projected === 'string' && projected !== '') return projected
-  } catch {
-    // No projection either.
-  }
-  const header = agent?.session?.header?.agentPreset
-  return typeof header === 'string' && header !== '' ? header : undefined
-}
 
-function surfaceAllows(ctx, agent, name) {
-  try {
-    return ctx.get?.('toolFamilies')?.allows?.(agent, name) !== false
-  } catch {
-    return true
-  }
-}
 
 /**
  * Register the status section on one agent's scoped prompt registry.

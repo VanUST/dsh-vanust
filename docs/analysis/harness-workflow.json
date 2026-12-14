@@ -1,0 +1,1968 @@
+{
+  "schemaVersion": 1,
+  "id": "harness-workflow",
+  "rev": 69,
+  "status": "ready",
+  "createdAt": "2026-12-10T14:44:58.094Z",
+  "updatedAt": "2026-12-14T09:26:24.013Z",
+  "updatedBy": "agent",
+  "title": "Harness refactor, dedupe, cleanup and workflow change",
+  "human": {
+    "what": "Ожидание задачи должно замечать изменение любой задачи на доске, а не только названной.",
+    "why": "Владелец заметил: пока ждёшь одну задачу, соседняя успевает завершиться, и ожидание этого не видит.",
+    "status": "Запись снова готова к работе.",
+    "fromYou": "Еще замеченный баг про task wait"
+  },
+  "requestedSolution": "Refactor the kit along its existing seams, remove dead weight and duplicate checks, make the owner the only author of truth (requirements, plan items, registered documents), and land the fifteen workflow changes wave by wave, each closed only on measured evidence.",
+  "businessOutcome": {
+    "problem": "A rule lives in several places, an agent can author requirements, plan items and registered documents, the board and the ledger carry stale weight, and a requirement can close without a named check.",
+    "outcome": "One owner per rule; truth authored only by the owner; every requirement names its check; every change carries a measured proof; the board and the ledger hold only live rows.",
+    "successMetrics": [
+      "one implementation of each shared seam",
+      "registered documentation writable only by its owner seat",
+      "every requirement names at least one check",
+      "no persisted entity carries an identity of an uploaded document",
+      "the board holds only the owner-kept rows",
+      "composition function at most two hundred lines"
+    ]
+  },
+  "process": {
+    "current": [
+      {
+        "id": "P-AUTHOR",
+        "name": "Authorship of truth",
+        "actors": [
+          "agent",
+          "owner"
+        ],
+        "steps": [
+          "the agent writes a requirement or a decision",
+          "nobody confirms it",
+          "work starts from a task instead"
+        ]
+      },
+      {
+        "id": "P-CHANGE",
+        "name": "Change intake",
+        "actors": [
+          "owner",
+          "orchestrator"
+        ],
+        "steps": [
+          "the owner describes a change in chat",
+          "the orchestrator opens a task",
+          "the task closes on the child's summary"
+        ]
+      },
+      {
+        "id": "P-DOCS",
+        "name": "Documentation write",
+        "actors": [
+          "every preset"
+        ],
+        "steps": [
+          "any preset writes any path",
+          "no seat owns the text"
+        ]
+      },
+      {
+        "id": "P-CLOSE",
+        "name": "Closure",
+        "actors": [
+          "orchestrator"
+        ],
+        "steps": [
+          "a requirement closes when its task closes",
+          "no critic verdict",
+          "no architect pass"
+        ]
+      }
+    ],
+    "target": [
+      {
+        "id": "T-AUTHOR",
+        "name": "Authorship of truth",
+        "actors": [
+          "owner",
+          "agent"
+        ],
+        "steps": [
+          "the agent drafts a requirement with a basis",
+          "the owner confirms the text and its check",
+          "the agent changes status only"
+        ]
+      },
+      {
+        "id": "T-CHANGE",
+        "name": "Change intake",
+        "actors": [
+          "owner",
+          "agent"
+        ],
+        "steps": [
+          "the owner states the change",
+          "the record names the capability, the check and the case",
+          "the implementer builds, the tester measures"
+        ]
+      },
+      {
+        "id": "T-DOCS",
+        "name": "Documentation write",
+        "actors": [
+          "documentation seat",
+          "owner"
+        ],
+        "steps": [
+          "registered paths accept only the documentation seat",
+          "the owner alone edits the design map",
+          "every other seat writes scratch notes"
+        ]
+      },
+      {
+        "id": "T-CLOSE",
+        "name": "Closure",
+        "actors": [
+          "critic",
+          "architect"
+        ],
+        "steps": [
+          "a critic answers per requirement",
+          "one architect pass at plan completion",
+          "closure is refused while a registered document is stale"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-AUTH",
+      "kind": "FR",
+      "text": "A requirement's basis is the owner's own words, verified by recomputing a hash over the stored quote; only a human-origin submission mints it, and an agent submission becomes a proposal awaiting the owner's approval.",
+      "acceptance": [
+        "AC-1: An agent submission mints a proposal and a draft, not an owner basis.",
+        "AC-2: A human-origin submission mints an owner basis whose quote hash is recomputed on read.",
+        "AC-3: A quote altered by one byte is refused and the record bytes stay unchanged."
+      ],
+      "status": "proven",
+      "capability": "The owner's own words become a verifiable basis without any file on disk.",
+      "tier": "must",
+      "source": {
+        "by": "agent",
+        "quote": "The owner's own words become a verifiable basis without any file on disk",
+        "kind": "proposal"
+      },
+      "draft": true,
+      "build": {
+        "kind": "tree",
+        "hash": "dd9146b8766de6c2720588284fa867de0944925e25bbb065c1d72ec988220bec"
+      },
+      "provenAt": "2026-12-10T15:59:52.909Z",
+      "criteriaHash": "22af32d72919aa35e7486f00bb3ca54655dd7c66c9d08a8be50f8eb612214e4a"
+    },
+    {
+      "id": "R-WRITE",
+      "kind": "FR",
+      "text": "An agent-origin change may touch execution state only: requirement status, trace, proof runs and evidence. Every other field of the record belongs to the owner.",
+      "acceptance": [
+        "AC-1: An agent patch that touches a field outside status, trace, proof runs or evidence is refused, naming the field.",
+        "AC-2: A human-origin patch writes any field."
+      ],
+      "status": "proven",
+      "capability": "An agent changes execution state but never authors truth.",
+      "tier": "must",
+      "source": {
+        "by": "agent",
+        "quote": "An agent changes execution state but never authors truth",
+        "kind": "proposal"
+      },
+      "draft": true,
+      "build": {
+        "kind": "tree",
+        "hash": "706debe566328a9e7e60144feba81cd57071a13f04f87232a2c04e0700077db1"
+      },
+      "provenAt": "2026-12-10T15:59:58.849Z",
+      "criteriaHash": "48ad92530e5f9fa72b45f90c27453cb982a26019c727c51e9f76de2c0d40faae"
+    },
+    {
+      "id": "R-CONTROL",
+      "kind": "FR",
+      "text": "The owner edits and deletes any plan item, requirement or case through its owning service; a deletion writes an append-only tombstone with the reason, closes the board row first and reports the orphaned cases.",
+      "acceptance": [
+        "AC-1: Deleting a requirement writes a tombstone with the reason and the actor, closes its task first, and reports orphaned cases.",
+        "AC-2: Replay reconstructs the history with the deleted row marked."
+      ],
+      "status": "unverified",
+      "capability": "The owner edits and deletes any plan item, requirement or case, and the deletion keeps a trace.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "The owner edits and deletes any plan item, requirement, or case, with a trace",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-PLAN",
+      "kind": "FR",
+      "text": "A plan item is an owner-authored ledger entity; the plan view joins items to requirements, cases and executing tasks, and reports an initiative fallback when no items exist.",
+      "acceptance": [
+        "AC-1: The plan projection joins plan items to requirements, cases and executing tasks.",
+        "AC-2: Two runs over unchanged input produce byte-identical output."
+      ],
+      "status": "unverified",
+      "capability": "The owner's plan document becomes the plan of record, with every item joined to its requirements and checks.",
+      "tier": "must",
+      "source": {
+        "by": "agent",
+        "quote": "The owner's plan document becomes the plan of record",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-INTAKE",
+      "kind": "FR",
+      "text": "A dropped or pasted document is parsed into plan items, requirements and cases, previewed as added, changed or removed, and committed idempotently; the absence of an entity never deletes it.",
+      "acceptance": [
+        "AC-1: The same document uploaded twice adds nothing the second time.",
+        "AC-2: A scan of persisted entities finds no path, hash or span of the document."
+      ],
+      "status": "unverified",
+      "capability": "A dropped document is parsed, previewed and committed without a trace of the document itself.",
+      "tier": "must",
+      "source": {
+        "by": "agent",
+        "quote": "A dropped document is parsed, previewed, and committed without a trace of the document itself",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-CHECK",
+      "kind": "FR",
+      "text": "A requirement is created with at least one criterion that names its check; a requirement without one is refused before it is stored.",
+      "acceptance": [
+        "AC-1: Creating a requirement with no named check is refused and nothing is written."
+      ],
+      "status": "unverified",
+      "capability": "Every requirement names how it will be checked when it is created.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "Every requirement names how it will be checked at creation",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-DOC",
+      "kind": "FR",
+      "text": "Registered documentation is writable only by the documentation seat; the design map is writable only by the owner; every other seat writes untrusted scratch notes.",
+      "acceptance": [
+        "AC-1: Each preset except the documentation seat is refused before it writes a registered path.",
+        "AC-2: The documentation seat is refused on product code and on the design map.",
+        "AC-3: Every preset may write a scratch note."
+      ],
+      "status": "unverified",
+      "capability": "Only the documentation seat writes trusted documentation; every other seat writes scratch notes.",
+      "tier": "must",
+      "source": {
+        "by": "agent",
+        "quote": "Only the docs seat writes trusted documentation",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-CLOSE",
+      "kind": "FR",
+      "text": "A requirement closes on a critic verdict naming it; the plan closes on one architect pass over the plan and the documentation registry, refused while a registered document is stale.",
+      "acceptance": [
+        "AC-1: A requirement cannot close without a critic verdict naming it.",
+        "AC-2: Plan completion is refused while a registered document is stale, and accepted after one architect pass."
+      ],
+      "status": "unverified",
+      "capability": "A requirement closes on a critic verdict and the plan closes on one architect verdict.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A requirement closes on a critic verdict; the plan closes on an architect verdict",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-HOST",
+      "kind": "FR",
+      "text": "Host-side seat resolution, preset gating and tool-surface helpers live in one library that plugin authors consume, while the policy stays in the tool-family allow lists.",
+      "acceptance": [
+        "AC-1: Each historical seat-resolution variant appears in exactly one implementation.",
+        "AC-2: Per-preset tool rosters are byte-identical before and after the migration."
+      ],
+      "status": "unverified",
+      "capability": "A plugin author offers a tool to the right seat without writing seat logic.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A plugin author offers a tool to the right seat without writing seat logic",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-PACK",
+      "kind": "FR",
+      "text": "A committed bundle is a build product; when a rebuild differs from the committed bytes the check names the file and fails.",
+      "acceptance": [
+        "AC-1: A committed bundle that differs from its rebuild fails the check with a named finding, exit 1."
+      ],
+      "status": "unverified",
+      "capability": "A maintainer can trust that a committed bundle equals its source.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A maintainer trusts a committed bundle equals its source",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-PROSE",
+      "kind": "FR",
+      "text": "A refusal sentence has one owner; the board reads the case library's sentence instead of keeping a second copy.",
+      "acceptance": [
+        "AC-1: The same refusal code yields the same sentence from the tool and from the board."
+      ],
+      "status": "unverified",
+      "capability": "A reader gets one refusal sentence from the tool and from the board.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A reader gets one refusal sentence from tool and board",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-LANG",
+      "kind": "FR",
+      "text": "Repository-authored text is English; owner data and owner quotes are never rewritten; Russian owner words validate as glossary aliases.",
+      "acceptance": [
+        "AC-1: A scan of repository-authored text finds no Cyrillic, with named exclusions.",
+        "AC-2: An old owner record with Russian words still validates."
+      ],
+      "status": "unverified",
+      "capability": "Any contributor reads one language across the repository.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "Any contributor reads one language across the repo",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-LEAN",
+      "kind": "FR",
+      "text": "Tests assert behaviour through a public surface, not implementation text; each documented invariant names a live check or says that it has none.",
+      "acceptance": [
+        "AC-1: No test asserts on source text.",
+        "AC-2: Each documented invariant names a live check or states no check."
+      ],
+      "status": "unverified",
+      "capability": "A maintainer changes implementation without editing a test that quotes it.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A maintainer changes implementation without editing a test that quotes it",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-SPLIT",
+      "kind": "FR",
+      "text": "The orchestrator's composition function is split along existing seams so one gate can be read without the whole plugin, and the harness seam stays the only place a spec field appears.",
+      "acceptance": [
+        "AC-1: The orchestrator's composition function is at most two hundred lines.",
+        "AC-2: A delegation completes end to end after the split."
+      ],
+      "status": "unverified",
+      "capability": "A maintainer reads one gate without reading the whole plugin.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A maintainer reads one gate without reading the whole plugin",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-INLINE",
+      "kind": "FR",
+      "text": "Every exported class and function states its purpose, inputs, outputs and keywords above it, and the outline surfaces the purpose without the body.",
+      "acceptance": [
+        "AC-1: The outline attaches the stated purpose of a symbol without returning its body.",
+        "AC-2: A module missing one of the four fields fails the check with an aggregated count."
+      ],
+      "status": "unverified",
+      "capability": "A reader navigates code by its stated purpose.",
+      "tier": "normal",
+      "source": {
+        "by": "agent",
+        "quote": "A reader navigates code by its stated purpose",
+        "kind": "proposal"
+      },
+      "draft": true
+    },
+    {
+      "id": "R-SEAT",
+      "kind": "FR",
+      "text": "The specialist catalog offers one acceptance seat: it writes and measures the case against a wrong product and against the change, and it attacks the running product to report the smallest reproducible failure with the exact command. There is no separate critic seat.",
+      "acceptance": [
+        "AC-3: Independence is unchanged: the implementer cannot be the seat, and the seat may author and run its own case.",
+        "AC-2: The seat writes and measures the case (wrong-product red, then green) and reports a reproducible failure with the exact command and the smallest input that still fails.",
+        "AC-1: The catalog offers one acceptance seat — the tester's tools and the critic's tools in one preset, and no critic preset exists."
+      ],
+      "status": "unverified",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Unify critic and tester presets. New role is just tester with tester capabilities and critic mindset. The goal is a combination - actually test the product and its behaviour AND find where it breaks explicitly.",
+        "kind": "proposal"
+      },
+      "draft": true,
+      "updatedAt": "2026-12-10T16:50:27.640Z"
+    },
+    {
+      "id": "R-WAIT",
+      "kind": "FR",
+      "text": "The orchestrator's task wait wakes on a change of any task on the board, not only on the task it names: a neighbouring task that finishes while the wait runs is reported by that wait, with which task changed and how, while a named task still returns its result and a timeout still returns the current state.",
+      "acceptance": [
+        "AC-1: соседняя задача, завершившаяся во время ожидания, возвращается этим ожиданием с именем задачи и изменением"
+      ],
+      "status": "unverified",
+      "tier": "normal",
+      "source": {
+        "by": "owner",
+        "quote": "Еще замеченный баг - task wait привязывается не к состоянию доски в целом, а к конкретной задаче. За это время успеывает выполнится другая. Тоже надо пофиксить - привязывать ожидание именно к изменению сосотяния задач.",
+        "kind": "proposal"
+      },
+      "draft": true,
+      "updatedAt": "2026-12-14T09:03:25.370Z"
+    }
+  ],
+  "architecture": {
+    "contractImpact": "breaking",
+    "components": [
+      {
+        "id": "C-ORCH",
+        "name": "Orchestrator",
+        "responsibility": "Delegation gates, brief assembly, root and child policy, acceptance; it authors no truth.",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-ANALYSIS",
+        "name": "Analysis record",
+        "responsibility": "Requirements, criteria, decisions, trace, accepted evidence and the evidence debt; the only truth store.",
+        "owner": "BACKEND",
+        "owns": [
+          "D-REQ"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-BOARD",
+        "name": "Taskboard",
+        "responsibility": "Task lifecycle, board journal and its derived export, close gates.",
+        "owner": "BACKEND",
+        "owns": [
+          "D-BOARD"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-CASES",
+        "name": "Case library",
+        "responsibility": "Case records, measured runs, drift and the acceptance verdict.",
+        "owner": "BACKEND",
+        "owns": [
+          "D-CASE"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-STATE",
+        "name": "Project state core",
+        "responsibility": "Ledger entities, events, projections and the deletion tombstone.",
+        "owner": "BACKEND",
+        "owns": [
+          "D-PLAN",
+          "D-LEDGER"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-GUARD",
+        "name": "Write surface guard",
+        "responsibility": "Which preset may write which path, decided before the tool runs.",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-PRESETS",
+        "name": "Profile and presets",
+        "responsibility": "Role tool lists, personas, model routes and plugin composition.",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-DOCS",
+        "name": "Documentation registry",
+        "responsibility": "Registered documents, their owners and their staleness.",
+        "owner": "DOCS",
+        "owns": [
+          "D-DOCS"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-MAP",
+        "name": "Design map",
+        "responsibility": "System drawing pages, edited by the owner only.",
+        "owner": "ARCHITECT",
+        "owns": [
+          "D-MAP"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "C-HOSTKIT",
+        "name": "Host adapter library",
+        "responsibility": "Seat resolution, preset gate and tool-surface helpers shared by plugins.",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-PANEL",
+        "name": "State panel",
+        "responsibility": "Owner screen over the projections; writes only through the service commands.",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": []
+      },
+      {
+        "id": "C-SCRIPTS",
+        "name": "Tree gates",
+        "responsibility": "Checks, proofs, packaging and measurement run by the make targets.",
+        "owner": "BACKEND",
+        "owns": [],
+        "dependsOn": []
+      }
+    ]
+  },
+  "data": [
+    {
+      "id": "D-REQ",
+      "name": "Requirement record",
+      "owner": "OWNER (human)",
+      "ownerComponentId": "C-ANALYSIS",
+      "description": "Requirement text, criteria, status, weight, basis and trace."
+    },
+    {
+      "id": "D-PLAN",
+      "name": "Plan item",
+      "owner": "OWNER (human)",
+      "ownerComponentId": "C-STATE",
+      "description": "One owner-authored plan row, its grouping and its order."
+    },
+    {
+      "id": "D-CASE",
+      "name": "Case record",
+      "owner": "TESTER",
+      "ownerComponentId": "C-CASES",
+      "description": "One observed check: steps, expected result, measured runs and their artifacts."
+    },
+    {
+      "id": "D-BOARD",
+      "name": "Board journal and export",
+      "owner": "BACKEND",
+      "ownerComponentId": "C-BOARD",
+      "description": "Append-only board journal, its export and the panel projection."
+    },
+    {
+      "id": "D-LEDGER",
+      "name": "Ledger rows and events",
+      "owner": "BACKEND",
+      "ownerComponentId": "C-STATE",
+      "description": "REQ, TASK, TEST and DECISION rows, the journal and the generated views."
+    },
+    {
+      "id": "D-DOCS",
+      "name": "Registered documentation",
+      "owner": "DOCS",
+      "ownerComponentId": "C-DOCS",
+      "description": "The registry rows and the documents they name."
+    },
+    {
+      "id": "D-MAP",
+      "name": "Design map pages",
+      "owner": "OWNER (human)",
+      "ownerComponentId": "C-MAP",
+      "description": "One drawing file per map page."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CT-AUTHORITY",
+      "name": "Requirement basis",
+      "between": [
+        "C-ANALYSIS",
+        "C-PANEL"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "A basis is the owner kind carrying a quote and its hash, or a proposal awaiting the owner's approval; a record without a kind reads with unknown authorship."
+    },
+    {
+      "id": "CT-WRITE",
+      "name": "Field mask for agents",
+      "between": [
+        "C-ANALYSIS",
+        "C-ORCH"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "Agent-origin patches touch only status, trace, proof runs and evidence; every other field is owner-only."
+    },
+    {
+      "id": "CT-PLAN",
+      "name": "Plan spine",
+      "between": [
+        "C-STATE",
+        "C-PANEL"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "Plan items are owner-authored ledger entities; the plan view joins items, requirements, cases and tasks, with an initiative fallback."
+    },
+    {
+      "id": "CT-INTAKE",
+      "name": "Document intake",
+      "between": [
+        "C-ANALYSIS",
+        "C-STATE"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "Text becomes entities; the coordinator writes plan items itself and requirements and cases through their owners; absence never deletes; no document identity is persisted."
+    },
+    {
+      "id": "CT-DOC",
+      "name": "Documentation write surface",
+      "between": [
+        "C-GUARD",
+        "C-DOCS"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "A registered path accepts only the documentation seat; design-map pages accept only the owner; every other seat writes scratch notes."
+    },
+    {
+      "id": "CT-CLOSE",
+      "name": "Closure",
+      "between": [
+        "C-ORCH",
+        "C-ANALYSIS"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "A requirement carries a critic verdict; the plan carries one architect pass, refused while registered documentation is stale."
+    },
+    {
+      "id": "CT-HOST",
+      "name": "Host adapter",
+      "between": [
+        "C-HOSTKIT",
+        "C-PRESETS"
+      ],
+      "change": "additive",
+      "register": "implementation",
+      "description": "Seat resolution, preset gate and tool-surface helpers are pure functions in one library; policy stays in the allow lists."
+    },
+    {
+      "id": "CT-PACK",
+      "name": "Build products",
+      "between": [
+        "C-SCRIPTS",
+        "C-PRESETS"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "A committed bundle is rebuilt by a check; a difference names the file and fails."
+    },
+    {
+      "id": "CT-PROSE",
+      "name": "Refusal prose",
+      "between": [
+        "C-CASES",
+        "C-BOARD"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "One sentence per refusal code, exported by the case library and imported by the board."
+    },
+    {
+      "id": "CT-LANG",
+      "name": "Language",
+      "between": [
+        "C-DOCS",
+        "C-SCRIPTS"
+      ],
+      "change": "additive",
+      "register": "behaviour",
+      "description": "Repository-authored text is English; owner data is never rewritten; Russian owner words validate as glossary aliases."
+    },
+    {
+      "id": "CT-TEST",
+      "name": "Test reduction",
+      "between": [
+        "C-SCRIPTS"
+      ],
+      "change": "additive",
+      "register": "implementation",
+      "description": "Tests are removed by four named classes; every documented invariant names a live check or states that it has none."
+    },
+    {
+      "id": "CT-STRUCT",
+      "name": "Structure",
+      "between": [
+        "C-ORCH"
+      ],
+      "change": "additive",
+      "register": "implementation",
+      "description": "Large modules split along existing seams only; the harness seam stays the single place a spec field appears."
+    },
+    {
+      "id": "CT-INLINE",
+      "name": "Inline documentation",
+      "between": [
+        "C-SCRIPTS"
+      ],
+      "change": "additive",
+      "register": "implementation",
+      "description": "Every exported class and function carries purpose, inputs, outputs and keywords, and a mechanical docstring inside."
+    },
+    {
+      "id": "CT-REQUIREMENT",
+      "name": "Requirement and task",
+      "between": [
+        "C-ANALYSIS",
+        "C-BOARD"
+      ],
+      "change": "breaking",
+      "register": "behaviour",
+      "description": "A requirement is created with at least one criterion naming its check; a task carries a requirement, side-work reason, or a new requirement."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-ATOMIC",
+      "text": "A refused record write leaves the file byte-identical and the revision unchanged.",
+      "scope": "C-ANALYSIS"
+    },
+    {
+      "id": "INV-NOIDENT",
+      "text": "No persisted entity carries a path, hash, id or span of an uploaded document.",
+      "scope": "C-ANALYSIS and C-STATE"
+    },
+    {
+      "id": "INV-BOARD",
+      "text": "The board export is derived from its journal and is never hand-edited.",
+      "scope": "C-BOARD"
+    },
+    {
+      "id": "INV-ONEOWNER",
+      "text": "One component owns each data item; a second writer into another component's state is a defect.",
+      "scope": "C-STATE"
+    },
+    {
+      "id": "INV-CASE",
+      "text": "A case closes a task only when an independent preset measured it.",
+      "scope": "C-CASES and C-BOARD"
+    },
+    {
+      "id": "INV-DOC",
+      "text": "A registered path is accepted only from the documentation seat.",
+      "scope": "C-GUARD"
+    },
+    {
+      "id": "INV-DEBT",
+      "text": "Only the analysis record counts the evidence debt; every other reader reads that number.",
+      "scope": "C-ANALYSIS"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ARCH-AUTH-2",
+      "decision": "A requirement basis is the owner kind: a quote captured from a human-origin submission, stored with its quote hash and verified by recomputing the hash over the stored bytes. An agent submission becomes a proposal and needs the owner's separate approval bound to the same text and criteria.",
+      "rationale": "It makes the owner's words checkable without persisting any identity of a source document, which the programme forbids.",
+      "alternatives": [
+        "A document basis storing path, hash and section - rejected: it persists a trace of an uploaded document, which the owner forbade.",
+        "Trusting the agent's report of what the owner said - rejected: nothing verifies it."
+      ],
+      "requirementIds": [
+        "R-AUTH"
+      ]
+    },
+    {
+      "id": "ARCH-WRITE-1",
+      "decision": "Agent-origin patches may touch only requirement status, trace, proof runs and evidence; every other field is refused as owner-only. Confirming an intake and archiving are human-origin actions; the orchestrator may re-ready a record only when no owner-authored field changed.",
+      "rationale": "Separates execution state, which agents must change, from truth, which only the owner authors.",
+      "alternatives": [
+        "Reviewing agent edits after the fact - rejected: the record is already false when reviewed.",
+        "Blocking all agent edits - rejected: execution state could never be recorded."
+      ],
+      "requirementIds": [
+        "R-WRITE"
+      ]
+    },
+    {
+      "id": "ARCH-PLAN-1",
+      "decision": "Plan items are owner-authored ledger entities of kind plan; the plan projection joins items to requirements, cases and executing tasks, and falls back to the initiative when no items exist.",
+      "rationale": "The plan becomes the owner's document of record with a machine projection instead of a hand-maintained page.",
+      "alternatives": [
+        "Keeping the plan as one hand-edited page - rejected: it drifts from the record and cannot be joined.",
+        "Generating plan items from requirements - rejected: the owner's grouping is his own."
+      ],
+      "requirementIds": [
+        "R-PLAN"
+      ]
+    },
+    {
+      "id": "ARCH-INTAKE-1",
+      "decision": "Intake is a pure function from text to entities plus a coordinator: it writes plan items itself and requirements and cases through their owning services, always with owner origin; absence is reported, never applied; identity is the entity id.",
+      "rationale": "The owner drops a document once and sees exactly what will change before it changes.",
+      "alternatives": [
+        "Adopting the document as a registered artifact - rejected: it persists document identity and a second source of truth.",
+        "Letting intake write requirement and case files directly - rejected: two writers into another component's state."
+      ],
+      "requirementIds": [
+        "R-INTAKE"
+      ]
+    },
+    {
+      "id": "ARCH-DOC-1",
+      "decision": "A registered path is writable only by the documentation seat, enforced before the tool runs; design-map pages are owner-only; every other seat writes scratch notes.",
+      "rationale": "One writer per trusted document, and the rule is enforced rather than promised.",
+      "alternatives": [
+        "Reviewing changed documents after the fact - rejected: a wrong document is read before anyone reviews it.",
+        "Trusting the persona - rejected: the documentation write surface is currently unbounded."
+      ],
+      "requirementIds": [
+        "R-DOC"
+      ]
+    },
+    {
+      "id": "ARCH-CLOSE-1",
+      "decision": "A requirement closes on a critic verdict naming it; one architect pass at plan completion covers the plan and the documentation registry; completion is refused while a registered document is stale.",
+      "rationale": "Closure gets a second reader who is not the implementer, and the plan gets one architectural judgement instead of one per task.",
+      "alternatives": [
+        "Keeping the architect pass per requirement - rejected: a per-task cost that repeats the same judgement.",
+        "Closing on the taskboard gate alone - rejected: it proves a run, not a fit."
+      ],
+      "requirementIds": [
+        "R-CLOSE"
+      ]
+    },
+    {
+      "id": "ARCH-HOST-1",
+      "decision": "A host-kit package owns seat resolution, the preset gate and tool-surface helpers as pure functions receiving services; the tool-family allow lists keep the policy.",
+      "rationale": "Nine copies of one resolution become one mechanism with nine historical variants; the library has one owner and the policy stays where it was.",
+      "alternatives": [
+        "Leaving the copies and documenting the variants - rejected: they drift silently.",
+        "Merging the policy into the library - rejected: policy belongs in the allow lists the profile declares."
+      ],
+      "requirementIds": [
+        "R-HOST"
+      ]
+    },
+    {
+      "id": "ARCH-PACK-1",
+      "decision": "A committed bundle is a build product: a check rebuilds it and fails when the bytes differ; it is never hand-edited.",
+      "rationale": "A bundle nobody re-derives drifts from its source without any visible change.",
+      "alternatives": [
+        "Reviewing bundle diffs by eye - rejected: a whitespace-level drift passes review.",
+        "Not committing bundles - rejected: the profile installs packed artifacts."
+      ],
+      "requirementIds": [
+        "R-PACK"
+      ]
+    },
+    {
+      "id": "ARCH-PROSE-1",
+      "decision": "Refusal sentences have one owner: the case library exports them and the board imports them; a second copy is a defect.",
+      "rationale": "Two sentences for one code make a reader distrust both.",
+      "alternatives": [
+        "Generating both from a shared data file - rejected: that is a third copy of the same rule."
+      ],
+      "requirementIds": [
+        "R-PROSE"
+      ]
+    },
+    {
+      "id": "ARCH-LANG-1",
+      "decision": "Repository-authored text is English; owner data, owner quotes and old records are never rewritten; Russian owner words validate as glossary aliases.",
+      "rationale": "One language for the repository, without touching what the owner wrote.",
+      "alternatives": [
+        "Rewriting old records into English - rejected: it destroys the owner's words.",
+        "Keeping mixed languages and documenting the mix - rejected: a reader cannot tell authored text from data."
+      ],
+      "requirementIds": [
+        "R-LANG"
+      ]
+    },
+    {
+      "id": "ARCH-TEST-1",
+      "decision": "Tests are reduced by four named classes; every documented invariant names a live check or states that it has none; source-text assertions are removed.",
+      "rationale": "A test that quotes implementation text fails on every rename and proves nothing about behaviour.",
+      "alternatives": [
+        "Keeping source-text tests and updating them on each rename - rejected: the cost repeats forever.",
+        "Deleting tests without a class and a replacement - rejected: it loses coverage silently."
+      ],
+      "requirementIds": [
+        "R-LEAN"
+      ]
+    },
+    {
+      "id": "ARCH-SPLIT-1",
+      "decision": "Large modules are split along existing seams only, led by the harness seam and the child-wait precedent; no new abstraction layer is introduced.",
+      "rationale": "Readability without inventing an architecture the tree does not already have.",
+      "alternatives": [
+        "A new framework of services - rejected: it adds a layer nobody has proved.",
+        "Keeping the monoliths - rejected: one gate cannot be read alone."
+      ],
+      "requirementIds": [
+        "R-SPLIT"
+      ]
+    },
+    {
+      "id": "ARCH-INLINE-1",
+      "decision": "Every exported class and function carries purpose, inputs, outputs and keywords above it and a mechanical docstring inside; the outline surfaces the purpose without the body.",
+      "rationale": "A reader navigates by stated purpose, and the outline gets cheaper without losing meaning.",
+      "alternatives": [
+        "Documentation only in a separate manual - rejected: it drifts from the code.",
+        "Returning whole bodies from the outline - rejected: it defeats the saving."
+      ],
+      "requirementIds": [
+        "R-INLINE"
+      ]
+    }
+  ],
+  "openQuestions": [],
+  "sizing": {
+    "class": "L2",
+    "reasons": [
+      "changes public contracts: authority, field mask, documentation write surface",
+      "crosses most kit components",
+      "changes who owns plan items, registered documents and the design map"
+    ]
+  },
+  "designRef": null,
+  "goalId": "goal-94e7e832-3063-4530-a2ec-3ab81027c7b1",
+  "goalHistory": [],
+  "trace": [
+    {
+      "requirementId": "R-AUTH",
+      "processId": "T-AUTHOR",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-AUTHORITY"
+      ],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxho9rbk-ixrhwf",
+          "role": "TESTER",
+          "at": "2026-12-10T14:48:50.689Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxho9k2w-9ppp4o",
+          "role": "BACKEND",
+          "at": "2026-12-10T14:57:02.091Z",
+          "evidence": [
+            {
+              "runId": "mxhqtd9a-k6nyr-1",
+              "build": {
+                "kind": "tree",
+                "hash": "dd9146b8766de6c2720588284fa867de0944925e25bbb065c1d72ec988220bec"
+              },
+              "finishedAt": "2026-12-10T15:59:52.909Z",
+              "exitCode": 0,
+              "caseId": "agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxhoum9l-1slmu1",
+          "role": "DOCS",
+          "at": "2026-12-10T15:24:40.120Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj1a1t3-lphzui",
+          "role": "BACKEND",
+          "at": "2026-12-11T13:40:34.799Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-WRITE",
+      "processId": "T-AUTHOR",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-WRITE"
+      ],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxho9rbk-ixrhwf",
+          "role": "TESTER",
+          "at": "2026-12-10T14:48:50.689Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxho9mf8-yjqi98",
+          "role": "BACKEND",
+          "at": "2026-12-10T15:04:41.178Z",
+          "evidence": [
+            {
+              "runId": "mxhqthtl-jg8ql-1",
+              "build": {
+                "kind": "tree",
+                "hash": "706debe566328a9e7e60144feba81cd57071a13f04f87232a2c04e0700077db1"
+              },
+              "finishedAt": "2026-12-10T15:59:58.849Z",
+              "exitCode": 0,
+              "caseId": "agent-patch-of-an-owner-field-is-refused-by-name-a-human-pat",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxhoum9l-1slmu1",
+          "role": "DOCS",
+          "at": "2026-12-10T15:24:40.120Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-CONTROL",
+      "processId": "T-AUTHOR",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-WRITE"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxj0ue9m-o8n0ff",
+          "role": "BACKEND",
+          "at": "2026-12-11T13:28:23.918Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-PLAN",
+      "processId": "T-CHANGE",
+      "componentId": "C-STATE",
+      "contractIds": [
+        "CT-PLAN"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxj27rya-hosg8e",
+          "role": "BACKEND",
+          "at": "2026-12-11T14:06:47.926Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj2xk0q-5wknwo",
+          "role": "BACKEND",
+          "at": "2026-12-11T14:26:50.652Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj3dv0u-m3tdsq",
+          "role": "BACKEND",
+          "at": "2026-12-11T14:39:31.645Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-INTAKE",
+      "processId": "T-CHANGE",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-INTAKE"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxj0uand-9gci4p",
+          "role": "BACKEND",
+          "at": "2026-12-11T13:28:19.234Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn2iqjb-z5675o",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:26:24.013Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-CHECK",
+      "processId": "T-CHANGE",
+      "componentId": "C-ANALYSIS",
+      "contractIds": [
+        "CT-REQUIREMENT"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": []
+    },
+    {
+      "requirementId": "R-DOC",
+      "processId": "T-DOCS",
+      "componentId": "C-DOCS",
+      "contractIds": [
+        "CT-DOC"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxj1lzpo-xxw5c1",
+          "role": "DOCS",
+          "at": "2026-12-11T13:49:51.543Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj2zz2n-9cn28l",
+          "role": "DOCS",
+          "at": "2026-12-11T14:28:43.526Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxmz82qc-nakm8u",
+          "role": "DOCS",
+          "at": "2026-12-14T07:54:07.770Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxmzcpso-llxz27",
+          "role": "BACKEND",
+          "at": "2026-12-14T07:57:44.385Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxmzkjvk-uig43x",
+          "role": "DOCS",
+          "at": "2026-12-14T08:03:49.826Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn170oi-i7l5oi",
+          "role": "TESTER",
+          "at": "2026-12-14T08:49:17.716Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn1clic-jgcinw",
+          "role": "DOCS",
+          "at": "2026-12-14T08:53:37.968Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn1e6gw-uhv1th",
+          "role": "TESTER",
+          "at": "2026-12-14T08:54:51.932Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-CLOSE",
+      "processId": "T-CLOSE",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-CLOSE"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxj1lv67-zz0yn6",
+          "role": "BACKEND",
+          "at": "2026-12-11T13:49:45.715Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn170oi-i7l5oi",
+          "role": "TESTER",
+          "at": "2026-12-14T08:49:17.716Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn19w7g-p414yw",
+          "role": "BACKEND",
+          "at": "2026-12-14T08:51:31.879Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn1e6gw-uhv1th",
+          "role": "TESTER",
+          "at": "2026-12-14T08:54:51.932Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn1jg7j-tfgnpj",
+          "role": "ARCHITECT",
+          "at": "2026-12-14T08:58:57.704Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn2iqjb-z5675o",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:26:24.013Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-HOST",
+      "processId": "T-CHANGE",
+      "componentId": "C-HOSTKIT",
+      "contractIds": [
+        "CT-HOST"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxizgaem-er0aul",
+          "role": "DEVOPS",
+          "at": "2026-12-11T12:49:26.117Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxizj31t-4y9o3y",
+          "role": "BACKEND",
+          "at": "2026-12-11T12:51:36.660Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxizm3j6-gow7hx",
+          "role": "TESTER",
+          "at": "2026-12-11T12:53:57.148Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxizu44x-5w79c2",
+          "role": "BACKEND",
+          "at": "2026-12-11T13:00:11.352Z",
+          "evidence": [
+            {
+              "runId": "mxj0cn98-lflwj-1",
+              "build": {
+                "kind": "tree",
+                "hash": "cc6e299a96d7927fae679ac7218b429e42e5e6f28e092e166c99bd78b33e75a5"
+              },
+              "finishedAt": "2026-12-11T13:14:34.847Z",
+              "exitCode": 0,
+              "caseId": "one-host-adapter-defines-the-four-decisions-and-twelve-plugi",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxj0c1z9-1y4tio",
+          "role": "TESTER",
+          "at": "2026-12-11T13:14:08.227Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj0e1o3-hq8ysz",
+          "role": "TESTER",
+          "at": "2026-12-11T13:15:41.173Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj0lss6-5j4w62",
+          "role": "TESTER",
+          "at": "2026-12-11T13:21:42.910Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-PACK",
+      "processId": "T-CHANGE",
+      "componentId": "C-SCRIPTS",
+      "contractIds": [
+        "CT-PACK"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxhpke49-wc0uhw",
+          "role": "TESTER",
+          "at": "2026-12-10T15:26:06.550Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj1ov4i-1q58ad",
+          "role": "DEVOPS",
+          "at": "2026-12-11T13:52:06.004Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj3nykd-d80y7x",
+          "role": "DEVOPS",
+          "at": "2026-12-11T14:47:22.835Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn19w7g-p414yw",
+          "role": "BACKEND",
+          "at": "2026-12-14T08:51:31.879Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn239h1-zp1waa",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:14:22.147Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-PROSE",
+      "processId": "T-CHANGE",
+      "componentId": "C-CASES",
+      "contractIds": [
+        "CT-PROSE"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxhpke49-wc0uhw",
+          "role": "TESTER",
+          "at": "2026-12-10T15:26:06.550Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-LANG",
+      "processId": "T-DOCS",
+      "componentId": "C-DOCS",
+      "contractIds": [
+        "CT-LANG"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxn0hxzx-hk0rdd",
+          "role": "BACKEND",
+          "at": "2026-12-14T08:29:48.018Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-LEAN",
+      "processId": "T-CHANGE",
+      "componentId": "C-SCRIPTS",
+      "contractIds": [
+        "CT-TEST"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxn1j5is-w3ndln",
+          "role": "BACKEND",
+          "at": "2026-12-14T08:58:43.830Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-SPLIT",
+      "processId": "T-CHANGE",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-STRUCT"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxixvfx9-ixgiuk",
+          "role": "ARCHITECT",
+          "at": "2026-12-11T12:05:13.925Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxiyjx0y-9tf86k",
+          "role": "BACKEND",
+          "at": "2026-12-11T12:24:15.824Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxiyvdp6-wsz141",
+          "role": "DOCS",
+          "at": "2026-12-11T12:33:10.935Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-INLINE",
+      "processId": "T-CHANGE",
+      "componentId": "C-SCRIPTS",
+      "contractIds": [
+        "CT-INLINE"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": []
+    },
+    {
+      "requirementId": "R-SEAT",
+      "processId": "T-CHANGE",
+      "componentId": "C-PRESETS",
+      "contractIds": [
+        "CT-HOST"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxhte78t-g2x3vg",
+          "role": "TESTER",
+          "at": "2026-12-10T17:12:04.766Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxhtn624-ra4euu",
+          "role": "BACKEND",
+          "at": "2026-12-10T17:19:02.992Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxhu2xoi-b5i7zh",
+          "role": "DOCS",
+          "at": "2026-12-10T17:31:18.676Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj0tt2g-5rcm62",
+          "role": "BACKEND",
+          "at": "2026-12-11T13:27:56.485Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxj2qh9s-viar3e",
+          "role": "BACKEND",
+          "at": "2026-12-11T14:21:21.125Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn170oi-i7l5oi",
+          "role": "TESTER",
+          "at": "2026-12-14T08:49:17.716Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn1e6gw-uhv1th",
+          "role": "TESTER",
+          "at": "2026-12-14T08:54:51.932Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-WAIT",
+      "processId": "T-CLOSE",
+      "componentId": "C-ORCH",
+      "contractIds": [
+        "CT-CLOSE"
+      ],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-mxn215sa-tm896c",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:12:44.014Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn239h1-zp1waa",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:14:22.147Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn250dp-99opxz",
+          "role": "TESTER",
+          "at": "2026-12-14T09:15:43.643Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn2iqjb-z5675o",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:26:24.013Z",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "pendingImpacts": [],
+  "fingerprint": "2812795b39f9c6c23d2b036433c55b5bdef588257d50debb0a4e0fad4151885e",
+  "history": [
+    {
+      "revision": 20,
+      "at": "2026-12-10T17:11:59.044Z",
+      "editedBy": "agent",
+      "action": "re-ready",
+      "status": "ready",
+      "summary": "the orchestrator resolved every pending impact and returned the record to ready; resolved 1 impact(s)"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-10T17:12:04.766Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhte78t-g2x3vg -> R-SEAT"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-10T17:19:02.992Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhtn624-ra4euu -> R-SEAT"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-10T17:31:18.676Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxhu2xoi-b5i7zh -> R-SEAT"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-11T12:05:13.925Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxixvfx9-ixgiuk -> R-SPLIT"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-11T12:15:31.627Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxixvfx9-ixgiuk -> R-SPLIT"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-11T12:24:15.824Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxiyjx0y-9tf86k -> R-SPLIT"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-11T12:25:53.198Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxixvfx9-ixgiuk -> R-SPLIT"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-11T12:33:10.935Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxiyvdp6-wsz141 -> R-SPLIT"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-11T12:49:26.117Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxizgaem-er0aul -> R-HOST"
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-11T12:51:36.660Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxizj31t-4y9o3y -> R-HOST"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-11T12:53:57.148Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxizm3j6-gow7hx -> R-HOST"
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-11T13:00:11.352Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxizu44x-5w79c2 -> R-HOST"
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-11T13:14:08.227Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0c1z9-1y4tio -> R-HOST"
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-11T13:15:14.646Z",
+      "editedBy": "agent",
+      "action": "evidence",
+      "status": "ready",
+      "summary": "evidence: one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0cn98-lflwj-1 -> R-HOST"
+    },
+    {
+      "revision": 35,
+      "at": "2026-12-11T13:15:41.173Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0e1o3-hq8ysz -> R-HOST"
+    },
+    {
+      "revision": 36,
+      "at": "2026-12-11T13:18:55.374Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0e1o3-hq8ysz -> R-HOST"
+    },
+    {
+      "revision": 37,
+      "at": "2026-12-11T13:21:42.910Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0lss6-5j4w62 -> R-HOST"
+    },
+    {
+      "revision": 38,
+      "at": "2026-12-11T13:27:56.485Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0tt2g-5rcm62 -> R-SEAT"
+    },
+    {
+      "revision": 39,
+      "at": "2026-12-11T13:28:19.234Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0uand-9gci4p -> R-INTAKE"
+    },
+    {
+      "revision": 40,
+      "at": "2026-12-11T13:28:23.918Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj0ue9m-o8n0ff -> R-CONTROL"
+    },
+    {
+      "revision": 41,
+      "at": "2026-12-11T13:40:34.799Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj1a1t3-lphzui -> R-AUTH"
+    },
+    {
+      "revision": 42,
+      "at": "2026-12-11T13:49:45.715Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj1lv67-zz0yn6 -> R-CLOSE"
+    },
+    {
+      "revision": 43,
+      "at": "2026-12-11T13:49:51.543Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj1lzpo-xxw5c1 -> R-DOC"
+    },
+    {
+      "revision": 44,
+      "at": "2026-12-11T13:52:06.004Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj1ov4i-1q58ad -> R-PACK"
+    },
+    {
+      "revision": 45,
+      "at": "2026-12-11T14:06:47.926Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj27rya-hosg8e -> R-PLAN"
+    },
+    {
+      "revision": 46,
+      "at": "2026-12-11T14:21:21.125Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj2qh9s-viar3e -> R-SEAT"
+    },
+    {
+      "revision": 47,
+      "at": "2026-12-11T14:26:50.652Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj2xk0q-5wknwo -> R-PLAN"
+    },
+    {
+      "revision": 48,
+      "at": "2026-12-11T14:28:43.526Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj2zz2n-9cn28l -> R-DOC"
+    },
+    {
+      "revision": 49,
+      "at": "2026-12-11T14:39:31.645Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj3dv0u-m3tdsq -> R-PLAN"
+    },
+    {
+      "revision": 50,
+      "at": "2026-12-11T14:47:22.835Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxj3nykd-d80y7x -> R-PACK"
+    },
+    {
+      "revision": 51,
+      "at": "2026-12-14T07:54:07.770Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxmz82qc-nakm8u -> R-DOC"
+    },
+    {
+      "revision": 52,
+      "at": "2026-12-14T07:57:44.385Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxmzcpso-llxz27 -> R-DOC"
+    },
+    {
+      "revision": 53,
+      "at": "2026-12-14T08:03:49.826Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxmzkjvk-uig43x -> R-DOC"
+    },
+    {
+      "revision": 54,
+      "at": "2026-12-14T08:29:48.018Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn0hxzx-hk0rdd -> R-LANG"
+    },
+    {
+      "revision": 55,
+      "at": "2026-12-14T08:49:17.716Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn170oi-i7l5oi -> R-CLOSE, R-SEAT, R-DOC"
+    },
+    {
+      "revision": 56,
+      "at": "2026-12-14T08:51:31.879Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn19w7g-p414yw -> R-PACK, R-CLOSE"
+    },
+    {
+      "revision": 57,
+      "at": "2026-12-14T08:53:37.968Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn1clic-jgcinw -> R-DOC"
+    },
+    {
+      "revision": 58,
+      "at": "2026-12-14T08:54:51.932Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn1e6gw-uhv1th -> R-SEAT, R-CLOSE, R-DOC"
+    },
+    {
+      "revision": 59,
+      "at": "2026-12-14T08:58:43.830Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn1j5is-w3ndln -> R-LEAN"
+    },
+    {
+      "revision": 60,
+      "at": "2026-12-14T08:58:57.704Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn1jg7j-tfgnpj -> R-CLOSE"
+    },
+    {
+      "revision": 61,
+      "at": "2026-12-14T09:03:25.376Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-WAIT added; impacts: 1"
+    },
+    {
+      "revision": 62,
+      "at": "2026-12-14T09:07:49.556Z",
+      "editedBy": "human",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "requirements: R-WAIT changed"
+    },
+    {
+      "revision": 63,
+      "at": "2026-12-14T09:10:15.721Z",
+      "editedBy": "agent",
+      "action": "re-ready",
+      "status": "ready",
+      "summary": "the orchestrator resolved every pending impact and returned the record to ready; resolved 1 impact(s)"
+    },
+    {
+      "revision": 64,
+      "at": "2026-12-14T09:11:59.300Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "draft",
+      "summary": "impacts: 1"
+    },
+    {
+      "revision": 65,
+      "at": "2026-12-14T09:12:16.411Z",
+      "editedBy": "agent",
+      "action": "re-ready",
+      "status": "ready",
+      "summary": "the orchestrator resolved every pending impact and returned the record to ready; resolved 1 impact(s)"
+    },
+    {
+      "revision": 66,
+      "at": "2026-12-14T09:12:44.014Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn215sa-tm896c -> R-WAIT"
+    },
+    {
+      "revision": 67,
+      "at": "2026-12-14T09:14:22.147Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn239h1-zp1waa -> R-PACK, R-WAIT"
+    },
+    {
+      "revision": 68,
+      "at": "2026-12-14T09:15:43.643Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn250dp-99opxz -> R-WAIT"
+    },
+    {
+      "revision": 69,
+      "at": "2026-12-14T09:26:24.013Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxn2iqjb-z5675o -> R-INTAKE, R-CLOSE, R-WAIT"
+    }
+  ]
+}

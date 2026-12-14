@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b",
+  "title": "Agent submission mints a proposal and a draft, not an owner basis",
+  "requirement": "R-AUTH / REQ-001: a requirement's basis is the owner's own words, verified by recomputing a hash over the stored quote; only a human-origin submission mints it, and an agent submission becomes a proposal awaiting the owner's approval (acceptance AC-1..AC-3).",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w1/authority-basis.mjs",
+  "runCommand": "node tests/w1/authority-basis.mjs",
+  "human": {
+    "what": "Кейс приёмки основы требования: кто создаёт основание и как проверяется цитата.",
+    "why": "Агент не должен выдать себя за владельца, а подделанная на байт цитата не должна записаться.",
+    "status": "на проверке",
+    "fromYou": "W1-T5, R-AUTH (REQ-001)."
+  },
+  "steps": [],
+  "expected": "An agent submission (by 'agent') stores source.kind 'proposal' and draft true and never reads as an approval; a human submission (by 'human') stores kind 'owner' with quoteHash = sha256(quote) and reads approved, while a quote changed by one byte reads unapproved; a submission whose quoteHash does not describe its quote is refused and the record file bytes stay unchanged.",
+  "tags": [
+    "w1",
+    "authority",
+    "r-auth",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "726e323fbd83eb8fd65e0ac15be30628818db74f76a102030bfec6627ef4defd"
+    }
+  ],
+  "linkedTaskId": "task-mxho9k2w-9ppp4o",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "REQ-001",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+  "purpose": "acceptance",
+  "testHash": "424b9e392e76654c1445e852b61b3df3f3aa99c651eb5fc9f05d97f53c8faf76",
+  "failsWhen": "An agent submission is accepted as an owner basis (or a human owner basis is refused, a quote changed by one byte still reads approved, or a tampered quote is written), so a requirement's authority can be claimed by an agent or forged.",
+  "trigger": "analysis_upsert / createService().upsert with by 'agent' or 'human' and source {kind:'owner', by:'owner', quote, quoteHash: sha256(quote), capturedAt}, then read/authorityOf; then a second write with the quote changed one byte and the old quoteHash.",
+  "oracle": "R-AUTH (REQ-001) acceptance AC-1..AC-3 in docs/analysis/harness-workflow.json; the owner-basis shape and quoteHash = sha256(quote bytes) are named by PLAN.md D15 / ARCH-AUTH-2.",
+  "realism": "The panel's human submission and the W0-T6 bootstrap where an agent creates draft requirements: both reach the product through analysis_upsert -> createService().upsert, the same path the driver uses.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-10T14:53:40.000Z",
+  "checks": [
+    {
+      "name": "no failed probe",
+      "metric": "failedProbes",
+      "op": "<=",
+      "threshold": 0
+    },
+    {
+      "name": "all three probes ran",
+      "metric": "probes",
+      "op": ">=",
+      "threshold": 3
+    }
+  ],
+  "negativeControl": "break-authority",
+  "revision": 6,
+  "createdAt": "2026-12-10T14:53:49.644Z",
+  "updatedAt": "2026-12-11T09:21:51.232Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-10T14:55:46.519Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"break-authority\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-10T15:15:13.796Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-10T15:59:52.929Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-11T08:57:31.949Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-11T09:21:51.232Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {},
+  "runs": [
+    {
+      "runId": "mxhoixfc-3xthy-1",
+      "at": "2026-12-10T14:55:46.514Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxho9k2w-9ppp4o"
+      },
+      "control": "break-authority",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 297,
+      "commandSha256": "4941e3dcf0e76bc5efc2585064ae2a8c206dfa8b6154bd0ae752de6c595e19e1",
+      "testHash": "424b9e392e76654c1445e852b61b3df3f3aa99c651eb5fc9f05d97f53c8faf76",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "32c29b01458e2baa37a52956dbdda4deb900d2192cbed1a498b0c617676ccc9a"
+        }
+      ],
+      "cwd": "/tmp/w1-t5-ver-pfrm2R/tree",
+      "cwdRelative": "../../../tmp/w1-t5-ver-pfrm2R/tree",
+      "head": "84aa64a549bb0f8b11ee613634d7531da8606e56",
+      "dirty": true,
+      "stdout": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhoixfc-3xthy-1/stdout.log",
+      "stderr": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhoixfc-3xthy-1/stderr.log",
+      "summary": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhoixfc-3xthy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 3,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not <= 0"
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhp7y8d-yttt7-1",
+      "at": "2026-12-10T15:15:13.790Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxho9k2w-9ppp4o"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 163,
+      "commandSha256": "4941e3dcf0e76bc5efc2585064ae2a8c206dfa8b6154bd0ae752de6c595e19e1",
+      "testHash": "424b9e392e76654c1445e852b61b3df3f3aa99c651eb5fc9f05d97f53c8faf76",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "45e27c500599b8842c1471addc9fb07fadd81026a563c0baf1b2a7bedbbaf24e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhp7y8d-yttt7-1/stdout.log",
+      "stderr": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhp7y8d-yttt7-1/stderr.log",
+      "summary": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhp7y8d-yttt7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxhqtd9a-k6nyr-1",
+      "at": "2026-12-10T15:59:52.909Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxho9k2w-9ppp4o"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 346,
+      "commandSha256": "4941e3dcf0e76bc5efc2585064ae2a8c206dfa8b6154bd0ae752de6c595e19e1",
+      "testHash": "424b9e392e76654c1445e852b61b3df3f3aa99c651eb5fc9f05d97f53c8faf76",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "49fed94274bd7e6826c3414bfb102e6005d136ad7aaa6d21b539a856ab86b3d7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhqtd9a-k6nyr-1/stdout.log",
+      "stderr": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhqtd9a-k6nyr-1/stderr.log",
+      "summary": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxhqtd9a-k6nyr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxir62wz-jec39-1",
+      "at": "2026-12-11T08:57:31.937Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxho9k2w-9ppp4o"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 140,
+      "commandSha256": "4941e3dcf0e76bc5efc2585064ae2a8c206dfa8b6154bd0ae752de6c595e19e1",
+      "testHash": "424b9e392e76654c1445e852b61b3df3f3aa99c651eb5fc9f05d97f53c8faf76",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "8448114188647bf646501b1e0a20127cbe21c3f0d3569eb329c5828fa0637959"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxir62wz-jec39-1/stdout.log",
+      "stderr": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxir62wz-jec39-1/stderr.log",
+      "summary": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxir62wz-jec39-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxis1cw9-b01gh-1",
+      "at": "2026-12-11T09:21:51.217Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+        "taskId": "task-mxho9k2w-9ppp4o"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 149,
+      "commandSha256": "4941e3dcf0e76bc5efc2585064ae2a8c206dfa8b6154bd0ae752de6c595e19e1",
+      "testHash": "424b9e392e76654c1445e852b61b3df3f3aa99c651eb5fc9f05d97f53c8faf76",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "726e323fbd83eb8fd65e0ac15be30628818db74f76a102030bfec6627ef4defd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxis1cw9-b01gh-1/stdout.log",
+      "stderr": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxis1cw9-b01gh-1/stderr.log",
+      "summary": "docs/cases/runs/agent-submission-mints-a-proposal-and-a-draft-not-an-owner-b/mxis1cw9-b01gh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-10T14:55:46.519Z",
+    "runId": "mxhoixfc-3xthy-1",
+    "exitCode": 1,
+    "control": "break-authority",
+    "command": "node tests/w1/authority-basis.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/w1-t5-ver-pfrm2R/tree",
+    "head": "84aa64a549bb0f8b11ee613634d7531da8606e56",
+    "dirty": true,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxho9k2w-9ppp4o"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-11T09:21:51.232Z",
+    "command": "node tests/w1/authority-basis.mjs",
+    "exitCode": 0,
+    "runId": "mxis1cw9-b01gh-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "taskId": "task-mxho9k2w-9ppp4o"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  }
+}
