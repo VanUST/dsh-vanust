@@ -2,12 +2,11 @@
 
 GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`.
 
-## active (2)
+## open (1)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-433 | Git: commit and push all workspace changes (plan complete + fixes batch) | — | — | yes |
-| TASK-434 | Windows compatibility analysis: what breaks on Windows and minimal fixes | — | — | yes |
+| TASK-436 | Git: commit leftover state ledger changes + push | — | — | yes |
 
 ## done (160)
 
@@ -174,7 +173,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-234 | UX-5: load measurements (one read per record, documents on open, scale check) | R-UX | — | no |
 | TASK-250 | PLAN.md W2-T5: refusal prose claim corrected | — | — | yes |
 
-## cancelled (272)
+## cancelled (275)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -450,3 +449,6 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-430 | Final astra verdict: record architectVerdict with real fingerprints → plan completion | R-CLOSE | — | yes |
 | TASK-431 | DOCS: archive PLAN.md and UX-PLAN.md after plan completion, update registry and links | R-DOCTRUTH | — | yes |
 | TASK-432 | Astra post-archive verdict: re-record architectVerdict with new fingerprints | R-CLOSE | — | yes |
+| TASK-433 | Git: commit and push all workspace changes (plan complete + fixes batch) | — | — | yes |
+| TASK-434 | Windows compatibility analysis: what breaks on Windows and minimal fixes | — | — | yes |
+| TASK-435 | Git: push branch harness-workflow-baseline to origin (set upstream) | — | — | yes |
