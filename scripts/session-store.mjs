@@ -27,7 +27,7 @@
  *                        `ensure` quarantines what the OS refuses and exits 0 so the boot
  *                        continues; `doctor` moves nothing and exits 1 when it finds a
  *                        refused file, so it can be a check.
- *   --home <path>        harness home. Default $DSH_HOME, else ~/.npm/dsh.
+ *   --home <path>        harness home. Default $DSH_HOME, else ~/.dsh (legacy ~/.npm/dsh fallback).
  *   --quarantine <path>  where moved session directories land. Default
  *                        $DSH_HOME/sessions-quarantine.
  *   --retries <n>        read attempts per file before it counts as refused. Default 3.
@@ -68,6 +68,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, s
 import { open } from 'node:fs/promises'
 import { homedir, hostname } from 'node:os'
 import { join, resolve } from 'node:path'
+import { resolveHome } from './session/session-log.mjs'
 
 const SESSION_FILE = /^session\.v\d+\.jsonl(?:\.zstd)?$/
 // The errnos an interceptor or a filesystem can return for a file that is otherwise
@@ -80,7 +81,7 @@ const USAGE = `usage: node scripts/session-store.mjs <ensure|doctor> [options]
   ensure                  quarantine session logs the OS refuses to read, then exit 0
   doctor                  report what ensure would do; moves nothing
 
-  --home <path>           harness home (default $DSH_HOME, else ~/.npm/dsh)
+  --home <path>           harness home (default $DSH_HOME, else ~/.dsh, legacy ~/.npm/dsh fallback)
   --quarantine <path>     where moved session dirs land (default $HOME/sessions-quarantine)
   --retries <n>           attempts per file before it counts as refused (default 3)
   --delay <ms>            wait between attempts (default 300)
@@ -279,7 +280,7 @@ async function run(argv) {
   if (command !== 'ensure' && command !== 'doctor') throw new UsageError(`unknown command ${JSON.stringify(command)}; expected ensure or doctor`)
 
   const apply = command === 'ensure'
-  const home = resolve(take(argv, '--home') ?? process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh'))
+  const home = resolve(take(argv, '--home') ?? resolveHome())
   const quarantineRoot = resolve(take(argv, '--quarantine') ?? join(home, 'sessions-quarantine'))
   const retries = number(take(argv, '--retries'), '--retries', 3)
   const delay = number(take(argv, '--delay'), '--delay', 300)

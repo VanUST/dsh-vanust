@@ -10,7 +10,7 @@
  *
  * INPUTS
  *   --kit <dir>       kit root (default: the parent of this script's directory)
- *   --home <dir>      DSH_HOME (default: env DSH_HOME, else <userhome>/.npm/dsh)
+ *   --home <dir>      DSH_HOME (default: env DSH_HOME, else ~/.dsh, legacy ~/.npm/dsh only when ~/.dsh has no profiles)
  *   --profile <name>  profile to converge (default: "web")
  *   --profile-hash    print the profile fingerprint the launcher exports as
  *                     DSH_LOADED_PROFILE_HASH and exit; --json adds the installed
@@ -88,8 +88,8 @@ import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { request as httpRequest } from 'node:http'
-import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
+import { resolveHome } from './session/session-log.mjs'
 import { fileURLToPath } from 'node:url'
 import { JSON_MODE } from './lib/kit-update/core.mjs'
 import { main } from './lib/kit-update/main.mjs'
@@ -118,7 +118,7 @@ const USAGE = `kit-update — converge an installed machine onto this kit
   --fetch       ask git for new commits before deciding what drifted
   --json        emit one JSON object on stdout (logs still go to stderr)
   --kit <dir>   kit checkout (default: the parent of this script's directory)
-  --home <dir>  harness home (default: $DSH_HOME, else <userhome>/.npm/dsh)
+  --home <dir>  harness home (default: $DSH_HOME, else ~/.dsh, legacy ~/.npm/dsh only when ~/.dsh has no profiles)
   --profile     profile to converge (default: web)
   --profile-hash
                 print the profile fingerprint the launcher exports as
@@ -158,7 +158,7 @@ use start.sh / start.ps1, which converge and boot in one step.
 function parseArgs(argv) {
   const opts = {
     kit: KIT_DEFAULT,
-    home: process.env.DSH_HOME || join(homedir(), '.npm', 'dsh'),
+    home: resolveHome(),
     profile: 'web',
     mode: 'check',
     fetch: false,

@@ -334,8 +334,9 @@ the internet and the harness keeps listening on loopback. The harness must know 
 gets `401 unauthorized`): the address goes in the profile layer as the `trustedHosts` of the
 `connection` row, because a restart from the panel passes no `--trusted-host` flag and the address
 would be missing exactly when the remote page loads. **Edit the profile of the home the server
-actually reads.** One rule, one home: `$env:DSH_HOME`, else `~/.dsh` when it exists (the harness
-default), else the legacy `~/.npm/dsh` — `install.ps1`, `start.ps1` and the launcher wrapper
+actually reads.** One rule, one home: `$env:DSH_HOME` overrides; otherwise `~/.dsh` is the
+canonical home (the harness default). The legacy alias `~/.npm/dsh` is a fallback only when
+`~/.dsh` has no `profiles/` — `install.ps1`, `start.ps1` and the launcher wrapper
 (`scripts/dsh-wrapper.ps1`) resolve it exactly this way, so the profile they converge is the profile
 the server reads, and a home equal to the user profile is refused. A second home's profile changes
 nothing and looks exactly like a rule that did not apply; `sessions/` under the home is the tell: the

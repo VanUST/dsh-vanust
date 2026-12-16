@@ -6,10 +6,9 @@
 #   a harness pin changed in the kit otherwise waits for someone to remember a
 #   manual step.
 # INPUTS
-#   $env:DSH_HOME  harness home (default %USERPROFILE%\.npm\dsh). A `dsh web` started
-#                  without this variable uses %USERPROFILE%\.dsh instead; point this at
-#                  that home when the server already runs there, or the boot finds another
-#                  profile and another session store (see docs\GUIDE.md section 5.5).
+#   $env:DSH_HOME  harness home (default %USERPROFILE%\.dsh; legacy %USERPROFILE%\.npm\dsh
+#                  is used only when ~/.dsh has no profiles directory and the legacy home
+#                  does).
 #   $env:PORT      listen port (default 3080)
 #   $env:SESSION_STORE  set to 0 to boot without the session-store guard
 #   -NoUpdate      boot without checking the kit
@@ -48,14 +47,20 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# ONE HOME, ALWAYS THE SAME PATH: $env:DSH_HOME as the explicit override, otherwise
-# ~/.dsh. There is no existence test and no legacy fallback: a missing home is recreated
-# at this path, never silently replaced by another directory.
+# ONE HOME: $env:DSH_HOME as the explicit override, otherwise ~/.dsh; the legacy ~/.npm/dsh
+# is an alias only when ~/.dsh has no profiles directory and the legacy home does. A missing
+# home is recreated at the chosen path, never silently replaced by another directory.
+$kit = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $env:DSH_HOME) {
-  $env:DSH_HOME = Join-Path $env:USERPROFILE '.dsh'
+  $aliasScript = Join-Path $kit 'scripts\home-alias.mjs'
+  if (Test-Path $aliasScript) {
+    try { & node $aliasScript --apply | Out-Null } catch { }
+  }
+  $canonical = Join-Path $env:USERPROFILE '.dsh'
+  $legacy = Join-Path $env:USERPROFILE '.npm\dsh'
+  $env:DSH_HOME = if (-not (Test-Path (Join-Path $canonical 'profiles')) -and (Test-Path (Join-Path $legacy 'profiles'))) { $legacy } else { $canonical }
 }
 $port = if ($env:PORT) { $env:PORT } else { '3080' }
-$kit = Split-Path -Parent $MyInvocation.MyCommand.Path
 $updater = Join-Path $kit 'scripts\kit-update.mjs'
 $profile = Join-Path $env:DSH_HOME 'profiles\web\cordis.patch.yml'
 

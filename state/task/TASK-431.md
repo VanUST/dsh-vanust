@@ -3,9 +3,9 @@ id: TASK-431
 kind: task
 title: "DOCS: archive PLAN.md and UX-PLAN.md after plan completion, update registry and links"
 status: cancelled
-revision: 5
+revision: 6
 createdAt: 2026-12-16T12:00:52.523Z
-updatedAt: 2026-12-16T12:04:18.010Z
+updatedAt: 2026-12-16T12:10:46.676Z
 acceptance:
   - text: "Owner instruction 2026-12-16: 'после исполнения плана - утилизировать план и ux план (ну или в архив передать)'. The plan is complete (record rev 327, completion ok). Move PLAN.md and UX-PLAN.md into an archive location under docs/ (e.g. docs/archive/PLAN.md and docs/archive/UX-PLAN.md); update docs/INDEX.md rows to the archived paths (or mark them archived per the registry format if it supports it — keep the registry valid) and fix every link in docs/ that points to PLAN.md / UX-PLAN.md so no dead links remain (grep the repository; note docs/ARCHITECTURE.md must stay ≤24576 bytes)"
     done: false
@@ -20,17 +20,10 @@ nonScope: ["no edits to docs/analysis/harness-workflow.json or product code", "n
 owner:
   kind: agent
   label: DOCS
-  sessionId: 0b6cd3d0-34f1-4e4e-a4ca-836f4e1551d1
 preset: docs
 reqIds: [R-DOCTRUTH]
 role: DOCS
 scope: [PLAN.md, UX-PLAN.md, docs/INDEX.md, docs/archive/, "docs/ references to the two plans"]
-sessions:
-  - sessionId: 0b6cd3d0-34f1-4e4e-a4ca-836f4e1551d1
-    label: DOCS
-    role: DOCS
-    status: sleeping
-    createdAt: 2026-12-14T08:53:39.041Z
 ---
 
 Archive PLAN.md and UX-PLAN.md after plan completion: move both under docs/archive/, update docs/INDEX.md and links, regenerate the docs registry projection, verify checks. Short report.

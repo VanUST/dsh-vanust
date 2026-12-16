@@ -72,7 +72,7 @@
  * PROOF: none
  */
 
-import { appendFileSync } from 'node:fs'
+import { appendFileSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -80,6 +80,14 @@ import { normalizeConfig, resolveRtk } from './lib/config.mjs'
 import { classifyCommand, filterOutput } from './lib/filter.mjs'
 export { DEFAULT_RTK_BIN, FILTER_NAMES, resolveRtk } from './lib/config.mjs'
 export { classifyCommand, filterOutput } from './lib/filter.mjs'
+
+/** The harness home for the debug log: DSH_HOME, else ~/.dsh, legacy ~/.npm/dsh only when ~/.dsh has no profiles. */
+export function resolveDebugHome(env = process.env, home = homedir(), exists = existsSync) {
+  if (typeof env.DSH_HOME === 'string' && env.DSH_HOME !== '') return env.DSH_HOME
+  const canonical = join(home, '.dsh')
+  const legacy = join(home, '.npm', 'dsh')
+  return !exists(join(canonical, 'profiles')) && exists(join(legacy, 'profiles')) ? legacy : canonical
+}
 
 // The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
 // a checkout resolves the sibling directory. createRequire returns the ESM namespace
@@ -251,10 +259,7 @@ export function apply(ctx, config = {}) {
     if (!policy.debug) return
     try {
       // The documented default, and nothing clever: $DSH_HOME/rtk-debug.log.
-      const home = typeof process.env.DSH_HOME === 'string' && process.env.DSH_HOME !== ''
-        ? process.env.DSH_HOME
-        : join(homedir(), '.npm', 'dsh')
-      const path = policy.debugPath !== '' ? policy.debugPath : join(home, 'rtk-debug.log')
+      const path = policy.debugPath !== '' ? policy.debugPath : join(resolveDebugHome(), 'rtk-debug.log')
       appendFileSync(path, `${JSON.stringify({ at: new Date().toISOString(), pid: process.pid, ...payload })}\n`)
     } catch {
       // A diagnostic that breaks the seam would be worse than no diagnostic.

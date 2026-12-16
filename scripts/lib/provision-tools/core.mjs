@@ -13,9 +13,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
+import { resolveHome } from '../../session/session-log.mjs'
 
 export const LOCAL_BIN = join(homedir(), '.local', 'bin')
-export const DSH_HOME = resolve(process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh'))
+export const DSH_HOME = resolve(resolveHome())
 /** The skill repo commit the DSH skill is installed from; a pin, so the files do not drift. */
 export const IMPECCABLE_SKILL_COMMIT = 'd41d9860b0094dcb68030657da63461212835aaa'
 /** sha256 of @impeccable/cli-linux-x64@0.1.25 `bin/impeccable` (engine-checksums.txt). */

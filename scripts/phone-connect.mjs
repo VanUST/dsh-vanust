@@ -28,7 +28,7 @@
  *   --remote <authority>       open the panel through another address (a Tailscale name): the token
  *   URL is rewritten to `https://<authority>/` for this device
  *   $ANDROID_HOME    Android SDK root: `platform-tools/adb` is taken from it first, else `adb` on PATH
- *   $DSH_HOME        harness home (default ~/.npm/dsh): `start.ps1` leaves the URL it printed at boot
+ *   $DSH_HOME        harness home (default ~/.dsh, legacy ~/.npm/dsh fallback): `start.ps1` leaves the URL it printed at boot
  *   in `web-url.txt` there, which is the current process's token and nothing older
  *   (the browser history is the fallback when that file is missing or stale)
  * OUTPUTS

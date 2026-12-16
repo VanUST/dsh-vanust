@@ -6,7 +6,7 @@
  *   the tool count, the bytes of the tool schemas in the request header, the bytes of the
  *   system prompt and the bytes of the reminders (the harness-injected user messages).
  * INPUTS
- *   --sessions <dir>    session store root (default $DSH_HOME/sessions or ~/.npm/dsh/sessions)
+ *   --sessions <dir>    session store root (default $DSH_HOME/sessions, else ~/.dsh/sessions with legacy fallback)
  *   --profile <file>    profile patch that holds the budgets (default profile/cordis.patch.yml)
  *   --budgets <file>    JSON file {preset: budget} replacing the profile's table (tests, control)
  *   --budget-tools <p>=<n>  override one preset's `tools` allowance (negative control)
@@ -45,7 +45,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zstdDecompressSync } from 'node:zlib'
-import { decodeSession } from './session/session-log.mjs'
+import { decodeSession, resolveHome } from './session/session-log.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const KIT_PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'critic', 'docs']
@@ -63,12 +63,12 @@ const sessionsRoot = value('--sessions') !== ''
   ? resolve(value('--sessions'))
   : (process.env.DSH_HOME !== undefined && existsSync(join(process.env.DSH_HOME, 'sessions'))
       ? join(process.env.DSH_HOME, 'sessions')
-      : join(homedir(), '.npm', 'dsh', 'sessions'))
+      : join(resolveHome(), 'sessions'))
 const profilePath = value('--profile') !== '' ? resolve(value('--profile')) : join(KIT, 'profile', 'cordis.patch.yml')
 const budgetsFile = value('--budgets')
 const onlyPresets = value('--presets') !== '' ? new Set(value('--presets').split(',').map((name) => name.trim())) : null
 const sessionPrefix = value('--session')
-const homeDir = process.env.DSH_HOME !== undefined ? process.env.DSH_HOME : join(homedir(), '.npm', 'dsh')
+const homeDir = resolveHome()
 const stateFile = value('--kit-state') !== '' ? resolve(value('--kit-state')) : join(homeDir, '.dsh-kit-state.json')
 const appliedBuild = (() => {
   try {

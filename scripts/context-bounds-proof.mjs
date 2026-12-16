@@ -38,7 +38,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { apply as applyProjection, BANNER_PREFIX, parseBanner } from '../plugins/run-code-projection/run-code-projection.mjs'
 import { apply as applyTaskboard } from '../plugins/taskboard/taskboard.mjs'
-import { decodeSession } from './session/session-log.mjs'
+import { decodeSession, resolveHome } from './session/session-log.mjs'
 
 /**
  * C4: THE FRESH REQUEST HEADER, NOT THE LENGTH OF THE ALLOW ROW. The old check counted the row's
@@ -49,7 +49,7 @@ import { decodeSession } from './session/session-log.mjs'
  * @returns {string[]|null} the header's tool names, or null when no orchestrator session exists.
  */
 function latestOrchestratorHeaderTools() {
-  const home = process.env.DSH_HOME !== undefined ? process.env.DSH_HOME : join(homedir(), '.npm', 'dsh')
+  const home = resolveHome()
   let applied = null
   try {
     const state = JSON.parse(readFileSync(join(home, '.dsh-kit-state.json'), 'utf8'))
@@ -59,9 +59,7 @@ function latestOrchestratorHeaderTools() {
   } catch {
     applied = null
   }
-  const root = process.env.DSH_HOME !== undefined && existsSync(join(home, 'sessions'))
-    ? join(home, 'sessions')
-    : join(homedir(), '.npm', 'dsh', 'sessions')
+  const root = existsSync(join(home, 'sessions')) ? join(home, 'sessions') : join(resolveHome(), 'sessions')
   if (!existsSync(root)) return { tools: null, session: null, createdAt: null, skipped: [], applied }
   const files = []
   const walk = (dir) => {

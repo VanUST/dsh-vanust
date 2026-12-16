@@ -31,15 +31,16 @@
 $ErrorActionPreference = 'Stop'
 
 $Kit = if ($env:DSH_KIT_DIR) { $env:DSH_KIT_DIR } else { '@KIT_DIR@' }
-# ONE HOME, ALWAYS THE SAME PATH. The kit names it, the harness defaults to it, and no
-# branch here may choose another one because the directory is missing: after the second
-# loss (2026-12-06 19:19:58) a missing home must be restored at this path, never replaced
-# by a fresh one elsewhere. $env:DSH_HOME stays as the explicit override for an isolated
-# run (the tests use it); it is not a fallback and is never selected by existence.
+# ONE HOME: $env:DSH_HOME as the explicit override, otherwise ~/.dsh; the legacy ~/.npm/dsh
+# is an alias only when ~/.dsh has no profiles directory and the legacy home does (so an
+# installed machine keeps booting). A missing home is recreated at the chosen path, never
+# silently replaced by an unrelated directory.
 $dshHome = if ($env:DSH_HOME) {
   $env:DSH_HOME
 } else {
-  Join-Path $env:USERPROFILE '.dsh'
+  $canonical = Join-Path $env:USERPROFILE '.dsh'
+  $legacy = Join-Path $env:USERPROFILE '.npm\dsh'
+  if (-not (Test-Path (Join-Path $canonical 'profiles')) -and (Test-Path (Join-Path $legacy 'profiles'))) { $legacy } else { $canonical }
 }
 if ($dshHome.TrimEnd('\') -eq $env:USERPROFILE.TrimEnd('\')) {
   [Console]::Error.WriteLine("dsh: DSH_HOME is the user profile ($dshHome); set it to the harness home, e.g. $env:USERPROFILE\.dsh")

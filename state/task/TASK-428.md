@@ -3,9 +3,9 @@ id: TASK-428
 kind: task
 title: "Fix: publish completionContext on ccProjectState service (registry_invalid root cause)"
 status: cancelled
-revision: 5
+revision: 6
 createdAt: 2026-12-16T11:53:44.784Z
-updatedAt: 2026-12-16T11:55:37.576Z
+updatedAt: 2026-12-16T12:10:46.103Z
 acceptance:
   - text: "Root cause found: plugins/project-state/index.mjs publishes the ccProjectState service wrapper (lines 142-168) without completionContext, while core.mjs line 294 attaches service.completionContext = completionContext. The analysis plugin asks ctx.get('ccProjectState')?.completionContext?.(cwd, now) (analysis-apply-wiring.mjs:19) and silently falls back to 'project-state core is not mounted'. Fix: expose completionContext on the published wrapper — e.g. completionContext: (cwd, now) => open(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()).completionContext(cwd, now) (match how open stores per-cwd core; pass cwd and now through). Also make analysis-completion-context.mjs report the real reason when the service or its completionContext is missing (name what is absent) instead of the misleading generic text — keep fail-closed behaviour"
     done: false
@@ -20,17 +20,10 @@ nonScope: ["no other plugins, no docs, no server restarts, no commit"]
 owner:
   kind: agent
   label: BACKEND
-  sessionId: 5be9b2c8-b66d-465b-a8f4-3a708ce240c2
 preset: backend
 reqIds: [R-CLOSE]
 role: BACKEND
 scope: [plugins/project-state/, plugins/analysis/lib/analysis-completion-context.mjs]
-sessions:
-  - sessionId: 5be9b2c8-b66d-465b-a8f4-3a708ce240c2
-    label: BACKEND
-    role: BACKEND
-    status: sleeping
-    createdAt: 2026-12-16T11:03:39.507Z
 ---
 
 Fix the published ccProjectState service missing completionContext (root cause of registry_invalid in analysis completion), improve the fail-closed message, add tests, bump project-state to 0.1.76 and repack; do not apply/restart. Short report.

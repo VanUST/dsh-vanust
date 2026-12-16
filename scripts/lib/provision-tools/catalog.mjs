@@ -87,7 +87,7 @@ export const TOOLS = [
       return launcher && engine && skill
     },
     manual: `npm install -g impeccable@${PINS.impeccable} && npm i --prefix /tmp/imp @impeccable/cli-linux-x64@${PINS.impeccableEngine} && mkdir -p ~/.impeccable/bin && cp /tmp/imp/node_modules/@impeccable/cli-linux-x64/bin/impeccable ~/.impeccable/bin/ && chmod +x ~/.impeccable/bin/impeccable`,
-    manualWindows: 'impeccable install --providers=dsh (needs https://impeccable.style) then place the skill in %USERPROFILE%/.npm/dsh/skills/impeccable',
+    manualWindows: 'impeccable install --providers=dsh (needs https://impeccable.style) then place the skill in %USERPROFILE%/.dsh/skills/impeccable',
   },
   {
     id: 'marp',

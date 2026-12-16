@@ -29,8 +29,8 @@
  *   half of it.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { resolveHome } from './session/session-log.mjs'
 
 const MARKER = 'dsh-kit-phone-pwa'
 const WORKER = `/* ${MARKER}: a pass-through worker. It exists to make the panel installable, so it
@@ -51,7 +51,7 @@ const action = argv.includes('--apply') ? 'apply' : argv.includes('--remove') ? 
 
 /** The frontend dist: an explicit path, then the global package, then the profile copy. */
 function distDir() {
-  const home = process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh')
+  const home = resolveHome()
   const candidates = [
     process.env.DSH_FRONTEND_DIST,
     process.env.APPDATA && join(process.env.APPDATA, 'npm', 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-web-frontend', 'dist'),

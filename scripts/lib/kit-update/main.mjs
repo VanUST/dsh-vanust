@@ -16,6 +16,7 @@ import { convergeTailnetRow, keepModelConfigRow } from './tailnet.mjs'
 import { computeDrift, externalName, externalPluginSpecs, installPlugins, installedPluginNames, reconcileBundles } from './plugins.mjs'
 import { convergeHarness, installedHarnessVersion, profileServer, serverView, verifyInstalledBytes } from './harness.mjs'
 import { buildState, createBackup, inspectCompactionFlash, inspectHindsightTools, inspectIdentityGuard, inspectWebToken, restoreBackup, statePath } from './state.mjs'
+import { ensureHomeAlias, homeAliasState } from '../../home-alias.mjs'
 
 export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness }) {
   const opts = parseArgs(argv)
@@ -81,6 +82,16 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
     if (JSON_MODE) emit({ ok: false, error: message })
     else process.stderr.write(`error: ${message}\n`)
     return 1
+  }
+
+  // HOME COMPATIBILITY: an old install keeps profiles/sessions/workspaces in the legacy
+  // ~/.npm/dsh while the harness defaults to ~/.dsh. Link ~/.dsh when that is safe so a bare
+  // `dsh web` shows the old projects; --check reports would-create, --apply creates it.
+  const alias = opts.mode === 'apply' ? ensureHomeAlias() : homeAliasState()
+  if (alias.state === 'created' || alias.state === 'would-create' || alias.state === 'present') {
+    log('home.alias', { state: alias.state, path: alias.canonical, target: alias.legacy })
+  } else if (alias.state === 'blocked' || alias.state === 'failed') {
+    warn(alias.reason ?? 'home alias could not be created')
   }
 
   // The live-server watchdog runs on every invocation. `--check` reports it, `--apply`

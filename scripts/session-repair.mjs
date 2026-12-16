@@ -16,7 +16,7 @@
  *   <command>              scan (default) | repair
  *   `scan` reports and exits 1 when a log needs repair, so it can be a
  *   check; `repair` needs --apply to write anything.
- *   --home <path>          harness home. Default $DSH_HOME, else ~/.npm/dsh.
+ *   --home <path>          harness home. Default $DSH_HOME, else ~/.dsh (legacy ~/.npm/dsh when ~/.dsh has no profiles).
  *   --session <id>         repair only this session (repeatable; a substring of the id is enough).
  *   --apply                write the repair (without it `repair` is a dry run).
  *   --backup <path>        where originals are copied. Default <home>/sessions-backup.
@@ -72,7 +72,7 @@
 import { randomUUID } from 'node:crypto'
 import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, writeSync } from 'node:fs'
 import { constants as zlibConstants, zstdCompressSync, zstdDecompressSync } from 'node:zlib'
-import { homedir } from 'node:os'
+import { resolveHome } from './session/session-log.mjs'
 import { basename, dirname, join } from 'node:path'
 import assert from 'node:assert/strict'
 
@@ -324,7 +324,7 @@ function repairLog(report, options) {
 
 /** Parse argv; an unknown flag or a bad value is a usage error. */
 function parseArgs(argv) {
-  const options = { command: 'scan', home: process.env.DSH_HOME || join(homedir(), '.npm', 'dsh'), sessions: [], apply: false, backup: null, maxAgeMinutes: 60, json: false }
+  const options = { command: 'scan', home: resolveHome(), sessions: [], apply: false, backup: null, maxAgeMinutes: 60, json: false }
   const rest = [...argv]
   if (rest[0] !== undefined && !rest[0].startsWith('-')) options.command = rest.shift()
   while (rest.length > 0) {

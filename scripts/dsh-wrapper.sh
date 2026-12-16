@@ -47,7 +47,13 @@ if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
   exit 1
 fi
 KIT="${DSH_KIT_DIR:-@KIT_DIR@}"
-HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
+if [ -n "${DSH_HOME:-}" ]; then
+  HOME_DIR="$DSH_HOME"
+elif [ ! -d "$HOME/.dsh/profiles" ] && [ -d "$HOME/.npm/dsh/profiles" ]; then
+  HOME_DIR="$HOME/.npm/dsh"
+else
+  HOME_DIR="$HOME/.dsh"
+fi
 # The harness ENTRY is the JavaScript file behind the npm shim named dsh. Never call that name
 # here: this file is installed as dsh and would recurse. The shim sits next to node when node
 # belongs to the npm prefix; otherwise take the first dsh on PATH that is not this file.
@@ -259,7 +265,7 @@ if [ "$SERVER" = "up" ]; then
   fi
   # Already running and already converged: this launch has nothing to do. Log it once per
   # few seconds, not once per retry, so a supervisor loop cannot fill the log or the disk.
-  REFUSAL_STAMP="${DSH_HOME:-$HOME/.dsh}/kit-boot.last-served"
+  REFUSAL_STAMP="${DSH_HOME:-$HOME_DIR}/kit-boot.last-served"
   NOW=$(date +%s)
   LAST=0
   [ -f "$REFUSAL_STAMP" ] && LAST=$(cat "$REFUSAL_STAMP" 2>/dev/null || echo 0)

@@ -36,7 +36,7 @@
  *   edited blindly.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { resolveHome } from './session/session-log.mjs'
 import { join } from 'node:path'
 
 const STRICT = 'SameSite=Strict'
@@ -50,7 +50,7 @@ const flag = (name) => {
 const action = argv.includes('--apply') ? 'apply' : argv.includes('--remove') ? 'remove' : 'check'
 
 function modulePath() {
-  const home = process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh')
+  const home = resolveHome()
   const candidates = [
     flag('--file'),
     process.env.APPDATA && join(process.env.APPDATA, 'npm', 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-client-connection', 'lib', 'index.js'),

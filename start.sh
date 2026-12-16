@@ -31,14 +31,24 @@
 #     keeps every byte and prints what it moved; with nothing to do it says nothing.
 set -euo pipefail
 
-DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -z "${DSH_HOME:-}" ] && [ -f "${KIT_DIR}/scripts/home-alias.mjs" ]; then
+  # Keep a bare `dsh web` on the old home: link ~/.dsh -> legacy ~/.npm/dsh when safe.
+  node "${KIT_DIR}/scripts/home-alias.mjs" --apply >/dev/null 2>&1 || true
+fi
+if [ -z "${DSH_HOME:-}" ]; then
+  if [ ! -d "$HOME/.dsh/profiles" ] && [ -d "$HOME/.npm/dsh/profiles" ]; then
+    DSH_HOME="$HOME/.npm/dsh"
+  else
+    DSH_HOME="$HOME/.dsh"
+  fi
+fi
 export DSH_HOME
 # THE INSTALLED LAUNCHER, NOT WHATEVER `dsh` IS FIRST ON PATH. The kit installs its wrapper at
 # $DSH_HOME/bin/dsh; a global install earlier on PATH may be a different build with a different
 # profile. DSH_BIN stays explicit for a caller that means another launcher.
 DSH_BIN="${DSH_BIN:-${DSH_HOME}/bin/dsh}"
 export DSH_BIN
-KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UPDATER="${KIT_DIR}/scripts/kit-update.mjs"
 PROFILE="${DSH_HOME}/profiles/web/cordis.patch.yml"
 

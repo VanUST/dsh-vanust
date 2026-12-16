@@ -11,9 +11,10 @@
 import { spawnSync } from 'node:child_process'
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { resolveHome } from './session/session-log.mjs'
 
 const days = Number(process.argv[2] ?? '3')
-const root = join(process.env.HOME, '.npm/dsh/sessions')
+const root = join(resolveHome(), 'sessions')
 const since = Date.now() - days * 24 * 3600 * 1000
 const BUDGET = Math.floor(0.45 * 1048576)
 const RETAINED_TOKENS = 1280

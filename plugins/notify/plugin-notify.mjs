@@ -95,8 +95,9 @@ import {
   shouldNotify,
 } from './notify-core.mjs'
 
-/** X display sockets, when this machine has any. */
-function displayNodes() {
+/** X display sockets, when this machine has any (never on Windows). */
+function displayNodes(platform = process.platform) {
+  if (platform === 'win32') return []
   try {
     return readdirSync('/tmp/.X11-unix')
       .filter((name) => /^X\d+$/.test(name))
@@ -113,7 +114,8 @@ function displayNodes() {
  * entry, and every failure is skipped. A machine where this finds nothing simply keeps the
  * display it was given.
  */
-function virtualDisplays() {
+function virtualDisplays(platform = process.platform) {
+  if (platform === 'win32') return []
   const found = new Set()
   let pids = []
   try {
@@ -171,10 +173,11 @@ function minRunMsFrom(config) {
  * @param config - Resolved plugin configuration; `display` wins over everything.
  * @returns A display name, or null when none could be determined.
  */
-export function detectDisplay(config = {}) {
+export function detectDisplay(config = {}, platform = process.platform) {
   if (typeof config.display === 'string' && config.display !== '') return config.display
   if (typeof process.env.DSH_NOTIFY_DISPLAY === 'string' && process.env.DSH_NOTIFY_DISPLAY !== '') return process.env.DSH_NOTIFY_DISPLAY
-  return chooseDisplay({ current: process.env.DISPLAY, nodes: displayNodes(), virtual: virtualDisplays() })
+  if (platform === 'win32') return null
+  return chooseDisplay({ current: process.env.DISPLAY, nodes: displayNodes(platform), virtual: virtualDisplays(platform) })
 }
 
 /**

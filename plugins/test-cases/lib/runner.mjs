@@ -67,19 +67,35 @@ export function runByOf(value, record) {
   return { preset: value.preset ?? null, sessionId: value.sessionId ?? null, taskId }
 }
 
-/** The executor used outside a host: sh -c, a bounded tail of each stream, a kill on timeout. */
+/** Leading POSIX NAME=VALUE assignments become child env; the rest is the command. */
+export function parseEnvPrefix(command) {
+  const env = {}
+  let rest = String(command)
+  while (true) {
+    const match = /^([A-Za-z_][A-Za-z0-9_]*)=([^\s]*)\s+/.exec(rest)
+    if (match === null) break
+    env[match[1]] = match[2]
+    rest = rest.slice(match[0].length)
+  }
+  return { env, command: rest }
+}
+
+/** The executor used outside a host: sh -c or cmd.exe, a bounded tail of each stream, a kill on timeout. */
 export function spawnExec() {
   return (command, { cwd, env, timeoutMs }) => new Promise((resolve) => {
     const started = Date.now()
+    const parsed = parseEnvPrefix(command)
+    const commandText = parsed.command
+    const childEnv = { ...env, ...parsed.env }
     const windows = process.platform === 'win32'
     const shell = windows ? (process.env.ComSpec ?? 'cmd.exe') : '/bin/sh'
-    const args = windows ? ['/d', '/s', '/c', String(command)] : ['-c', String(command)]
+    const args = windows ? ['/d', '/s', '/c', commandText] : ['-c', commandText]
     let child
     try {
       // Windows: pass the command line VERBATIM. Node's default argv quoting wraps the whole
       // /c command, and cmd.exe then mishandles embedded quotes (measured: 'node -e "console.log(process.cwd())"'
       // exited 0 and printed nothing). Verbatim is also how cmd expects its own syntax.
-      child = spawn(shell, args, { cwd, env, detached: !windows, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, windowsVerbatimArguments: windows })
+      child = spawn(shell, args, { cwd, env: childEnv, detached: !windows, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, windowsVerbatimArguments: windows })
     } catch (error) {
       resolve({ exitCode: null, signal: null, timedOut: false, stdout: '', stderr: String(error?.message ?? error), truncated: false, durationMs: Date.now() - started })
       return

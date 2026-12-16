@@ -9,8 +9,9 @@ if the harness pin below disagrees with the installers, if any other place the h
 is written — `README.md`, `docs/GUIDE.md` — quotes a different one, or if the clone URL
 disagrees with `README.md`.
 
-`$DSH_HOME` is `~/.npm/dsh` on Linux/macOS and `%USERPROFILE%\.npm\dsh` on Windows,
-unless the `DSH_HOME` environment variable overrides it.
+`DSH_HOME` overrides the harness home. Without it the canonical home is `~/.dsh` on
+Linux/macOS and `%USERPROFILE%\.dsh` on Windows; the legacy alias `~/.npm/dsh`
+(`%USERPROFILE%\.npm\dsh` on Windows) is a fallback only when `~/.dsh` has no `profiles/`.
 
 ## 1. What this deployment is
 
@@ -795,10 +796,9 @@ calls and +694,212 prompt tokens, with +31.2 s log wall; the instance also offer
 tools (8 code-search, 3 MCP-resource) and 17,752 bytes of schema, plus the indexing cost
 above. With one run per task that is descriptive, not causal, and it is not evidence that the
 pack saves tokens or time. Evidence and the full tables:
-[reports/code-search/report.md](../reports/code-search/report.md),
-[adoption/comparison.json](../reports/code-search/adoption/comparison.json) and
-[integration.md](../reports/code-search/integration.md) (local run artifacts; `reports/` is
-gitignored, so these links exist in this checkout, not in an installed copy).
+`reports/code-search/report.md`, `reports/code-search/adoption/comparison.json` and
+`reports/code-search/integration.md` (local run artifacts; `reports/` is gitignored, so they
+exist in this checkout, not in an installed copy).
 
 **The role toolchain — eleven presets, nine pinned binaries, and two roles that cannot run them.**
 Provisioning also installs the CLIs the role personas name. Each pin is the project's own latest
@@ -994,7 +994,7 @@ MCP server list — before it overwrites them:
 
 ```bash
 node "$KIT/scripts/kit-update.mjs" --apply
-# ... backup.created path=/home/<you>/.npm/dsh/.dsh-kit-backups/20261120-150039
+# ... backup.created path=/home/<you>/.dsh/.dsh-kit-backups/20261120-150039
 ```
 
 Every `--apply` prints that path (`backup.created`); a machine with no profile patch yet
@@ -1148,14 +1148,14 @@ written — both are fixed by re-installing the profile files (§3).
 
 The harness keeps one log per chat under `%USERPROFILE%\.dsh\sessions\<workspace>\<session>\session.v<N>.jsonl.zstd`.
 The kit names that one path in [install.ps1](../install.ps1), [start.ps1](../start.ps1) and
-[scripts/dsh-wrapper.ps1](dsh-wrapper.ps1). There is no existence test and no legacy `~/.npm/dsh`
-fallback: a missing home is recreated at the same path instead of a fresh one being adopted
-elsewhere. `$env:DSH_HOME` remains only as the explicit override for an isolated run.
+[scripts/dsh-wrapper.ps1](../scripts/dsh-wrapper.ps1). The canonical home is `~/.dsh`; the legacy
+`~/.npm/dsh` is a fallback only when `~/.dsh` has no `profiles/`. A missing home is recreated at the
+same path instead of a fresh one being adopted elsewhere. `$env:DSH_HOME` remains the explicit override.
 
 The persistence seam never deletes a log and never recreates one that vanished — a resume whose
 log is absent fails the turn with `ENOENT`. Two independent controls now stand in front of that.
 
-**1. Deletion guard.** [scripts/session-guard.ps1](session-guard.ps1) holds a read handle on every
+**1. Deletion guard.** [scripts/session-guard.ps1](../scripts/session-guard.ps1) holds a read handle on every
 `session.v*.jsonl*` and every snapshot **without delete sharing**. The harness can still append
 (measured: node `appendFileSync` succeeds); `DeleteFile` and rename fail with a sharing violation
 for every process (measured: `Remove-Item -Recurse` and `fs.rmSync` leave the file in place).
@@ -1171,7 +1171,7 @@ Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
   Select-Object ProcessId, CommandLine
 ```
 
-**2. Snapshots outside the profile.** [scripts/session-backup.mjs](session-backup.mjs) writes to
+**2. Snapshots outside the profile.** [scripts/session-backup.mjs](../scripts/session-backup.mjs) writes to
 `<kit>\.cache\session-backups` (seven kept; an unchanged log is hard-linked, not copied). The
 wrapper runs `check` and then `snapshot` against that vault before every launch, so the launch
 that switches the home is also the one that names what the live store lacks.
@@ -1202,8 +1202,9 @@ pgrep -af 'session-watch.mjs'
 tail -n 20 <kit>/.cache/watch/session-watch.lock 2>/dev/null || true
 ```
 
-`install.sh` pins `~/.dsh` (no `~/.npm/dsh` fallback) and takes a snapshot before it writes a
-profile, so updating the harness on a Linux device leaves `sessions/` untouched and recoverable.
+`install.sh` follows the unified home rule (`~/.dsh`, legacy `~/.npm/dsh` only when `~/.dsh` has no
+`profiles/`) and takes a snapshot before it writes a profile, so updating the harness on a Linux
+device leaves `sessions/` untouched and recoverable.
 
 
 ### 8.2 Destructive actions: the one home and the rules that keep it
@@ -1277,17 +1278,17 @@ What the kit owns:
 - **The host name is refreshed on every boot.** The installed profile's `connection` row names the
   machine's current tailnet name in `trustedHosts`. Both launchers run
   `node scripts/kit-update.mjs --tailnet-row --home <home> --profile web` before the server
-  composes (Windows [dsh-wrapper.ps1](dsh-wrapper.ps1), Linux [dsh-wrapper.sh](dsh-wrapper.sh)),
+  composes (Windows [dsh-wrapper.ps1](../scripts/dsh-wrapper.ps1), Linux [dsh-wrapper.sh](../scripts/dsh-wrapper.sh)),
   so a reboot, a node rename or a Tailscale reinstall cannot leave an old host name.
   `install.ps1`/`install.sh` and `kit-update --apply` do the same.
-- **Windows starts the harness after Tailscale is up.** [start-harness-at-login.ps1](start-harness-at-login.ps1)
+- **Windows starts the harness after Tailscale is up.** [start-harness-at-login.ps1](../scripts/start-harness-at-login.ps1)
   waits up to 90 seconds for `BackendState: Running`, refreshes the row, and starts
   the `dsh web` wrapper hidden when port 3080 is free (the same command the owner types). The Startup entry
   `dsh-session-protection.cmd` calls it together with the session guard and watcher.
 - **The token is written by the launcher and by the web app itself.** The panel token exists
   only in the server process. Both the `dsh web` wrapper and `start.ps1` pipe the boot line into
   `$DSH_HOME/web-url.txt` (the Linux wrapper does the same), and the pinned web app writes the
-  same file at the moment it prints the line ([scripts/harness-web-token.mjs](harness-web-token.mjs),
+  same file at the moment it prints the line ([scripts/harness-web-token.mjs](../scripts/harness-web-token.mjs),
   re-applied by `kit-update` after every harness upgrade). An empty file means no token, never a
   stale one. `~/.dsh/bin/dsh.cmd` is the cmd.exe shim into the same wrapper. If the phone gets 401 after a restart, take the `?token=` query from the current
   `web-url.txt` (or the `dsh web: …` console line) and open it on the tailnet authority, then use

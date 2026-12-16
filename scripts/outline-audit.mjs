@@ -22,9 +22,9 @@
  */
 import { readdir, stat } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
-const HOME = process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh')
+import { resolveHome } from './session/session-log.mjs'
+const HOME = resolveHome()
 const ROOT = join(HOME, 'sessions')
 async function walk(dir, out = []) {
   let entries = []

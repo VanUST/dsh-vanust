@@ -30,7 +30,13 @@ if [ -z "${DSH_VERSION}" ]; then
   exit 1
 fi
 PNPM_VERSION="11.7.0"           # matches the harness workspace toolchain
-DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+if [ -z "${DSH_HOME:-}" ]; then
+  if [ ! -d "$HOME/.dsh/profiles" ] && [ -d "$HOME/.npm/dsh/profiles" ]; then
+    DSH_HOME="$HOME/.npm/dsh"
+  else
+    DSH_HOME="$HOME/.dsh"
+  fi
+fi
 
 echo "== dsh-kit installer (harness ${DSH_VERSION}) =="
 

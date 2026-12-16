@@ -15,6 +15,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../taskboard.mjs'
+import { gitNullPath } from '../lib/budget.mjs'
 
 const AT = '2026-01-05T00:00:00.000Z'
 
@@ -149,4 +150,10 @@ test('an old task without a budget gets no scopeUsage', () => {
   assert.equal(closed.ok, true, JSON.stringify(closed))
   assert.equal(closed.economyReview, undefined)
   assert.equal(closed.task.result.scopeUsage, undefined)
+})
+
+test('the empty-file path for untracked numstat is NUL on win32 and /dev/null elsewhere', () => {
+  assert.equal(gitNullPath('win32'), 'NUL')
+  assert.equal(gitNullPath('linux'), '/dev/null')
+  assert.equal(gitNullPath('darwin'), '/dev/null')
 })

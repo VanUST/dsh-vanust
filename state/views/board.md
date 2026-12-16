@@ -2,11 +2,11 @@
 
 GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`.
 
-## open (1)
+## active (1)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-436 | Git: commit leftover state ledger changes + push | — | — | yes |
+| TASK-440 | DEVOPS: apply Windows-fix versions + commit/push all changes | — | — | yes |
 
 ## done (160)
 
@@ -173,7 +173,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-234 | UX-5: load measurements (one read per record, documents on open, scale check) | R-UX | — | no |
 | TASK-250 | PLAN.md W2-T5: refusal prose claim corrected | — | — | yes |
 
-## cancelled (275)
+## cancelled (279)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -452,3 +452,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-433 | Git: commit and push all workspace changes (plan complete + fixes batch) | — | — | yes |
 | TASK-434 | Windows compatibility analysis: what breaks on Windows and minimal fixes | — | — | yes |
 | TASK-435 | Git: push branch harness-workflow-baseline to origin (set upstream) | — | — | yes |
+| TASK-436 | Git: commit leftover state ledger changes + push | — | — | yes |
+| TASK-437 | Windows compatibility fixes W-1..W-6: home, Chromium, env prefix, NUL, pdftotext, notify | R-HOST | — | yes |
+| TASK-438 | Windows W-7 docs: unify home description (~/.dsh + DSH_HOME, legacy ~/.npm/dsh) | R-DOCTRUTH | — | yes |
+| TASK-439 | Backward compat: ~/.dsh alias to legacy home so bare dsh web shows old projects | R-HOST | — | yes |

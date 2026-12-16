@@ -342,6 +342,16 @@ export function safePaperId(value) {
   return id
 }
 
+/** The warning for a missing or failed external pdftotext; never crashes the download. */
+export function pdftotextWarning(error, platform = process.platform) {
+  if (error?.code === 'ENOENT') {
+    return platform === 'win32'
+      ? 'pdftotext is not installed; install Poppler for Windows and put pdftotext.exe on PATH; the PDF is saved but no text was extracted'
+      : 'pdftotext is not installed; the PDF is saved but no text was extracted'
+  }
+  return `pdftotext failed: ${error?.message ?? String(error)}`
+}
+
 /**
  * Download a paper PDF into `<workspace>/.dsh/papers` and extract text when possible.
  *
@@ -373,8 +383,7 @@ export async function downloadPaper(rawId, exec) {
     await execFileAsync('pdftotext', [pdfPath, textPath], { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 })
     text = await readFile(textPath, 'utf8')
   } catch (error) {
-    if (error?.code === 'ENOENT') warnings.push('pdftotext is not installed; the PDF is saved but no text was extracted')
-    else warnings.push(`pdftotext failed: ${error?.message ?? String(error)}`)
+    warnings.push(pdftotextWarning(error))
   }
   const info = await stat(pdfPath)
   return jsonSafe({

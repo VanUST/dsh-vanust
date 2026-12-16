@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "harness-workflow",
-  "rev": 329,
+  "rev": 332,
   "status": "ready",
   "createdAt": "2026-12-10T14:44:58.094Z",
-  "updatedAt": "2026-12-16T12:03:56.395Z",
+  "updatedAt": "2026-12-16T12:17:36.950Z",
   "updatedBy": "agent",
   "title": "Harness refactor, dedupe, cleanup and workflow change",
   "human": {
@@ -2612,6 +2612,18 @@
           "role": "BACKEND",
           "at": "2026-12-14T12:03:55.753Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxq39az9-0ssnll",
+          "role": "BACKEND",
+          "at": "2026-12-16T12:10:23.081Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq3ilp4-p9bd2r",
+          "role": "BACKEND",
+          "at": "2026-12-16T12:17:36.950Z",
+          "evidence": []
         }
       ]
     },
@@ -4104,6 +4116,12 @@
           "role": "DOCS",
           "at": "2026-12-16T12:00:42.876Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxq39kd5-dndq2k",
+          "role": "DOCS",
+          "at": "2026-12-16T12:10:35.127Z",
+          "evidence": []
         }
       ]
     },
@@ -4539,30 +4557,6 @@
   "fingerprint": "83e7e6bc3333c73e4fcc356defe71610ffb7af651ea269d3bd20993df2c43fc0",
   "history": [
     {
-      "revision": 280,
-      "at": "2026-12-15T15:34:06.756Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxov3g5f-zgq7i6 -> R-INLINE"
-    },
-    {
-      "revision": 281,
-      "at": "2026-12-15T15:34:14.598Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxov3mey-lkwtrf -> R-LEGACYFIX"
-    },
-    {
-      "revision": 282,
-      "at": "2026-12-15T15:35:57.971Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxov5u0r-jy7i0i -> R-SCOPEBUDGET"
-    },
-    {
       "revision": 283,
       "at": "2026-12-15T15:36:18.125Z",
       "editedBy": "agent",
@@ -4937,6 +4931,30 @@
       "action": "upsert",
       "status": "ready",
       "summary": ""
+    },
+    {
+      "revision": 330,
+      "at": "2026-12-16T12:10:23.081Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq39az9-0ssnll -> R-HOST"
+    },
+    {
+      "revision": 331,
+      "at": "2026-12-16T12:10:35.127Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq39kd5-dndq2k -> R-DOCTRUTH"
+    },
+    {
+      "revision": 332,
+      "at": "2026-12-16T12:17:36.950Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq3ilp4-p9bd2r -> R-HOST"
     }
   ],
   "architectVerdict": {

@@ -24,13 +24,15 @@ $KIT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 # bump is an edit here and nowhere else.
 $DSH_VERSION = '0.2.2-rc.5'
 $PNPM_VERSION = '11.7.0'
-# ONE HOME, ALWAYS THE SAME PATH: $env:DSH_HOME as the explicit override, otherwise
-# ~/.dsh. The existence test and the legacy ~/.npm/dsh fallback are gone: they are how a
-# fresh home could be adopted silently. A home equal to the user profile is refused.
+# ONE HOME: $env:DSH_HOME as the explicit override, otherwise ~/.dsh; the legacy
+# ~/.npm/dsh is an alias only when ~/.dsh has no profiles directory and the legacy home
+# does. A home equal to the user profile is refused.
 $DSH_HOME = if ($env:DSH_HOME) {
   $env:DSH_HOME
 } else {
-  Join-Path $env:USERPROFILE '.dsh'
+  $canonical = Join-Path $env:USERPROFILE '.dsh'
+  $legacy = Join-Path $env:USERPROFILE '.npm\dsh'
+  if (-not (Test-Path (Join-Path $canonical 'profiles')) -and (Test-Path (Join-Path $legacy 'profiles'))) { $legacy } else { $canonical }
 }
 if ($DSH_HOME.TrimEnd('\') -eq $env:USERPROFILE.TrimEnd('\')) {
   Write-Host "ERROR: DSH_HOME is the user profile ($DSH_HOME); give the harness a directory of its own, e.g. $env:USERPROFILE\.dsh"

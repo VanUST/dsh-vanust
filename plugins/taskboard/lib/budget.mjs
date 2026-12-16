@@ -20,6 +20,11 @@ export const BUDGET_PARAMETERS = {
   expectedNetLines: { type: 'object', additionalProperties: false, properties: { min: { type: 'integer' }, max: { type: 'integer' } }, description: 'Expected net lines {min,max} (added minus deleted) from baseCommit; closing flags net > max as excess (economy review, not a block).' },
 }
 
+/** git's empty-file name: /dev/null on POSIX, NUL on Windows. */
+export function gitNullPath(platform = process.platform) {
+  return platform === 'win32' ? 'NUL' : '/dev/null'
+}
+
 /** \`git diff --numstat <base> -- <paths>\` plus untracked files under those paths, one entry per file. */
 export function diffNumstat(cwd, base, paths) {
   try {
@@ -37,7 +42,7 @@ export function diffNumstat(cwd, base, paths) {
     const untracked = execFileSync('git', ['-C', cwd, 'ls-files', '--others', '--exclude-standard', '--', ...paths], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
     for (const path of untracked.split('\n').map((line) => line.trim()).filter((line) => line !== '')) {
       if (entries.some((entry) => entry.path === path)) continue
-      const diff = spawnSync('git', ['-C', cwd, 'diff', '--no-index', '--numstat', '--', '/dev/null', path], { encoding: 'utf8' })
+      const diff = spawnSync('git', ['-C', cwd, 'diff', '--no-index', '--numstat', '--', gitNullPath(), path], { encoding: 'utf8' })
       const parts = (typeof diff.stdout === 'string' ? diff.stdout.trim().split('\n')[0] : '').split('\t')
       const added = parts[0] !== undefined && parts[0] !== '-' ? Number(parts[0]) : 0
       const deleted = parts[1] !== undefined && parts[1] !== '-' ? Number(parts[1]) : 0
