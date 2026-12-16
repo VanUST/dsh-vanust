@@ -8,33 +8,32 @@
  *   top-level GET navigation, which is exactly the launch that was refused, and is still withheld
  *   from cross-site subresources and cross-site POSTs, so the CSRF posture of a same-origin app is
  *   unchanged.
- *
  *   THE PATCH BELONGS TO THE INSTALLED HARNESS, NOT TO THE KIT. It edits the built module of
  *   `@deepseek-ai/dsh-client-connection`, so installing another harness version replaces it;
  *   `--check` reports whether it is still there, `--apply` is idempotent, and `--remove` reverses it.
  *   The change takes effect at the next boot of `dsh web` — a running server keeps the module it
  *   loaded.
- *
  * INPUTS
  *   --apply | --check | --remove   what to do (default: --check)
  *   --file <path>                  the built module to patch (default: the installed
- *                                  dsh-client-connection/lib/index.js, searched under %APPDATA%\npm
- *                                  and $DSH_HOME)
- *
+ *   dsh-client-connection/lib/index.js, searched under %APPDATA%\npm
+ *   and $DSH_HOME)
  * OUTPUTS
  *   One line per step, then exit 0 when the requested state holds and 1 when it does not. A named
  *   failure on stderr — exit 2 — when the module cannot be found, when the attribute appears more
  *   than once, or when the file no longer carries the exact text this script knows how to change:
  *   guessing inside an authentication module is worse than refusing.
+ * KEYWORDS
+ *   cookie, SameSite, session, phone, panel, patch
  *
  * BEHAVIOUR ON EDGE CASES
  *   - Two installs (global package and a profile copy): the first that exists wins; `--file` names
- *     one explicitly.
+ *   one explicitly.
  *   - The attribute already Lax: `--apply` is a no-op and `--check` exits 0.
  *   - The attribute is found more than once: refused, because patching a copy leaves the effective
- *     one untouched.
+ *   one untouched.
  *   - A future harness writes the attribute differently: refused with the expected text, never
- *     edited blindly.
+ *   edited blindly.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'

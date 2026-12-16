@@ -1,5 +1,5 @@
 /* Design map screen: the designmap page editor host. */
-import { PageEditor, createDesignmapHost, designmap, h, useMemo } from './core.mjs'
+import { PageEditor, createDesignmapHost, h, useMemo } from './core.mjs'
 import { Empty } from './components.mjs'
 
 /* ---------- map mode ---------- */

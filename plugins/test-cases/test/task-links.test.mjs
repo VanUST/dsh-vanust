@@ -22,7 +22,6 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_ROLE_TOOLS, createTools, gateForTask } from '../test-cases.mjs'
-import { KNOWN_PRESETS } from '../lib/acceptance.mjs'
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'cases.mjs')
 

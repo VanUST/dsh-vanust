@@ -9,11 +9,11 @@
  *
  *   IT ASSERTS ANCHORS, NOT WORDS. The block text has exactly one copy per role: the persona in
  *   `profile/cordis.patch.yml`, plus the shared paragraph in `CHILD_POLICY` of
- *   `plugins/orchestrator/orchestrator.mjs`; this file must not become a second one, so it names
+ *   `plugins/orchestrator/lib/orch-policy.mjs`; this file must not become a second one, so it names
  *   the stable opening phrases and nothing that would have to be maintained twice.
  *
  * INPUTS
- *   None. Reads `profile/cordis.patch.yml` and `plugins/orchestrator/orchestrator.mjs`, and
+ *   None. Reads `profile/cordis.patch.yml` and `plugins/orchestrator/lib/orch-policy.mjs`, and
  *   imports `DEFAULT_ROLE_TOOLS` from `plugins/test-cases/test-cases.mjs`, all relative to this
  *   script's own location.
  *
@@ -35,6 +35,7 @@
  *   tree check
  */
 import { readFileSync } from 'node:fs'
+import { CHILD_POLICY } from '../plugins/orchestrator/lib/orch-policy.mjs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_ROLE_TOOLS } from '../plugins/test-cases/test-cases.mjs'
@@ -101,16 +102,6 @@ function personas(text) {
   return found
 }
 
-/** The shared child policy as the module writes it, fences included. */
-function childPolicy(text) {
-  const lines = text.split('\n')
-  const start = lines.findIndex((line) => line.startsWith('const CHILD_POLICY = `'))
-  if (start < 0) return null
-  const end = lines.findIndex((line, index) => index > start && line.endsWith('`'))
-  if (end < 0) return null
-  return lines.slice(start, end + 1).join('\n')
-}
-
 const profileText = readFileSync(join(KIT, 'profile', 'cordis.patch.yml'), 'utf8')
 const rows = personas(profileText)
 
@@ -163,9 +154,9 @@ try {
   claim('a persona for every preset with case tools', false, error instanceof Error ? error.message : String(error))
 }
 
-const policy = childPolicy(readFileSync(join(KIT, 'plugins', 'orchestrator', 'orchestrator.mjs'), 'utf8'))
+const policy = CHILD_POLICY
 if (policy === null) {
-  claim('CHILD_POLICY', false, 'plugins/orchestrator/orchestrator.mjs has no CHILD_POLICY block')
+  claim('CHILD_POLICY', false, 'plugins/orchestrator/lib/orch-policy.mjs exports no CHILD_POLICY')
 } else {
   const required = ['**How your result is accepted.**', 'case_gate']
   const forbidden = ['documented-only with a reason']

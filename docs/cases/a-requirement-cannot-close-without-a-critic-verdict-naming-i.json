@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 1,
+  "id": "a-requirement-cannot-close-without-a-critic-verdict-naming-i",
+  "title": "A requirement cannot close without a critic verdict naming it",
+  "requirement": "A requirement closes only on an accepted case run and a critic verdict naming it: closing and direct confirmation without a verdict are refused with verdict_required, a neighbour requirement's verdict does not count, and an objection returns the requirement to work instead of proving it (R-CLOSE AC-1; the same driver file also proves the completion half recorded under AC-2).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/r-close.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+  "human": {
+    "what": "Требование не закрыть без вердикта критика, называющего его; возражение возвращает требование в работу",
+    "why": "Владелец решил закрывать требование только на вердикте критика",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "требование закрывается на прогоне и вердикте критика"
+  },
+  "steps": [
+    "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+    "closes and directly confirms a requirement without a verdict, feeds a neighbour requirement's verdict, and records an objection on the observation record through the real analysis store"
+  ],
+  "expected": "exit 0: verdict_required on close and on direct confirmation without a verdict, a neighbour verdict does not count, an objection leaves the requirement unverified",
+  "tags": [
+    "rclose",
+    "verdict",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "REQ-008",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+  "failsWhen": "A requirement closes without a critic verdict naming it, a neighbour requirement's verdict is accepted, or an objection still proves the requirement.",
+  "trigger": "node --test plugins/analysis/test/r-close.test.mjs at the repository root: close and direct confirmation without a verdict, a neighbour verdict, and an objection through the real analysis store.",
+  "oracle": "R-CLOSE (REQ-008) AC-1: a requirement cannot close without a critic verdict naming it.",
+  "realism": "The owner's R-CLOSE decision and the real analysis store paths the orchestrator uses to close a requirement; on the previous tree the new modules are missing.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:53:00Z",
+  "revision": 15,
+  "createdAt": "2026-12-14T15:52:46.827Z",
+  "updatedAt": "2026-12-16T09:43:01.904Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T15:52:52.073Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T15:52:57.851Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:20.103Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:00:20.103Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "A requirement cannot close without a critic verdict naming it",
+        "requirement": "A requirement closes only on an accepted case run and a critic verdict naming it: closing and direct confirmation without a verdict are refused with verdict_required, a neighbour requirement's verdict does not count, and an objection returns the requirement to work instead of proving it (R-CLOSE AC-1; the same driver file also proves the completion half recorded under AC-2).",
+        "expected": "exit 0: verdict_required on close and on direct confirmation without a verdict, a neighbour verdict does not count, an objection leaves the requirement unverified",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+          "closes and directly confirms a requirement without a verdict, feeds a neighbour requirement's verdict, and records an objection on the observation record through the real analysis store"
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:03:09.406Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:03:09.406Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "A requirement cannot close without a critic verdict naming it",
+        "requirement": "A requirement closes only on an accepted case run and a critic verdict naming it: closing and direct confirmation without a verdict are refused with verdict_required, a neighbour requirement's verdict does not count, and an objection returns the requirement to work instead of proving it (R-CLOSE AC-1; the same driver file also proves the completion half recorded under AC-2).",
+        "expected": "exit 0: verdict_required on close and on direct confirmation without a verdict, a neighbour verdict does not count, an objection leaves the requirement unverified",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+          "closes and directly confirms a requirement without a verdict, feeds a neighbour requirement's verdict, and records an objection on the observation record through the real analysis store"
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:04:54.457Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:05:27.310Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:05:27.310Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "A requirement cannot close without a critic verdict naming it",
+        "requirement": "A requirement closes only on an accepted case run and a critic verdict naming it: closing and direct confirmation without a verdict are refused with verdict_required, a neighbour requirement's verdict does not count, and an objection returns the requirement to work instead of proving it (R-CLOSE AC-1; the same driver file also proves the completion half recorded under AC-2).",
+        "expected": "exit 0: verdict_required on close and on direct confirmation without a verdict, a neighbour verdict does not count, an objection leaves the requirement unverified",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+          "closes and directly confirms a requirement without a verdict, feeds a neighbour requirement's verdict, and records an objection on the observation record through the real analysis store"
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:27:18.212Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:29:20.530Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:35:17.400Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:39:26.845Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:43:01.904Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/analysis/test/r-close.test.mjs",
+      "output": "green run mxpxv8j7-q6ay3-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:01.898Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxngbrdi-0vsc1-1",
+      "at": "2026-12-14T15:52:52.069Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 220,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "890e1442219948113543f7bb8f4507c1af71d46b05b3512c586a3e4b365cca5b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "6342906e85b2d0b770f6de6a8a50c044bdae224c9aa204c0bf2159d04a69e7d2"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "7c0104758c2fed0b73a9b451cbd5edb758e574b5",
+      "dirty": false,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxngbrdi-0vsc1-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxngbrdi-0vsc1-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxngbrdi-0vsc1-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxngbvos-qxu0o-1",
+      "at": "2026-12-14T15:52:57.836Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 379,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "890e1442219948113543f7bb8f4507c1af71d46b05b3512c586a3e4b365cca5b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "ac4e12368647940d7840e909384d0bf19e2c8c9a9a94772b2c182e12873de08d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxngbvos-qxu0o-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxngbvos-qxu0o-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxngbvos-qxu0o-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwkkey-dmeom-1",
+      "at": "2026-12-16T09:03:09.398Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 434,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "0ac50b7f835be66107d75f9e83af53c9bba88b0be468221bf41dabfffb361cbf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwkkey-dmeom-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwkkey-dmeom-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwkkey-dmeom-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwmtga-ma0q9-1",
+      "at": "2026-12-16T09:04:54.449Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 450,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwmtga-ma0q9-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwmtga-ma0q9-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwmtga-ma0q9-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwnisz-agk5g-1",
+      "at": "2026-12-16T09:05:27.301Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 449,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwnisz-agk5g-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwnisz-agk5g-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpwnisz-agk5g-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfmbf-s5emt-1",
+      "at": "2026-12-16T09:27:18.204Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 437,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxfmbf-s5emt-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxfmbf-s5emt-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxfmbf-s5emt-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxi8qz-kv09z-1",
+      "at": "2026-12-16T09:29:20.524Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 383,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxi8qz-kv09z-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxi8qz-kv09z-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxi8qz-kv09z-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpw4b-7vqz3-1",
+      "at": "2026-12-16T09:35:17.393Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 365,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxpw4b-7vqz3-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxpw4b-7vqz3-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxpw4b-7vqz3-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxv8j7-q6ay3-1",
+      "at": "2026-12-16T09:39:26.837Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 433,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxv8j7-q6ay3-1/stdout.log",
+      "stderr": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxv8j7-q6ay3-1/stderr.log",
+      "summary": "docs/cases/runs/a-requirement-cannot-close-without-a-critic-verdict-naming-i/mxpxv8j7-q6ay3-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:26.845Z",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxv8j7-q6ay3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:17.400Z",
+    "runId": "mxpxpw4b-7vqz3-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "a418c739a146eddba66591e29216c9ff7b8cf7b5f611c66927c9e5e9eee8fb0a",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    }
+  },
+  "linkedTaskId": "task-mxnfqme6-nd2mt9",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CLOSE",
+      "taskId": "task-mxnfqme6-nd2mt9",
+      "caseId": "a-requirement-cannot-close-without-a-critic-verdict-naming-i",
+      "runId": "mxpxv8j7-q6ay3-1",
+      "passed": true,
+      "checked": "Fresh green run of case a-requirement-cannot-close-without-a-critic-verdict-naming-i: a requirement closes only on an accepted case run and a critic verdict naming it; closing and direct confirmation without a verdict are refused, a neighbour verdict does not count, an objection returns the requirement to work.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:01.898Z",
+      "source": "case_verify"
+    }
+  ]
+}

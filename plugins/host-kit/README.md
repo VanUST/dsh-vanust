@@ -1,14 +1,17 @@
 # @cc/dsh-host-kit
 
 The one host adapter the kit plugins share. It is an UNMOUNTED library: no loader row, no
-service, no tool. Four pure functions; the caller passes its context (services) in.
+service, no tool. The caller passes its context (services) in. It also owns the human-layer
+check `humanFieldProblem(human, cwd)` and its `HUMAN_*` / `humanExplained` helpers, using
+The bundled `language-rules.json`.
 
 ```js
-import { presetOf, installPresetGate, surfaceAllows, workingDir } from '@cc/dsh-host-kit'
+import { presetOf, installPresetGate, surfaceAllows, workingDir, humanFieldProblem } from '@cc/dsh-host-kit'
 
 const preset = presetOf(agent, ctx)             // toolFamilies -> agentPresets -> header -> undefined
 const allowed = surfaceAllows(agent, 'bash', ctx) // toolFamilies.allows !== false -> true
 const cwd = workingDir(agent)                   // header.cwd -> process.cwd()
+const human = humanFieldProblem(payload.human, cwd) // shared human layer validation
 
 installPresetGate(ctx, {
   tools: [tool],                                // array, or function(preset) -> array
@@ -35,9 +38,9 @@ installPresetGate(ctx, {
 `test-cases`' `??` fallback, which admitted an empty cwd. The adapter's non-empty check is the
 single rule. `installPresetGate` existed twice (`papers` with unused `toolsFor`/`onInstalled`,
 `codex-signin` with the preset-selected override); the adapter is the codex shape with `tools`
-also accepting the papers function form. Two variants (`diagrams`, `presentation`) also filtered
+also accepting the papers function form. One variant (`presentation`) also filtered
 every tool through `surfaceAllows` before registering; the adapter does **not** filter, because the
 paper tools are not named in the policy rows and filtering would remove working tools. The current
-profile allows `diagram`, `dashboard` and `presentation` by name, so dropping that extra filter
+profile allows `dashboard` and `presentation` by name, so dropping that extra filter
 changes nothing there; a composition that denies them would now register them, which is the one
 gate difference this consolidation does not preserve.

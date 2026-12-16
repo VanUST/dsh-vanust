@@ -57,7 +57,12 @@ export function taskOutcome(task) {
   const result = typeof task.resultSummary === 'string' && task.resultSummary !== ''
     ? task.resultSummary
     : (typeof task?.result?.summary === 'string' ? task.result.summary : undefined)
-  const evidence = Array.isArray(task.resultEvidence) ? task.resultEvidence.filter((value) => typeof value === 'string') : []
+  // THE BOARD WRITES task.result.evidence; an older row may still carry resultEvidence. Read both,
+  // so task_wait returns the closed task's evidence (named_wait_evidence_count is not zero).
+  const evidenceSource = Array.isArray(task.resultEvidence)
+    ? task.resultEvidence
+    : (Array.isArray(task?.result?.evidence) ? task.result.evidence : [])
+  const evidence = evidenceSource.filter((value) => typeof value === 'string')
   // LOSSLESS BY CONSTRUCTION: a result that does not exist is ABSENT, not present-and-undefined.
   // The harness takes a tool result as lossless JSON and rejects an undefined property.
   const base = { status, evidence, children, ...(result === undefined ? {} : { result }) }

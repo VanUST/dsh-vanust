@@ -26,7 +26,7 @@
   "surfaceFiles": [
     {
       "path": "plugins/orchestrator",
-      "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
     }
   ],
   "criterionId": "AC-1",
@@ -60,9 +60,9 @@
     }
   ],
   "negativeControl": "break-brief",
-  "revision": 4,
+  "revision": 6,
   "createdAt": "2026-12-10T15:31:21.236Z",
-  "updatedAt": "2026-12-10T15:32:27.799Z",
+  "updatedAt": "2026-12-16T09:01:11.320Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -83,6 +83,20 @@
     {
       "revision": 3,
       "at": "2026-12-10T15:32:27.799Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:00:20.096Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:01:11.320Z",
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
@@ -288,18 +302,83 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxpwi1gs-seed0-1",
+      "at": "2026-12-16T09:01:11.315Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 219,
+      "commandSha256": "a25cf945a1eafd10373f62ca2dc7d00672a53c38e033c289ae52b4b084876e3d",
+      "testHash": "75bff26765b8bd0b133b8f4ac329e09062ffe0f0bb2d6f61ce060a033a4122db",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxpwi1gs-seed0-1/stdout.log",
+      "stderr": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxpwi1gs-seed0-1/stderr.log",
+      "summary": "docs/cases/runs/a-long-brief-drops-the-tail-with-a-note-and-never-a-contract/mxpwi1gs-seed0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all three probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 3,
+          "threshold": 3,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "lastVerified": {
-    "at": "2026-12-10T15:32:27.799Z",
+    "at": "2026-12-16T09:01:11.320Z",
     "command": "node tests/w2/brief-degradation.mjs",
     "exitCode": 0,
-    "runId": "mxhpu41c-ma346-1",
+    "runId": "mxpwi1gs-seed0-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
       "taskId": null
     },
     "cwd": "/home/iustimov/dsh-kit",

@@ -1,0 +1,963 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro",
+  "title": "План: пункты создаются владельцем как approved, архитектором как proposed, правятся по ревизии и отклоняются с причиной",
+  "requirement": "Владелец видит план целиком и во времени: несколько пунктов плана, их связи с требованиями, кейсами и задачами; пункты создаются, правятся и отклоняются через /state, а экран даёт формы CRUD (R-PLANVIEW, критерий AC-1: экран показывает несколько пунктов плана и их связи).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/plan-item-crud.test.mjs",
+  "runCommand": "node --test tests/cases/plan-item-crud.test.mjs",
+  "human": {
+    "what": "Пункт плана создаёт владелец (approved) или архитектор (proposed), правит по ревизии и отклоняет с причиной; экран даёт формы CRUD",
+    "why": "Владелец видит план и управляет пунктами, не теряя причину отказа",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "владелец видит план целиком и управляет пунктами"
+  },
+  "steps": [
+    "node --test tests/cases/plan-item-crud.test.mjs поднимает /state через apply() из plugins/project-state/index.mjs и монтирует собранный client.js панели так же, как тесты панели (без проверок текста исходника).",
+    "Создаёт план владельцем и архитектором, правит с expectedRevision и устаревшей ревизией, отклоняет с причиной, затем рисует PlanMode и проверяет формы Create/Edit/Reject plan item, их поля и read-only без транспорта."
+  ],
+  "expected": "Создание владельцем пишет пункт плана со status approved; создание архитектором оставляет status proposed; правка с expectedRevision успешна, устаревшая ревизия отвергается revision_conflict и файл не меняется; reject ставит status rejected, сохраняет причину и не удаляет пункт, устаревший reject отвергается revision_conflict. Экран плана рисует формы Create plan item, Edit plan item, Reject plan item с полями Title, Body, Order, Batch, Verification, Completion condition, Stop reasons, Reason и без транспорта команд поля заблокированы. Метрики owner_create_ok, nonowner_create_ok, cas_edit_ok, reject_ok, panel_form_ok равны 1.",
+  "tags": [
+    "acceptance",
+    "R-PLANVIEW",
+    "P3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+    }
+  ],
+  "linkedTaskId": "task-mxpvrb8m-89cvqf",
+  "criterionId": "AC-1",
+  "reqId": "R-PLANVIEW",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "6af6fe196d5188b60f41683823e129ebe82f2a4d4a5415eebfb30c03110ef2a7",
+  "failsWhen": "Создание владельцем становится proposed, создание архитектором — approved, устаревшая правка проходит, reject удаляет пункт или теряет причину, у экрана нет формы CRUD или поле не заблокировано без транспорта команд.",
+  "trigger": "/state create kind plan владельцем и архитектором, edit с expectedRevision и устаревшей ревизией, reject с причиной и устаревшей ревизией; рендер PlanMode с планом и без транспорта команд.",
+  "oracle": "Текст требования R-PLANVIEW и его критерий AC-1 в docs/analysis/harness-workflow.json (экран показывает несколько пунктов плана и их связи); PLAN.md P3: create владельцем, edit с expectedRevision, reject с причиной, non-owner create оставляет proposed, устаревшая ревизия — revision_conflict.",
+  "realism": "Текущее дерево кита: /state и панель project-state-panel client.js; названный неверный продукт /tmp/wrong-p3 (f57f8e8: создание владельцем оставляет proposed).",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T08:50:00.000Z",
+  "checks": [
+    {
+      "name": "owner create → approved",
+      "metric": "owner_create_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "non-owner create → proposed",
+      "metric": "nonowner_create_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "CAS edit и revision_conflict",
+      "metric": "cas_edit_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "reject сохраняет причину и пункт",
+      "metric": "reject_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "формы CRUD и read-only без транспорта",
+      "metric": "panel_form_ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-16T08:44:34.957Z",
+  "updatedAt": "2026-12-16T09:42:52.892Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T08:44:43.539Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T08:44:48.395Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T08:44:53.253Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный: названный неверный продукт /tmp/wrong-p3 (f57f8e8: создание владельцем оставляет proposed), exit 1, AssertionError на /status: approved/; зелёный на текущем дереве: exit 0, все пять метрик 1."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T08:44:55.833Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T08:44:55.833Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "План: пункты создаются владельцем как approved, архитектором как proposed, правятся по ревизии и отклоняются с причиной",
+        "requirement": "Владелец видит план целиком и во времени: несколько пунктов плана, их связи с требованиями, кейсами и задачами; пункты создаются, правятся и отклоняются через /state, а экран даёт формы CRUD (R-PLANVIEW, критерий AC-1: экран показывает несколько пунктов плана и их связи).",
+        "expected": "Создание владельцем пишет пункт плана со status approved; создание архитектором оставляет status proposed; правка с expectedRevision успешна, устаревшая ревизия отвергается revision_conflict и файл не меняется; reject ставит status rejected, сохраняет причину и не удаляет пункт, устаревший reject отвергается revision_conflict. Экран плана рисует формы Create plan item, Edit plan item, Reject plan item с полями Title, Body, Order, Batch, Verification, Completion condition, Stop reasons, Reason и без транспорта команд поля заблокированы. Метрики owner_create_ok, nonowner_create_ok, cas_edit_ok, reject_ok, panel_form_ok равны 1.",
+        "steps": [
+          "node --test tests/cases/plan-item-crud.test.mjs поднимает /state через apply() из plugins/project-state/index.mjs и монтирует собранный client.js панели так же, как тесты панели (без проверок текста исходника).",
+          "Создаёт план владельцем и архитектором, правит с expectedRevision и устаревшей ревизией, отклоняет с причиной, затем рисует PlanMode и проверяет формы Create/Edit/Reject plan item, их поля и read-only без транспорта."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/plan-item-crud.test.mjs",
+        "runCommand": "node --test tests/cases/plan-item-crud.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "owner create → approved",
+            "metric": "owner_create_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "non-owner create → proposed",
+            "metric": "nonowner_create_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "CAS edit и revision_conflict",
+            "metric": "cas_edit_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "reject сохраняет причину и пункт",
+            "metric": "reject_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "формы CRUD и read-only без транспорта",
+            "metric": "panel_form_ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxpvumkp-987kmh"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:27:06.843Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:29:10.575Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:35:09.351Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:39:14.557Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:52.892Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/plan-item-crud.test.mjs",
+      "output": "green run mxpxuz2n-ye6ra-1 exit 0; owner_create_ok=1, nonowner_create_ok=1, cas_edit_ok=1, reject_ok=1, panel_form_ok=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.877Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxpvwv42-kd2qb-1",
+      "at": "2026-12-16T08:44:43.520Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvumkp-987kmh"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 418,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "ef9415970beb66e719957717123c10cd3decb3de9ebf2f2bf4a33f340f61635c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvwv42-kd2qb-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvwv42-kd2qb-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvwv42-kd2qb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_create_ok": 1,
+        "nonowner_create_ok": 1,
+        "cas_edit_ok": 1,
+        "reject_ok": 1,
+        "panel_form_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpvwyx9-e8g7m-1",
+      "at": "2026-12-16T08:44:48.376Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvumkp-987kmh"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 342,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "ef9415970beb66e719957717123c10cd3decb3de9ebf2f2bf4a33f340f61635c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "f747657e6e5487c1caf5509445773620f14e45c9d9288e5b1f7d1bc04cdc2e34"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/tmp/wrong-p3",
+      "cwdRelative": "../../../tmp/wrong-p3",
+      "head": "f57f8e8e823c626fe4c7bd182320565fb26e8b50",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvwyx9-e8g7m-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvwyx9-e8g7m-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvwyx9-e8g7m-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"owner_create_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"nonowner_create_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"cas_edit_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"reject_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"panel_form_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpvx4lb-9bf5y-1",
+      "at": "2026-12-16T08:44:55.814Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvumkp-987kmh"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 428,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "ef9415970beb66e719957717123c10cd3decb3de9ebf2f2bf4a33f340f61635c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvx4lb-9bf5y-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvx4lb-9bf5y-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpvx4lb-9bf5y-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_create_ok": 1,
+        "nonowner_create_ok": 1,
+        "cas_edit_ok": 1,
+        "reject_ok": 1,
+        "panel_form_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfdkd-u3fud-1",
+      "at": "2026-12-16T09:27:06.820Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 405,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "6af6fe196d5188b60f41683823e129ebe82f2a4d4a5415eebfb30c03110ef2a7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxfdkd-u3fud-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxfdkd-u3fud-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxfdkd-u3fud-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_create_ok": 1,
+        "nonowner_create_ok": 1,
+        "cas_edit_ok": 1,
+        "reject_ok": 1,
+        "panel_form_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxi10r-e69mw-1",
+      "at": "2026-12-16T09:29:10.551Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 425,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "6af6fe196d5188b60f41683823e129ebe82f2a4d4a5415eebfb30c03110ef2a7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxi10r-e69mw-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxi10r-e69mw-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxi10r-e69mw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_create_ok": 1,
+        "nonowner_create_ok": 1,
+        "cas_edit_ok": 1,
+        "reject_ok": 1,
+        "panel_form_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxppyj-qlgfs-1",
+      "at": "2026-12-16T09:35:09.337Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 291,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "6af6fe196d5188b60f41683823e129ebe82f2a4d4a5415eebfb30c03110ef2a7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "3a0578b70559da57dd79c534e9a3ba5cd4d55d9d007c683dce44fbee403da001"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxppyj-qlgfs-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxppyj-qlgfs-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxppyj-qlgfs-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"owner_create_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"nonowner_create_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"cas_edit_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"reject_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"panel_form_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxuz2n-ye6ra-1",
+      "at": "2026-12-16T09:39:14.540Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 393,
+      "commandSha256": "748f52f86180bab39e9624534b216d70d472aeb0700ea3f4852a8bf155f1308d",
+      "testHash": "6af6fe196d5188b60f41683823e129ebe82f2a4d4a5415eebfb30c03110ef2a7",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxuz2n-ye6ra-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxuz2n-ye6ra-1/stderr.log",
+      "summary": "docs/cases/runs/plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro/mxpxuz2n-ye6ra-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_create_ok": 1,
+        "nonowner_create_ok": 1,
+        "cas_edit_ok": 1,
+        "reject_ok": 1,
+        "panel_form_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner create → approved",
+          "metric": "owner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "non-owner create → proposed",
+          "metric": "nonowner_create_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "CAS edit и revision_conflict",
+          "metric": "cas_edit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reject сохраняет причину и пункт",
+          "metric": "reject_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "формы CRUD и read-only без транспорта",
+          "metric": "panel_form_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:14.557Z",
+    "command": "node --test tests/cases/plan-item-crud.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxuz2n-ye6ra-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvrb8m-89cvqf"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLANVIEW",
+      "taskId": "task-mxpvumkp-987kmh",
+      "caseId": "plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro",
+      "runId": "mxpvwv42-kd2qb-1",
+      "passed": true,
+      "checked": "Пункты плана через /state: владелец создаёт approved, архитектор — proposed; edit с expectedRevision успешен, устаревшая ревизия revision_conflict без изменения файла; reject ставит rejected, сохраняет причину и не удаляет пункт; экран PlanMode рисует формы Create/Edit/Reject plan item с полями и read-only без транспорта (AC-1 — несколько пунктов плана на экране).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T08:44:53.252Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLANVIEW",
+      "taskId": "task-mxpvrb8m-89cvqf",
+      "caseId": "plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro",
+      "runId": "mxpxuz2n-ye6ra-1",
+      "passed": true,
+      "checked": "Fresh green run of case plan-punkty-sozdayutsya-vladeltsem-kak-approved-arkhitektoro: the owner creates an approved plan item, the architect a proposed one, edit is by revision and reject keeps the reason; the screen has CRUD forms.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.877Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:09.351Z",
+    "runId": "mxpxppyj-qlgfs-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/plan-item-crud.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "464385f8b27c2ec36fc8eadc73f85e77601f557a7e130f86f705a8ea994edca7",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvrb8m-89cvqf"
+    }
+  }
+}

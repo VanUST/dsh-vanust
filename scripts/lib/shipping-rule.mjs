@@ -1,16 +1,12 @@
 /**
- * W2-T4: ONE SHIPPING RULE, STATED ONCE.
- *
- * A plugin ships exactly what its package.json `files` lists, as LITERAL paths:
- *   - the entry module named by `main` or `exports["."]`;
- *   - every module the entry reaches through a relative import (its closure);
- *   - the build outputs a bundled package declares (`dist/`, `client.js`, `client.frame.js`);
- *   - `README.md`. `package.json` is always in an npm archive and needs no entry.
- * A directory entry such as `lib` ships everything under it. Sources that only the build or
- * the tests read (`src/`, `client/`, `build-client.mjs`, a bundled package's `index.js`), plus
- * `test/`, `proof/` and `bench/`, stay in the tree. A glob in `files` is not a rule: npm's
- * expansion is not a list this check can compare with the disk. This module is the rule in
- * executable form; scripts/check-portability.mjs imports it instead of restating it.
+ * PURPOSE
+ *   One shipping rule stated once: a plugin ships exactly the literal paths its package.json lists.
+ * INPUTS
+ *   A plugin directory, its package.json and the source files reachable from the entry.
+ * OUTPUTS
+ *   SHIPPING_RULE and shippingProblems listing paths that violate the rule.
+ * KEYWORDS
+ *   shipping rule, package files, entry closure, build outputs, plugin
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'

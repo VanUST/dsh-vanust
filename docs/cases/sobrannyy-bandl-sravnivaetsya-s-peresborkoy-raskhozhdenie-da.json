@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "id": "sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da",
+  "title": "Собранный бандл сравнивается с пересборкой: расхождение даёт именованное замечание и exit 1",
+  "requirement": "Собранный бандл — продукт сборки; когда пересборка отличается от собранных байт, проверка называет файл и падает. Критерий R-PACK AC-1.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "scripts/check-portability.mjs",
+  "runCommand": "node scripts/check-portability.mjs",
+  "human": {
+    "what": "Собранный бандл сверяется с пересборкой; расхождение ловится проверкой с именем файла",
+    "why": "Владелец не получает расхождение между исходником и упакованным бандлом",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "собранный бандл — продукт сборки, расхождение ловится"
+  },
+  "steps": [
+    "node scripts/check-portability.mjs в корне репозитория.",
+    "Проверка портability и упаковки, включая tarball:matches-source: сравнивает собранный бандл каждого плагина с его исходниками; при равенстве печатает N/N portability and packaging checks passed."
+  ],
+  "expected": "exit 0 на текущем дереве (25/25 проверок, включая tarball:matches-source); на неверном продукте с изменённым исходником упакованного плагина проверка падает (24/25) с exit 1 и называет расхождение.",
+  "tags": [
+    "acceptance",
+    "R-PACK"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    },
+    {
+      "path": "profile",
+      "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+    }
+  ],
+  "linkedTaskId": "task-mxn19w7g-p414yw",
+  "reqId": "R-PACK",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "640679cc8c7e6a3010992a63819a160f65f5031b76620c76ce88f5e31ab3855b",
+  "failsWhen": "Собранный бандл отличается от пересборки из его исходников, а проверка проходит; или проверка падает без имени файла и причины.",
+  "trigger": "node scripts/check-portability.mjs: tarball:matches-source сравнивает собранный бандл каждого плагина с исходниками; на неверном продукте изменён исходник упакованного плагина.",
+  "oracle": "Критерий R-PACK AC-1 в docs/analysis/harness-workflow.json: бандл — продукт сборки; расхождение от пересборки валит проверку с именованным замечанием и exit 1.",
+  "realism": "Проверка портability и упаковки из make verify, реальные упакованные плагины кита; сценарий: правка исходника без перепаковки.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:45:00.000Z",
+  "revision": 5,
+  "createdAt": "2026-12-16T10:50:05.890Z",
+  "updatedAt": "2026-12-16T10:58:04.029Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:51:06.602Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T10:51:39.047Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T10:51:59.472Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T10:51:59.472Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Собранный бандл сравнивается с пересборкой: расхождение даёт именованное замечание и exit 1",
+        "requirement": "Собранный бандл — продукт сборки; когда пересборка отличается от собранных байт, проверка называет файл и падает. Критерий R-PACK AC-1.",
+        "expected": "exit 0 на текущем дереве (25/25 проверок, включая tarball:matches-source); на неверном продукте с изменённым исходником упакованного плагина проверка падает (24/25) с exit 1 и называет расхождение.",
+        "steps": [
+          "node scripts/check-portability.mjs в корне репозитория.",
+          "Проверка портability и упаковки, включая tarball:matches-source: сравнивает собранный бандл каждого плагина с его исходниками; при равенстве печатает N/N portability and packaging checks passed."
+        ],
+        "automated": true,
+        "testPath": "scripts/check-portability.mjs",
+        "runCommand": "node scripts/check-portability.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxn19w7g-p414yw"
+      }
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node scripts/check-portability.mjs",
+      "output": "green run mxq0g02v-893bg-1 exit 0; 25/25 portability and packaging checks passed",
+      "exitCode": 0,
+      "at": "2026-12-16T10:51:59.438Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0fd5d-pmrsf-1",
+      "at": "2026-12-16T10:51:06.579Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn19w7g-p414yw"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1862,
+      "commandSha256": "cb9a84684862485f7ff7c1c156a0803d4bb384c5e2dd93f905881b0637f1c086",
+      "testHash": "640679cc8c7e6a3010992a63819a160f65f5031b76620c76ce88f5e31ab3855b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        },
+        {
+          "path": "profile",
+          "sha256": "466fdd19b55f7f7bf3747929fc0335f9ef4842c18b46d4f89519c3bedf2835da"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt",
+      "cwdRelative": "../../../tmp/wrong-debt",
+      "head": "1b015198ae97b04f407559f84072f41f08bae954",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da/mxq0fd5d-pmrsf-1/stdout.log",
+      "stderr": "docs/cases/runs/sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da/mxq0fd5d-pmrsf-1/stderr.log",
+      "summary": "docs/cases/runs/sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da/mxq0fd5d-pmrsf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0g02v-893bg-1",
+      "at": "2026-12-16T10:51:39.029Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn19w7g-p414yw"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4554,
+      "commandSha256": "cb9a84684862485f7ff7c1c156a0803d4bb384c5e2dd93f905881b0637f1c086",
+      "testHash": "640679cc8c7e6a3010992a63819a160f65f5031b76620c76ce88f5e31ab3855b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        },
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da/mxq0g02v-893bg-1/stdout.log",
+      "stderr": "docs/cases/runs/sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da/mxq0g02v-893bg-1/stderr.log",
+      "summary": "docs/cases/runs/sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da/mxq0g02v-893bg-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:51:06.602Z",
+    "runId": "mxq0fd5d-pmrsf-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node scripts/check-portability.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt",
+    "head": "1b015198ae97b04f407559f84072f41f08bae954",
+    "dirty": true,
+    "fingerprint": "a54ee4fc20bbc0d87a1e2010d9c5dcf6d02b118ea6dc895f3af6a64685dd1b0c",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn19w7g-p414yw"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T10:51:39.047Z",
+    "command": "node scripts/check-portability.mjs",
+    "exitCode": 0,
+    "runId": "mxq0g02v-893bg-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn19w7g-p414yw"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PACK",
+      "taskId": "task-mxn19w7g-p414yw",
+      "caseId": "sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da",
+      "runId": "mxq0g02v-893bg-1",
+      "passed": true,
+      "checked": "One run of check-portability: 25/25 checks including tarball:matches-source compares every plugin's built bundle with its sources; wrong-product red on /tmp/wrong-debt where the source of a packed plugin differs from its tarball: 24/25 checks, exit 1 (mxq0fd5d-pmrsf-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T10:51:59.439Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1"
+  ]
+}

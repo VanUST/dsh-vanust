@@ -4,10 +4,12 @@
  *   Keep the language-rules data byte-equal in the packages that lint the human layer. The
  *   glossary is the only editable source; scripts/emit-language-rules.mjs writes the canonical
  *   JSON and its copies, and this script proves the copies did not drift.
- *
- * INPUTS / OUTPUTS
- *   No arguments: verify every copy against the canonical file, print each problem, exit 1 when
- *   one drifted or is unreadable. --write replaces the copies with the canonical bytes.
+ * INPUTS
+ *   No arguments: verifies every copy against the canonical language-rules JSON.
+ * OUTPUTS
+ *   Drift problems and exit 1 on mismatch; otherwise prints the copies check result.
+ * KEYWORDS
+ *   language rules, copies, drift, canonical, verify gate
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -43,12 +45,10 @@ export function languageRulesCopyProblems(kit = KIT) {
   }
   return problems
 }
-
 export function writeLanguageRulesCopies(kit = KIT) {
   const canonical = readFileSync(join(kit, CANONICAL))
   for (const rel of COPIES) writeFileSync(join(kit, rel), canonical)
 }
-
 const invoked = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (invoked) {
   if (process.argv.includes('--write')) writeLanguageRulesCopies()

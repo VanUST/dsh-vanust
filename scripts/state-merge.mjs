@@ -6,7 +6,6 @@
  *   command and the machine's rows and the remote rows both survive — numbered apart where two
  *   rows claimed one number, merged where one row was known under two numbers, with the journal
  *   unioned and `seq` reassigned.
- *
  * INPUTS
  *   --cwd <dir>      workspace (default: the current directory)
  *   --ours <ref>     ours side (default HEAD during a merge)
@@ -19,12 +18,13 @@
  *   --no-stage       write the files but do not `git add` them
  *   --commit         finish the merge when nothing outside state/ is unmerged
  *   --message <text> the commit message used with --commit
- *
  * OUTPUTS
  *   The report lists every collision it resolved: rows renumbered because two records shared a
  *   number, rows merged because one record had two numbers, rows edited on both sides with the
  *   side that was kept. Exit 0 when the state is coherent, 1 when something still needs the
  *   human (a conflict outside state/, or replay refusing the result), 2 on a hard error.
+ * KEYWORDS
+ *   state merge, git, ledger, conflicts, renumber, views
  *
  * WHAT IT DOES NOT DO
  *   It never resolves a conflict outside `state/` and never picks a side for a row's MEANING:

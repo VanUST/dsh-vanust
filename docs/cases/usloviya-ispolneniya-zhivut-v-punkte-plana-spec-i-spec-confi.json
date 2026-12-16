@@ -1,0 +1,1078 @@
+{
+  "schemaVersion": 1,
+  "id": "usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi",
+  "title": "Условия исполнения живут в пункте плана: spec и spec.confirm убраны из записи анализа",
+  "requirement": "Условия исполнения и связи принадлежат пункту плана; запись анализа хранит только требования и решения, и владелец не заполняет её внутренние поля вручную (R-PLANEXEC).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/planexec.test.mjs",
+  "runCommand": "node --test tests/cases/planexec.test.mjs",
+  "human": {
+    "what": "Условия исполнения и связи живут в пункте плана, в записи анализа нет полей spec и команды spec.confirm",
+    "why": "Владелец не заполняет внутренние поля записи анализа вручную",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "условия исполнения — у пункта плана"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2,AC-3) запускает продуктовые проверки: plugins/analysis/test/spec-fields.test.mjs, набор plugins/analysis/test, plan-entity.test.mjs и completion-context.test.mjs.",
+    "Драйвер проверяет, что в plugins/analysis/lib нет модулей analysis-spec, и пишет CASE_SUMMARY с метриками planexec_*_exit и planexec_spec_modules."
+  ],
+  "expected": "В записи анализа нет полей spec/specProposal и команды spec.confirm: старая запись без них читается с тем же отпечатком, старые поля отклоняются как unknown_field, команда spec.confirm как неизвестная операция; проверки роли и ревизии относятся к пункту плана; набор analysis проходит после удаления, модулей analysis-spec не осталось. Метрики planexec_spec_exit, planexec_suite_exit, planexec_plan_item_exit равны 0, planexec_spec_modules равна 0.",
+  "tags": [
+    "acceptance",
+    "R-PLANEXEC",
+    "batch-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+    }
+  ],
+  "linkedTaskId": "task-mxorizo1-xdhjy8",
+  "criterionId": "AC-1",
+  "reqId": "R-PLANEXEC",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "02d78b68ed62c4d96bebde244f6d9a320e0a1621f5511bf171858a2d6f273191",
+  "failsWhen": "Запись анализа снова принимает spec/specProposal или команду spec.confirm, старая запись без них не читается, проверки роли и ревизии пункта плана не работают или остался модуль analysis-spec.",
+  "trigger": "Запись в запись анализа полей spec/specProposal и вызов команды spec.confirm; чтение старой записи; проверка роли и ревизии при правке пункта плана.",
+  "oracle": "Текст требования R-PLANEXEC и его критерии в docs/analysis/harness-workflow.json: нет spec/specProposal и spec.confirm, старая запись читается, старые поля и команда отклоняются; роль и ревизия — у пункта плана; набор analysis проходит.",
+  "realism": "Текущее дерево кита: продуктовые проверки plugins/analysis/test/spec-fields.test.mjs, набор plugins/analysis/test, plan-entity.test.mjs и completion-context.test.mjs; прогон на прошлой версии (git clone 1418c5b) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T14:20:00.000Z",
+  "checks": [
+    {
+      "name": "spec-fields тест exit 0",
+      "metric": "planexec_spec_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "набор analysis exit 0",
+      "metric": "planexec_suite_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "проверки пункта плана exit 0",
+      "metric": "planexec_plan_item_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "модулей analysis-spec нет",
+      "metric": "planexec_spec_modules",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 14,
+  "createdAt": "2026-12-15T14:19:30.338Z",
+  "updatedAt": "2026-12-16T09:42:52.858Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T14:19:41.950Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T14:19:41.950Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Условия исполнения живут в пункте плана: spec и spec.confirm убраны из записи анализа",
+        "requirement": "Условия исполнения и связи принадлежат пункту плана; запись анализа хранит только требования и решения, и владелец не заполняет её внутренние поля вручную (R-PLANEXEC).",
+        "expected": "В записи анализа нет полей spec/specProposal и команды spec.confirm: старая запись без них читается с тем же отпечатком, старые поля отклоняются как unknown_field, команда spec.confirm как неизвестная операция; проверки роли и ревизии относятся к пункту плана; набор analysis проходит после удаления, модулей analysis-spec не осталось. Метрики planexec_spec_exit, planexec_suite_exit, planexec_plan_item_exit равны 0, planexec_spec_modules равна 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2,AC-3) запускает продуктовые проверки: plugins/analysis/test/spec-fields.test.mjs, набор plugins/analysis/test, plan-entity.test.mjs и completion-context.test.mjs.",
+          "Драйвер проверяет, что в plugins/analysis/lib нет модулей analysis-spec, и пишет CASE_SUMMARY с метриками planexec_*_exit и planexec_spec_modules."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch2.test.mjs",
+        "runCommand": "CASE_COVERED=AC-1,AC-2,AC-3 node --test tests/cases/requirements-batch2.test.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "spec-fields тест exit 0",
+            "metric": "planexec_spec_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "набор analysis exit 0",
+            "metric": "planexec_suite_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "проверки пункта плана exit 0",
+            "metric": "planexec_plan_item_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "модулей analysis-spec нет",
+            "metric": "planexec_spec_modules",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxosdcvr-ucvxa0"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T14:21:06.659Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T14:21:12.304Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-15T14:29:27.147Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный прогон: git clone 1418c5b, exit 1 (spec-fields 1, plan_item 1, spec_modules -1); зелёный на текущем дереве: exit 0."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:00:21.733Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis, plugins/project-state"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:02:40.306Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:02:40.306Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Условия исполнения живут в пункте плана: spec и spec.confirm убраны из записи анализа",
+        "requirement": "Условия исполнения и связи принадлежат пункту плана; запись анализа хранит только требования и решения, и владелец не заполняет её внутренние поля вручную (R-PLANEXEC).",
+        "expected": "В записи анализа нет полей spec/specProposal и команды spec.confirm: старая запись без них читается с тем же отпечатком, старые поля отклоняются как unknown_field, команда spec.confirm как неизвестная операция; проверки роли и ревизии относятся к пункту плана; набор analysis проходит после удаления, модулей analysis-spec не осталось. Метрики planexec_spec_exit, planexec_suite_exit, planexec_plan_item_exit равны 0, planexec_spec_modules равна 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2,AC-3) запускает продуктовые проверки: plugins/analysis/test/spec-fields.test.mjs, набор plugins/analysis/test, plan-entity.test.mjs и completion-context.test.mjs.",
+          "Драйвер проверяет, что в plugins/analysis/lib нет модулей analysis-spec, и пишет CASE_SUMMARY с метриками planexec_*_exit и planexec_spec_modules."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/planexec.test.mjs",
+        "runCommand": "node --test tests/cases/planexec.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "spec-fields тест exit 0",
+            "metric": "planexec_spec_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "набор analysis exit 0",
+            "metric": "planexec_suite_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "проверки пункта плана exit 0",
+            "metric": "planexec_plan_item_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "модулей analysis-spec нет",
+            "metric": "planexec_spec_modules",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxosdcvr-ucvxa0"
+      }
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:27:05.540Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:29:09.200Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:36:06.614Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:39:12.793Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:42:52.858Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/planexec.test.mjs",
+      "output": "green run mxpxuxjt-rwvt3-1 exit 0; planexec_spec_exit=0, planexec_suite_exit=0, planexec_plan_item_exit=0, planexec_spec_modules=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.846Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxosfq4p-akxnr-1",
+      "at": "2026-12-15T14:19:41.934Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3488,
+      "commandSha256": "ca3c5aa2b4994316410ed09e491784c4e5bcca436b97148a293c05d3d408a72d",
+      "testHash": "315b3a17017356fdd807966749030ff6385e8dc8be2b05040c403dc253bfd26b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "1056bd54c1b0855cdbd1d0e185b524091a9cb7eb3e172b2582d37c8405923398"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "c720e08871b4b49c3669412c983ec0ef1a94b75e6f0b61d38be3e9ebcd7f0ca9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxosfq4p-akxnr-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxosfq4p-akxnr-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxosfq4p-akxnr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 1,
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "planexec_spec_modules": 0,
+        "doctruth_markers": 4,
+        "inline_baseline_frozen": 2,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoshlqo-r47re-1",
+      "at": "2026-12-15T14:21:06.652Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 595,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "a925c08146f0f750de4db55a95a32a2dba77cbf1ca7462063ee374a6b6978d69",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "32c29b01458e2baa37a52956dbdda4deb900d2192cbed1a498b0c617676ccc9a"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "67a88a9eaf112f7d7709674fbf01dcbf237ac99259d57b15706090612356b160"
+        }
+      ],
+      "cwd": "/tmp/red-batch2",
+      "cwdRelative": "../../../tmp/red-batch2",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxoshlqo-r47re-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxoshlqo-r47re-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxoshlqo-r47re-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 1,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 1,
+        "planexec_spec_modules": -1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoshq32-kloao-1",
+      "at": "2026-12-15T14:21:12.281Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 590,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "a925c08146f0f750de4db55a95a32a2dba77cbf1ca7462063ee374a6b6978d69",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "1056bd54c1b0855cdbd1d0e185b524091a9cb7eb3e172b2582d37c8405923398"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "c720e08871b4b49c3669412c983ec0ef1a94b75e6f0b61d38be3e9ebcd7f0ca9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxoshq32-kloao-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxoshq32-kloao-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxoshq32-kloao-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "planexec_spec_modules": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjxun-87y38-1",
+      "at": "2026-12-16T09:02:40.293Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 574,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "a925c08146f0f750de4db55a95a32a2dba77cbf1ca7462063ee374a6b6978d69",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpwjxun-87y38-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpwjxun-87y38-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpwjxun-87y38-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "planexec_spec_modules": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfcdz-arzjy-1",
+      "at": "2026-12-16T09:27:05.525Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorizo1-xdhjy8"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 627,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "02d78b68ed62c4d96bebde244f6d9a320e0a1621f5511bf171858a2d6f273191",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxfcdz-arzjy-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxfcdz-arzjy-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxfcdz-arzjy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "planexec_spec_modules": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhzud-zadpz-1",
+      "at": "2026-12-16T09:29:09.178Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorizo1-xdhjy8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 577,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "02d78b68ed62c4d96bebde244f6d9a320e0a1621f5511bf171858a2d6f273191",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxhzud-zadpz-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxhzud-zadpz-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxhzud-zadpz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "planexec_spec_modules": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxqxy2-ahj7j-1",
+      "at": "2026-12-16T09:36:06.603Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorizo1-xdhjy8"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 565,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "02d78b68ed62c4d96bebde244f6d9a320e0a1621f5511bf171858a2d6f273191",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e65a83fc9f7ad840ebcd8f4c734332dbc7bdbf462e6d549a7a0d2a1520971b52"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxqxy2-ahj7j-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxqxy2-ahj7j-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxqxy2-ahj7j-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "planexec_spec_modules": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxuxjt-rwvt3-1",
+      "at": "2026-12-16T09:39:12.780Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorizo1-xdhjy8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 608,
+      "commandSha256": "017d29c901bcea56d5e7081c2d9519a72e72ddbf1202441f98ea86928e19f3d8",
+      "testHash": "02d78b68ed62c4d96bebde244f6d9a320e0a1621f5511bf171858a2d6f273191",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxuxjt-rwvt3-1/stdout.log",
+      "stderr": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxuxjt-rwvt3-1/stderr.log",
+      "summary": "docs/cases/runs/usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi/mxpxuxjt-rwvt3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "planexec_spec_modules": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "spec-fields тест exit 0",
+          "metric": "planexec_spec_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "набор analysis exit 0",
+          "metric": "planexec_suite_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "проверки пункта плана exit 0",
+          "metric": "planexec_plan_item_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "модулей analysis-spec нет",
+          "metric": "planexec_spec_modules",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:12.793Z",
+    "command": "node --test tests/cases/planexec.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxuxjt-rwvt3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxorizo1-xdhjy8"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLANEXEC",
+      "taskId": "task-mxosdcvr-ucvxa0",
+      "caseId": "usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi",
+      "runId": "mxoshq32-kloao-1",
+      "passed": true,
+      "checked": "В записи анализа нет полей spec/specProposal и команды spec.confirm: spec-fields.test.mjs exit 0 (старая запись читается с тем же отпечатком, поля отклоняются как unknown_field, команда как неизвестная операция); набор plugins/analysis/test exit 0; plan-entity.test.mjs и completion-context.test.mjs exit 0; модулей analysis-spec в plugins/analysis/lib нет.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T14:29:27.136Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLANEXEC",
+      "taskId": "task-mxorizo1-xdhjy8",
+      "caseId": "usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi",
+      "runId": "mxpxuxjt-rwvt3-1",
+      "passed": true,
+      "checked": "Fresh green run of case usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi: execution conditions and links live in the plan item; the analysis record has no spec fields and no spec.confirm command.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.846Z",
+      "source": "case_verify"
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:36:06.614Z",
+    "runId": "mxpxqxy2-ahj7j-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/planexec.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "f0b878ae361695008244678af3d76c304cb079aa15af0ddd946a532ae26c876d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxorizo1-xdhjy8"
+    }
+  }
+}

@@ -9,6 +9,16 @@
  *   active record, WITH NO WRITE. The mass move of `planned`/`deferred` to `rejected` was removed
  *   on 2026-12-02 (ARCH-STATUS-1): a bulk reclassification hides what was never checked instead of
  *   deciding it, so each requirement is decided through the record's own write path.
+ * INPUTS
+ *   docs/analysis/*.json requirements, traced tasks and the analysis service (createService().upsert).
+ * OUTPUTS
+ *   One line per changed requirement: initiative, requirement, old -> new, and the evidence or
+ *   the fact that prevented proof. The last line is the debt count before and after, or for the
+ *   archive the requirement status counts before and after. Exit 0 on a clean run; 1 on a refused
+ *   record or an unreadable projection.
+ * KEYWORDS
+ *   evidence debt, planned, proven, deferred, rejected, archive, Analysis Record,
+ *   compare-and-set, dry run
  *
  * WHY IT EXISTS
  *   The evidence-debt gate refuses new work above DEBT_THRESHOLD while requirements with no task
@@ -23,9 +33,9 @@
  *   node scripts/debt-revision.mjs --apply --json  the same, machine-readable
  *   node scripts/debt-revision.mjs --cwd <dir>     another workspace
  *   node scripts/debt-revision.mjs --migrate-deferrals [--apply] [--at <iso>]
- *       D1 migration: give every existing deferral expiresAt = deployment time + 14 days and
- *       flag a must for the owner's review. Dry run by default; a no-op on a slice with no
- *       deferral.
+ *   D1 migration: give every existing deferral expiresAt = deployment time + 14 days and
+ *   flag a must for the owner's review. Dry run by default; a no-op on a slice with no
+ *   deferral.
  *
  * WHAT IT MAY CHANGE
  *   Only a requirement's status and, for a deferred one, its reason. Requirement text,
@@ -35,16 +45,6 @@
  *   active record named in ARCHIVE_KEPT. Trace rows are not rewritten; a requirement whose trace
  *   row is not already `proven` with evidence is not called proven. A record with no planned
  *   requirement is not opened by the revision.
- *
- * OUTPUTS
- *   One line per changed requirement: initiative, requirement, old -> new, and the evidence or
- *   the fact that prevented proof. The last line is the debt count before and after, or for the
- *   archive the requirement status counts before and after. Exit 0 on a clean run; 1 on a refused
- *   record or an unreadable projection.
- *
- * KEYWORDS
- *   evidence debt, planned, proven, deferred, rejected, archive, Analysis Record,
- *   compare-and-set, dry run
  */
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'

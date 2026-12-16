@@ -1,0 +1,706 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-completion-refused-on-a-stale-registry-and-on-a-missing",
+  "title": "Plan completion refused on a stale registry and on a missing or stale architect verdict",
+  "requirement": "Plan completion is refused while a registered document is stale (the core calculation returns the path, reason and fix) and while the architect verdict is missing or stale (fingerprints disagree), and accepted once the registry is fresh (R-CLOSE AC-2).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/r-close.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+  "human": {
+    "what": "Завершение плана отклоняется при устаревшем документе реестра и при отсутствующем или устаревшем вердикте архитектора",
+    "why": "Владелец требует закрывать план только после одного прохода архитектора по свежему реестру",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "план закрывается после прохода архитектора по свежим документам"
+  },
+  "steps": [
+    "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+    "drives completionOf over the real analysis completion rules and project-state completion context with a stale docs/GUIDE.md registry and with missing/stale architect verdicts"
+  ],
+  "expected": "exit 0: completion_blocked with path, reason and fix on a stale registered document; completion blocked on a missing or stale architect verdict and passing on a fresh registry",
+  "tags": [
+    "rclose",
+    "completion",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+    }
+  ],
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-2"
+  ],
+  "reqId": "REQ-008",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+  "failsWhen": "Completion passes while a registered document is stale, passes without a fresh architect verdict, or refuses a fresh registry.",
+  "trigger": "node --test plugins/analysis/test/r-close.test.mjs at the repository root: completionOf with a stale docs/GUIDE.md registry and with missing/stale/fresh architect verdicts.",
+  "oracle": "R-CLOSE (REQ-008) AC-2: plan completion is refused while a registered document is stale, and accepted after one architect pass.",
+  "realism": "The owner's R-CLOSE decision on plan completion and the core completion calculation the orchestrator runs; on the previous tree the completion-context module is absent.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:53:00Z",
+  "revision": 15,
+  "createdAt": "2026-12-14T15:52:48.324Z",
+  "updatedAt": "2026-12-16T09:43:01.961Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T15:52:54.172Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T15:53:00.277Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:21.532Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis, plugins/project-state"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:00:21.532Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Plan completion refused on a stale registry and on a missing or stale architect verdict",
+        "requirement": "Plan completion is refused while a registered document is stale (the core calculation returns the path, reason and fix) and while the architect verdict is missing or stale (fingerprints disagree), and accepted once the registry is fresh (R-CLOSE AC-2).",
+        "expected": "exit 0: completion_blocked with path, reason and fix on a stale registered document; completion blocked on a missing or stale architect verdict and passing on a fresh registry",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+          "drives completionOf over the real analysis completion rules and project-state completion context with a stale docs/GUIDE.md registry and with missing/stale architect verdicts"
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:03:13.108Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:03:13.108Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Plan completion refused on a stale registry and on a missing or stale architect verdict",
+        "requirement": "Plan completion is refused while a registered document is stale (the core calculation returns the path, reason and fix) and while the architect verdict is missing or stale (fingerprints disagree), and accepted once the registry is fresh (R-CLOSE AC-2).",
+        "expected": "exit 0: completion_blocked with path, reason and fix on a stale registered document; completion blocked on a missing or stale architect verdict and passing on a fresh registry",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+          "drives completionOf over the real analysis completion rules and project-state completion context with a stale docs/GUIDE.md registry and with missing/stale architect verdicts"
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:04:55.927Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:05:31.679Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:05:31.679Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Plan completion refused on a stale registry and on a missing or stale architect verdict",
+        "requirement": "Plan completion is refused while a registered document is stale (the core calculation returns the path, reason and fix) and while the architect verdict is missing or stale (fingerprints disagree), and accepted once the registry is fresh (R-CLOSE AC-2).",
+        "expected": "exit 0: completion_blocked with path, reason and fix on a stale registered document; completion blocked on a missing or stale architect verdict and passing on a fresh registry",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs in the repository root",
+          "drives completionOf over the real analysis completion rules and project-state completion context with a stale docs/GUIDE.md registry and with missing/stale architect verdicts"
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:27:20.809Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:29:23.312Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:35:21.778Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:39:29.750Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:43:01.961Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/analysis/test/r-close.test.mjs",
+      "output": "green run mxpxvat6-2gc2v-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:01.950Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxngbszv-4pgia-1",
+      "at": "2026-12-14T15:52:54.165Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 225,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "890e1442219948113543f7bb8f4507c1af71d46b05b3512c586a3e4b365cca5b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "6342906e85b2d0b770f6de6a8a50c044bdae224c9aa204c0bf2159d04a69e7d2"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "b83b54ff35a1621b3a192c4ed8ac1725065a4bc29d9a349cd64ffacc13f454b8"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "7c0104758c2fed0b73a9b451cbd5edb758e574b5",
+      "dirty": false,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxngbszv-4pgia-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxngbszv-4pgia-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxngbszv-4pgia-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxngbxkn-vv7r2-1",
+      "at": "2026-12-14T15:53:00.266Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 371,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "890e1442219948113543f7bb8f4507c1af71d46b05b3512c586a3e4b365cca5b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "ac4e12368647940d7840e909384d0bf19e2c8c9a9a94772b2c182e12873de08d"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "d1e571650905ac2445ba763e97d1165340dd34ed991b318f117cbb7afd191d36"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxngbxkn-vv7r2-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxngbxkn-vv7r2-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxngbxkn-vv7r2-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwknbw-89t8g-1",
+      "at": "2026-12-16T09:03:13.094Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 370,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "0ac50b7f835be66107d75f9e83af53c9bba88b0be468221bf41dabfffb361cbf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwknbw-89t8g-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwknbw-89t8g-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwknbw-89t8g-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwmum0-8k4mf-1",
+      "at": "2026-12-16T09:04:55.914Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 421,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwmum0-8k4mf-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwmum0-8k4mf-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwmum0-8k4mf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwnk19-qum1r-1",
+      "at": "2026-12-16T09:05:31.668Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3219,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwnk19-qum1r-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwnk19-qum1r-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpwnk19-qum1r-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfobu-vtu8l-1",
+      "at": "2026-12-16T09:27:20.777Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 410,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxfobu-vtu8l-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxfobu-vtu8l-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxfobu-vtu8l-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxiasg-a3j4s-1",
+      "at": "2026-12-16T09:29:23.292Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 500,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxiasg-a3j4s-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxiasg-a3j4s-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxiasg-a3j4s-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpzlp-b7r5o-1",
+      "at": "2026-12-16T09:35:21.767Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 237,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxpzlp-b7r5o-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxpzlp-b7r5o-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxpzlp-b7r5o-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxvat6-2gc2v-1",
+      "at": "2026-12-16T09:39:29.737Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 391,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxvat6-2gc2v-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxvat6-2gc2v-1/stderr.log",
+      "summary": "docs/cases/runs/plan-completion-refused-on-a-stale-registry-and-on-a-missing/mxpxvat6-2gc2v-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:29.750Z",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxvat6-2gc2v-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:21.778Z",
+    "runId": "mxpxpzlp-b7r5o-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "1776580a472219c70538eceb8806a0efdba2148f2af2e33551f90a971b7ff81e",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    }
+  },
+  "linkedTaskId": "task-mxnfqme6-nd2mt9",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CLOSE",
+      "taskId": "task-mxnfqme6-nd2mt9",
+      "caseId": "plan-completion-refused-on-a-stale-registry-and-on-a-missing",
+      "runId": "mxpxvat6-2gc2v-1",
+      "passed": true,
+      "checked": "Fresh green run of case plan-completion-refused-on-a-stale-registry-and-on-a-missing: plan completion is refused on a stale registry document and on a missing or stale architect verdict, accepted once the registry is fresh.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:01.951Z",
+      "source": "case_verify"
+    }
+  ]
+}

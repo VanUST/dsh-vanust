@@ -110,11 +110,11 @@ test('the task_update TOOL writes the batch and the verdicts (the whitelist defe
   const { dir, service, call } = board([row('task-review', { role: 'REVIEWER', preset: 'reviewer' }), ...batch(2)])
   const attached = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }, id: 'task-review', expectedRevision: 1, reviewedTaskIds: ['task-1', 'task-2'] })
   assert.equal(attached.ok, true, JSON.stringify(attached))
-  assert.deepEqual(attached.task.reviewedTaskIds, ['task-1', 'task-2'])
+  assert.deepEqual(service.get(dir, 'task-review').reviewedTaskIds, ['task-1', 'task-2'])
 
   const incomplete = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     id: 'task-review',
-    expectedRevision: attached.task.revision,
+    expectedRevision: attached.revision,
     reviewResults: [{ taskId: 'task-1', verdict: 'pass' }],
   })
   assert.equal(incomplete.ok, false, 'an incomplete verdict set was accepted by the tool')
@@ -122,7 +122,7 @@ test('the task_update TOOL writes the batch and the verdicts (the whitelist defe
 
   const unknown = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     id: 'task-review',
-    expectedRevision: attached.task.revision,
+    expectedRevision: attached.revision,
     reviewResults: [{ taskId: 'task-1', verdict: 'pass' }, { taskId: 'task-9', verdict: 'pass' }],
   })
   assert.equal(unknown.ok, false, 'a verdict for a task outside the batch was accepted')
@@ -130,14 +130,14 @@ test('the task_update TOOL writes the batch and the verdicts (the whitelist defe
 
   const reported = await call('task_update', { human: { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' },
     id: 'task-review',
-    expectedRevision: attached.task.revision,
+    expectedRevision: attached.revision,
     reviewResults: [
       { taskId: 'task-1', verdict: 'pass', evidence: ['node sum.mjs 1 2 3 -> 6'] },
       { taskId: 'task-2', verdict: 'fail', findings: ['drops the last argument'] },
     ],
   })
   assert.equal(reported.ok, true, JSON.stringify(reported))
-  assert.equal(reported.task.reviewResults.length, 2)
+  assert.equal(service.get(dir, 'task-review').reviewResults.length, 2)
   const stored = JSON.parse(readFileSync(join(dir, 'taskboard.json'), 'utf8')).tasks.find((task) => task.id === 'task-review')
   assert.equal(stored.reviewResults?.[1]?.verdict, 'fail', 'the verdicts never reached the file')
 

@@ -16,17 +16,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
-import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { SECTION_FULL, SECTION_INTAKE, createTools, gateForTask } from '../test-cases.mjs'
 
-const SOURCE = readFileSync(join(process.cwd(), 'plugins/test-cases/test-cases.mjs'), 'utf8')
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
 test('negative control expect-pre-fix keeps the per-requirement case rule', () => {
   if (control !== 'expect-pre-fix') return
-  assert.match(SOURCE, /one case per observed requirement/)
+  assert.match(SECTION_FULL + SECTION_INTAKE, /one case per observed requirement/)
 })
 
 
@@ -111,8 +109,7 @@ test('the case policy allows one case per accepted behaviour, several requiremen
     assert.match(section, /one case per accepted behaviour/i, `${name} lost the batch rule`)
     assert.match(section, /several requirements/i, `${name} does not allow several requirements in one case`)
   }
-  assert.match(SOURCE, /one case per accepted behaviour/i)
-  assert.doesNotMatch(SOURCE, /one case per observed requirement/i)
+  assert.doesNotMatch(SECTION_FULL + SECTION_INTAKE, /one case per observed requirement/i)
 })
 
 test('case_gate passes a task with three reqIds behind one measured, independently run case', async () => {

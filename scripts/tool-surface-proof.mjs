@@ -2,7 +2,7 @@
  * PURPOSE
  *   Prove that the tool-families allow row now decides what a per-agent plugin may register,
  *   not only what tools.restrict can mask. Measured 2026-11-18: the root header carried 54
- *   tools, 8 of them (case_*, delegation_*, diagram) the orchestrator row never named, because
+ *   tools, 8 of them (case_*, delegation_* and the goal tools) the orchestrator row never named, because
  *   tools.restrict masks global and ancestor registrations only and these plugins register
  *   into the agent's own layer.
  *
@@ -15,7 +15,7 @@
  *   every row passed.
  *
  * KEYWORDS
- *   tool-families, allow list, per-agent registration, test-cases, delegation-brief, diagrams,
+ *   tool-families, allow list, per-agent registration, test-cases, delegation-brief,
  *   role surface, context economy, proof
  */
 
@@ -24,7 +24,6 @@ import { readFileSync } from 'node:fs'
 import { apply as applyFamilies } from '../plugins/tool-families/tool-families.mjs'
 import { apply as applyDelegationBrief } from '../plugins/delegation-brief/index.mjs'
 import { apply as applyTestCases } from '../plugins/test-cases/test-cases.mjs'
-import { apply as applyDiagrams } from '../plugins/diagrams/index.js'
 
 const PROFILE = new URL('../profile/cordis.patch.yml', import.meta.url)
 
@@ -100,15 +99,6 @@ const families = { orchestrator: { allow: allowRow('orchestrator') }, backend: {
   check('delegation_return is not registered (the row omits it)', !registered.includes('delegation_return'), registered.join(',') || '(none)')
 }
 
-// diagrams: the row refuses the tool, the preset gate alone would allow it
-{
-  const env = host(families)
-  applyDiagrams(env.ctx)
-  const { agent, registered } = agentFor('dg-session', 'orchestrator')
-  env.handlers.get('agent/created')({ agent })
-  check('diagram is not registered for the orchestrator (the row omits it)', registered.length === 0, registered.join(',') || '(none)')
-}
-
 // test-cases: the read/gate subset survives, the rest of the family does not.
 // case_gate joined INTAKE_TOOLS on 2026-11-20 and the allow row named it again on 2026-11-28;
 // case_record left INTAKE_TOOLS on 2026-12-11 (recording belongs to the role that observed the
@@ -123,13 +113,13 @@ const families = { orchestrator: { allow: allowRow('orchestrator') }, backend: {
   check('case_run stays out of the root', !registered.includes('case_run'), registered.join(',') || '(none)')
 }
 
-// a preset without a row keeps its plugins' own policy
+// a preset without a row keeps its plugin's own policy
 {
   const env = host(families)
-  applyDiagrams(env.ctx)
+  applyTestCases(env.ctx, { roles: { standard: ['case_list'] } })
   const { agent, registered } = agentFor('std-session', 'standard')
   env.handlers.get('agent/created')({ agent })
-  check('a preset without a row still gets diagram (no row = no filtering)', registered.includes('diagram'), registered.join(',') || '(none)')
+  check('a preset without a row still gets its plugin tools (no row = no filtering)', registered.includes('case_list'), registered.join(',') || '(none)')
 }
 
 const width = rows.reduce((max, row) => Math.max(max, row.scenario.length), 'scenario'.length)

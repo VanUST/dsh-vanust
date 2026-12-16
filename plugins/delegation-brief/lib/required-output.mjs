@@ -1,9 +1,6 @@
 /**
  * PURPOSE
- *   One owner of the delegation brief's required-output form: the map preset → {artifact,
- *   sections} (10 child presets and the root row), the general form used when a preset is not in
- *   the map, and the render function both brief renderers call — `renderBrief` in
- *   plugins/orchestrator/orchestrator.mjs and `renderBrief` in lib/brief.mjs.
+ *   One owner of the delegation brief's required-output form: the map preset → {artifact, *   sections} (10 child presets and the root row), the general form used when a preset is not in *   the map, and the render function both brief renderers call — `renderBrief` in *   plugins/orchestrator/orchestrator.mjs and `renderBrief` in lib/brief.mjs.
  *
  * WHY THE FORM IS DATA
  *   Eleven literal skeletons in the eleven personas are eleven owners of one form: they drift
@@ -29,6 +26,8 @@
  *
  * KEYWORDS
  *   delegation brief, required output, preset, role contract, sections
+ * ACCEPTS: R-BRIEFCTX
+ * PROOF: node --test plugins/orchestrator/test/required-output.test.mjs
  */
 
 /** The owner's table: preset → the artifact the role produces and the sections that prove it. */

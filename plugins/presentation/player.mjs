@@ -1,15 +1,19 @@
 /**
- * PURPOSE: The runtime a rendered document carries — the deck player and the
- *          dashboard's small entrance script. Both are plain classic scripts
- *          (no modules, no imports), because the document preview mounts a page
- *          in a sandboxed frame where a relative module URL cannot resolve.
- * INPUTS:  the markup render-deck.mjs / render-board.mjs wrote: `.slide`
- *          sections, `[data-frag]`, `[data-count]`, `[data-draw]`, `.board`.
- * OUTPUTS: `PLAYER_JS` and `BOARD_JS` as source strings the renderer inlines.
- *          Nothing is fetched and no storage is touched: an opaque origin refuses
- *          both, and a deck that needs them is not a document.
- * KEYWORDS: presentation, deck, player, keyboard, fragments, animation, runtime.
- */
+ * PURPOSE
+ *   The runtime a rendered document carries — the deck player and the *   dashboard's small entrance script. Both are plain classic scripts
+ *   (no modules, no imports), because the document preview mounts a page
+ *   in a sandboxed frame where a relative module URL cannot resolve.
+ * INPUTS
+ *   the markup render-deck.mjs / render-board.mjs wrote: `.slide`
+ *   sections, `[data-frag]`, `[data-count]`, `[data-draw]`, `.board`.
+ * OUTPUTS
+ *   `PLAYER_JS` and `BOARD_JS` as source strings the renderer inlines.
+ *   Nothing is fetched and no storage is touched: an opaque origin refuses
+ *   both, and a deck that needs them is not a document.
+ * KEYWORDS
+ *   presentation, deck, player, keyboard, fragments, animation, runtime.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 
 /**
  * Count-up shared by the deck and the board: every `[data-count]` element walks
@@ -354,7 +358,6 @@ export const PLAYER_JS = `(function(){
     else if (key === 'Escape'){ document.body.classList.remove('is-overview'); document.body.classList.remove('is-notes'); }
     else if (/^[1-9]$/.test(key)){ event.preventDefault(); show(parseInt(key, 10) - 1); }
   });
-
   function fullscreen(){
     try {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -364,7 +367,6 @@ export const PLAYER_JS = `(function(){
       }
     } catch (error) { /* a sandboxed frame may refuse fullscreen; the deck still works */ }
   }
-
   document.addEventListener('click', function(event){
     var target = event.target;
     var sceneButton = target.closest ? target.closest('[data-motion]') : null;
@@ -391,7 +393,6 @@ export const PLAYER_JS = `(function(){
     if (document.body.classList.contains('is-overview') || document.body.classList.contains('is-notes')) return;
     next();
   });
-
   window.addEventListener('beforeprint', function(){
     if (motion === null) return;
     for (var i = 0; i < motion.animations.length; i++){ try { motion.animations[i].finish(); } catch (error) { /* nothing to finish */ } }
@@ -405,7 +406,6 @@ export const PLAYER_JS = `(function(){
   // itself, which is the reader's first move anyway.
 })();
 ${COUNT_JS}`
-
 /**
  * The dashboard runtime: mark the board live so the CSS entrance runs, count the
  * tiles up, and let a click on a bar or a point show its exact value in the

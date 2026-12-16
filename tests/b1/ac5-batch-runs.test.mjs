@@ -14,7 +14,6 @@ Production path: plugins/taskboard/taskboard.mjs (closeMany -> closeOne per id w
   result) and plugins/analysis/store.mjs (recordEvidence, the one writer of
   trace[].tasks[].evidence), per AC-1 in batch form.
 */
-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -23,7 +22,10 @@ import {
   acceptedCase, analysisPatch, boardTask, closeArgs, createAnalysis,
   mountTaskboard, requirement, runRef, seedRecord, traceRow, workspace,
 } from './harness.mjs'
+import { createTools } from '../../plugins/test-cases/test-cases.mjs'; import { createService } from '../../plugins/analysis/store.mjs'; import { requirementVerdictOf, runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
 
+const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
+const analysisWithVerdict = () => createService({ independence: (cwd, q) => runVerdictOf(cwd, q), verdict: (cwd, q) => requirementVerdictOf(cwd, q) }, { warn() {}, info() {} })
 const boardRows = (cwd) => JSON.parse(readFileSync(join(cwd, 'taskboard.json'), 'utf8')).tasks
 const tracedTask = (record, requirementId, taskId) => record.trace
   .find((row) => row.requirementId === requirementId)
@@ -31,7 +33,7 @@ const tracedTask = (record, requirementId, taskId) => record.trace
 
 test('AC-1: a batch close writes each task the run it was measured by, not one shared list', async (t) => {
   const cwd = workspace(t)
-  const analysis = createAnalysis()
+  const analysis = analysisWithVerdict()
   const seeded = seedRecord(analysis, cwd, {
     patch: analysisPatch({
       requirements: [
@@ -49,6 +51,7 @@ test('AC-1: a batch close writes each task the run it was measured by, not one s
   // Two independent cases: each is linked to its own task and names its own criterion.
   acceptedCase(cwd, { id: 'case-a', linkedTaskId: 'task-a', criterionId: 'AC-1', runId: 'run-a' })
   acceptedCase(cwd, { id: 'case-b', linkedTaskId: 'task-b', criterionId: 'AC-2', runId: 'run-b' })
+  await verifyVerdict(cwd, 'case-a', 1, [{ analysisRecord: 'evidence', requirementId: 'FR1', taskId: 'task-a', runId: 'run-a' }], 'node --test tests/b1/fixture-case.test.mjs'); await verifyVerdict(cwd, 'case-b', 1, [{ analysisRecord: 'evidence', requirementId: 'FR2', taskId: 'task-b', runId: 'run-b' }], 'node --test tests/b1/fixture-case.test.mjs')
 
   const board = mountTaskboard(cwd, {
     analysis,
@@ -76,7 +79,6 @@ test('AC-1: a batch close writes each task the run it was measured by, not one s
   assert.equal(closed.requested, 2)
   assert.equal(closed.closed, 2, JSON.stringify(closed))
   assert.equal(closed.failed, 0, JSON.stringify(closed))
-
   // THE ANALYSIS RECORD: each trace row is proven by its own task's run, never by the other's.
   const read = analysis.read(cwd, { initiative: 'evidence' })
   assert.equal(read.ok, true, read.message)
@@ -85,7 +87,6 @@ test('AC-1: a batch close writes each task the run it was measured by, not one s
     const row = record.requirements.find((entry) => entry.id === id)
     assert.equal(row.status, 'proven', `${id} must be proven by the run of its own task`)
   }
-
   const evidenceA = tracedTask(record, 'FR1', 'task-a').evidence
   const evidenceB = tracedTask(record, 'FR2', 'task-b').evidence
   assert.equal(evidenceA.length, 1, `task-a must carry exactly one evidence entry, got ${JSON.stringify(evidenceA)}`)
@@ -96,7 +97,6 @@ test('AC-1: a batch close writes each task the run it was measured by, not one s
   assert.equal(evidenceB[0].runId, 'run-b')
   assert.equal(evidenceB[0].caseId, 'case-b')
   assert.deepEqual(evidenceB[0].coveredCriterionIds, ['AC-2'])
-
   // THE BOARD ROWS: the reference each close accepted stays on that row alone, so a retry reapplies
   // the same closure. A common list on both rows is refused here even when the trace differs.
   const rows = boardRows(cwd)

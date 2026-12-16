@@ -3,12 +3,19 @@
 schemaVersion: 1
 initiativesWithOpenWork: 1
 initiativesListed: 1
-provenWithoutCapability: 0
-provenWithoutCapabilityListed: 0
+provenWithoutCapability: 1
+provenWithoutCapabilityListed: 1
+planItems: 0
+planItemsListed: 0
+planApproved: 0
+planProposed: 0
+planRejected: 0
 work:
   - id: "harness-workflow"
     title: "Harness refactor, dedupe, cleanup and workflow change"
     stage: "ready"
-    confirmed: 0
-    requirements: 0
-    openTasks: ["TASK-103", "TASK-115", "TASK-123", "TASK-124", "TASK-126", "TASK-131", "TASK-132", "TASK-133", "TASK-134"]
+    confirmed: 28
+    requirements: 44
+    openTasks: []
+provenWithoutCapabilityItems:
+  - id: "harness-workflow/R-WAIT"

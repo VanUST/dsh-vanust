@@ -17,8 +17,9 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createService } from '../../plugins/analysis/store.mjs'
-import { runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
-
+import { requirementVerdictOf, runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
+import { createTools } from '../../plugins/test-cases/test-cases.mjs'
+const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const logger = { warn() {}, info() {} }
 // THE PROVENANCE SEAM (ARCH-HARNESS-1), the same shape tests/b1/harness.mjs wires: the record asks
@@ -27,12 +28,13 @@ const logger = { warn() {}, info() {} }
 // fixture has no board, so it names the implementer the close would pass ('backend').
 const service = () => createService({
   independence: (cwd, query) => runVerdictOf(cwd, { implementerPreset: 'backend', ...query }),
+  verdict: (cwd, query) => requirementVerdictOf(cwd, query),
 }, logger)
 
 async function workspace({ exitCode = 0, passed = true } = {}) {
   const cwd = await mkdtemp(join(tmpdir(), 'b10-'))
   await mkdir(join(cwd, 'docs', 'analysis'), { recursive: true })
-  await mkdir(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', 'RUN-1'), { recursive: true })
+  await mkdir(join(cwd, 'docs', 'cases', 'runs', 'case-1', 'RUN-1'), { recursive: true })
   await mkdir(join(cwd, 'src'), { recursive: true })
   await mkdir(join(cwd, 'docs'), { recursive: true })
   const code = 'export const a = 1\n'
@@ -49,8 +51,8 @@ async function workspace({ exitCode = 0, passed = true } = {}) {
   const at = '2026-12-03T10:00:00.000Z'
   const runCommand = 'node --test test.mjs'
   const runBy = { preset: 'tester', sessionId: 'session-tester', taskId: 'TASK-1' }
-  await writeFile(join(cwd, 'docs', 'cases', 'CASE-1.json'), JSON.stringify({
-    id: 'CASE-1', status: 'verified', automated: true, purpose: 'acceptance', testPath: 'test.mjs',
+  await writeFile(join(cwd, 'docs', 'cases', 'case-1.json'), JSON.stringify({
+    id: 'case-1', revision: 1, status: 'verified', automated: true, purpose: 'acceptance', testPath: 'test.mjs',
     runCommand, testHash: hash(testCode),
     surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', coveredCriterionIds: ['AC-1'],
     linkedTaskId: 'TASK-1', authorPreset: 'tester', authorRole: 'tester',
@@ -62,7 +64,7 @@ async function workspace({ exitCode = 0, passed = true } = {}) {
     realism: 'a measured run of the real case library layout',
     runs: [{ runId: 'RUN-1', at, mode: 'green', passed, exitCode, head: 'green-head', runBy, commandSha256: hash(runCommand) }],
   }) + '\n')
-  await writeFile(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', 'RUN-1', 'run.json'), JSON.stringify({
+  await writeFile(join(cwd, 'docs', 'cases', 'runs', 'case-1', 'RUN-1', 'run.json'), JSON.stringify({
     runId: 'RUN-1', at, mode: 'green', runBy, exitCode, passed, commandSha256: hash(runCommand), head: 'green-head',
     testHash: hash(testCode), surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }],
   }) + '\n')
@@ -85,11 +87,10 @@ async function workspace({ exitCode = 0, passed = true } = {}) {
     },
   })
   assert.equal(made.ok, true, JSON.stringify(made))
+  if (exitCode === 0 && passed) await verifyVerdict(cwd, 'case-1', 1, [{ analysisRecord: 'bytes', requirementId: 'FR1', taskId: 'TASK-1', runId: 'RUN-1' }])
   return { cwd, made }
 }
-
-const run = { caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1'] }
-
+const run = { caseId: 'case-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1'] }
 test('evidence carries the measured fingerprint and a changed surface refuses the close', async () => {
   const { cwd } = await workspace()
   const ok = service().recordEvidence(cwd, { taskId: 'TASK-1', runs: [run] })
@@ -102,7 +103,6 @@ test('evidence carries the measured fingerprint and a changed surface refuses th
   const drift = service().recordEvidence(cwd, { taskId: 'TASK-1', runs: [run] })
   assert.equal(drift.code, 'evidence_drift', JSON.stringify(drift))
 })
-
 test('a live green-mode failure makes the requirement violated', async () => {
   const { cwd } = await workspace({ exitCode: 1, passed: false })
   const result = service().recordEvidence(cwd, { taskId: 'TASK-1', runs: [run] })

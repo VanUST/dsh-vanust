@@ -1,19 +1,20 @@
+import { TaskEditor } from './task-editor.mjs'
 /* The drawer and the entity editor it hosts. */
-import { KIND_NAME, TYPE_COLOR, designmap, h, useEffect, useRef, useState } from './core.mjs'
-import { EDIT_FIELDS, EDIT_STATUS_CHOICES, analysisStatusOf, buildEditPatch, initialDraft, kindOfId, listOf, relativeLabel, requirementIdsOf, requirementsForNode, shortHash, taskSessions, titleOf } from './store.mjs'
+import { KIND_NAME, TYPE_COLOR, h, useEffect, useRef, useState } from './core.mjs'
+import { EDIT_FIELDS, EDIT_STATUS_CHOICES, buildEditPatch, initialDraft, requirementIdsOf, taskRow } from './store/tasks.mjs'
+import { analysisStatusOf, kindOfId, requirementsForNode, shortHash, titleOf } from './store/requirement-rows.mjs'
+import { listOf, relativeLabel, taskSessions } from './store/projection.mjs'
 import { Gap, Status, TypeChip } from './components.mjs'
-import { TaskStatusBadge } from './board.mjs'
-
+import { Model, TaskStatusBadge } from './board.mjs'
 export function EvidenceBlock({ text }) {
   if (typeof text !== 'string' || text.trim() === '') return null
   const lines = text.split('\n')
-  return h('pre', { className: 'ps-pre' }, lines.map((line, index) => {
+  return h('pre', { className: 'ps-pre', tabIndex: 0 }, lines.map((line, index) => {
     const trimmed = line.trimStart()
     const tone = /^RED\b/i.test(trimmed) ? 'red' : /^GREEN\b/i.test(trimmed) ? 'green' : /^(exit|evidence|run)\b/i.test(trimmed) ? 'dim' : null
     return h('span', { key: index, className: tone ?? undefined }, `${line}${index < lines.length - 1 ? '\n' : ''}`)
   }))
 }
-
 export function EntityLinks({ kind, id, filter, data, analysisLinks, node, onOpenEntity, onOpenRequirement, onOpenMode, onCloseFilter }) {
   const index = data.index
   const req = kind === 'req' ? index.reqs.find((row) => row.id === id) : null
@@ -22,7 +23,6 @@ export function EntityLinks({ kind, id, filter, data, analysisLinks, node, onOpe
   const entity = data.entities.get(id)
   const fm = entity?.frontmatter ?? {}
   const sections = []
-
   if (req !== null) {
     sections.push(h('div', { className: 'ps-sec', key: 'tasks' },
       h('h3', null, `Tasks (${req.tasks.length})`),
@@ -111,7 +111,7 @@ export function EntityLinks({ kind, id, filter, data, analysisLinks, node, onOpe
  * written before the schema grew them says "not recorded" instead of rendering an empty
  * section, and a row with no child session says so rather than offering a dead Open.
  */
-export function TaskSpecifics({ fm, sessionsById = {}, onOpenSession }) {
+export function TaskSpecifics({ fm, row, sessionsById = {}, onOpenSession }) {
   const scope = listOf(fm.scope)
   const nonScope = listOf(fm.nonScope)
   const steps = listOf(fm.steps)
@@ -132,6 +132,7 @@ export function TaskSpecifics({ fm, sessionsById = {}, onOpenSession }) {
       h('h3', null, 'Concrete task'),
       h('dl', { className: 'ps-defs' },
         h('dt', null, 'Role'), h('dd', null, typeof fm.role === 'string' && fm.role !== '' ? String(fm.role) : (fm.inline === true ? 'inline — the owner does it' : 'not recorded')),
+        h('dt', null, 'Model'), h('dd', null, h(Model, { row })),
         h('dt', null, 'Owner'), h('dd', null, owner === null
           ? 'not recorded'
           : `${String(owner.label ?? '')}${owner.sessionId === undefined || owner.sessionId === null ? '' : ` · ${String(owner.sessionId)}`}`),
@@ -283,7 +284,7 @@ export function EntityEditor({ entity, kind, busy, notice, onSave, onRelease }) 
         h('dt', null, 'revision'), h('dd', null, revision === null ? '—' : String(revision)),
         h('dt', null, 'updated'), h('dd', null, String(fm.updatedAt ?? '—')),
         fm.analysisRef === undefined ? null : h('dt', null, 'analysisRef'),
-        fm.analysisRef === undefined ? null : h('dd', null, `${String(fm.analysisRef.initiative ?? '')} / ${String(fm.analysisRef.requirementId ?? '')}`),
+        fm.analysisRef === undefined ? null : h('dd', null, `${String(fm.analysisRef.requirementId ?? '')}`),
         fm.boardId === undefined ? null : h('dt', null, 'boardId'),
         fm.boardId === undefined ? null : h('dd', null, String(fm.boardId)),
         fm.caseId === undefined ? null : h('dt', null, 'caseId'),
@@ -298,15 +299,15 @@ export function EntityEditor({ entity, kind, busy, notice, onSave, onRelease }) 
   )
 }
 
-export function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice }) {
+export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice }) {
   const closeRef = useRef(null)
   const isNode = drawer.kind === 'node'
   // A REQ IS NOT EDITED HERE ANY MORE. Its status, weight, criteria and evidence are owned
   // by the analysis record; the drawer opens the requirement card, which writes through the
-  // analysis service (DEC-PANEL-1). TASK and TEST keep their state-core Edit tab.
-  const editable = !isNode && (drawer.kind === 'task' || drawer.kind === 'test')
+  // Only the board can edit a task. A mirror without a board row stays read-only.
   const entity = isNode ? null : data.entities.get(drawer.id)
   const fm = entity?.frontmatter ?? {}
+  const editable = drawer.kind === 'test' || (drawer.kind === 'task' && !!fm.boardId)
   const node = drawer.node ?? null
   const title = isNode ? (node?.label || node?.id || drawer.id) : titleOf(entity, drawer.id)
   // A REQ's status comes from the analysis record (via analysisRef); `fm.status` is the
@@ -338,8 +339,6 @@ export function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEnt
       : drawer.kind === 'req'
         ? data.index.reqs.find((row) => row.id === drawer.id)
         : null
-  // A TASK is linked through `reqId` OR `reqIds` (a batch); reading only the first made a
-  // two-requirement task say "no requirement" here while the board showed both.
   const requirementIds = isNode ? [] : requirementIdsOf(indexRow, fm)
   const evidenceRefs = indexRow !== null && Array.isArray(indexRow.evidenceRefs) ? indexRow.evidenceRefs : []
   const extraEvidence = Array.isArray(fm.evidenceRefs) ? fm.evidenceRefs : []
@@ -375,7 +374,9 @@ export function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEnt
     ),
     h('div', { id: 'ps-drawer-panel', role: 'tabpanel', 'aria-labelledby': `ps-dtab-${tab === 'links' ? 'links' : tab === 'edit' ? 'edit' : 'overview'}` },
       tab === 'edit' && editable
-        ? h(EntityEditor, {
+        ? drawer.kind === 'task'
+          ? h(TaskEditor, { key: fm.boardId, boardId: fm.boardId, remote, sessionId, onReload })
+          : h(EntityEditor, {
             entity,
             kind: drawer.kind,
             busy: entityBusy,
@@ -422,7 +423,7 @@ export function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEnt
                     )
                   : null,
                 drawer.kind === 'task'
-                  ? h(TaskSpecifics, { fm, sessionsById, onOpenSession })
+                  ? h(TaskSpecifics, { fm, row: taskRow(indexRow ?? fm, data.entities, sessionsById), sessionsById, onOpenSession })
                   : null,
                 drawer.kind === 'test' && (evidenceRefs.length > 0 || extraEvidence.length > 0)
                   ? h('p', { className: 'ps-chiplist', style: { marginBottom: 6 } },
@@ -460,7 +461,7 @@ export function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEnt
                     )
                   : null,
                 fm.analysisRef !== undefined && fm.analysisRef !== null
-                  ? h('p', { className: 'muted', style: { marginTop: 6 } }, `Analysis: ${String(fm.analysisRef.initiative ?? '')} / ${String(fm.analysisRef.requirementId ?? '')}`)
+                  ? h('p', { className: 'muted', style: { marginTop: 6 } }, `Analysis: ${String(fm.analysisRef.requirementId ?? '')}`)
                   : null,
                 entity?.error !== undefined ? h('p', { className: 'muted' }, `The entity file could not be read (${entity.error}); the index row is shown.`) : null,
               ),
@@ -469,7 +470,7 @@ export function Drawer({ drawer, data, analysisLinks, filter, onClose, onOpenEnt
                     h('h3', null, drawer.kind === 'test' ? 'Recorded evidence' : (drawer.kind === 'task' ? 'Objective' : 'Body')),
                     drawer.kind === 'test'
                       ? h(EvidenceBlock, { text: entity.body })
-                      : h('pre', { className: 'ps-pre' }, entity.body),
+                      : h('pre', { className: 'ps-pre', tabIndex: 0 }, entity.body),
                   )
                 : drawer.kind === 'test'
                   ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.'))

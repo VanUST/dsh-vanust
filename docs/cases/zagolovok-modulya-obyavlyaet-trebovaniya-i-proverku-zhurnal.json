@@ -1,0 +1,906 @@
+{
+  "schemaVersion": 1,
+  "id": "zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal",
+  "title": "Заголовок модуля объявляет требования и проверку, журнал доказательств ведёт только библиотека кейсов",
+  "requirement": "Каждый модуль объявляет в заголовке, какие требования он обслуживает (ACCEPTS) и какой проверкой доказан (PROOF); журнал доказательств пишет только библиотека кейсов; правила по путям выбираются conformanceFor; проверка при записи сначала предупреждает, а отказывает только по точным итоговым данным (R-CHAIN).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/requirements-batch.test.mjs",
+  "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+  "human": {
+    "what": "Заголовки модулей объявляют требования и проверку, журнал доказательств ведёт только библиотека кейсов, правила выбираются по путям",
+    "why": "Владелец видит цепочку от требования к проверке без ручных записей",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "модуль говорит, что он обслуживает и чем доказан"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки цепочки доказательств: scripts/chain-proof.mjs и scripts/check-chain.mjs.",
+    "Драйвер пишет CASE_SUMMARY с метриками chain_proof_exit и check_chain_exit и падает, если любой продуктовый прогон не exit 0."
+  ],
+  "expected": "Заголовки модулей несут ACCEPTS и PROOF, журнал доказательств принимает записи только из библиотеки кейсов с дедупликацией и не считает чужую сборку, conformanceFor выбирает правила по путям, запись предупреждает и отказывает по точным данным. Метрики chain_proof_exit и check_chain_exit равны 0.",
+  "tags": [
+    "acceptance",
+    "R-CHAIN",
+    "batch-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+    },
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    }
+  ],
+  "linkedTaskId": "task-mxonc9rm-kwnzmx",
+  "criterionId": "AC-1",
+  "reqId": "R-CHAIN",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+  "failsWhen": "Модуль без объявленных ACCEPTS/PROOF проходит проверку, журнал доказательств принимает запись извне библиотеки или считает чужую сборку, а conformanceFor выбирает правила не по путям.",
+  "trigger": "Запуск проверки цепочки по текущему дереву и прогон доказательства журнала/правил по путям задачи.",
+  "oracle": "Текст требования R-CHAIN и его критерии в docs/analysis/harness-workflow.json: заголовок ACCEPTS/PROOF, журнал только из библиотеки кейсов, conformanceFor по путям, предупреждение-отказ при записи.",
+  "realism": "Текущее дерево кита: продуктовые скрипты chain-proof.mjs и check-chain.mjs, модули proof-guard и proof-journal; прогон на прошлой версии (HEAD 0d7efad) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T13:12:00.000Z",
+  "checks": [
+    {
+      "name": "цепочка: proof-скрипт exit 0",
+      "metric": "chain_proof_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "цепочка: проверка заголовков exit 0",
+      "metric": "check_chain_exit",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-15T13:10:35.857Z",
+  "updatedAt": "2026-12-16T09:42:34.947Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T13:11:14.718Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T13:11:55.518Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T13:12:18.241Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: git checkout 1418c5b, exit 1, 0/10; зелёный: exit 0, 10/10."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T13:12:28.875Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:21.828Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/test-cases, scripts"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:02:48.959Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:02:48.959Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Заголовок модуля объявляет требования и проверку, журнал доказательств ведёт только библиотека кейсов",
+        "requirement": "Каждый модуль объявляет в заголовке, какие требования он обслуживает (ACCEPTS) и какой проверкой доказан (PROOF); журнал доказательств пишет только библиотека кейсов; правила по путям выбираются conformanceFor; проверка при записи сначала предупреждает, а отказывает только по точным итоговым данным (R-CHAIN).",
+        "expected": "Заголовки модулей несут ACCEPTS и PROOF, журнал доказательств принимает записи только из библиотеки кейсов с дедупликацией и не считает чужую сборку, conformanceFor выбирает правила по путям, запись предупреждает и отказывает по точным данным. Метрики chain_proof_exit и check_chain_exit равны 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки цепочки доказательств: scripts/chain-proof.mjs и scripts/check-chain.mjs.",
+          "Драйвер пишет CASE_SUMMARY с метриками chain_proof_exit и check_chain_exit и падает, если любой продуктовый прогон не exit 0."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch.test.mjs",
+        "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "цепочка: proof-скрипт exit 0",
+            "metric": "chain_proof_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "цепочка: проверка заголовков exit 0",
+            "metric": "check_chain_exit",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxopvlme-nqllwo"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:25:54.537Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:27:59.219Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:34:27.664Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:38:32.436Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:42:34.947Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/requirements-batch.test.mjs",
+      "output": "green run mxpxttj2-987u7-1 exit 0; chain_proof_exit=0, check_chain_exit=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:34.925Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxopzqff-loarc-1",
+      "at": "2026-12-15T13:11:14.666Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1564,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "909cdf803e45f431103361efdec09b8a258e3920d500cd2cf3cf8b7e0e69576f"
+        },
+        {
+          "path": "scripts",
+          "sha256": "8fdf3a58d9409ec166c7b20619b13434f4fa0c58bd03e47e6e7683efd2e09623"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxopzqff-loarc-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxopzqff-loarc-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxopzqff-loarc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq0m7h-lqpuj-1",
+      "at": "2026-12-15T13:11:55.500Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1223,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        },
+        {
+          "path": "scripts",
+          "sha256": "ffed04d6d01cbb84e03d482dc550b48817a87c61af153e4dac61d55c008803eb"
+        }
+      ],
+      "cwd": "/tmp/red-batch1b",
+      "cwdRelative": "../../../tmp/red-batch1b",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxoq0m7h-lqpuj-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxoq0m7h-lqpuj-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxoq0m7h-lqpuj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 1,
+        "intake_exit": 1,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 1,
+        "brief_excerpt_exit": 1,
+        "lifecycle_child_exit": 1,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 1,
+        "verdict_close_exit": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq1biq-nihbx-1",
+      "at": "2026-12-15T13:12:28.851Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1756,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "909cdf803e45f431103361efdec09b8a258e3920d500cd2cf3cf8b7e0e69576f"
+        },
+        {
+          "path": "scripts",
+          "sha256": "8dbe6358db1481b3b20119a8faadc80404a727d87a034910afd8befcf24c1ab3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxoq1biq-nihbx-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxoq1biq-nihbx-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxoq1biq-nihbx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwk3jo-n1x31-1",
+      "at": "2026-12-16T09:02:48.935Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1836,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "89ca4b2067d038d062ba15c894e94ffaffa22826584e41f1f5e041c8b6e44310"
+        },
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpwk3jo-n1x31-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpwk3jo-n1x31-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpwk3jo-n1x31-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxdspv-r3ren-1",
+      "at": "2026-12-16T09:25:54.501Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxonc9rm-kwnzmx"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1754,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        },
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxdspv-r3ren-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxdspv-r3ren-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxdspv-r3ren-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxggxc-s4aik-1",
+      "at": "2026-12-16T09:27:59.189Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxonc9rm-kwnzmx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1762,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        },
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxggxc-s4aik-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxggxc-s4aik-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxggxc-s4aik-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxosnz-ih3t3-1",
+      "at": "2026-12-16T09:34:27.635Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxonc9rm-kwnzmx"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1744,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "e8b5b23223d50da373739f7451fdae86c5d977bbdee692789446167796dfcdf6"
+        },
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxosnz-ih3t3-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxosnz-ih3t3-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxosnz-ih3t3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxttj2-987u7-1",
+      "at": "2026-12-16T09:38:32.412Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxonc9rm-kwnzmx"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12103,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        },
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxttj2-987u7-1/stdout.log",
+      "stderr": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxttj2-987u7-1/stderr.log",
+      "summary": "docs/cases/runs/zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal/mxpxttj2-987u7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: proof-скрипт exit 0",
+          "metric": "chain_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "цепочка: проверка заголовков exit 0",
+          "metric": "check_chain_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:32.436Z",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxttj2-987u7-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxonc9rm-kwnzmx"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CHAIN",
+      "taskId": "task-mxopvlme-nqllwo",
+      "caseId": "zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal",
+      "runId": "mxopzqff-loarc-1",
+      "passed": true,
+      "checked": "Заголовки модулей несут ACCEPTS/PROOF, журнал доказательств пишет только библиотека кейсов и не считает чужую сборку, conformanceFor выбирает правила по путям, запись предупреждает и отказывает по точным данным (chain-proof.mjs, check-chain.mjs, exit 0).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T13:12:18.241Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CHAIN",
+      "taskId": "task-mxonc9rm-kwnzmx",
+      "caseId": "zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal",
+      "runId": "mxpxttj2-987u7-1",
+      "passed": true,
+      "checked": "Fresh green run of case zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal: the module header declares requirements and proof, the proof journal is kept only by the case library, the chain gate passes.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:34.925Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:27.664Z",
+    "runId": "mxpxosnz-ih3t3-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "5374a6856ad5732f2424d5c70d6fd58c6a02a018af163f08f6ccc664455a2feb",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxonc9rm-kwnzmx"
+    }
+  }
+}

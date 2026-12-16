@@ -5,10 +5,10 @@ repository: what the kit is, where things live, which tools exist, how deploymen
 work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
 tree disagrees, the tree wins and this page is the bug.
 
-Дата проверки: 2026-12-08
+Дата проверки: 2026-12-16
 
-Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `PLAN.md` (the plan
-of record: every item's status, the artifact that proves it, and the order of the remaining work),
+Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `docs/archive/PLAN.md`
+(the completed plan: every item's status and the artifact that proves it),
 `rules/DEPLOYMENT.md`
 (the normative operating procedure: fresh machine, update, rollback, checks, rules),
 `docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
@@ -132,7 +132,7 @@ to the owner, not to a new page.**
 | `README.md` | what the kit is, install, the per-plugin catalog, the doc map | procedures, proofs, dates |
 | `docs/GUIDE.md` (this) | how to work here: layout, commands, tools, presets, deployment/verification principles, traps | per-plugin specs, dated results |
 | `docs/INDEX.md` | the registry: every live document's path, type, owner, purpose, next review and links; stale is computed, not stored | prose, specs, procedures |
-| `PLAN.md` | the owner's consolidated plan for the "Честное состояние" programme: waves, tasks and the owner quotes that authorise them | live state (it belongs to `state/views/`), general rules |
+| `docs/archive/PLAN.md` | the completed plan of record, archived 2026-12-16 (registered) | live state (it belongs to `state/views/`), general rules |
 | `docs/OWNER-BRIEF.md` | the owner's instructions, quoted from chat: the basis an analysis record cites (its quotes are not edited) | live state, general rules |
 | `rules/DEPLOYMENT.md` | the normative operating procedure: fresh machine, update, rollback, the isolated checks of a candidate harness version, the command set, the rules of operating | per-plugin catalog |
 | `docs/TERMINOLOGY.md` | the words a report uses (Russian/English) | technical specs |
@@ -155,9 +155,9 @@ they disagree.
 **Runtime records are not documentation.** Dated audits, handoffs, proofs, measurement reports
 and session reviews are not live documents: their evidence lives in the case library
 (`docs/cases/`), the analysis records (`docs/analysis/`), `reports/` (gitignored) and git history.
-A page whose truth expires in a week does not belong in `docs/`. A plan the owner keeps as the
-programme's source — `PLAN.md` — is the plan of record at the repository root, not a registered
-document and not a runtime record; the current state of the work lives in `state/views/`, not in the page.
+A page whose truth expires in a week does not belong in `docs/`. A completed plan the owner keeps as
+the programme's source — `docs/archive/PLAN.md` — is archived and registered, not a runtime record;
+the current state of the work lives in `state/views/`, not in the page.
 
 ### 2.4 Плагин состояния
 
@@ -167,7 +167,7 @@ document and not a runtime record; the current state of the work lives in `state
 
 **Проекции и для чего они.** `index.json` — машинный контракт панели и её первого экрана: счётчики, строки REQ/TASK/TEST со стабильными полями, `debt` и `drift`. `counters.json` — бейдж в заголовке сессии. `plan.json` — машинный план экрана Plan; `plan.md` и `state/plan.yaml` — его человеческая копия и копия для первого сообщения сессии. `coverage.json` — покрытие требования: состояние, кейс, причина, последний прогон. `cases.json` — индекс кейсов, `docs.json` — реестр документов. `board.md`, `digest.md`, `snapshot.md`, `traceability.md` и `map/REQ-*.mmd` — человеческие проекции доски, сводки и трассировки.
 
-**Что читает панель и что пишут службы.** Панель `project-state-panel` читает `state/views/index.json` (требования, доска, тесты), `plan.json` (Plan), `coverage.json` и `docs.json`, сущности `state/task|test/*.md` при открытии карточки и записи `docs/analysis/*.json`. Пишет она только через команды: статус задачи — `/taskboard owner-status` (строкой владеет таскборд), требование — `/analysis upsert` с ревизией записи, поля TASK/TEST — `/state` с проверкой ревизии. `state-feed` вставляет сообщение первого уровня (digest, план, последний snapshot) в корневую сессию, поэтому пересказ состояния в промпте не нужен.
+**Что читает панель и что пишут службы.** Панель `project-state-panel` читает `state/views/index.json` (требования, доска, тесты), `plan.json` (Plan), `coverage.json` и `docs.json`, сущности `state/task|test/*.md` при открытии карточки и записи `docs/analysis/*.json`. Пишет она только через команды: статус задачи — `/taskboard owner-status` (строкой владеет таскборд), требование — `/analysis upsert` с ревизией записи, поля TASK/TEST — `/state` с проверкой ревизии. `state-feed` вставляет в корневую сессию компактное сообщение первого уровня: digest, открытые задачи, snapshot и указатели на `digest.md`, `plan.md`, `coverage.json`, `snapshot.md` и `ARCHITECTURE.md` (26 650 → 1 685 байт); текст страницы архитектуры не копируется — только её путь при изменении, а хеш по-прежнему считается по исходному файлу `ARCHITECTURE.md`.
 
 **Что читать перед работой.** Перед правкой требования, задачи или доказательства: `state/views/index.json` — что существует; `state/views/coverage.json` — чем требование доказано и на какой сборке; `state/views/plan.json` или `plan.md` — что делать дальше; `docs/INDEX.md` — какие документы живые. Границы и контракты — в `docs/ARCHITECTURE.md`, слова — в `docs/TERMINOLOGY.md`.
 
@@ -216,9 +216,9 @@ preset (`ROLE_PRESETS`). Eleven declarations exist: `orchestrator` plus ten work
 | preset | role names | what it is for | shell | notable tools |
 |---|---|---|---|---|
 | `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map (read), cases (intake) |
-| `architect` | ARCHITECT, SYSTEM-DESIGNER | one design decision on the expensive route (`gpt-6.2-sol`) | no | read/grep, web, design map (read), delegation (as root) |
+| `architect` | ARCHITECT, SYSTEM-DESIGNER | one design decision on the expensive route (`gpt-6.3-astra`) | no | read/grep, web, design map (read), delegation (as root) |
 | `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present, PTC |
-| `presenter` | PRESENTER, SLIDES | decks, boards, diagrams for a non-specialist | yes | presentation, dashboard, diagram, Playwright, PTC |
+| `presenter` | PRESENTER, SLIDES | decks and boards for a non-specialist | yes | presentation, dashboard, Playwright, PTC |
 | `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner, PTC |
 | `devops` | DEVOPS, DEPLOYMENT, OPS, SRE | owns the running deployment; one live task per chat | yes | jobs, web, case runner, no browser |
 | `research` | RESEARCH | finds what exists outside the repo, cites it | no | papers, web, write |
@@ -251,7 +251,7 @@ identity guard, the web token and the deepseek-flash compaction threshold); `--n
 the installed harness alone. The launch wrapper `scripts/dsh-wrapper.sh` applies with
 `--keep-model-config`, which preserves the machine's `agent-default-model` row
 (provider/model/effort); `./start.sh`'s own apply and a plain `--apply` overwrite it with the kit's
-values.
+values (`deepseek-official/deepseek-flash` at `high`; owner, 2026-12-14).
 
 ### 5.2 Tarballs, versions, and the old one
 
@@ -393,6 +393,8 @@ business outcome (separate from the requested solution), process, requirements (
 acceptance), architecture (components with an owner, contract impact), data, contracts, invariants,
 decisions, trace. `analysis_check` must pass before `delegate_task` accepts a delegation with
 `changeClass` + `analysisId` + `requirementIds` (the FR/NFR ids, not the REQ ids).
+
+**Architect answer for requirement intake.** The architect writes the answer in the intake blocks — `Requirement`, `Case`, `Decision`, `Item` or `Plan item` with fields; the parser `scripts/lib/plan/intake.mjs:15-17` is the one owner of that grammar, so this guide does not repeat the table. The owner previews and commits the parsed answer. A requirement from the owner or a document is confirmed at intake by that commit (`source.by: owner`) and the record stays ready.
 
 **An architecture change is consulted before it starts.** Set `architectureImpact: true` when the
 change adds a component, changes a contract, changes who owns data, or brings a new external

@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d",
+  "title": "План связывает пункты с требованиями, кейсами и задачами, две выгрузки совпадают побайтно",
+  "requirement": "Пункт плана — сущность журнала, которую пишет владелец; проекция плана связывает пункты с требованиями, кейсами и исполняющими задачами и даёт одинаковый вывод на неизменном входе (R-PLAN).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/requirements-batch.test.mjs",
+  "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+  "human": {
+    "what": "План связывает пункты с требованиями, кейсами и задачами, и две выгрузки по неизменному входу совпадают побайтно",
+    "why": "Владелец видит план работ, сшитый с требованиями и проверками",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "план работ — из пунктов владельца"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки пунктов плана: plugins/project-state/test/plan-entity.test.mjs и completion-context.test.mjs.",
+    "Драйвер пишет CASE_SUMMARY с метрикой plan_exit и падает, если продуктовый прогон не exit 0."
+  ],
+  "expected": "Пункты плана входят в проекцию и связываются с требованиями, кейсами и задачами; две выгрузки по неизменному входу побайтно совпадают. Метрика plan_exit равна 0.",
+  "tags": [
+    "acceptance",
+    "R-PLAN",
+    "batch-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+    }
+  ],
+  "linkedTaskId": "task-mxond07n-4sb8xp",
+  "criterionId": "AC-1",
+  "reqId": "R-PLAN",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+  "failsWhen": "Проекция плана теряет связь пункта с требованием, кейсом или задачей либо две выгрузки неизменного входа различаются хотя бы байтом.",
+  "trigger": "Запись пункта плана владельцем и две последовательные выгрузки проекции плана по неизменному входу.",
+  "oracle": "Текст требования R-PLAN и его критерии AC-1 (связь пунктов с требованиями, кейсами, задачами) и AC-2 (две выгрузки побайтно равны) в docs/analysis/harness-workflow.json.",
+  "realism": "Текущее дерево кита: продуктовые проверки пунктов плана и контекста завершения в plugins/project-state/test; прогон на прошлой версии (HEAD 0d7efad) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T13:12:00.000Z",
+  "checks": [
+    {
+      "name": "план: продуктовые проверки exit 0",
+      "metric": "plan_exit",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-15T13:10:32.056Z",
+  "updatedAt": "2026-12-16T09:42:52.828Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T13:11:09.143Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T13:11:49.887Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T13:12:18.198Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: git checkout 1418c5b (предыдущая версия), exit 1, 0/10; зелёный: exit 0, 10/10."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T13:12:23.669Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:21.597Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/project-state"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:02:29.727Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:02:29.727Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "План связывает пункты с требованиями, кейсами и задачами, две выгрузки совпадают побайтно",
+        "requirement": "Пункт плана — сущность журнала, которую пишет владелец; проекция плана связывает пункты с требованиями, кейсами и исполняющими задачами и даёт одинаковый вывод на неизменном входе (R-PLAN).",
+        "expected": "Пункты плана входят в проекцию и связываются с требованиями, кейсами и задачами; две выгрузки по неизменному входу побайтно совпадают. Метрика plan_exit равна 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки пунктов плана: plugins/project-state/test/plan-entity.test.mjs и completion-context.test.mjs.",
+          "Драйвер пишет CASE_SUMMARY с метрикой plan_exit и падает, если продуктовый прогон не exit 0."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch.test.mjs",
+        "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "план: продуктовые проверки exit 0",
+            "metric": "plan_exit",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxopvlme-nqllwo"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:27:03.903Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:29:07.572Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:34:58.895Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:39:10.886Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:42:52.828Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/requirements-batch.test.mjs",
+      "output": "green run mxpxuv6s-6wmil-1 exit 0; plan_exit=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.823Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxopzm47-3u1kq-1",
+      "at": "2026-12-15T13:11:09.134Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1619,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "77cba688ae1da7623a112167849514d5ad6d811a03c2d28348e2a02a8958cb50"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxopzm47-3u1kq-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxopzm47-3u1kq-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxopzm47-3u1kq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq0hr0-1vzok-1",
+      "at": "2026-12-15T13:11:49.883Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1369,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "67a88a9eaf112f7d7709674fbf01dcbf237ac99259d57b15706090612356b160"
+        }
+      ],
+      "cwd": "/tmp/red-batch1b",
+      "cwdRelative": "../../../tmp/red-batch1b",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxoq0hr0-1vzok-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxoq0hr0-1vzok-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxoq0hr0-1vzok-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 1,
+        "intake_exit": 1,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 1,
+        "brief_excerpt_exit": 1,
+        "lifecycle_child_exit": 1,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 1,
+        "verdict_close_exit": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq17ii-0p8es-1",
+      "at": "2026-12-15T13:12:23.664Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1759,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "77cba688ae1da7623a112167849514d5ad6d811a03c2d28348e2a02a8958cb50"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxoq17ii-0p8es-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxoq17ii-0p8es-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxoq17ii-0p8es-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjotk-gc3zs-1",
+      "at": "2026-12-16T09:02:29.721Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1710,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpwjotk-gc3zs-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpwjotk-gc3zs-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpwjotk-gc3zs-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxf9zq-ygx3q-1",
+      "at": "2026-12-16T09:27:03.897Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxond07n-4sb8xp"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2111,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxf9zq-ygx3q-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxf9zq-ygx3q-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxf9zq-ygx3q-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhxpi-il1a0-1",
+      "at": "2026-12-16T09:29:07.567Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxond07n-4sb8xp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1731,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxhxpi-il1a0-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxhxpi-il1a0-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxhxpi-il1a0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpgyn-uor31-1",
+      "at": "2026-12-16T09:34:58.884Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxond07n-4sb8xp"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1515,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxpgyn-uor31-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxpgyn-uor31-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxpgyn-uor31-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxuv6s-6wmil-1",
+      "at": "2026-12-16T09:39:10.880Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxond07n-4sb8xp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1770,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxuv6s-6wmil-1/stdout.log",
+      "stderr": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxuv6s-6wmil-1/stderr.log",
+      "summary": "docs/cases/runs/plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d/mxpxuv6s-6wmil-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "план: продуктовые проверки exit 0",
+          "metric": "plan_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:10.886Z",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxuv6s-6wmil-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxond07n-4sb8xp"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLAN",
+      "taskId": "task-mxopvlme-nqllwo",
+      "caseId": "plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d",
+      "runId": "mxopzm47-3u1kq-1",
+      "passed": true,
+      "checked": "Пункты плана входят в проекцию и связываются с требованиями, кейсами и исполняющими задачами; две выгрузки по неизменному входу побайтно совпадают (plan-entity.test.mjs, completion-context.test.mjs, exit 0).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T13:12:18.197Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLAN",
+      "taskId": "task-mxond07n-4sb8xp",
+      "caseId": "plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d",
+      "runId": "mxpxuv6s-6wmil-1",
+      "passed": true,
+      "checked": "Fresh green run of case plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d: the plan links items to requirements, cases and tasks, and two exports of the same input are byte-identical.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.823Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:58.895Z",
+    "runId": "mxpxpgyn-uor31-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "b51a7e174f172772c7984934bfc7cd29ba4cfc31178e69e8cf8114b10bd332a6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxond07n-4sb8xp"
+    }
+  }
+}

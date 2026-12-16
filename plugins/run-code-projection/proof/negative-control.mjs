@@ -12,16 +12,16 @@
  * INPUTS
  *   --ref <rev>   git revision to take the module from. Default `HEAD`; after the fix is
  *                 committed pass the commit before it (e.g. `--ref HEAD~1`).
- *
  * OUTPUTS
  *   The failing rows echoed, then `negative control: PASS|FAIL …`. Exit 0 when the pre-fix
  *   module was caught, 1 when the proof passed on it, 2 on a usage, ref or git error. The
  *   temporary copy lives under `proof/.negative-control-<pid>` — inside the kit, so Node
  *   resolves the kit's `node_modules` for `@deepseek-ai/dsh-output-retention` — and is removed
  *   before exit.
- *
  * KEYWORDS
  *   run-code-projection, negative control, red-first, proof, spill, read, tools/post-execute
+ * ACCEPTS: NONE
+ * PROOF: node plugins/run-code-projection/proof/negative-control.mjs
  */
 
 import { spawnSync } from 'node:child_process'

@@ -1,0 +1,934 @@
+{
+  "schemaVersion": 1,
+  "id": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+  "title": "Зарегистрированные документы пишет только документационный стол, заметки в notes доступны всем",
+  "requirement": "Зарегистрированные документы пишет только документационный стол; карту дизайна пишет только владелец; каждый остальной стол пишет недоверенные заметки. Ни один стол, кроме документационного, не пишет зарегистрированный путь; документационный стол не пишет код продукта и карту дизайна; заметку в notes/ может писать любой стол. Критерии R-DOC AC-1..AC-3.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/debt-doc.test.mjs",
+  "runCommand": "node --test tests/cases/debt-doc.test.mjs",
+  "human": {
+    "what": "Зарегистрированные документы пишет только документационный стол, заметки в notes доступны всем столам",
+    "why": "Владелец не получает переписанную архитектуру от чужого стола и свободно пишет заметки",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "документы правит только один стол, заметки пишут все"
+  },
+  "steps": [
+    "node --test tests/cases/debt-doc.test.mjs в корне репозитория.",
+    "Драйвер читает реестр документов через registeredDocuments(cwd) из plugins/proof-guard/lib/policy.mjs и спрашивает documentationRefusal(cwd, путь, стол) для семи столов: architect, backend, devops, orchestrator, reviewer, tester, docs.",
+    "Проверяет: docs/TERMINOLOGY.md зарегистрирован и отклоняется у всех шести не-документационных столов; документационному столу отклонены код продукта plugins/analysis/lib/analysis-service.mjs и страница карты дизайна designmap/pages/example.md; notes/scratch.md разрешена каждому из семи столов; документационному столу разрешён его зарегистрированный документ."
+  ],
+  "expected": "exit 0: metrics non_docs_refused=6, docs_seat_product_code_refused=1, docs_seat_design_map_refused=1, scratch_allowed=7, docs_registered_allowed=1, registered_path_is_registered=1; на неверном продукте, где не-документационный стол не отклоняется на зарегистрированном пути, драйвер падает с exit 1.",
+  "tags": [
+    "acceptance",
+    "R-DOC"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile",
+      "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+    }
+  ],
+  "linkedTaskId": "task-mxmzcpso-llxz27",
+  "criterionId": "AC-1",
+  "reqId": "R-DOC",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+  "failsWhen": "Стол, кроме документационного, не отклоняется на зарегистрированном пути; документационному столу разрешён код продукта или страница карты дизайна; заметка в notes/ отклонена какому-либо столу; или документационный стол не может писать свой зарегистрированный документ.",
+  "trigger": "node --test tests/cases/debt-doc.test.mjs: documentationRefusal(cwd, путь, стол) по семи столам для docs/TERMINOLOGY.md, кода продукта, designmap/pages/example.md и notes/scratch.md; на неверном продукте правило не-документационного стола отключено.",
+  "oracle": "Критерии R-DOC AC-1..AC-3 в docs/analysis/harness-workflow.json и правило в plugins/proof-guard/lib/policy.mjs (docsSurfaceAllows, documentationRefusal, registeredDocuments).",
+  "realism": "Реальный реестр docs/INDEX.md и реальные имена пресетов из profile/cordis.patch.yml; сценарий: агент чужого стола пытается записать зарегистрированный документ, документационный стол — код продукта или карту дизайна.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T11:30:00.000Z",
+  "checks": [
+    {
+      "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+      "metric": "non_docs_refused",
+      "op": "==",
+      "threshold": 6
+    },
+    {
+      "name": "документационному столу отклонён код продукта",
+      "metric": "docs_seat_product_code_refused",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "документационному столу отклонена карта дизайна",
+      "metric": "docs_seat_design_map_refused",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "заметка в notes разрешена всем 7 столам",
+      "metric": "scratch_allowed",
+      "op": "==",
+      "threshold": 7
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-16T10:58:52.570Z",
+  "updatedAt": "2026-12-16T11:34:32.867Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:59:58.433Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T11:00:06.154Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T11:00:14.451Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T11:04:50.713Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T11:04:57.681Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T11:25:46.444Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T11:26:55.671Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T11:30:53.310Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T11:30:58.379Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T11:30:58.379Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Зарегистрированные документы пишет только документационный стол, заметки в notes доступны всем",
+        "requirement": "Зарегистрированные документы пишет только документационный стол; карту дизайна пишет только владелец; каждый остальной стол пишет недоверенные заметки. Ни один стол, кроме документационного, не пишет зарегистрированный путь; документационный стол не пишет код продукта и карту дизайна; заметку в notes/ может писать любой стол. Критерии R-DOC AC-1..AC-3.",
+        "expected": "exit 0: metrics non_docs_refused=6, docs_seat_product_code_refused=1, docs_seat_design_map_refused=1, scratch_allowed=7, docs_registered_allowed=1, registered_path_is_registered=1; на неверном продукте, где не-документационный стол не отклоняется на зарегистрированном пути, драйвер падает с exit 1.",
+        "steps": [
+          "node --test tests/cases/debt-doc.test.mjs в корне репозитория.",
+          "Драйвер читает реестр документов через registeredDocuments(cwd) из plugins/proof-guard/lib/policy.mjs и спрашивает documentationRefusal(cwd, путь, стол) для семи столов: architect, backend, devops, orchestrator, reviewer, tester, docs.",
+          "Проверяет: docs/TERMINOLOGY.md зарегистрирован и отклоняется у всех шести не-документационных столов; документационному столу отклонены код продукта plugins/analysis/lib/analysis-service.mjs и страница карты дизайна designmap/pages/example.md; notes/scratch.md разрешена каждому из семи столов; документационному столу разрешён его зарегистрированный документ."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/debt-doc.test.mjs",
+        "runCommand": "node --test tests/cases/debt-doc.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+            "metric": "non_docs_refused",
+            "op": "==",
+            "threshold": 6
+          },
+          {
+            "name": "документационному столу отклонён код продукта",
+            "metric": "docs_seat_product_code_refused",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "документационному столу отклонена карта дизайна",
+            "metric": "docs_seat_design_map_refused",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "заметка в notes разрешена всем 7 столам",
+            "metric": "scratch_allowed",
+            "op": "==",
+            "threshold": 7
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxmzcpso-llxz27"
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T11:34:06.312Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T11:34:32.867Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/debt-doc.test.mjs",
+      "output": "green run mxq1yotd-ggz2r-1 exit 0; non_docs_refused=6, docs_seat_product_code_refused=1, docs_seat_design_map_refused=1, scratch_allowed=7, docs_registered_allowed=1",
+      "exitCode": 0,
+      "at": "2026-12-16T11:34:32.855Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0qsmi-y710o-1",
+      "at": "2026-12-16T10:59:58.317Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxmzcpso-llxz27"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 313,
+      "commandSha256": "33987e5c01b294c0249d88639976902fc2f7e335e9df71b8ec428ad1ba86b8b5",
+      "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "466fdd19b55f7f7bf3747929fc0335f9ef4842c18b46d4f89519c3bedf2835da"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "f06eea0fb3d85f81d377aae2ffda0bbce8ffd87691c3912bbb15e80f5e5f076f"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "1fc81ddf0dc91b70fe7e3b28aa1c1d7f5031dfe1fcb38c544b51386eb94d8c35"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt",
+      "cwdRelative": "../../../tmp/wrong-debt",
+      "head": "1b015198ae97b04f407559f84072f41f08bae954",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0qsmi-y710o-1/stdout.log",
+      "stderr": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0qsmi-y710o-1/stderr.log",
+      "summary": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0qsmi-y710o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "registered_path_is_registered": 1,
+        "non_docs_refused": 0,
+        "docs_seat_product_code_refused": 1,
+        "docs_seat_design_map_refused": 1,
+        "scratch_allowed": 7,
+        "docs_registered_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+          "metric": "non_docs_refused",
+          "op": "==",
+          "measured": 0,
+          "threshold": 6,
+          "pass": false,
+          "reason": "0 is not == 6"
+        },
+        {
+          "name": "документационному столу отклонён код продукта",
+          "metric": "docs_seat_product_code_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонена карта дизайна",
+          "metric": "docs_seat_design_map_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "заметка в notes разрешена всем 7 столам",
+          "metric": "scratch_allowed",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0qyjg-wme7s-1",
+      "at": "2026-12-16T11:00:06.029Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxmzcpso-llxz27"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 337,
+      "commandSha256": "33987e5c01b294c0249d88639976902fc2f7e335e9df71b8ec428ad1ba86b8b5",
+      "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "c84236ac88bbc661e4c6d3943b6b5b59e490613f252cad57118e41a78d22a90b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0qyjg-wme7s-1/stdout.log",
+      "stderr": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0qyjg-wme7s-1/stderr.log",
+      "summary": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0qyjg-wme7s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "registered_path_is_registered": 1,
+        "non_docs_refused": 6,
+        "docs_seat_product_code_refused": 1,
+        "docs_seat_design_map_refused": 1,
+        "scratch_allowed": 7,
+        "docs_registered_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+          "metric": "non_docs_refused",
+          "op": "==",
+          "measured": 6,
+          "threshold": 6,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонён код продукта",
+          "metric": "docs_seat_product_code_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонена карта дизайна",
+          "metric": "docs_seat_design_map_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "заметка в notes разрешена всем 7 столам",
+          "metric": "scratch_allowed",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0x22y-89unb-1",
+      "at": "2026-12-16T11:04:50.586Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxmzcpso-llxz27"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 358,
+      "commandSha256": "33987e5c01b294c0249d88639976902fc2f7e335e9df71b8ec428ad1ba86b8b5",
+      "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "0efb8f3c70327cd6c1e0c2b94e412338adafcb04ec96c9ffdb545d5edda92cc9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0x22y-89unb-1/stdout.log",
+      "stderr": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0x22y-89unb-1/stderr.log",
+      "summary": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq0x22y-89unb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "registered_path_is_registered": 1,
+        "non_docs_refused": 6,
+        "docs_seat_product_code_refused": 1,
+        "docs_seat_design_map_refused": 1,
+        "scratch_allowed": 7,
+        "docs_registered_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+          "metric": "non_docs_refused",
+          "op": "==",
+          "measured": 6,
+          "threshold": 6,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонён код продукта",
+          "metric": "docs_seat_product_code_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонена карта дизайна",
+          "metric": "docs_seat_design_map_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "заметка в notes разрешена всем 7 столам",
+          "metric": "scratch_allowed",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1nylx-qwksx-1",
+      "at": "2026-12-16T11:25:46.323Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxmzcpso-llxz27"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 895,
+      "commandSha256": "33987e5c01b294c0249d88639976902fc2f7e335e9df71b8ec428ad1ba86b8b5",
+      "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "23ef14bf2fdfed2acc56e0e07e60323d2a1046c6897235e2d78ed3888b686b5e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1nylx-qwksx-1/stdout.log",
+      "stderr": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1nylx-qwksx-1/stderr.log",
+      "summary": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1nylx-qwksx-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "registered_path_is_registered": 1,
+        "non_docs_refused": 6,
+        "docs_seat_product_code_refused": 1,
+        "docs_seat_design_map_refused": 1,
+        "scratch_allowed": 7,
+        "docs_registered_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+          "metric": "non_docs_refused",
+          "op": "==",
+          "measured": 6,
+          "threshold": 6,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонён код продукта",
+          "metric": "docs_seat_product_code_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонена карта дизайна",
+          "metric": "docs_seat_design_map_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "заметка в notes разрешена всем 7 столам",
+          "metric": "scratch_allowed",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1ujts-pfaom-1",
+      "at": "2026-12-16T11:30:53.186Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxmzcpso-llxz27"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 310,
+      "commandSha256": "33987e5c01b294c0249d88639976902fc2f7e335e9df71b8ec428ad1ba86b8b5",
+      "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        },
+        {
+          "path": "docs/cases",
+          "sha256": "1b9644a06cd9c390faa5c0c57226f4d2cba8834b2456dc2ea9c66be70e2710c6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1ujts-pfaom-1/stdout.log",
+      "stderr": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1ujts-pfaom-1/stderr.log",
+      "summary": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1ujts-pfaom-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "registered_path_is_registered": 1,
+        "non_docs_refused": 6,
+        "docs_seat_product_code_refused": 1,
+        "docs_seat_design_map_refused": 1,
+        "scratch_allowed": 7,
+        "docs_registered_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+          "metric": "non_docs_refused",
+          "op": "==",
+          "measured": 6,
+          "threshold": 6,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонён код продукта",
+          "metric": "docs_seat_product_code_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонена карта дизайна",
+          "metric": "docs_seat_design_map_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "заметка в notes разрешена всем 7 столам",
+          "metric": "scratch_allowed",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1yotd-ggz2r-1",
+      "at": "2026-12-16T11:34:06.287Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxmzcpso-llxz27"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 312,
+      "commandSha256": "33987e5c01b294c0249d88639976902fc2f7e335e9df71b8ec428ad1ba86b8b5",
+      "testHash": "697e4f7c3f04ef4ca35089529b517e4837ac712c4e394460dd64827154a4751b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e6eb5a3b51dc6d59d12ac7852345f6a1c461768f09007d993ab339e81666fc99"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1yotd-ggz2r-1/stdout.log",
+      "stderr": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1yotd-ggz2r-1/stderr.log",
+      "summary": "docs/cases/runs/zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy/mxq1yotd-ggz2r-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "registered_path_is_registered": 1,
+        "non_docs_refused": 6,
+        "docs_seat_product_code_refused": 1,
+        "docs_seat_design_map_refused": 1,
+        "scratch_allowed": 7,
+        "docs_registered_allowed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "все 6 столов кроме документационного отклонены на зарегистрированном пути",
+          "metric": "non_docs_refused",
+          "op": "==",
+          "measured": 6,
+          "threshold": 6,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонён код продукта",
+          "metric": "docs_seat_product_code_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "документационному столу отклонена карта дизайна",
+          "metric": "docs_seat_design_map_refused",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "заметка в notes разрешена всем 7 столам",
+          "metric": "scratch_allowed",
+          "op": "==",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:59:58.433Z",
+    "runId": "mxq0qsmi-y710o-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/debt-doc.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt",
+    "head": "1b015198ae97b04f407559f84072f41f08bae954",
+    "dirty": true,
+    "fingerprint": "71d0a13fe0be665ce3539f60dfe2ab8f9d93ffbf9f6f4f9e4d96a2e922b74dd9",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxmzcpso-llxz27"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T11:34:06.312Z",
+    "command": "node --test tests/cases/debt-doc.test.mjs",
+    "exitCode": 0,
+    "runId": "mxq1yotd-ggz2r-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxmzcpso-llxz27"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOC",
+      "taskId": "task-mxmzcpso-llxz27",
+      "caseId": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+      "runId": "mxq0qyjg-wme7s-1",
+      "passed": true,
+      "checked": "One run of tests/cases/debt-doc.test.mjs over the real docs index and seven preset names: registered docs/TERMINOLOGY.md is refused for all six non-docs presets, the docs preset is refused on product code and on designmap/pages/example.md, notes/scratch.md is allowed to all seven, the docs preset may write its registered document. Wrong-product red on /tmp/wrong-debt where the non-docs refusal is disabled: exit 1 (mxq0qsmi-y710o-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:00:14.323Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOC",
+      "taskId": "task-mxmzcpso-llxz27",
+      "caseId": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+      "runId": "mxq0x22y-89unb-1",
+      "passed": true,
+      "checked": "Fresh run on the current tree after evidence_drift: registered docs/TERMINOLOGY.md refused for all six non-docs presets, docs preset refused on product code and designmap/pages/example.md, notes/scratch.md allowed to all seven, docs preset may write its registered document. Checks pass; previous wrong-product red on /tmp/wrong-debt exit 1 (mxq0qsmi-y710o-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:04:57.556Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOC",
+      "taskId": "task-mxmzcpso-llxz27",
+      "caseId": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+      "runId": "mxq1nylx-qwksx-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree: registered docs/TERMINOLOGY.md refused for all six non-docs presets, docs preset refused on product code and designmap/pages/example.md, notes/scratch.md allowed to all seven, docs preset may write its registered document; all declared checks pass, exit 0. Earlier wrong-product red /tmp/wrong-debt exit 1 (mxq0qsmi-y710o-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:26:55.545Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOC",
+      "taskId": "task-mxmzcpso-llxz27",
+      "caseId": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+      "runId": "mxq1ujts-pfaom-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree after the docs/ARCHITECTURE.md CT-BRIEF edit: registered docs/TERMINOLOGY.md refused for all six non-docs presets, docs preset refused on product code and designmap/pages/example.md, notes/scratch.md allowed to all seven, docs preset may write its registered document; all declared checks pass, exit 0. Earlier wrong-product red /tmp/wrong-debt exit 1 (mxq0qsmi-y710o-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:30:58.251Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOC",
+      "taskId": "task-mxmzcpso-llxz27",
+      "caseId": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+      "runId": "mxq1yotd-ggz2r-1",
+      "passed": true,
+      "checked": "Fresh run after narrowing the case surface (docs/cases removed; surface now profile, plugins/orchestrator, plugins/analysis): registered docs/TERMINOLOGY.md refused for all six non-docs presets, docs preset refused on product code and designmap/pages/example.md, notes/scratch.md allowed to all seven, docs preset may write its registered document; all declared checks pass, exit 0. Earlier wrong-product red /tmp/wrong-debt exit 1 (mxq0qsmi-y710o-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:34:32.855Z",
+      "source": "case_verify"
+    }
+  ]
+}

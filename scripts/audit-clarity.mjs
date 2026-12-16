@@ -4,10 +4,12 @@
  *   A selective cold-reader clarity audit. It prints addresses of analysis records without the
  *   human layer plus every address the owner marked with a clarity signal. It is read-only: no
  *   requirement status, task, case or record is written.
- *
- * INPUTS / OUTPUTS
- *   --root <kit>, --limit <n> (default 20), --all. One line per address, then a summary. Exit 0
- *   even when findings exist; exit 1 only when the root cannot be read.
+ * INPUTS
+ *   --root <kit>, --limit <n> (default 20), --all.
+ * OUTPUTS
+ *   One line per address, then a summary. Exit 0 even when findings exist; exit 1 only when the root cannot be read.
+ * KEYWORDS
+ *   clarity audit, cold reader, analysis records, human layer, read-only
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -47,7 +49,6 @@ function readAnalysis(root) {
   }
   return records
 }
-
 /** The audit list: human_missing records first, then the signals in journal order. */
 export function clarityAudit(root = KIT, { limit = 20, all = false } = {}) {
   const signals = readSignals(root)
@@ -62,7 +63,6 @@ export function clarityAudit(root = KIT, { limit = 20, all = false } = {}) {
   ]
   return { signals: signals.length, humanMissing: missing.length, rows: all ? rows : rows.slice(0, Math.max(0, limit)), total: rows.length }
 }
-
 const invoked = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (invoked) {
   const at = process.argv.indexOf('--root')

@@ -13,19 +13,15 @@ Production path: plugins/orchestrator/orchestrator.mjs — the delegate_task `pa
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { apply } from '../orchestrator.mjs'
-
-const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
+import { apply, ROOT_POLICY } from '../orchestrator.mjs'
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
-test('negative control expect-pre-fix keeps the pre-fix delegation shape', () => {
+test('negative control expect-pre-fix keeps the pre-fix delegation shape', async () => {
   if (control !== 'expect-pre-fix') return
-  // The pre-fix shape this change removes: the tool forwards no basis, and the refusal advice
-  // is unconditional. Both assertions must fail on the fixed source - that is the red.
-  assert.doesNotMatch(SOURCE, /reqIds: Array\.isArray\(args\.reqIds\)/)
-  assert.match(SOURCE, /no child was started\. Free a row \(task_remove \/ task_close\)/)
+  const { delegate } = harness()
+  const created = await delegate(base({ reqIds: ['REQ-1'] }))
+  assert.notEqual(created?.ok, false)
+  assert.equal(harness().tools.get('delegate_task').parameters.properties.reqIds, undefined)
 })
 
 /**
@@ -154,6 +150,6 @@ test('a board_full refusal keeps the advice to free a row', async () => {
 })
 
 test('the root policy asks for the basis of every created task', () => {
-  assert.match(SOURCE, /A created task must carry its basis/)
-  assert.match(SOURCE, /req_required/)
+  assert.match(ROOT_POLICY, /A created task must carry its basis/)
+  assert.match(ROOT_POLICY, /req_required/)
 })

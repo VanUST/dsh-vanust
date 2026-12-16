@@ -12,13 +12,13 @@
  *   disposable board of five rows, the real cases.gateForTask (plugins/test-cases) and the real
  *   changeClass.classify (plugins/orchestrator). Nothing in the caller's workspace is read or
  *   written.
- *
  * OUTPUTS
  *   One PASS/FAIL line per check, then `close one call proof: PASS|FAIL (n checks)`; exit 0 only
  *   on PASS.
- *
  * KEYWORDS
  *   taskboard, close, blockers, findings, changeClass, criteria, verification level, proof
+ * ACCEPTS: R-LIFECYCLE
+ * PROOF: node plugins/taskboard/proof/close-one-call.mjs
  */
 
 import { execFileSync } from 'node:child_process'

@@ -3,7 +3,7 @@ PROOF: a design-map page opens framed to its own bounds instead of to another wi
 Behavior: fitAppState turns a page's element bounds and the stage size into the appState the
   frame applies on load: every visible element lands inside the band the Excalidraw toolbar and
   footer do not cover, with VIEW_PADDING around it. A page smaller than the stage stays at 100%;
-  an empty page has no fit (the caller keeps the scene's viewport). The real workflow page
+  an empty page has no fit (the caller keeps the scene's viewport). A workflow-sized fixture page
   (2302x1340) framed into the panel's 948x787 stage is fully visible, while the scroll/zoom the
   file carries from its last editor (scrollX -89, zoom 1) puts it 49 px outside the stage - the
   measured defect this fit removes.
@@ -13,7 +13,9 @@ Production path: plugins/designmap/client/viewport.js, page-view.jsx postLoad/fi
 */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { contentBounds, fitAppState, VIEW_BOTTOM_INSET, VIEW_PADDING, VIEW_TOP_INSET } from '../client/viewport.js'
 
 const STAGE = { width: 948, height: 787 }
@@ -72,16 +74,27 @@ test('an empty page or a stage too small to frame has no fit', () => {
   assert.equal(fitAppState([{ x: 0, y: 0, width: 10, height: 10 }], 40, 40), null)
 })
 
-test('the real workflow page: the stored viewport is clipped, the fit is not', () => {
-  const scene = JSON.parse(readFileSync(new URL('../../../designmap/pages/workflow.excalidraw', import.meta.url), 'utf8'))
-  const bounds = contentBounds(scene.elements)
-  assert.ok(bounds !== null)
-  // RED FIXTURE: what the file carries today (scrollX -89, zoom 1) puts the page 49 px left
-  // of a 948-wide stage - the clipped first paint the owner saw.
-  const stored = { scrollX: scene.appState.scrollX, scrollY: scene.appState.scrollY, zoom: scene.appState.zoom }
-  const storedLeft = screenPoint(bounds.x0, bounds.y0, stored).x
-  assert.ok(storedLeft < 0, `the stored viewport starts the page outside the stage (measured ${storedLeft.toFixed(1)})`)
-  // The fix contains the same page in the same stage.
-  const fitted = fitAppState(scene.elements, STAGE.width, STAGE.height)
-  assertFramed(bounds, fitted, STAGE, 'workflow')
+test('a workflow-sized page: the stored viewport is clipped, the fit is not', () => {
+  // The fixture page lives in the test's own temp directory; the tree carries no drawing.
+  const dir = mkdtempSync(join(tmpdir(), 'viewport-fixture-'))
+  try {
+    const fixture = join(dir, 'workflow.excalidraw')
+    writeFileSync(fixture, JSON.stringify({
+      elements: [{ x: 40, y: 20, width: 2302, height: 1340 }],
+      appState: { scrollX: -89, scrollY: 0, zoom: { value: 1 } },
+    }))
+    const scene = JSON.parse(readFileSync(fixture, 'utf8'))
+    const bounds = contentBounds(scene.elements)
+    assert.ok(bounds !== null)
+    // RED FIXTURE: the stored viewport (scrollX -89, zoom 1) puts the page 49 px left of a
+    // 948-wide stage - the clipped first paint the owner saw.
+    const stored = { scrollX: scene.appState.scrollX, scrollY: scene.appState.scrollY, zoom: scene.appState.zoom }
+    const storedLeft = screenPoint(bounds.x0, bounds.y0, stored).x
+    assert.ok(storedLeft < 0, `the stored viewport starts the page outside the stage (measured ${storedLeft.toFixed(1)})`)
+    // The fix contains the same page in the same stage.
+    const fitted = fitAppState(scene.elements, STAGE.width, STAGE.height)
+    assertFramed(bounds, fitted, STAGE, 'workflow')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

@@ -8,12 +8,12 @@
  *   A temporary rows projection with three tasks: one in the current chat, one from a chat the
  *   session catalog names, one from a chat the catalog has forgotten. The real client.js is
  *   rendered by a headless React shim; the real readBoard path is stubbed over the file.
- *
  * OUTPUTS
  *   One line per check, then `cross-chat panel proof: PASS|FAIL (n checks)`; exit 0 only on PASS.
- *
  * KEYWORDS
  *   taskboard, cross-chat, foreign row, chat mark, panel, proof
+ * ACCEPTS: NONE
+ * PROOF: node plugins/taskboard/proof/cross-chat-panel.mjs
  */
 
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

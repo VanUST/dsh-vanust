@@ -12,7 +12,6 @@ The deployment's reusable skills, registered from one tarball through
 | `grilling` | model + user | Adapted from the same repository. |
 | `clear-writing` | model + user | Adapted from [ashryaagr/karpathy-output-style](https://github.com/ashryaagr/karpathy-output-style). |
 | `explain-webpage` | model + user | Adapted from the same repository. |
-| `explain-diagram` | model + user | Adapted from the same repository; Excalidraw is replaced by the local `diagram` tool. |
 | `ui-builder` | model + user | Written for this kit. |
 | `proof-not-tests` | model + user | Written for this kit; matches `rules/DEPLOYMENT.md` §4. |
 | `literature-review` | model + user | Written for this kit; pairs with the planned `papers` tool. |

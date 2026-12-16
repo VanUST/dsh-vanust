@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "id": "predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz",
+  "title": "Предложение отказа у одного владельца: доска читает предложение библиотеки кейсов",
+  "requirement": "У предложения отказа один владелец: доска читает предложение библиотеки кейсов, а не держит вторую копию; одинаковый код отказа даёт одинаковое предложение у инструмента и у доски. Критерий R-PROSE AC-1.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/w2/refusal-prose.mjs",
+  "runCommand": "node tests/w2/refusal-prose.mjs",
+  "human": {
+    "what": "Одинаковый отказ звучит одинаково у инструмента и у доски, второй копии текста нет",
+    "why": "Владелец видит одну и ту же причину отказа в обоих местах",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "у отказа один владелец текста"
+  },
+  "steps": [
+    "node tests/w2/refusal-prose.mjs в корне репозитория.",
+    "Драйвер сравнивает предложение отказа для одного кода у инструмента и у доски и проверяет, что в коде доски нет второй копии текста."
+  ],
+  "expected": "exit 0: одинаковый код отказа даёт одинаковое предложение у инструмента и у доски, второго владельца текста нет.",
+  "tags": [
+    "acceptance",
+    "R-PROSE"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+    }
+  ],
+  "linkedTaskId": "task-mxnbtgs0-gnvdwc",
+  "reqId": "R-PROSE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "b1b0b36a9c42a224342f1cfe61118396b10fe56530c2ee40764f8490dfc73bc0",
+  "failsWhen": "Один код отказа даёт разные предложения у инструмента и у доски, или доска держит вторую копию текста отказа вместо чтения библиотеки кейсов.",
+  "trigger": "node tests/w2/refusal-prose.mjs: отказ с одним кодом читается у инструмента и у доски; скан второй копии текста в коде доски.",
+  "oracle": "Критерий R-PROSE AC-1 в docs/analysis/harness-workflow.json: одинаковый код отказа даёт одинаковое предложение из инструмента и из доски; текст у одного владельца.",
+  "realism": "Реальные инструменты taskboard и библиотека кейсов в рабочем дереве; сценарий: агент получает отказ и доска показывает тот же текст.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:45:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-16T10:49:20.693Z",
+  "updatedAt": "2026-12-16T10:51:52.279Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T10:50:13.260Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T10:50:40.503Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T10:51:52.279Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node tests/w2/refusal-prose.mjs",
+      "output": "green run mxq0eu8n-w2hw9-1 exit 0; failedProbes=0, probes=21, differingCodes=0",
+      "exitCode": 0,
+      "at": "2026-12-16T10:51:52.267Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0e99k-8q3ok-1",
+      "at": "2026-12-16T10:50:13.231Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnbtgs0-gnvdwc"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 184,
+      "commandSha256": "eb8805c9bfc71646766cfc6a1af1aa73b8141107b7f1e98f365524e66c6ffba3",
+      "testHash": "b1b0b36a9c42a224342f1cfe61118396b10fe56530c2ee40764f8490dfc73bc0",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "e8b5b23223d50da373739f7451fdae86c5d977bbdee692789446167796dfcdf6"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz/mxq0e99k-8q3ok-1/stdout.log",
+      "stderr": "docs/cases/runs/predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz/mxq0e99k-8q3ok-1/stderr.log",
+      "summary": "docs/cases/runs/predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz/mxq0e99k-8q3ok-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0eu8n-w2hw9-1",
+      "at": "2026-12-16T10:50:40.476Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnbtgs0-gnvdwc"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 250,
+      "commandSha256": "eb8805c9bfc71646766cfc6a1af1aa73b8141107b7f1e98f365524e66c6ffba3",
+      "testHash": "b1b0b36a9c42a224342f1cfe61118396b10fe56530c2ee40764f8490dfc73bc0",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz/mxq0eu8n-w2hw9-1/stdout.log",
+      "stderr": "docs/cases/runs/predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz/mxq0eu8n-w2hw9-1/stderr.log",
+      "summary": "docs/cases/runs/predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz/mxq0eu8n-w2hw9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 21,
+        "differingCodes": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T10:50:13.260Z",
+    "runId": "mxq0e99k-8q3ok-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node tests/w2/refusal-prose.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "8b684a3b4bf605a9f0538c9ac25de031f62d0e19a6cd58aaed2fc2ee7bc959d4",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnbtgs0-gnvdwc"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "criterionId": "AC-1",
+  "lastVerified": {
+    "at": "2026-12-16T10:50:40.503Z",
+    "command": "node tests/w2/refusal-prose.mjs",
+    "exitCode": 0,
+    "runId": "mxq0eu8n-w2hw9-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnbtgs0-gnvdwc"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PROSE",
+      "taskId": "task-mxnbtgs0-gnvdwc",
+      "caseId": "predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz",
+      "runId": "mxq0eu8n-w2hw9-1",
+      "passed": true,
+      "checked": "One run: the same refusal code yields the same sentence from the tool and from the board (21 probes, 0 differing codes), and the board does not keep a second copy of the text. Wrong-product red on /tmp/wrong-old exit 1 (mxq0e99k-8q3ok-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T10:51:52.267Z",
+      "source": "case_verify"
+    }
+  ]
+}

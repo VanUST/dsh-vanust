@@ -2,19 +2,23 @@
  * PURPOSE
  *   Mirror one case of `docs/cases/` into the project state as a TEST row, so the register knows
  *   which REQ a test protects, who wrote it and which runs back its verification.
- *
+ * INPUTS
+ *   A case record from docs/cases/ (reqId, authorRole, run evidence) and ccProjectState.
+ * OUTPUTS
+ *   TEST rows mirrored into project state with a frozen test identity and evidence refs.
+ * KEYWORDS
+ *   test cases mirror, TEST, evidence, frozen hash, project state
  * THE FIELDS THE REGISTER NEEDS
  *   reqId, authorRole, testPath, runCommand, a FROZEN hash of the test's identity (the text a
  *   later edit would silently change), the evidence refs of its recorded runs and its status.
  *   The row is found again by `caseId`, so an update rewrites the same TEST.
- *
  * WHAT THIS MODULE DOES NOT DO
  *   It does not run anything and does not decide whether a run passed: it copies the run records
  *   the runner already wrote into `evidenceRefs` as `<runId>:<mode>:<pass|fail>`.
+ * ACCEPTS: R-CHAIN
+ * PROOF: none
  */
-
 import { createHash } from 'node:crypto'
-
 const STATUS = {
   unverified: 'unverified',
   verified: 'verified',
@@ -25,13 +29,11 @@ const STATUS = {
   deprecated: 'deprecated',
   superseded: 'deprecated',
 }
-
 /** The frozen identity of the test: what it is, not how the file is formatted. */
 export function frozenHashOf(record) {
   const identity = [record?.reqId ?? '', record?.authorRole ?? '', record?.testPath ?? '', record?.runCommand ?? '', record?.negativeControl ?? '', record?.kind ?? 'regression'].join('\u0000')
   return createHash('sha256').update(identity, 'utf8').digest('hex')
 }
-
 /** The run refs: one `<runId>:<mode>:<pass|fail>` per recorded run, newest last. */
 export function evidenceRefsOf(record) {
   const runs = Array.isArray(record?.runs) ? record.runs : []
@@ -40,7 +42,6 @@ export function evidenceRefsOf(record) {
     .map((run) => `${String(run.runId ?? '')}:${String(run.mode ?? 'green')}:${run.passed === true ? 'pass' : 'fail'}`)
     .filter((ref) => !ref.startsWith(':'))
 }
-
 /** The TEST payload of a case. */
 export function testPayload(record) {
   return {
@@ -56,7 +57,6 @@ export function testPayload(record) {
     body: String(record?.requirement ?? ''),
   }
 }
-
 /**
  * Create or update the TEST that mirrors one case.
  *

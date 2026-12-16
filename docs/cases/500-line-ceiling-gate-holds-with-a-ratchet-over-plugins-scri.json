@@ -1,0 +1,1261 @@
+{
+  "schemaVersion": 1,
+  "id": "500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri",
+  "title": "500-line ceiling gate holds with a ratchet over plugins, scripts and tests",
+  "requirement": "The kit's tracked source files stay at or under 500 lines, and a check in make verify fails when one grows past the ceiling, with a frozen baseline ratchet (R-NAV4 AC-1/AC-2; also R-NAV3 AC-1/AC-2 and R-NAV AC-1).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-file-size.test.mjs",
+  "runCommand": "node --test tests/acceptance-file-size.test.mjs",
+  "human": {
+    "what": "Edit case: 500-line ceiling gate holds with a ratchet over plugins, scripts and tests",
+    "why": "exit 0: check-file-size exits 0, prints \"file ceiling ok: measured N source files, longest ... at at most 500 lines (ceiling 500, baseline ..., stale 0)\" and the baseline file exists",
+    "status": "Saved by the owner from the panel.",
+    "fromYou": "500-line ceiling gate holds with a ratchet over plugins, scripts and tests"
+  },
+  "steps": [
+    "node --test tests/acceptance-file-size.test.mjs in the repository root",
+    "spawns node scripts/check-file-size.mjs and asserts exit 0, the file-ceiling-ok line, a measured file set whose longest file is at most 500 lines, zero stale baseline entries, and a present baseline file"
+  ],
+  "expected": "exit 0: check-file-size exits 0, prints \"file ceiling ok: measured N source files, longest ... at at most 500 lines (ceiling 500, baseline ..., stale 0)\" and the baseline file exists",
+  "tags": [
+    "nav4",
+    "file-size",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-NAV4",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "035e71f4b28ebe59982a6fab6b48c0f5bf0d17d66fbd9d31f486535418c0272b",
+  "failsWhen": "The file-size check is missing or fails, a tracked source file is over 500 lines, or the baseline has stale entries.",
+  "trigger": "node --test tests/acceptance-file-size.test.mjs at the repository root: spawns node scripts/check-file-size.mjs as make verify does.",
+  "oracle": "R-NAV4 AC-1/AC-2 and the owner's 500-line ceiling: every tracked source file at or under 500 lines and a gate that fails past it.",
+  "realism": "The owner's 500-line ceiling (R-NAV4) and the kernel gate make verify runs; the driver reads the real scripts/check-file-size.mjs on the real tree.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T14:49:29Z",
+  "checks": [
+    {
+      "name": "file-size gate exit 0",
+      "metric": "file_size_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "longest source <= 500",
+      "metric": "longest_lines",
+      "op": "<=",
+      "threshold": 500
+    },
+    {
+      "name": "baseline stale 0",
+      "metric": "baseline_stale",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "measured files > 0",
+      "metric": "measured_files",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "revision": 16,
+  "createdAt": "2026-12-14T14:50:24.808Z",
+  "updatedAt": "2026-12-16T09:42:52.767Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:52:26.827Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:52:46.925Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-14T14:52:46.925Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "500-line ceiling gate holds with a ratchet over plugins, scripts and tests",
+        "requirement": "The kit's tracked source files stay at or under 500 lines, and a check in make verify fails when one grows past the ceiling, with a frozen baseline ratchet (R-NAV4 AC-1/AC-2; also R-NAV3 AC-1/AC-2 and R-NAV AC-1).",
+        "expected": "exit 0: check-file-size exits 0, prints \"file ceiling ok: measured N tracked source files, longest ... at at most 499 lines (ceiling 500, baseline ..., stale 0)\" and the baseline file exists",
+        "steps": [
+          "node --test tests/acceptance-file-size.test.mjs in the repository root",
+          "spawns node scripts/check-file-size.mjs and asserts exit 0, the file-ceiling-ok line, a measured file set whose longest file is at most 500 lines, zero stale baseline entries, and a present baseline file"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-file-size.test.mjs",
+        "runCommand": "node --test tests/acceptance-file-size.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "file-size gate exit 0",
+            "metric": "file_size_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "longest source <= 500",
+            "metric": "longest_lines",
+            "op": "<=",
+            "threshold": 500
+          },
+          {
+            "name": "baseline stale 0",
+            "metric": "baseline_stale",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "measured files > 0",
+            "metric": "measured_files",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-14T15:19:55.235Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-14T15:20:04.615Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-14T15:20:10.317Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-14T15:20:10.317Z",
+      "editedBy": "human",
+      "action": "owner-edit",
+      "overridesAuthor": "tester",
+      "snapshot": {
+        "title": "500-line ceiling gate holds with a ratchet over plugins, scripts and tests",
+        "requirement": "The kit's tracked source files stay at or under 500 lines, and a check in make verify fails when one grows past the ceiling, with a frozen baseline ratchet (R-NAV4 AC-1/AC-2; also R-NAV3 AC-1/AC-2 and R-NAV AC-1).",
+        "expected": "exit 0: check-file-size exits 0, prints \"file ceiling ok: measured N source files, longest ... at at most 500 lines (ceiling 500, baseline ..., stale 0)\" and the baseline file exists",
+        "steps": [
+          "node --test tests/acceptance-file-size.test.mjs in the repository root",
+          "spawns node scripts/check-file-size.mjs and asserts exit 0, the file-ceiling-ok line, a measured file set whose longest file is at most 500 lines, zero stale baseline entries, and a present baseline file"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-file-size.test.mjs",
+        "runCommand": "node --test tests/acceptance-file-size.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "file-size gate exit 0",
+            "metric": "file_size_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "longest source <= 500",
+            "metric": "longest_lines",
+            "op": "<=",
+            "threshold": 500
+          },
+          {
+            "name": "baseline stale 0",
+            "metric": "baseline_stale",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "measured files > 0",
+            "metric": "measured_files",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:00:20.090Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: scripts"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:01:09.655Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:01:09.655Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "500-line ceiling gate holds with a ratchet over plugins, scripts and tests",
+        "requirement": "The kit's tracked source files stay at or under 500 lines, and a check in make verify fails when one grows past the ceiling, with a frozen baseline ratchet (R-NAV4 AC-1/AC-2; also R-NAV3 AC-1/AC-2 and R-NAV AC-1).",
+        "expected": "exit 0: check-file-size exits 0, prints \"file ceiling ok: measured N source files, longest ... at at most 500 lines (ceiling 500, baseline ..., stale 0)\" and the baseline file exists",
+        "steps": [
+          "node --test tests/acceptance-file-size.test.mjs in the repository root",
+          "spawns node scripts/check-file-size.mjs and asserts exit 0, the file-ceiling-ok line, a measured file set whose longest file is at most 500 lines, zero stale baseline entries, and a present baseline file"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-file-size.test.mjs",
+        "runCommand": "node --test tests/acceptance-file-size.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "file-size gate exit 0",
+            "metric": "file_size_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "longest source <= 500",
+            "metric": "longest_lines",
+            "op": "<=",
+            "threshold": 500
+          },
+          {
+            "name": "baseline stale 0",
+            "metric": "baseline_stale",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "measured files > 0",
+            "metric": "measured_files",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:26:59.740Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:29:03.220Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:34:54.212Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:39:06.398Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-16T09:42:52.767Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-file-size.test.mjs",
+      "output": "green run mxpxuspb-yvdlp-1 exit 0; file_size_exit=0, longest_lines=499, baseline_stale=0, measured_files=635",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.747Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxne5u23-rhcnv-1",
+      "at": "2026-12-14T14:52:26.812Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10646,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "de223995dfe3ba671ccbb19143885f8814adc95e6871880cbdb1c56e45152671",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "e5e35abf051ac54039b8d976478acbd4ee33f84cadf1cce46b9cadaf7b0f0858"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "30970c116eb61be97baa1d9427c6bb3da3d15758",
+      "dirty": false,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxne5u23-rhcnv-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxne5u23-rhcnv-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxne5u23-rhcnv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 1,
+        "script_present": 0,
+        "baseline_present": 0,
+        "measured_files": -1,
+        "longest_lines": -1,
+        "baseline_stale": -1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": -1,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxne6hev-r8vnk-1",
+      "at": "2026-12-14T14:52:46.890Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 446,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "de223995dfe3ba671ccbb19143885f8814adc95e6871880cbdb1c56e45152671",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4f3370be77080da9e8cdc9954e5903dc0430a48b0b52bc17558d5c6d14937a74"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxne6hev-r8vnk-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxne6hev-r8vnk-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxne6hev-r8vnk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 0,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": 394,
+        "longest_lines": 499,
+        "baseline_stale": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": 394,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnf5dtv-rf2o6-1",
+      "at": "2026-12-14T15:19:55.214Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 459,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "33dc0b9b646ae3f6a7aeecca1af71bb48be8c02e1170e9965c8c929b8b7717b8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "526eff3778e8736346b9cd25ee362f92ef5dc64adacae0488e24b6f35ee6257f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5dtv-rf2o6-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5dtv-rf2o6-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5dtv-rf2o6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 0,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": 564,
+        "longest_lines": 500,
+        "baseline_stale": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": 500,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": 564,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnf5l5r-did9k-1",
+      "at": "2026-12-14T15:20:04.598Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 355,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "33dc0b9b646ae3f6a7aeecca1af71bb48be8c02e1170e9965c8c929b8b7717b8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "625427ae4620db5a27f11f745417b085b2fd875eddf5693d58eec8e6051c1db2"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "76157956102f63d5c95ec8ebe14b269adf018297",
+      "dirty": false,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5l5r-did9k-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5l5r-did9k-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5l5r-did9k-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 1,
+        "script_present": 0,
+        "baseline_present": 0,
+        "measured_files": -1,
+        "longest_lines": -1,
+        "baseline_stale": -1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": -1,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxnf5pg3-o4ol6-1",
+      "at": "2026-12-14T15:20:10.279Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 476,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "33dc0b9b646ae3f6a7aeecca1af71bb48be8c02e1170e9965c8c929b8b7717b8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "526eff3778e8736346b9cd25ee362f92ef5dc64adacae0488e24b6f35ee6257f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5pg3-o4ol6-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5pg3-o4ol6-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxnf5pg3-o4ol6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 0,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": 564,
+        "longest_lines": 500,
+        "baseline_stale": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": 500,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": 564,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwi00f-bg7dd-1",
+      "at": "2026-12-16T09:01:09.634Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 432,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "33dc0b9b646ae3f6a7aeecca1af71bb48be8c02e1170e9965c8c929b8b7717b8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpwi00f-bg7dd-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpwi00f-bg7dd-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpwi00f-bg7dd-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 0,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": 635,
+        "longest_lines": 499,
+        "baseline_stale": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": 635,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxf806-ezgam-1",
+      "at": "2026-12-16T09:26:59.712Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxneonb8-hb9i2c"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 486,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "035e71f4b28ebe59982a6fab6b48c0f5bf0d17d66fbd9d31f486535418c0272b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxf806-ezgam-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxf806-ezgam-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxf806-ezgam-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 1,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": -1,
+        "longest_lines": -1,
+        "baseline_stale": -1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": -1,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhvc2-louiy-1",
+      "at": "2026-12-16T09:29:03.182Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxneonb8-hb9i2c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 429,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "035e71f4b28ebe59982a6fab6b48c0f5bf0d17d66fbd9d31f486535418c0272b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxhvc2-louiy-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxhvc2-louiy-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxhvc2-louiy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 0,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": 635,
+        "longest_lines": 499,
+        "baseline_stale": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": 635,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpe5d-0wv0q-1",
+      "at": "2026-12-16T09:34:54.196Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxneonb8-hb9i2c"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 465,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "035e71f4b28ebe59982a6fab6b48c0f5bf0d17d66fbd9d31f486535418c0272b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxpe5d-0wv0q-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxpe5d-0wv0q-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxpe5d-0wv0q-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 1,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": -1,
+        "longest_lines": -1,
+        "baseline_stale": -1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": -1,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": -1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "-1 is not == 0"
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": -1,
+          "threshold": 1,
+          "pass": false,
+          "reason": "-1 is not >= 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxuspb-yvdlp-1",
+      "at": "2026-12-16T09:39:06.376Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxneonb8-hb9i2c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 488,
+      "commandSha256": "f7880fc28181da3c2c733931a79c450d83fc39656f3ee858e8726ebbe3dc870a",
+      "testHash": "035e71f4b28ebe59982a6fab6b48c0f5bf0d17d66fbd9d31f486535418c0272b",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxuspb-yvdlp-1/stdout.log",
+      "stderr": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxuspb-yvdlp-1/stderr.log",
+      "summary": "docs/cases/runs/500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri/mxpxuspb-yvdlp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "file_size_exit": 0,
+        "script_present": 1,
+        "baseline_present": 1,
+        "measured_files": 635,
+        "longest_lines": 499,
+        "baseline_stale": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "file-size gate exit 0",
+          "metric": "file_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "longest source <= 500",
+          "metric": "longest_lines",
+          "op": "<=",
+          "measured": 499,
+          "threshold": 500,
+          "pass": true
+        },
+        {
+          "name": "baseline stale 0",
+          "metric": "baseline_stale",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "measured files > 0",
+          "metric": "measured_files",
+          "op": ">=",
+          "measured": 635,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:06.398Z",
+    "command": "node --test tests/acceptance-file-size.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxuspb-yvdlp-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxneonb8-hb9i2c"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "linkedTaskId": "task-mxneonb8-hb9i2c",
+  "redFirst": {
+    "at": "2026-12-16T09:34:54.212Z",
+    "runId": "mxpxpe5d-0wv0q-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-file-size.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "b37db5eb93cd0bd0b42c2f9c07dd2526118ff295c0e90784ef32a304273298b4",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxneonb8-hb9i2c"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-NAV4",
+      "taskId": "task-mxneonb8-hb9i2c",
+      "caseId": "500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri",
+      "runId": "mxpxuspb-yvdlp-1",
+      "passed": true,
+      "checked": "Fresh green run of case 500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri: the 500-line ceiling gate with a frozen baseline holds over plugins, scripts and tests.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.747Z",
+      "source": "case_verify"
+    }
+  ]
+}

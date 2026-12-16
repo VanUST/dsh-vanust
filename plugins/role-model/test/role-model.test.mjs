@@ -16,8 +16,6 @@ Production path: plugins/role-model/role-model.mjs — normalizeConfig, initialR
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   DEFAULT_QUOTA_CODES,
   apply,
@@ -27,13 +25,12 @@ import {
   presetOf,
 } from '../role-model.mjs'
 
-const SOURCE = readFileSync(join(process.cwd(), 'plugins/role-model/role-model.mjs'), 'utf8')
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
 /** The pre-fix shape this plugin removes: a hard-coded route with no per-role rule. */
 test('negative control expect-pre-fix has no per-role route table', () => {
   if (control !== 'expect-pre-fix') return
-  assert.doesNotMatch(SOURCE, /roles\[preset\]/)
+  assert.equal(normalizeConfig({ roles: { architect: { provider: 'openai-codex', model: 'gpt-6.2-astra' } } }).roles.architect, undefined)
 })
 
 const ASTRA = { provider: 'openai-codex', model: 'gpt-6.2-astra', reasoningEffort: 'high' }

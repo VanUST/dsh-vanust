@@ -21,6 +21,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deliverWaitMessage, waitForTask, taskOutcome, pollSeriesRefusal } from '../lib/child-wait.mjs'
+import { ROOT_POLICY, WAIT_TOOL_NAME } from '../orchestrator.mjs'
 
 const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
@@ -227,9 +228,9 @@ test('negative control expect-pre-fix accepts the poll series the change refuses
 })
 
 test('the tool and the rule are in the orchestrator', () => {
-  assert.match(SOURCE, /name: 'task_wait'/)
-  assert.match(SOURCE, /do not poll the board/)
-  assert.match(SOURCE, /task_wait/)
+  assert.equal(WAIT_TOOL_NAME, 'task_wait')
+  assert.match(ROOT_POLICY, /do not poll the board/)
+  assert.match(String(WAIT_TOOL_NAME), /task_wait/)
 })
 
 const neighbourActive = {

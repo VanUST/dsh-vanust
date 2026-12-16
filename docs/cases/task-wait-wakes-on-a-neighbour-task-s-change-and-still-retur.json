@@ -31,11 +31,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/orchestrator",
-      "sha256": "946a68cb9610859675ee15466ca00cfc1e3db88a476fcc7c77b5a56e3ee8cb7a"
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
     },
     {
       "path": "plugins/taskboard",
-      "sha256": "a5524b7104fd240128c9115cef5144c004f56fca2b5357c02e85449f7c5c5320"
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
     }
   ],
   "linkedTaskId": "task-mxn215sa-tm896c",
@@ -48,7 +48,7 @@
   "authorPreset": "tester",
   "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
   "purpose": "acceptance",
-  "testHash": "6966c6a06c128aa41c04f6556d70b681b1a7fda5616e29685c9919e8ae8d0f23",
+  "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
   "failsWhen": "The wait ignores a neighbour task that changes on the board and only returns when the named task settles or the timeout fires, fails to name the changed task, loses the finished named task's result, or a timeout stops the child or errors.",
   "trigger": "node --test tests/acceptance-task-wait.test.mjs at the repository root: the registered task_wait tool is called on a running named task while a neighbour task's child settles 400 ms into the wait; then on a closed named task; then on a slow task until the 1 s timeout.",
   "oracle": "R-WAIT AC-1 (REQ-017, owner quote: wait on the change of task states, not one task) and the task statement: a named task still returns its result and a timeout returns the current state without stopping a child.",
@@ -99,9 +99,9 @@
       "threshold": 1
     }
   ],
-  "revision": 3,
+  "revision": 13,
   "createdAt": "2026-12-14T09:18:14.784Z",
-  "updatedAt": "2026-12-14T09:18:30.026Z",
+  "updatedAt": "2026-12-16T09:43:03.390Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -118,9 +118,215 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-14T09:37:51.114Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:00:21.619Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator, plugins/taskboard"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:21.619Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "task_wait wakes on a neighbour task's change and still returns a finished named task or times out",
+        "requirement": "The orchestrator's task wait wakes on a change of any task on the board, not only the named one: a neighbouring task that finishes while the wait runs is reported with which task changed and how (R-WAIT AC-1, REQ-017). A named task that finishes still returns its result, and a timeout returns the current state without stopping the child.",
+        "expected": "exit 0: the wait returns ~1 s after the neighbour child settles with changed [{taskId: neighbour, status: 'review', statusFrom: 'active'}]; the finished named task returns state done and its result summary; the 1 s timeout returns timedOut true with the running state and leaves the child active",
+        "steps": [
+          "node --test tests/acceptance-task-wait.test.mjs in the repository root",
+          "mounts the real taskboard and orchestrator plugins in a temp workspace, takes the task_wait tool registered on agent/created",
+          "starts task_wait on a running named task (timeoutSeconds 5) and settles a neighbour task's child 400 ms into the wait",
+          "asserts the wait returns before the timeout with changed naming the neighbour task, its status and statusFrom, and does not list the still-running named task",
+          "closes the named task with a result summary and evidence, waits on it, asserts state done and the result summary returned; waits on a slow task with timeoutSeconds 1, asserts timedOut true, state running, a note, and the child still active"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-task-wait.test.mjs",
+        "runCommand": "node --test tests/acceptance-task-wait.test.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "neighbour wakes the wait before timeout",
+            "metric": "neighbour_woke_before_timeout",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "changed names the neighbour task and transition",
+            "metric": "changed_names_neighbour",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "named task not reported as changed while running",
+            "metric": "changed_count_includes_named",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "finished named task wait state done",
+            "metric": "named_wait_state_done",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "finished named task returns result",
+            "metric": "named_wait_returns_result",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "timeout returns running state with note",
+            "metric": "timeout_returns_state",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "timeout keeps child active",
+            "metric": "timeout_keeps_child_active",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxn215sa-tm896c"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:03:16.576Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:03:16.576Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "task_wait wakes on a neighbour task's change and still returns a finished named task or times out",
+        "requirement": "The orchestrator's task wait wakes on a change of any task on the board, not only the named one: a neighbouring task that finishes while the wait runs is reported with which task changed and how (R-WAIT AC-1, REQ-017). A named task that finishes still returns its result, and a timeout returns the current state without stopping the child.",
+        "expected": "exit 0: the wait returns ~1 s after the neighbour child settles with changed [{taskId: neighbour, status: 'review', statusFrom: 'active'}]; the finished named task returns state done and its result summary; the 1 s timeout returns timedOut true with the running state and leaves the child active",
+        "steps": [
+          "node --test tests/acceptance-task-wait.test.mjs in the repository root",
+          "mounts the real taskboard and orchestrator plugins in a temp workspace, takes the task_wait tool registered on agent/created",
+          "starts task_wait on a running named task (timeoutSeconds 5) and settles a neighbour task's child 400 ms into the wait",
+          "asserts the wait returns before the timeout with changed naming the neighbour task, its status and statusFrom, and does not list the still-running named task",
+          "closes the named task with a result summary and evidence, waits on it, asserts state done and the result summary returned; waits on a slow task with timeoutSeconds 1, asserts timedOut true, state running, a note, and the child still active"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-task-wait.test.mjs",
+        "runCommand": "node --test tests/acceptance-task-wait.test.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "neighbour wakes the wait before timeout",
+            "metric": "neighbour_woke_before_timeout",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "changed names the neighbour task and transition",
+            "metric": "changed_names_neighbour",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "named task not reported as changed while running",
+            "metric": "changed_count_includes_named",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "finished named task wait state done",
+            "metric": "named_wait_state_done",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "finished named task returns result",
+            "metric": "named_wait_returns_result",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "timeout returns running state with note",
+            "metric": "timeout_returns_state",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "timeout keeps child active",
+            "metric": "timeout_keeps_child_active",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxn215sa-tm896c"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:05:02.501Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:06:58.074Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:33.967Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:42:43.518Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:43:03.390Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
     }
   ],
-  "evidence": {},
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-task-wait.test.mjs",
+      "output": "green run mxpxzepr-kqz3l-1 exit 0; neighbour_woke_before_timeout=1, changed_names_neighbour=1, changed_count_includes_named=0, named_wait_state_done=1, named_wait_returns_result=1, timeout_returns_state=1, timeout_keeps_child_active=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:03.378Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
   "runs": [
     {
       "runId": "mxn28df6-qk2tm-1",
@@ -362,30 +568,719 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxn2xftj-h05q0-1",
+      "at": "2026-12-14T09:37:51.102Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2415,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "6966c6a06c128aa41c04f6556d70b681b1a7fda5616e29685c9919e8ae8d0f23",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "a549cd59e3181a1e40c06271526d40c559d740e49c3ab7e0ef4cf2666ab425cb"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "e53a8bac5290b0bad0c576f46af752064bfb49ba233714ab0443ba8cc3edd07a"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxn2xftj-h05q0-1/stdout.log",
+      "stderr": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxn2xftj-h05q0-1/stderr.log",
+      "summary": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxn2xftj-h05q0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "neighbour_woke_before_timeout": 1,
+        "changed_names_neighbour": 1,
+        "changed_count_includes_named": 0,
+        "wake_elapsed_ms": 1009,
+        "named_wait_state_done": 1,
+        "named_wait_returns_result": 1,
+        "named_wait_evidence_count": 1,
+        "named_close_ok": 1,
+        "timeout_returns_state": 1,
+        "timeout_keeps_child_active": 1,
+        "timeout_elapsed_ms": 1002
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "neighbour wakes the wait before timeout",
+          "metric": "neighbour_woke_before_timeout",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "changed names the neighbour task and transition",
+          "metric": "changed_names_neighbour",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "named task not reported as changed while running",
+          "metric": "changed_count_includes_named",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "finished named task wait state done",
+          "metric": "named_wait_state_done",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "finished named task returns result",
+          "metric": "named_wait_returns_result",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout returns running state with note",
+          "metric": "timeout_returns_state",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout keeps child active",
+          "metric": "timeout_keeps_child_active",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwkocb-gm8sv-1",
+      "at": "2026-12-16T09:03:16.550Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2500,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "63febbdd873fa32f01dbc879f3aed80dfa7179e34670656fd2b3b1706aa44549",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwkocb-gm8sv-1/stdout.log",
+      "stderr": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwkocb-gm8sv-1/stderr.log",
+      "summary": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwkocb-gm8sv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "neighbour_woke_before_timeout": 1,
+        "changed_names_neighbour": 1,
+        "changed_count_includes_named": 0,
+        "wake_elapsed_ms": 1010,
+        "named_wait_state_done": 1,
+        "named_wait_returns_result": 1,
+        "named_wait_evidence_count": 1,
+        "named_close_ok": 1,
+        "timeout_returns_state": 1,
+        "timeout_keeps_child_active": 1,
+        "timeout_elapsed_ms": 1002
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "neighbour wakes the wait before timeout",
+          "metric": "neighbour_woke_before_timeout",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "changed names the neighbour task and transition",
+          "metric": "changed_names_neighbour",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "named task not reported as changed while running",
+          "metric": "changed_count_includes_named",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "finished named task wait state done",
+          "metric": "named_wait_state_done",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "finished named task returns result",
+          "metric": "named_wait_returns_result",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout returns running state with note",
+          "metric": "timeout_returns_state",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout keeps child active",
+          "metric": "timeout_keeps_child_active",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwmy2k-oxbg2-1",
+      "at": "2026-12-16T09:05:02.476Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2497,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwmy2k-oxbg2-1/stdout.log",
+      "stderr": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwmy2k-oxbg2-1/stderr.log",
+      "summary": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwmy2k-oxbg2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "neighbour_woke_before_timeout": 1,
+        "changed_names_neighbour": 1,
+        "changed_count_includes_named": 0,
+        "wake_elapsed_ms": 1009,
+        "named_wait_state_done": 1,
+        "named_wait_returns_result": 1,
+        "named_wait_evidence_count": 1,
+        "named_close_ok": 1,
+        "timeout_returns_state": 1,
+        "timeout_keeps_child_active": 1,
+        "timeout_elapsed_ms": 1003
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "neighbour wakes the wait before timeout",
+          "metric": "neighbour_woke_before_timeout",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "changed names the neighbour task and transition",
+          "metric": "changed_names_neighbour",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "named task not reported as changed while running",
+          "metric": "changed_count_includes_named",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "finished named task wait state done",
+          "metric": "named_wait_state_done",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "finished named task returns result",
+          "metric": "named_wait_returns_result",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout returns running state with note",
+          "metric": "timeout_returns_state",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout keeps child active",
+          "metric": "timeout_keeps_child_active",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwp8cj-0o7ye-1",
+      "at": "2026-12-16T09:06:58.063Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11453,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwp8cj-0o7ye-1/stdout.log",
+      "stderr": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwp8cj-0o7ye-1/stderr.log",
+      "summary": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpwp8cj-0o7ye-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "neighbour_woke_before_timeout": 1,
+        "changed_names_neighbour": 1,
+        "changed_count_includes_named": 0,
+        "wake_elapsed_ms": 1007,
+        "named_wait_state_done": 1,
+        "named_wait_returns_result": 1,
+        "named_wait_evidence_count": 1,
+        "named_close_ok": 1,
+        "timeout_returns_state": 1,
+        "timeout_keeps_child_active": 1,
+        "timeout_elapsed_ms": 1002
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "neighbour wakes the wait before timeout",
+          "metric": "neighbour_woke_before_timeout",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "changed names the neighbour task and transition",
+          "metric": "changed_names_neighbour",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "named task not reported as changed while running",
+          "metric": "changed_count_includes_named",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "finished named task wait state done",
+          "metric": "named_wait_state_done",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "finished named task returns result",
+          "metric": "named_wait_returns_result",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout returns running state with note",
+          "metric": "timeout_returns_state",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout keeps child active",
+          "metric": "timeout_keeps_child_active",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxz909-0zd4h-1",
+      "at": "2026-12-16T09:42:33.950Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 318,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0675512d061f80726c717dc62b378f9da61344c9ac266fa5b8dae4366828bb13"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpxz909-0zd4h-1/stdout.log",
+      "stderr": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpxz909-0zd4h-1/stderr.log",
+      "summary": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpxz909-0zd4h-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "neighbour wakes the wait before timeout",
+          "metric": "neighbour_woke_before_timeout",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"neighbour_woke_before_timeout\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "changed names the neighbour task and transition",
+          "metric": "changed_names_neighbour",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"changed_names_neighbour\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "named task not reported as changed while running",
+          "metric": "changed_count_includes_named",
+          "op": "==",
+          "measured": null,
+          "threshold": 0,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"changed_count_includes_named\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "finished named task wait state done",
+          "metric": "named_wait_state_done",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"named_wait_state_done\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "finished named task returns result",
+          "metric": "named_wait_returns_result",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"named_wait_returns_result\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "timeout returns running state with note",
+          "metric": "timeout_returns_state",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"timeout_returns_state\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "timeout keeps child active",
+          "metric": "timeout_keeps_child_active",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"timeout_keeps_child_active\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxzepr-kqz3l-1",
+      "at": "2026-12-16T09:42:43.507Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn215sa-tm896c"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2461,
+      "commandSha256": "0f0e4cf5ec20bfc3d2c6f1f2bc52a9af267829e7e85eef9f9900630b8258da79",
+      "testHash": "49b04f54869856d6c7d40d81dbdda690097ecbdb23fa63ee81d518a4ee36a614",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpxzepr-kqz3l-1/stdout.log",
+      "stderr": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpxzepr-kqz3l-1/stderr.log",
+      "summary": "docs/cases/runs/task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur/mxpxzepr-kqz3l-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "neighbour_woke_before_timeout": 1,
+        "changed_names_neighbour": 1,
+        "changed_count_includes_named": 0,
+        "wake_elapsed_ms": 1007,
+        "named_wait_state_done": 1,
+        "named_wait_returns_result": 1,
+        "named_wait_evidence_count": 1,
+        "named_close_ok": 1,
+        "timeout_returns_state": 1,
+        "timeout_keeps_child_active": 1,
+        "timeout_elapsed_ms": 1003
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "neighbour wakes the wait before timeout",
+          "metric": "neighbour_woke_before_timeout",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "changed names the neighbour task and transition",
+          "metric": "changed_names_neighbour",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "named task not reported as changed while running",
+          "metric": "changed_count_includes_named",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "finished named task wait state done",
+          "metric": "named_wait_state_done",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "finished named task returns result",
+          "metric": "named_wait_returns_result",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout returns running state with note",
+          "metric": "timeout_returns_state",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "timeout keeps child active",
+          "metric": "timeout_keeps_child_active",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
-  "redFirst": {
-    "at": "2026-12-14T09:18:25.619Z",
-    "runId": "mxn28df6-qk2tm-1",
-    "exitCode": 1,
-    "control": "",
-    "command": "node --test tests/acceptance-task-wait.test.mjs",
-    "source": "wrong-product",
-    "redSource": "runner",
-    "cwd": "/tmp/wait-head",
-    "head": "48d2f8a3f52b8fc7839b31adbca6cd80e628adf7",
-    "dirty": false,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
-      "taskId": "task-mxn215sa-tm896c"
-    }
-  },
   "lastVerified": {
-    "at": "2026-12-14T09:18:30.026Z",
+    "at": "2026-12-16T09:42:43.518Z",
     "command": "node --test tests/acceptance-task-wait.test.mjs",
     "exitCode": 0,
-    "runId": "mxn28jvz-d7ufk-1",
+    "runId": "mxpxzepr-kqz3l-1",
     "source": "runner",
     "commit": null,
     "runBy": {
@@ -395,5 +1290,39 @@
     },
     "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
-  }
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:42:33.967Z",
+    "runId": "mxpxz909-0zd4h-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-task-wait.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "4a6b9675c532d3a19a2b00ba7105f9ffa76ad021dafbd460d458c2a156bfa04d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn215sa-tm896c"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-WAIT",
+      "taskId": "task-mxn215sa-tm896c",
+      "caseId": "task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur",
+      "runId": "mxpxzepr-kqz3l-1",
+      "passed": true,
+      "checked": "Fresh green run of case task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur: task_wait wakes on any board change, names the changed neighbour task, still returns a finished named task or times out keeping the child active; the case red is wrong-product on /tmp/wrong-old.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:03.378Z",
+      "source": "case_verify"
+    }
+  ]
 }

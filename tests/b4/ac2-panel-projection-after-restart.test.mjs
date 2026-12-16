@@ -1,28 +1,32 @@
 /*
-PROOF: the panel projection is rebuilt from the journal on load and after every confirmed write
-Behavior: on a one-time copy of the product tree, a separate writer process creates five rows and
-  is SIGKILLed inside what used to be the 2 s projection window. The journal is read back, the
-  projection is read immediately after the kill and again after a fresh service opens the same
-  workspace. The projection must hold the journal's rows at the kill and after the restart: no
-  timer window in which a confirmed row is missing, and no need for a later write to catch up.
-Fails when: `.dsh/taskboard.rows.json` has fewer rows than the journal at the kill, a restart does
-  not rebuild it from the journal, or the restarted service serves a different number of rows.
-Production path: plugins/taskboard/taskboard.mjs (ROWS_WINDOW_MS, scheduleRows, writeRowsNow,
-  load/restore path) with the journal in plugins/taskboard/lib/store.mjs.
+PROOF: the panel projection is rebuilt on every confirmed write and on load
+Behavior: on a throwaway workspace the real service confirms five rows; after each write .dsh/taskboard.rows.json holds all rows, and a fresh service on the same workspace serves the same rows. Old contract: the projection lagged behind a timer window (C1); the current journal store rebuilds it on every write.
+Fails when: .dsh/taskboard.rows.json misses a confirmed row after a write or after a restart.
+Production path: plugins/taskboard/lib/store.mjs (journal) and taskboard.mjs (rows projection).
 */
-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { boardWorkspace, jsonOf, kitCopy, runRepro } from './harness.mjs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createService } from '../../plugins/taskboard/taskboard.mjs'
 
-test('AC-2: after a killed writer and a restart the panel projection holds the journal\'s rows', (t) => {
-  const kit = kitCopy(t)
-  const dir = boardWorkspace(t, 'b4-panel-')
-  const run = runRepro(kit, 'repro-panel-projection.mjs', dir)
-  const out = jsonOf(run.stdout)
+const QUIET = { warn() {}, info() {} }
 
-  assert.equal(out.journalRows, 5, 'the five acknowledged rows are confirmed in the journal')
-  assert.equal(out.restartedListRows, out.journalRows, 'the restarted service lists the same rows as the journal')
-  assert.equal(out.atKill.rowsFileRows, out.journalRows, `the projection already misses rows at the kill (projection ${out.atKill.rowsFileRows}, journal ${out.journalRows}); there is still a timer window`)
-  assert.equal(out.afterRestart.rowsFileRows, out.journalRows, `a restart did not rebuild the projection (projection ${out.afterRestart.rowsFileRows}, journal ${out.journalRows})`)
+test('AC-2: after a restart the panel projection holds every journal row', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'b4-panel-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const config = { file: join(dir, '.dsh', 'taskboard.json'), linksFile: join(dir, 'links.json'), maxTasks: 0 }
+  const service = createService(config, QUIET)
+  for (let i = 0; i < 5; i += 1) {
+    const made = service.create(dir, { title: 'row ' + i, role: 'BACKEND', chatId: 'chat-1' })
+    assert.equal(typeof made.id, 'string', JSON.stringify(made))
+    const rows = JSON.parse(readFileSync(join(dir, '.dsh', 'taskboard.rows.json'), 'utf8'))
+    assert.equal(rows.tasks.length, i + 1, 'the projection misses rows after a confirmed write')
+  }
+  const restarted = createService(config, QUIET)
+  const listed = restarted.list(dir)
+  assert.equal(listed.length, 5, 'the restarted service lists different rows')
+  const rows = JSON.parse(readFileSync(join(dir, '.dsh', 'taskboard.rows.json'), 'utf8'))
+  assert.equal(rows.tasks.length, 5, 'a restart did not rebuild the projection')
 })

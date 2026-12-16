@@ -14,7 +14,7 @@ Production path: plugins/orchestrator/orchestrator.mjs (renderBrief) and
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CHILD_POLICY, renderBrief as orchestratorBrief } from '../orchestrator.mjs'
+import { renderBrief as orchestratorBrief } from '../orchestrator.mjs'
 import { renderBrief as delegationBrief } from '../../delegation-brief/lib/brief.mjs'
 import { REQUIRED_OUTPUT, requiredOutputSection } from '../../delegation-brief/lib/required-output.mjs'
 

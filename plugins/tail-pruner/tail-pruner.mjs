@@ -1,10 +1,8 @@
 /**
  * PURPOSE
- *   Keep a session's context under a token budget by pruning the NEWEST over-sized
- *   tool results first, so the point where a provider's prefix cache breaks sits at
+ *   Keep a session's context under a token budget by pruning the NEWEST over-sized *   tool results first, so the point where a provider's prefix cache breaks sits at
  *   the tail of the conversation instead of the head.
- *
- * WHY. A provider that caches a prompt prefix re-bills every token after the first
+ *   WHY. A provider that caches a prompt prefix re-bills every token after the first
  *   changed byte. The harness prunes tool results only when the context is already
  *   above the compaction threshold, and @deepseek-ai/dsh-compaction-tool-result-pruner
  *   rewrites EVERY result larger than 8192 characters starting from the oldest. The
@@ -13,8 +11,7 @@
  *   (22 938 steps, 5.56 B tokens of prompt, 99.13% served from cache): 53 prune passes
  *   paid 12.2 M fresh tokens out of 48.2 M total; the whole net over-billing was
  *   9.4 M tokens.
- *
- * WHAT. Before each step this plugin measures the session with the same token meter
+ *   WHAT. Before each step this plugin measures the session with the same token meter
  *   the harness uses and compares it with a budget in ABSOLUTE tokens: 400 000 for a
  *   1M-route, 200 000 for a 272K-route override, never more than contextWindow x
  *   budgetRatio, so the number is a policy and the ratio only caps it. Above the budget
@@ -24,8 +21,7 @@
  *   currently working from. Every rewrite writes the same two durable events the
  *   harness writes (compaction/prune plus a tool/result replacement citing the
  *   shadowed node), so replay stays exact.
- *
- * WHY THE LOWER MARK. Stopping exactly at the budget makes the plugin nibble: one
+ *   WHY THE LOWER MARK. Stopping exactly at the budget makes the plugin nibble: one
  *   step adds a little, the next pass rewrites the next-newest result to win that
  *   little back, and the rewrite point walks backwards through the history. Because a
  *   provider's prefix cache breaks at the earliest rewritten byte, every step then
@@ -37,10 +33,16 @@
  *   steps, so it would have ended at 419 680 - just under its budget - after ONE cache
  *   break of about $0.06 instead of twenty-eight. A margin of 0.10 covers the stock a
  *   session of this shape can free; 0.06 would have cost a second break near the end.
- *
- * The harness pruner stays mounted as a safety net: when this plugin cannot free
- * enough (every candidate already pruned), compaction and the old path still run.
- */
+ *   The harness pruner stays mounted as a safety net: when this plugin cannot free
+ *   enough (every candidate already pruned), compaction and the old path still run.
+ * INPUTS
+ *   Session content (tool results), config overrides and the token budget.
+ * OUTPUTS
+ *   Pruned session content with the prune marker, measured savings and resolved budgets.
+ * KEYWORDS
+ *   tail pruner, tokens, context budget, pruning, prefix cache
+ * ACCEPTS: R-CHATLOAD
+ * PROOF: node scripts/tail-pruner-proof.mjs */
 
 /** Defaults, chosen to sit just under the shipped compaction thresholds. */
 export const DEFAULTS = Object.freeze({
@@ -361,10 +363,8 @@ function runOne(ctx, agent, config, inFlight) {
 
 /** Cordis plugin name used by loader diagnostics. */
 export const name = 'tail-pruner'
-
 /** Services the plugin needs before it may activate. */
 export const inject = ['tokenMeter']
-
 /**
  * Register the per-step budget check.
  * @param ctx - plugin context.

@@ -1,0 +1,868 @@
+{
+  "schemaVersion": 1,
+  "id": "brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12",
+  "title": "Бриф несёт выдержку правил из области задачи не длиннее 1200 байт",
+  "requirement": "Бриф делегирования несёт выдержку правил только из области задачи: одна строка §7 и необязательная секция до 1200 байт, без копий в промптах; равные области дают одинаковые байты (R-BRIEFCTX).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/requirements-batch.test.mjs",
+  "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+  "human": {
+    "what": "Бриф получает выдержку правил только из области задачи, до 1200 байт, одинаковые области дают одинаковые байты",
+    "why": "Исполнитель читает нужное правило, не платя за весь свод",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "бриф несёт правило из области задачи"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки выдержки правил: plugins/delegation-brief/proof/rule-excerpt-proof.mjs и plugins/delegation-brief/test/brief-excerpt.test.mjs.",
+    "Драйвер пишет CASE_SUMMARY с метриками brief_proof_exit и brief_excerpt_exit и падает, если любой продуктовый прогон не exit 0."
+  ],
+  "expected": "Выдержка правил берётся только из области задачи, не превышает 1200 байт, равные области дают одинаковые байты; при нехватке места первой исчезает выдержка, а слишком длинный контракт даёт brief_too_long. Метрики brief_proof_exit и brief_excerpt_exit равны 0.",
+  "tags": [
+    "acceptance",
+    "R-BRIEFCTX",
+    "batch-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    }
+  ],
+  "linkedTaskId": "task-mxoncf4k-gtb01i",
+  "criterionId": "AC-1",
+  "reqId": "R-BRIEFCTX",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+  "failsWhen": "Бриф кладёт в выдержку правила вне области задачи, превышает 1200 байт или даёт разные байты на равных областях, либо теряет выдержку раньше контракта.",
+  "trigger": "Сборка брифа делегирования для задачи с объявленной областью и для равной области двумя прогонами.",
+  "oracle": "Текст требования R-BRIEFCTX и его критерии в docs/analysis/harness-workflow.json: выдержка из области до 1200 байт, равные области — одинаковые байты, первой исчезает выдержка, длинный контракт даёт brief_too_long.",
+  "realism": "Текущее дерево кита: продуктовое доказательство rule-excerpt-proof.mjs и поведенческие проверки brief-excerpt.test.mjs; прогон на прошлой версии (HEAD 0d7efad) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T13:12:00.000Z",
+  "checks": [
+    {
+      "name": "выдержка: proof-скрипт exit 0",
+      "metric": "brief_proof_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "выдержка: поведенческие проверки exit 0",
+      "metric": "brief_excerpt_exit",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-15T13:11:00.696Z",
+  "updatedAt": "2026-12-16T09:42:34.910Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T13:11:17.411Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T13:11:57.939Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T13:12:18.262Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: git checkout 1418c5b, exit 1, 0/10; зелёный: exit 0, 10/10."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T13:12:31.615Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:20.132Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:01:22.444Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:01:22.444Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Бриф несёт выдержку правил из области задачи не длиннее 1200 байт",
+        "requirement": "Бриф делегирования несёт выдержку правил только из области задачи: одна строка §7 и необязательная секция до 1200 байт, без копий в промптах; равные области дают одинаковые байты (R-BRIEFCTX).",
+        "expected": "Выдержка правил берётся только из области задачи, не превышает 1200 байт, равные области дают одинаковые байты; при нехватке места первой исчезает выдержка, а слишком длинный контракт даёт brief_too_long. Метрики brief_proof_exit и brief_excerpt_exit равны 0.",
+        "steps": [
+          "node --test tests/cases/requirements-batch.test.mjs запускает продуктовые проверки выдержки правил: plugins/delegation-brief/proof/rule-excerpt-proof.mjs и plugins/delegation-brief/test/brief-excerpt.test.mjs.",
+          "Драйвер пишет CASE_SUMMARY с метриками brief_proof_exit и brief_excerpt_exit и падает, если любой продуктовый прогон не exit 0."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch.test.mjs",
+        "runCommand": "node --test tests/cases/requirements-batch.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "выдержка: proof-скрипт exit 0",
+            "metric": "brief_proof_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "выдержка: поведенческие проверки exit 0",
+            "metric": "brief_excerpt_exit",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxopvlme-nqllwo"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:25:51.720Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:27:56.409Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:34:24.605Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:38:18.536Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:42:34.910Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/requirements-batch.test.mjs",
+      "output": "green run mxpxtj12-369wz-1 exit 0; brief_proof_exit=0, brief_excerpt_exit=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:34.906Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxopzsiw-dhgan-1",
+      "at": "2026-12-15T13:11:17.406Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1581,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "cd84509c3560f76fdee031f06bea95d75206778888ec2581f20adbd77c6cfa50"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxopzsiw-dhgan-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxopzsiw-dhgan-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxopzsiw-dhgan-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq0o2m-qknw8-1",
+      "at": "2026-12-15T13:11:57.932Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1240,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        }
+      ],
+      "cwd": "/tmp/red-batch1b",
+      "cwdRelative": "../../../tmp/red-batch1b",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxoq0o2m-qknw8-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxoq0o2m-qknw8-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxoq0o2m-qknw8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 1,
+        "intake_exit": 1,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 1,
+        "brief_excerpt_exit": 1,
+        "lifecycle_child_exit": 1,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 1,
+        "verdict_close_exit": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoq1dnz-7xbjv-1",
+      "at": "2026-12-15T13:12:31.610Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1742,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "cd84509c3560f76fdee031f06bea95d75206778888ec2581f20adbd77c6cfa50"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxoq1dnz-7xbjv-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxoq1dnz-7xbjv-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxoq1dnz-7xbjv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwi88p-dd1lh-1",
+      "at": "2026-12-16T09:01:22.438Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxopvlme-nqllwo"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2552,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "f3fd816bc285b80b3d9a07244bcd8ada0f75fc5efcb7e35c28ff5a8e8e235994",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpwi88p-dd1lh-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpwi88p-dd1lh-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpwi88p-dd1lh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxdqgr-jduir-1",
+      "at": "2026-12-16T09:25:51.714Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxoncf4k-gtb01i"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1883,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxdqgr-jduir-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxdqgr-jduir-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxdqgr-jduir-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxgepv-vl568-1",
+      "at": "2026-12-16T09:27:56.400Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxoncf4k-gtb01i"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1832,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxgepv-vl568-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxgepv-vl568-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxgepv-vl568-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxoqgf-s9hvt-1",
+      "at": "2026-12-16T09:34:24.597Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxoncf4k-gtb01i"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1576,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "c40207f2a36fab8a78ccb2c7ee4a35bfd229ce06a9ba4fadc8f10eaf0f37debf"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxoqgf-s9hvt-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxoqgf-s9hvt-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxoqgf-s9hvt-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 1,
+        "check_chain_exit": 1,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 1,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxtj12-369wz-1",
+      "at": "2026-12-16T09:38:18.530Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxoncf4k-gtb01i"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11812,
+      "commandSha256": "d5243aa08b3eba2d491a4765bcab318ea3e167abfd1fcc308719c949bff05a6f",
+      "testHash": "5668d2105db2a222f76b3ab256b81ee307a4a066cfbf86ae76f915fa007d7e2f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxtj12-369wz-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxtj12-369wz-1/stderr.log",
+      "summary": "docs/cases/runs/brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12/mxpxtj12-369wz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "plan_exit": 0,
+        "intake_exit": 0,
+        "chain_proof_exit": 0,
+        "check_chain_exit": 0,
+        "brief_proof_exit": 0,
+        "brief_excerpt_exit": 0,
+        "lifecycle_child_exit": 0,
+        "lifecycle_role_exit": 0,
+        "verdict_authority_exit": 0,
+        "verdict_close_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: proof-скрипт exit 0",
+          "metric": "brief_proof_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "выдержка: поведенческие проверки exit 0",
+          "metric": "brief_excerpt_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:18.536Z",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxtj12-369wz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxoncf4k-gtb01i"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-BRIEFCTX",
+      "taskId": "task-mxopvlme-nqllwo",
+      "caseId": "brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12",
+      "runId": "mxopzsiw-dhgan-1",
+      "passed": true,
+      "checked": "Бриф несёт выдержку правил только из области задачи, до 1200 байт, равные области дают одинаковые байты, первой исчезает выдержка, длинный контракт даёт brief_too_long (rule-excerpt-proof.mjs, brief-excerpt.test.mjs, exit 0).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T13:12:18.262Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-BRIEFCTX",
+      "taskId": "task-mxoncf4k-gtb01i",
+      "caseId": "brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12",
+      "runId": "mxpxtj12-369wz-1",
+      "passed": true,
+      "checked": "Fresh green run of case brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12: the brief carries a rule excerpt from the task's area, at most 1200 bytes, same area gives same bytes.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:34.906Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:24.605Z",
+    "runId": "mxpxoqgf-s9hvt-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/requirements-batch.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "770e987fe6ef77da4e9fc9e4d61bf7eb21751a86269d9e70335e50c7520d6a15",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxoncf4k-gtb01i"
+    }
+  }
+}

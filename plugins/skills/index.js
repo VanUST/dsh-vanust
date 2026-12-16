@@ -15,7 +15,7 @@
  *   section, session event or file is written.
  *
  * KEYWORDS
- *   skills, ponytail, grill-me, grilling, clear-writing, explain-diagram,
+ *   skills, ponytail, grill-me, grilling, clear-writing,
  *   explain-webpage, ui-builder, proof-not-tests, literature-review,
  *   tests-that-could-fail, visual-explanations, ui-testing, ui-design-system,
  *   research-first, canvas-test-bridge, property-based-domain-tests,
@@ -81,13 +81,6 @@ const SKILLS = [
     invocation: { modelInvocable: true, userInvocable: true },
   },
   {
-    file: 'explain-diagram.md',
-    name: 'explain-diagram',
-    description: 'Explain a system, concept or workflow as a diagram rendered by the local `diagram` tool; relationships, not coordinates.',
-    whenToUse: 'The answer is a flow, architecture, sequence or state machine; a document needs a visual.',
-    invocation: { modelInvocable: true, userInvocable: true },
-  },
-  {
     file: 'ui-builder.md',
     name: 'ui-builder',
     description: 'Build the smallest accessible interface, then prove it in a browser with Playwright: render, snapshot, screenshot, inspect console and states, fix, present.',
@@ -111,8 +104,8 @@ const SKILLS = [
   {
     file: 'visual-explanations.md',
     name: 'visual-explanations',
-    description: 'Choose the artifact (deck, diagram, interactive page, animation) from the reader\'s question, then apply one visual system and the show-the-transformation discipline.',
-    whenToUse: 'A document, deck, diagram or explainer is requested, or a record needs a visual.',
+    description: 'Choose the artifact (deck, interactive page, animation) from the reader\'s question, then apply one visual system and the show-the-transformation discipline.',
+    whenToUse: 'A document, deck or explainer is requested, or a record needs a visual.',
     invocation: { modelInvocable: true, userInvocable: true },
   },
   {

@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "id": "udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv",
+  "title": "Удаление требования пишет надгробие, закрывает задачу первой и replay помечает строку удалённой",
+  "requirement": "Удаление требования через его службу пишет надгробие с причиной и автором, сначала закрывает задачу доски и сообщает осиротевшие кейсы; replay восстанавливает историю с помеченной удалённой строкой. Критерии R-CONTROL AC-1 и AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/manual-control.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/manual-control.test.mjs",
+  "human": {
+    "what": "Удаление требования пишет надгробие и закрывает задачу, а история показывает удалённую строку помеченной",
+    "why": "Владелец удаляет пункт плана без потери следа и видит в истории, что удалено и почему",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "удаление пишет надгробие с причиной и автором, история помечает удалённую строку"
+  },
+  "steps": [
+    "node --test plugins/analysis/test/manual-control.test.mjs в корне репозитория.",
+    "Драйвер вызывает команду /analysis с операциями панели: requirement.remove требует подтверждения и причины, закрывает задачу через closeTask первой, пишет строку в docs/analysis/.removed.jsonl с requirementId, reason, by и сообщает осиротевшие кейсы.",
+    "Строка удалённого требования читается через analysis_read с selector: 'replay': запись восстанавливает историю, удалённая строка R-1 присутствует с deleted: true, deletedAt, deletedBy, deletedReason и deletedAtRev.",
+    "Также проверяются создание и правка требования, решение deferred/rejected, создание и удаление инициативы с надгробием и отказ в приёме proofRuns без доказательной базы."
+  ],
+  "expected": "exit 0: 6 из 6 тестов manual-control проходят — удаление пишет надгробие с причиной и автором, закрывает задачу первой, сообщает кейсы, replay показывает R-1 с deleted: true и причиной; на неверном продукте, где replay не помечает deleted: true, тест падает (exit 1).",
+  "tags": [
+    "acceptance",
+    "R-CONTROL"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+    }
+  ],
+  "linkedTaskId": "task-mxq0v684-khzsqp",
+  "reqId": "R-CONTROL",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "79ffdba9db1cd5dc62deb08a552d575d66b92d56a1d5e89f102e41b8c859ea74",
+  "failsWhen": "Удаление требования не пишет надгробие с причиной и автором или не закрывает задачу первой/не сообщает кейсы, либо replay не показывает удалённую строку с deleted: true и причиной.",
+  "trigger": "node --test plugins/analysis/test/manual-control.test.mjs: requirement.remove через /analysis с подтверждением и причиной, запись .removed.jsonl, analysis_read selector replay; на неверном продукте replay помечает deleted: false.",
+  "oracle": "Критерии R-CONTROL AC-1 и AC-2 в docs/analysis/harness-workflow.json; поведение plugins/analysis/lib/analysis-service-actions.mjs (removeRequirement) и replay-выборки plugins/analysis/lib/analysis-apply-helpers.mjs.",
+  "realism": "Реальная запись анализа и доска во временном каталоге, панельная команда /analysis, файл docs/analysis/.removed.jsonl и чтение history через replay; сценарий владельца: удалить требование и открыть историю.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T11:20:00.000Z",
+  "revision": 7,
+  "createdAt": "2026-12-16T11:16:56.830Z",
+  "updatedAt": "2026-12-16T11:27:05.415Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T11:17:16.032Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T11:17:23.026Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T11:17:28.751Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T11:26:45.416Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T11:26:55.796Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T11:26:55.796Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Удаление требования пишет надгробие, закрывает задачу первой и replay помечает строку удалённой",
+        "requirement": "Удаление требования через его службу пишет надгробие с причиной и автором, сначала закрывает задачу доски и сообщает осиротевшие кейсы; replay восстанавливает историю с помеченной удалённой строкой. Критерии R-CONTROL AC-1 и AC-2.",
+        "expected": "exit 0: 6 из 6 тестов manual-control проходят — удаление пишет надгробие с причиной и автором, закрывает задачу первой, сообщает кейсы, replay показывает R-1 с deleted: true и причиной; на неверном продукте, где replay не помечает deleted: true, тест падает (exit 1).",
+        "steps": [
+          "node --test plugins/analysis/test/manual-control.test.mjs в корне репозитория.",
+          "Драйвер вызывает команду /analysis с операциями панели: requirement.remove требует подтверждения и причины, закрывает задачу через closeTask первой, пишет строку в docs/analysis/.removed.jsonl с requirementId, reason, by и сообщает осиротевшие кейсы.",
+          "Строка удалённого требования читается через analysis_read с selector: 'replay': запись восстанавливает историю, удалённая строка R-1 присутствует с deleted: true, deletedAt, deletedBy, deletedReason и deletedAtRev.",
+          "Также проверяются создание и правка требования, решение deferred/rejected, создание и удаление инициативы с надгробием и отказ в приёме proofRuns без доказательной базы."
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/manual-control.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/manual-control.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq0v684-khzsqp"
+      }
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/analysis/test/manual-control.test.mjs",
+      "output": "green run mxq1p66y-p72m4-1 exit 0; tests 6 pass 6 fail 0",
+      "exitCode": 0,
+      "at": "2026-12-16T11:26:55.789Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq1d140-klrp3-1",
+      "at": "2026-12-16T11:17:16.024Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxq0v684-khzsqp"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 555,
+      "commandSha256": "785eae1a0585c9c62f79e624e5c0917716bd950bc72cc225700b79df863f5b4c",
+      "testHash": "79ffdba9db1cd5dc62deb08a552d575d66b92d56a1d5e89f102e41b8c859ea74",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "f188767f5e4db9a9dc7a85e36282547fa70ed0369d50466c6e96335f8081b66d"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt2",
+      "cwdRelative": "../../../tmp/wrong-debt2",
+      "head": "a7c4ebf5f30e3ca28bb58ee551e3ab52d4228e3d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1d140-klrp3-1/stdout.log",
+      "stderr": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1d140-klrp3-1/stderr.log",
+      "summary": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1d140-klrp3-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1d6kp-awq7a-1",
+      "at": "2026-12-16T11:17:23.018Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxq0v684-khzsqp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 467,
+      "commandSha256": "785eae1a0585c9c62f79e624e5c0917716bd950bc72cc225700b79df863f5b4c",
+      "testHash": "79ffdba9db1cd5dc62deb08a552d575d66b92d56a1d5e89f102e41b8c859ea74",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1d6kp-awq7a-1/stdout.log",
+      "stderr": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1d6kp-awq7a-1/stderr.log",
+      "summary": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1d6kp-awq7a-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1p66y-p72m4-1",
+      "at": "2026-12-16T11:26:45.409Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxq0v684-khzsqp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3492,
+      "commandSha256": "785eae1a0585c9c62f79e624e5c0917716bd950bc72cc225700b79df863f5b4c",
+      "testHash": "79ffdba9db1cd5dc62deb08a552d575d66b92d56a1d5e89f102e41b8c859ea74",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "084776e272f11b6eb5faa7f5de1cea4f77af3ff6cfcc011427f61fbeb16fee9d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1p66y-p72m4-1/stdout.log",
+      "stderr": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1p66y-p72m4-1/stderr.log",
+      "summary": "docs/cases/runs/udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv/mxq1p66y-p72m4-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T11:17:16.032Z",
+    "runId": "mxq1d140-klrp3-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/analysis/test/manual-control.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt2",
+    "head": "a7c4ebf5f30e3ca28bb58ee551e3ab52d4228e3d",
+    "dirty": true,
+    "fingerprint": "b3a7b999f9aaeec8e7ba9046d46b47c3ac0f937efeddf0dfe681ae7e8b021875",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxq0v684-khzsqp"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T11:26:45.416Z",
+    "command": "node --test plugins/analysis/test/manual-control.test.mjs",
+    "exitCode": 0,
+    "runId": "mxq1p66y-p72m4-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxq0v684-khzsqp"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CONTROL",
+      "taskId": "task-mxq0v684-khzsqp",
+      "caseId": "udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv",
+      "runId": "mxq1d6kp-awq7a-1",
+      "passed": true,
+      "checked": "One run of plugins/analysis/test/manual-control.test.mjs (6/6): requirement.remove needs confirmation and reason, closes traced tasks through the board first, appends a tombstone with requirementId, reason and actor to docs/analysis/.removed.jsonl and reports orphaned cases; analysis_read selector 'replay' reconstructs the history with R-1 present and deleted:true, deletedAt, deletedBy, deletedReason, deletedAtRev. Wrong-product red on /tmp/wrong-debt2 where replay marks deleted:false: exit 1 (mxq1d140-klrp3-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:17:28.739Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CONTROL",
+      "taskId": "task-mxq0v684-khzsqp",
+      "caseId": "udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv",
+      "runId": "mxq1p66y-p72m4-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree (analysis 0.1.94): requirement.remove requires confirmation and reason, closes traced tasks first, writes tombstone with requirementId/reason/actor, reports orphaned cases; analysis_read selector replay shows R-1 with deleted:true, deletedAt, deletedBy, deletedReason, deletedAtRev; 6/6 tests, exit 0. Earlier wrong-product red /tmp/wrong-debt2 exit 1 (mxq1d140-klrp3-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:26:55.789Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ]
+}

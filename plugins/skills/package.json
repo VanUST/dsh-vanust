@@ -1,7 +1,7 @@
 {
   "name": "@cc/dsh-skills",
-  "version": "0.1.19",
-  "description": "The deployment's reusable skills as one runtime provider: Ponytail's lazy-senior discipline, grill-me/grilling, Karpathy clear-writing/explain-webpage/explain-diagram, the UI builder loop, the proof-not-tests ruling, the literature-review procedure, and the UX/UI testing set (canvas test bridge, Vitest/fast-check properties, pixelmatch goldens, axe/keyboard audit, Maestro flows, run observability). No prompt section, no tool, no session event.",
+  "version": "0.1.20",
+  "description": "The deployment's reusable skills as one runtime provider: Ponytail's lazy-senior discipline, grill-me/grilling, Karpathy clear-writing/explain-webpage, the UI builder loop, the proof-not-tests ruling, the literature-review procedure, and the UX/UI testing set (canvas test bridge, Vitest/fast-check properties, pixelmatch goldens, axe/keyboard audit, Maestro flows, run observability). No prompt section, no tool, no session event.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -13,7 +13,6 @@
     "skills/a11y-keyboard-audit.md",
     "skills/canvas-test-bridge.md",
     "skills/clear-writing.md",
-    "skills/explain-diagram.md",
     "skills/explain-webpage.md",
     "skills/grill-me.md",
     "skills/grilling.md",

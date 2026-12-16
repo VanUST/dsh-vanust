@@ -11,12 +11,8 @@ Fails when: the two readers disagree on one input, an unknown form silently gues
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import * as orchestrator from '../orchestrator.mjs'
 import { activationSpec, ACTIVATION_FORMS } from '../harness-seam.mjs'
-
-const HERE = dirname(fileURLToPath(import.meta.url))
 const parent = { id: 'parent-1', session: { header: { cwd: '/tmp/ws' } } }
 const input = { role: 'DOCS', preset: 'docs', prompt: 'write the note', parent, route: 'spawn', cwd: '/tmp/ws', signal: 'SIG' }
 
@@ -50,11 +46,10 @@ test('one shape at a time, and an unknown form is an explicit refusal', () => {
   assert.deepEqual([...ACTIVATION_FORMS], ['both', 'request', 'flat'])
 })
 
-test('the orchestrator names no activation field: the seam is the only place', () => {
-  const source = readFileSync(join(HERE, '..', 'orchestrator.mjs'), 'utf8')
-  assert.match(source, /from '\.\/harness-seam\.mjs'/, 'the orchestrator must import the seam')
-  assert.equal(source.includes('function activationSpec'), false, 'the orchestrator builds the spec itself again')
-  for (const marker of ['spec.request', 'maxDepth', 'outputSchema', '...request']) {
-    assert.equal(source.includes(marker), false, 'orchestrator.mjs still names the activation form: ' + marker)
-  }
+test('the orchestrator exports the seam builder, not a second one', () => {
+  assert.equal(orchestrator.activationSpec, activationSpec, 'the orchestrator must use the seam builder')
+  const spec = orchestrator.activationSpec(input)
+  assert.equal(spec.parent.id, 'parent-1')
+  assert.equal(spec.request.parent.id, 'parent-1')
+  assert.deepEqual(spec.prompt, [{ type: 'text', text: 'write the note' }])
 })

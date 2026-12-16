@@ -1882,7 +1882,38 @@ var hostKit = (() => {
   }
   throw new Error("@cc/dsh-host-kit is not installed next to this plugin");
 })();
-var { installPresetGate, workingDir } = hostKit;
+var { presetOf, surfaceAllows, workingDir } = hostKit;
+function installSurfaceGate(ctx, tools, allows) {
+  const installed = /* @__PURE__ */ new Map();
+  const sync = (agent, presetOverride) => {
+    if (agent === void 0 || agent === null) return;
+    try {
+      const preset = typeof presetOverride === "string" && presetOverride !== "" ? presetOverride : presetOf(agent, ctx);
+      const current = installed.get(agent);
+      if (current !== void 0 && current.preset === preset) return;
+      if (current !== void 0) {
+        for (const dispose of current.disposers) {
+          try {
+            dispose();
+          } catch {
+          }
+        }
+        installed.delete(agent);
+      }
+      if (typeof preset !== "string" || !allows(preset)) return;
+      const offered = tools.filter((tool) => surfaceAllows(agent, tool?.name, ctx));
+      const disposers = offered.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === "function");
+      installed.set(agent, { preset, disposers });
+    } catch {
+    }
+  };
+  ctx.on("agent/created", ({ agent }) => sync(agent));
+  ctx.on("agent/pre-step", (payload, next) => {
+    sync(payload?.agent);
+    return next();
+  }, { prepend: true });
+  return sync;
+}
 var name = "designmap";
 var inject = ["tools", "commands"];
 var DEFAULT_PRESETS = ["orchestrator"];
@@ -1891,10 +1922,7 @@ function apply(ctx, config = {}) {
   const presets = Array.isArray(config.presets) && config.presets.length > 0 ? config.presets : DEFAULT_PRESETS;
   const pageHostFor = (exec) => ({ designmapDir: join4(workingDir(exec.agent), dirName) });
   const pageTools = createPageTools({ defineTool, pageHostFor });
-  installPresetGate(ctx, {
-    tools: pageTools,
-    allows: (preset) => presets.includes(preset)
-  });
+  installSurfaceGate(ctx, pageTools, (preset) => presets.includes(preset));
   ctx.commands.register({
     name: "designmap",
     description: "Read or change one design-map page (pages | page | save | tidy-page | render-page). Used by the Project state -> Map editor and by the human.",

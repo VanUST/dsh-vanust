@@ -10,22 +10,27 @@ third-party components it contains or depends on:
     harness installation rather than vendored here.
 
 - **`@cc/dsh-notify`**, **`@cc/dsh-work-modes`**,
-  **`@cc/dsh-diagrams`**, **`@cc/dsh-godot-mcp`**, **`@cc/dsh-skills`**,
+  **`@cc/dsh-godot-mcp`**, **`@cc/dsh-skills`**,
   **`@cc/dsh-flash-guard`**, **`@cc/dsh-proof-guard`**, **`@cc/dsh-taskboard`**,
   **`@cc/dsh-orchestrator`**, **`@cc/dsh-papers`**,
   **`@cc/dsh-rtk`** and **`@cc/dsh-research-first`** — this deployment's own
   packages, under this repository's `LICENSE` (MIT), except where a skill body is
   adapted from an upstream project:
-  - `ponytail` is adapted from
-    [DietrichGebert/ponytail](https://github.com/dietrichgebert/ponytail) (MIT).
-    The upstream test sentence is replaced by this deployment's proof rule.
+  - `ponytail` is adapted from DietrichGebert/ponytail v5.4.0, commit
+    5cc61361772831d090f2f4c37129580d3be692ff (MIT,
+    https://github.com/dietrichgebert/ponytail); canonical body 3 496 B, sha256
+    9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509. The
+    always-on form (2 623 B) is the derivation base, compressed to a 1 433 B
+    build block (core variant 657 B). Upstream's test sentence is replaced by
+    this deployment's proof rule, the upstream frontmatter description is not
+    adopted (`MAX_DESCRIPTION` 250), and the local `## Review mode` section is a
+    local addition kept beside "What to cut".
   - `grill-me` and `grilling` are adapted from
     [mattpocock/skills](https://github.com/mattpocock/skills); the upstream
     project's license governs those bodies.
-  - `clear-writing`, `explain-webpage` and `explain-diagram` are adapted from
+  - `clear-writing` and `explain-webpage` are adapted from
     [ashryaagr/karpathy-output-style](https://github.com/ashryaagr/karpathy-output-style);
-    the upstream project's license governs those bodies. `explain-diagram` is
-    changed to use the local `diagram` tool instead of Excalidraw.
+    the upstream project's license governs those bodies.
   - `ui-builder`, `proof-not-tests` and `literature-review` were written for this
     kit.
   - `tests-that-could-fail`, `visual-explanations`, `ui-testing`, `ui-design-system`

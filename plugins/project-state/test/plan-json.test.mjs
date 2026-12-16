@@ -147,7 +147,7 @@ test('the plan carries the counters, the deferral, open tasks and decisions, wit
     violated: 1,
     deferred: 1,
     backlog: 1,
-    closed: 1,
+    closed: 1, approved: 0, proposed: 0, rejected: 0,
     nearestDeferral: { initiative: 'init-plan', requirementId: 'R-3', expiresAt: '2027-03-01T00:00:00.000Z' },
   })
   // DRAFTS AND THE AUTO-ARCHIVE ARE LISTS, NOT TOTALS.
@@ -266,7 +266,7 @@ test('regenerateViews writes plan.json beside plan.md and plan.yaml, and a broke
   assert.ok(first.files.includes('plan.json'), JSON.stringify(first.files))
   const text = await readFile(join(cwd, 'state', 'views', 'plan.json'), 'utf8')
   const plan = JSON.parse(text)
-  assert.equal(plan.schemaVersion, 1)
+  assert.equal(plan.schemaVersion, 2)
   assert.equal(plan.complete, true)
   assert.equal(plan.generatedAt, clock())
   assert.equal(plan.initiatives.length, 1)

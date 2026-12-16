@@ -26,15 +26,15 @@
   "surfaceFiles": [
     {
       "path": "plugins/orchestrator",
-      "sha256": "b622970b94a979e718edd4461db5ee0bd2a06a6ce8856b0b3918e0749a6207a3"
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
     },
     {
       "path": "profile/cordis.patch.yml",
-      "sha256": "184e23781633ef7bf8f5c05fa4bd764c48aa4e6623b29b0de51549534fe11cd2"
+      "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
     },
     {
       "path": "plugins/test-cases",
-      "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+      "sha256": "c06b32ec79d3d6ee9588f2f7c42631f851f59e9107d02dca9b83536ed055f039"
     }
   ],
   "criterionId": "AC-1",
@@ -70,9 +70,9 @@
     }
   ],
   "negativeControl": "break-seat",
-  "revision": 7,
+  "revision": 10,
   "createdAt": "2026-12-10T17:17:04.730Z",
-  "updatedAt": "2026-12-11T09:22:36.075Z",
+  "updatedAt": "2026-12-16T09:43:03.360Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -141,9 +141,44 @@
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:00:21.047Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/orchestrator, profile/cordis.patch.yml, plugins/test-cases"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:02:06.467Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:43:03.360Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
     }
   ],
-  "evidence": {},
+  "evidence": {
+    "observation": {
+      "command": "node tests/w3/acceptance-seat.mjs",
+      "output": "green run mxpwj81z-lhfy7-1 exit 0; failedProbes=0, probes=7; recorded red on this case is wrong-product",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:03.351Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
   "runs": [
     {
       "runId": "mxhtlilc-k323t-1",
@@ -523,6 +558,81 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxpwj81z-lhfy7-1",
+      "at": "2026-12-16T09:02:06.450Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxhtn624-ra4euu"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 175,
+      "commandSha256": "daf1aa6e0f4548dbc464b4215af081e46c7e467d0f988e043ba2d84a18d476df",
+      "testHash": "742e80b88bf9962ea0f99964ebd6ce5c549f3385f31c1c2c5344ce28b215a16c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        },
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "89ca4b2067d038d062ba15c894e94ffaffa22826584e41f1f5e041c8b6e44310"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxpwj81z-lhfy7-1/stdout.log",
+      "stderr": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxpwj81z-lhfy7-1/stderr.log",
+      "summary": "docs/cases/runs/one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to/mxpwj81z-lhfy7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 7
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "every catalog probe ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 7,
+          "threshold": 7,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -543,19 +653,34 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-11T09:22:36.075Z",
+    "at": "2026-12-16T09:02:06.467Z",
     "command": "node tests/w3/acceptance-seat.mjs",
     "exitCode": 0,
-    "runId": "mxis2bgn-49yso-1",
+    "runId": "mxpwj81z-lhfy7-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
       "taskId": "task-mxhtn624-ra4euu"
     },
     "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
   },
-  "linkedTaskId": "task-mxhtn624-ra4euu"
+  "linkedTaskId": "task-mxhtn624-ra4euu",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-SEAT",
+      "taskId": "task-mxhtn624-ra4euu",
+      "caseId": "one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to",
+      "runId": "mxpwj81z-lhfy7-1",
+      "passed": true,
+      "checked": "Green run of case one-acceptance-seat-carries-the-tester-s-and-the-critic-s-to: one acceptance seat carries the tester's and the critic's tools; the case red is wrong-product.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:03.351Z",
+      "source": "case_verify"
+    }
+  ]
 }

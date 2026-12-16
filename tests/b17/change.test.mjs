@@ -25,7 +25,9 @@ const requirement = () => ({
   text: 'The owner can see the configured budget and the gate refuses a silent pass.',
   acceptance: ['the budget is visible', 'a silent pass is refused'],
   capability: 'The owner can see the configured budget and rely on the gate refusing a silent pass.',
-  status: 'proven',
+  // Current contract (proofRuns): a hand write cannot set a requirement proven; the change still
+  // resets the requirement and drops evidence for a vanished criterion from this open record.
+  status: 'unverified',
   criteria: [{ id: 'AC-1', text: 'the budget is visible' }, { id: 'AC-2', text: 'a silent pass is refused' }],
 })
 
@@ -40,7 +42,7 @@ async function readyRecord(cwd) {
       architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'store', responsibility: 'write', owner: 'BACKEND', owns: [], dependsOn: [] }] },
       invariants: [{ id: 'I-1', text: 'One change is one write.' }],
       requirements: [requirement()],
-      trace: [{ requirementId: 'FR1', processId: 'P-1', componentId: 'C-1', status: 'proven', tasks: [{ taskId: 'TASK-1', evidence: [{ caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1', 'AC-2'], exitCode: 0, finishedAt: '2026-12-03T10:00:00.000Z', build: { kind: 'tree', hash: 'deadbeef' } }] }] }],
+      trace: [{ requirementId: 'FR1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [{ taskId: 'TASK-1', evidence: [{ caseId: 'CASE-1', runId: 'RUN-1', coveredCriterionIds: ['AC-1', 'AC-2'], exitCode: 0, finishedAt: '2026-12-03T10:00:00.000Z', build: { kind: 'tree', hash: 'deadbeef' } }] }] }],
       sizing: { class: 'L1', reasons: ['one requirement'] },
       status: 'ready',
     },

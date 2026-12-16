@@ -1,16 +1,17 @@
-/*
-PROOF: a flaky file is caught with the name of the test that failed, not just a count
-Behavior: runs the taskboard suite N times (default 6) IN PARALLEL with the TAP reporter, keeps each
-  run's log under %TEMP%, and prints every `not ok` line with the run that produced it. Exit 1 when
-  any run failed, 0 when all passed - so a flake is a named test, not "pass 49 fail 1".
-Fails when: the probe reports only counts, or a failing run leaves no log behind to read.
-Production path: scripts/taskboard-flake-probe.mjs (this file); it does not touch the plugins.
-*/
+/**
+ * PURPOSE
+ *   Catch a flaky taskboard test by running its suite N times in parallel and naming every failing test.
+ * INPUTS
+ *   Number of runs (default 6); runs plugins/taskboard/test/board-lock.test.mjs with the TAP reporter.
+ * OUTPUTS
+ *   Per-run logs under the temp directory and every not ok line; exit 1 when any run failed.
+ * KEYWORDS
+ *   taskboard, flake, probe, TAP, test suite
+ */
 import { spawn } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-
 const runs = Number.parseInt(process.argv[2] ?? '6', 10)
 const dir = mkdtempSync(join(tmpdir(), 'taskboard-flake-'))
 const one = (index) => new Promise((done) => {
@@ -25,7 +26,6 @@ const one = (index) => new Promise((done) => {
     done({ index, code, log, failing })
   })
 })
-
 const results = await Promise.all(Array.from({ length: runs }, (_, index) => one(index + 1)))
 const failed = results.filter((result) => result.code !== 0)
 for (const result of failed) {

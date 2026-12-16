@@ -1,4 +1,14 @@
 #!/usr/bin/env node
+/**
+ * PURPOSE
+ *   Repair a taskboard file that outgrew Node's string limit by splitting it without losing tasks or events.
+ * INPUTS
+ *   The oversized taskboard file and its path; incident repair arguments.
+ * OUTPUTS
+ *   A repaired taskboard file and a report of the repair; exit 1 on failure.
+ * KEYWORDS
+ *   taskboard, repair, string limit, incident, migration
+ */
 /*
 INCIDENT REPAIR — the taskboard file outgrew Node's string limit.
 
@@ -28,12 +38,10 @@ HOW TO RUN
 
   Then restart the server.
 */
-
 import { createReadStream, existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { basename, join, resolve } from 'node:path'
 import { createStore } from '../plugins/taskboard/lib/store.mjs'
-
 const apply = process.argv.includes('--apply')
 const cwd = resolve(process.env.DSH_PROJECT_ROOT || process.cwd())
 const dir = join(cwd, '.dsh')
@@ -43,9 +51,7 @@ const paths = {
   events: join(dir, 'taskboard.events.ndjson'),
   legacy: join(dir, 'taskboard-journal.ndjson'),
 }
-
 const bytes = (file) => (existsSync(file) ? statSync(file).size : 0)
-
 /**
  * Fold the journal into one board. A line that does not parse is the torn tail of a killed write;
  * it is counted and skipped. Every row that still carries a baseline gets `baseline: null`.
@@ -84,29 +90,24 @@ async function foldJournal(file) {
   }
   return { board: { version, revision, tasks: [...tasks.values()], agents }, events, skipped }
 }
-
 async function main() {
   const before = Object.fromEntries(Object.entries(paths).map(([name, file]) => [name, bytes(file)]))
   console.log(JSON.stringify({ cwd, before }, null, 2))
   if (before.events === 0) {
     throw new Error(`the journal ${paths.events} is missing or empty; this repair rebuilds from the journal, so stop and inspect .dsh/ before deleting anything`)
   }
-
   const { board, events, skipped } = await foldJournal(paths.events)
   if (board.tasks.length === 0) throw new Error('the journal folded to zero tasks; refusing to write an empty board')
   console.log(JSON.stringify({ events, skippedLines: skipped, tasks: board.tasks.length, revision: board.revision, version: board.version }, null, 2))
-
   if (!apply) {
     console.log('dry run: nothing written. Pass --apply to repair (a backup directory is kept).')
     return
   }
-
   const backup = join(dir, `repair-${new Date().toISOString().replace(/[:.]/g, '-')}`)
   mkdirSync(backup, { recursive: true })
   for (const file of Object.values(paths)) {
     if (existsSync(file)) renameSync(file, join(backup, basename(file)))
   }
-
   const store = createStore({ boardPath: paths.board, logger: { warn: (message) => console.warn(message) } })
   store.writeExport(board)
   const migrated = store.migrate()
@@ -116,7 +117,6 @@ async function main() {
   if (tasks !== board.tasks.length) throw new Error(`the rebuilt board reads ${tasks} tasks, expected ${board.tasks.length}; the backup is in ${backup}`)
   console.log('repaired: restart the dsh web server so the running process loads the compact board')
 }
-
 main().catch((error) => {
   console.error('repair-taskboard-size: ' + (error instanceof Error ? error.message : String(error)))
   process.exit(1)

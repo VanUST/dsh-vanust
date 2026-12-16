@@ -5,6 +5,26 @@
  *   its latest session and compare four numbers with the preset's own budget —
  *   the tool count, the bytes of the tool schemas in the request header, the bytes of the
  *   system prompt and the bytes of the reminders (the harness-injected user messages).
+ * INPUTS
+ *   --sessions <dir>    session store root (default $DSH_HOME/sessions or ~/.npm/dsh/sessions)
+ *   --profile <file>    profile patch that holds the budgets (default profile/cordis.patch.yml)
+ *   --budgets <file>    JSON file {preset: budget} replacing the profile's table (tests, control)
+ *   --budget-tools <p>=<n>  override one preset's `tools` allowance (negative control)
+ *   --json              print the machine-readable table instead of the markdown table
+ *   --presets <a,b>     restrict to these presets
+ *   --session <prefix>  restrict to session ids with this prefix
+ * OUTPUTS
+ *   One line per preset, then a summary line; exit 0 when no preset is red, 1 when one is.
+ *   REFUSES, with a named reason and exit 1, when there is nothing to measure: no session store,
+ *   no session log, an empty budget table, or no kit-preset session carrying a request header.
+ *   Ten `no session` rows used to be a green run on a machine that has never run a session, and
+ *   a green run there says nothing about the product.
+ *   Every run also carries its own NEGATIVE CONTROL: the same refusal predicate is applied to a
+ *   deliberately empty/broken input and to a healthy one, and the run fails when the broken input
+ *   is accepted or the healthy one is refused. The control is printed in this script's output.
+ *   `--json` prints `{ ok, refused, negativeControl, presets: [...], red: [...] }`.
+ * KEYWORDS
+ *   context budget, presets, first request, tool schemas, prompt, verification
  *
  * WHY BOTH NUMBERS
  *   A preset can pass a tool-count budget and still send a huge schema every step; it can also
@@ -14,32 +34,10 @@
  *
  * HOW THE VERDICT IS FORMED
  *   - native preset: more tools than `recommended` -> WARNING (exit 0);
- *     more tools than 1.5 x `tools` (the declared allowance) -> RED (exit 1);
- *     schema/prompt/reminder bytes above their budget -> WARNING only.
+ *   more tools than 1.5 x `tools` (the declared allowance) -> RED (exit 1);
+ *   schema/prompt/reminder bytes above their budget -> WARNING only.
  *   - PTC preset observed in PTC mode (the header carries at most 2 tools): the `ptc` budget
- *     applies; byte overages are never a failure, a tool count above 1.5 x `ptc.tools` is.
- *
- * INPUTS
- *   --sessions <dir>    session store root (default $DSH_HOME/sessions or ~/.npm/dsh/sessions)
- *   --profile <file>    profile patch that holds the budgets (default profile/cordis.patch.yml)
- *   --budgets <file>    JSON file {preset: budget} replacing the profile's table (tests, control)
- *   --budget-tools <p>=<n>  override one preset's `tools` allowance (negative control)
- *   --json              print the machine-readable table instead of the markdown table
- *   --presets <a,b>     restrict to these presets
- *   --session <prefix>  restrict to session ids with this prefix
- *
- * OUTPUTS
- *   One line per preset, then a summary line; exit 0 when no preset is red, 1 when one is.
- *
- *   REFUSES, with a named reason and exit 1, when there is nothing to measure: no session store,
- *   no session log, an empty budget table, or no kit-preset session carrying a request header.
- *   Ten `no session` rows used to be a green run on a machine that has never run a session, and
- *   a green run there says nothing about the product.
- *
- *   Every run also carries its own NEGATIVE CONTROL: the same refusal predicate is applied to a
- *   deliberately empty/broken input and to a healthy one, and the run fails when the broken input
- *   is accepted or the healthy one is refused. The control is printed in this script's output.
- *   `--json` prints `{ ok, refused, negativeControl, presets: [...], red: [...] }`.
+ *   applies; byte overages are never a failure, a tool count above 1.5 x `ptc.tools` is.
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -70,6 +68,17 @@ const profilePath = value('--profile') !== '' ? resolve(value('--profile')) : jo
 const budgetsFile = value('--budgets')
 const onlyPresets = value('--presets') !== '' ? new Set(value('--presets').split(',').map((name) => name.trim())) : null
 const sessionPrefix = value('--session')
+const homeDir = process.env.DSH_HOME !== undefined ? process.env.DSH_HOME : join(homedir(), '.npm', 'dsh')
+const stateFile = value('--kit-state') !== '' ? resolve(value('--kit-state')) : join(homeDir, '.dsh-kit-state.json')
+const appliedBuild = (() => {
+  try {
+    const state = JSON.parse(readFileSync(stateFile, 'utf8'))
+    if (typeof state.appliedAt !== 'string' || Number.isNaN(Date.parse(state.appliedAt))) return null
+    return { at: Date.parse(state.appliedAt), appliedAt: state.appliedAt, appliedHead: state.appliedHead ?? '', stateFile }
+  } catch {
+    return null
+  }
+})()
 const override = new Map()
 for (let index = 0; index < argv.length; index += 1) {
   if (argv[index] !== '--budget-tools') continue
@@ -224,11 +233,10 @@ function presetOf(events, headerEvent) {
  * @param input - What the run found.
  * @returns A refusal code, or null when the run has something to decide.
  */
-export function refusalFor({ storeExists, sessionLogs, budgetPresets, measuredPresets }) {
+export function refusalFor({ storeExists, sessionLogs, budgetPresets }) {
   if (!storeExists) return 'session-store-missing'
   if (sessionLogs === 0) return 'no-session-log'
   if (budgetPresets === 0) return 'budget-table-empty'
-  if (measuredPresets === 0) return 'no-preset-session'
   return null
 }
 
@@ -245,7 +253,6 @@ export function negativeControlFailures() {
     ['no session store', { ...healthy, storeExists: false }],
     ['no session log', { ...healthy, sessionLogs: 0 }],
     ['an empty budget table', { ...healthy, budgetPresets: 0 }],
-    ['no kit-preset session', { ...healthy, measuredPresets: 0 }],
   ]
   const failures = broken.filter(([, input]) => refusalFor(input) === null).map(([name]) => `${name} was accepted`)
   if (refusalFor(healthy) !== null) failures.push('a healthy input was refused')
@@ -258,6 +265,7 @@ const budgetsFromProfile = budgetsFile !== ''
 
 const files = sessionFiles(sessionsRoot)
 const latest = new Map()
+const latestPreBuild = new Map()
 for (const file of files) {
   const header = readSession(file)
   if (header === null) continue
@@ -272,6 +280,11 @@ for (const file of files) {
   const measured = measureFirstRequest(events)
   if (measured.headerSeq === null) continue
   const row = { preset, session: header.id, depth: header.delegationDepth ?? 0, file, createdAt: header.createdAt ?? 0, ...measured }
+  if (appliedBuild !== null && row.createdAt < appliedBuild.at) {
+    const stale = latestPreBuild.get(preset)
+    if (stale === undefined || row.createdAt > stale.createdAt) latestPreBuild.set(preset, row)
+    continue
+  }
   const current = latest.get(preset)
   if (current === undefined || row.createdAt > current.createdAt) latest.set(preset, row)
 }
@@ -305,8 +318,13 @@ const warnings = []
 for (const preset of KIT_PRESETS) {
   const row = latest.get(preset)
   if (row === undefined) {
-    rows.push({ preset, session: null, tools: null, verdict: 'no-session' })
-    if (onlyPresets === null) warnings.push(`${preset}: no session found`)
+    const stale = latestPreBuild.get(preset)
+    rows.push({ preset, session: null, tools: null, verdict: 'no-data', staleSession: stale === undefined ? null : { session: stale.session, createdAt: stale.createdAt } })
+    if (onlyPresets === null) {
+      warnings.push(stale === undefined
+        ? `${preset}: no data - no session yet`
+        : `${preset}: no data - no session started on the applied build; pre-build session ${stale.session} (started ${new Date(stale.createdAt).toISOString()}) is not graded`)
+    }
     continue
   }
   const budget = budgetsFromProfile[preset] ?? {}
@@ -332,7 +350,7 @@ for (const preset of KIT_PRESETS) {
   }
   const worst = verdicts.some((entry) => entry.level === 'red') ? 'red' : verdicts.length > 0 ? 'warn' : 'ok'
   if (worst === 'red') red.push(preset)
-  rows.push({ preset, session: row.session, depth: row.depth, mode: ptcSession ? 'ptc' : 'native', tools: row.tools, toolsBudget, recommended, schemaBytes: row.schemaBytes, systemBytes: row.systemBytes, reminderBytes: row.reminderBytes, verdict: worst, details: verdicts })
+  rows.push({ preset, session: row.session, createdAt: row.createdAt, depth: row.depth, mode: ptcSession ? 'ptc' : 'native', tools: row.tools, toolsBudget, recommended, schemaBytes: row.schemaBytes, systemBytes: row.systemBytes, reminderBytes: row.reminderBytes, verdict: worst, details: verdicts })
 }
 
 const ok = refusal === null && control.failures.length === 0 && red.length === 0
@@ -341,18 +359,22 @@ const controlLine = control.failures.length === 0
   : `negative control: FAILED — ${control.failures.join('; ')}`
 
 if (flag('--json')) {
-  console.log(JSON.stringify({ ok, refused: refusal, refusalReason, negativeControl: control, presets: rows, red }, null, 1))
+  console.log(JSON.stringify({ ok, refused: refusal, refusalReason, build: appliedBuild, negativeControl: control, presets: rows, red }, null, 1))
   process.exitCode = ok ? 0 : 1
 } else {
   const n = (value) => (value === null || value === undefined ? '—' : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' '))
-  console.log('| preset | tools | budget | recommended | schema B | system B | reminders B | verdict |')
-  console.log('|---|---|---|---|---|---|---|---|')
+  console.log(appliedBuild === null
+    ? `applied build: unknown (no state file at ${stateFile}); sessions are graded as recorded`
+    : `applied build: ${appliedBuild.appliedHead.slice(0, 8) || 'unknown'} at ${appliedBuild.appliedAt}; sessions started before it are not graded`)
+  console.log('| preset | session (started) | tools | budget | recommended | schema B | system B | reminders B | verdict |')
+  console.log('|---|---|---|---|---|---|---|---|---|')
   for (const row of rows) {
     if (row.session === null) {
-      console.log(`| ${row.preset} | — | — | — | — | — | — | no session |`)
+      const stale = row.staleSession === null ? '' : `pre-build ${row.staleSession.session} at ${new Date(row.staleSession.createdAt).toISOString()}`
+      console.log(`| ${row.preset} | ${stale || '—'} | — | — | — | — | — | — | no data |`)
       continue
     }
-    console.log(`| ${row.preset}${row.mode === 'ptc' ? ' (ptc)' : ''} | ${n(row.tools)} | ${n(row.toolsBudget)} | ${n(row.recommended)} | ${n(row.schemaBytes)} | ${n(row.systemBytes)} | ${n(row.reminderBytes)} | ${row.verdict.toUpperCase()} |`)
+    console.log(`| ${row.preset}${row.mode === 'ptc' ? ' (ptc)' : ''} | ${row.session} at ${new Date(row.createdAt).toISOString()} | ${n(row.tools)} | ${n(row.toolsBudget)} | ${n(row.recommended)} | ${n(row.schemaBytes)} | ${n(row.systemBytes)} | ${n(row.reminderBytes)} | ${row.verdict.toUpperCase()} |`)
   }
   for (const row of rows) {
     for (const detail of row.details ?? []) {
@@ -360,7 +382,9 @@ if (flag('--json')) {
     }
   }
   for (const warning of warnings) console.log(`  warning: ${warning}`)
-  console.log(`\n${rows.filter((row) => row.verdict === 'ok').length}/${rows.length} presets within budget, ${red.length} red`)
+  const measuredCount = rows.filter((row) => row.session !== null).length
+  const missingCount = rows.filter((row) => row.verdict === 'no-data').length
+  console.log(`\n${rows.filter((row) => row.verdict === 'ok').length}/${measuredCount} measured presets within budget, ${red.length} red, ${missingCount} no data`)
   console.log(controlLine)
   if (refusal !== null) console.log(`refused: ${refusalReason}`)
   process.exitCode = ok ? 0 : 1

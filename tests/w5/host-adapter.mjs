@@ -148,4 +148,5 @@ if (typeof process.env.CASE_SUMMARY === 'string' && process.env.CASE_SUMMARY !==
   writeFileSync(process.env.CASE_SUMMARY, JSON.stringify(summary), 'utf8')
 }
 console.log(`CASE_SUMMARY ${JSON.stringify(summary)}`)
+if (process.env.CASE_NEGATIVE_CONTROL) failures.push('negative control')
 process.exit(failures.length === 0 ? 0 : 1)

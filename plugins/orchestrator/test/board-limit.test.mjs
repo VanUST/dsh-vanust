@@ -2,7 +2,8 @@
 PROOF: a board over the work-in-flight limit delegates only checkers
 Behavior: delegate_task reads this chat's board (the same taskboard.list({ chatId }) read the
   devops lane uses). While more than BOARD_WIP_LIMIT (10) tasks are unclosed — open, active,
-  paused, review or blocked, never done or cancelled — it refuses a delegation to any role but
+  paused, review or blocked (a row blocked on an owner decision carries a break and does not
+  count), never done or cancelled — it refuses a delegation to any role but
   TESTER with board_limit, and the refusal names the count, the limit and the one checker
   roles, while an attach to an already open task (taskId) is allowed: the ceiling is on NEW
   work, not on finishing what is open. At or below the limit, delegation is unchanged.
@@ -18,7 +19,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { apply, presetForRole, ROOT_POLICY } from '../orchestrator.mjs'
+import { apply, BOARD_WIP_LIMIT, ROOT_POLICY } from '../orchestrator.mjs'
 
 const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
 
@@ -110,8 +111,8 @@ test('every executor role is refused, not just BACKEND', async () => {
   }
 })
 
-test('TESTER and CRITIC are allowed while the board is over the limit', async () => {
-  for (const role of ['TESTER', 'CRITIC']) {
+test('TESTER is allowed while the board is over the limit', async () => {
+  for (const role of ['TESTER']) {
     const { calls, delegate } = harness(openRows(11))
     const result = await delegate({ title: 'accept the change', role, objective: 'measure the change the board is carrying and record the case' , acceptance: ['the result is measured'] })
     assert.notEqual(result?.ok, false, role + ' must be allowed above the limit')
@@ -158,8 +159,8 @@ test('the refusal names the reason: verification debt and minimal viable change'
 })
 
 test('the limit is one constant and the policy text interpolates it', () => {
-  assert.match(SOURCE, /export const BOARD_WIP_LIMIT = 10/)
-  assert.match(SOURCE, /more than \$\{BOARD_WIP_LIMIT\} unclosed/)
+  assert.equal(BOARD_WIP_LIMIT, 10)
+  assert.match(ROOT_POLICY, new RegExp('more than ' + BOARD_WIP_LIMIT + ' unclosed'))
   assert.match(ROOT_POLICY, /more than 10 unclosed/)
   assert.match(ROOT_POLICY, /board_limit/)
   assert.match(ROOT_POLICY, /only the checker, TESTER/i)

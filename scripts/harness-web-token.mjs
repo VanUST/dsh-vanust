@@ -1,5 +1,14 @@
 /**
- * harness-web-token.mjs -- make the pinned web app leave its launch URL for the phone.
+ * PURPOSE
+ *   Make the pinned web app leave its launch URL for the phone, so the phone can authenticate when the server started outside the kit launcher.
+ * INPUTS
+ *   --check   report patched/unpatched (exit 3 when unpatched)
+ *   --apply   write the patch (idempotent)
+ *   --json    one JSON object on stdout
+ * OUTPUTS
+ *   A patched web app that exposes the launch URL for the phone; exit 1 on failure.
+ * KEYWORDS
+ *   web token, phone, launch URL, panel, authentication
  *
  * WHY
  *   The panel token exists only in the server process. A server started outside the kit
@@ -8,21 +17,15 @@
  *   (process.env.DSH_HOME || ~/.dsh)/web-url.txt as well. kit-update re-applies it after
  *   every harness upgrade; no token is logged.
  *
- * INPUTS
- *   --check   report patched/unpatched (exit 3 when unpatched)
- *   --apply   write the patch (idempotent)
- *   --json    one JSON object on stdout
+ *   harness-web-token.mjs -- make the pinned web app leave its launch URL for the phone.
  */
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-
 const MARKER = '// dsh-kit: write the launch token URL for the phone'
 const PATTERN = /^(\s*)if \(config\.printUrl\) console\.log\(.*\);$/m
-
 const has = (argv, flag) => argv.includes(flag)
-
 function candidates() {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
   const root = (spawnSync(npm, ['root', '-g'], { encoding: 'utf8', shell: process.platform === 'win32' }).stdout ?? '').trim()
@@ -32,11 +35,9 @@ function candidates() {
     join(root, '@deepseek-ai', 'dsh-web-app', 'lib', 'index.js'),
   ].filter((path) => existsSync(path))
 }
-
 function sha256(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
 }
-
 function main(argv) {
   const apply = has(argv, '--apply')
   const target = candidates()[0]
@@ -74,5 +75,4 @@ function main(argv) {
   process.stdout.write(JSON.stringify({ state: 'patched', path: target, sha256: sha256(target) }) + '\n')
   return 0
 }
-
 process.exitCode = main(process.argv.slice(2))

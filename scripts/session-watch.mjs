@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 /**
- * session-watch.mjs -- portable deletion watcher for the session store.
+ * PURPOSE
+ *   Portable deletion watcher for the session store, holding a handle to block deletion and restoring logs.
+ * INPUTS
+ *   Session log directory, watch interval and restore source; platform-specific guards.
+ * OUTPUTS
+ *   A guarded session store and restored logs; exit 1 on failure.
+ * KEYWORDS
+ *   session watch, deletion, guard, portable, session store
  *
  * WHY
  *   On Windows a process can be stopped from deleting a log by holding a handle
@@ -23,14 +30,14 @@
  *
  * SAFETY
  *   - Restores only paths listed in a snapshot's files.json, and only when the
- *     relative path has no ".." and is not absolute.
+ *   relative path has no ".." and is not absolute.
  *   - Never overwrites: an existing live file is left alone even if it is empty.
  *   - Lock file under <kit>/.cache/watch stops a second watcher; a stale pid is
- *     replaced.
+ *   replaced.
  *
  * USAGE
  *   node scripts/session-watch.mjs [--home <path>] [--backup <path>]
- *        [--interval <seconds>] [--snapshot-every <seconds>] [--once] [--quiet]
+ *   [--interval <seconds>] [--snapshot-every <seconds>] [--once] [--quiet]
  */
 import {
   closeSync,
@@ -136,13 +143,11 @@ function restoreMissing(home, snapshot, quiet) {
   if (restored > 0 && !quiet) process.stdout.write('session-watch: restored ' + restored + ' log(s)\n')
   return restored
 }
-
 /** One exclusive watcher per vault; a stale pid is replaced. */
 function lockPath(backup) {
   const tag = createHash('sha256').update(backup).digest('hex').slice(0, 12)
   return join(KIT, '.cache', 'watch', 'session-watch-' + tag + '.lock')
 }
-
 function takeLock(backup) {
   const dir = join(KIT, '.cache', 'watch')
   mkdirSync(dir, { recursive: true })
@@ -164,12 +169,10 @@ function takeLock(backup) {
   }
   return null
 }
-
 function sleep(ms) {
   const shared = new Int32Array(new SharedArrayBuffer(4))
   Atomics.wait(shared, 0, 0, ms)
 }
-
 function main(argv) {
   const home = homeOf(argv)
   const backup = backupOf(argv)
@@ -177,13 +180,11 @@ function main(argv) {
   const snapshotEvery = positive(take(argv, '--snapshot-every'), '--snapshot-every', 900)
   const once = has(argv, '--once')
   const quiet = has(argv, '--quiet')
-
   const lock = takeLock(backup)
   if (lock === null) {
     if (!quiet) process.stdout.write('session-watch: another watcher holds ' + lockPath(backup) + '\n')
     return 0
   }
-
   process.stdout.write('session-watch: watching ' + home + ' against ' + backup + ' (pid ' + process.pid + ')\n')
   let lastSnapshot = 0
   for (;;) {
@@ -202,7 +203,6 @@ function main(argv) {
   try { unlinkSync(lock) } catch {}
   return 0
 }
-
 try {
   process.exitCode = main(process.argv.slice(2))
 } catch (error) {

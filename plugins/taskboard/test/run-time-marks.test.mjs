@@ -80,7 +80,7 @@ test('the runs read reports the run start on the task and the creation of the se
   assert.equal(relinked.sessionStartedAt, sessionCreatedAt, 'a re-link rewrote the session creation')
   assert.notEqual(relinked.startedAt, firstRun, 'a re-link did not start a new run')
 
-  service.childEnded('S1', { stopReason: 'completed' })
+  service.childEnded('S1', { stopReason: 'completed', lastAssistantMessage: [{ type: 'text', text: 'done' }] })
   const waiting = await read()
   assert.equal(waiting.state, 'waiting')
   assert.equal(waiting.sessionStartedAt, sessionCreatedAt)

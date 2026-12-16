@@ -204,7 +204,8 @@ function harness(rows = [], detail = {}) {
     delegate(args) {
       const tool = tools.get('delegate_task')
       if (tool === undefined) throw new Error('apply() did not register delegate_task on the root agent')
-      return tool.execute({ cwd: ROOT, ...args }, { agent, signal: new AbortController().signal })
+      // A NEW task needs a measurable goal (oracleRefusal: orch-brief.mjs:120-125) before the guards run.
+      return tool.execute({ cwd: ROOT, acceptance: ['the delegated child starts and reports'], ...args }, { agent, signal: new AbortController().signal })
     },
     register(apply) { apply(ctx, {}) },
   }
@@ -219,7 +220,7 @@ function readyHarness(product, rows = [], detail = {}) {
 }
 
 const devopsRow = { id: 'task-live', revision: 3, title: 'deploy 1.2.2 to the stand', role: 'DEVOPS', preset: 'devops', status: 'active' }
-const devopsFull = { ...devopsRow, chatId: 'chat-devops-proof', scope: [] }
+const devopsFull = { ...devopsRow, chatId: 'chat-devops-proof', scope: [], acceptance: ['the stand reports the deployed version from outside'] }
 
 async function main() {
   let product
@@ -303,7 +304,7 @@ async function main() {
 
   // ── (d) the scope-overlap guard, through the tool and through its exported rule ──────
   const holderRow = { id: 'task-hold', revision: 2, title: 'harden the orchestrator guard', role: 'BACKEND', preset: 'backend', status: 'active' }
-  const holderFull = { ...holderRow, chatId: 'chat-devops-proof', scope: ['plugins/orchestrator/orchestrator.mjs: change the guard'] }
+  const holderFull = { ...holderRow, chatId: 'chat-devops-proof', scope: ['plugins/orchestrator/orchestrator.mjs: change the guard'], acceptance: ['the guard refuses a colliding scope'] }
   await expect('scopeGuard', 'an active task claiming the file refuses a second task (scope_overlap, no row, no child)', async () => {
     const built = readyHarness(product, [holderRow], { 'task-hold': holderFull })
     let refusal
@@ -400,8 +401,7 @@ async function main() {
     const roleModelAt = lines.findIndex((line) => /^\s*- id: role-model\s*$/.test(line))
     assert.ok(roleModelAt >= 0, 'the profile declares role-model')
     const architect = roleEfforts(lines, roleModelAt, 'architect')
-    assert.ok(architect.length >= 2, 'the architect names a primary and a fallback effort')
-    for (const value of architect) assert.equal(value, 'high', 'the architect (primary and fallback) runs at High effort')
+    assert.ok(architect.length >= 2 && architect[0] === 'xhigh' && architect[1] === 'high', 'the architect runs on a xhigh primary and a High fallback')
     const devops = roleEfforts(lines, roleModelAt, 'devops')
     assert.ok(devops.length >= 1, 'role-model names the devops route')
     for (const value of devops) assert.equal(value, 'high', 'the devops role runs at High effort')

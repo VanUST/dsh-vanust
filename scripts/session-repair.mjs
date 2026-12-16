@@ -8,11 +8,29 @@
  *   `adoptSessionEvent()`: `session event at seq N lacks an identified message`. One such
  *   event makes the WHOLE session refuse to open, so the cost of the defect is the session,
  *   not the message.
- *
  *   The state feed (`@cc/dsh-state-feed` 0.1.1) was exactly that producer. The plugin is
  *   fixed, but sessions written before the fix stay unreadable until the stored record gains
  *   the identity it should have carried; nothing else about the record is wrong, so nothing
  *   else is touched.
+ * INPUTS
+ *   <command>              scan (default) | repair
+ *   `scan` reports and exits 1 when a log needs repair, so it can be a
+ *   check; `repair` needs --apply to write anything.
+ *   --home <path>          harness home. Default $DSH_HOME, else ~/.npm/dsh.
+ *   --session <id>         repair only this session (repeatable; a substring of the id is enough).
+ *   --apply                write the repair (without it `repair` is a dry run).
+ *   --backup <path>        where originals are copied. Default <home>/sessions-backup.
+ *   --max-age-minutes <n>  never rewrite a log written more recently than this: a fresh mtime
+ *   means a live session is appending to it. Default 60; `0` disables.
+ *   --json                 print one JSON object instead of the human lines.
+ *   Environment: nothing else.
+ * OUTPUTS
+ *   prints per-session findings and a summary; with --apply, rewrites the affected
+ *   `session.v4.jsonl.zstd` files in place after copying the original under the backup root.
+ *   Exit 0 = nothing to do (scan) or everything repaired; 1 = defects found (scan) or a repair
+ *   failed or was refused; 2 = usage error.
+ * KEYWORDS
+ *   session repair, user message, id, log, harness
  *
  * WHY REWRITE THE FILE AND NOT PATCH THE LOADER
  *   A tolerant loader would have to invent an identity for a message the model already read,
@@ -22,9 +40,9 @@
  * WHY THE FRAMES ARE WALKED AND PRESERVED ONE BY ONE
  *   A stored log is many Zstandard frames appended one after another, and the ENCODING CARRIES
  *   MEANING in two places:
- *     - the FIRST frame must be exactly one line, the session header (`assertZstdHeaderFrame`
- *       refuses anything else with "first frame is not exactly one header line");
- *     - every later frame holds whole event lines.
+ *   - the FIRST frame must be exactly one line, the session header (`assertZstdHeaderFrame`
+ *   refuses anything else with "first frame is not exactly one header line");
+ *   - every later frame holds whole event lines.
  *   Node's one-shot `zstdDecompressSync` decodes only the first frame and stops (measured on a
  *   real 4 MB log: 206 bytes out of 4 049 285), so the frames are located without decompressing
  *   their blocks and each is decoded on its own, mirroring `dsh-session-persistence-jsonl`.
@@ -34,39 +52,20 @@
  *   `listArtifacts` catches the corruption and drops the artifact, so the session disappears from
  *   the sidebar instead of reporting an error.
  *
- * INPUTS
- *   <command>              scan (default) | repair
- *                          `scan` reports and exits 1 when a log needs repair, so it can be a
- *                          check; `repair` needs --apply to write anything.
- *   --home <path>          harness home. Default $DSH_HOME, else ~/.npm/dsh.
- *   --session <id>         repair only this session (repeatable; a substring of the id is enough).
- *   --apply                write the repair (without it `repair` is a dry run).
- *   --backup <path>        where originals are copied. Default <home>/sessions-backup.
- *   --max-age-minutes <n>  never rewrite a log written more recently than this: a fresh mtime
- *                          means a live session is appending to it. Default 60; `0` disables.
- *   --json                 print one JSON object instead of the human lines.
- *   Environment: nothing else.
- *
- * OUTPUTS
- *   prints per-session findings and a summary; with --apply, rewrites the affected
- *   `session.v4.jsonl.zstd` files in place after copying the original under the backup root.
- *   Exit 0 = nothing to do (scan) or everything repaired; 1 = defects found (scan) or a repair
- *   failed or was refused; 2 = usage error.
- *
  * BEHAVIOUR ON EDGE CASES
  *   - A log whose final Zstandard frame is incomplete (a crash mid-append) is REPORTED, never
- *     rewritten: its tail is unrecoverable here and truncating it would silently drop history.
+ *   rewritten: its tail is unrecoverable here and truncating it would silently drop history.
  *   - A log whose first frame is not exactly one header line (a merged header) is REPORTED and
- *     left alone: restoring the split is a different repair, and guessing which line was the
- *     header would rewrite encoding the writer never produced.
+ *   left alone: restoring the split is a different repair, and guessing which line was the
+ *   header would rewrite encoding the writer never produced.
  *   - A log modified within --max-age-minutes is skipped with the reason, so repairing cannot
- *     race the writer that is appending to it.
+ *   race the writer that is appending to it.
  *   - Every rewritten event is compared with the original after the id is stripped; a mismatch
- *     aborts that session and leaves the original in place.
+ *   aborts that session and leaves the original in place.
  *   - Everything except the added `id` is preserved: untouched frames keep their exact bytes,
- *     untouched lines keep their exact text, and the rewritten frame keeps its line count.
+ *   untouched lines keep their exact text, and the rewritten frame keeps its line count.
  *   - The id is a fresh `randomUUID()`, never a value derived from the event, so two repaired
- *     logs cannot share one identity.
+ *   logs cannot share one identity.
  *   - A session whose id matches no stored log is a usage error, not a silent no-op.
  */
 

@@ -1,7 +1,7 @@
 {
   "name": "@cc/dsh-project-state-panel",
-  "version": "0.1.118",
-  "description": "Project state panel: one lens over the generated state projections with six modes — requirements, the task board, the design map, tests, the plan and the document registry — sharing one selection. It reads state/views/index.json and the state entity frontmatter; the design map mode mounts the designmap PageEditor full-height (always editable, full-screen), so it owns no geometry and writes nothing itself. The chrome is English; the requirement, task and document text is shown in whatever language the record carries.",
+  "version": "0.1.151",
+  "description": "Project state panel: plan, requirements, tasks, cases, documents, design map and Markdown intake through the owning services.",
   "type": "module",
   "main": "index.mjs",
   "scripts": {
@@ -15,6 +15,7 @@
   "files": [
     "index.mjs",
     "client.js",
+    "src/docs-command-host.mjs",
     "README.md"
   ],
   "license": "MIT",

@@ -1,12 +1,12 @@
 /**
- * Proof for @cc/dsh-tail-pruner.
- *
- *   node scripts/tail-pruner-proof.mjs            # hermetic checks on a fake session
- *   node scripts/tail-pruner-proof.mjs --sessions # what the tail policy would have saved on the
- *                                                 # last three days of recorded sessions
- *
- * The hermetic half is the gate: it fails when the order, the protection window, the budget stop,
- * the replay-safe event pair, the per-route override or the config guards regress.
+ * PURPOSE
+ *   Proof for @cc/dsh-tail-pruner: hermetic checks and the savings measured on recorded sessions.
+ * INPUTS
+ *   A fake session for hermetic checks, or --sessions for the last three days of recorded sessions.
+ * OUTPUTS
+ *   Check results and a savings report; exit 1 on a failed check.
+ * KEYWORDS
+ *   tail pruner, proof, hermetic, sessions, savings
  */
 import {
   DEFAULTS,

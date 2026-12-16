@@ -1,27 +1,15 @@
 /**
- * THE HARNESS SEAM: how this kit starts a subagent.
+ * PURPOSE
+ *   The harness seam: build the activation request that starts a subagent across supported harness versions.
+ * INPUTS
+ *   Activation request fields (parent, depth, output schema and related options) and the installed harness shape.
+ * OUTPUTS
+ *   ACTIVATION_FORMS and activationSpec returning the request shape the seam uses.
+ * KEYWORDS
+ *   harness seam, subagent, activation spec, delegate, version shape
  *
- * WHY A MODULE OF ITS OWN. The subagent runtime changed the activation request between the
- * versions this kit pins. dsh 0.2.1 reads the request as `spec.request.*` (`spec.request.parent`,
- * `spec.request.maxDepth`, `spec.request.outputSchema`); the installed dsh 0.2.2-rc.3 declares
- * `SubagentActivationSpec extends Omit<SubagentStartRequest, 'label' | 'signal'>`
- * (node_modules/@deepseek-ai/dsh-subagent/lib/types/types.d.ts), so `parent`, `prompt`,
- * `agentPreset` and `cwd` sit at the TOP level of the spec (`spec.parent.id`). Sending only one
- * shape is a hard break on the other version: on 0.2.2 the nested form throws
- * `Cannot read properties of undefined (reading 'id')` before a child exists, and on 0.2.1 the
- * flat form asks `startExternal(spec)` for a parent it cannot see. Both shapes are therefore sent
- * together; both readers ignore the fields they do not use. This file is the ONLY place that
- * knows either shape: moving the pin means editing this file, and no form knowledge lives in
- * orchestrator.mjs.
- *
- * NO HARNESS IMPORTS. The seam is data and validation only: it takes the facts of one delegation
- * and returns the object `ctx.subagents.startActivation` expects. The caller owns the runtime
- * call, its signal and its result.
- *
- * FORMS. `form: 'both'` (the default, what the orchestrator sends) carries the request twice;
- * `'request'` and `'flat'` carry one shape each, so a test can exercise either reader alone. An
- * unknown form is an explicit refusal: guessing would start a child on a contract nobody
- * implements.
+ * ACCEPTS: R-SPLIT
+ * PROOF: node scripts/dsh-migration-proof.mjs
  */
 
 /** The activation shapes this seam can build. `both` is what the product sends today. */

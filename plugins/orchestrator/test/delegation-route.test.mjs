@@ -2,14 +2,14 @@
 PROOF: a delegation starts its child on the route the orchestrator chose, else on the role's own
   route, and never silently on a third one
 Behavior: delegationRoute(ctx, args, defaults, preset) returns { provider, model, source }:
-  an explicit provider/model wins and is validated against the allowed child routes
-  (source 'orchestrator'); without one, the role's route from @cc/dsh-role-model is used
-  (source 'role-rule'); a role without a rule, or a composition without the service, keeps the
-  configured child route (source 'default'). A half route and a route outside allowedModels are
+  an explicit provider/model is accepted for any preset, including routes outside the old fixed
+  list and highspeed variants (source 'orchestrator'); without one, the role's route from
+  @cc/dsh-role-model is used (source 'role-rule'); a role without a rule, or a composition
+  without the service, keeps the configured child route (source 'default'). A half route is
   refused instead of guessed.
 Fails when: an explicit choice is replaced by the default or by the role rule, the role rule is
-  ignored so an ARCHITECT child silently runs on the configured default, or a disallowed explicit
-  route is accepted.
+  ignored so an ARCHITECT child silently runs on the configured default, or an explicit route is
+  refused by a fixed list.
 Probe: a route whose provider is OpenAI is asked one token before the child starts; a failed probe
   replaces it with the configured DeepSeek default (source 'probe-fallback'), and non-OpenAI routes
   are never probed.
@@ -49,11 +49,18 @@ test('an explicit provider/model from the orchestrator wins', async () => {
   assert.deepEqual(route, { provider: 'kimi-coding', model: 'k3.1-pro', source: 'orchestrator' })
 })
 
-test('the gpt route is an allowed explicit choice', async () => {
-  // The owner made the ARCHITECT route selectable by the orchestrator: allowedModels now names
-  // it, so an explicit choice is the caller's and is not replaced by the role rule.
+test('any explicit route is an allowed choice for any preset', async () => {
+  // The owner lets the orchestrator name any route for any preset: an explicit choice is the
+  // caller's, is not replaced by the role rule, and neither the old allowedModels list nor the
+  // highspeed refusal may block it.
   const route = await delegationRoute(context(), { provider: 'openai-codex', model: 'gpt-6.2-sol' }, DEFAULTS, 'architect')
   assert.deepEqual(route, { provider: 'openai-codex', model: 'gpt-6.2-sol', source: 'orchestrator' })
+  const astra = await delegationRoute(context(), { provider: 'openai-codex', model: 'gpt-6.2-astra' }, DEFAULTS, 'backend')
+  assert.deepEqual(astra, { provider: 'openai-codex', model: 'gpt-6.2-astra', source: 'orchestrator' })
+  const fast = await delegationRoute(context(), { provider: 'kimi-coding', model: 'kimi-for-coding-highspeed' }, DEFAULTS, 'ux')
+  assert.deepEqual(fast, { provider: 'kimi-coding', model: 'kimi-for-coding-highspeed', source: 'orchestrator' })
+  const noSelection = await delegationRoute({ get() { return undefined } }, { provider: 'deepseek-official', model: 'deepseek-v4-pro' }, DEFAULTS, 'docs')
+  assert.deepEqual(noSelection, { provider: 'deepseek-official', model: 'deepseek-v4-pro', source: 'orchestrator' })
 })
 
 test('without an explicit route the role rule supplies it', async () => {
@@ -68,12 +75,9 @@ test('a role without a rule and a composition without the service keep the defau
   assert.deepEqual(await delegationRoute({ get() { return undefined } }, {}, DEFAULTS, 'architect'), { ...DEFAULTS, source: 'default' })
 })
 
-test('an explicit route outside the allowed child routes is refused, not downgraded', async () => {
-  await assert.rejects(
-    delegationRoute(context(), { provider: 'openai-codex', model: 'gpt-6.2-astra' }, DEFAULTS, 'architect'),
-    /not an allowed child route/,
-  )
+test('a half route is refused, not guessed', async () => {
   await assert.rejects(delegationRoute(context(), { provider: 'kimi-coding' }, DEFAULTS, 'architect'), /supply both or neither/)
+  assert.throws(() => childRouteFor(context(), { model: 'gpt-6.2-astra' }, DEFAULTS), /supply both or neither/)
 })
 
 
@@ -113,8 +117,9 @@ test('a failing startRouteFor falls back to the rule as written, not to the defa
   assert.deepEqual(await delegationRoute(ctx, {}, DEFAULTS, 'architect'), { provider: 'openai-codex', model: 'gpt-6.2-sol', source: 'role-rule' })
 })
 
-test('childRouteFor keeps validating the explicit pair on its own', () => {
+test('childRouteFor accepts any explicit pair and keeps the configured default when omitted', () => {
   assert.deepEqual(childRouteFor(context(), { provider: 'deepseek-official', model: 'deepseek-flash' }, DEFAULTS), DEFAULTS)
+  assert.deepEqual(childRouteFor(context(), { provider: 'astra', model: 'sokimi' }, DEFAULTS), { provider: 'astra', model: 'sokimi' })
   assert.deepEqual(childRouteFor(context(), {}, DEFAULTS), DEFAULTS)
 })
 

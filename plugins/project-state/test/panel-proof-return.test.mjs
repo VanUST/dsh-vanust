@@ -1,14 +1,14 @@
 /*
 PROOF: a requirement whose case fell is not proof in state/views/plan.json, and the Plan screen draws that lost proof from the file
 Behavior: renderPlanJson builds the plan from the analysis record and the case library. A requirement
-  the record leaves `unverified` stays `unverified` and lands under "Осталось"; the cases that
+  the record leaves `unverified` stays `unverified` and lands under "Remaining"; the cases that
   stopped standing become the row's `evidence.failed` - a case's fall is evidence history, not a new
   requirement status, and a case existing is not proof. The Plan screen draws that line from
-  plan.json: "Доказательство потеряно: <case>" when the file names a failed case and
-  "Доказательства нет" when it names none. A requirement whose record says `proven` stays under
-  "Подтверждено" and keeps its standing proof word. The initiative title the screen draws is the
+  plan.json: "Evidence invalid: <case>" when the file names a failed case and
+  "No evidence" when it names none. A requirement whose record says `proven` stays under
+  "Proven" and keeps its standing proof word. The initiative title the screen draws is the
   record's whole title, not the title the plan view cut to its byte budget.
-Fails when: a fallen case still counts as proof (the requirement lands under "Подтверждено"), the
+Fails when: a fallen case still counts as proof (the requirement lands under "Proven"), the
   screen shows proof for a line whose evidence is failed or absent, a line invents a proof word from
   case existence, or the screen draws the plan view's cut title.
 Production path: plugins/project-state/lib/views.mjs (planSections, planGroupsOf, renderPlanJson)
@@ -101,12 +101,12 @@ function planValue() {
     { id: 'case-fell', reqId: 'REQ-1', status: 'stale', updatedAt: '2026-12-04T00:00:00.000Z', coveredCriterionIds: [] },
     { id: 'case-stands', reqId: 'REQ-3', status: 'verified', updatedAt: '2026-12-05T00:00:00.000Z', coveredCriterionIds: ['AC-1'] },
   ]
-  return JSON.parse(renderPlanJson([record], model, cases, {
+  return { ...JSON.parse(renderPlanJson([record], model, cases, {
     complete: true,
     generatedAt: '2026-12-06T00:00:00.000Z',
     inputs: { analysis: 'a'.repeat(64), cases: 'b'.repeat(64), mirrors: 'c'.repeat(64) },
     problems: [],
-  }))
+  })), schemaVersion: 1 }
 }
 
 /** Every string the tree would print, in order. A function element is rendered, not skipped. */
@@ -139,18 +139,18 @@ test('a fallen case is not proof in the plan, and the screen draws the lost proo
     // THE FILE IS THE SOURCE. The fallen case changes the evidence, never the requirement status.
     check('a fallen case leaves the requirement unverified', [row('R-1').status, row('R-1').evidence.state, row('R-1').evidence.failed.map((entry) => entry.id)], ['unverified', 'failed', ['case-fell']])
     check('the fallen requirement sits under "Remaining"', group('remaining'), ['R-1', 'R-2'])
-    check('R-1 is not under "Подтверждено"', group('proven').includes('R-1'), false)
+    check('R-1 is not under "Proven"', group('proven').includes('R-1'), false)
     check('a requirement with no case has no evidence', [row('R-2').status, row('R-2').evidence.state], ['unverified', 'none'])
     check('the record proven requirement keeps its standing proof', [row('R-3').status, row('R-3').evidence.state], ['proven', 'standing'])
 
     // THE SCREEN reads those words out of the file: no case lookup, no proof of its own.
     const lines = drawn(api.PlanMode({ plan: { phase: 'ready', value: plan }, rows: [], data: NO_RECORDS, ...CALLBACKS }))
     check('the screen draws the group the file lists', lines.includes('Remaining · 2'), true)
-    check('the screen names the fallen case from the file', lines.includes('Evidence lost: case-fell'), true)
+    check('the screen names the fallen case from the file', lines.includes('Evidence invalid: case-fell'), true)
     check('the screen says a line has no evidence', lines.includes('No evidence'), true)
-    check('the screen keeps the standing proof word', lines.includes('Evidence holds · cases: 1'), true)
+    check('the screen keeps the standing proof word', lines.includes('Evidence valid · cases: 1'), true)
     const remainingAt = lines.indexOf('Remaining · 2')
-    check('the lost proof is drawn under "Remaining"', remainingAt >= 0 && lines.indexOf('Evidence lost: case-fell') > remainingAt, true)
+    check('the lost proof is drawn under "Remaining"', remainingAt >= 0 && lines.indexOf('Evidence invalid: case-fell') > remainingAt, true)
     // THE CARD DRAWS THE WHOLE TITLE the record carries, and the plan view's cut is not used.
     check('the whole initiative title reaches the screen', lines.filter((line) => line === FULL_TITLE).length > 0, true)
     check('the cut plan title does not reach the screen', lines.includes(CUT_TITLE), false)

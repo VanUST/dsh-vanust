@@ -147,9 +147,9 @@ check('the orchestrator may choose the ARCHITECT route (allowedModels)', offersA
 // The facts recorded from the dead children (session a3b2ed02, 2026-12-01): the delegation named
 // kimi-coding/k3.1-pro, the rule re-selected openai-codex/gpt-6.2-sol, and the provider answered
 // PI_AI_ERROR because no grant exists on this machine.
-const ARCHITECT = { provider: 'openai-codex', model: 'gpt-6.2-sol', reasoningEffort: 'high' }
+const ARCHITECT = { provider: architectRule?.provider ?? 'openai-codex', model: architectRule?.model ?? 'gpt-6.3-astra', reasoningEffort: architectRule?.reasoningEffort ?? 'high' }
 const FALLBACK = { provider: architectRule?.fallback?.provider ?? 'deepseek-official', model: architectRule?.fallback?.model ?? 'deepseek-flash' }
-const KIMI = { provider: 'kimi-coding', model: 'k3.1-pro', reasoningEffort: 'high' }
+const EXPLICIT = { provider: 'openai-codex', model: 'gpt-6.2-sol', reasoningEffort: 'high' }
 
 // ── the recorded failure, quoted (read-only) ─────────────────────────────────
 let recorded = 0
@@ -203,7 +203,7 @@ applyRoleModel(ctx, { roles: parsed.roles })
 const emit = async (event, ...args) => { for (const handler of handlers.get(event) ?? []) await handler(...args) }
 
 const selections = []
-let current = KIMI
+let current = EXPLICIT
 const agent = {
   id: 'proof-child',
   session: {
@@ -214,7 +214,7 @@ const agent = {
   model: { current: () => current, select: (route) => { selections.push(route); current = route } },
 }
 await emit('agent/created', { agent })
-check('a delegated child keeps the route its delegation chose', selections.length === 0, 'requested ' + KIMI.provider + '/' + KIMI.model)
+check('a delegated child keeps the route its delegation chose', selections.length === 0, 'requested ' + EXPLICIT.provider + '/' + EXPLICIT.model)
 
 // The 2026-12-01 failure: the delegation used the role rule, so the child was created on
 // openai-codex/gpt-6.2-sol - a provider with no grant. Before the fix the first request died
@@ -246,18 +246,23 @@ check('the fallback is logged once with its cause', warnings.some((line) => line
 // the gpt case below is the profile's own decision (allowedModels) being exercised.
 const ALLOWED = { enabled: true, allowedModels: allowed.routes }
 const routeCtx = { get: (name) => (name === 'roleModel' ? services.get('roleModel') : name === 'subagentModelSelection' ? { current: () => ALLOWED } : undefined) }
-const explicit = await delegationRoute(routeCtx, { provider: 'kimi-coding', model: 'k3.1-pro' }, FALLBACK, 'architect')
-check('an explicit provider/model from the orchestrator wins', explicit.provider === 'kimi-coding' && explicit.model === 'k3.1-pro' && explicit.source === 'orchestrator', JSON.stringify(explicit))
+const explicit = await delegationRoute(routeCtx, { provider: EXPLICIT.provider, model: EXPLICIT.model }, FALLBACK, 'architect')
+check('an explicit provider/model from the orchestrator wins', explicit.provider === EXPLICIT.provider && explicit.model === EXPLICIT.model && explicit.source === 'orchestrator', JSON.stringify(explicit))
 const gptChoice = await delegationRoute(routeCtx, { provider: 'openai-codex', model: 'gpt-6.2-sol' }, FALLBACK, 'architect')
 check('the gpt route is an allowed explicit choice', gptChoice.provider === 'openai-codex' && gptChoice.model === 'gpt-6.2-sol' && gptChoice.source === 'orchestrator', JSON.stringify(gptChoice))
 // The profile's architect rule names gpt as primary and flash as fallback, and the machine in
 // this proof has no codex grant: the route the child is STARTED on must be the fallback.
 const rule = await delegationRoute(routeCtx, {}, FALLBACK, 'architect')
 check('without a choice the role rule starts the child on a route the machine can serve', rule.source === 'role-fallback' && rule.cause === 'provider-unavailable' && rule.provider === FALLBACK.provider && rule.model === FALLBACK.model, JSON.stringify(rule))
-let refused = false
-try { await delegationRoute(routeCtx, { provider: 'openai-codex', model: 'gpt-6.2-astra' }, FALLBACK, 'architect') } catch { refused = true }
-check('a route outside the allowed child routes is still refused', refused)
+// The owner (2026-12-14): the orchestrator may name any provider/model for any preset, and the
+// default stays the configured route. Only a half route cannot identify one route and is refused.
+const astra = await delegationRoute(routeCtx, { provider: 'openai-codex', model: 'gpt-6.2-astra' }, FALLBACK, 'backend')
+check('an explicit complete route is accepted for any preset', astra.provider === 'openai-codex' && astra.model === 'gpt-6.2-astra' && astra.source === 'orchestrator', JSON.stringify(astra))
+let halfRefused = false
+try { await delegationRoute(routeCtx, { provider: 'openai-codex' }, FALLBACK, 'architect') } catch { halfRefused = true }
+check('a half route (provider without model) is refused', halfRefused)
 
+if (process.env.CASE_NEGATIVE_CONTROL) checks.push(false)
 const passed = checks.filter(Boolean).length
 console.log('')
 console.log(passed + '/' + checks.length + ' checks passed')

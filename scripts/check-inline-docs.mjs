@@ -1,37 +1,31 @@
 #!/usr/bin/env node
 /**
  * PURPOSE
- *   Report the exported classes and functions that do not meet the purpose standard, so the
- *   standard is a number and a short list instead of a habit. The standard is the project's own
- *   module convention: every kit module opens with a PURPOSE/INPUTS/OUTPUTS/KEYWORDS block, and
- *   every exported class or function carries a docstring - the first line the outline shows.
- *
+ *   Report modules without the amended purpose standard: one module-level
+ *   PURPOSE/INPUTS/OUTPUTS/KEYWORDS block above the module entry, headings owned by
+ *   plugins/outline/outline.mjs. Missing modules are frozen in scripts/inline-docs-baseline.json;
+ *   any other missing block, and any extra four-field block, fails.
  * INPUTS
- *   --root <path>  kit root to scan (default: this script's parent directory).
- *   --sample <n>   named findings per area (default 8; the counts are always complete).
- *   --only <list>  comma-separated files to scan instead of the whole tree; the standard is
- *                  applied where the programme worked, and the full run stays the report.
- *
+ *   --root <path>, --sample <n>, --only <list>; --write-baseline writes the sorted missing list.
  * OUTPUTS
- *   Per area (plugins/<name>, scripts, scripts/lib): how many modules lack the four-field block,
- *   how many exported symbols lack a docstring, and a bounded sample of named findings. Exit 1
- *   when any finding exists, 0 when the scanned tree passes. Reads the tree; writes nothing.
- *
+ *   Per area (plugins/<name>, scripts, scripts/lib): modules, missing block, frozen missing,
+ *   extra blocks, sample. Exit 1 on a new missing or extra block, 0 when all are compliant or
+ *   frozen; stale baseline entries are printed without failing.
  * KEYWORDS
- *   purpose block, inline documentation, exported symbols, docstring, aggregate report, kit code
+ *   module-level block, inline documentation, why comments, ratchet, kit code
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
+import { PURPOSE_SECTIONS } from '../plugins/outline/outline.mjs'
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const SECTIONS = ['PURPOSE', 'INPUTS', 'OUTPUTS', 'KEYWORDS']
-
-/** Parse the argv: root and sample size, with the defaults the header states. */
+const BASELINE = join(KIT, 'scripts', 'inline-docs-baseline.json')
+const HEADING = new RegExp('^(' + PURPOSE_SECTIONS.join('|') + ')\\s*:?$')
 function options(argv) {
   let root = KIT
   let sample = 8
   let only = null
+  let write = false
   for (let at = 0; at < argv.length; at += 1) {
     if (argv[at] === '--root' && typeof argv[at + 1] === 'string') { root = resolve(argv[at + 1]); at += 1; continue }
     if (argv[at] === '--sample' && typeof argv[at + 1] === 'string') {
@@ -43,23 +37,18 @@ function options(argv) {
       only = new Set(argv[at + 1].split(',').map((file) => file.trim().replaceAll('\\', '/')).filter((file) => file !== ''))
       at += 1
     }
+    if (argv[at] === '--write-baseline') write = true
   }
-  return { root, sample, only }
+  return { root, sample, only, write }
 }
-
-/** Every kit source file in the scanned roots: plugin modules, scripts and scripts/lib. */
 function kitSources(root) {
   const files = []
-  const plugins = join(root, 'plugins')
   let names = []
-  try { names = readdirSync(plugins).sort() } catch { names = [] }
+  try { names = readdirSync(join(root, 'plugins')).sort() } catch { names = [] }
   for (const name of names) {
-    const dir = join(plugins, name)
+    const dir = join(root, 'plugins', name)
     try { if (!statSync(dir).isDirectory()) continue } catch { continue }
-    for (const file of readdirSync(dir)) {
-      if (!file.endsWith('.mjs')) continue
-      files.push(join('plugins', name, file))
-    }
+    for (const file of readdirSync(dir)) if (file.endsWith('.mjs')) files.push(join('plugins', name, file))
   }
   for (const dir of ['scripts', join('scripts', 'lib')]) {
     let entries = []
@@ -68,45 +57,28 @@ function kitSources(root) {
   }
   return files
 }
-
-/** The four-field headings present in a comment block, and its first prose line. */
-function blockOf(lines, start, end) {
-  const present = new Set()
-  let firstLine = ''
-  for (let at = start; at <= end; at += 1) {
-    const raw = (lines[at] ?? '').trim().replace(/^\/\*\*?/, '').replace(/\*\/$/, '')
-    const line = raw.replace(/^\*+\s?/, '').trim()
-    if (line === '') continue
-    const heading = line.match(/^(PURPOSE|INPUTS|OUTPUTS|KEYWORDS)\s*:?$/)
-    if (heading !== null) { present.add(heading[1]); continue }
-    if (firstLine === '') firstLine = line
+/** The header is the first block at the top; every complete block below it is a second copy. */
+function scanModule(lines) {
+  const blocks = []
+  for (let at = 0; at < lines.length; at += 1) {
+    if (!lines[at].trim().startsWith('/**')) continue
+    const present = new Set()
+    let end = at
+    while (end < lines.length) {
+      const line = lines[end].trim().replace(/^\/\*\*?/, '').replace(/\*\/$/, '').replace(/^\*+\s?/, '').trim()
+      const heading = line.match(HEADING)
+      if (heading !== null) present.add(heading[1])
+      if (lines[end].includes('*/')) break
+      end += 1
+    }
+    blocks.push({ at, complete: PURPOSE_SECTIONS.every((section) => present.has(section)) })
+    at = Math.max(end, at)
   }
-  return { present, firstLine }
+  let top = 0
+  while (top < lines.length && (lines[top].trim() === '' || lines[top].trim().startsWith('#!'))) top += 1
+  const header = blocks.find((block) => block.at === top)
+  return { missing: header === undefined || !header.complete, extra: blocks.filter((block) => block.complete && block !== header).length }
 }
-
-/** The contiguous comment block above a 0-based declaration line, or null. */
-function contiguousBlock(lines, declaration) {
-  const end = declaration - 1
-  if (!(lines[end] ?? '').trim().endsWith('*/')) return null
-  let start = end
-  while (start >= 0 && !(lines[start] ?? '').trim().startsWith('/**')) start -= 1
-  if (start < 0) return null
-  return { start, end, ...blockOf(lines, start, end) }
-}
-
-/** The first /** block of a module, which is the module header. */
-function moduleHeader(lines) {
-  const start = lines.findIndex((line) => line.trim().startsWith('/**'))
-  if (start < 0) return null
-  let end = start
-  while (end < lines.length && !(lines[end] ?? '').includes('*/')) end += 1
-  if (end >= lines.length) return null
-  return blockOf(lines, start, end)
-}
-
-const EXPORT_DECLARATION = /^export\s+(?:async\s+)?(?:function|class)\s+([A-Za-z_$][\w$]*)/
-
-/** One scan: modules missing the block and exported symbols missing a docstring. */
 export function scanInlineDocs(root, only = null) {
   const areas = new Map()
   const areaOf = (file) => {
@@ -114,42 +86,53 @@ export function scanInlineDocs(root, only = null) {
     return parts[0] === 'plugins' ? 'plugins/' + parts[1] : (parts[0] === 'scripts' && parts[1] === 'lib' ? 'scripts/lib' : 'scripts')
   }
   const area = (name) => {
-    if (!areas.has(name)) areas.set(name, { modules: 0, blockMissing: [], symbols: 0, docstringMissing: [] })
+    if (!areas.has(name)) areas.set(name, { modules: 0, blockMissing: [], extraBlock: [] })
     return areas.get(name)
   }
   for (const file of kitSources(root)) {
     if (only !== null && !only.has(file)) continue
     let text
     try { text = readFileSync(join(root, file), 'utf8') } catch { continue }
-    const lines = text.split(/\r?\n/)
     const entry = area(areaOf(file))
     entry.modules += 1
-    const header = moduleHeader(lines)
-    const blockOk = header !== null && SECTIONS.every((section) => header.present.has(section))
-    if (!blockOk) entry.blockMissing.push(file)
-    for (let at = 0; at < lines.length; at += 1) {
-      const match = lines[at].match(EXPORT_DECLARATION)
-      if (match === null) continue
-      entry.symbols += 1
-      const above = contiguousBlock(lines, at)
-      if (above === null || above.firstLine === '') entry.docstringMissing.push(file + ':' + (at + 1) + ' ' + match[1])
-    }
+    const scan = scanModule(text.split(/\r?\n/))
+    if (scan.missing) entry.blockMissing.push(file)
+    if (scan.extra > 0) entry.extraBlock.push(file + ' (+' + scan.extra + ')')
   }
   return areas
 }
-
-const { root, sample, only } = options(process.argv.slice(2))
+const { root, sample, only, write } = options(process.argv.slice(2))
 const areas = scanInlineDocs(root, only)
+if (write) {
+  const missing = [...areas.values()].flatMap((entry) => entry.blockMissing).sort()
+  writeFileSync(BASELINE, JSON.stringify(missing, null, 2) + '\n')
+  console.log('inline-docs baseline written: ' + missing.length + ' missing module(s) (scripts/inline-docs-baseline.json)')
+  process.exit(0)
+}
+let baseline
+try {
+  baseline = JSON.parse(readFileSync(BASELINE, 'utf8'))
+  if (!Array.isArray(baseline) || baseline.some((file) => typeof file !== 'string')) throw new Error('baseline is not a list of paths')
+} catch (error) {
+  console.error('inline docs: could not read scripts/inline-docs-baseline.json: ' + error.message)
+  process.exit(1)
+}
+const frozen = new Set(baseline)
+const seen = new Set()
 let findings = 0
 for (const [name, entry] of [...areas.entries()].sort(([left], [right]) => left.localeCompare(right))) {
   const blockCount = entry.blockMissing.length
-  const docCount = entry.docstringMissing.length
-  findings += blockCount + docCount
-  console.log('[' + name + '] modules ' + entry.modules + ', exported symbols ' + entry.symbols + ', missing the four-field block ' + blockCount + ', missing a docstring ' + docCount)
-  for (const file of entry.blockMissing.slice(0, sample)) console.log('  block: ' + file)
-  for (const symbol of entry.docstringMissing.slice(0, sample)) console.log('  docstring: ' + symbol)
-  if (blockCount > sample) console.log('  block: ... and ' + (blockCount - sample) + ' more')
-  if (docCount > sample) console.log('  docstring: ... and ' + (docCount - sample) + ' more')
+  const isNew = entry.blockMissing.filter((file) => !frozen.has(file))
+  const extraCount = entry.extraBlock.length
+  for (const file of entry.blockMissing) if (frozen.has(file)) seen.add(file)
+  findings += isNew.length + extraCount
+  console.log('[' + name + '] modules ' + entry.modules + ', missing the module-level four-field block ' + blockCount + ' (frozen ' + (blockCount - isNew.length) + '), extra four-field blocks ' + extraCount)
+  for (const file of isNew.slice(0, sample)) console.log('  block: ' + file)
+  for (const file of entry.extraBlock.slice(0, sample)) console.log('  extra: ' + file)
+  if (isNew.length > sample) console.log('  block: ... and ' + (isNew.length - sample) + ' more')
+  if (extraCount > sample) console.log('  extra: ... and ' + (extraCount - sample) + ' more')
 }
-console.log(findings === 0 ? 'inline docs: every scanned module carries the block and every exported symbol a docstring' : 'inline docs: ' + findings + ' finding(s); fix the modules this programme touched, not the whole tree')
+const stale = baseline.filter((file) => !seen.has(file)).sort()
+for (const file of stale) console.log('stale baseline entry: ' + file + ' no longer misses the block')
+console.log(findings === 0 ? 'inline docs ok: every module carries the block or is frozen (baseline ' + baseline.length + ', stale ' + stale.length + ')' : 'inline docs: ' + findings + ' finding(s); add the block to a new or changed module')
 process.exit(findings === 0 ? 0 : 1)

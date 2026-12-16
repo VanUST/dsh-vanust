@@ -3,7 +3,7 @@ PROOF: the role-surface lint catches both classes and stays quiet on non-tool to
 Behavior: `scripts/audit-preset-composition.mjs --surface-lint` fails with exit 1 when (A) a
   preset persona promises a tool its allow list does not grant, and (B) a kit plugin registers a
   GLOBAL tool that no allow list grants; it does not report an agent-scoped registration
-  (`agent.ctx.tools.register`), an op name in backticks (`diagram`), a citation format
+  (`agent.ctx.tools.register`), an op name in backticks (`workflow`), a citation format
   (file:line), or a name the profile declares retired; it exits 0 when the surface is clean and
   exits 2 with a written reason on an empty profile, a profile without a families table, or a
   families table that names a preset PRESETS does not know.
@@ -25,7 +25,7 @@ const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 // The mode under test is one script; SURFACE_LINT_SCRIPT points the test at a variant, which
 // is how the detector's red is measured (remove one class from a copy and the test must fail).
 const SCRIPT = process.env.SURFACE_LINT_SCRIPT ?? join(KIT, 'scripts', 'audit-preset-composition.mjs')
-const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'critic', 'tester', 'docs']
+const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'tester', 'docs']
 
 /** One plugin source that declares the named tools the way the kit does. */
 function pluginSource(names, scope) {
@@ -96,7 +96,7 @@ function run({ profilePath, pluginsRoot }) {
 
 const redFixture = () => fixture({
   allow: { devops: ['read'] },
-  personas: { orchestrator: 'You promised `promised_tool` and the op `diagram`; cite file:line.' },
+  personas: { orchestrator: 'You promised `promised_tool` and the op `workflow`; cite file:line.' },
   plugins: {
     'fixture-global': pluginSource(['promised_tool'], 'global'),
     'fixture-dead': pluginSource(['dead_tool'], 'global'),
@@ -110,7 +110,7 @@ test('class A and class B are findings; an agent-scoped tool and non-tool tokens
   assert.match(result.stdout, /class A\s+preset=orchestrator\s+token=promised_tool/, result.stdout)
   assert.match(result.stdout, /class B\s+preset=\(every preset\)\s+token=dead_tool/, result.stdout)
   assert.doesNotMatch(result.stdout, /agent_only/)
-  assert.doesNotMatch(result.stdout, /token=diagram/)
+  assert.doesNotMatch(result.stdout, /token=workflow/)
   assert.doesNotMatch(result.stdout, /token=file/)
 })
 

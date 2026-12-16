@@ -1,7 +1,8 @@
 /* Board screen: the task table, the task card and the status editor. */
+import { useVisibleTasks } from './visible-tasks.mjs'
 import { SORT_TAGS, TASK_COLUMNS, TASK_STATUS_CHOICES, h, useRef, useState } from './core.mjs'
-import { isChoreTask, pinOrder, requirementIdsOf, runLabel, runOfSessions, runTitle, sortTasks, statusTone, taskRow, taskSessions, titleOf } from './store.mjs'
-import { CSS } from './styles.mjs'
+import { isChoreTask, pinOrder, requirementIdsOf, runLabel, runOfSessions, runTitle, sortTasks, taskRow } from './store/tasks.mjs'
+import { statusTone, titleOf } from './store/requirement-rows.mjs'
 import { Empty, Status, TypeChip } from './components.mjs'
 
 /* ---------- board mode ---------- */
@@ -49,7 +50,7 @@ export function TaskStatusBadge({ taskId, status, onChange, busy }) {
       value: reason,
       maxLength: 200,
       disabled: busy === true,
-      placeholder: 'why? (optional, goes to the journal)',
+      placeholder: 'Reason (optional)',
       'aria-label': `Why ${taskId} changes status (optional, recorded in the state journal)`,
       onClick: (event) => event.stopPropagation(),
       onChange: (event) => setReason(event.target.value),
@@ -62,46 +63,41 @@ export function TaskStatusBadge({ taskId, status, onChange, busy }) {
  * opens a drawer must not contain a nested control — so the badge sits in the card's corner
  * and the rest of the card is one button.
  */
+function modelLabel(row) {
+  return row.reasoningEffort ? row.model + ' · ' + row.reasoningEffort : row.model
+}
+
+export function Model({ row }) {
+  if (!row.model) return h('span', { className: 'ps-meta' }, 'not measured')
+  const title = 'Provider: ' + (row.provider || 'not recorded') + ' · Reasoning budget: ' + (row.reasoningEffort || 'not measured')
+  return h('code', { className: 'ps-model', title }, modelLabel(row), row.modelCount > 1 ? ' +' + (row.modelCount - 1) : '')
+}
+
 export function TaskCard({ task, data, onOpen, sessionsById = {}, onChangeStatus, busy }) {
   const entity = data.entities.get(task.id)
   const fm = entity?.frontmatter ?? {}
   const tests = data.index.tests.filter((test) => Array.isArray(test.evidenceRefs) && test.evidenceRefs.some((ref) => ref.kind === 'task' && ref.id === task.id))
   const runs = data.runs ?? {}
-  const sessions = taskSessions(fm, sessionsById, runs)
+  const route = taskRow(task, data.entities, sessionsById, runs)
+  const { sessions } = route
   // THE CARD SAYS THE SAME THING THE LIST ROW SAYS (OV-4): working since the child linked, or
   // waiting for acceptance since it finished. One helper, so the two views cannot disagree.
   const run = runOfSessions(task.status ?? fm.status, sessions)
   const running = sessions.filter((session) => session.running).length
   const reqIds = requirementIdsOf(task, fm)
   const title = titleOf(entity, task.id)
-  // The card is handed the projection row, not the merged taskRow, so the model route is read
-  // from the sessions this card already has instead of a field the row would carry.
-  const models = []
-  for (const session of sessions) if (session.model !== '' && !models.includes(session.model)) models.push(session.model)
-  const model = models[0] ?? ''
-  const provider = sessions.find((session) => session.model !== '')?.provider ?? ''
-  return h('div', { className: 'ps-card', 'data-status': task.status },
+  return h('div', { className: 'ps-card', 'data-task-id': task.id, 'data-status': task.status },
     h('button', {
       type: 'button',
       className: 'ps-cardopen',
       onClick: () => onOpen(task.id),
-      'aria-label': `${task.id}: ${title}, ${task.status}${reqIds.length === 0 ? (task.chore === true ? ', chore' : ', no requirement') : `, requirement ${reqIds.join(', ')}`}${task.model === '' ? '' : `, model ${task.model}`}`,
     },
       h('div', { className: 't' }, title, task.chore === true ? h('span', { className: 'ps-tag', title: 'Side work: the board keeps chores next to the tasks that carry a requirement' }, 'chore') : null),
-      // WHO RUNS IT, IN TWO LINES: the role the owner assigns, then the preset and the model
-      // route the live session reports. The model is the fact the owner was missing.
-      task.role === '' && model === ''
-        ? null
-        : h('div', { className: 'ps-roleline' },
-            task.role === '' ? null : h('b', null, task.role),
-            task.preset === '' ? null : h('span', { className: 'ps-meta' }, task.preset),
-            // NO MODEL CHIP MEANS NO MEASURED ROUTE: the card does not print "not measured"
-            // beside a role, because the absence of the chip is that fact and a wall of
-            // historical cards would repeat it.
-            model === ''
-              ? null
-              : h('code', { className: 'ps-model', title: `Model route: ${provider === '' ? 'provider not recorded' : provider} / ${model}` }, model, models.length > 1 ? ` +${models.length - 1}` : ''),
-          ),
+      h('div', { className: 'ps-roleline' },
+        task.role ? h('b', null, task.role) : null,
+        task.preset ? h('span', { className: 'ps-meta' }, task.preset) : null,
+        h(Model, { row: route }),
+      ),
       h('div', { className: 'm' }, h(TypeChip, { kind: 'task', id: task.id, static: true })),
       h('div', { className: 'm' },
         task.break !== undefined && task.break !== null ? h('span', { className: 'ps-chip static', title: 'Options: ' + (task.break.options ?? []).join(' | ') + '; recommendation: ' + (task.break.recommendation ?? '') }, h('span', { className: 'mark' }), h('code', null, 'waits for the owner')) : null,
@@ -114,7 +110,7 @@ export function TaskCard({ task, data, onOpen, sessionsById = {}, onChangeStatus
       ),
       // WHO IS WORKING NOW, as a row of its own: a task can be active with an idle child,
       // and a running child is the claim the board must be able to show without opening it.
-      sessions.length === 0
+      sessions.length === 0 || taskTerminal(task.status ?? fm.status)
         ? null
         : h('div', { className: 'm', 'aria-label': `${running} of ${sessions.length} subagents running` },
             running > 0
@@ -131,11 +127,17 @@ export function TaskCard({ task, data, onOpen, sessionsById = {}, onChangeStatus
     ),
   )
 }
+/** A closed task has no open work to wait on: its idle children are history, not progress. */
+export function taskTerminal(status) {
+  const key = String(status ?? '')
+  return key === 'done' || key === 'cancelled'
+}
+
 /** The accessible name of the progress cell: the same facts the parts draw, in one sentence. */
 export function progressLabelOf(row) {
   const parts = []
   if (row.steps > 0) parts.push(`${row.stepsDone} of ${row.steps} steps done`)
-  if (row.sessions.length > 0) parts.push(row.running > 0 ? `${row.running} of ${row.sessions.length} subagent sessions running` : `${row.sessions.length} subagent session${row.sessions.length === 1 ? '' : 's'} idle`)
+  if (!taskTerminal(row.status) && row.sessions.length > 0) parts.push(row.running > 0 ? `${row.running} of ${row.sessions.length} subagent sessions running` : `${row.sessions.length} subagent session${row.sessions.length === 1 ? '' : 's'} idle`)
   return parts.length === 0 ? 'No steps and no subagent session are recorded on this task' : parts.join(', ')
 }
 
@@ -166,10 +168,11 @@ export function TaskListTable({ rows, onOpenTask, onChangeStatus, statusBusy }) 
     )),
     h('tbody', null, rows.map((row) => h('tr', {
       key: row.id,
+      'data-task-id': row.id,
       tabIndex: 0,
       onClick: () => onOpenTask(row.id),
       onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenTask(row.id) } },
-      'aria-label': `${row.id}: ${row.title}, ${row.status}${row.role === '' ? '' : `, role ${row.role}`}${row.model === '' ? '' : `, model ${row.model}`}${row.reqIds.length === 0 ? '' : `, requirement ${row.reqIds.join(', ')}`}`,
+      'aria-label': `${row.id}: ${row.title}, ${row.status}${row.role === '' ? '' : `, role ${row.role}`}${row.model === '' ? '' : `, model ${modelLabel(row)}`}${row.reqIds.length === 0 ? '' : `, requirement ${row.reqIds.join(', ')}`}`,
     },
       // THE BADGE ITSELF IS THE CONTROL (the list is the default view, so it must be here).
       // Its click stops at the badge; the row's click opens the drawer.
@@ -184,16 +187,11 @@ export function TaskListTable({ rows, onOpenTask, onChangeStatus, statusBusy }) 
         ),
         requirementLine(row),
       ),
-      h('td', { className: 'ps-rolecell' }, row.inline
-        ? h('span', { className: 'ps-meta' }, 'inline')
-        : (row.role === ''
-            ? h('span', { className: 'none' }, '—')
-            : h('div', null,
-                h('b', null, row.role),
-                row.preset === '' ? null : h('span', { className: 'ps-meta' }, row.preset),
-                row.model === ''
-                  ? null
-                  : h('code', { className: 'ps-model', title: `Model route: ${row.provider === '' ? 'provider not recorded' : row.provider} / ${row.model}` }, row.model, row.modelCount > 1 ? ` +${row.modelCount - 1}` : '')))),
+      h('td', { className: 'ps-rolecell' },
+        h('div', null,
+          h('b', null, row.role || (row.inline ? 'inline' : '')),
+          row.preset === '' ? null : h('span', { className: 'ps-meta' }, row.preset),
+          h(Model, { row }))),
       // NO NATIVE TOOLTIP HERE. At the right edge the browser's title bubble hung outside
       // the window (owner, 1737 px). The cell keeps the compact 0/6 and the full sentence
       // is the cell's accessible name, so nothing can paint past the table.
@@ -203,25 +201,26 @@ export function TaskListTable({ rows, onOpenTask, onChangeStatus, statusBusy }) 
       h('td', { className: 'ps-updated ps-col-progress', 'aria-label': progressLabelOf(row) },
         h('span', { className: 'ps-progress' },
           row.steps > 0 ? h('span', { className: 'ps-steps', title: `${row.stepsDone} of ${row.steps} steps done` }, `${row.stepsDone}/${row.steps}`) : null,
-          row.steps > 0 && row.sessions.length > 0 ? h('span', { className: 'ps-sep', 'aria-hidden': 'true' }, '·') : null,
-          row.sessions.length === 0
+          row.steps > 0 && !taskTerminal(row.status) && row.sessions.length > 0 ? h('span', { className: 'ps-sep', 'aria-hidden': 'true' }, '·') : null,
+          taskTerminal(row.status) || row.sessions.length === 0
             ? null
             : h('span', { className: row.running > 0 ? 'ps-live on' : 'ps-live', title: `${row.running} of ${row.sessions.length} subagent sessions running now` },
                 row.running > 0 ? h('span', { className: 'ps-dot', 'aria-hidden': 'true' }) : null,
                 row.running > 0 ? `${row.running} live` : `${row.sessions.length} idle`),
-          row.steps === 0 && row.sessions.length === 0 ? h('span', { className: 'none' }, '—') : null,
+          row.steps === 0 && (taskTerminal(row.status) || row.sessions.length === 0) ? h('span', { className: 'none' }, '—') : null,
         )),
       h('td', { className: 'ps-updated ps-col-updated' + (row.run === null ? '' : ' ps-running'), title: runTitle(row) }, runLabel(row)),
     ))),
   )
 }
-export function BoardMode({ data, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores }) {
+export function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores }) {
   // The order of the previous paint, so a row whose status just changed can be kept in it.
   const orderRef = useRef(new Map())
+  const boardRef = useVisibleTasks({ remote, sessionId, data, setData, view, filter, hideChores })
   // A FILTER MATCHES EVERY LINKED REQUIREMENT, not just `reqId`: a batch task carries
   // `reqIds` and used to disappear from a board filtered by one of them.
   const scoped = data.index.tasks.filter((task) => filter === null || requirementIdsOf(task, data.entities.get(task.id)?.frontmatter).includes(filter))
-  if (data.index.tasks.length === 0) return h(Empty, { title: 'No task on the board' }, h('p', null, 'The task board is a projection of state/task/. Tasks are created in the Tasks panel or by the orchestrator.'))
+  if (data.index.tasks.length === 0) return h(Empty, { title: 'No tasks yet' }, h('p', null, 'The task board is a projection of state/task/. Tasks are created in the Tasks panel or by the orchestrator.'))
   if (filter !== null && scoped.length === 0) return h('div', null,
     h('p', { className: 'ps-kicker' }, 'Task board'),
     h('p', { className: 'ps-empty' }, `No task is linked to ${filter}. This is a traceability gap, not an empty board: `, h('button', { type: 'button', className: 'ps-gap', onClick: onClearFilter }, 'clear the filter'), ' to see every task.'),
@@ -234,7 +233,7 @@ export function BoardMode({ data, filter, onOpenTask, onClearFilter, view, sort,
   const rows = pinOrder(sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById, data.runs ?? {})), sort), statusPinned, orderRef.current)
   orderRef.current = new Map(rows.map((row, index) => [row.id, index]))
   const kicker = view === 'list' ? 'Task list' : 'Task board'
-  return h('div', null,
+  return h('div', { ref: boardRef },
     h('p', { className: 'ps-kicker' }, filter === null ? kicker : `${kicker} · filtered by ${filter}`),
     h('div', { className: 'ps-subbar' },
       h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Task view' },
@@ -260,7 +259,7 @@ export function BoardMode({ data, filter, onOpenTask, onClearFilter, view, sort,
           'aria-pressed': hideChores === true,
           disabled: choreCount === 0,
           title: choreCount === 0
-            ? 'No chore task in this view'
+            ? 'No chores here'
             : `${choreCount} chore task${choreCount === 1 ? '' : 's'} in this view; ${hideChores === true ? 'hidden' : 'shown'}. Hiding is a view setting: no file is written.`,
           onClick: () => onHideChores(hideChores !== true),
         }, `Hide chores (${choreCount})`),
@@ -273,13 +272,13 @@ export function BoardMode({ data, filter, onOpenTask, onClearFilter, view, sort,
           : h('div', { className: 'ps-tablewrap' }, h(TaskListTable, { rows, onOpenTask, onChangeStatus, statusBusy })))
       : (allHidden
           ? h('p', { className: 'ps-empty' }, `Every task in this view is a chore (${choreCount}) and chore tasks are hidden. `, h('button', { type: 'button', className: 'ps-gap', onClick: () => onHideChores(false) }, 'Show chores'), ' to see them.')
-          : h('div', { className: 'ps-board', role: 'list' }, TASK_COLUMNS.map((column) => {
+          : h('div', { className: 'ps-board' }, TASK_COLUMNS.map((column) => {
           const items = visible.filter((task) => column.statuses.includes(task.status))
           return h('div', { className: 'ps-col', key: column.id, role: 'group', 'aria-label': `${column.label} tasks`, 'data-status': column.statuses[0] },
-            h('h3', null, column.label, h('span', { className: 'n' }, String(items.length))),
+            h('h2', null, column.label, h('span', { className: 'n' }, String(items.length))),
             items.length === 0
               ? h('div', { className: 'ps-empty', style: { padding: '6px 2px', fontSize: 11 } }, '—')
-              : items.map((task) => h('div', { key: task.id, role: 'listitem' }, h(TaskCard, { task, data, onOpen: onOpenTask, sessionsById, onChangeStatus, busy: statusBusy === task.id }))),
+              : items.map((task) => h(TaskCard, { task, data, onOpen: onOpenTask, sessionsById, key: task.id, onChangeStatus, busy: statusBusy === task.id })),
           )
         }))),
   )

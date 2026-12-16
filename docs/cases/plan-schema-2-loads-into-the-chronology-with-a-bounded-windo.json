@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-schema-2-loads-into-the-chronology-with-a-bounded-windo",
+  "title": "Plan schema 2 loads into the chronology with a bounded window",
+  "requirement": "The panel accepts plan schemaVersion 2 and draws the chronology: ordered items grouped by batch, cards 236×72 with planned items dashed, a requirements column linked many-to-many, a focus side panel with linked checks and tasks, Earlier/Later collapse rows, and a list on narrow screens.",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "agent",
+  "automated": false,
+  "reason": "The authoritative check is the repo test plus a Playwright proof on a temporary harness; the repo test prints the budget line but does not write the case driver CASE_SUMMARY file, so this is recorded as a documented observation for the tester to automate.",
+  "human": {
+    "what": "Plan chronology screen for plan schemaVersion 2",
+    "why": "PLAN.md P2 / ARCH-PLANVIEW-1: items in order, requirements many-to-many, linked checks and tasks as lists",
+    "status": "implemented and measured; tester must rerun",
+    "fromYou": "Nothing yet"
+  },
+  "steps": [
+    "Run node --test plugins/project-state-panel/test/plan-window.test.mjs: validatePlan accepts v1 and v2, refuses v3 with the old message; the 2000-item window is ≤8 items/≤12 requirements/≤80 edges and prints the measured milliseconds.",
+    "Open the State panel on a temporary home/port with a v2 plan.json fixture (12 items, anchor PLAN-0006, 4 linked requirements, one shared by all items).",
+    "Measure at 1440×900 and 390×844 in dark and light: cards 236×72, planned dashed 5/4, 8 item rows, 4 requirement nodes, 16 edges, batch headers with counts, Earlier/Later rows.",
+    "Select a requirement: linked checks and tasks lists with status and Show in timeline listing linking items outside the window; select an item with Enter: side panel and window move with Later.",
+    "Narrow 390: the same order as a list with no chronology SVG graph and no page overflow; axe scans have 0 violations."
+  ],
+  "expected": "validatePlan accepts 1 and 2 and refuses unknown versions with \"unsupported plan schemaVersion 3; this panel reads version 1\"; planWindow 2000 items measured 0.5–0.8 ms with 8 items, 8 requirements, 16 edges; browser: 236×72 cards, 8 visible item cards, 4 requirement nodes, 16 paths, 0 axe violations in both themes and both widths, v1 graph still drawn (419 nodes).",
+  "tags": [
+    "state-panel",
+    "plan-view",
+    "ux",
+    "chronology"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "450e28346638c0bb67cc3c1240b4ea971bf3e2b4db3a2d6014310255810f919a"
+    }
+  ],
+  "linkedTaskId": "task-mxou4zh5-ki74r4",
+  "reqId": "R-PLANVIEW",
+  "authorRole": "ux",
+  "authorPreset": "ux",
+  "authorSessionId": "da8e272d-31e8-49bc-a94b-0ac166892b0b",
+  "purpose": "implementation",
+  "revision": 1,
+  "createdAt": "2026-12-15T15:16:12.295Z",
+  "updatedAt": "2026-12-15T15:16:12.295Z",
+  "createdBy": "ux",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

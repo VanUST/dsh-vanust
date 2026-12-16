@@ -1,0 +1,1044 @@
+{
+  "schemaVersion": 1,
+  "id": "byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod",
+  "title": "Бюджет области измеряется при закрытии, превышение уходит на экономическое ревью без блокировки",
+  "requirement": "Бюджет области в брифе: ожидаемые файлы и объём работы называются до старта, замеряются при закрытии, превышение уходит на ревью (R-SCOPEBUDGET, половина taskboard).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/scope-budget.test.mjs",
+  "runCommand": "node --test tests/cases/scope-budget.test.mjs",
+  "human": {
+    "what": "Закрытие задачи измеряет бюджет области и печатает файлы и строки; превышение уходит на экономическое ревью, не блокируя закрытие",
+    "why": "Владелец видит фактический объём работы и платит ревью только за превышение",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "ожидаемый объём называют до старта, замеряют при закрытии, превышение — на ревью"
+  },
+  "steps": [
+    "node --test tests/cases/scope-budget.test.mjs поднимает сервис taskboard на временном git-репозитории и закрывает задачи с бюджетом.",
+    "Проверяет: в пределах бюджета — measured true, excess false; превышение строк — закрытие не блокируется, economyReview true и call 'delegate_review(ids, economy:true)'; изменённый файл вне expectedFiles даёт excess и unexpected; без baseCommit — measured false; задача без бюджета — без scopeUsage."
+  ],
+  "expected": "Задача с бюджетом в пределах лимитов закрывается: scopeUsage.measured true, excess false, economyReview нет. Задача с превышением expectedNetLines.max закрывается (не блокируется), ответ несёт economyReview:true и delegate_review(ids, economy:true), scopeUsage.excess true. Изменённый файл вне expectedFiles попадает в unexpected и даёт excess. Без baseCommit measured false и excess false. Задача без бюджета ведёт себя как раньше — scopeUsage нет. Метрики within_ok, excess_ok, unexpected_ok, nobase_ok, old_ok равны 1.",
+  "tags": [
+    "acceptance",
+    "R-SCOPEBUDGET",
+    "S1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+    }
+  ],
+  "linkedTaskId": "task-mxov5u0r-jy7i0i",
+  "criterionId": "AC-1",
+  "reqId": "R-SCOPEBUDGET",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "fd0361345969bcdd18f0ba6f46299110521638753ab5a1ba26743e4fbd994d06",
+  "failsWhen": "Закрытие не измеряет фактические файлы и строки, блокирует закрытие при превышении, не ставит economyReview и delegate_review(ids, economy:true) при превышении или неожиданном файле, сообщает measured при отсутствии baseCommit либо добавляет scopeUsage задаче без бюджета.",
+  "trigger": "Закрытие задачи с expectedFiles/expectedNetLines и baseCommit во временном git-репозитории: в пределах лимитов, с превышением строк, с изменённым файлом вне expectedFiles, без baseCommit и без бюджета.",
+  "oracle": "Текст требования R-SCOPEBUDGET и его критерии в docs/analysis/harness-workflow.json: закрытие измеряет фактический объём и печатает файлы и строки; превышение не блокирует закрытие, а направляет на пакетное ревью; без объёма поведение прежнее.",
+  "realism": "Текущее дерево кита: сервис taskboard (plugins/taskboard/taskboard.mjs, budget.mjs) закрывает задачи; прогон на прошлой версии (git clone 1418c5b) красный — scopeUsage отсутствует.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T16:05:00.000Z",
+  "checks": [
+    {
+      "name": "в пределах бюджета: measured и не excess",
+      "metric": "within_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "превышение: закрытие ок, economyReview и вызов",
+      "metric": "excess_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "файл вне expectedFiles даёт excess",
+      "metric": "unexpected_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "без baseCommit: measured false",
+      "metric": "nobase_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "без бюджета: поведение прежнее",
+      "metric": "old_ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-15T15:56:23.516Z",
+  "updatedAt": "2026-12-16T09:43:01.852Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T15:56:53.259Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T15:56:56.717Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T15:57:01.594Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: git clone /tmp/red-batch2 @1418c5b, exit 1, scopeUsage отсутствует (TypeError reading 'measured'); зелёный на текущем дереве: exit 0, все пять сценариев."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T15:57:04.167Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:00:20.143Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/taskboard"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:01:24.590Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:01:24.590Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Бюджет области измеряется при закрытии, превышение уходит на экономическое ревью без блокировки",
+        "requirement": "Бюджет области в брифе: ожидаемые файлы и объём работы называются до старта, замеряются при закрытии, превышение уходит на ревью (R-SCOPEBUDGET, половина taskboard).",
+        "expected": "Задача с бюджетом в пределах лимитов закрывается: scopeUsage.measured true, excess false, economyReview нет. Задача с превышением expectedNetLines.max закрывается (не блокируется), ответ несёт economyReview:true и delegate_review(ids, economy:true), scopeUsage.excess true. Изменённый файл вне expectedFiles попадает в unexpected и даёт excess. Без baseCommit measured false и excess false. Задача без бюджета ведёт себя как раньше — scopeUsage нет. Метрики within_ok, excess_ok, unexpected_ok, nobase_ok, old_ok равны 1.",
+        "steps": [
+          "node --test tests/cases/scope-budget.test.mjs поднимает сервис taskboard на временном git-репозитории и закрывает задачи с бюджетом.",
+          "Проверяет: в пределах бюджета — measured true, excess false; превышение строк — закрытие не блокируется, economyReview true и call 'delegate_review(ids, economy:true)'; изменённый файл вне expectedFiles даёт excess и unexpected; без baseCommit — measured false; задача без бюджета — без scopeUsage."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/scope-budget.test.mjs",
+        "runCommand": "node --test tests/cases/scope-budget.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "в пределах бюджета: measured и не excess",
+            "metric": "within_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "превышение: закрытие ок, economyReview и вызов",
+            "metric": "excess_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "файл вне expectedFiles даёт excess",
+            "metric": "unexpected_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "без baseCommit: measured false",
+            "metric": "nobase_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "без бюджета: поведение прежнее",
+            "metric": "old_ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxovun6h-pocmwv"
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:27:14.015Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:29:13.242Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:35:12.395Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:39:18.560Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:43:01.852Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/scope-budget.test.mjs",
+      "output": "green run mxpxv1ta-ya4df-1 exit 0; within_ok=1, excess_ok=1, unexpected_ok=1, nobase_ok=1, old_ok=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:43:01.841Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxovwrl0-acz9v-1",
+      "at": "2026-12-15T15:56:53.247Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovun6h-pocmwv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 913,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "e6e5499c7ff6ae0b2cf0ea3ad0d969e47ed7d14c9ce22f69933c05df1ec72bfd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "825e83cf8f49b3095218322c45fdc9863f5b90d3a00f5838b73b029cf253fc26"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovwrl0-acz9v-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovwrl0-acz9v-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovwrl0-acz9v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "within_ok": 1,
+        "excess_ok": 1,
+        "unexpected_ok": 1,
+        "nobase_ok": 1,
+        "old_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxovwund-0dkbv-1",
+      "at": "2026-12-15T15:56:56.711Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovun6h-pocmwv"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 402,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "e6e5499c7ff6ae0b2cf0ea3ad0d969e47ed7d14c9ce22f69933c05df1ec72bfd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b34883cff1b9271c8488a79f4f9d1a75862deca47c3fb58fac4fe7e3ce2696c1"
+        }
+      ],
+      "cwd": "/tmp/red-batch2",
+      "cwdRelative": "../../../tmp/red-batch2",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovwund-0dkbv-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovwund-0dkbv-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovwund-0dkbv-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"within_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"excess_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"unexpected_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"nobase_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"old_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxovx05v-wx5ol-1",
+      "at": "2026-12-15T15:57:04.158Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovun6h-pocmwv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 685,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "e6e5499c7ff6ae0b2cf0ea3ad0d969e47ed7d14c9ce22f69933c05df1ec72bfd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "825e83cf8f49b3095218322c45fdc9863f5b90d3a00f5838b73b029cf253fc26"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovx05v-wx5ol-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovx05v-wx5ol-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxovx05v-wx5ol-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "within_ok": 1,
+        "excess_ok": 1,
+        "unexpected_ok": 1,
+        "nobase_ok": 1,
+        "old_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwibdi-0mc6v-1",
+      "at": "2026-12-16T09:01:24.582Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovun6h-pocmwv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 639,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "e6e5499c7ff6ae0b2cf0ea3ad0d969e47ed7d14c9ce22f69933c05df1ec72bfd",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "b4e8bfa9b63854904795f56c40672549f59e9895c831b5f8dc9e5b4c31f3cf29"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpwibdi-0mc6v-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpwibdi-0mc6v-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpwibdi-0mc6v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "within_ok": 1,
+        "excess_ok": 1,
+        "unexpected_ok": 1,
+        "nobase_ok": 1,
+        "old_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfiw5-u84ye-1",
+      "at": "2026-12-16T09:27:14.005Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxov5u0r-jy7i0i"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 687,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "fd0361345969bcdd18f0ba6f46299110521638753ab5a1ba26743e4fbd994d06",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxfiw5-u84ye-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxfiw5-u84ye-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxfiw5-u84ye-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "within_ok": 1,
+        "excess_ok": 1,
+        "unexpected_ok": 1,
+        "nobase_ok": 1,
+        "old_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxi2xj-5sjl5-1",
+      "at": "2026-12-16T09:29:13.232Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxov5u0r-jy7i0i"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 637,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "fd0361345969bcdd18f0ba6f46299110521638753ab5a1ba26743e4fbd994d06",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxi2xj-5sjl5-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxi2xj-5sjl5-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxi2xj-5sjl5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "within_ok": 1,
+        "excess_ok": 1,
+        "unexpected_ok": 1,
+        "nobase_ok": 1,
+        "old_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxps8n-xxmbv-1",
+      "at": "2026-12-16T09:35:12.379Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxov5u0r-jy7i0i"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 381,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "fd0361345969bcdd18f0ba6f46299110521638753ab5a1ba26743e4fbd994d06",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "ccccb7df7155ed4e459c17f108fd3c4bfa310a405f241a540eeb1007a8f7cbe6"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxps8n-xxmbv-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxps8n-xxmbv-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxps8n-xxmbv-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"within_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"excess_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"unexpected_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"nobase_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"old_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxv1ta-ya4df-1",
+      "at": "2026-12-16T09:39:18.550Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxov5u0r-jy7i0i"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 792,
+      "commandSha256": "9e2883d092dd070b975102a17325b3b4f2891c5faea4d4cf3815ef8271e37fc1",
+      "testHash": "fd0361345969bcdd18f0ba6f46299110521638753ab5a1ba26743e4fbd994d06",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2afa043d41c168262d73f678a81a7b8ae68f266b7e819fd9b8d181eaa2b51be6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxv1ta-ya4df-1/stdout.log",
+      "stderr": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxv1ta-ya4df-1/stderr.log",
+      "summary": "docs/cases/runs/byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod/mxpxv1ta-ya4df-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "within_ok": 1,
+        "excess_ok": 1,
+        "unexpected_ok": 1,
+        "nobase_ok": 1,
+        "old_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "в пределах бюджета: measured и не excess",
+          "metric": "within_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "превышение: закрытие ок, economyReview и вызов",
+          "metric": "excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "файл вне expectedFiles даёт excess",
+          "metric": "unexpected_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без baseCommit: measured false",
+          "metric": "nobase_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "без бюджета: поведение прежнее",
+          "metric": "old_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:18.560Z",
+    "command": "node --test tests/cases/scope-budget.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxv1ta-ya4df-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxov5u0r-jy7i0i"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-SCOPEBUDGET",
+      "taskId": "task-mxovun6h-pocmwv",
+      "caseId": "byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod",
+      "runId": "mxovwrl0-acz9v-1",
+      "passed": true,
+      "checked": "Закрытие задачи измеряет бюджет области: в пределах лимитов — scopeUsage.measured true, excess false; превышение строк и файл вне expectedFiles не блокируют закрытие, ответ несёт economyReview:true и delegate_review(ids, economy:true); без baseCommit measured false; задача без бюджета без scopeUsage.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T15:57:01.594Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-SCOPEBUDGET",
+      "taskId": "task-mxov5u0r-jy7i0i",
+      "caseId": "byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod",
+      "runId": "mxpxv1ta-ya4df-1",
+      "passed": true,
+      "checked": "Fresh green run of case byudzhet-oblasti-izmeryaetsya-pri-zakrytii-prevyshenie-ukhod: closing a task measures the area budget and prints files and lines, excess routes to economy review without blocking close.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:43:01.841Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:12.395Z",
+    "runId": "mxpxps8n-xxmbv-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/scope-budget.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "3153968840ff2631dfc58e7aee5658fc581ea17719e0bb0fe069744e67a272f7",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxov5u0r-jy7i0i"
+    }
+  }
+}

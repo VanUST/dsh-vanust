@@ -182,8 +182,7 @@ function fitAppState(elements, width, height) {
   };
 }
 
-// client/page-view.jsx
-var import_jsx_runtime = require("react/jsx-runtime");
+// client/page-view-helpers.js
 var SAVE_DEBOUNCE_MS = 500;
 var LOAD_SETTLE_MS = 1500;
 var LOOK = { surface: "#ffffff" };
@@ -195,6 +194,9 @@ function repairIsReady(repair) {
   if (repair === null || typeof repair !== "object" || typeof repair.op !== "string") return false;
   return !Object.values(repair).some((value) => typeof value === "string" && value.includes("<"));
 }
+
+// client/page-view.jsx
+var import_jsx_runtime = require("react/jsx-runtime");
 function PageEditor({ host }) {
   const [pages, setPages] = import_react.default.useState([]);
   const [slug, setSlug] = import_react.default.useState(null);

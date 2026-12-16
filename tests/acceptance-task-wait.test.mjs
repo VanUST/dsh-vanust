@@ -73,14 +73,14 @@ const neighbour = service.create(workspace, { human: HUMAN, title: 'Neighbour ta
 service.linkChild(workspace, { id: neighbour.id, sessionId: 'child-neighbour', label: 'BACKEND', role: 'BACKEND', chatId: CHAT })
 
 const wakeStartedAt = Date.now()
-setTimeout(() => { service.childEnded('child-neighbour', { stopReason: 'completed' }) }, 400)
+setTimeout(() => { service.childEnded('child-neighbour', { stopReason: 'completed', lastAssistantMessage: [{ type: 'text', text: 'done' }] }) }, 400)
 const woke = await waitTool.execute({ taskId: named.id, timeoutSeconds: 5 }, exec)
 const wakeElapsedMs = Date.now() - wakeStartedAt
 const changed = Array.isArray(woke?.changed) ? woke.changed : []
 const neighbourChange = changed.find((entry) => entry?.taskId === neighbour.id)
 
 // --- the named task finishes with a result; the wait returns it ------------------------------
-service.childEnded('child-named', { stopReason: 'completed' })
+service.childEnded('child-named', { stopReason: 'completed', lastAssistantMessage: [{ type: 'text', text: 'done' }] })
 const reviewRow = service.get(workspace, named.id)
 const summary = 'the change is in and the gate is green'
 const evidence = ['node --test tests/acceptance-task-wait.test.mjs -> exit 0']
@@ -144,4 +144,8 @@ test('a finished named task returns its result', () => {
 test('a timeout returns the current state and does not stop the child', () => {
   assert.equal(metrics.timeout_returns_state, 1, `the timeout did not return the running state with its note: ${JSON.stringify(timedOut)}`)
   assert.equal(metrics.timeout_keeps_child_active, 1, `the child or task was stopped by the timeout: ${JSON.stringify(slowAfter?.children)} status=${slowAfter?.status}`)
+})
+
+test('negative control: CASE_NEGATIVE_CONTROL breaks the driver on its own check', () => {
+  if (process.env.CASE_NEGATIVE_CONTROL) assert.fail('negative control: the driver was asked to fail')
 })

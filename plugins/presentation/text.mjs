@@ -1,12 +1,16 @@
 /**
- * PURPOSE: The small text layer every renderer shares — HTML escaping, the two
- *          inline markers a spec may use, number formatting and tone naming — so
- *          the deck and the board cannot drift apart on how a string becomes HTML.
- * INPUTS:  strings, numbers and arrays from a spec.
- * OUTPUTS: escaped HTML strings; `tone()` returns a token name that exists in
- *          theme.css, never a raw colour.
- * KEYWORDS: presentation, deck, dashboard, escape, inline-markup, text.
- */
+ * PURPOSE
+ *   The small text layer every renderer shares — HTML escaping, the two *   inline markers a spec may use, number formatting and tone naming — so
+ *   the deck and the board cannot drift apart on how a string becomes HTML.
+ * INPUTS
+ *   strings, numbers and arrays from a spec.
+ * OUTPUTS
+ *   escaped HTML strings; `tone()` returns a token name that exists in
+ *   theme.css, never a raw colour.
+ * KEYWORDS
+ *   presentation, deck, dashboard, escape, inline-markup, text.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 
 /** The five tones a component may reference; anything else becomes the accent. */
 export const TONES = ['accent', 'ink', 'muted', 'info', 'ok', 'danger', 'violet', 'cyan']
@@ -47,7 +51,6 @@ export function inline(value) {
 export function tone(value, fallback = 'accent') {
   return typeof value === 'string' && TONES.includes(value) ? value : fallback
 }
-
 /**
  * Turns a spec value into a finite number, or null. Charts refuse to invent a
  * value, so a missing point is dropped rather than drawn at zero.
@@ -58,7 +61,6 @@ export function num(value) {
   const parsed = typeof value === 'number' ? value : Number(value)
   return Number.isFinite(parsed) ? parsed : null
 }
-
 /**
  * Formats a number for a label: integers keep no decimals, fractions keep at most
  * two, and thousands get a thin space so `1 234 567` stays readable on a slide.
@@ -74,7 +76,6 @@ export function fmt(value, digits = 2) {
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009')
   return fraction === undefined ? grouped : `${grouped},${fraction}`
 }
-
 /**
  * Picks the number a `[data-count]` element should animate to. The player reads
  * the same attribute, so the renderer and the runtime agree on what to count.
@@ -87,7 +88,6 @@ export function countTarget(value) {
   const match = /^(-?\d+(?:\.\d+)?)(.*)$/.exec(text)
   return match === null ? null : Number(match[1])
 }
-
 /**
  * Splits a value into the number to count and its suffix, so `93,8 %` animates
  * the number and keeps the unit beside it.

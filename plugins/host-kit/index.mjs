@@ -1,22 +1,25 @@
 /**
  * PURPOSE
- *   The one host adapter the kit's plugins share: resolve the preset in force, ask whether a
- *   tool name is admitted, resolve the session workspace, and keep an agent's own tool
- *   registrations in line with its current preset. It is a LIBRARY, not a plugin row: it mounts
- *   nothing, registers nothing and owns no service.
- *
- * API (FROZEN - the name, the order and the meaning of these four calls)
+ *   The one host adapter the kit's plugins share: resolve the preset in force, ask whether a *   tool name is admitted, resolve the session workspace, keep an agent's own tool *   registrations in line with its current preset, and validate the human layer *   {what, why, status, fromYou} with the shared language rules. It is a LIBRARY, not a plugin
+ *   row: it mounts nothing, registers nothing and owns no service.
+ *   API (FROZEN - the name, the order and the meaning of these four calls)
  *   presetOf(agent, services)                          -> preset id | undefined
  *   installPresetGate(ctx, { tools, allows, onRegister }) -> sync(agent[, presetOverride])
  *   surfaceAllows(agent, name, services)               -> boolean
  *   workingDir(agent)                                  -> absolute directory
- *
- * WHAT "services" IS
+ *   humanFieldProblem(human, cwd)                      -> {ok, value, warnings} | {ok:false, code, message}
+ *   WHAT "services" IS
  *   A context-like object with a `get(name)` method - a Cordis ctx, or a small wrapper around
  *   one. The policy owner is `toolFamilies` (presetFor, allows); the projection is
  *   `agentPresets` (presetForSession); `agents` is the live-agent registry the preset-selected
  *   event resolves through. Every lookup is guarded: a composition that does not mount a service
  *   takes the next fallback, never an exception.
+ * INPUTS
+ *   Agent/plugin context, preset config, tool name, workspace path and the human layer {what, why, status, fromYou}.
+ * OUTPUTS
+ *   Effective preset, tool-admission answer, workspace path, preset-gated registrations and human-layer validation.
+ * KEYWORDS
+ *   host adapter, preset, tool surface, working directory, preset gate, pure function
  *
  * THE SINGLE FALLBACK
  *   presetOf: toolFamilies.presetFor -> agentPresets.presetForSession -> session header ->
@@ -30,12 +33,47 @@
  *   id, some fell back to an empty string. The table in README.md names every old variant, which
  *   one wins and why the others differed. One adapter makes the difference visible instead of
  *   shipping it nine times.
- *
- * KEYWORDS
- *   host adapter, preset, tool surface, working directory, preset gate, pure function
+ * ACCEPTS: R-HOST
+ * PROOF: node scripts/tool-surface-proof.mjs
  */
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+
+export const LANGUAGE_RULES = JSON.parse(readFileSync(new URL('./language-rules.json', import.meta.url), 'utf8'))
+export const HUMAN_PARTS = ['what', 'why', 'status', 'fromYou']
+export const HUMAN_PLACEHOLDER = /^(?:todo|tbd|n\/a|na|—|-|\.{2,})$/i
+export const humanEscape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+export function humanExplained(text, name) {
+  return new RegExp(humanEscape(name) + '\\s*(?:\\(|—|:|\\s-\\s)', 'i').test(text)
+}
+export function humanFieldProblem(human, cwd) {
+  if (human === undefined || human === null) return { ok: false, code: 'human_required', message: 'human {what, why, status, fromYou} is required for a new or changed record' }
+  if (typeof human !== 'object' || Array.isArray(human)) return { ok: false, code: 'human_invalid', message: 'human must be an object with what, why, status, fromYou' }
+  const value = {}
+  for (const part of HUMAN_PARTS) {
+    const text = typeof human[part] === 'string' ? human[part].trim() : ''
+    if (text === '' || HUMAN_PLACEHOLDER.test(text)) return { ok: false, code: 'human_placeholder', message: 'human.' + part + ' is empty or a placeholder (TODO, —, n/a)' }
+    value[part] = text
+  }
+  const all = HUMAN_PARTS.map((part) => value[part]).join(' ')
+  if (all.length > 500) return { ok: false, code: 'human_too_long', message: 'human is ' + all.length + ' characters; the limit is 500' }
+  for (const rule of LANGUAGE_RULES.rules.forbiddenSubstitutes) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.term) + '(?=\\W|$)', 'i').test(all)) return { ok: false, code: 'human_jargon', message: 'human uses "' + rule.term + '"; say "' + rule.say + '"' }
+  }
+  for (const rule of LANGUAGE_RULES.rules.internalNames) {
+    if (new RegExp('(^|\\W)' + humanEscape(rule.name) + '(?=\\W|$)', 'i').test(all) && !humanExplained(all, rule.name)) return { ok: false, code: 'human_name_unexplained', message: 'internal name "' + rule.name + '" needs its human explanation: ' + rule.fact }
+  }
+  for (const id of LANGUAGE_RULES.rules.identifiersRequiringGlossaryRow) {
+    if (all.includes(id) && !humanExplained(all, id)) return { ok: false, code: 'human_identifier_unglossed', message: 'identifier "' + id + '" needs a human explanation or a glossary row' }
+  }
+  const warnings = []
+  for (const match of all.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = match[1]
+    if (/^(?:https?:|mailto:|#)/i.test(target)) continue
+    if (!existsSync(join(cwd, target))) warnings.push({ code: 'human_link_broken', target })
+  }
+  return { ok: true, value, warnings }
+}
 
 /** One guarded service lookup: a missing service, a throwing getter and an empty id all fall through. */
 function readService(services, name) {
@@ -99,7 +137,6 @@ export function workingDir(agent) {
   const cwd = agent?.session?.header?.cwd
   return typeof cwd === 'string' && cwd.length > 0 ? cwd : process.cwd()
 }
-
 /**
  * Keep one agent's tools in line with its CURRENT preset.
  *

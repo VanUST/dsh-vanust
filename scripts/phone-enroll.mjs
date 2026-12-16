@@ -1,5 +1,12 @@
 /**
- * phone-enroll.mjs -- one-time browser enrollment for the phone without the launch token.
+ * PURPOSE
+ *   One-time browser enrollment for the phone without the launch token, minting the signed session cookie.
+ * INPUTS
+ *   The persisted signing secret and a temporary Tailscale HTTPS server; optional port arguments.
+ * OUTPUTS
+ *   A browser cookie enrolled on the phone; exit 1 when the secret or server is unavailable.
+ * KEYWORDS
+ *   phone enrollment, cookie, signing secret, tailscale, authentication
  *
  * WHY
  *   The panel token changes with every process; the durable credential is the signed
@@ -40,13 +47,11 @@ function authorityFromTailscale() {
     return undefined
   }
 }
-
 const authority = arg("--authority", authorityFromTailscale())
 if (!authority) {
   process.stderr.write("phone-enroll: no tailnet authority; pass --authority\n")
   process.exit(2)
 }
-
 const credentialsPath = join(home, ".credentials.yaml")
 if (!existsSync(credentialsPath)) {
   process.stderr.write("phone-enroll: no credentials at " + credentialsPath + "\n")
@@ -69,7 +74,6 @@ if (secret.length !== 32) {
   process.stderr.write("phone-enroll: the browser-session secret is not 32 bytes\n")
   process.exit(2)
 }
-
 const b64url = (buffer) => buffer.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
 const now = Date.now()
 const expiresAt = now + Math.max(1, days) * 24 * 60 * 60 * 1000
@@ -78,7 +82,6 @@ const body = b64url(Buffer.from(JSON.stringify(payload), "utf8"))
 const value = "v1." + body + "." + b64url(createHmac("sha256", secret).update(body).digest())
 const name = "dsh-auth-" + b64url(createHash("sha256").update(authority).digest())
 const cookie = name + "=" + value + "; Max-Age=" + Math.round((expiresAt - now) / 1000) + "; Path=/; Expires=" + new Date(expiresAt).toUTCString() + "; HttpOnly; SameSite=Strict; Secure"
-
 const server = createServer((_req, res) => {
   res.writeHead(302, {
     "cache-control": "no-store",
@@ -88,14 +91,12 @@ const server = createServer((_req, res) => {
   res.end()
   cleanup(0)
 })
-
 let serveAdded = false
 function cleanup(code) {
   try { server.close() } catch {}
   if (serveAdded) spawnSync(tailscale, ["serve", "--https=8443", "off"], { encoding: "utf8" })
   process.exit(code)
 }
-
 server.listen(0, "127.0.0.1", () => {
   const port = server.address().port
   const added = spawnSync(tailscale, ["serve", "--bg", "--https=8443", "http://127.0.0.1:" + port], { encoding: "utf8" })
@@ -112,7 +113,6 @@ server.listen(0, "127.0.0.1", () => {
     cleanup(1)
   }, 10 * 60 * 1000).unref()
 })
-
 if (has("--help")) {
   process.stdout.write("node scripts/phone-enroll.mjs [--authority host] [--days 29] [--home path]\n")
   process.exit(0)

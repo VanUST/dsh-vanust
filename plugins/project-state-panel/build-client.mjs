@@ -1,28 +1,24 @@
 #!/usr/bin/env node
 /**
- * Build @cc/dsh-project-state-panel's client half.
- *
- *   node build-client.mjs
- *
- * Output — client.js (committed, shipped by package.json "files"):
- *   a client-module bundle loaded as
+ * PURPOSE
+ *   Build @cc/dsh-project-state-panel's client half into client.js: one CJS bundle wrapped in
  *   window.__ModuleLoader__.load({ id: '@cc/dsh-project-state-panel', factory(require) { ... } })
- *
- * The wrapper is the load-bearing part, exactly as in plugins/designmap/build-client.mjs:
- * esbuild emits a CJS body whose require("react") and require("@cc/dsh-designmap") must resolve
- * against the DSH module table at materialization, so the body lives inside the factory the
- * loader hands its own require to. There is no second toolchain and no second wrapper to drift.
- *
- * THE BUNDLER IS THE KIT'S OWN COPY. The kit installs esbuild under plugins/designmap (that
- * plugin is the one that needs it at build time); this script resolves that copy instead of
- * adding a dependency. A caller points DSH_PANEL_ESBUILD at another package.json that resolves
- * esbuild, which is how scripts/check-portability.mjs rebuilds the bundle in a temp copy.
+ *   so require("react") and require("@cc/dsh-designmap") resolve against the DSH module table.
+ * INPUTS
+ *   node build-client.mjs; entry src/entry.mjs. DSH_PANEL_ESBUILD points at a package.json that
+ *   resolves esbuild, otherwise the kit copy under plugins/designmap is used.
+ * OUTPUTS
+ *   client.js (committed, shipped by package.json "files"): the wrapper above with a single-quoted
+ *   CJS body; esbuild load failure throws.
+ * KEYWORDS
+ *   project state panel, client bundle, esbuild, module loader, build
+ * ACCEPTS: NONE
+ * PROOF: none
  */
 import { writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG = '@cc/dsh-project-state-panel'
 
@@ -117,12 +113,13 @@ function singleQuoted(source) {
   }
   return out
 }
-
 async function buildClient() {
   const result = await build({
+    absWorkingDir: HERE,
     entryPoints: [join(HERE, 'src', 'entry.mjs')],
     bundle: true,
     format: 'cjs',
+    charset: 'utf8',
     platform: 'browser',
     target: ['chrome120'],
     external: ['react', '@cc/dsh-designmap'],

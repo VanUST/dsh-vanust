@@ -41,11 +41,9 @@
  *   primary's provider has no credential record; `primaryRouteFor(preset)` stays as the rule as
  *   written. The event records the route in the session log like any other selection the human
  *   makes.
- *
  * KEYWORDS
  *   role model, default route, quota, fallback, agent.model.select, agent/request-error,
  *   gpt-6.2-astra, deepseek-flash
- *
  * BEHAVIOUR ON EDGE CASES
  *   - A session that already sent a request keeps its route: a resumed architect chat must not
  *     jump back to the expensive model because the server restarted.
@@ -85,6 +83,8 @@
  *     is used only for a rule whose primary is a record-authenticated provider that declares a
  *     fallback. No credentials service or no answer means "unknown", and the rule keeps its
  *     primary rather than falling back on a guess.
+ * ACCEPTS: R-MODEL
+ * PROOF: node scripts/role-route-proof.mjs
  */
 
 /** Provider-neutral codes dsh-llm assigns when an account or route has no quota left. */

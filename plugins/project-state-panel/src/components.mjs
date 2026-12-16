@@ -1,6 +1,6 @@
 /* Small shared components used by more than one screen. */
 import { KIND_LABEL, TYPE_COLOR, h } from './core.mjs'
-import { statusTone } from './store.mjs'
+import { statusTone } from './store/requirement-rows.mjs'
 
 /* ---------- small shared components ---------- */
 

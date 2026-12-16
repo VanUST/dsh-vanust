@@ -1,11 +1,13 @@
-/**
- * ROLE TOOLS ARE DERIVED FROM THE ROLE'S WORK (REQ-011 / E1).
- *
- * One work description per role, one set of tools per kind of work: the roster does not carry a
- * hand-written tool list per role. A tool that needs an access key (or the config key the mount
- * schema requires) is mounted only when that key is present; otherwise it is omitted and named
- * with its reason, so the roster shows the absence instead of the tool silently vanishing.
- */
+/** PURPOSE
+ *   Derive each role's tools from its work description, not a hand-written per-role tool list.
+ * INPUTS
+ *   ROLE_WORK, WORK_TOOLS, ROLE_OMIT and the tools available at mount time.
+ * OUTPUTS
+ *   Resolved role tool lists via deriveRoleTools and validation from checkPresetTools and validateRoleTools.
+ * KEYWORDS
+ *   role tools, derivation, preset tools, roster, validation
+ * ACCEPTS: R-HOST
+ * PROOF: node scripts/orchestrator-policy-proof.mjs */
 export const WORK_TOOLS = Object.freeze({
   read: ['read', 'grep', 'glob', 'outline'],
   write: ['bash', 'edit', 'write'],
@@ -87,7 +89,6 @@ export function checkPresetTools(families) {
   }
   return findings
 }
-
 export function validateRoleTools(roster, keys = {}) {
   const findings = []
   const roles = Array.isArray(roster) ? roster : (roster !== null && typeof roster === 'object' ? Object.keys(roster) : [])
@@ -98,4 +99,3 @@ export function validateRoleTools(roster, keys = {}) {
   }
   return findings
 }
-

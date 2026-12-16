@@ -14,10 +14,10 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createService } from '../store.mjs'
-
+import { requirementVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 const hash = (text) => createHash('sha256').update(text).digest('hex')
-const service = () => createService({}, { warn() {}, info() {} })
+const service = () => createService({ verdict: (cwd, query) => requirementVerdictOf(cwd, query) }, { warn() {}, info() {} })
 
 async function workspace(caseRecord) {
   const cwd = await mkdtemp(join(tmpdir(), 'covered-'))
@@ -46,7 +46,7 @@ async function workspace(caseRecord) {
   assert.equal(made.ok, true, JSON.stringify(made))
   await writeFile(join(cwd, 'docs', 'cases', 'CASE-1.json'), JSON.stringify({
     id: 'CASE-1', status: 'verified', automated: true, testPath: 'test.mjs', testHash: hash(testCode),
-    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', coveredCriterionIds: caseRecord.covered, linkedTaskId: caseRecord.linkedTaskId ?? null,
+    surfaceFiles: [{ path: 'src/a.js', sha256: hash(code) }], criterionId: 'AC-1', coveredCriterionIds: caseRecord.covered, linkedTaskId: caseRecord.linkedTaskId ?? null, verdicts: [{ analysisRecord: 'covered', requirementId: 'FR2', taskId: 'TASK-2', caseId: 'CASE-1', runId: 'RUN-1', passed: true, role: 'tester', sessionId: 'session-tester' }],
     redFirst: { control: 'x' }, runs: [{ runId: 'RUN-1', mode: 'green', passed: true, exitCode: 0 }],
   }) + '\n')
   await writeFile(join(cwd, 'docs', 'cases', 'runs', 'CASE-1', 'RUN-1', 'run.json'), JSON.stringify({

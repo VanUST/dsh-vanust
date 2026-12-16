@@ -50,7 +50,7 @@ MINUTES  ?= 90
 CORPUS   ?= .cache/session-analysis/corpus.json
 ANALYSIS ?= .cache/session-analysis/analysis.json
 
-.PHONY: help usage usage-check usage-gate session-corpus session-analysis token-reasons-check notify-selftest session-doctor session-identity harness-guard harness-guard-apply verify test cases pull
+.PHONY: help usage usage-check usage-gate session-corpus session-analysis batching-baseline-check token-reasons-check notify-selftest session-doctor session-identity harness-guard harness-guard-apply verify test cases pull
 
 help:
 	@echo "make usage                    - newest usage export in ~/Downloads, write and open the report"
@@ -61,6 +61,7 @@ help:
 	@echo "  EXPORT=<path.zip>, MAX_PEAK_SHARE=<0..1>, MAX_LEGACY_PREMIUM=<usd>"
 	@echo "make session-corpus           - one pass over every session log -> $(CORPUS) (~2 min)"
 	@echo "make session-analysis         - the corpus, then the behaviour and cost figures cut from it"
+	@echo "make batching-baseline-check  - the batching baseline check: completed-requirement join and context share"
 	@echo "make token-reasons-check      - the fresh-token breakdown check: four causes, their shares, the priced bill"
 	@echo "make session-doctor           - report session logs the OS refuses to read (the UI shows no history)"
 	@echo "make session-identity         - report stored messages with no identity (they refuse the whole session)"
@@ -159,7 +160,10 @@ verify:
 	node scripts/check-portability.mjs
 	node scripts/check-boundaries.mjs --check
 	node scripts/check-documentation.mjs
+	node scripts/check-file-size.mjs
+	node scripts/check-inline-docs.mjs
 	node scripts/check-prompt-budget.mjs
+	node scripts/emit-shared-doc-block.mjs --check
 	node scripts/check-glossary.mjs
 	node scripts/check-role-table.mjs
 	node scripts/check-prompt-playbooks.mjs
@@ -170,6 +174,7 @@ verify:
 	node scripts/context-budget.mjs
 	node scripts/harness-identity-guard.mjs --check
 	node scripts/check-drift.mjs
+	node scripts/check-chain.mjs
 
 # The other half of the gate. The checks above READ the tree - paths, packaging, documentation,
 # schema bytes, session headers - and none of them executes it. This target runs the files that
@@ -180,7 +185,6 @@ verify:
 # runs a subset. It is a separate target on purpose: `verify` stays the cheap reader that needs no
 # session store and no browser.
 test:
-	@$(NODE) scripts/check-drift.mjs
 	@$(NODE) scripts/test-all.mjs $(if $(strip $(ONLY)),--only "$(strip $(ONLY))",)
 
 # The case library's own entry point. `make verify` is the packaging/doc gate; this target RUNS
@@ -210,9 +214,10 @@ session-corpus:
 	@$(NODE) scripts/session/extract-corpus.mjs --out "$(CORPUS)"
 
 # The behavioural and cost statistics cut from that corpus: how asks are framed, where steps go,
-# which tool calls fail, where the cache-miss money is.
+# which tool calls fail, where the cache-miss money is, and the PLAN 1.4 batching baseline joined
+# with the Analysis Record and the board ledger.
 session-analysis: session-corpus
-	@$(NODE) scripts/session/analyse-corpus.mjs --corpus "$(CORPUS)" --json "$(ANALYSIS)"
+	@$(NODE) scripts/session/analyse-corpus.mjs --corpus "$(CORPUS)" --json "$(ANALYSIS)" --analysis docs/analysis/harness-workflow.json --events state/events.jsonl
 	@echo "analysis: $(ANALYSIS)"
 
 # The fresh-token breakdown's own check. It builds a small corpus whose four causes, peak-hour
@@ -222,3 +227,6 @@ session-analysis: session-corpus
 # the stored command of the acceptance case for this breakdown.
 token-reasons-check:
 	@$(NODE) scripts/session/check-token-reasons.mjs
+
+batching-baseline-check:
+	@$(NODE) scripts/session/check-batching-baseline.mjs

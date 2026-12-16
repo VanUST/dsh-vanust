@@ -4,9 +4,9 @@ Behavior: the runtime, not the arrival of subagent/end, decides whether a linked
   A task whose child the runtime no longer holds closes through the ordinary acceptance path:
   status done, result recorded, the child row marked settled, the role row freed, and the
   disappearance named in the result and the timeline - no force flag and no lost acceptance.
-  The first read of a board in a process settles active rows whose linked children have
-  disappeared (status review with a reconciled timeline entry), while an active row whose child
-  the runtime still runs is left exactly as it is.
+  The first read of a board in a process leaves an active row active when its linked child
+  disappeared without a returned message, recording that on the child row and timeline, while
+  an active row whose child the runtime still runs is left exactly as it is.
 Fails when: the close asks the runtime to interrupt a child it no longer holds (measured:
   "Cannot read properties of undefined (reading 'id')"), which turns every such close into
   interrupt_failed; or the load path never reconciles; or the load path settles a row whose
@@ -176,14 +176,14 @@ test('a child the runtime holds but will not stop still fails the close', () => 
   assert.equal(stored().tasks.find((entry) => entry.id === 'task-dead').status, 'review')
 })
 
-test('loading the board settles an active task whose child disappeared', () => {
+test('loading the board leaves an active task active when its child disappeared without a message', () => {
   const { dir, service, stored } = harness(activeBoard(), [])
-  const listed = service.list(dir, { chatId: 'chat-1' })
-  assert.equal(listed.length, 1)
+  service.list(dir, { chatId: 'chat-1' })
   const row = stored().tasks.find((entry) => entry.id === 'task-dead')
-  assert.equal(row.status, 'review', `the load-time sweep left the row ${row.status}`)
-  assert.ok(row.timeline.some((entry) => entry.kind === 'reconciled' && entry.text.includes('disappeared')), JSON.stringify(row.timeline))
-  assert.equal(service.get(dir, 'task-dead').status, 'review')
+  assert.equal(row.status, 'active', `the load-time sweep moved the row to ${row.status}`)
+  assert.deepEqual({ status: row.children[0].status, returnedMessage: row.children[0].returnedMessage }, { status: 'sleeping', returnedMessage: false })
+  assert.ok(row.timeline.some((entry) => entry.kind === 'reconciled' && entry.text.includes('stayed active') && entry.text.includes('disappeared')), JSON.stringify(row.timeline))
+  assert.equal(service.get(dir, 'task-dead').status, 'active')
 })
 
 test('a load never settles a row whose child the runtime still runs', () => {

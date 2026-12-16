@@ -5,6 +5,18 @@
  *   tree (paths, packaging, documentation, schema bytes, session headers); nothing ran the 51
  *   plugin test files or the proof scripts, so "the checks pass" never meant "the behaviour
  *   works". This runs both groups, in a fixed order, and stops at the first failure.
+ * INPUTS
+ *   --only <substring>   run only the files whose kit-relative path contains <substring>
+ *   --list               print what would run and run nothing
+ *   --timeout <ms>       per-file budget (default 600000); a timed-out file counts as a failure
+ * OUTPUTS
+ *   One line per file (`ok`/`FAIL` with milliseconds), the file's own output passed through, a
+ *   summary line naming the plugin test files, the acceptance test files and the proof scripts
+ *   separately, exit 0 when every selected file passed and 1 on the first failure. An empty
+ *   selection — no file discovered, or --only matching nothing — is refused with its reason and
+ *   exit 1: a runner that reports success over zero files is the defect this file replaces.
+ * KEYWORDS
+ *   test runner, plugin tests, acceptance tests, proof scripts, make test
  *
  * WHAT IT RUNS
  *   every .test.mjs file in a plugin's test directory, through `node --test`, one file per process
@@ -13,7 +25,6 @@
  *   the seat that did not implement the change, kept in their own group so the summary names them
  *   apart from the plugin tests
  *   every -proof.mjs script in scripts, through `node`, one script per process
- *
  *   Node's own runner takes an explicit path as its final argument and runs exactly that file
  *   (nodejs.org/docs/latest-v24.x/api/test.html, "Running tests from the command line"); the
  *   default discovery across every test directory is deliberately not used, because such a
@@ -27,18 +38,6 @@
  *   exit code and how many steps never ran: continuing after a failure would print a green tail
  *   over a red head. A missing or empty tests/ directory is refused, not skipped: the acceptance
  *   group is part of the gate, and a group that silently disappears stops protecting anything.
- *
- * INPUTS
- *   --only <substring>   run only the files whose kit-relative path contains <substring>
- *   --list               print what would run and run nothing
- *   --timeout <ms>       per-file budget (default 600000); a timed-out file counts as a failure
- *
- * OUTPUTS
- *   One line per file (`ok`/`FAIL` with milliseconds), the file's own output passed through, a
- *   summary line naming the plugin test files, the acceptance test files and the proof scripts
- *   separately, exit 0 when every selected file passed and 1 on the first failure. An empty
- *   selection — no file discovered, or --only matching nothing — is refused with its reason and
- *   exit 1: a runner that reports success over zero files is the defect this file replaces.
  */
 
 import { spawnSync } from 'node:child_process'

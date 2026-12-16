@@ -107,6 +107,6 @@ test('an unavailable, incomplete or rowless projection reads as not measured', (
   ]) {
     const text = cardText(coverage)
     assert.match(text, /Not measured/, JSON.stringify(coverage))
-    assert.doesNotMatch(text, /Состояние прогона/, 'an unmeasured card must not draw an empty run row')
+    assert.doesNotMatch(text, /Run state/, 'an unmeasured card must not draw an empty run row')
   }
 })

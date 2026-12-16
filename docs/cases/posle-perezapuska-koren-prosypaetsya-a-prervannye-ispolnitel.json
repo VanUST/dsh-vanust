@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "id": "posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel",
+  "title": "После перезапуска корень просыпается, а прерванные исполнители получают «продолжить»",
+  "requirement": "После перезапуска харнесса оркестратор получает одно уведомление о незакрытых задачах, чьи исполнители прерваны, называет задачи и владельцев, отправляется один раз на запуск и только при наличии таких задач; прерванные исполнители получают сообщение продолжить, а недоступная сессия оставляет задачу активной и названной в уведомлении. Критерии R-AUTORESUME AC-1..AC-3.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/state-feed/test/auto-resume.test.mjs",
+  "runCommand": "node --test plugins/state-feed/test/auto-resume.test.mjs",
+  "human": {
+    "what": "После перезапуска корень сам получает уведомление о брошенных задачах, а прерванные исполнители — сообщение продолжить",
+    "why": "Владелец не пишет оркестратору вручную после перезапуска, работа продолжается сама",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "после перезапуска работа продолжается без участия владельца"
+  },
+  "steps": [
+    "node --test plugins/state-feed/test/auto-resume.test.mjs в корне репозитория.",
+    "Драйвер монтирует apply state-feed с поддельными агентами и доской: готовность и создание корня запускают один скан; корень получает followup (idle) или steer (busy) с именами задач и владельцев один раз на запуск.",
+    "Задача с работающим исполнителем, пустая доска и закрытая задача уведомления не дают; повторный запуск не шлёт второе уведомление.",
+    "Прерванный исполнитель с доступной сессией получает сообщение «продолжить: <id> — <title>»; исполнитель с недоступной сессией сообщения не получает, его задача остаётся активной и названа в уведомлении корня."
+  ],
+  "expected": "exit 0: 4 из 4 тестов auto-resume проходят — одно уведомление корню на запуск, исполнитель получает «продолжить», недоступная сессия оставляет задачу активной и названной; на неверном продукте без цикла сообщений исполнителям тест падает (exit 1).",
+  "tags": [
+    "acceptance",
+    "R-AUTORESUME"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/state-feed",
+      "sha256": "fb12556aa8d48858b754cc0760b590157b82807c65d586d253021b58831da92b"
+    }
+  ],
+  "linkedTaskId": "task-mxq0v684-khzsqp",
+  "reqId": "R-AUTORESUME",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "acbe3705101951e0bd949caec4a35e0077c6293f31acaf054776c010da887977",
+  "failsWhen": "После перезапуска корень не получает уведомление или получает его дважды, уведомление не называет задачи и владельцев, прерванный исполнитель не получает сообщение продолжить, либо недоступная сессия теряет задачу или не называет её.",
+  "trigger": "node --test plugins/state-feed/test/auto-resume.test.mjs: apply state-feed, готовность и создание корня, доска с незакрытыми задачами и исполнителями, доступная и недоступная сессия исполнителя; на неверном продукте цикл сообщений исполнителям пуст.",
+  "oracle": "Критерии R-AUTORESUME AC-1..AC-3 в docs/analysis/harness-workflow.json; поведение plugins/state-feed/lib/auto-resume.mjs (waitingTasksMessage, continueMessage, executorSessionIds).",
+  "realism": "Реальный state-feed после перезапуска харнесса на доске с задачами и детьми-исполнителями, включая недоступную сессию; сценарий владельца: перезагрузка страницы или сервера.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T11:20:00.000Z",
+  "revision": 7,
+  "createdAt": "2026-12-16T11:16:50.194Z",
+  "updatedAt": "2026-12-16T11:27:03.577Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T11:17:12.892Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T11:17:20.913Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T11:17:28.723Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T11:26:40.553Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T11:26:55.773Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T11:26:55.773Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "После перезапуска корень просыпается, а прерванные исполнители получают «продолжить»",
+        "requirement": "После перезапуска харнесса оркестратор получает одно уведомление о незакрытых задачах, чьи исполнители прерваны, называет задачи и владельцев, отправляется один раз на запуск и только при наличии таких задач; прерванные исполнители получают сообщение продолжить, а недоступная сессия оставляет задачу активной и названной в уведомлении. Критерии R-AUTORESUME AC-1..AC-3.",
+        "expected": "exit 0: 4 из 4 тестов auto-resume проходят — одно уведомление корню на запуск, исполнитель получает «продолжить», недоступная сессия оставляет задачу активной и названной; на неверном продукте без цикла сообщений исполнителям тест падает (exit 1).",
+        "steps": [
+          "node --test plugins/state-feed/test/auto-resume.test.mjs в корне репозитория.",
+          "Драйвер монтирует apply state-feed с поддельными агентами и доской: готовность и создание корня запускают один скан; корень получает followup (idle) или steer (busy) с именами задач и владельцев один раз на запуск.",
+          "Задача с работающим исполнителем, пустая доска и закрытая задача уведомления не дают; повторный запуск не шлёт второе уведомление.",
+          "Прерванный исполнитель с доступной сессией получает сообщение «продолжить: <id> — <title>»; исполнитель с недоступной сессией сообщения не получает, его задача остаётся активной и названа в уведомлении корня."
+        ],
+        "automated": true,
+        "testPath": "plugins/state-feed/test/auto-resume.test.mjs",
+        "runCommand": "node --test plugins/state-feed/test/auto-resume.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq0v684-khzsqp"
+      }
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/state-feed/test/auto-resume.test.mjs",
+      "output": "green run mxq1p4x0-yjppd-1 exit 0; tests 4 pass 4 fail 0",
+      "exitCode": 0,
+      "at": "2026-12-16T11:26:55.771Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq1cys6-c48ui-1",
+      "at": "2026-12-16T11:17:12.889Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxq0v684-khzsqp"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 402,
+      "commandSha256": "f7c3b395761fe9c2eba256393c4336bea859998eef3097b274733a356ac97b7a",
+      "testHash": "acbe3705101951e0bd949caec4a35e0077c6293f31acaf054776c010da887977",
+      "surfaceFiles": [
+        {
+          "path": "plugins/state-feed",
+          "sha256": "e1433e287dfd3b8464e6974f9a5582fc76335f936de07c8a99e596ead0346ab9"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt2",
+      "cwdRelative": "../../../tmp/wrong-debt2",
+      "head": "a7c4ebf5f30e3ca28bb58ee551e3ab52d4228e3d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1cys6-c48ui-1/stdout.log",
+      "stderr": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1cys6-c48ui-1/stderr.log",
+      "summary": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1cys6-c48ui-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1d4yx-rl258-1",
+      "at": "2026-12-16T11:17:20.911Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxq0v684-khzsqp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 425,
+      "commandSha256": "f7c3b395761fe9c2eba256393c4336bea859998eef3097b274733a356ac97b7a",
+      "testHash": "acbe3705101951e0bd949caec4a35e0077c6293f31acaf054776c010da887977",
+      "surfaceFiles": [
+        {
+          "path": "plugins/state-feed",
+          "sha256": "fb12556aa8d48858b754cc0760b590157b82807c65d586d253021b58831da92b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1d4yx-rl258-1/stdout.log",
+      "stderr": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1d4yx-rl258-1/stderr.log",
+      "summary": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1d4yx-rl258-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1p4x0-yjppd-1",
+      "at": "2026-12-16T11:26:40.550Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxq0v684-khzsqp"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 289,
+      "commandSha256": "f7c3b395761fe9c2eba256393c4336bea859998eef3097b274733a356ac97b7a",
+      "testHash": "acbe3705101951e0bd949caec4a35e0077c6293f31acaf054776c010da887977",
+      "surfaceFiles": [
+        {
+          "path": "plugins/state-feed",
+          "sha256": "fb12556aa8d48858b754cc0760b590157b82807c65d586d253021b58831da92b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1p4x0-yjppd-1/stdout.log",
+      "stderr": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1p4x0-yjppd-1/stderr.log",
+      "summary": "docs/cases/runs/posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel/mxq1p4x0-yjppd-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T11:17:12.892Z",
+    "runId": "mxq1cys6-c48ui-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/state-feed/test/auto-resume.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt2",
+    "head": "a7c4ebf5f30e3ca28bb58ee551e3ab52d4228e3d",
+    "dirty": true,
+    "fingerprint": "5954b0a648725bb65ca8d2fd0feb35c64ab4c033ba3b67cb07474708cb9c59b1",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxq0v684-khzsqp"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T11:26:40.553Z",
+    "command": "node --test plugins/state-feed/test/auto-resume.test.mjs",
+    "exitCode": 0,
+    "runId": "mxq1p4x0-yjppd-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxq0v684-khzsqp"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-AUTORESUME",
+      "taskId": "task-mxq0v684-khzsqp",
+      "caseId": "posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel",
+      "runId": "mxq1d4yx-rl258-1",
+      "passed": true,
+      "checked": "One run of plugins/state-feed/test/auto-resume.test.mjs (4/4): after a reload the root gets exactly one notice naming waiting tasks and owners (followup when idle, steer when busy), running child/closed/empty send none, interrupted executors with an available session get the continue message 'продолжить: <id> — <title>', an unavailable session leaves its task active and named in the root notice. Wrong-product red on /tmp/wrong-debt2 where the executor message loop is empty: exit 1 (mxq1cys6-c48ui-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:17:28.721Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-AUTORESUME",
+      "taskId": "task-mxq0v684-khzsqp",
+      "caseId": "posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel",
+      "runId": "mxq1p4x0-yjppd-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree (state-feed 0.1.40): one root notice per boot naming tasks and owners (followup idle, steer busy), running child/closed/empty send none, interrupted executor gets 'продолжить: <id> — <title>', unavailable session leaves task active and named; 4/4 tests, exit 0. Earlier wrong-product red /tmp/wrong-debt2 exit 1 (mxq1cys6-c48ui-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:26:55.771Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ]
+}

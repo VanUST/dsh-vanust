@@ -1,24 +1,23 @@
 /**
  * PURPOSE
- *   The host row of the Project state panel. The panel is a read-only LENS over files the
- *   state core already writes: this row owns no file, no tool and no command. It exists so
- *   the profile can mount the client half (the loader discovers a client bundle through the
- *   package's `dsh.client` declaration, and a client bundle needs an active loader row).
- *
- * WHAT IT DOES
- *   No `tools` injection, no `provide`, no `inject`: nothing in the agent's turn changes
- *   because this panel is mounted. The six modes read `state/views/index.json` plus the
- *   entity frontmatter through the read-only workspaceFiles API of the browser session, and
- *   the design map mode calls designmap's read-only `views` command. The one write the owner
- *   gets is the task status: the panel sends the taskboard's `owner-status` op through the
- *   command Remote, and the board owns that write (it mirrors the TASK, regenerates the
- *   projections and records the override in the state journal). The panel writes no file.
+ *   Host row of the Project state panel. The client half is the UI; this row only registers
+ *   the owner's /docs command, which the Documents screen uses to add one row to docs/INDEX.md.
+ * INPUTS
+ *   ctx.commands: the host command registry the /docs command is registered on.
+ * OUTPUTS
+ *   Registers /docs; the panel client writes no file, the state core's regenerate pass writes state/views/docs.json.
+ * KEYWORDS
+ *   project state panel, docs command, host plugin
+ * ACCEPTS: NONE
+ * PROOF: node --test plugins/project-state-panel/test/docs-register-command.test.mjs
  */
+import { registerDocsCommand } from './src/docs-command-host.mjs'
 
 export const name = '@cc/dsh-project-state-panel'
-export const inject = []
+export const inject = ['commands']
 
-/** Nothing to start: the client half is the whole plugin. */
-export function apply() {}
+export function apply(ctx) {
+  registerDocsCommand(ctx)
+}
 
 export default { name, inject, apply }

@@ -2,15 +2,20 @@
 /**
  * PURPOSE
  *   Fill the project state register from the sources that predate it, without rewriting them:
- *     docs/analysis/*.json  -> REQ   (one requirement = one REQ, analysisRef + criteria +
- *                                     criteriaHash, status by the plan rule)
- *     .dsh/taskboard.json   -> TASK  (boardId = board task id, status, revision; a task keeps its
- *                                     reqId/chore only when the source data says so)
- *     docs/cases/*.json     -> TEST  (caseId, reqId, authorRole, testPath, runCommand,
- *                                     frozenHash, evidenceRefs from the recorded runs, status)
- *
- * IDEMPOTENT: a row is found again by its source key (analysisRef / boardId / caseId) and
- * skipped, so a second run creates nothing and leaves every byte in `state/` unchanged.
+ *   docs/analysis/*.json  -> REQ   (one requirement = one REQ, analysisRef + criteria +
+ *   criteriaHash, status by the plan rule)
+ *   .dsh/taskboard.json   -> TASK  (boardId = board task id, status, revision; a task keeps its
+ *   reqId/chore only when the source data says so)
+ *   docs/cases/*.json     -> TEST  (caseId, reqId, authorRole, testPath, runCommand,
+ *   frozenHash, evidenceRefs from the recorded runs, status)
+ *   IDEMPOTENT: a row is found again by its source key (analysisRef / boardId / caseId) and
+ *   skipped, so a second run creates nothing and leaves every byte in `state/` unchanged.
+ * INPUTS
+ *   docs/analysis/*.json, the taskboard file and the existing state register; --cwd DIR, --dry-run.
+ * OUTPUTS
+ *   REQ and TASK rows filled in the state register and regenerated views; sources are not rewritten.
+ * KEYWORDS
+ *   state migrate, analysis, taskboard, REQ, TASK, register
  *
  * WHAT IT NEVER DOES
  *   It does not write, move or delete anything outside `state/`; the sources stay as they are.
@@ -183,7 +188,6 @@ function sameField(current, value) {
   if (typeof value === 'number') return (typeof current === 'number' ? current : 0) === value
   return JSON.stringify(current ?? null) === JSON.stringify(value)
 }
-
 /**
  * Refresh every TASK already migrated from the board with the concrete fields the schema now
  * carries. A row that is already current is left byte-identical, so a second run changes
@@ -212,10 +216,8 @@ async function refreshExistingTasks(core, tasks) {
   }
   return report
 }
-
 /** The board status a state TASK mirrors; `proposed` is the retired name for "not started". */
 const TASK_STATUS = { open: 'open', active: 'active', review: 'review', blocked: 'blocked', done: 'done', cancelled: 'cancelled', paused: 'blocked', proposed: 'open' }
-
 /**
  * Reconcile title and status of every TASK already mirrored from the board. A row that already
  * matches is left byte-identical; updatedAt is preserved so the list does not reorder.
@@ -244,7 +246,6 @@ async function syncTaskStatus(core, tasks) {
   }
   return report
 }
-
 async function main() {
   const sources = await readSources(cwd)
   const core = createStateService({ cwd })
@@ -294,7 +295,6 @@ async function main() {
   }
   console.log(JSON.stringify(result, null, 2))
 }
-
 main().catch((error) => {
   console.error(`state-migrate: ${error instanceof Error ? error.message : String(error)}`)
   process.exit(1)

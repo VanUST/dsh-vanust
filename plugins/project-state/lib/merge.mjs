@@ -30,12 +30,12 @@
 import { createHash } from 'node:crypto'
 import { parse, serialize } from './format.mjs'
 
-const ID_RE = /^(REQ|DEC|TASK|TEST)-(\d+)$/
-const KIND_BY_PREFIX = { REQ: 'req', DEC: 'decision', TASK: 'task', TEST: 'test' }
-const PREFIX_BY_KIND = { req: 'REQ', decision: 'DEC', task: 'TASK', test: 'TEST' }
+const ID_RE = /^(REQ|DEC|TASK|TEST|PLAN)-(\d+)$/
+const KIND_BY_PREFIX = { REQ: 'req', DEC: 'decision', TASK: 'task', TEST: 'test', PLAN: 'plan' }
+const PREFIX_BY_KIND = { req: 'REQ', decision: 'DEC', task: 'TASK', test: 'TEST', plan: 'PLAN' }
 
 /** `state/<dir>/<ID>.md`: the only paths this module reads as rows. */
-export const ENTITY_PATH_RE = /^state\/(req|task|test|decision)\/([A-Z]+-\d+)\.md$$/
+export const ENTITY_PATH_RE = /^state\/(req|task|test|decision|plan)\/([A-Z]+-\d+)\.md$$/
 /** The journal this module merges. */
 export const JOURNAL_PATH = 'state/events.jsonl'
 
@@ -64,6 +64,11 @@ function formatId(kind, number) {
 export function identityOf(kind, frontmatter = {}) {
   if (kind === 'task' && typeof frontmatter.boardId === 'string' && frontmatter.boardId.trim() !== '') return `task-board:${frontmatter.boardId.trim()}`
   if (kind === 'test' && typeof frontmatter.caseId === 'string' && frontmatter.caseId.trim() !== '') return `test-case:${frontmatter.caseId.trim()}`
+  if (kind === 'plan') {
+    const recordId = String(frontmatter.recordId ?? '').trim()
+    const itemId = String(frontmatter.itemId ?? '').trim()
+    if (recordId !== '' && itemId !== '') return `plan-item:${recordId}#${itemId}`
+  }
   if (kind === 'req' && frontmatter.analysisRef !== null && typeof frontmatter.analysisRef === 'object') {
     const initiative = String(frontmatter.analysisRef.initiative ?? '').trim()
     const requirementId = String(frontmatter.analysisRef.requirementId ?? '').trim()

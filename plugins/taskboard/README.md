@@ -20,7 +20,7 @@ One JSON ledger per session workspace, `.dsh/taskboard.json`:
 - `status` — open, active, paused, review, done, blocked, cancelled
 - `priority`, `owner`, `reason` (why a task is blocked), `parentId`, `parentSessionId`,
   `dependsOn[]`, `childSessionIds[]`,
-  `children[{sessionId,label,role,status,startedAt,endedAt,stopReason,sessionStartedAt?}]`
+  `children[{sessionId,label,role,status,startedAt,endedAt,stopReason,returnedMessage?,sessionStartedAt?}]`
   — `startedAt` is when the session was linked to THIS task (the run), `sessionStartedAt` is when
   the session itself was created (captured from the runtime header at the link)
 - `role` + `preset` on a task, or `inline: true`; `agents[{role,label,sessionId,preset,status,taskCount,lastTaskId}]` for the persistent specialist roster
@@ -37,12 +37,17 @@ explicit preset upgrades it once (history entry `{preset, adoptedAt, from: null}
 `scripts/taskboard-migrate.mjs` repairs a board written before this contract (see
 `rules/DEPLOYMENT.md` §1.0.0).
 
-**A child that ends in error blocks its task.** `childEnded` moves a settled task to `review`
-only when the child actually finished; a `stopReason` of `error`/`aborted`/`interrupted`/
-`cancelled`/`timeout`/`failed` parks it in `blocked` with that reason and a `child_failed`
-timeline entry. `reconcile(cwd)` (also `applyOp {op: "reconcile"}`) settles `active` rows the
-ledger can prove have no running child: every linked child has a settled `children[]` entry; a
-child with no entry, or one still `active`/`paused`, is left alone and counted. The same pass
+**A child reaches review only when it ended normally with a returned message.** `childEnded`
+moves a settled task to `review` only when `subagent/end` reports `stopReason: completed` and
+`lastAssistantMessage` carries non-empty text; any other end leaves it `active`. A stop by hand
+(`interrupted`/`aborted`/`cancelled`) leaves it `active`; a hard failure (`error`/`timeout`/
+`failed`) parks it in `blocked` with that reason and a `child_failed` timeline entry. The
+child row records `returnedMessage: true|false`. `reconcile(cwd)` (also `applyOp {op: "reconcile"}`)
+sweeps `active` rows the ledger can prove have no running child: every linked child has a
+settled `children[]` entry; a child with no entry, or one still `active`/`paused`, is left
+alone and counted. It moves a row to `review` only when every linked child recorded
+`stopReason: "completed"` with `returnedMessage: true`; otherwise the row stays `active` and
+the child row records what the sweep observed. The same pass
 releases the ROLE row whose child the runtime proves it no longer holds (`status: sleeping`,
 `currentTaskId: null`, the `sessionId` kept): without it a child that died with its process
 keeps reading as a busy specialist to the next delegation. The answer names what it released in
@@ -93,7 +98,7 @@ Eight states, and no two of them mean the same thing:
 | `open` | created, nobody is working on it | `task_create` (it is the default) |
 | `active` | a specialist child or the owner is working | `task_update`, `task_link`, `task_resume` |
 | `paused` | held; linked children interrupted | `task_pause` |
-| `review` | work claimed finished, waits for acceptance | `task_update` (with a result and evidence) or the child settling |
+| `review` | work claimed finished, waits for acceptance | `task_update` (with a result and evidence) or a child ending normally with a returned message |
 | `done` | accepted | `task_close`, only from `review` |
 | `blocked` | cannot proceed, and says why | `task_update` with a `reason` |
 | `cancelled` | terminal, not reachable from `done` | `task_cancel` (interrupts the children), or `task_update` for a childless task that is not paused |
@@ -137,10 +142,10 @@ linked children (fail closed, like `task_pause`), writes `cancelled`, records th
 decision on the result and as a timeline entry, and never rewrites a summary somebody wrote.
 `done` is not cancellable: an accepted task stays accepted.
 
-**`task_close` needs a result, and can take it in the same call.** A linked child settling still
-moves its task to `review` — that is the runtime reporting that work finished — but closing
-refuses until somebody wrote the summary and at least one evidence item (`needs_result` /
-`needs_evidence`). "The child finished" is a signal; the acceptance is a judgement. The result
+**`task_close` needs a result, and can take it in the same call.** A linked child that ends normally
+with a returned message still moves its task to `review` — that is the runtime reporting that
+work finished — but closing refuses until somebody wrote the summary and at least one evidence
+item (`needs_result` / `needs_evidence`). "The child finished" is a signal; the acceptance is a judgement. The result
 fields may ride the close itself (`resultSummary`, `resultEvidence`, ...), and they **fill only
 what is missing**: an existing summary or evidence list is never rewritten. `task_close` and
 `task_cancel` accept `ids` and perform a batch in one ledger write, returning a per-task result;
@@ -395,8 +400,9 @@ live session and is left alone.
   row says `active` forever. A child the runtime no longer holds is settled like a finished
   one - the task closes as usual, the child row is marked settled, the role is freed, and the
   tool result names it in `gone`. A child the runtime still runs is interrupted as before,
-  and a refused interrupt still fails closed. The first read of a board in a process settles
-  `active` rows whose linked children have finished or disappeared.
+  and a refused interrupt still fails closed. The first read of a board in a process records
+  what each settled or disappeared child left behind and moves an `active` row to `review` only
+  when every child recorded a completed end with a returned message; otherwise it stays active.
 - A write from another chat is refused with `other_chat` for an agent; the panel
   (the human) may still fix an old row it is reading, which is why Remove on an
   earlier chat's task works from the All-chats view.

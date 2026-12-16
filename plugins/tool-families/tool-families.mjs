@@ -55,10 +55,8 @@
  *   facts: the preset in force for a session and the patterns that actually removed tools
  *   from one agent, so a prompt owner states the session's real tool set instead of a literal.
  *   No tool, no prompt section, no session event.
- *
  * KEYWORDS
  *   preset, tool family, MCP, tools.restrict, context economy, godot, playwright, role surface
- *
  * BEHAVIOUR ON EDGE CASES
  *   - No `families` config: every preset keeps its surface (a no-op row).
  *   - A pattern that matches no visible tool: logged, never thrown. An MCP server that is
@@ -69,11 +67,16 @@
  *     not a family of the role's job.
  *   - A context without a scoped tools registry (a bare headless assembly) is skipped; this
  *     is a context-economy measure, never a permission boundary.
+ * ACCEPTS: R-HOST
+ * PROOF: node scripts/tool-families-proof.mjs
  */
 
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
+import { matches, normalizeConfig, decide, restrictableNames, removedBytes } from './lib/policy.mjs'
+import { SDK_REPLY_LIMIT, SDK_TOOL, inModule, mcpServerOf, moduleOf } from './lib/sdk.mjs'
+import { createSdkSync } from './lib/sync-sdk.mjs'
 
 /**
  * The tools registry is the only service this row touches.
@@ -88,247 +91,8 @@ import { defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
  */
 export const inject = ['tools', 'systemPrompt']
 
-/** Does a tool name match a pattern? `prefix*` is a family, anything else is exact. */
-export function matches(name, pattern) {
-  if (typeof name !== 'string' || typeof pattern !== 'string') return false
-  if (pattern.endsWith('*')) return name.startsWith(pattern.slice(0, -1))
-  return name === pattern
-}
-
-/**
- * Normalize the raw row config.
- *
- * @param raw - the `config` block of the loader row.
- * @returns { families, projectMarkers, disabled }
- */
-export function normalizeConfig(raw = {}) {
-  const clean = (list) => (Array.isArray(list) ? list.filter((p) => typeof p === 'string' && p.trim() !== '') : [])
-  const families = {}
-  const source = raw?.families !== null && typeof raw?.families === 'object' ? raw.families : {}
-  for (const [preset, entry] of Object.entries(source)) {
-    if (entry === null || typeof entry !== 'object') continue
-    const allow = clean(entry.allow)
-    families[preset] = {
-      deny: clean(entry.deny),
-      projectDeny: clean(entry.projectDeny),
-      ...(allow.length ? { allow } : {}),
-    }
-  }
-  const projectMarkers = {}
-  const markers = raw?.projectMarkers !== null && typeof raw?.projectMarkers === 'object' ? raw.projectMarkers : {}
-  for (const [pattern, marker] of Object.entries(markers)) {
-    if (typeof marker === 'string' && marker.trim() !== '') projectMarkers[pattern] = marker.trim()
-  }
-  return { families, projectMarkers, disabled: raw?.disabled === true }
-}
-
-/**
- * Decide the effective deny list for one agent.
- *
- * @param config - output of `normalizeConfig`.
- * @param preset - `agent.session.header.agentPreset`, may be undefined (standard).
- * @param options.visible - every tool name the agent can currently see.
- * @param options.hostHas - predicate: does `cwd` contain the project marker?
- * @returns { allow, deny, patterns, matched, removed, keptProjectDeny, unmatched } — `deny`
- *   holds exact names only. With an `allow` list the deny set is the complement: a name is
- *   removed when it matches no allow pattern (or is explicitly denied). `matched` names the
- *   configured deny patterns that hit; `removed` names what the consumer may quote — the
- *   matched patterns plus every removed family or exact name the allow list excluded.
- */
-export function decide(config, preset, { visible = [], hostHas = () => false } = {}) {
-  const empty = { allow: [], deny: [], patterns: [], matched: [], removed: [], keptProjectDeny: [], unmatched: [] }
-  if (config.disabled) return empty
-  const entry = preset === undefined || preset === null ? undefined : config.families[preset]
-  if (entry === undefined) return empty
-
-  const explicitlyDenied = new Set()
-  const keptProjectDeny = []
-  const matched = []
-  const unmatched = []
-  const add = (pattern) => {
-    const hits = visible.filter((name) => matches(name, pattern))
-    if (hits.length === 0) unmatched.push(pattern)
-    else matched.push(pattern)
-    for (const name of hits) explicitlyDenied.add(name)
-  }
-  for (const pattern of entry.deny ?? []) add(pattern)
-  for (const pattern of entry.projectDeny ?? []) {
-    // Kept only where the bridge has a project to drive.
-    const marker = config.projectMarkers[pattern]
-    if (marker !== undefined && hostHas(marker)) {
-      keptProjectDeny.push(pattern)
-      continue
-    }
-    add(pattern)
-  }
-
-  const allow = Array.isArray(entry.allow) ? entry.allow : []
-  // The allow list is a complement filter: everything the list does not name is removed,
-  // unless the explicit deny/projectDeny already removed it (then it is still removed).
-  const outsideAllow = allow.length === 0 ? [] : visible.filter((name) => !allow.some((pattern) => matches(name, pattern)))
-  const deny = visible.filter((name) => explicitlyDenied.has(name) || outsideAllow.includes(name))
-  const removed = describeRemoved({ visible, deny, allow, matched })
-  return { allow, deny, patterns: [...(entry.deny ?? []), ...(entry.projectDeny ?? [])], matched, removed, keptProjectDeny, unmatched }
-}
-
-/** Prefix a family label ends with, so `mcp__godot__scene_open` and `hindsight_read_page` group. */
-function familyOf(name) {
-  if (name.startsWith('mcp__')) {
-    const parts = name.split('__')
-    return parts.length >= 3 ? `${parts[0]}__${parts[1]}__` : name
-  }
-  const match = /^([a-z0-9]+)_/.exec(name)
-  return match === null ? name : `${match[1]}_`
-}
-
-/**
- * What a consumer may quote as removed.
- *
- * With an allow list the claim is about the COMPLEMENT, which is far larger than the deny
- * patterns: a whole family that the list never mentions is quoted as `family*`; a family the
- * list keeps only in part is quoted by exact name, because `task_*` would be false while
- * `task_get` is still there.
- */
-export function describeRemoved({ visible, deny, allow, matched }) {
-  if (allow.length === 0) return [...new Set(matched)]
-  const out = new Set(matched)
-  const groups = new Map()
-  for (const name of deny) {
-    if (matched.some((pattern) => matches(name, pattern))) continue
-    const prefix = familyOf(name)
-    if (!groups.has(prefix)) groups.set(prefix, [])
-    groups.get(prefix).push(name)
-  }
-  for (const [prefix, names] of groups) {
-    const visibleInFamily = visible.filter((name) => familyOf(name) === prefix)
-    if (visibleInFamily.length > 1 && names.length === visibleInFamily.length) out.add(`${prefix}*`)
-    else for (const name of names) out.add(name)
-  }
-  return [...out]
-}
-
-/**
- * The names `tools.restrict()` can mask for this agent.
- *
- * `restrict()` masks GLOBAL registrations only; a preset-scoped tool (`bash`, `analysis_*`,
- * `delegate_task`) stays visible and naming it in a filter throws. The registry does not expose
- * its restrictable set, but the error does, so one deliberate probe per agent reads it. The
- * probe names a tool that cannot exist, so it installs nothing.
- */
-function restrictableNames(agent) {
-  try {
-    agent.ctx.tools.restrict({ deny: ['__tool_families_probe__'] })
-  } catch (error) {
-    const line = /known global tools: (.*)$/.exec(String(error?.message ?? ''))?.[1]
-    if (line === undefined) return undefined
-    const names = line.split(', ').map((name) => name.trim()).filter((name) => name !== '')
-    return new Set(names)
-  }
-  return undefined
-}
-
-/** Schema bytes of the denied tools — the number that makes the saving reviewable. */
-export function removedBytes(schemas = [], deny = []) {
-  return schemas
-    .filter((schema) => deny.includes(schema?.name))
-    .reduce((total, schema) => total + JSON.stringify(schema).length, 0)
-}
-
-/**
- * The PTC executor's generated SDK section, shadowed per agent.
- *
- * The 2026-11-27 measurement: one backend session carried 156,600 B of system prompt in
- * `## Writing code for run_code` — the TypeScript declaration of every visible tool,
- * `mcp__godot__*` and `mcp__playwright__*` included. It is re-sent every step, and a role
- * uses a handful of those tools per task. The declarations are not the contract: the
- * registry is. So the agent keeps a short header (what `run_code` is, which modules exist,
- * how to ask) and fetches the exact declaration on demand with `sdk_api`.
- *
- * WHY HERE, AND NOT IN THE PTC PLUGIN: the section is owned by
- * `PtcExecutor.renderSdk()` in `@deepseek-ai/dsh-tool-executor-ptc`; that package is
- * installed, not vendored by this kit. A scoped prompt section shadows an ancestor section
- * with the same name (`SystemPrompt.section()`), and the preset's plugins are mounted as a
- * parent scope of the agent scope (`dsh-agent-preset-registry` `bindScopeParent`), so a
- * section registered on `agent.ctx` shadows the preset's `tools:sdk` without touching the
- * executor or its tool semantics.
- */
-const SDK_SECTION = 'tools:sdk'
-const SDK_TOOL = 'sdk_api'
-
-/** Label one tool with the module name the prompt header lists (a trailing `_` reads badly). */
-function moduleOf(name) {
-  return familyOf(name).replace(/_{1,2}$/, '')
-}
-
-/** Does a tool belong to the module the agent asked for? */
-function inModule(name, module) {
-  return name === module
-    || name.startsWith(module)
-    || name.startsWith(`mcp__${module}__`)
-    || familyOf(name).startsWith(module)
-}
-
-/** The MCP server a tool belongs to (`mcp__godot__scene_open` → `godot`), or null. */
-function mcpServerOf(name) {
-  if (typeof name !== 'string' || !name.startsWith('mcp__')) return null
-  const parts = name.split('__')
-  return parts.length >= 3 && parts[1] !== '' ? parts[1] : null
-}
-
-/**
- * The hard ceiling on one `sdk_api` reply.
- *
- * MEASURED 2026-11-27: the generated declarations of one backend session were 37,820 B for 27
- * visible tools (~1.4 KB per tool), and a session that also carried `mcp__godot__*` and
- * `mcp__playwright__*` reached 156,600 B of system prompt. One module or one MCP server is the
- * unit of work; two of them are not. 64,000 B admits one server of 30 tools at ~2 KB each and
- * refuses every combination (two servers measured 92 KB on a synthetic set of the same shape),
- * so one reply fits one step's context and "give me everything" cannot exist even as a side
- * effect of a long name list.
- */
-const SDK_REPLY_LIMIT = 64_000
-
-/**
- * The short section that replaces the generated SDK.
- *
- * It MUST stay sufficient: the agent has to learn that `run_code` exists, which modules it
- * can reach, and how to ask for their API — otherwise it writes programs against names it
- * has not seen and the saving becomes blindness.
- */
-export function sdkHeader(definitions = []) {
-  const modules = new Map()
-  const servers = new Map()
-  for (const definition of definitions) {
-    const name = definition?.name
-    if (typeof name !== 'string' || name === '') continue
-    const server = mcpServerOf(name)
-    if (server !== null) {
-      servers.set(server, (servers.get(server) ?? 0) + 1)
-      continue
-    }
-    const module = moduleOf(name)
-    modules.set(module, (modules.get(module) ?? 0) + 1)
-  }
-  const list = (groups) => [...groups.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([label, count]) => `${label} (${count})`)
-    .join(', ')
-  const serverLine = servers.size > 0
-    ? `\nMCP servers visible in this session (tool count in parentheses): ${list(servers)}`
-    : ''
-  return `## Programming: \`run_code\`
-
-\`run_code\` is the only tool you can call directly; a top-level call naming any other tool fails. Inside a program every visible tool is bound as \`tools.<name>(args)\`. The SDK declarations are NOT printed here — ask for them.
-
-Modules visible in this session (tool count in parentheses): ${list(modules) || '(none)'}${serverLine}
-
-Before writing a program that uses a tool, ask for the exact API of one module, one MCP server or a few names (the reply is capped at ${SDK_REPLY_LIMIT} B; a larger selection is refused and names what to choose instead):
-- \`await tools.sdk_api({ module: 'task' })\` — one module above;
-- \`await tools.sdk_api({ server: 'godot' })\` — one MCP server above;
-- \`await tools.sdk_api({ names: ['read', 'grep'] })\` — named tools.
-The reply is the real \`ToolArgsMap\`/\`ToolOutputMap\` declaration, not a summary. Call only names it declares.
-`
-}
+export { matches, normalizeConfig, decide, describeRemoved, removedBytes } from './lib/policy.mjs'
+export { sdkHeader } from './lib/sdk.mjs'
 
 /**
  * The on-demand declaration tool.
@@ -676,71 +440,7 @@ export function apply(ctx, config = {}) {
     // A context without service provisioning still restricts; it just publishes no facts.
   }
 
-  /**
-   * Install the short SDK section and the on-demand declaration tool for one agent.
-   *
-   * Only while the PTC executor owns this agent: its `sections` array is the registration
-   * contract, so a native-executor preset pays nothing and gets no `sdk_api`. An agent-scoped
-   * section shadows the preset's `tools:sdk`; an agent-scoped tool survives `tools.restrict`
-   * by design, which is why the channel cannot be removed by a role's allow row.
-   */
-  const sdkSeats = new WeakMap()
-  const syncSdk = (agent) => {
-    if (agent === undefined || agent === null) return
-    const current = sdkSeats.get(agent)
-    let ptc = false
-    try {
-      const executor = agent.ctx?.tools?.selectExecutor?.(agent)
-      ptc = Array.isArray(executor?.sections) && executor.sections.some((section) => section?.name === SDK_SECTION)
-    } catch {
-      ptc = false
-    }
-    if (!ptc) {
-      if (current !== undefined) {
-        try {
-          current.disposeTool?.()
-        } catch {
-          // Disposal is best-effort; the next step re-reads the executor anyway.
-        }
-        try {
-          current.disposeSection?.()
-        } catch {
-          // Same.
-        }
-        sdkSeats.delete(agent)
-      }
-      return
-    }
-    if (current !== undefined) return
-    let disposeSection
-    try {
-      const order = agent.ctx?.systemPrompt?.getSectionOrder?.('TOOLS_SDK') ?? 5000
-      disposeSection = agent.ctx.systemPrompt.section({
-        name: SDK_SECTION,
-        order,
-        interpolate: false,
-        // Recomputed each assembly from the agent's own visible set: a preset switch or a
-        // restriction changes the module list, and a project without the godot marker never
-        // sees an `mcp__godot__` module.
-        text: () => {
-          try {
-            return sdkHeader(agent.ctx.tools.definitions(agent))
-          } catch {
-            return ''
-          }
-        },
-      })
-      const disposeTool = agent.ctx.tools.register(SDK_TOOL_DEFINITION)
-      sdkSeats.set(agent, { disposeSection, disposeTool })
-    } catch {
-      try {
-        disposeSection?.()
-      } catch {
-        // Same.
-      }
-      // Leaving the generated section in place is the safe failure: declarations stay visible.
-    }
-  }
+  const syncSdk = createSdkSync(SDK_TOOL_DEFINITION)
 
   ctx.on('agent/created', ({ agent }) => {
     if (agent === undefined || agent === null) return

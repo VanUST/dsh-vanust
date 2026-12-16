@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DEFAULT_ROLE_TOOLS, createTools } from '../test-cases.mjs'
+import { createTools } from '../test-cases.mjs'
 
 const RUN_PROBE = `import { existsSync } from 'node:fs'
 await import('./probe.mjs')

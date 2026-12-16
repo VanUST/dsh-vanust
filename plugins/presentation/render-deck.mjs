@@ -1,26 +1,30 @@
 /**
- * PURPOSE: Render a deck spec into one standalone HTML document — the artifact a
- *          person reads as a story: one idea per slide, a persistent anchor, and
- *          motion only where it shows a change. The page carries its own CSS, its
- *          own player and its own data, so it opens in the sidebar document
- *          preview, in a browser and in a PDF printer with no network and no
- *          sibling files.
- * INPUTS:  spec (object): { theme?, title?, lang?, foot?, slides: Slide[] }.
- *          A Slide is { type?, kicker?, title?, lede?, note?, flush?, anim?,
- *          layout?, cards?, kpis?, table?, timeline?, quote?, chips?, callout?,
- *          list?, steps?, compare?, chart?, motion?, visual?, code?, raw? }.
- *          A `motion` block is a timed scene: { svg|html, duration?, autoplay?,
- *          pace?, loop?, tracks: [{ target, at, dur, ease?, from?, to?, repeat? }],
- *          captions: [{ at, dur, text }], caption? }.
- *          Text fields accept `**bold**` and `==highlight==`; every other string
- *          is escaped. `type` is one of cover, section, content, compare, steps,
- *          chart, visual, raw.
- * OUTPUTS: renderDeck(spec) returns { html, theme, slides, errors, warnings }.
- *          A bad spec never throws: an unknown slide type or a missing title is
- *          reported in `errors` with its slide index, and every valid slide still
- *          renders. `null` html means nothing was written.
- * KEYWORDS: presentation, deck, slides, renderer, html, standalone, animation.
- */
+ * PURPOSE
+ *   Render a deck spec into one standalone HTML document — the artifact a *   person reads as a story: one idea per slide, a persistent anchor, and
+ *   motion only where it shows a change. The page carries its own CSS, its
+ *   own player and its own data, so it opens in the sidebar document
+ *   preview, in a browser and in a PDF printer with no network and no
+ *   sibling files.
+ * INPUTS
+ *   spec (object): { theme?, title?, lang?, foot?, slides: Slide[] }.
+ *   A Slide is { type?, kicker?, title?, lede?, note?, flush?, anim?,
+ *   layout?, cards?, kpis?, table?, timeline?, quote?, chips?, callout?,
+ *   list?, steps?, compare?, chart?, motion?, visual?, code?, raw? }.
+ *   A `motion` block is a timed scene: { svg|html, duration?, autoplay?,
+ *   pace?, loop?, tracks: [{ target, at, dur, ease?, from?, to?, repeat? }],
+ *   captions: [{ at, dur, text }], caption? }.
+ *   Text fields accept `**bold**` and `==highlight==`; every other string
+ *   is escaped. `type` is one of cover, section, content, compare, steps,
+ *   chart, visual, raw.
+ * OUTPUTS
+ *   renderDeck(spec) returns { html, theme, slides, errors, warnings }.
+ *   A bad spec never throws: an unknown slide type or a missing title is
+ *   reported in `errors` with its slide index, and every valid slide still
+ *   renders. `null` html means nothing was written.
+ * KEYWORDS
+ *   presentation, deck, slides, renderer, html, standalone, animation.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 import { chartSvg, legendItems } from './charts.mjs'
 import { PLAYER_JS } from './player.mjs'
 import { countParts, esc, fmt, inline, num, tone } from './text.mjs'
@@ -408,14 +412,12 @@ function slideHtml(slide, index, ctx) {
     }
     inner = `<div class="wrap">${html}${body}${blocks}</div>`
   }
-
   const title = typeof slide.title === 'string' ? slide.title : ''
   const html = `<section class="slide slide--${type}${flush}" data-title="${attr(title)}" data-number="${number}"`
     + (note === '' ? '' : ` data-note="${note}"`)
     + ` aria-label="Слайд ${number}" aria-hidden="${index === 0 ? 'false' : 'true'}">${inner}</section>`
   return { html, title, count: blocks === '' && slide.lede === undefined && slide.html === undefined && type !== 'cover' && type !== 'section' ? 0 : 1 }
 }
-
 /** The document shell: charset, viewport, title, inline CSS, body. */
 function document({ theme, title, lang, css, body, script, bodyClass }) {
   return `<!DOCTYPE html>
@@ -437,7 +439,6 @@ ${script}
 </html>
 `
 }
-
 /**
  * Renders a whole deck.
  * @param spec - The deck spec (see the file contract).
@@ -495,5 +496,4 @@ ${controls}
     warnings,
   }
 }
-
 export { attr, document, fmt }

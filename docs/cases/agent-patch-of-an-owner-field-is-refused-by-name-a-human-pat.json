@@ -26,7 +26,7 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis",
-      "sha256": "726e323fbd83eb8fd65e0ac15be30628818db74f76a102030bfec6627ef4defd"
+      "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
     }
   ],
   "linkedTaskId": "task-mxho9mf8-yjqi98",
@@ -62,9 +62,9 @@
     }
   ],
   "negativeControl": "break-write-mask",
-  "revision": 6,
+  "revision": 8,
   "createdAt": "2026-12-10T14:54:29.341Z",
-  "updatedAt": "2026-12-11T09:21:54.242Z",
+  "updatedAt": "2026-12-16T09:01:12.545Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -99,6 +99,20 @@
     {
       "revision": 5,
       "at": "2026-12-11T09:21:54.242Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:00:20.110Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: plugins/analysis"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:01:12.545Z",
       "editedBy": "agent",
       "action": "ran-verified",
       "reason": "1 run(s), 1 passed"
@@ -439,6 +453,72 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxpwi2gj-we247-1",
+      "at": "2026-12-16T09:01:12.537Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxho9mf8-yjqi98"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 159,
+      "commandSha256": "4c859b09c607dda4f9bed19151cd405c355d4cbb8163bad55c3e15c30ac18b11",
+      "testHash": "f3a3392080c505520c418a8981946e1dedb8bb794c3fc20d52c472a47d8e351e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/agent-patch-of-an-owner-field-is-refused-by-name-a-human-pat/mxpwi2gj-we247-1/stdout.log",
+      "stderr": "docs/cases/runs/agent-patch-of-an-owner-field-is-refused-by-name-a-human-pat/mxpwi2gj-we247-1/stderr.log",
+      "summary": "docs/cases/runs/agent-patch-of-an-owner-field-is-refused-by-name-a-human-pat/mxpwi2gj-we247-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failedProbes": 0,
+        "probes": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "no failed probe",
+          "metric": "failedProbes",
+          "op": "<=",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "all five probes ran",
+          "metric": "probes",
+          "op": ">=",
+          "measured": 5,
+          "threshold": 5,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -459,15 +539,15 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-11T09:21:54.242Z",
+    "at": "2026-12-16T09:01:12.545Z",
     "command": "node tests/w1/write-mask.mjs",
     "exitCode": 0,
-    "runId": "mxis1f8g-9tb39-1",
+    "runId": "mxpwi2gj-we247-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5e9362ca-69af-46cd-a8d3-dd4f9fc41804",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
       "taskId": "task-mxho9mf8-yjqi98"
     },
     "cwd": "/home/iustimov/dsh-kit",

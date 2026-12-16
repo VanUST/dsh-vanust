@@ -1,0 +1,1087 @@
+{
+  "schemaVersion": 1,
+  "id": "brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae",
+  "title": "Бриф называет бюджет области, экономическое ревью принимает закрытую задачу только при превышении",
+  "requirement": "Бюджет области в брифе: ожидаемые файлы и объём работы называются до старта, замеряются при закрытии, превышение уходит на ревью (R-SCOPEBUDGET, половина orchestrator: бриф и экономическое ревью).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/scope-budget-brief.test.mjs",
+  "runCommand": "node --test tests/cases/scope-budget-brief.test.mjs",
+  "human": {
+    "what": "Бриф называет ожидаемые файлы и объём работы, а экономическое ревью принимает закрытую задачу только при превышении объёма",
+    "why": "Владелец видит бюджет до старта и платит ревью только за превышение",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "бюджет называют до старта, превышение уходит на ревью"
+  },
+  "steps": [
+    "node --test tests/cases/scope-budget-brief.test.mjs вызывает contractBlock, renderBrief, reviewTargetBlock и createReviewTool из plugins/orchestrator.",
+    "Проверяет: бриф задачи с expectedFiles/expectedNetLines печатает Scope budget (файлы и диапазон строк), без бюджета блока нет; reviewTargetBlock показывает объявленный бюджет и замер (net, files, excess); delegate_review economy:true принимает done-задачу только при result.scopeUsage.excess === true, отказывает done без превышения и done в обычном ревью; задача в review ведёт себя как раньше (2-8 ids)."
+  ],
+  "expected": "Бриф задачи с бюджетом печатает Scope budget с expected files и expected net lines; бриф без бюджета блока не содержит. reviewTargetBlock показывает объявленный бюджет и замеренную строку net/files/excess. delegate_review с economy:true принимает done-задачу только при result.scopeUsage.excess === true; done без превышения и done в обычном ревью отвергаются; задача в review принимается как раньше с 2-8 ids. Метрики brief_budget_ok, brief_plain_ok, review_block_ok, economy_accept_ok, economy_refuse_no_excess_ok, economy_refuse_normal_ok, review_status_ok равны 1.",
+  "tags": [
+    "acceptance",
+    "R-SCOPEBUDGET",
+    "S2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+    }
+  ],
+  "linkedTaskId": "task-mxovtuah-3irls1",
+  "criterionId": "AC-1",
+  "reqId": "R-SCOPEBUDGET",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "2d6ad75d1d6ac70db02e9b6bfcb5682467f647d48cd57e2de00d757935dfc33f",
+  "failsWhen": "Бриф теряет блок Scope budget или приобретает его без бюджета, reviewTargetBlock скрывает замер, economy:true принимает done-задачу без превышения или отвергает с превышением, либо обычное ревью меняет правило 2-8 ids.",
+  "trigger": "Сборка брифа задачи с expectedFiles/expectedNetLines и без них; reviewTargetBlock с замеренным scopeUsage; delegate_review economy:true над done-задачей с превышением, без превышения и в обычном ревью; задача в review.",
+  "oracle": "Текст требования R-SCOPEBUDGET и его критерии в docs/analysis/harness-workflow.json: AC-1 — бриф называет ожидаемый объём (файлы и ориентир строк), закрытие измеряет фактический; AC-2 — превышение не блокирует закрытие, а направляет на пакетное ревью; без объёма поведение прежнее.",
+  "realism": "Текущее дерево кита: оркестратор (orch-brief.mjs, orch-scope-budget.mjs, orch-apply-review.mjs); красный на названном неверном продукте /tmp/wrong-s2 (f275cbd): блок Scope budget убран, economy отвергает любую done-задачу.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T16:08:00.000Z",
+  "checks": [
+    {
+      "name": "бриф с бюджетом печатает Scope budget",
+      "metric": "brief_budget_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "бриф без бюджета без блока",
+      "metric": "brief_plain_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "reviewTargetBlock: бюджет и замер",
+      "metric": "review_block_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "economy принимает done при превышении",
+      "metric": "economy_accept_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "economy отказывает done без превышения",
+      "metric": "economy_refuse_no_excess_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "обычное ревью отказывает done",
+      "metric": "economy_refuse_normal_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "review-задача как раньше (2-8 ids)",
+      "metric": "review_status_ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-15T16:06:31.665Z",
+  "updatedAt": "2026-12-16T09:42:52.916Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T16:07:43.035Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T16:08:28.663Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T16:09:02.038Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный прогон: названный неверный продукт /tmp/wrong-s2 (f275cbd: нет блока Scope budget, economy отвергает любую done-задачу), exit 1, AssertionError «input did not match /Scope budget/»; зелёный на текущем дереве: exit 0, все семь метрик 1."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T16:09:36.587Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-15T16:09:36.587Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Бриф называет бюджет области, экономическое ревью принимает закрытую задачу только при превышении",
+        "requirement": "Бюджет области в брифе: ожидаемые файлы и объём работы называются до старта, замеряются при закрытии, превышение уходит на ревью (R-SCOPEBUDGET, половина orchestrator: бриф и экономическое ревью).",
+        "expected": "Бриф задачи с бюджетом печатает Scope budget с expected files и expected net lines; бриф без бюджета блока не содержит. reviewTargetBlock показывает объявленный бюджет и замеренную строку net/files/excess. delegate_review с economy:true принимает done-задачу только при result.scopeUsage.excess === true; done без превышения и done в обычном ревью отвергаются; задача в review принимается как раньше с 2-8 ids. Метрики brief_budget_ok, brief_plain_ok, review_block_ok, economy_accept_ok, economy_refuse_no_excess_ok, economy_refuse_normal_ok, review_status_ok равны 1.",
+        "steps": [
+          "node --test tests/cases/scope-budget-brief.test.mjs вызывает contractBlock, renderBrief, reviewTargetBlock и createReviewTool из plugins/orchestrator.",
+          "Проверяет: бриф задачи с expectedFiles/expectedNetLines печатает Scope budget (файлы и диапазон строк), без бюджета блока нет; reviewTargetBlock показывает объявленный бюджет и замер (net, files, excess); delegate_review economy:true принимает done-задачу только при result.scopeUsage.excess === true, отказывает done без превышения и done в обычном ревью; задача в review ведёт себя как раньше (2-8 ids)."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/scope-budget-brief.test.mjs",
+        "runCommand": "node --test tests/cases/scope-budget-brief.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "бриф с бюджетом печатает Scope budget",
+            "metric": "brief_budget_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "бриф без бюджета без блока",
+            "metric": "brief_plain_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "reviewTargetBlock: бюджет и замер",
+            "metric": "review_block_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "economy принимает done при превышении",
+            "metric": "economy_accept_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "economy отказывает done без превышения",
+            "metric": "economy_refuse_no_excess_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "обычное ревью отказывает done",
+            "metric": "economy_refuse_normal_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "review-задача как раньше (2-8 ids)",
+            "metric": "review_status_ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxow15b5-guddj1"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:27:12.269Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:29:11.731Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:35:10.644Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:39:16.325Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:52.916Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/scope-budget-brief.test.mjs",
+      "output": "green run mxpxv0hb-vh9fg-1 exit 0; brief_budget_ok=1, brief_plain_ok=1, review_block_ok=1, economy_accept_ok=1, economy_refuse_no_excess_ok=1, economy_refuse_normal_ok=1, review_status_ok=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:52.911Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxowapcd-amg5u-1",
+      "at": "2026-12-15T16:07:43.026Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxow15b5-guddj1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 394,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "53b5196597efa0609d6a4f68440a2ffc6bf27c244cad4cbdd09d3abff7c8b596",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowapcd-amg5u-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowapcd-amg5u-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowapcd-amg5u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "brief_budget_ok": 1,
+        "brief_plain_ok": 1,
+        "review_block_ok": 1,
+        "economy_accept_ok": 1,
+        "economy_refuse_no_excess_ok": 1,
+        "economy_refuse_normal_ok": 1,
+        "review_status_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxowbomb-27zub-1",
+      "at": "2026-12-15T16:08:28.657Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxow15b5-guddj1"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 304,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "53b5196597efa0609d6a4f68440a2ffc6bf27c244cad4cbdd09d3abff7c8b596",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "9a69da4ff205a90aad66170a91451344c1c5cc67432995efb2b46a85b2dea6fb"
+        }
+      ],
+      "cwd": "/tmp/wrong-s2",
+      "cwdRelative": "../../../tmp/wrong-s2",
+      "head": "f275cbd11c752ed6af86aa2e59d0da83c00a9e70",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowbomb-27zub-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowbomb-27zub-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowbomb-27zub-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"brief_budget_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"brief_plain_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"review_block_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"economy_accept_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"economy_refuse_no_excess_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"economy_refuse_normal_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"review_status_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxowd50o-y8y3a-1",
+      "at": "2026-12-15T16:09:36.580Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxow15b5-guddj1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 320,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "53b5196597efa0609d6a4f68440a2ffc6bf27c244cad4cbdd09d3abff7c8b596",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowd50o-y8y3a-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowd50o-y8y3a-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxowd50o-y8y3a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "brief_budget_ok": 1,
+        "brief_plain_ok": 1,
+        "review_block_ok": 1,
+        "economy_accept_ok": 1,
+        "economy_refuse_no_excess_ok": 1,
+        "economy_refuse_normal_ok": 1,
+        "review_status_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxfhri-uzjz6-1",
+      "at": "2026-12-16T09:27:12.257Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovtuah-3irls1"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 403,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "2d6ad75d1d6ac70db02e9b6bfcb5682467f647d48cd57e2de00d757935dfc33f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxfhri-uzjz6-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxfhri-uzjz6-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxfhri-uzjz6-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "brief_budget_ok": 1,
+        "brief_plain_ok": 1,
+        "review_block_ok": 1,
+        "economy_accept_ok": 1,
+        "economy_refuse_no_excess_ok": 1,
+        "economy_refuse_normal_ok": 1,
+        "review_status_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxi20f-r7x9u-1",
+      "at": "2026-12-16T09:29:11.725Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovtuah-3irls1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 313,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "2d6ad75d1d6ac70db02e9b6bfcb5682467f647d48cd57e2de00d757935dfc33f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxi20f-r7x9u-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxi20f-r7x9u-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxi20f-r7x9u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "brief_budget_ok": 1,
+        "brief_plain_ok": 1,
+        "review_block_ok": 1,
+        "economy_accept_ok": 1,
+        "economy_refuse_no_excess_ok": 1,
+        "economy_refuse_normal_ok": 1,
+        "review_status_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxpqz5-a6qzq-1",
+      "at": "2026-12-16T09:35:10.634Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovtuah-3irls1"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 285,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "2d6ad75d1d6ac70db02e9b6bfcb5682467f647d48cd57e2de00d757935dfc33f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "c40207f2a36fab8a78ccb2c7ee4a35bfd229ce06a9ba4fadc8f10eaf0f37debf"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxpqz5-a6qzq-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxpqz5-a6qzq-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxpqz5-a6qzq-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"brief_budget_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"brief_plain_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"review_block_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"economy_accept_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"economy_refuse_no_excess_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"economy_refuse_normal_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"review_status_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxv0hb-vh9fg-1",
+      "at": "2026-12-16T09:39:16.318Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxovtuah-3irls1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 346,
+      "commandSha256": "8e962cecd1dd6b5df6c4ea7150ea956ab1fec5a4cd19f3a32ef8ff1d5607a105",
+      "testHash": "2d6ad75d1d6ac70db02e9b6bfcb5682467f647d48cd57e2de00d757935dfc33f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "df6e294c2b52ddb8bb720bcb7cb604a93f86bdf370b8787937c10ad54f4195f7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxv0hb-vh9fg-1/stdout.log",
+      "stderr": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxv0hb-vh9fg-1/stderr.log",
+      "summary": "docs/cases/runs/brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae/mxpxv0hb-vh9fg-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "brief_budget_ok": 1,
+        "brief_plain_ok": 1,
+        "review_block_ok": 1,
+        "economy_accept_ok": 1,
+        "economy_refuse_no_excess_ok": 1,
+        "economy_refuse_normal_ok": 1,
+        "review_status_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "бриф с бюджетом печатает Scope budget",
+          "metric": "brief_budget_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "бриф без бюджета без блока",
+          "metric": "brief_plain_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "reviewTargetBlock: бюджет и замер",
+          "metric": "review_block_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy принимает done при превышении",
+          "metric": "economy_accept_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "economy отказывает done без превышения",
+          "metric": "economy_refuse_no_excess_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "обычное ревью отказывает done",
+          "metric": "economy_refuse_normal_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "review-задача как раньше (2-8 ids)",
+          "metric": "review_status_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:39:16.325Z",
+    "command": "node --test tests/cases/scope-budget-brief.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxv0hb-vh9fg-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxovtuah-3irls1"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-SCOPEBUDGET",
+      "taskId": "task-mxow15b5-guddj1",
+      "caseId": "brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae",
+      "runId": "mxowapcd-amg5u-1",
+      "passed": true,
+      "checked": "Бриф задачи с expectedFiles/expectedNetLines печатает Scope budget (файлы и диапазон строк), без бюджета блока нет; reviewTargetBlock показывает бюджет и замер (net/files/excess); delegate_review economy:true принимает done-задачу только при result.scopeUsage.excess===true, отказывает done без превышения и done в обычном ревью; задача в review принимается как раньше (2-8 ids).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T16:09:02.038Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-SCOPEBUDGET",
+      "taskId": "task-mxovtuah-3irls1",
+      "caseId": "brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae",
+      "runId": "mxpxv0hb-vh9fg-1",
+      "passed": true,
+      "checked": "Fresh green run of case brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae: the brief names the expected files and volume, economy review accepts a closed task only on excess.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:52.911Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:35:10.644Z",
+    "runId": "mxpxpqz5-a6qzq-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/scope-budget-brief.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "c5cbd3999e731cdaa72f6e1d5304203802bce0a4a2d44a4d24bb81b2a99165e2",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxovtuah-3irls1"
+    }
+  }
+}

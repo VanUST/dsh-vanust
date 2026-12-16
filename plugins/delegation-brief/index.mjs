@@ -1,21 +1,25 @@
 /**
  * PURPOSE
- *   Two root-only tools that make a delegation brief a product of the register instead of prose:
- *     delegation_brief  — render the brief for a planned/accepted REQ (criteria verbatim, decisions,
- *                         mandatory tests with commands, non-scope, return format) and return its
- *                         text plus `briefHash`;
- *     delegation_return — validate a worker's structured return against the CURRENT brief:
- *                         `brief_stale` when the criteria changed, `return_unmapped` when the
- *                         return names a criterion the brief does not have.
- *
- * REFUSALS (design §7)
+ *   Two root-only tools that make a delegation brief a product of the register instead of prose: *   delegation_brief  — render the brief for a planned/accepted REQ (criteria verbatim, decisions, *   mandatory tests with commands, non-scope, return format) and return its *   text plus `briefHash`;
+ *   delegation_return — validate a worker's structured return against the CURRENT brief:
+ *   `brief_stale` when the criteria changed, `return_unmapped` when the
+ *   return names a criterion the brief does not have.
+ *   REFUSALS (design §7)
  *   cold_start_required  no project-state core, or the workspace has no state/views/index.json
  *   feature_required     the REQ does not exist, or is finished/rejected (not `proposed`, `open` or `accepted`)
  *   criteria_missing     the REQ has no acceptance criteria
+ * INPUTS
+ *   Root-only tool arguments for delegation_brief (a planned/accepted REQ) and delegation_return (a worker return).
+ * OUTPUTS
+ *   Brief text plus briefHash; return validation or refusals brief_stale, return_unmapped, criteria_missing.
+ * KEYWORDS
+ *   delegation brief, return format, criteria, brief hash, root tools
  *
  * WHY THE PROMPT SECTION IS STATIC
  *   The root has to know the tools exist and that briefs are rendered, not written; anything
  *   that changes between turns belongs to the state feed, not to the system prompt.
+ * ACCEPTS: R-BRIEFCTX R-SCOPEBUDGET
+ * PROOF: node plugins/delegation-brief/proof/rule-excerpt-proof.mjs
  */
 
 import { existsSync } from 'node:fs'
@@ -109,7 +113,6 @@ async function loadBrief(core, { cwd, reqId, role, nonScope, analysis }) {
   const basis = basisOf(analysis, cwd, req)
   return { ok: true, req, decisions, tests, basis }
 }
-
 /**
  * Register the tools and the static section on a root session of the orchestrator preset.
  *
@@ -118,7 +121,6 @@ async function loadBrief(core, { cwd, reqId, role, nonScope, analysis }) {
  */
 export function apply(ctx, config = {}) {
   if (config.disabled === true) return
-
   const briefTool = defineTool({
     name: 'delegation_brief',
     description: 'Render the delegation brief for an accepted REQ from the project state register. Returns the brief text and its briefHash; the REQ and its acceptance criteria are verbatim with the requirement acceptance ids (AC-1, AC-2, ..., the ids a case may name), the requirement basis is printed from the analysis record (document with section and sha256, message, proposal, or none), the related decisions and the tests that must pass (with commands) are included, the required-output sections of the worker preset are named (general form when the preset is unknown), and the return format is spelled out. Deterministic: the same request and the same state give the same bytes. Refusals: cold_start_required (no state register), feature_required (no such REQ or not accepted), criteria_missing (the REQ has no criteria).',
@@ -142,7 +144,6 @@ export function apply(ctx, config = {}) {
       }
     },
   })
-
   const returnTool = defineTool({
     name: 'delegation_return',
     description: 'Validate a worker\'s structured return against the brief it answers. Pass the same reqId/role/nonScope and the briefHash the brief returned, plus {status: done|blocked|design_problem, criteria:[{id,pass,evidence}], questions:[]}. Refuses brief_stale when a criterion changed since the brief (rerender it) and return_unmapped when the return names a criterion the brief does not have or omits one.',
@@ -170,7 +171,6 @@ export function apply(ctx, config = {}) {
       }
     },
   })
-
   // STRICT PRESET GATE (owner decision D8): only a session whose preset in force is
   // `orchestrator` gets the tools and the section. A session without a named preset has no
   // policy owner, so it gets nothing — the same rule as the other gated plugins. The gate
@@ -238,5 +238,4 @@ export function apply(ctx, config = {}) {
     // A root without the session feed still re-syncs at pre-step.
   }
 }
-
 export default { name, inject, apply, SECTION }

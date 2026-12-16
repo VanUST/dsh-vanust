@@ -3,7 +3,7 @@ PROOF: evidence debt refuses a new L1/L2 delegation before any row or child exis
 Behavior: delegate_task reads debt(cwd) from the analysis service while the Analysis Record's
   count is over its threshold and the latest traced closure proved none, and refuses a NEW L1/L2
   task with debt_limit naming the three oldest requirements and the two exits (prove, or defer
-  with a reason). An attach (taskId), TESTER, CRITIC and the read-only presets (research,
+  with a reason). An attach (taskId), TESTER and the read-only presets (research,
   reviewer, gatherer) pass. An explicit debtWaiver {reason, by:"human"} removes the
   refusal and appends the waiver to the state journal; a waiver without a reason or from an agent
   is refused as debt_waiver_invalid and starts nothing. A composition without the analysis
@@ -119,7 +119,7 @@ test('an L1 delegation over the debt is refused with debt_limit and creates noth
       assert.doesNotMatch(message, /fourth one/, 'the refusal names only the three oldest')
       assert.match(message, /prove one with its evidence/)
       assert.match(message, /defer it with a reason/)
-      assert.match(message, /TESTER, CRITIC and the read-only presets pass/)
+      assert.match(message, /TESTER and the read-only presets pass/)
       return true
     },
   )
@@ -127,8 +127,8 @@ test('an L1 delegation over the debt is refused with debt_limit and creates noth
   assert.equal(calls.startActivation.length, 0, 'a refused delegation starts no child')
 })
 
-test('attach, TESTER, CRITIC and the read-only presets always pass the debt gate', async () => {
-  for (const role of ['TESTER', 'CRITIC', 'RESEARCH', 'REVIEWER', 'GATHERER']) {
+test('attach, TESTER and the read-only presets always pass the debt gate', async () => {
+  for (const role of ['TESTER', 'RESEARCH', 'REVIEWER', 'GATHERER']) {
     const { calls, delegate } = harness()
     const result = await delegate(base({ role }))
     assert.notEqual(result?.ok, false, role + ' must pass the debt gate')

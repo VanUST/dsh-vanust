@@ -1,6 +1,4 @@
 /**
- * PURPOSE
- *   The one rule that says whether an automated case stands as acceptance evidence for a task,
  *   and what provenance backs it either way. It lives outside the tool module so the host
  *   `case_gate`, the taskboard's close gate and the CLI (`plugins/test-cases/bin/cases.mjs`) all
  *   read the same rule: three copies of it is how a gate starts disagreeing with itself.
@@ -40,10 +38,12 @@
  */
 
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { driftFor, testHashState } from './schema.mjs'
 import { CLOSED } from './store.mjs'
+import { runFingerprintHash } from './run-fingerprint.mjs'
+import { journalTaskPreset, text } from './acceptance-journal.mjs'
 
 /**
  * The presets that may author or run a case. A session without one is recorded as `agent`, and
@@ -83,73 +83,6 @@ export function isAcceptanceCase(record) {
 }
 
 /** A non-empty string, or null. */
-function text(value) {
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
-}
-
-/** The YAML frontmatter block of one journal record, or null. */
-function frontmatterOf(source) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
-  return match === null ? null : match[1]
-}
-
-/** One scalar frontmatter value, unquoted; null when absent. */
-function scalarOf(block, name) {
-  const line = new RegExp('^' + name + ':\\s*(.*)$', 'm').exec(block)
-  return line === null ? null : text(line[1].trim().replace(/^["']|["']$/g, ''))
-}
-
-/**
- * The preset recorded in the journal row of a task: `state/task/<id>.md`, or the record whose
- * frontmatter carries this `boardId`.
- *
- * A CLOSED TASK CAN LEAVE THE BOARD and keep its journal row; the board is a projection of that
- * journal, so its row is the second source for the same fact. Only the implementer preset is read
- * here, and an absent or unreadable row is null: the gate stays fail closed.
- */
-function journalTaskPreset(workspace, taskId) {
-  const id = text(taskId)
-  if (id === null) return null
-  const dir = join(workspace, 'state', 'task')
-  const sourceOf = (path) => {
-    try {
-      return readFileSync(path, 'utf8')
-    } catch {
-      return null
-    }
-  }
-  const direct = sourceOf(join(dir, id + '.md'))
-  if (direct !== null) {
-    const block = frontmatterOf(direct)
-    if (block !== null) {
-      const preset = scalarOf(block, 'preset')
-      if (preset !== null) return preset
-    }
-  }
-  // The board id is the frontmatter field; the file is named after the journal id (TASK-883).
-  let names
-  try {
-    names = readdirSync(dir)
-  } catch {
-    return null
-  }
-  for (const name of names) {
-    if (!name.endsWith('.md')) continue
-    const source = sourceOf(join(dir, name))
-    if (source === null) continue
-    const block = frontmatterOf(source)
-    if (block === null || scalarOf(block, 'boardId') !== id) continue
-    return scalarOf(block, 'preset')
-  }
-  return null
-}
-
-/**
- * Why an acceptance case is refused, in the order it is reported.
- *
- * The FIRST reason is the specific fact; a generic "not verified" is last, because a closer who
- * reads "its status is not verified" about a case whose surface moved learns nothing.
- */
 export const REASON_ORDER = [
   'DEGRADED',
   'RUN_ARTIFACT_MISSING',
@@ -289,12 +222,24 @@ export function acceptanceOf(record, options = {}) {
     const greenRunId = text(lastVerified?.runId)
     const greenRun = greenRunId === null ? undefined : (Array.isArray(record.runs) ? record.runs : []).find((entry) => entry !== null && typeof entry === 'object' && entry.runId === greenRunId)
     const greenHead = text(greenRun?.head)
+    // E2: THE WRONG-PRODUCT QUESTION IS ABOUT THE TWO TREES, NOT ABOUT TWO COMMITS. An uncommitted
+    // fix in the workspace is still a different product from the tree the red ran in, and HEAD
+    // said "same version" because nothing was committed. Compare the measured fingerprints (the
+    // test file and the surface files each run hashed in its own tree); fall back to HEAD only
+    // for a record written before the fingerprint field existed.
+    const redRunEntry = text(red?.runId) === null || !Array.isArray(record.runs)
+      ? undefined
+      : record.runs.find((entry) => entry !== null && typeof entry === 'object' && entry.runId === text(red?.runId))
+    const redFingerprint = text(red?.fingerprint) ?? runFingerprintHash(redRunEntry)
+    const greenFingerprint = runFingerprintHash(greenRun)
+    const differentTrees = redFingerprint !== null && greenFingerprint !== null
+      ? redFingerprint !== greenFingerprint
+      : (redHead !== null && (greenHead === null || greenHead !== redHead))
     const redIsReal = red !== null
       && red.source === 'wrong-product'
       && redTree !== null
       && resolve(redTree) !== resolve(workspace)
-      && redHead !== null
-      && (greenHead === null || greenHead !== redHead)
+      && differentTrees
     if (!redIsReal) found.add('NOT_WRONG_PRODUCT_RED')
   }
   // FR5: the claim itself. A case that does not say what it catches, through which input, with
@@ -363,6 +308,8 @@ export function acceptanceOf(record, options = {}) {
  * @returns `{ok, independent, code, reasons, caseId, runId, taskId, implementerPreset, runBy}`;
  *   `independent: true` only when the case is acceptable AND it verified this exact run.
  */
+export { requirementVerdictOf } from './requirement-verdict.mjs'
+
 export function runVerdictOf(cwd, options = {}) {
   const workspace = text(options.workspace) ?? text(cwd) ?? process.cwd()
   const library = text(options.dir) === null ? join(workspace, 'docs', 'cases') : resolve(workspace, options.dir)

@@ -1,17 +1,21 @@
 /**
- * PURPOSE: Draw the four charts a deck or a board needs — bar, line, donut and
- *          sparkline — as inline SVG with no dependency, so a rendered document
- *          stays one file and opens with no network. Coordinates are computed
- *          here; the renderer never hand-places a bar.
- * INPUTS:  a chart spec: { kind, title?, unit?, data, series?, max?, width?,
- *          height? }. `data` is [{ label, value, tone? }] for bar/line/donut and
- *          a number array for sparkline; `series` is [{ name, tone?, points }]
- *          where points is the same [{ label, value }] shape.
- * OUTPUTS: `chartSvg(spec)` returns { svg, errors, warnings } and never throws:
- *          an empty or non-numeric series is an error with the chart skipped.
- *          `legendItems(spec)` returns the swatches a caller prints under it.
- * KEYWORDS: presentation, dashboard, chart, svg, bar, line, donut, sparkline.
- */
+ * PURPOSE
+ *   Draw the four charts a deck or a board needs — bar, line, donut and *   sparkline — as inline SVG with no dependency, so a rendered document
+ *   stays one file and opens with no network. Coordinates are computed
+ *   here; the renderer never hand-places a bar.
+ * INPUTS
+ *   a chart spec: { kind, title?, unit?, data, series?, max?, width?,
+ *   height? }. `data` is [{ label, value, tone? }] for bar/line/donut and
+ *   a number array for sparkline; `series` is [{ name, tone?, points }]
+ *   where points is the same [{ label, value }] shape.
+ * OUTPUTS
+ *   `chartSvg(spec)` returns { svg, errors, warnings } and never throws:
+ *   an empty or non-numeric series is an error with the chart skipped.
+ *   `legendItems(spec)` returns the swatches a caller prints under it.
+ * KEYWORDS
+ *   presentation, dashboard, chart, svg, bar, line, donut, sparkline.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 import { esc, fmt, num, tone } from './text.mjs'
 
 /** Palette order for a multi-series chart: one accent, then the semantic tones. */
@@ -183,7 +187,6 @@ function donut(spec, box) {
   }
   return { svg: parts.join(''), errors: [] }
 }
-
 /** Renders a sparkline: a quiet trend line with the last point marked. */
 function sparkline(spec, box) {
   const values = Array.isArray(spec.data) ? spec.data.map((value) => num(value)).filter((value) => value !== null) : []
@@ -206,7 +209,6 @@ function sparkline(spec, box) {
   ]
   return { svg: parts.join(''), errors: [] }
 }
-
 /**
  * Renders one chart spec.
  * @param spec - The chart spec (see the file contract).
@@ -249,7 +251,6 @@ export function chartSvg(spec) {
     kind,
   }
 }
-
 /**
  * The swatches to print under a chart: the primary series plus any extras, or one
  * swatch per slice of a donut.
@@ -274,5 +275,4 @@ export function legendItems(spec) {
   }
   return items
 }
-
 export { SERIES_TONES }

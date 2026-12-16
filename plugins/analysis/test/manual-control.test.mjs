@@ -5,7 +5,8 @@ Behavior: the /analysis command creates and edits a requirement, removes it from
   initiative from a title and removes it with confirmation and a tombstone; a decision closes a
   requirement as deferred or rejected with the owner's reason written to the journal; an
   acceptance carries proofRuns through the same admission the tool uses, so a run the case
-  library does not accept is refused and nothing is written. (CT-WRITE) The agent's intake tool
+  library does not accept is refused and nothing is written; a removed requirement stays in the
+  replay view as a row marked deleted, read from its tombstone. (CT-WRITE) The agent's intake tool
   drafts but is refused with human_origin_required on confirm and archive; those two are the
   panel's acts.
 Fails when: the panel can only edit what already exists (no create, no remove, no initiative),
@@ -24,8 +25,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../analysis.mjs'
 import { createService } from '../store.mjs'
+import { requirementVerdictOf, runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 import { independentRun, ownerDocument } from './proof-fixture.mjs'
-import { runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 
 const HUMAN = { what: 'ручное управление', why: 'владелец сам правит план', status: 'проверено', fromYou: 'хочу сам' }
 const REQUIREMENT = {
@@ -207,8 +208,8 @@ test('the panel accepts a measured run through proofRuns and refuses a run the l
     },
   })
   assert.equal(made.ok, true, JSON.stringify(made))
-  const run = independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
-  const cases = { runVerdict: (cwd2, query = {}) => runVerdictOf(cwd2, { ...query, implementerPreset: query.implementerPreset || 'backend' }) }
+  const run = independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: 'panel', requirementId: 'R-1' })
+  const cases = { runVerdict: (cwd2, query = {}) => runVerdictOf(cwd2, { ...query, implementerPreset: query.implementerPreset || 'backend' }), requirementVerdict: (cwd2, query = {}) => requirementVerdictOf(cwd2, query) }
   const { call } = harness(cwd, { cases })
   const before = await readFile(join(cwd, 'docs', 'analysis', 'panel.json'), 'utf8')
   const foreign = await call({ op: 'upsert', initiative: 'panel', expectedRev: made.rev, patch: {}, proofRuns: [{ requirementId: 'R-1', taskId: 'TASK-1', caseId: 'CASE-MISSING', runId: 'RUN-X' }] })
@@ -232,7 +233,7 @@ test('the agent intake tool drafts but cannot confirm or archive', async () => {
   const intake = tools.get('analysis_intake')
   assert.ok(intake !== undefined, 'analysis_intake is not mounted for the root agent')
   const exec = { agent: root }
-  const draft = await intake.execute({ initiative: 'panel', action: 'draft', id: 'R-2', text: 'The owner wants a second requirement.', quote: 'владелец просит второе требование', human: HUMAN }, exec)
+  const draft = await intake.execute({ initiative: 'panel', action: 'draft', id: 'R-2', text: 'The owner wants a second requirement.', quote: 'владелец просит второе требование', capability: 'The owner can see a second capability.', acceptance: ['the second capability is observable'], human: HUMAN }, exec)
   assert.equal(draft.ok, true, JSON.stringify(draft))
   // CT-WRITE: confirm and archive are the owner's acts; this tool is the agent door.
   const confirm = await intake.execute({ initiative: 'panel', action: 'confirm', id: 'R-2', human: HUMAN }, exec)
@@ -241,4 +242,22 @@ test('the agent intake tool drafts but cannot confirm or archive', async () => {
   const archive = await intake.execute({ initiative: 'panel', action: 'archive', human: HUMAN }, exec)
   assert.equal(archive.ok, false, JSON.stringify(archive))
   assert.equal(archive.code, 'human_origin_required')
+})
+
+test('replay reads the requirement tombstone and marks the removed row deleted', async () => {
+  const { cwd, rev } = await workspace()
+  const { call, tools, root } = harness(cwd)
+  const removed = await call({ op: 'requirement.remove', initiative: 'panel', requirementId: 'R-1', reason: 'the owner dropped it', confirm: true, expectedRev: rev })
+  assert.equal(removed.ok, true, JSON.stringify(removed))
+  const read = tools.get('analysis_read')
+  assert.ok(read !== undefined, 'analysis_read is mounted')
+  const replay = await read.execute({ initiative: 'panel', selector: 'replay' }, { agent: root })
+  assert.equal(replay.ok, true, JSON.stringify(replay))
+  const deleted = (replay.requirements ?? []).find((entry) => entry.id === 'R-1')
+  assert.ok(deleted !== undefined, JSON.stringify(replay.requirements))
+  assert.equal(deleted.deleted, true)
+  assert.equal(deleted.deletedReason, 'the owner dropped it')
+  assert.equal(deleted.deletedBy, 'human')
+  const record = await readRecord(cwd)
+  assert.equal(record.requirements.some((entry) => entry.id === 'R-1'), false, 'the live record no longer holds the row')
 })

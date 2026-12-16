@@ -2,10 +2,10 @@
 id: TASK-132
 kind: task
 title: "Repack the orchestrator plugin after the task_wait fix"
-status: review
-revision: 5
+status: cancelled
+revision: 6
 createdAt: 2026-12-14T09:14:26.838Z
-updatedAt: 2026-12-14T09:26:29.353Z
+updatedAt: 2026-12-14T09:59:13.377Z
 acceptance:
   - text: "`node scripts/check-portability.mjs` exits 0 with tarball:matches-source passing for the orchestrator package"
     done: false

@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "id": "ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k",
+  "title": "Экран плана читаем на длинных сессиях и адаптируется к новому плану без ручной перенастройки",
+  "requirement": "Экран плана адаптируется к изменениям тестов и требований и к добавлению нового плана без ручной перенастройки; на длинных сессиях остаётся читаемым (показ окнами/сворачивание/фильтры). Критерий R-PLANVIEW AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/plan-window.test.mjs",
+  "runCommand": "node --test tests/cases/plan-window.test.mjs",
+  "human": {
+    "what": "Экран плана остаётся читаемым на длинной сессии и сам подхватывает новый план и новые требования",
+    "why": "Владелец не настраивает экран вручную и не теряется в длинном плане",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "экран адаптируется к изменениям и остаётся читаемым на длинных сессиях"
+  },
+  "steps": [
+    "Драйвер загружает plugins/project-state-panel/client.js как панель и берёт публичную поверхность __test.",
+    "planWindow на проекции плана из 2000 пунктов с выбранным PLAN-1000: окно не шире 8 пунктов, выбранный пункт в окне, далёкий PLAN-0001 скрыт, требований не больше 12, связей не больше 80, скрытые стороны посчитаны, среднее время меньше 16 мс.",
+    "PlanChronology широкий рисует SVG, узкий — список с aria-label «Plan chronology as a list» без SVG; узкий экран длинного плана содержит PLAN-1000 и не содержит PLAN-0001.",
+    "План с изменёнными требованиями и заголовком и новый план проходят validatePlan и рисуются без дополнительных настроек: planWindow отдаёт только новые требования."
+  ],
+  "expected": "exit 0: метрики long_window_ok, perf_ok, narrow_ok, adapt_ok равны 1; на неверном продукте, где окно показывает все 2000 пунктов, драйвер падает «the window shows 2000 items» с exit 1.",
+  "tags": [
+    "acceptance",
+    "R-PLANVIEW",
+    "AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+    }
+  ],
+  "linkedTaskId": "task-mxpvrb8m-89cvqf",
+  "criterionId": "AC-2",
+  "reqId": "R-PLANVIEW",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "599f25ef24d109d6649ee0eb4c45af755db2822bb030886ba239aaa948d72c66",
+  "failsWhen": "Окно плана растёт сверх бюджетов или теряет выбранный пункт, узкий экран рисует SVG или весь длинный план, расчёт окна занимает 16 мс и больше, либо изменённый план и новые требования не рисуются без ручной настройки.",
+  "trigger": "node --test tests/cases/plan-window.test.mjs: PlanChronology/planWindow/validatePlan на плане из 2000 пунктов, узком и широком экране, плане с изменёнными требованиями и новым планом.",
+  "oracle": "Критерий R-PLANVIEW AC-2 в docs/analysis/harness-workflow.json и бюджеты окна PLAN_WINDOW_LIMITS в plugins/project-state-panel/client.js (8 пунктов, 12 требований, 80 связей, до 2 до фокуса); существующие проверки plugins/project-state-panel/test/plan-window.test.mjs.",
+  "realism": "Публичная поверхность __test панели plugins/project-state-panel/client.js, которую использует сама панель; проекция плана schemaVersion 2 из 2000 пунктов — форма, которую строит renderPlanJson.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:00:00.000Z",
+  "checks": [
+    {
+      "name": "окно на длинном плане держит бюджеты",
+      "metric": "long_window_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "расчёт окна быстрее 16 мс",
+      "metric": "perf_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "узкий экран — список только с окном",
+      "metric": "narrow_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "новый план и требования без ручной настройки",
+      "metric": "adapt_ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-16T09:47:33.492Z",
+  "updatedAt": "2026-12-16T09:48:00.704Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T09:47:47.279Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T09:47:53.038Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:48:00.704Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/plan-window.test.mjs",
+      "output": "green run mxpy636n-fiow5-1 exit 0; long_window_ok=1, perf_ok=1, narrow_ok=1, adapt_ok=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:48:00.691Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxpy5yhf-m2orn-1",
+      "at": "2026-12-16T09:47:47.264Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 663,
+      "commandSha256": "f11b0b414495427af4dbf06ec97d1b6ed2db6e961657a422aecac33d494be125",
+      "testHash": "599f25ef24d109d6649ee0eb4c45af755db2822bb030886ba239aaa948d72c66",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "9946a07aa9a984cc574e65f72f9a2d7c98b6ed2e3a6a38c47b311c1f826766eb"
+        }
+      ],
+      "cwd": "/tmp/wrong-window",
+      "cwdRelative": "../../../tmp/wrong-window",
+      "head": "ac81ff910efd6d94aef277a0dea29c0e726e7b1f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k/mxpy5yhf-m2orn-1/stdout.log",
+      "stderr": "docs/cases/runs/ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k/mxpy5yhf-m2orn-1/stderr.log",
+      "summary": "docs/cases/runs/ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k/mxpy5yhf-m2orn-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "окно на длинном плане держит бюджеты",
+          "metric": "long_window_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"long_window_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "расчёт окна быстрее 16 мс",
+          "metric": "perf_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"perf_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "узкий экран — список только с окном",
+          "metric": "narrow_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"narrow_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "новый план и требования без ручной настройки",
+          "metric": "adapt_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"adapt_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy636n-fiow5-1",
+      "at": "2026-12-16T09:47:53.023Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvrb8m-89cvqf"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 294,
+      "commandSha256": "f11b0b414495427af4dbf06ec97d1b6ed2db6e961657a422aecac33d494be125",
+      "testHash": "599f25ef24d109d6649ee0eb4c45af755db2822bb030886ba239aaa948d72c66",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "1d564cbf7270b3581246292ee9f7bae9de907d9bbed047fb975e26a1293d6aca"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k/mxpy636n-fiow5-1/stdout.log",
+      "stderr": "docs/cases/runs/ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k/mxpy636n-fiow5-1/stderr.log",
+      "summary": "docs/cases/runs/ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k/mxpy636n-fiow5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "long_window_ok": 1,
+        "perf_ok": 1,
+        "narrow_ok": 1,
+        "adapt_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "окно на длинном плане держит бюджеты",
+          "metric": "long_window_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "расчёт окна быстрее 16 мс",
+          "metric": "perf_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "узкий экран — список только с окном",
+          "metric": "narrow_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "новый план и требования без ручной настройки",
+          "metric": "adapt_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:47:47.279Z",
+    "runId": "mxpy5yhf-m2orn-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/plan-window.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-window",
+    "head": "ac81ff910efd6d94aef277a0dea29c0e726e7b1f",
+    "dirty": true,
+    "fingerprint": "0fa4e0d66eb2cfa39cfadebcb8b92f1dda5a8a199c49a58b9dbabe26ea6a8f90",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvrb8m-89cvqf"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:47:53.038Z",
+    "command": "node --test tests/cases/plan-window.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpy636n-fiow5-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvrb8m-89cvqf"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-PLANVIEW",
+      "taskId": "task-mxpvrb8m-89cvqf",
+      "caseId": "ekran-plana-chitaem-na-dlinnykh-sessiyakh-i-adaptiruetsya-k",
+      "runId": "mxpy636n-fiow5-1",
+      "passed": true,
+      "checked": "Fresh green run after a wrong-product red where the plan window showed all 2000 items (/tmp/wrong-window, exit 1: the window shows 2000 items): planWindow keeps at most 8 items around the focus, 12 requirements, 80 edges, under 16 ms; the narrow screen is a list showing only the window; a changed plan and changed requirements load without manual setup.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:48:00.691Z",
+      "source": "case_verify"
+    }
+  ]
+}

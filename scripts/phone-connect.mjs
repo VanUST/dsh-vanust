@@ -4,24 +4,20 @@
  *   Open the running harness in the browser of the phone connected over ADB. `adb reverse
  *   tcp:<port> tcp:<port>` maps the phone's own localhost:<port> to the listener this machine's
  *   browser uses, so nothing has to be bound to a LAN address and no firewall rule is needed.
- *
  *   THE LINK CAN BE A CABLE OR WI-FI. Android's wireless debugging serves the same adb protocol over
  *   the network: `--pair` once (a code shown on the phone, no cable), then `--connect <host:port>` or
  *   `--discover` (mDNS finds the port, which changes whenever wireless debugging is toggled). The
  *   tunnel and the panel are identical; only the transport changes, and the harness keeps listening
  *   on loopback on this machine.
- *
  *   THE TUNNEL IS LOOPBACK-ONLY ON ONE SIDE. On this machine the server stays on 127.0.0.1; on the
  *   phone the reverse listener binds every interface (`::`, bindv6only=0), so while the phone is on
  *   a Wi-Fi network another device there can reach the port too — it still gets 401 without the
  *   session cookie, but the port is not private. Keep the phone off untrusted networks, or accept
  *   that exposure knowingly.
- *
  *   The panel refuses a request without the token URL the server printed at boot, and that URL lives
  *   only in the console. The browser that opened it kept it in its history, so this script takes the
  *   newest one from there and verifies it against the server before handing it to the phone: a stale
  *   token (from an earlier boot) is named instead of being opened into a 401 page.
- *
  * INPUTS
  *   --url <url>      the panel's token URL, when the caller already has it (skips the lookup)
  *   --port <n>       the panel port (default 3080, or $DSH_WEB_PORT)
@@ -30,31 +26,32 @@
  *   --connect <host:port>      use a phone already reachable over the network
  *   --discover                 find the wireless debugging port over mDNS, connect, then continue
  *   --remote <authority>       open the panel through another address (a Tailscale name): the token
- *                              URL is rewritten to `https://<authority>/` for this device
+ *   URL is rewritten to `https://<authority>/` for this device
  *   $ANDROID_HOME    Android SDK root: `platform-tools/adb` is taken from it first, else `adb` on PATH
  *   $DSH_HOME        harness home (default ~/.npm/dsh): `start.ps1` leaves the URL it printed at boot
- *                    in `web-url.txt` there, which is the current process's token and nothing older
- *                    (the browser history is the fallback when that file is missing or stale)
- *
+ *   in `web-url.txt` there, which is the current process's token and nothing older
+ *   (the browser history is the fallback when that file is missing or stale)
  * OUTPUTS
  *   One line per step, then exit 0 when the tunnel exists and the panel was opened on the phone.
  *   A named failure on stderr otherwise: exit 2 (no adb), 3 (no usable device), 4 (no token URL),
  *   5 (the tunnel could not be created), 6 (the phone refused the intent), 7 (pairing failed),
  *   8 (the wireless connection failed). The token is never printed, including inside a failed
  *   command's own error text.
+ * KEYWORDS
+ *   phone, adb, reverse tunnel, browser, harness port
  *
  * BEHAVIOUR ON EDGE CASES
  *   - No device, `unauthorized` or `offline` state: fail with what to do on the phone, never open a
- *     browser on another screen.
+ *   browser on another screen.
  *   - Several usable phones and no `--serial`: fail instead of picking one silently.
  *   - A duplicate `adb reverse` row for the port: removed and re-created, so `reverse --list` holds
- *     exactly one row.
+ *   exactly one row.
  *   - A URL from an earlier boot (the file is stale, or the history has one): the server answers 401
- *     and the caller is told to take the current line from the server console; nothing is opened.
+ *   and the caller is told to take the current line from the server console; nothing is opened.
  *   - `am start` fails: the error carries the command line, so it is caught and replaced — a raw
- *     Node error would print the token into a log that may be published.
+ *   Node error would print the token into a log that may be published.
  *   - History unreadable (browser running with a locked database, profile elsewhere): copied files
- *     are read from %TEMP% and deleted; a profile that cannot be read is skipped, not fatal.
+ *   are read from %TEMP% and deleted; a profile that cannot be read is skipped, not fatal.
  */
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'

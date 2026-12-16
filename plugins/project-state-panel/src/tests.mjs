@@ -1,16 +1,16 @@
 /* Tests and trace screen. */
 import { h, useState } from './core.mjs'
-import { byIdAsc, relativeLabel, titleOf } from './store.mjs'
+import { byIdAsc } from './store/tasks.mjs'
+import { relativeLabel } from './store/projection.mjs'
+import { titleOf } from './store/requirement-rows.mjs'
 import { Empty, Gap, Status, TypeChip } from './components.mjs'
+import { CaseLibrarySection } from './cases-mode.mjs'
 
 /* ---------- tests mode ---------- */
 
 /**
- * THE TESTS ARE THE EVIDENCE, SO THEY GET THE WHOLE MODE. The mode used to switch between a
- * Coverage matrix, a Tests table and a Trace matrix; the owner read two of the three as
- * noise and the third as a dead end. One table remains, sorted on its own headers the way a
- * data table sorts (WAI-ARIA APG sortable table: a button inside the <th>, aria-sort on the
- * column), and every row carries the one write the panel owns: Edit opens the edit form.
+ * THE TESTS SCREEN: the case library from one selection, and the old test records as their own
+ * table below it (sorted on its headers, Edit opens the edit form).
  */
 export const TEST_STATUS_RANK = { violated: 0, failing: 0, flaky: 1, stale: 2, unverified: 3, planned: 3, verified: 4, passing: 4, superseded: 8, deprecated: 9 }
 
@@ -52,9 +52,10 @@ export function sortTestRows(rows, sort, dir) {
   })
 }
 
-export function TestsMode({ data, filter, onOpenTest, onSelectReq, onEditTest }) {
+export function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload }) {
   const [sort, setSort] = useState({ id: 'status', dir: 'asc' })
-  if (data.index.tests.length === 0) return h(Empty, { title: 'No test recorded' }, h('p', null, 'The TEST registry is empty. Tests are recorded by the case runner and the state core; this panel does not create them.'))
+  const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId })
+  if (data.index.tests.length === 0) return h('div', null, library, h(Empty, { title: 'No old test record' }, h('p', null, 'The TEST registry is empty. Old test records are kept as their own rows; the case library above is read from docs/cases.')))
   const all = testRowsOf(data, filter)
   const rows = sortTestRows(all, sort.id, sort.dir)
   const attention = all.filter((row) => (TEST_STATUS_RANK[row.status] ?? 5) <= 1).length
@@ -73,10 +74,11 @@ export function TestsMode({ data, filter, onOpenTest, onSelectReq, onEditTest })
       ? `Sorted by ${label.toLowerCase()}, ${sort.dir === 'asc' ? 'ascending' : 'descending'}; press to reverse`
       : `Sort by ${label.toLowerCase()}`,
   }, label, h('span', { className: 'ps-sortmark', 'aria-hidden': 'true' }, sort.id === id ? (sort.dir === 'asc' ? '↑' : '↓') : '↕')))
-  const count = filter === null ? 'tests' : `tests linked to ${filter}`
+  const count = filter === null ? 'old test records' : `old test records linked to ${filter}`
   return h('div', null,
+    library,
     h('div', { className: 'ps-topline' },
-      h('p', { className: 'ps-kicker' }, 'Tests'),
+      h('p', { className: 'ps-kicker' }, 'Old test records'),
       h('p', { className: 'ps-meta' }, `${all.length} ${count}`, attention > 0 ? h('b', { className: 'ps-attention', style: { marginLeft: 6, color: 'var(--ps-bad)' } }, `${attention} need attention`) : null),
     ),
     rows.length === 0

@@ -82,15 +82,13 @@ const reset = (agents = []) => resetBoard({ version: 1, revision: 1, tasks: [], 
 reset()
 const svc = createService({ file: boardPath, linksFile: join(dir, 'links.json') }, { warn() {} }, {})
 const cwd = dir
-
 // 1. A role label keeps one preset.
 svc.registerAgent(cwd, { role: 'AUDIT', sessionId: 'sess-reviewer', preset: 'reviewer', taskId: 't1' })
-const conflict = svc.registerAgent(cwd, { role: 'AUDIT', sessionId: 'sess-critic', preset: 'critic', taskId: 't2' })
+const conflict = svc.registerAgent(cwd, { role: 'AUDIT', sessionId: 'sess-critic', preset: 'tester', taskId: 't2' })
 const row = svc.findAgent(cwd, 'AUDIT')
 check('a role label cannot switch presets', conflict?.ok === false && conflict.code === 'preset_conflict', conflict)
 check('the refused switch left the row untouched', row?.preset === 'reviewer' && row?.sessionId === 'sess-reviewer', { preset: row?.preset, sessionId: row?.sessionId })
-check('force records the deliberate re-composition', svc.registerAgent(cwd, { role: 'AUDIT', sessionId: 'sess-critic', preset: 'critic', force: true })?.ok === true && svc.findAgent(cwd, 'AUDIT')?.preset === 'critic')
-
+check('force records the deliberate re-composition', svc.registerAgent(cwd, { role: 'AUDIT', sessionId: 'sess-critic', preset: 'tester', force: true })?.ok === true && svc.findAgent(cwd, 'AUDIT')?.preset === 'tester')
 // 2. A preset-less row is legacy: visible as history, never a reuse target.
 reset([{ role: 'DASHBOARD', label: 'DASHBOARD', sessionId: 'sess-old', status: 'sleeping', taskCount: 5, generation: 3, history: [], createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z' }])
 const legacy = svc.findAgent(cwd, 'DASHBOARD')
@@ -98,20 +96,18 @@ check('a preset-less row reads as legacy', legacy?.legacy === true, { preset: le
 check('a legacy session is never reused', canReuseAgent(legacy, 'backend') === false)
 const adopted = svc.registerAgent(cwd, { role: 'DASHBOARD', sessionId: 'sess-new', preset: 'backend' })
 check('an explicit preset upgrades a legacy row and records it', adopted?.ok === true && svc.findAgent(cwd, 'DASHBOARD')?.history?.some((entry) => entry.adoptedAt !== undefined))
-
 // 3. The catalog: one line per pair, ambiguity named, legacy excluded from reuse.
 const catalog = renderRoleCatalog([
   { role: 'BACKEND', preset: 'backend', status: 'sleeping', taskCount: 52 },
   { role: 'AUDIT', preset: 'reviewer', status: 'sleeping', taskCount: 3 },
-  { role: 'AUDIT', preset: 'critic', status: 'sleeping', taskCount: 4, conflict: true },
+  { role: 'AUDIT', preset: 'tester', status: 'sleeping', taskCount: 4, conflict: true },
   { role: 'BACKEND', preset: 'backend', status: 'sleeping', taskCount: 52 },
   { role: 'DASHBOARD', status: 'sleeping', taskCount: 5, legacy: true },
 ])
 check('the catalog lists a role once per (name, preset)', (catalog.match(/- BACKEND \[backend\]/g) ?? []).length === 1)
-check('two presets for one name are called out as ambiguous', catalog.includes('ambiguous') && catalog.includes('REVIEWER judges a change, CRITIC attacks'))
+check('two presets for one name are called out as ambiguous', catalog.includes('ambiguous') && catalog.includes('REVIEWER judges a change, TESTER measures and attacks'))
 check('legacy rows are in their own not-reusable section', catalog.includes('Legacy roles (history only - do not reuse)') && catalog.includes('- DASHBOARD - 5 tasks'))
 check('AUDIT no longer resolves to a preset', presetForRole('AUDIT') === undefined && presetForRole('audit') === undefined)
-
 // 4. A child that ended in error did not finish: the task is blocked, not "ready to accept".
 reset()
 const errTask = svc.create(cwd, { title: 'erring child', role: 'RESEARCH', preset: 'research', chatId: 'chat-1' })
@@ -119,10 +115,14 @@ svc.linkChild(cwd, { id: errTask.id, sessionId: 'child-err', label: 'RESEARCH', 
 svc.childEnded('child-err', { stopReason: 'error' })
 const errAfter = svc.get(cwd, errTask.id)
 check('a child that ended in error blocks the task instead of review', errAfter?.status === 'blocked' && String(errAfter?.reason).includes('error'), { status: errAfter?.status, reason: errAfter?.reason })
-const okTask = svc.create(cwd, { title: 'finishing child', role: 'BACKEND', preset: 'backend', chatId: 'chat-1' })
-svc.linkChild(cwd, { id: okTask.id, sessionId: 'child-ok', label: 'BACKEND', role: 'BACKEND', chatId: 'chat-1' })
-svc.childEnded('child-ok', { stopReason: 'stop' })
-check('a child that finished still goes to review', svc.get(cwd, okTask.id)?.status === 'review')
+for (const [sessionId, label, info, want] of [
+  ['child-ok', 'a child that finished with a returned message', { stopReason: 'completed', lastAssistantMessage: [{ type: 'text', text: 'work is done' }] }, 'review'],
+  ['child-silent', 'a child that finished without a message', { stopReason: 'completed' }, 'active'],
+  ['child-stopped', 'a child stopped by hand', { stopReason: 'interrupted', lastAssistantMessage: [{ type: 'text', text: 'partial' }] }, 'active'],
+]) {
+  const task = svc.create(cwd, { title: label, role: 'BACKEND', preset: 'backend', chatId: 'chat-1' }); svc.linkChild(cwd, { id: task.id, sessionId, label: 'BACKEND', role: 'BACKEND', chatId: 'chat-1' }); svc.childEnded(sessionId, info)
+  check(`${label} leaves the task ${want}`, svc.get(cwd, task.id)?.status === want)
+}
 
 // 5. Reconciliation settles the stale row and never touches a running child.
 const stale = svc.create(cwd, { title: 'stale active', role: 'DESIGN', preset: 'ux', chatId: 'chat-1' })

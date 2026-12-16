@@ -45,7 +45,6 @@ console.log('probe ok')
  */
 function makeWrongTree(cwd, driver = 'process.exit(1)\n') {
   const wrong = mkdtempSync(join(tmpdir(), 'wrong-version-'))
-  // The SAME bytes as the workspace: a copy of the tree keeps its test and swaps the product.
   writeFileSync(join(wrong, 'run-probe.mjs'), readFileSync(join(cwd, 'run-probe.mjs')))
   writeFileSync(join(wrong, 'probe.mjs'), driver, 'utf8')
   execFileSync('git', ['init', '-q'], { cwd: wrong })
@@ -86,9 +85,7 @@ function caseRecord(overrides = {}) {
     runCommand: 'node run-probe.mjs',
     reqId: 'REQ-900',
     authorRole: 'orchestrator',
-    // An automated acceptance case must name the product surface its test exercises (F4).
     surfaceFiles: ['probe.mjs'],
-    // FR5: the claim the tester states, and the source that makes the scenario real.
     failsWhen: 'the probe reports success without writing its summary',
     trigger: 'a plain run of the probe with no arguments',
     oracle: 'the requirement: the probe exits 0 AND its summary exists',
@@ -111,7 +108,6 @@ async function record(tools, cwd, preset, overrides = {}, sessionId) {
 /** Red then green, by the given preset: a measured verification. */
 async function measure(tools, cwd, id, preset) {
   const before = await tools.case_get.execute({ id }, exec(cwd, preset))
-  // THE RED THAT COUNTS (FR6): the same command in a copy of the PREVIOUS version, where the
   // probe is the wrong implementation and the test must fail. The driver self-check is not it.
   const wrong = makeWrongTree(cwd)
   const red = await tools.case_run.execute({ id, expectedRevision: before.case.revision, mode: 'red', redSource: 'wrong-product', cwd: wrong }, exec(cwd, preset))
@@ -126,9 +122,13 @@ const reasonsOf = (gate, id) => gate.blockers.find((entry) => entry.id === id)?.
 
 test('negative control expect-pre-fix: a manual pass used to verify an automated case', async () => {
   if (control !== 'expect-pre-fix') return
-  const source = readFileSync(join(process.cwd(), 'plugins/test-cases/test-cases.mjs'), 'utf8')
-  // The pre-fix shape: the manual automated pass returns status 'verified'.
-  assert.match(source, /status: 'verified',\n        lastVerified: \{ at: evidence\.at, command: evidence\.command, exitCode: 0, source: 'manual'/)
+  const { cwd } = workspace()
+  const tools = createTools({ dir: 'docs/cases' })
+  const stored = await record(tools, cwd, 'orchestrator')
+  const observed = await tools.case_verify.execute({ id: stored.id, expectedRevision: stored.revision, passed: true, evidence: { command: 'node run-probe.mjs', output: 'probe ok', exitCode: 0, cwd } }, exec(cwd, 'reviewer'))
+  assert.equal(observed.ok, true, JSON.stringify(observed))
+  const after = JSON.parse(readFileSync(join(cwd, 'docs', 'cases', `${stored.id}.json`), 'utf8'))
+  assert.equal(after.status, 'verified')
 })
 
 test('case_record takes the author from the session, and an agent cannot name another one', async () => {

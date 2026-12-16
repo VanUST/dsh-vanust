@@ -7,12 +7,12 @@ Behavior: analysis_upsert with proofRuns [{requirementId, taskId, caseId, runId}
   each refused with independent_evidence_required naming the reason, and the record file is not
   written. The close path is the same rule: a close whose covering run proves the requirement
   records the run without a false "(failed)" mark, and a close whose covering run cannot prove the
-  requirement is refused by name instead of writing evidence and passing.
+  requirement writes the evidence and closes, keeping the requirement unverified and naming why.
 Fails when: a proofRun that proves nothing is answered ok, a refused run leaves the record changed,
-  a green run is labelled "(failed)", or a recorded independent run cannot move an open requirement
-  to proven. On the bytes before this change (the door acting only on a status the patch already
-  carried, and the close writing evidence without checking the mark) all six tests fail.
-Production path: plugins/analysis/analysis.mjs (analysis_upsert, proofRuns) and
+  a green run is labelled "(failed)", a recorded independent run cannot move an open requirement
+  to proven, a refusal names only the first reason across requirements, or the orchestrator's
+  analysis_intake prove does not accept or refuse runs through the same check.
+Production path: plugins/analysis/analysis.mjs (analysis_upsert, analysis_intake, proofRuns) and
   plugins/analysis/store.mjs (applyProofRuns, admitCloseRuns, recordEvidence).
 */
 import { test } from 'node:test'
@@ -20,11 +20,10 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
+import { requirementVerdictOf, runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 import { apply } from '../analysis.mjs'
 import { createService } from '../store.mjs'
 import { independentRun, ownerDocument } from './proof-fixture.mjs'
-
 const HUMAN = { what: 'запись подтверждает требование', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 const INITIATIVE = 'proof-door'
 
@@ -49,6 +48,7 @@ async function harness() {
               ? query.implementerPreset
               : 'backend',
           }),
+          requirementVerdict: (cwd2, query = {}) => requirementVerdictOf(cwd2, query),
         }
       }
       return undefined
@@ -62,7 +62,7 @@ async function harness() {
     ctx: { tools: { register: (tool) => tools.set(tool.name, tool), guard() {} }, systemPrompt: { section() {} } },
   }
   for (const handler of handlers) handler({ agent })
-  return { cwd, tool: tools.get('analysis_upsert'), exec: { agent } }
+  return { cwd, tool: tools.get('analysis_upsert'), tools, exec: { agent } }
 }
 
 /** One record with R-1 open over AC-1..AC-2, traced to TASK-1, and the basis the fixture approves. */
@@ -102,10 +102,51 @@ async function record(cwd, { basis = true } = {}) {
 
 const PROOF = { requirementId: 'R-1', taskId: 'TASK-1', caseId: 'CASE-1', runId: 'RUN-1' }
 
+/** Three open requirements, each traced to its own task, for cross-requirement refusal checks. */
+async function multiRecord(cwd) {
+  const rows = ['R-1', 'R-2', 'R-3'].map((id) => ({
+    id,
+    kind: 'FR',
+    text: `The owner can see requirement ${id}.`,
+    acceptance: ['the run proves it'],
+    capability: 'the owner sees the requirement',
+    status: 'unverified',
+    tier: 'normal',
+    source: ownerDocument(cwd),
+    criteria: [{ id: 'AC-1', text: 'the run proves it' }],
+  }))
+  const created = await createService({}, { warn() {}, info() {} }).upsert(cwd, {
+    initiative: INITIATIVE,
+    human: HUMAN,
+    patch: {
+      title: 'All refusal reasons',
+      requestedSolution: 'list every reason before writing',
+      businessOutcome: { problem: 'the first refusal hides the rest', outcome: 'one answer lists them', successMetrics: [] },
+      process: { current: [{ id: 'P-1', name: 'prove', actors: ['orchestrator'], steps: ['pass proofRuns'] }], target: [] },
+      architecture: {
+        contractImpact: 'none',
+        components: [{ id: 'C-1', name: 'proof', responsibility: 'admit the runs', owner: 'BACKEND', owns: [], dependsOn: [] }],
+      },
+      sizing: { class: 'L1', reasons: ['one write path'] },
+      requirements: rows,
+      trace: rows.map((row, at) => ({
+        requirementId: row.id,
+        processId: 'P-1',
+        componentId: 'C-1',
+        status: 'planned',
+        tasks: [{ taskId: `TASK-${at + 1}`, evidence: [] }],
+      })),
+      status: 'ready',
+    },
+  })
+  assert.equal(created.ok, true, JSON.stringify(created))
+  return created.rev
+}
+
 test('an admitted run proves the requirement and writes its evidence in one revision', async () => {
   const { cwd, tool, exec } = await harness()
   const rev = await record(cwd)
-  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
   const result = await tool.execute({ initiative: INITIATIVE, expectedRev: rev, human: HUMAN, patch: {}, proofRuns: [PROOF] }, exec)
   assert.equal(result.ok, true, JSON.stringify(result))
   assert.equal(result.rev, rev + 1, 'one revision carries the evidence and the status')
@@ -123,7 +164,7 @@ test('an admitted run proves the requirement and writes its evidence in one revi
 test('a run the case library does not accept is refused with its reason and writes nothing', async () => {
   const { cwd, tool, exec } = await harness()
   const rev = await record(cwd)
-  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
   // THE IMPLEMENTER'S OWN RUN: the case was written and run by the preset that did the work.
   const path = join(cwd, 'docs', 'cases', 'CASE-1.json')
   const caseRecord = JSON.parse(await readFile(path, 'utf8'))
@@ -147,7 +188,7 @@ test('a run the case library does not accept is refused with its reason and writ
 test('a proofRun on a task that is not traced is refused and writes nothing', async () => {
   const { cwd, tool, exec } = await harness()
   const rev = await record(cwd)
-  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
   const before = await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8')
   const result = await tool.execute({ initiative: INITIATIVE, expectedRev: rev, human: HUMAN, patch: {}, proofRuns: [{ ...PROOF, taskId: 'TASK-OTHER' }] }, exec)
   assert.equal(result.ok, false)
@@ -159,7 +200,7 @@ test('a proofRun on a task that is not traced is refused and writes nothing', as
 test('an admitted run over a basis the record cannot act on is refused by name and writes nothing', async () => {
   const { cwd, tool, exec } = await harness()
   const rev = await record(cwd, { basis: false })
-  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
   const before = await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8')
   const result = await tool.execute({ initiative: INITIATIVE, expectedRev: rev, human: HUMAN, patch: {}, proofRuns: [PROOF] }, exec)
   assert.equal(result.ok, false)
@@ -170,8 +211,8 @@ test('an admitted run over a basis the record cannot act on is refused by name a
 test('a close that proves the requirement records the run without a false failure mark', async () => {
   const { cwd } = await harness()
   await record(cwd)
-  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
-  const store = createService({ independence: (cwd2, query) => runVerdictOf(cwd2, { ...query, implementerPreset: 'backend' }) }, { warn() {}, info() {} })
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
+  const store = createService({ independence: (cwd2, query) => runVerdictOf(cwd2, { ...query, implementerPreset: 'backend' }), verdict: (cwd2, query) => requirementVerdictOf(cwd2, query) }, { warn() {}, info() {} })
   const out = store.recordEvidence(cwd, { taskId: 'TASK-1', runs: [{ caseId: 'CASE-1', runId: 'RUN-1' }] })
   assert.equal(out.ok, true, JSON.stringify(out))
   assert.deepEqual(out.proven, [`${INITIATIVE}/R-1`])
@@ -183,16 +224,86 @@ test('a close that proves the requirement records the run without a false failur
   assert.doesNotMatch(String(last.summary), /\(failed\)/, 'a green run is not labelled failed')
 })
 
-test('a close whose covering run cannot prove the requirement is refused by name and writes nothing', async () => {
+test('a close whose covering run cannot prove the requirement writes the evidence and keeps the requirement unverified', async () => {
+  // B3/F3: measurement is not admission. The run is evidence the close carries; the requirement
+  // stays unverified and names why (its basis is not an approval), and the proven transition
+  // still refuses authority_approval_required.
   const { cwd } = await harness()
   await record(cwd, { basis: false })
-  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'] })
-  const store = createService({ independence: (cwd2, query) => runVerdictOf(cwd2, { ...query, implementerPreset: 'backend' }) }, { warn() {}, info() {} })
-  const path = join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`)
-  const before = await readFile(path, 'utf8')
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
+  const store = createService({ independence: (cwd2, query) => runVerdictOf(cwd2, { ...query, implementerPreset: 'backend' }), verdict: (cwd2, query) => requirementVerdictOf(cwd2, query) }, { warn() {}, info() {} })
+  const before = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8'))
   const out = store.recordEvidence(cwd, { taskId: 'TASK-1', runs: [{ caseId: 'CASE-1', runId: 'RUN-1' }] })
-  assert.equal(out.ok, false, JSON.stringify(out))
-  assert.equal(out.code, 'independent_evidence_required')
-  assert.match(String(out.message), /authority/, JSON.stringify(out))
-  assert.equal(await readFile(path, 'utf8'), before, 'a refused close must not write the record')
+  assert.equal(out.ok, true, JSON.stringify(out))
+  assert.equal(out.written, 1, JSON.stringify(out))
+  assert.deepEqual(out.proven, [], 'a proposal-basis requirement is not proven by the run')
+  assert.match(String(out.unproven?.[0]?.code ?? ''), /authority/, JSON.stringify(out))
+  assert.match(String(out.unproven?.[0]?.reason ?? ''), /stays unverified/, JSON.stringify(out))
+  const after = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8'))
+  const requirement = after.requirements.find((row) => row.id === 'R-1')
+  assert.equal(requirement.status, before.requirements.find((row) => row.id === 'R-1').status, 'the requirement stays unverified')
+  const traced = after.trace.find((row) => row.requirementId === 'R-1').tasks.find((task) => task.taskId === 'TASK-1')
+  assert.equal(traced.evidence.some((entry) => entry.runId === 'RUN-1'), true, 'the close carries the run as evidence')
+})
+
+test('analysis_intake prove refuses with every reason across requirements and writes nothing', async () => {
+  const { cwd, tools, exec } = await harness()
+  const rev = await multiRecord(cwd)
+  const intake = tools.get('analysis_intake')
+  assert.ok(intake !== undefined, 'analysis_intake is mounted')
+  const before = await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8')
+  const result = await intake.execute({
+    initiative: INITIATIVE,
+    action: 'prove',
+    expectedRev: rev,
+    proofRuns: [
+      { requirementId: 'R-1', taskId: 'TASK-1', caseId: 'CASE-MISSING', runId: 'RUN-1' },
+      { requirementId: 'R-1', taskId: 'TASK-1', caseId: 'CASE-MISSING-2', runId: 'RUN-2' },
+      { requirementId: 'R-2', taskId: 'TASK-OTHER', caseId: 'CASE-1', runId: 'RUN-1' },
+      { requirementId: 'R-3', taskId: 'TASK-3', caseId: 'CASE-3', runId: 'RUN-3' },
+      { requirementId: 'R-MISSING', taskId: 'TASK-1', caseId: 'CASE-1', runId: 'RUN-1' },
+    ],
+  }, exec)
+  assert.equal(result.ok, false, JSON.stringify(result))
+  assert.equal(result.code, 'independent_evidence_required')
+  assert.ok(Array.isArray(result.reasons), JSON.stringify(result))
+  const all = [String(result.message), ...result.reasons.map(String)].join('\n')
+  for (const needle of ['CASE-MISSING', 'CASE-MISSING-2', 'TASK-OTHER', 'CASE-3', 'R-MISSING', 'R-1', 'R-2', 'R-3']) {
+    assert.ok(all.includes(needle), `the refusal must name ${needle}: ${all}`)
+  }
+  assert.equal(await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8'), before, 'a refused prove must not touch the record')
+})
+
+test('a status without a run and a bad run in another requirement are refused in one answer', async () => {
+  const { cwd, tool, exec } = await harness()
+  const rev = await multiRecord(cwd)
+  const before = await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8')
+  const result = await tool.execute({
+    initiative: INITIATIVE,
+    expectedRev: rev,
+    human: HUMAN,
+    patch: { requirements: [{ id: 'R-1', status: 'proven' }, { id: 'R-2', status: 'proven' }] },
+    proofRuns: [{ requirementId: 'R-1', taskId: 'TASK-1', caseId: 'CASE-MISSING', runId: 'RUN-1' }],
+  }, exec)
+  assert.equal(result.ok, false, JSON.stringify(result))
+  assert.equal(result.code, 'independent_evidence_required')
+  const all = [String(result.message), ...(Array.isArray(result.reasons) ? result.reasons.map(String) : [])].join('\n')
+  assert.ok(all.includes('CASE-MISSING'), all)
+  assert.ok(all.includes('R-2') && /pass proofRuns/.test(all), all)
+  assert.equal(await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8'), before)
+})
+
+test('analysis_intake prove records an admissible run and marks the requirement proven', async () => {
+  const { cwd, tools, exec } = await harness()
+  const rev = await record(cwd)
+  independentRun(cwd, { caseId: 'CASE-1', runId: 'RUN-1', taskId: 'TASK-1', criteria: ['AC-1', 'AC-2'], analysisRecord: INITIATIVE, requirementId: 'R-1' })
+  const intake = tools.get('analysis_intake')
+  assert.ok(intake !== undefined, 'analysis_intake is mounted')
+  const result = await intake.execute({ initiative: INITIATIVE, action: 'prove', expectedRev: rev, proofRuns: [PROOF] }, exec)
+  assert.equal(result.ok, true, JSON.stringify(result))
+  assert.equal(result.rev, rev + 1, 'one revision carries the proof')
+  const after = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', `${INITIATIVE}.json`), 'utf8'))
+  assert.equal(after.requirements.find((row) => row.id === 'R-1').status, 'proven')
+  const evidence = after.trace.find((row) => row.requirementId === 'R-1').tasks.find((task) => task.taskId === 'TASK-1').evidence
+  assert.equal(evidence.some((entry) => entry.runId === 'RUN-1'), true, JSON.stringify(evidence))
 })

@@ -1,11 +1,11 @@
 /*
-PROOF: the outline carries the PURPOSE line and KEYWORDS of the doc block above a declaration
-Behavior: purposeFromSource() reads the contiguous block above a declaration and returns the
-  one-line PURPOSE and the KEYWORDS list; a blank line before the declaration means no block;
-  buildOutlineResult() attaches purpose at every depth and keywords at depth >= 2, and never
-  returns a body line.
-Fails when: a declaration without a block gains a field, a body leaks into the outline, keywords
-  appear in the depth-1 outline, or the block scan crosses a blank line.
+PROOF: the outline carries the one module-level PURPOSE block once, without a block per symbol
+Behavior: purposeFromSource() reads the module-level four-field block above the module entry
+  and returns one PURPOSE line and the KEYWORDS list; a block below imports is not the module
+  block, and a file without one means no block. buildOutlineResult() attaches purpose once at
+  depth 1, keywords once at depth >= 2, and never returns a body line.
+Fails when: a declaration block is read as the module block, a body leaks into the outline,
+  keywords appear in the depth-1 outline, or a module purpose is repeated per symbol.
 Production path: plugins/outline/outline.mjs - purposeFromSource, attachPurposes, buildOutlineResult.
 */
 import { test } from 'node:test'
@@ -20,22 +20,23 @@ const BLOCK = [
   '/**',
   ' * PURPOSE',
   ' *   Adds two numbers and returns the sum.',
-  ' *',
+  ' * INPUTS',
+  ' *   Two numbers.',
+  ' * OUTPUTS',
+  ' *   Their sum.',
   ' * KEYWORDS',
   ' *   arithmetic, sums',
   ' */',
 ]
-const SOURCE = [...BLOCK, 'export function add(left, right) {', '  const body = left + right', '  return body', '}', '', 'export function plain() {', '  return 1', '}'].join(NL)
+const SOURCE = [...BLOCK, "import { readFileSync } from 'node:fs'", '', '/** Adds two numbers. */', 'export function add(left, right) {', '  const body = left + right', '  return body', '}', '', 'export function plain() {', '  return 1', '}'].join(NL)
 
-test('the block above a declaration gives its PURPOSE line and KEYWORDS', () => {
-  const lines = SOURCE.split(NL)
-  const block = purposeFromSource(lines, 8)
+test('the module block above the entry gives its PURPOSE line and KEYWORDS', () => {
+  const block = purposeFromSource(SOURCE.split(NL))
   assert.equal(block.purpose, 'Adds two numbers and returns the sum.')
   assert.deepEqual(block.keywords, ['arithmetic', 'sums'])
-  assert.equal(purposeFromSource(lines, 14), null, 'a declaration after a blank line has no block')
-  assert.equal(purposeFromSource(lines, 1), null)
+  assert.equal(purposeFromSource(['import { readFileSync } from "node:fs"', '', ...BLOCK, 'export function add() {}']), null, 'a block below the entry is not the module block')
+  assert.equal(purposeFromSource([]), null)
 })
-
 test('a body is never returned and keywords stay out of the depth-1 outline', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'purpose-'))
   const file = join(dir, 'probe.mjs')
@@ -46,13 +47,12 @@ test('a body is never returned and keywords stay out of the depth-1 outline', as
     const bin = resolved.bin
     const depth1 = await buildOutlineResult({ path: file, depth: 1 }, { bin, cwd: dir })
     const added = depth1.symbols.find((symbol) => symbol.name === 'add')
-    const plain = depth1.symbols.find((symbol) => symbol.name === 'plain')
-    assert.equal(added.purpose, 'Adds two numbers and returns the sum.')
-    assert.equal(added.keywords, undefined, 'depth 1 carries no keywords')
-    assert.equal(plain.purpose, undefined, 'a declaration without a block is unchanged')
+    assert.equal(depth1.purpose, 'Adds two numbers and returns the sum.')
+    assert.equal(depth1.keywords, undefined, 'depth 1 carries no keywords')
+    assert.equal(added.purpose, undefined, 'no symbol repeats the module purpose')
     assert.equal(JSON.stringify(depth1).includes('const body'), false, 'a body leaked into the outline')
     const depth2 = await buildOutlineResult({ path: file, depth: 2 }, { bin, cwd: dir })
-    assert.deepEqual(depth2.symbols.find((symbol) => symbol.name === 'add').keywords, ['arithmetic', 'sums'])
+    assert.deepEqual(depth2.keywords, ['arithmetic', 'sums'])
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

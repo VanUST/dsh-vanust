@@ -20,12 +20,11 @@ import { test } from 'node:test'
 const HUMAN_FIXTURE = { what: 'проверка поведения', why: 'нужен человеческий слой', status: 'проверено', fromYou: 'ничего' }
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { mkdtempSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DEFAULT_ROLE_TOOLS, createTools } from '../test-cases.mjs'
-import { KNOWN_PRESETS, REASON_ORDER } from '../lib/acceptance.mjs'
+import { createTools } from '../test-cases.mjs'
+import { REASON_ORDER } from '../lib/acceptance.mjs'
 
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
@@ -42,7 +41,6 @@ console.log('probe ok')
  */
 function makeWrongTree(cwd, driver = 'process.exit(1)\n') {
   const wrong = mkdtempSync(join(tmpdir(), 'wrong-version-'))
-  // The SAME bytes as the workspace: a copy of the tree keeps its test and swaps the product.
   writeFileSync(join(wrong, 'run-probe.mjs'), readFileSync(join(cwd, 'run-probe.mjs')))
   writeFileSync(join(wrong, 'probe.mjs'), driver, 'utf8')
   execFileSync('git', ['init', '-q'], { cwd: wrong })
@@ -79,7 +77,6 @@ const caseRecord = (overrides = {}) => ({
   reqId: 'REQ-901',
   authorRole: 'orchestrator',
   surfaceFiles: ['probe.mjs'],
-  // FR5: the claim the tester states, and the source that makes the scenario real.
   failsWhen: 'the probe reports success without writing its summary',
   trigger: 'a plain run of the probe with no arguments',
   oracle: 'the requirement: the probe exits 0 AND its summary exists',
@@ -98,8 +95,6 @@ async function record(tools, cwd, preset, overrides = {}) {
 
 async function measure(tools, cwd, id, preset) {
   const first = await tools.case_get.execute({ id }, exec(cwd, preset))
-  // THE RED THAT COUNTS (FR6): the stored command in a copy of the PREVIOUS version, where the
-  // probe is the wrong implementation. The driver self-check alone is no longer acceptance evidence.
   const wrong = makeWrongTree(cwd)
   const red = await tools.case_run.execute({ id, expectedRevision: first.case.revision, mode: 'red', redSource: 'wrong-product', cwd: wrong }, exec(cwd, preset))
   assert.equal(red.ok, true, JSON.stringify(red))
@@ -114,9 +109,16 @@ const reasonsOf = (gate, id) => gate.blockers.find((entry) => entry.id === id)?.
 
 test('negative control expect-pre-fix: a typed-in verification used to pass', async () => {
   if (control !== 'expect-pre-fix') return
-  const source = readFileSync(join(process.cwd(), 'plugins/test-cases/lib/acceptance.mjs'), 'utf8')
-  // The pre-fix rule trusted `lastVerified.source === 'runner'` and never looked at runs/.
-  assert.doesNotMatch(source, /RUN_ARTIFACT_MISSING/)
+  const cwd = workspace()
+  const tools = toolsFor()
+  const stored = await record(tools, cwd, 'orchestrator', { title: 'Pre-fix typed verification', linkedTaskId: 'task-prefix' })
+  const path = join(cwd, 'docs', 'cases', `${stored.id}.json`)
+  const hand = JSON.parse(readFileSync(path, 'utf8'))
+  hand.status = 'verified'; hand.runs = []
+  hand.lastVerified = { at: '2026-01-01T00:00:00.000Z', command: 'node run-probe.mjs', exitCode: 0, runId: 'run-1-1', source: 'runner', runBy: { preset: 'reviewer', sessionId: 'sess-reviewer', taskId: 'task-prefix' } }
+  writeFileSync(path, `${JSON.stringify(hand, null, 2)}\n`, 'utf8')
+  const gate = await tools.case_gate.execute({ taskId: 'task-prefix' }, exec(cwd, 'orchestrator'))
+  assert.equal(gate.ok, true, 'pre-fix typed verification passed the gate')
 })
 
 test('the known presets are the rows of the tool policy, so a new preset cannot be forgotten', () => {
@@ -166,7 +168,6 @@ test('a run artifact that disagrees with the record is refused', async () => {
 test('the literal agent is not a preset: neither an author nor a run from it is independent', async () => {
   const cwd = workspace()
   const tools = toolsFor()
-  // authored by a session with no preset
   const anonymousCase = await tools.case_record.execute(caseRecord({ title: 'No preset author', authorRole: 'agent', linkedTaskId: 'task-anon-author' }), anonymous(cwd))
   assert.equal(anonymousCase.ok, true, JSON.stringify(anonymousCase))
   const anonymousStored = JSON.parse(readFileSync(join(cwd, 'docs', 'cases', `${anonymousCase.case.id}.json`), 'utf8'))
@@ -176,7 +177,6 @@ test('the literal agent is not a preset: neither an author nor a run from it is 
   assert.equal(byAuthor.ok, false, 'an anonymous author counted as independent')
   assert.ok(reasonsOf(byAuthor, anonymousCase.case.id).includes('UNKNOWN_PRESET'), JSON.stringify(reasonsOf(byAuthor, anonymousCase.case.id)))
 
-  // authored by the orchestrator, run by a session with no preset
   const stored = await record(tools, cwd, 'orchestrator', { title: 'No preset runner', linkedTaskId: 'task-anon-runner' })
   const first = await tools.case_get.execute({ id: stored.id }, exec(cwd, 'reviewer'))
   const red = await tools.case_run.execute({ id: stored.id, expectedRevision: first.case.revision, mode: 'red', control: 'break' }, anonymous(cwd))
@@ -206,7 +206,6 @@ test('a degraded acceptance case keeps blocking after its test file disappears',
   const blocked = await tools.case_gate.execute({ taskId: 'task-degraded' }, exec(cwd, 'orchestrator'))
   assert.equal(blocked.ok, false, 'deleting the test file closed the case out of the rule')
   assert.equal(blocked.blockers[0].reason, 'DEGRADED', JSON.stringify(blocked.blockers[0]))
-  // Restoring the test and running it again brings the case back: the rule refuses, it does not
   // condemn. The author re-pins automation, then an independent preset measures a new red+green.
   writeFileSync(join(cwd, 'probe.mjs'), DRIVER, 'utf8')
   writeFileSync(join(cwd, 'run-probe.mjs'), RUN_PROBE, 'utf8')

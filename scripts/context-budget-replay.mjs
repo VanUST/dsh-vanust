@@ -1,18 +1,12 @@
 /**
- * Proof by replay: what the context-budget rules would have saved on recorded sessions.
- *
- *   node scripts/context-budget-replay.mjs --days 7 --config after
- *   node scripts/context-budget-replay.mjs --days 7 --config before
- *   node scripts/context-budget-replay.mjs --days 7 --config off
- *
- * The rules are the SHIPPED ones: @cc/dsh-read-once's real tools/post-execute listener and
- * @cc/dsh-tail-pruner's real pruneContent/resolveConfig. Only the input is a recording,
- * replayed in order. The saving of a rewrite lasts from the step that made it to the end of
- * the session; compaction is not modelled (it would shorten, not lengthen, the saving).
- *
- * before = budgetRatio 0.45, thresholdChars 8192, no read-once (the deployment until 2026-11-30)
- * after  = budgetRatio 0.40, thresholdChars 4096 with a 2048/512 cut, read-once mounted
- * off    = both rules disabled (the negative control: it must report zero saving)
+ * PURPOSE
+ *   Proof by replay: what the context-budget rules would have saved on recorded sessions.
+ * INPUTS
+ *   Recorded sessions, --days <n> and --config before|after|off.
+ * OUTPUTS
+ *   Measured savings per configuration printed to stdout; exit 1 when negative-control failures appear.
+ * KEYWORDS
+ *   context budget, replay, recorded sessions, savings, proof
  */
 import fs from 'node:fs'
 import path from 'node:path'

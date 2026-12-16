@@ -1,9 +1,6 @@
 /**
  * PURPOSE
- *   Raise a desktop notification when the agent STOPS WORKING and when it ASKS THE USER
- *   SOMETHING, so a human who walked away while a long turn ran finds out without watching the
- *   window. "Stopped" means the session stayed idle through a settle window, and the finished
- *   sessions share ONE card - a line each - instead of a popup per session. It is deliberately small: it decides nothing about the work, changes nothing the
+ *   Raise a desktop notification when the agent STOPS WORKING and when it ASKS THE USER *   SOMETHING, so a human who walked away while a long turn ran finds out without watching the *   window. "Stopped" means the session stayed idle through a settle window, and the finished *   sessions share ONE card - a line each - instead of a popup per session. It is deliberately small: it decides nothing about the work, changes nothing the
  *   agent sees, and cannot fail a turn - a machine with no notifier loses the popup, never the
  *   answer.
  *
@@ -76,6 +73,8 @@
  *     it; dismissing it forgets them all. A resumed session drops its line again.
  *   - Repeated notification failures: logged once, not once per turn, so a headless machine
  *     does not fill a log with the same line.
+ * ACCEPTS: R-LIFECYCLE
+ * PROOF: none
  */
 
 import { spawn } from 'node:child_process'

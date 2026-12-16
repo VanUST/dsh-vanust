@@ -2,10 +2,10 @@
 id: TASK-123
 kind: task
 title: "Repack the two edited plugins and prove the tree gate green"
-status: review
-revision: 5
+status: cancelled
+revision: 7
 createdAt: 2026-12-14T08:51:35.239Z
-updatedAt: 2026-12-14T08:58:48.835Z
+updatedAt: 2026-12-16T10:50:08.865Z
 acceptance:
   - text: "`node scripts/check-portability.mjs` exits 0 with tarball:matches-source passing for every shipped package"
     done: false

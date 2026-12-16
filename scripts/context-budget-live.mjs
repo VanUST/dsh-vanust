@@ -1,13 +1,12 @@
 /**
- * Live check: did the context-budget rules actually fire since the deployment started?
- *
- *   make context-live                 # sessions touched in the last 90 minutes
- *   make context-live MINUTES=120
- *
- * Reads the session logs (not a replay) and reports only what the running process wrote:
- *   - read-once reference lines in tool results (a repeated read replaced by the line)
- *   - compaction/prune events written by the tail pruner, with the tokens they shadowed
- *   - recorded steps that still exceeded the 420K ceiling
+ * PURPOSE
+ *   Live check that the context-budget rules fired since the deployment started, read from session logs.
+ * INPUTS
+ *   Session logs touched in the last MINUTES (default 90) under the harness home.
+ * OUTPUTS
+ *   Observed rule firings and savings printed to stdout; exit 1 when the check fails.
+ * KEYWORDS
+ *   context budget, live check, sessions, logs, read-once
  */
 import fs from 'node:fs'
 import path from 'node:path'

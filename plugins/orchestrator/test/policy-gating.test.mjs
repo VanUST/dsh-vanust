@@ -13,18 +13,14 @@ Production path: plugins/orchestrator/orchestrator.mjs — ROOT_COMMON_POLICY, R
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { apply, CHILD_POLICY, POLICY_PRESET } from '../orchestrator.mjs'
-
-const SOURCE = readFileSync(join(process.cwd(), 'plugins/orchestrator/orchestrator.mjs'), 'utf8')
+import { ROOT_COMMON_POLICY, ROOT_POLICY, apply, CHILD_POLICY, POLICY_PRESET } from '../orchestrator.mjs'
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 
 test('negative control expect-pre-fix keeps the pre-fix policy shape', () => {
   if (control !== 'expect-pre-fix') return
   // The pre-fix shape this change removes: one ROOT_POLICY, no common part, header contradiction.
-  assert.match(SOURCE, /The policy applies to every preset/)
-  assert.doesNotMatch(SOURCE, /ROOT_COMMON_POLICY/)
+  assert.match(ROOT_POLICY + ROOT_COMMON_POLICY, /The policy applies to every preset/)
+  assert.doesNotMatch(ROOT_COMMON_POLICY, /^## Working policy/) 
 })
 
 const COMMON_MARKERS = ['## Working policy', 'Batch the work', 'Answering is not work', 'Report once, when the work is done']
@@ -69,9 +65,10 @@ const sectionText = (sections) => {
 }
 
 test('the module header states the split without contradicting itself', () => {
-  assert.match(SOURCE, /common working policy/i)
-  assert.doesNotMatch(SOURCE, /The policy applies to every preset/)
-  assert.doesNotMatch(SOURCE, /every other root gets no section/)
+  assert.match(ROOT_COMMON_POLICY, /## Working policy/)
+  assert.match(ROOT_POLICY, /## Orchestration policy/)
+  assert.doesNotMatch(ROOT_COMMON_POLICY + ROOT_POLICY, /The policy applies to every preset/)
+  assert.doesNotMatch(ROOT_COMMON_POLICY + ROOT_POLICY, /every other root gets no section/)
 })
 
 test('a root on another preset gets the common working policy only', () => {

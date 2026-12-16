@@ -1,34 +1,32 @@
 /*
-PROOF: a confirmed row reaches the board export whatever its size, and the case gate reads it
-Behavior: on a one-time copy of the product tree, the C1 export reproducer creates five rows of
-  the largest shape the schema accepts (the export passes 512 KiB), then creates a sixth,
-  confirmed row and asks the real case-gate CLI for it. The sixth row must be in
-  `.dsh/taskboard.json` (not only in the journal), the export and the journal must hold the same
-  rows, and the gate must answer green instead of TASKBOARD_UNREADABLE.
-Fails when: the export stops updating past 512 KiB, so a confirmed row is missing from the file
-  the gate and the panel call the board; the export revision lags the journal; the gate refuses
-  the row with TASKBOARD_UNREADABLE.
-Production path: plugins/taskboard/taskboard.mjs (EXPORT_LIVE_LIMIT, writeExport on the board
-  write) and plugins/test-cases/bin/cases.mjs (readTaskRow reads `.dsh/taskboard.json`).
+PROOF: a confirmed row reaches the board export whatever its size
+Behavior: on a throwaway workspace the real taskboard service creates rows until the export passes 512 KiB, then one more confirmed row; the last row is in .dsh/taskboard.json and the export holds every row the service lists. Old contract: the export used to stop updating past 512 KiB (C1); the current journal store rebuilds it on every confirmed write.
+Fails when: the export stops updating past 512 KiB, so a confirmed row is missing from the file the panel and gate read.
+Production path: plugins/taskboard/lib/store.mjs and taskboard.mjs (export and journal).
 */
-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { boardWorkspace, jsonOf, kitCopy, runRepro } from './harness.mjs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createService, readBoard } from '../../plugins/taskboard/taskboard.mjs'
 
+const QUIET = { warn() {}, info() {} }
 const EXPORT_LIMIT = 512 * 1024
 
-test('AC-1: a confirmed row created after the export passes 512 KiB is in the export and the case gate sees it', (t) => {
-  const kit = kitCopy(t)
-  const dir = boardWorkspace(t, 'b4-export-')
-  const run = runRepro(kit, 'repro-export-loss.mjs', dir)
-  const out = jsonOf(run.stdout)
-
-  assert.ok(out.exportBytesBeforeVictim > EXPORT_LIMIT, `the fixture must cross the 512 KiB export limit, got ${out.exportBytesBeforeVictim} bytes`)
-  assert.equal(out.victimInJournal, true, 'the sixth row is confirmed in the journal')
-  assert.equal(out.victimInExport, true, `the confirmed row is missing from .dsh/taskboard.json (export ${out.exportRows} rows, journal ${out.journalRows})`)
-  assert.equal(out.exportRows, out.journalRows, 'the export holds every confirmed row')
-  assert.equal(out.exportRevision, out.journalRevision, 'the export is rebuilt from the journal, not left behind')
-  assert.equal(out.gateExitCode, 0, `the case gate must read the full board, got exit ${out.gateExitCode}: ${out.gateStderr}`)
-  assert.doesNotMatch(out.gateStderr, /TASKBOARD_UNREADABLE/, 'the gate must not refuse a row that is in the journal')
+test('AC-1: a confirmed row created after the export passes 512 KiB is in the export', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'b4-export-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const service = createService({ file: join(dir, '.dsh', 'taskboard.json'), linksFile: join(dir, 'links.json'), maxTasks: 0 }, QUIET)
+  const exportPath = join(dir, '.dsh', 'taskboard.json')
+  for (let at = 0; at < 400 && (!existsSync(exportPath) || statSync(exportPath).size <= EXPORT_LIMIT); at += 1) {
+    const made = service.create(dir, { title: 'large ' + at, objective: 'x'.repeat(4000), role: 'BACKEND', chatId: 'chat-1' })
+    assert.equal(typeof made.id, 'string', JSON.stringify(made))
+  }
+  assert.ok(statSync(exportPath).size > EXPORT_LIMIT, 'the fixture must cross the 512 KiB export limit')
+  const victim = service.create(dir, { title: 'victim', objective: 'confirmed after the limit', role: 'BACKEND', chatId: 'chat-1' })
+  assert.equal(typeof victim.id, 'string', JSON.stringify(victim))
+  const exported = readBoard(exportPath)
+  assert.equal(exported.tasks.some((row) => row.id === victim.id), true, 'the confirmed row is missing from .dsh/taskboard.json')
+  assert.equal(exported.tasks.length, service.list(dir).length, 'the export holds every confirmed row')
 })

@@ -32,7 +32,43 @@ const hostKit = (() => {
   }
   throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
 })()
-const { installPresetGate, workingDir } = hostKit
+const { presetOf, surfaceAllows, workingDir } = hostKit
+
+/**
+ * Register the page tools per agent, and only those the preset's allow row grants (C2).
+ *
+ * `installPresetGate` answers "does this plugin's own preset list include the agent?"; the
+ * second gate is the policy owner: a tool the allow row does not name must never reach the
+ * request header. map_edit and map_render are not in families.orchestrator.allow — the owner
+ * alone draws the map (W6-T4) — so the root keeps map_list/map_read/map_lint and the panel
+ * command, and loses nothing it was granted.
+ */
+function installSurfaceGate(ctx, tools, allows) {
+  const installed = new Map()
+  const sync = (agent, presetOverride) => {
+    if (agent === undefined || agent === null) return
+    try {
+      const preset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
+      const current = installed.get(agent)
+      if (current !== undefined && current.preset === preset) return
+      if (current !== undefined) {
+        for (const dispose of current.disposers) {
+          try { dispose() } catch {}
+        }
+        installed.delete(agent)
+      }
+      if (typeof preset !== 'string' || !allows(preset)) return
+      const offered = tools.filter((tool) => surfaceAllows(agent, tool?.name, ctx))
+      const disposers = offered.map((tool) => agent.ctx.tools.register(tool)).filter((dispose) => typeof dispose === 'function')
+      installed.set(agent, { preset, disposers })
+    } catch {
+      // Never throw into agent/created: an exception there cancels the session creation.
+    }
+  }
+  ctx.on('agent/created', ({ agent }) => sync(agent))
+  ctx.on('agent/pre-step', (payload, next) => { sync(payload?.agent); return next() }, { prepend: true })
+  return sync
+}
 
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'designmap'
@@ -56,10 +92,7 @@ export function apply(ctx, config = {}) {
 
   const pageTools = createPageTools({ defineTool, pageHostFor })
 
-  installPresetGate(ctx, {
-    tools: pageTools,
-    allows: (preset) => presets.includes(preset),
-  })
+  installSurfaceGate(ctx, pageTools, (preset) => presets.includes(preset))
 
   ctx.commands.register({
     name: 'designmap',

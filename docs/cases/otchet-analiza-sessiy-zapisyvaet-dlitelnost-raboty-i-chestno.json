@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "id": "otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno",
+  "title": "Отчёт анализа сессий записывает длительность работы и честно сравнивает её с базой 1.4",
+  "requirement": "Отчёт анализа сессий записывает длительность работы (поля времени начала/конца или длительность) и выводит её в отчёте наравне с вызовами инструментов и долей контекста; повторный замер 3.3 показывает длительность корректно и сравнивает её с базой 1.4 или честно говорит, что сравнить нельзя и почему. Критерии R-DURATION AC-1 и AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "scripts/session/check-batching-baseline.mjs",
+  "runCommand": "node scripts/session/check-batching-baseline.mjs",
+  "human": {
+    "what": "Отчёт анализа сессий пишет длительность работы и честно говорит, что с базой 1.4 её сравнить нельзя",
+    "why": "Владелец видит время работы рядом с вызовами инструментов и не получает ложного сравнения",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "замер 3.3 полный: длительность в отчёте и сравнение с базой"
+  },
+  "steps": [
+    "node scripts/session/check-batching-baseline.mjs в корне репозитория.",
+    "Проверка собирает офлайн-корпус, запись анализа и доску во временном каталоге и запускает analyse-corpus.mjs (реализацию под проверкой).",
+    "Требует, чтобы длительность каждой сессии считалась как finishedAt минус startedAt (где startedAt — самый ранний старт, finishedAt — самый поздний финиш) и попадала в отчёт: ok batching baseline: 7.5 tool calls per completed requirement, 0.35 tool-result share, 9500 ms work duration, scope 4 sessions/10 steps/2 completions.",
+    "Требует честного сравнения с базой 1.4: ok work duration baseline: 1.4 baseline has no duration, so duration is not comparable with it."
+  ],
+  "expected": "exit 0: две строки ok (9500 ms work duration; 1.4 baseline has no duration, so duration is not comparable with it) и batching baseline ok; на неверном продукте, где durationMs в scripts/lib/session/analysis-batching.mjs всегда null, проверка падает с exit 1.",
+  "tags": [
+    "acceptance",
+    "R-DURATION"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "scripts",
+      "sha256": "fea55ed5f3d74523dc3adc7c8e7a0f303785d9a85867e9d8c4221833f928d40b"
+    }
+  ],
+  "linkedTaskId": "task-mxouq45t-58a0cn",
+  "reqId": "R-DURATION",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "cfbb1e190176a69b23a94d3177415ff5fe09785e0a7157014ad0f1a8c1b537f8",
+  "failsWhen": "Отчёт анализа сессий теряет длительность работы (durationMs пустой или не выводится рядом с вызовами и долей контекста) либо сравнивает её с базой 1.4 вместо честного «сравнить нельзя».",
+  "trigger": "node scripts/session/check-batching-baseline.mjs: офлайн-корпус, запись анализа и доска во временном каталоге, запуск analyse-corpus.mjs; на неверном продукте durationMs в analysis-batching.mjs всегда null.",
+  "oracle": "Критерии R-DURATION AC-1 и AC-2 в docs/analysis/harness-workflow.json и определения scripts/lib/session/analysis-batching.mjs (finishedAt минус startedAt; comparability с PLAN 1.4).",
+  "realism": "Реальный замер корпуса сессий через analyse-corpus.mjs на фикстуре рабочей формы (4 сессии, 10 шагов, 2 завершения), как в PLAN 3.3 и 1.4.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T11:30:00.000Z",
+  "revision": 7,
+  "createdAt": "2026-12-16T10:59:46.560Z",
+  "updatedAt": "2026-12-16T11:26:55.712Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T11:00:00.298Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T11:00:08.053Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T11:00:14.491Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T11:00:14.491Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Отчёт анализа сессий записывает длительность работы и честно сравнивает её с базой 1.4",
+        "requirement": "Отчёт анализа сессий записывает длительность работы (поля времени начала/конца или длительность) и выводит её в отчёте наравне с вызовами инструментов и долей контекста; повторный замер 3.3 показывает длительность корректно и сравнивает её с базой 1.4 или честно говорит, что сравнить нельзя и почему. Критерии R-DURATION AC-1 и AC-2.",
+        "expected": "exit 0: две строки ok (9500 ms work duration; 1.4 baseline has no duration, so duration is not comparable with it) и batching baseline ok; на неверном продукте, где durationMs в scripts/lib/session/analysis-batching.mjs всегда null, проверка падает с exit 1.",
+        "steps": [
+          "node scripts/session/check-batching-baseline.mjs в корне репозитория.",
+          "Проверка собирает офлайн-корпус, запись анализа и доску во временном каталоге и запускает analyse-corpus.mjs (реализацию под проверкой).",
+          "Требует, чтобы длительность каждой сессии считалась как finishedAt минус startedAt (где startedAt — самый ранний старт, finishedAt — самый поздний финиш) и попадала в отчёт: ok batching baseline: 7.5 tool calls per completed requirement, 0.35 tool-result share, 9500 ms work duration, scope 4 sessions/10 steps/2 completions.",
+          "Требует честного сравнения с базой 1.4: ok work duration baseline: 1.4 baseline has no duration, so duration is not comparable with it."
+        ],
+        "automated": true,
+        "testPath": "scripts/session/check-batching-baseline.mjs",
+        "runCommand": "node scripts/session/check-batching-baseline.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxouq45t-58a0cn"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T11:26:35.863Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T11:26:55.712Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node scripts/session/check-batching-baseline.mjs",
+      "output": "green run mxq1p19h-g2i2e-1 exit 0; ok batching baseline: 9500 ms work duration; ok work duration baseline: 1.4 baseline has no duration, so duration is not comparable with it",
+      "exitCode": 0,
+      "at": "2026-12-16T11:26:55.692Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq0qu6o-6nmhy-1",
+      "at": "2026-12-16T11:00:00.269Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxouq45t-58a0cn"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 248,
+      "commandSha256": "c61dc464fa088dadc44b6caf04808c14e421e72046f4acd90f96cf19add7a210",
+      "testHash": "cfbb1e190176a69b23a94d3177415ff5fe09785e0a7157014ad0f1a8c1b537f8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "90672b1a21def82ebe040f523991bbe01263d30d580e1a5425633566e178bf66"
+        }
+      ],
+      "cwd": "/tmp/wrong-debt",
+      "cwdRelative": "../../../tmp/wrong-debt",
+      "head": "1b015198ae97b04f407559f84072f41f08bae954",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq0qu6o-6nmhy-1/stdout.log",
+      "stderr": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq0qu6o-6nmhy-1/stderr.log",
+      "summary": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq0qu6o-6nmhy-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq0r023-zxzz8-1",
+      "at": "2026-12-16T11:00:08.023Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxouq45t-58a0cn"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 387,
+      "commandSha256": "c61dc464fa088dadc44b6caf04808c14e421e72046f4acd90f96cf19add7a210",
+      "testHash": "cfbb1e190176a69b23a94d3177415ff5fe09785e0a7157014ad0f1a8c1b537f8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq0r023-zxzz8-1/stdout.log",
+      "stderr": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq0r023-zxzz8-1/stderr.log",
+      "summary": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq0r023-zxzz8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq1p19h-g2i2e-1",
+      "at": "2026-12-16T11:26:35.832Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxouq45t-58a0cn"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 321,
+      "commandSha256": "c61dc464fa088dadc44b6caf04808c14e421e72046f4acd90f96cf19add7a210",
+      "testHash": "cfbb1e190176a69b23a94d3177415ff5fe09785e0a7157014ad0f1a8c1b537f8",
+      "surfaceFiles": [
+        {
+          "path": "scripts",
+          "sha256": "fea55ed5f3d74523dc3adc7c8e7a0f303785d9a85867e9d8c4221833f928d40b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq1p19h-g2i2e-1/stdout.log",
+      "stderr": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq1p19h-g2i2e-1/stderr.log",
+      "summary": "docs/cases/runs/otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno/mxq1p19h-g2i2e-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T11:00:00.298Z",
+    "runId": "mxq0qu6o-6nmhy-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node scripts/session/check-batching-baseline.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-debt",
+    "head": "1b015198ae97b04f407559f84072f41f08bae954",
+    "dirty": true,
+    "fingerprint": "6e596552c08b50108df042b3086479bd28ba199c360fa65ad836f2a96487c579",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxouq45t-58a0cn"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T11:26:35.863Z",
+    "command": "node scripts/session/check-batching-baseline.mjs",
+    "exitCode": 0,
+    "runId": "mxq1p19h-g2i2e-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxouq45t-58a0cn"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DURATION",
+      "taskId": "task-mxouq45t-58a0cn",
+      "caseId": "otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno",
+      "runId": "mxq0r023-zxzz8-1",
+      "passed": true,
+      "checked": "One run of scripts/session/check-batching-baseline.mjs on an offline fixture corpus/record/board: analyse-corpus.mjs records work duration (finishedAt minus startedAt, 9500 ms across 4 sessions) alongside tool calls and context share, and compares honestly with PLAN 1.4 (no duration there, not comparable). Wrong-product red on /tmp/wrong-debt where durationMs is always null: exit 1 (mxq0qu6o-6nmhy-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:00:14.471Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DURATION",
+      "taskId": "task-mxouq45t-58a0cn",
+      "caseId": "otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno",
+      "runId": "mxq1p19h-g2i2e-1",
+      "passed": true,
+      "checked": "Fresh run on the final tree: analyse-corpus.mjs records work duration (finishedAt minus startedAt, 9500 ms across 4 sessions) alongside tool calls and context share and states 1.4 baseline has no duration, so not comparable; exit 0. Earlier wrong-product red /tmp/wrong-debt exit 1 (mxq0qu6o-6nmhy-1) unchanged.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T11:26:55.692Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ]
+}

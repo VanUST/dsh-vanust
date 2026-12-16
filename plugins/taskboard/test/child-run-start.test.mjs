@@ -30,7 +30,7 @@ test('the board reports the run: working with the link time, waiting after the c
   assert.equal(working.ok, true)
   assert.equal(working.runs.S1.state, 'working')
   assert.match(working.runs.S1.startedAt, /^\d{4}-\d{2}-\d{2}T/)
-  service.childEnded('S1', { stopReason: 'completed' })
+  service.childEnded('S1', { stopReason: 'completed', lastAssistantMessage: [{ type: 'text', text: 'done' }] })
   const waiting = service.runs(cwd)
   assert.equal(waiting.runs.S1.state, 'waiting', JSON.stringify(waiting))
   assert.match(waiting.runs.S1.endedAt, /^\d{4}-\d{2}-\d{2}T/)

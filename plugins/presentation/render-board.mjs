@@ -1,18 +1,22 @@
 /**
- * PURPOSE: Render a board spec into one standalone HTML document — the artifact a
- *          person reads as a summary: what the numbers are, how they moved and
- *          what is open. A board is not a deck: it holds no narrative, it is dense,
- *          it is read at whatever width the sidebar gives it, and it prints on one
- *          page.
- * INPUTS:  spec (object): { theme?, kicker?, title?, subtitle?, meta?, tiles?,
- *          charts?, lists?, foot? }. A tile is { value, label, delta?, tone?,
- *          note? }; a chart is the chart spec charts.mjs accepts plus { title?,
- *          unit?, foot? }; a list is { title, items: [{ label, value, tone? }] }.
- * OUTPUTS: renderBoard(spec) returns { html, theme, tiles, charts, errors,
- *          warnings }. A bad spec never throws: a chart that cannot be drawn is
- *          reported in `errors` and the rest of the board still renders.
- * KEYWORDS: dashboard, board, kpi, chart, standalone, html, renderer.
- */
+ * PURPOSE
+ *   Render a board spec into one standalone HTML document — the artifact a *   person reads as a summary: what the numbers are, how they moved and
+ *   what is open. A board is not a deck: it holds no narrative, it is dense,
+ *   it is read at whatever width the sidebar gives it, and it prints on one
+ *   page.
+ * INPUTS
+ *   spec (object): { theme?, kicker?, title?, subtitle?, meta?, tiles?,
+ *   charts?, lists?, foot? }. A tile is { value, label, delta?, tone?,
+ *   note? }; a chart is the chart spec charts.mjs accepts plus { title?,
+ *   unit?, foot? }; a list is { title, items: [{ label, value, tone? }] }.
+ * OUTPUTS
+ *   renderBoard(spec) returns { html, theme, tiles, charts, errors,
+ *   warnings }. A bad spec never throws: a chart that cannot be drawn is
+ *   reported in `errors` and the rest of the board still renders.
+ * KEYWORDS
+ *   dashboard, board, kpi, chart, standalone, html, renderer.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 import { chartSvg, legendItems } from './charts.mjs'
 import { BOARD_JS } from './player.mjs'
 import { countParts, esc, inline, num, tone } from './text.mjs'
@@ -32,7 +36,6 @@ function tile(entry) {
     + (entry.note ? `<div class="tile__note">${inline(entry.note)}</div>` : '')
     + '</div>'
 }
-
 /** Renders one chart card: title, unit, the SVG, its legend and a footnote. */
 function chartCard(spec, ctx, index) {
   const chart = chartSvg({ width: spec.width ?? 620, height: spec.height ?? 250, ...spec })
@@ -56,7 +59,6 @@ function chartCard(spec, ctx, index) {
     + foot
     + '</section>'
 }
-
 /** Renders one list card: label on the left, a value or status on the right. */
 function listCard(block, index, ctx) {
   if (block === null || typeof block !== 'object' || !Array.isArray(block.items)) {
@@ -73,7 +75,6 @@ function listCard(block, index, ctx) {
   const title = block.title ? `<div class="list-card__title">${inline(block.title)}</div>` : ''
   return `<section class="list-card">${title}${rows}</section>`
 }
-
 /**
  * Renders a whole board.
  * @param spec - The board spec (see the file contract).
@@ -131,5 +132,4 @@ export function renderBoard(spec, options = {}) {
     warnings,
   }
 }
-
 export { num }

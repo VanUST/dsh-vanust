@@ -81,7 +81,7 @@ function violations() {
   if (!/selectPanel\(null\)/.test(panel)) found.push('Back to chat does not call layout.selectPanel(null)')
   if (!/const \[railOpen, setRailOpen\] = useState\(false\)/.test(panel)) found.push('the panel does not keep the evidence-rail state (railOpen) hidden by default')
   if (!/aria-pressed': !railOpen/.test(panel)) found.push('the right-column toggle does not reflect the rail state in aria-pressed')
-  if (!/Hide the detail column/.test(panel) || !/Show the detail column/.test(panel)) found.push('the detail-column toggle label does not switch between "Hide the detail column" and "Show the detail column"')
+  if (!/Hide details/.test(panel) || !/Show details/.test(panel)) found.push('the detail-column toggle label does not switch between "Hide details" and "Show details"')
   // The rail is PRESENT while closed and hidden, not unmounted: the header toggle names it with
   // aria-controls, and an IDREF to an element that is absent is axe aria-valid-attr-value
   // (critical). This is the shape REQ-306 protects; the panel only changed the render, not the

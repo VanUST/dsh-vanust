@@ -3,9 +3,9 @@ id: TASK-116
 kind: task
 title: "One plan: merge five documents, delete the rest"
 status: done
-revision: 6
+revision: 7
 createdAt: 2026-12-14T07:57:45.614Z
-updatedAt: 2026-12-14T08:29:59.044Z
+updatedAt: 2026-12-16T10:58:58.630Z
 boardId: task-mxmzcpso-llxz27
 chore: true
 choreReason: "The merge could not be written from the docs preset, which owns only registered documents; the plan lives at the repository root and must be written by a role that can, then the four sources deleted."

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "id": "trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy",
+  "title": "Требование не закрыть без вердикта критика, а план закрывается одним проходом архитектора по свежим документам",
+  "requirement": "Требование закрывается на вердикте критика, называющем его; план завершается одним проходом архитектора по плану и реестру документации: завершение отклоняется, пока зарегистрированный документ устарел, и принимается после прохода. Критерии R-CLOSE AC-1 и AC-2 в одном прогоне.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "plugins/analysis/test/r-close.test.mjs",
+  "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+  "human": {
+    "what": "Требование не закрыть без вердикта критика, называющего его; план закрывается после одного прохода архитектора по свежим документам",
+    "why": "Владелец закрывает требование и план только на вердикте уполномоченной роли по свежим данным",
+    "status": "успешный на рабочем дереве, провальный на неверном продукте",
+    "fromYou": "требование — на вердикте критика, план — после прохода архитектора"
+  },
+  "steps": [
+    "node --test plugins/analysis/test/r-close.test.mjs в корне репозитория.",
+    "Драйвер проверяет оба критерия в одном прогоне: закрытие требования и прямое подтверждение без вердикта критика отклоняются verdict_required, вердикт соседнего требования не считает, возражение возвращает требование в работу.",
+    "Завершение плана отклоняется при устаревшем зарегистрированном docs/GUIDE.md (completion_blocked с путём, причиной и исправлением), без вердикта архитектора и с вердиктом на старых отпечатках; с вердиктом approved на свежих отпечатках плана и реестра завершение проходит."
+  ],
+  "expected": "exit 0: оба критерия R-CLOSE выполнены в одном прогоне — требование не закрыть без вердикта критика, называющего его; завершение плана отклоняется на устаревшем документе/вердикте и принимается после одного одобренного прохода архитектора по свежим плану и реестру (completion.ok true, registry.current true).",
+  "tags": [
+    "acceptance",
+    "R-CLOSE",
+    "combined"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+    }
+  ],
+  "linkedTaskId": "task-mxnfqme6-nd2mt9",
+  "criterionId": "AC-1",
+  "reqId": "R-CLOSE",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+  "failsWhen": "Требование закрывается без вердикта критика, называющего его, соседний вердикт считает, возражение не возвращает требование в работу; или завершение плана принимается при устаревшем зарегистрированном документе либо при отсутствующем/устаревшем вердикте архитектора, либо отклоняется после одного одобренного прохода архитектора по свежему реестру.",
+  "trigger": "node --test plugins/analysis/test/r-close.test.mjs: закрытие и прямое подтверждение требования без вердикта, вердикт соседа, возражение; upsert записи анализа со status completed при устаревшем docs/GUIDE.md, без architectVerdict, с вердиктом на старых отпечатках и с approved на свежих отпечатках плана и реестра.",
+  "oracle": "Критерии R-CLOSE AC-1 и AC-2 в docs/analysis/harness-workflow.json: требование закрывается на вердикте критика, называющем его; план закрывается одним проходом архитектора по плану и реестру документации, отказ при устаревшем зарегистрированном документе, приём после прохода.",
+  "realism": "Реальные правила закрытия требования и завершения плана в plugins/analysis/lib (analysis-service-evidence.mjs, analysis-check.mjs, analysis-completion-context.mjs) и project-state/lib/docs-registry.mjs; сценарий владельца: попытка закрыть требование и план до вердикта и после одного прохода архитектора.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T10:15:00.000Z",
+  "revision": 5,
+  "createdAt": "2026-12-16T09:50:26.463Z",
+  "updatedAt": "2026-12-16T09:59:08.147Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T09:50:44.502Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T09:50:57.244Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:51:57.640Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:51:57.640Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Требование не закрыть без вердикта критика, а план закрывается одним проходом архитектора по свежим документам",
+        "requirement": "Требование закрывается на вердикте критика, называющем его; план завершается одним проходом архитектора по плану и реестру документации: завершение отклоняется, пока зарегистрированный документ устарел, и принимается после прохода. Критерии R-CLOSE AC-1 и AC-2 в одном прогоне.",
+        "expected": "exit 0: оба критерия R-CLOSE выполнены в одном прогоне — требование не закрыть без вердикта критика, называющего его; завершение плана отклоняется на устаревшем документе/вердикте и принимается после одного одобренного прохода архитектора по свежим плану и реестру (completion.ok true, registry.current true).",
+        "steps": [
+          "node --test plugins/analysis/test/r-close.test.mjs в корне репозитория.",
+          "Драйвер проверяет оба критерия в одном прогоне: закрытие требования и прямое подтверждение без вердикта критика отклоняются verdict_required, вердикт соседнего требования не считает, возражение возвращает требование в работу.",
+          "Завершение плана отклоняется при устаревшем зарегистрированном docs/GUIDE.md (completion_blocked с путём, причиной и исправлением), без вердикта архитектора и с вердиктом на старых отпечатках; с вердиктом approved на свежих отпечатках плана и реестра завершение проходит."
+        ],
+        "automated": true,
+        "testPath": "plugins/analysis/test/r-close.test.mjs",
+        "runCommand": "node --test plugins/analysis/test/r-close.test.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxnfqme6-nd2mt9"
+      }
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test plugins/analysis/test/r-close.test.mjs",
+      "output": "green run mxpy9x8g-okajz-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:51:57.629Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxpy9rjx-9jniy-1",
+      "at": "2026-12-16T09:50:44.479Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 257,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e65a83fc9f7ad840ebcd8f4c734332dbc7bdbf462e6d549a7a0d2a1520971b52"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "afca51a7405bd1d261dd567097b4c8c3241c512820d11fde7541005330b488e8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy/mxpy9rjx-9jniy-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy/mxpy9rjx-9jniy-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy/mxpy9rjx-9jniy-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy9x8g-okajz-1",
+      "at": "2026-12-16T09:50:57.233Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxnfqme6-nd2mt9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 5642,
+      "commandSha256": "1df761a663d16013c6928ea4fd85739aad8bc634ec82cca5e51545ee9250fe00",
+      "testHash": "102878a6b41506d0d8b184064524cf16284c1cb5bc95277669d24aeb01acc4d9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "98b4dca5740ad969e71e8a9541794e9e9179b92fb5a2aabfe3085584b0f8a024"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy/mxpy9x8g-okajz-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy/mxpy9x8g-okajz-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy/mxpy9x8g-okajz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:50:44.502Z",
+    "runId": "mxpy9rjx-9jniy-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "4bcc647c7d4ff9c98382271334aba63b88d3bf3f",
+    "dirty": true,
+    "fingerprint": "5dda70aed0e64ceab3a6d9925ef8a02ce2f59b78c493a25fa7568e9c7a3d5e51",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T09:50:57.244Z",
+    "command": "node --test plugins/analysis/test/r-close.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpy9x8g-okajz-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxnfqme6-nd2mt9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-CLOSE",
+      "taskId": "task-mxnfqme6-nd2mt9",
+      "caseId": "trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy",
+      "runId": "mxpy9x8g-okajz-1",
+      "passed": true,
+      "checked": "One run covers both criteria: a requirement is not closed and not directly confirmed without a critic verdict naming it (verdict_required), a neighbour verdict does not count and an objection returns the requirement to work (AC-1); plan completion is refused on a stale registered document and on a missing or stale architect verdict, and accepted after one approved architect pass over the fresh plan and registry (AC-2). Wrong-product red on /tmp/wrong-old exit 1 (mxpy9rjx-9jniy-1).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:51:57.630Z",
+      "source": "case_verify"
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ]
+}

@@ -6,6 +6,13 @@ The final document follows. It is self-contained, English, machine-parseable (it
 
 # PLAN — Harness refactor, dedupe, cleanup and workflow change
 
+<!--
+PROOF: fixtures for scripts/plan-parse-proof.mjs
+Behavior: the plan parser fills architecture, data, contracts and invariants from plan headings and carries each item's declared verification, completion condition, block triggers and batch id.
+Fails when: a declared section or procedure field is dropped, or an absent field is invented instead of staying empty and named.
+Production path: scripts/parse-plan.mjs -> scripts/lib/plan/parse.mjs -> scripts/lib/plan/spec.mjs
+-->
+
 **For:** the orchestrator root session. **Initiative:** `harness-workflow`. **Repo language:** English everywhere; owner quotes stay verbatim in the language the owner wrote them.
 **Status of this file:** intermediate artifact (D15). Parse it into entities, then discard it. Do not register it, do not commit it to `docs/`, do not link any entity to it, its path, or its hash. Commit it verbatim as `tests/fixtures/plan-kit.md` (test data only, D20).
 
@@ -246,10 +253,18 @@ Oracle: one refusal per preset, quoted.
 **W7-T2 · Parser · BACKEND** — Appendix A exactly; `scripts/plan-parse-proof.mjs` (S7).
 Accept: autolabel fixture — sections 0–13 + appendices A–D, decisions D1–D6, 148 table lines, 4 code blocks skipped, 30 anchors as metadata, 149 Cf + 255 Greek folded for recognition, all 199 homoglyph lines recognized, zero crashes, two runs byte-identical, honest non-empty `unrecognized[]`. Kit fixture — waves and brief fields regression.
 Oracle: per-category counts printed, both fixtures, both runs.
+Verification: node scripts/plan-parse-proof.mjs
+Completion condition: both fixtures parsed with the declared fields and named gaps
+Block triggers: architect — a new section kind changes the public output; owner — a contract wording changes
+Batch: B1
 **W7-T3 · Plan projection v2 · BACKEND** — `planSections` 662 joins items × requirements × cases × tasks; `renderPlanJson` 998 schemaVersion 2 `items[]`; md/yaml follow; initiative fallback; determinism + 4,096-byte cap preserved.
 **W7-T4 · Named-check gate · BACKEND** — ≥1 non-empty criterion naming a check at creation; `req_check_required`; drafts exempt.
 **W7-T5 · Intake coordinator · BACKEND** — preview/commit; writes plan entities itself; requirements/cases via owning services, owner origin; absence never deletes; idempotent by entity id. Oracle: same text twice → second preview zero added; grep persisted entities for any path/span/document hash → zero hits.
 **W7-T6 · Record skeleton proposal · BACKEND** — S3: parser proposes businessOutcome/process/architecture/sizing/contracts/invariants from the document's sections; owner confirms; incomplete proposal leaves the record draft with the gap named in the panel.
+Verification: owner confirms the proposed record skeleton
+Completion condition: every declared field is present or named as a gap
+Block triggers: architect — a component owner is missing; owner — the business outcome is ambiguous
+Batch: B2
 **W7-T7 · DOCS row** — CT-PLAN, CT-INTAKE.
 
 ### W8 — Manual control and deletion (L1)
@@ -363,3 +378,17 @@ node scripts/kit-update.mjs --check --json
 ---
 
 **First actions for the orchestrator:** W0-T1 and W0-T4/T5 in parallel; W0-T2 restore and W0-T3 board prune need the owner's confirmation click; W0-T6 drafts the record; then W1 begins. Nothing else starts until the board histogram and the restore are confirmed by logs, not by assumption.
+
+## Appendix D — Architecture, data, contracts and invariants
+
+### Architecture
+The parser entry stays `scripts/parse-plan.mjs`; the grammar lives in `scripts/lib/plan/parse.mjs` and the SPEC and procedure readers in `scripts/lib/plan/spec.mjs`.
+
+### Data
+The parser writes nothing to disk: one JSON document goes to stdout, and sections carry their verbatim quote and hash.
+
+### Contracts
+Each parsed item carries verification, completionCondition, blockTriggers (architect, owner) and batchId; a document section carries heading, level, text, quote and quoteHash.
+
+### Invariants
+An absent SPEC section is an empty array named in `gaps`; an absent procedure field is null and named in `absentFields`; no field is guessed.

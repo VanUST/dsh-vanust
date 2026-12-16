@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "state-panel-first-screen-themes-keyboard-and-accessibility-a",
+  "title": "State panel first screen, themes, keyboard and accessibility at desktop and phone sizes",
+  "requirement": "The state panel opens with and without a projection, one draft form sends capability and acceptance and a refusal keeps the entered text, one selection drives header counts/list/plan/cases, a case card is built from runs, and at 1440×900 and 390×844 in both themes the first working row is visible, keyboard order and focus are preserved, and axe reports no serious or critical violations (R-UX AC-1..AC-5). This entry records the browser-only part (AC-3) and the panel read budget (AC-5); the non-browser parts are recorded separately where driveable.",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "agent",
+  "automated": false,
+  "reason": "The checks need a real browser at two viewports, both themes, keyboard walk and axe-core; no browser or axe run was performed for this wave in this session, and the panel's pure unit tests under plugins/project-state-panel/test/ do not cover viewport, theme, focus or axe. Recorded as the honest manual/automated boundary for the browser half of R-UX.",
+  "human": {
+    "what": "Панель состояния: первый экран, две темы, клавиатура и доступность на 1440×900 и 390×844, один выбор на экран",
+    "why": "Волна переделала панель по плану UX",
+    "status": "не проверено в браузере, записан ручной предел",
+    "fromYou": "панель должна открываться и показывать следующий шаг на любом экране"
+  },
+  "steps": [
+    "open the state panel in a browser with a seeded board and analysis record at 1440×900 and at 390×844",
+    "in both themes check that the first working row is visible without scrolling, walk the keyboard order, check focus is preserved",
+    "run axe-core on the same page and check for serious or critical violations",
+    "reload and count reads of the analysis record and document bodies (one read per record, bodies only on open)"
+  ],
+  "expected": "at 1440×900 and 390×844, light and dark: the first working row is visible without scrolling, keyboard order and focus are preserved, axe reports no serious or critical violations; one analysis read per opening, document bodies read only on open; the panel opens with and without a projection and a refused draft keeps the entered text",
+  "tags": [
+    "rux",
+    "panel",
+    "browser",
+    "manual-boundary"
+  ],
+  "surfaceFiles": [],
+  "criterionId": "AC-3",
+  "coveredCriterionIds": [
+    "AC-3",
+    "AC-5"
+  ],
+  "reqId": "R-UX",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "failsWhen": "The first working row is below the fold, theme or keyboard order breaks, axe reports serious/critical violations, or the panel reads a record more than once per opening.",
+  "trigger": "Open the state panel in a browser at 1440×900 and 390×844 in both themes with a seeded board, walk the keyboard and run axe-core, and count analysis-record reads on a reload.",
+  "oracle": "R-UX AC-1..AC-5: the owner opens the state panel and sees the current plan stage and what is unproven; the UX plan's 1440×900 and 390×844, theme, keyboard and axe checks.",
+  "realism": "The owner's UX-PLAN stages and the panel the owner opens in the running build; the limits are the missing browser/axe run for this wave.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T14:49:29Z",
+  "revision": 1,
+  "createdAt": "2026-12-14T14:52:10.634Z",
+  "updatedAt": "2026-12-14T14:52:10.634Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

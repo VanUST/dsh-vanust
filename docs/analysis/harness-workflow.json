@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "harness-workflow",
-  "rev": 69,
+  "rev": 329,
   "status": "ready",
   "createdAt": "2026-12-10T14:44:58.094Z",
-  "updatedAt": "2026-12-14T09:26:24.013Z",
+  "updatedAt": "2026-12-16T12:03:56.395Z",
   "updatedBy": "agent",
   "title": "Harness refactor, dedupe, cleanup and workflow change",
   "human": {
-    "what": "Ожидание задачи должно замечать изменение любой задачи на доске, а не только названной.",
-    "why": "Владелец заметил: пока ждёшь одну задачу, соседняя успевает завершиться, и ожидание этого не видит.",
-    "status": "Запись снова готова к работе.",
-    "fromYou": "Еще замеченный баг про task wait"
+    "what": "Принять оставшиеся 15 требований батчем",
+    "why": "Владелец принял все 15 после отчёта о 31 доказанном требовании",
+    "status": "подтверждено",
+    "fromYou": "принять батчем все 15"
   },
   "requestedSolution": "Refactor the kit along its existing seams, remove dead weight and duplicate checks, make the owner the only author of truth (requirements, plan items, registered documents), and land the fifteen workflow changes wave by wave, each closed only on measured evidence.",
   "businessOutcome": {
@@ -191,15 +191,23 @@
         "AC-1: Deleting a requirement writes a tombstone with the reason and the actor, closes its task first, and reports orphaned cases.",
         "AC-2: Replay reconstructs the history with the deleted row marked."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "The owner edits and deletes any plan item, requirement or case, and the deletion keeps a trace.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "The owner edits and deletes any plan item, requirement, or case, with a trace",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "11fdf5c4d72e2324f0fdfdeee072c8de8978b6ab89801c65a03d3ee0021f152e"
+      },
+      "provenAt": "2026-12-16T11:26:45.409Z",
+      "criteriaHash": "ad1c49eeee5328e7d99630aca64ec8a464a737f49d7fb4d466f894ccc0183582"
     },
     {
       "id": "R-PLAN",
@@ -209,15 +217,23 @@
         "AC-1: The plan projection joins plan items to requirements, cases and executing tasks.",
         "AC-2: Two runs over unchanged input produce byte-identical output."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "The owner's plan document becomes the plan of record, with every item joined to its requirements and checks.",
       "tier": "must",
       "source": {
-        "by": "agent",
-        "quote": "The owner's plan document becomes the plan of record",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "7362176d5e54214c6d38098e13e22c8958f3cd798fabe5f4f5a7def84f2eca7e"
+      },
+      "provenAt": "2026-12-16T09:39:10.880Z",
+      "criteriaHash": "ed33296eb7333d66f8e1b62a8a9992a498611e4812bb2cef4edc29b88901e96a"
     },
     {
       "id": "R-INTAKE",
@@ -227,15 +243,23 @@
         "AC-1: The same document uploaded twice adds nothing the second time.",
         "AC-2: A scan of persisted entities finds no path, hash or span of the document."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "A dropped document is parsed, previewed and committed without a trace of the document itself.",
       "tier": "must",
       "source": {
-        "by": "agent",
-        "quote": "A dropped document is parsed, previewed, and committed without a trace of the document itself",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "087c59a60aad6eabcef68a613f905592b696e1bf3639cd5e7d245bee4f8b17e5"
+      },
+      "provenAt": "2026-12-16T09:38:53.606Z",
+      "criteriaHash": "296ae7e5e7032ac751d281a82f9e27b509afeadf89442ebd7e7495706609559d"
     },
     {
       "id": "R-CHECK",
@@ -244,15 +268,23 @@
       "acceptance": [
         "AC-1: Creating a requirement with no named check is refused and nothing is written."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "Every requirement names how it will be checked when it is created.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "Every requirement names how it will be checked at creation",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "85035f6c558d2274e6d09083a474c5456bf3621f0efdf45b7c45d9e36a75cda3"
+      },
+      "provenAt": "2026-12-16T11:25:18.866Z",
+      "criteriaHash": "cf4d7382622e3acdb29fda67e1ce0335541d76f457d6599f7a61a0829f6f49f0"
     },
     {
       "id": "R-DOC",
@@ -263,15 +295,23 @@
         "AC-2: The documentation seat is refused on product code and on the design map.",
         "AC-3: Every preset may write a scratch note."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "Only the documentation seat writes trusted documentation; every other seat writes scratch notes.",
       "tier": "must",
       "source": {
-        "by": "agent",
-        "quote": "Only the docs seat writes trusted documentation",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "a00899bd190fb38142be5ffb95847640ac9c116cab2ed29c3adb39a84644f083"
+      },
+      "provenAt": "2026-12-16T11:34:06.287Z",
+      "criteriaHash": "a0c09b5b21e2fe0cbeebfd9d78528a4630c6eab03862bfd77bff53464705cbfa"
     },
     {
       "id": "R-CLOSE",
@@ -281,15 +321,23 @@
         "AC-1: A requirement cannot close without a critic verdict naming it.",
         "AC-2: Plan completion is refused while a registered document is stale, and accepted after one architect pass."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "A requirement closes on a critic verdict and the plan closes on one architect verdict.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A requirement closes on a critic verdict; the plan closes on an architect verdict",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "b867e84b4a8ff85f41ba3844e1747c56465f08ec70f6a933548e53d0599174dc"
+      },
+      "provenAt": "2026-12-16T09:50:57.233Z",
+      "criteriaHash": "8447d4f63b4e2b62bf33147763e3dba98d35fb1b646a2386c53de6f8a0975da1"
     },
     {
       "id": "R-HOST",
@@ -299,15 +347,23 @@
         "AC-1: Each historical seat-resolution variant appears in exactly one implementation.",
         "AC-2: Per-preset tool rosters are byte-identical before and after the migration."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "A plugin author offers a tool to the right seat without writing seat logic.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A plugin author offers a tool to the right seat without writing seat logic",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "7a697526823b1360a4bc09243068df55168965a4bebf30b2df1195661f4ab263"
+      },
+      "provenAt": "2026-12-16T09:39:35.695Z",
+      "criteriaHash": "a5e9afad73cbc4419f7f27cba94dc45d687f4bb1d8fa3b0523b8eb78a2585ebc"
     },
     {
       "id": "R-PACK",
@@ -316,15 +372,23 @@
       "acceptance": [
         "AC-1: A committed bundle that differs from its rebuild fails the check with a named finding, exit 1."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "A maintainer can trust that a committed bundle equals its source.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A maintainer trusts a committed bundle equals its source",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "b267f859fd9821b23646b031d93d4669569dd992a3782163d09fe55ae5f98891"
+      },
+      "provenAt": "2026-12-16T10:51:39.029Z",
+      "criteriaHash": "6cad67d1aa3e75830c5e7406d7284ee25ec7d6f7c3fbb8bfa0902e331472b906"
     },
     {
       "id": "R-PROSE",
@@ -333,15 +397,23 @@
       "acceptance": [
         "AC-1: The same refusal code yields the same sentence from the tool and from the board."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "A reader gets one refusal sentence from the tool and from the board.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A reader gets one refusal sentence from tool and board",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "f4cebe3b4064c66d2dc07bc88db028f235963aa46e41bb34298744f14c7d25da"
+      },
+      "provenAt": "2026-12-16T10:50:40.476Z",
+      "criteriaHash": "43750a9bbc9f25192e679ac4fa716941ac010b7fd4fb4b8855dfdaf88b80aca7"
     },
     {
       "id": "R-LANG",
@@ -351,15 +423,20 @@
         "AC-1: A scan of repository-authored text finds no Cyrillic, with named exclusions.",
         "AC-2: An old owner record with Russian words still validates."
       ],
-      "status": "unverified",
+      "status": "deferred",
       "capability": "Any contributor reads one language across the repository.",
+      "reason": "no verified case yet: the rule lives in documentation and checks",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "Any contributor reads one language across the repo",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false
     },
     {
       "id": "R-LEAN",
@@ -369,15 +446,20 @@
         "AC-1: No test asserts on source text.",
         "AC-2: Each documented invariant names a live check or states no check."
       ],
-      "status": "unverified",
+      "status": "deferred",
       "capability": "A maintainer changes implementation without editing a test that quotes it.",
+      "reason": "no verified case yet: the rule lives in documentation and checks",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A maintainer changes implementation without editing a test that quotes it",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false
     },
     {
       "id": "R-SPLIT",
@@ -387,15 +469,20 @@
         "AC-1: The orchestrator's composition function is at most two hundred lines.",
         "AC-2: A delegation completes end to end after the split."
       ],
-      "status": "unverified",
+      "status": "deferred",
       "capability": "A maintainer reads one gate without reading the whole plugin.",
+      "reason": "no verified case yet: extraction rows done, no measured case",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A maintainer reads one gate without reading the whole plugin",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false
     },
     {
       "id": "R-INLINE",
@@ -405,15 +492,23 @@
         "AC-1: The outline attaches the stated purpose of a symbol without returning its body.",
         "AC-2: A module missing one of the four fields fails the check with an aggregated count."
       ],
-      "status": "unverified",
+      "status": "proven",
       "capability": "A reader navigates code by its stated purpose.",
       "tier": "normal",
       "source": {
-        "by": "agent",
-        "quote": "A reader navigates code by its stated purpose",
-        "kind": "proposal"
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true
+      "draft": false,
+      "build": {
+        "kind": "tree",
+        "hash": "70a1f04b9918b30505879731d57fadef635998945415bb39c81ba63007a834fa"
+      },
+      "provenAt": "2026-12-16T09:38:43.130Z",
+      "criteriaHash": "1b5b7fb5a6b797128ff558478ac385fb81d9fde9b708c9dc56c71b32f3af6887"
     },
     {
       "id": "R-SEAT",
@@ -424,14 +519,19 @@
         "AC-2: The seat writes and measures the case (wrong-product red, then green) and reports a reproducible failure with the exact command and the smallest input that still fails.",
         "AC-1: The catalog offers one acceptance seat — the tester's tools and the critic's tools in one preset, and no critic preset exists."
       ],
-      "status": "unverified",
+      "status": "deferred",
+      "reason": "no verified acceptance case yet",
       "tier": "normal",
       "source": {
+        "kind": "owner",
         "by": "owner",
-        "quote": "Unify critic and tester presets. New role is just tester with tester capabilities and critic mindset. The goal is a combination - actually test the product and its behaviour AND find where it breaks explicitly.",
-        "kind": "proposal"
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true,
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
       "updatedAt": "2026-12-10T16:50:27.640Z"
     },
     {
@@ -441,15 +541,766 @@
       "acceptance": [
         "AC-1: соседняя задача, завершившаяся во время ожидания, возвращается этим ожиданием с именем задачи и изменением"
       ],
-      "status": "unverified",
+      "status": "proven",
       "tier": "normal",
       "source": {
+        "kind": "owner",
         "by": "owner",
-        "quote": "Еще замеченный баг - task wait привязывается не к состоянию доски в целом, а к конкретной задаче. За это время успеывает выполнится другая. Тоже надо пофиксить - привязывать ожидание именно к изменению сосотяния задач.",
-        "kind": "proposal"
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
       },
-      "draft": true,
-      "updatedAt": "2026-12-14T09:03:25.370Z"
+      "draft": false,
+      "updatedAt": "2026-12-14T09:03:25.370Z",
+      "build": {
+        "kind": "tree",
+        "hash": "919d9171d6ba5940620a8a81890c8c0a8633a627d42a5c4e5607343ca52ee9c6"
+      },
+      "provenAt": "2026-12-16T10:50:39.162Z",
+      "criteriaHash": "a92339d4147d4ee54e8af36f233517d2043810ba70c83c92bb7fe80e5f128c5c"
+    },
+    {
+      "id": "R-NAV",
+      "kind": "FR",
+      "text": "A maintainer can open any source file in the kit and read it in one sitting: no source file exceeds 500 lines, each split follows a seam the architect named, and behaviour, error handling and validation do not change.",
+      "acceptance": [
+        "AC-1: Every source file in the kit is at most 500 lines, or is named as a deliberate exception with the reason the architect gave.",
+        "AC-2: Every extraction keeps behaviour: the affected suite passes unchanged, and code that moves keeps its error handling and validation."
+      ],
+      "status": "deferred",
+      "capability": "A maintainer can open any source file in the kit and read it in one sitting: no source file exceeds 500 lines, each split follows a seam the architect named, and behaviour, error handling and validation do not change.",
+      "reason": "AC-1 measured; AC-2 (behaviour kept on extraction) has no honest wrong-product red",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-14T10:19:12.246Z"
+    },
+    {
+      "id": "R-NAV2",
+      "kind": "FR",
+      "text": "The orchestrator and the state panel are readable in one sitting as well: no source file in them exceeds 500 lines, each split follows a named seam, and behaviour, error handling and validation do not change.",
+      "acceptance": [
+        "AC-1: Every source file of the orchestrator and of project-state-panel is at most 500 lines, or is named as a deliberate exception with the reason.",
+        "AC-2: Every extraction keeps behaviour: the affected suite passes unchanged, the closure state is a factory contract, and no module only forwards."
+      ],
+      "status": "deferred",
+      "capability": "The orchestrator and the state panel are readable in one sitting as well: no source file in them exceeds 500 lines, each split follows a named seam, and behaviour, error handling and validation do not change.",
+      "reason": "AC-1 measured; AC-2 (behaviour kept on extraction) has no honest wrong-product red",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-14T10:52:29.828Z"
+    },
+    {
+      "id": "R-DRAW",
+      "kind": "FR",
+      "text": "The kit carries no diagram generator: the drawing surface is only the owner's Excalidraw map in the panel, agents neither generate diagrams nor edit the map.",
+      "acceptance": [
+        "AC-1: The diagrams plugin, its tarball, its tool grants, inventory entry and code references are removed; no gate or test names it and the plugin count agrees with the inventory.",
+        "AC-2: The panel still draws the owner's Excalidraw map and no agent tool can create or edit a map page."
+      ],
+      "status": "proven",
+      "capability": "The kit carries no diagram generator: the drawing surface is only the owner's Excalidraw map in the panel, agents neither generate diagrams nor edit the map.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-14T11:45:30.645Z",
+      "build": {
+        "kind": "tree",
+        "hash": "a0f0134c9d0b213fd062814cd9d7e0bbd4bbcd7e5982f071f1d18d489e6663e4"
+      },
+      "provenAt": "2026-12-16T09:38:41.277Z",
+      "criteriaHash": "9f4935e45fe104a7bb39ec08ad360cd6113342921a55b687105156c4d35103f3"
+    },
+    {
+      "id": "R-NAV3",
+      "kind": "FR",
+      "text": "Every source file the kit ships stays small enough to read in one sitting — at or under 500 lines — with build outputs excepted, and a check holds that ceiling so the split does not regress.",
+      "acceptance": [
+        "AC-1: Every tracked source file of the kit (plugin sources, scripts, proofs, tests; build outputs excepted) is at or under 500 lines.",
+        "AC-2: A check in make verify fails when a source file grows past the ceiling."
+      ],
+      "status": "proven",
+      "capability": "Every source file the kit ships stays small enough to read in one sitting — at or under 500 lines — with build outputs excepted, and a check holds that ceiling so the split does not regress.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-14T12:16:53.691Z",
+      "build": {
+        "kind": "tree",
+        "hash": "7adbed5996f9b7b47c585e87e0f4de6c8a3f64095e43d869d224fdec9fa5020d"
+      },
+      "provenAt": "2026-12-16T09:39:01.731Z",
+      "criteriaHash": "839ecacdbfb8a04f266c92f662524c3920db7b7552301b71752793b50716beb7"
+    },
+    {
+      "id": "R-NAV4",
+      "kind": "FR",
+      "text": "The kit's own check scripts, proof scripts and tests also stay at or under 500 lines, so a maintainer reads any of them in one sitting and the 500-line ceiling holds across the whole repository.",
+      "acceptance": [
+        "AC-1: Every script, proof script and test file the kit ships is at or under 500 lines.",
+        "AC-2: The check that enforces the ceiling covers scripts, proofs and tests, not only product sources."
+      ],
+      "status": "proven",
+      "capability": "The kit's own check scripts, proof scripts and tests also stay at or under 500 lines, so a maintainer reads any of them in one sitting and the 500-line ceiling holds across the whole repository.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-14T12:35:11.601Z",
+      "build": {
+        "kind": "tree",
+        "hash": "227df0ce6c852de724d38c4ad90320e8dbe85d73598148cdb33056d8f34d74e9"
+      },
+      "provenAt": "2026-12-16T09:39:06.376Z",
+      "criteriaHash": "cd75b38040940a203a1810cff9b15bc57f242f603ee09b9e6e6cfacc8563792c"
+    },
+    {
+      "id": "R-MODEL",
+      "kind": "FR",
+      "text": "The orchestrator chooses any model and provider for a delegated preset (role) on every delegation, defaulting to the preset's own route when it names none, so a backend or UX task can run on any available model.",
+      "acceptance": [
+        "AC-1: `delegate_task` accepts an explicit provider/model for any preset without the fixed-list or throttling condition, and the child runs on that route.",
+        "AC-2: When no provider/model is named, the preset's default route is used as before.",
+        "AC-3: The orchestrator policy text and the tool schema state the new rule, and the model guard no longer refuses an explicit arbitrary route."
+      ],
+      "status": "proven",
+      "capability": "The orchestrator chooses any model and provider for a delegated preset (role) on every delegation, defaulting to the preset's own route when it names none, so a backend or UX task can run on any available model.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-14T12:37:14.967Z",
+      "build": {
+        "kind": "tree",
+        "hash": "01c46c71887ab61d97cf17d2ea3f7df06700a0758341c818c297451ae6c77fc6"
+      },
+      "provenAt": "2026-12-16T09:38:57.604Z",
+      "criteriaHash": "f713804aae5d125b8b448fa7ebb4c350d2827232d1ee1712ddaa9379b1429c10"
+    },
+    {
+      "id": "R-UX",
+      "kind": "FR",
+      "text": "The owner opens the state panel, sees the current plan stage and what is still unproven, and reaches the cause or the one action that needs his decision from the same screen.",
+      "acceptance": [
+        "AC-1: The panel opens with and without a projection; the crash paths (props, setViewsNote) are fixed; a requirement draft form sends capability and acceptance and a refusal keeps the entered text.",
+        "AC-2: Header counts, requirement list, plan and case list come from one selection for one moment; missing data shows the reason and an action, never a zero.",
+        "AC-3: At 1440×900 and 390×844 in both themes the first working row is visible without scrolling, keyboard order and focus are preserved, and axe reports no serious or critical violations.",
+        "AC-4: Plan stage, requirement, case, task and document are reachable from one another; a requirement card shows criteria, cases, runs, the owner basis and the reason it is proven or not.",
+        "AC-5: The panel reads one analysis record once per opening, reads document bodies only on open, and the checks of the UX plan's release table pass on the installed build."
+      ],
+      "status": "deferred",
+      "capability": "The owner opens the state panel, sees the current plan stage and what is still unproven, and reaches the cause or the one action that needs his decision from the same screen.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-14T13:31:22.413Z"
+    },
+    {
+      "id": "R-VERDICT",
+      "kind": "FR",
+      "text": "Вердикт по требованию и по плану имеет силу только от уполномоченной роли: тестировщик выносит вердикт по требованию, архитектор — по плану; вердикт чужой роли отвергается на обоих путях подтверждения и при завершении плана.",
+      "acceptance": [
+        "Вердикт по требованию с ролью не тестировщика отвергается на закрытии задачи и при прямом подтверждении, а вердикт уполномоченной роли по тому же прогону принимается.",
+        "Вердикт по плану с ролью не архитектора отвергается при завершении плана, а вердикт архитектора с отпечатками плана и реестра принимается."
+      ],
+      "status": "proven",
+      "capability": "Вердикт по требованию и по плану имеет силу только от уполномоченной роли: тестировщик выносит вердикт по требованию, архитектор — по плану; вердикт чужой роли отвергается на обоих путях подтверждения и при завершении плана.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-14T16:49:10.495Z",
+      "build": {
+        "kind": "tree",
+        "hash": "12c6e7fb46656ea8c6195f6e5f8aea27654d879450b789c762ad94e9961e67e7"
+      },
+      "provenAt": "2026-12-16T09:39:21.633Z",
+      "criteriaHash": "4d1cdadd9e934e0f4badf40c73a578e8cd630f88041d409e78e692b1911bf55c"
+    },
+    {
+      "id": "R-UXPANEL",
+      "kind": "FR",
+      "text": "Владелец управляет требованиями, планом, кейсами и задачами из панели, а не только читает их, и с одного экрана видит, что сделано, что проверено и что осталось.",
+      "acceptance": [
+        "С одного экрана видно по каждому требованию и пункту плана: что сделано, что проверено и что осталось.",
+        "Владелец редактирует требование (текст, критерии, статус), кейс и задачу из панели; изменения уходят в службы и сохраняются.",
+        "Визуальный порядок панели пересмотрен целиком; проверено в браузере на 1440×900 и 390×844 в обеих темах."
+      ],
+      "status": "deferred",
+      "capability": "Владелец управляет требованиями, планом, кейсами и задачами из панели, а не только читает их, и с одного экрана видит, что сделано, что проверено и что осталось.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T09:47:40.104Z"
+    },
+    {
+      "id": "R-DOCSRC",
+      "kind": "FR",
+      "text": "У общих правил документации в промптах пресетов один источник: копии в профиле генерируются из него, и проверка ловит их расхождение.",
+      "acceptance": [
+        "Копии блока документации в профиле совпадают с единственным текстом-владельцем побайтно; проверка падает, если копия разошлась.",
+        "Генератор пересобирает копии из источника; ручная правка копии обнаруживается проверкой."
+      ],
+      "status": "proven",
+      "capability": "У общих правил документации в промптах пресетов один источник: копии в профиле генерируются из него, и проверка ловит их расхождение.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T09:56:44.457Z",
+      "build": {
+        "kind": "tree",
+        "hash": "3e4cb9ea1003c0d7fd77f55e5bf01441270c8e3756506e4712924ed63bd67fff"
+      },
+      "provenAt": "2026-12-16T10:50:41.917Z",
+      "criteriaHash": "a2a00ceb966f020ff86736574da46049e79181514ea044ca34f3e80a6df33876"
+    },
+    {
+      "id": "R-LIFECYCLE",
+      "kind": "FR",
+      "text": "Задача считается завершённой только когда работник объявил об этом и вернул сообщение; иначе она остаётся в работе, а корневая сессия узнаёт об остановке работника.",
+      "acceptance": [
+        "Задача становится review только когда работник объявил завершение и вернул сообщение; прерванная, упавшая или потерянная при перезапуске сессия оставляет задачу активной.",
+        "Когда работник остановлен вручную, корневая сессия получает уведомление об изменении состояния."
+      ],
+      "status": "proven",
+      "capability": "Задача считается завершённой только когда работник объявил об этом и вернул сообщение; иначе она остаётся в работе, а корневая сессия узнаёт об остановке работника.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T10:42:19.836Z",
+      "build": {
+        "kind": "tree",
+        "hash": "517bab51a31583f230bb7fecbdd806e5b553977d8e263c3a015a2b5e801e8b55"
+      },
+      "provenAt": "2026-12-16T09:38:56.316Z",
+      "criteriaHash": "26419fe5ecd9d0c4b452d364b7945c2bce6bc1c8b11acad9ad1359674099b2fb"
+    },
+    {
+      "id": "R-UXPOLISH",
+      "kind": "FR",
+      "text": "Панель состояния читается порциями: сначала сводка, детали по требованию; всё на английском; быстрые действия с требованиями, планом, кейсами и задачами рядом; отклик без заметной задержки.",
+      "acceptance": [
+        "Весь текст панели на английском: подписи, кнопки, даты; смешения языков нет.",
+        "В таскборде у каждой задачи рядом с моделью виден бюджет рассуждений (например deepseek-flash-high).",
+        "План показывает сначала состояние: что сделано, что проверено, что осталось; детали открываются по требованию, страница не перегружена.",
+        "Быстрые действия с тестами, требованиями и планом доступны рядом с элементом.",
+        "Открытие деталей пункта плана или задачи без заметной задержки; замер до/после.",
+        "Единый стиль: отступы, баланс, плавные переходы; проверено в браузере на 1440×900 и 390×844 в обеих темах."
+      ],
+      "status": "deferred",
+      "capability": "Панель состояния читается порциями: сначала сводка, детали по требованию; всё на английском; быстрые действия с требованиями, планом, кейсами и задачами рядом; отклик без заметной задержки.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T11:16:59.377Z"
+    },
+    {
+      "id": "R-NOINIT",
+      "kind": "FR",
+      "text": "Владелец видит только план: понятие «инициатива» из интерфейса и человеческих видов плана убрано.",
+      "acceptance": [
+        "В панели состояния нигде нет слова «инициатива»/«initiative»: ни в подписях, ни в фильтрах, ни в пустых состояниях; владелец видит только план и его пункты.",
+        "Проекция плана и её человеческие виды не показывают «инициативу» вместо пунктов: заголовок и строки — про план."
+      ],
+      "status": "deferred",
+      "capability": "Владелец видит только план: понятие «инициатива» из интерфейса и человеческих видов плана убрано.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T11:47:35.432Z"
+    },
+    {
+      "id": "R-OWNERFORM",
+      "kind": "FR",
+      "text": "Владелец заводит требование в два поля — название и описание; сам описывает тест-кейс и вручную связывает его с требованием.",
+      "acceptance": [
+        "Форма требования — только название и описание; остальные поля не показываются (при необходимости — под раскрытием).",
+        "В панели можно создать тест-кейс и написать его шаги и ожидаемый результат вручную.",
+        "В панели можно выбрать требование для кейса и изменить связь вручную."
+      ],
+      "status": "deferred",
+      "capability": "Владелец заводит требование в два поля — название и описание; сам описывает тест-кейс и вручную связывает его с требованием.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T11:51:58.168Z"
+    },
+    {
+      "id": "R-UXGUIDE",
+      "kind": "FR",
+      "text": "Владелец сразу понимает, что происходит в плане и что от него требуется; к требованию можно прикрепить кейсы, а ручной кейс — это привязка к требованию и текст того, что проверяется.",
+      "acceptance": [
+        "Сводка экрана объясняет: что делается сейчас, что сделано по плану, что осталось, какие требования и кейсы проверены.",
+        "Черновик подписан понятно: что это, кто его подтверждает и что будет после; без жаргона и без ложных подсказок.",
+        "В требовании можно необязательно прикрепить тест-кейсы.",
+        "Ручной тест-кейс содержит только привязку к требованию и текст о том, что должно проверяться."
+      ],
+      "status": "deferred",
+      "capability": "Владелец сразу понимает, что происходит в плане и что от него требуется; к требованию можно прикрепить кейсы, а ручной кейс — это привязка к требованию и текст того, что проверяется.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T11:54:50.005Z"
+    },
+    {
+      "id": "R-CHAIN",
+      "kind": "FR",
+      "text": "Каждый модуль объявляет, какие требования он обслуживает и какой проверкой доказан, а измеренные прогоны подтверждают это в журнале доказательств.",
+      "acceptance": [
+        "Заголовок модуля объявляет, какие требования он обслуживает (ACCEPTS) и какой проверкой доказан (PROOF); журнал доказательств пишет только библиотека кейсов; повтор не дублирует запись.",
+        "Правило conformanceFor выбирает правила по путям задачи; проверка при записи сначала предупреждает, отказывает только увидев точные итоговые байты ответа."
+      ],
+      "status": "proven",
+      "capability": "Каждый модуль объявляет, какие требования он обслуживает и какой проверкой доказан, а измеренные прогоны подтверждают это в журнале доказательств.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T11:56:06.224Z",
+      "build": {
+        "kind": "tree",
+        "hash": "0d0b9cc9aac1aaf59d2576582da350db13bed6f81985b47db487616ea7882d36"
+      },
+      "provenAt": "2026-12-16T09:38:32.412Z",
+      "criteriaHash": "8395230de6a5eca3b2a4ae4bc61c506f60c626dfda2ab64cf676ac5e7c50fe02"
+    },
+    {
+      "id": "R-BRIEFCTX",
+      "kind": "FR",
+      "text": "Бриф делегирования несёт выдержку правил из области задачи: одна строка §7 и необязательная секция до 1200 байт, которая срезается первой при нехватке места.",
+      "acceptance": [
+        "Бриф задачи получает выдержку правил только из области задачи, до 1200 байт, без копий в промптах; равные области дают одинаковые байты.",
+        "При нехватке места первой исчезает выдержка, а слишком длинный контракт по-прежнему даёт brief_too_long."
+      ],
+      "status": "proven",
+      "capability": "Бриф делегирования несёт выдержку правил из области задачи: одна строка §7 и необязательная секция до 1200 байт, которая срезается первой при нехватке места.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T11:56:06.266Z",
+      "build": {
+        "kind": "tree",
+        "hash": "be5931d7d4a5d2df34f85767f4a450b29d3e37ef17e736fce2db0e30c9112a6b"
+      },
+      "provenAt": "2026-12-16T09:38:18.530Z",
+      "criteriaHash": "c711bd0d0554dbd4f53d318d3b87c64171c022d5825051611427418f110217c1"
+    },
+    {
+      "id": "R-PLANEXEC",
+      "kind": "FR",
+      "text": "Условия исполнения и связи принадлежат пункту плана; запись анализа хранит только требования и решения, и владелец не заполняет её внутренние поля вручную.",
+      "acceptance": [
+        "В записи анализа нет полей spec/specProposal и команды spec.confirm; старая запись без них читается, старые поля и команда отклоняются.",
+        "Проверки роли и ревизии относятся к пункту плана: чужая роль и устаревшая ревизия не пишут; условия исполнения и связи хранятся в пункте плана.",
+        "Проверки набора analysis проходят после удаления; проверки исчезнувшего API удалены."
+      ],
+      "status": "proven",
+      "capability": "Условия исполнения и связи принадлежат пункту плана; запись анализа хранит только требования и решения, и владелец не заполняет её внутренние поля вручную.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T12:28:55.828Z",
+      "build": {
+        "kind": "tree",
+        "hash": "757e9b550fb67d515ceb08d96115ba6d8255c026cd49ce51bd176eb10d9193d5"
+      },
+      "provenAt": "2026-12-16T09:39:12.780Z",
+      "criteriaHash": "2ac35d4c5a8ad7a2730061b099b8dc6a81c17cfd39a469c97aede35307155cd1"
+    },
+    {
+      "id": "R-DOCTRUTH",
+      "kind": "FR",
+      "text": "Читатель документации видит текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями, а запись анализа хранит требования и решения.",
+      "acceptance": [
+        "CT-PLAN и раздел 7 описывают текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями; архитектор предлагает, владелец подтверждает по ревизии; отсутствие в документе не удаляет записи.",
+        "Определение пункта плана в словаре говорит о том же; проверки документации, размера файлов и порттируемости проходят."
+      ],
+      "status": "proven",
+      "capability": "Читатель документации видит текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями, а запись анализа хранит требования и решения.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T13:07:37.278Z",
+      "build": {
+        "kind": "tree",
+        "hash": "cbe3909b6417d64d599123fc966f5d107a20fda6076036f28f3abc816f3f6933"
+      },
+      "provenAt": "2026-12-16T09:46:47.382Z",
+      "criteriaHash": "a47c1887a38c5df801d00f58d5d984b90986e09f85fd9e9150d7e0b3e23a855f"
+    },
+    {
+      "id": "R-UXFEEDBACK",
+      "kind": "FR",
+      "text": "Владелец ориентируется в панели: содержимое сгруппировано и различимо визуально, фильтры не дублируются, лишние блоки убраны, план показан графом со связями, а требования, документы и импорт управляются быстрыми действиями без визуальных наложений.",
+      "acceptance": [
+        "В экране плана нет повторного списка требований.",
+        "У требований есть кнопки быстрых действий; карточка и форма требования без наезжающих и обрезанных элементов.",
+        "Текст в панели разбит на группы с цветовыми и визуальными разделителями, по стилю как список задач; меньше сплошного текста, понятно, что к чему относится.",
+        "Экран документов позволяет зарегистрировать документ вручную; импорт Markdown без наезжающих полей и кнопок.",
+        "Блок «Project summary» убран отовсюду.",
+        "Панель фильтров требований упрощена и унифицирована (меньше полей, без дублей).",
+        "Экран плана получил графическое представление (узлы-требования/кейсы/задачи, связи) с понятной ориентацией и списком-фолбэком."
+      ],
+      "status": "deferred",
+      "capability": "Владелец ориентируется в панели: содержимое сгруппировано и различимо визуально, фильтры не дублируются, лишние блоки убраны, план показан графом со связями, а требования, документы и импорт управляются быстрыми действиями без визуальных наложений.",
+      "reason": "UX/UI round has no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T13:23:58.889Z"
+    },
+    {
+      "id": "R-ATTACHINHERIT",
+      "kind": "FR",
+      "text": "Продолжение уже открытой задачи берёт её привязку к требованиям и записи анализа из самой задачи, а не требует от оркестратора повторно называть их; послабление для старых задач не распространяется на задачи, созданные по правилам анализа.",
+      "acceptance": [
+        "Продолжение существующей задачи по её номеру наследует класс, запись анализа и требования из самой строки задачи; повторно называть запись анализа и требования не нужно.",
+        "Послабление для старых задач действует только на задачи без класса L1/L2 и без требований; задача с классом продолжается только через проверку записи анализа.",
+        "Проба покрывает оба случая: наследование привязки и отказ послабления для задачи с классом; общий набор проверок зелёный."
+      ],
+      "status": "proven",
+      "capability": "Продолжение уже открытой задачи берёт её привязку к требованиям и записи анализа из самой задачи, а не требует от оркестратора повторно называть их; послабление для старых задач не распространяется на задачи, созданные по правилам анализа.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T14:18:56.369Z",
+      "build": {
+        "kind": "tree",
+        "hash": "a3ad77755cc44cd64c80187822e20c663e8c6284fe3e10e12f835ff071b1c7b8"
+      },
+      "provenAt": "2026-12-16T10:52:24.543Z",
+      "criteriaHash": "2082133e3a15677d345bdcc3f7b41ae7c784a43fceca8c2629651dd5b7407618"
+    },
+    {
+      "id": "R-AUTORESUME",
+      "kind": "FR",
+      "text": "После перезапуска харнесса работа продолжается без участия владельца: оркестратор сам получает уведомление о задачах, чьи исполнители прерваны, и возобновляет их.",
+      "acceptance": [
+        "После перезапуска харнесса (перезагрузка страницы/сервера) оркестратор получает в своей сессии одно уведомление о незакрытых задачах, чьи исполнители не работают (не пришлось бы владельцу писать ему самому).",
+        "Уведомление называет задачи и их владельцев, отправляется один раз на запуск и только при наличии таких задач; задачи с работающим исполнителем и закрытые не упоминаются.",
+        "После уведомления исполнители, прерванные перезапуском, получают сообщение продолжить; если сессия исполнителя недоступна, задача остаётся активной и названа в уведомлении."
+      ],
+      "status": "proven",
+      "capability": "После перезапуска харнесса работа продолжается без участия владельца: оркестратор сам получает уведомление о задачах, чьи исполнители прерваны, и возобновляет их.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T14:25:04.735Z",
+      "build": {
+        "kind": "tree",
+        "hash": "ebde0e2d206e67429a409370c05b55278daaf95da3cfdc76fdeb86166a461510"
+      },
+      "provenAt": "2026-12-16T11:26:40.550Z",
+      "criteriaHash": "0de58d7575af91bfd83cdbc1b62e0f8a9ab8cf8513c0ee0581cad2e70c4bf5a0"
+    },
+    {
+      "id": "R-PLANVIEW",
+      "kind": "FR",
+      "text": "Владелец видит план целиком и во времени: хронологию и несколько пунктов плана, их связи с требованиями, кейсами и задачами, запланированное и сделанное, а экран остаётся читаемым и при длинной работе, и при изменениях требований/кейсов и добавлении нового плана.",
+      "acceptance": [
+        "Экран плана показывает хронологию и несколько пунктов плана, связи требований, кейсов и задач с пунктами, включая принадлежность одному требованию/кейсу/задаче нескольких пунктов и запланированные пункты на всём протяжении плана.",
+        "Экран адаптируется к изменениям тестов и требований и к добавлению нового плана без ручной перенастройки; на длинных сессиях остаётся читаемым (показ окнами/сворачивание/фильтры).",
+        "Дизайн архитектора описывает модель данных, проекцию, поведение экрана, числа производительности, шаги реализации и проверки."
+      ],
+      "status": "deferred",
+      "capability": "Владелец видит план целиком и во времени: хронологию и несколько пунктов плана, их связи с требованиями, кейсами и задачами, запланированное и сделанное, а экран остаётся читаемым и при длинной работе, и при изменениях требований/кейсов и добавлении нового плана.",
+      "reason": "AC-1 and AC-2 measured; AC-3 design criterion rests on the architect's design document",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T14:29:27.791Z"
+    },
+    {
+      "id": "R-CHATLOAD",
+      "kind": "FR",
+      "text": "Чат открывается быстро: время загрузки чата измерено, узкое место найдено и устранено, содержимое чата показывается полностью.",
+      "acceptance": [
+        "Открытие чата не ждёт десяток секунд: причина задержки названа с числами (что именно грузится, сколько времени занимает) и устранена.",
+        "После оптимизации чат открывается заметно быстрее (числа до/после), история и содержимое чата показываются полностью."
+      ],
+      "status": "deferred",
+      "capability": "Чат открывается быстро: время загрузки чата измерено, узкое место найдено и устранено, содержимое чата показывается полностью.",
+      "reason": "performance measurement not done; no verified case yet",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "expiresAt": "2027-06-30T00:00:00.000Z",
+      "ownerQuote": "принять батчем все 15",
+      "draft": false,
+      "updatedAt": "2026-12-15T14:36:45.032Z"
+    },
+    {
+      "id": "R-LEGACYFIX",
+      "kind": "FR",
+      "text": "После ревью легаси не остаётся обходов и расхождений: attach не понижает класс задачи, списки классов и исключений в коде и документации совпадают, мёртвые ссылки на удалённое убраны.",
+      "acceptance": [
+        "На attach явный класс не может быть легче класса строки; класс и требования берутся из строки, более лёгкий явный класс — отказ.",
+        "Списки классов в схеме, проверках, сообщениях и документации совпадают (`L0`, `L1`, `L2`, `ops`), старые исключения для `CRITIC` убраны, мёртвые ссылки (`confirmSpec` и подобные) удалены.",
+        "Проверки orchestrator и analysis проходят; новые случаи покрыты пробами."
+      ],
+      "status": "proven",
+      "capability": "После ревью легаси не остаётся обходов и расхождений: attach не понижает класс задачи, списки классов и исключений в коде и документации совпадают, мёртвые ссылки на удалённое убраны.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T14:43:11.833Z",
+      "build": {
+        "kind": "tree",
+        "hash": "f7114eed2c47a74e2e36091d35b4099b84f6fa45e6c936da87d9506eef6059f3"
+      },
+      "provenAt": "2026-12-16T11:26:38.957Z",
+      "criteriaHash": "c5274546cb61acc9a927cd33f3a9dde2ce6482c42e502672dd8a6970215d04f7"
+    },
+    {
+      "id": "R-DURATION",
+      "kind": "FR",
+      "text": "Замер 3.3 полный: отчёт анализа сессий записывает длительность работы, и метрики времени можно сравнить с базой.",
+      "acceptance": [
+        "Анализ сессий записывает длительность работы (поля времени начала/конца или длительность) и выводит её в отчёте наравне с вызовами инструментов и долей контекста.",
+        "Повторный замер 3.3 показывает длительность корректно и сравнивает её с базой 1.4 (или честно говорит, что сравнить нельзя и почему)."
+      ],
+      "status": "proven",
+      "capability": "Замер 3.3 полный: отчёт анализа сессий записывает длительность работы, и метрики времени можно сравнить с базой.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T15:22:32.114Z",
+      "build": {
+        "kind": "tree",
+        "hash": "d8c31cd750f63af0f5283ae0de921846806049b3a761cc862e7a2c33206c2007"
+      },
+      "provenAt": "2026-12-16T11:26:35.832Z",
+      "criteriaHash": "c816dbfed6ffd32a507705049a6e92fe1d298341e38059aa53b7b9327898344e"
+    },
+    {
+      "id": "R-SCOPEBUDGET",
+      "kind": "FR",
+      "text": "Бюджет области в брифе: ожидаемые файлы и объём работы называются до старта, замеряются при закрытии, превышение уходит на ревью.",
+      "acceptance": [
+        "Бриф делегирования называет ожидаемый объём (файлы и ориентир строк) от архитектора, а закрытие задачи измеряет фактический объём и печатает его.",
+        "Превышение объёма не блокирует закрытие, а направляет задачу на пакетное ревью; без объёма поведение прежнее."
+      ],
+      "status": "proven",
+      "capability": "Бюджет области в брифе: ожидаемые файлы и объём работы называются до старта, замеряются при закрытии, превышение уходит на ревью.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T15:22:47.429Z",
+      "build": {
+        "kind": "tree",
+        "hash": "62e33d7ea5d8ef2b4c14c116091a7842088247cac46b4c8e45342b6084181834"
+      },
+      "provenAt": "2026-12-16T09:39:16.318Z",
+      "criteriaHash": "3ea5ba304ba4b8999cd795dd76309fd1431ec52e81e83c807e24ff216e36089a"
+    },
+    {
+      "id": "R-COMPACT",
+      "kind": "FR",
+      "text": "Лимит компакции контекста выводится из пары провайдер и модель, одинаково для всех пресетов; все модели Codex сжимаются при 0.8.",
+      "acceptance": [
+        "Ни у одного пресета нет собственного отличного лимита компакции: одинаковый набор modelPolicies во всех пресетах, и предел выбирается по паре провайдер/модель.",
+        "Все модели openai-codex (gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol) компактятся при thresholdRatio 0.8 с одинаковым порогом на всех пресетах (78 464 токена при окне 272 000 и резерве 128 000)."
+      ],
+      "status": "proven",
+      "capability": "Лимит компакции контекста выводится из пары провайдер и модель, одинаково для всех пресетов; все модели Codex сжимаются при 0.8.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-15T15:29:56.945Z",
+      "build": {
+        "kind": "tree",
+        "hash": "0891d310f07baa2042824b6320aa48fb891a86837eac4e9e2780802f92dca192"
+      },
+      "provenAt": "2026-12-16T10:51:03.045Z",
+      "criteriaHash": "4dffab152bf8c7b989dadf6029bd6b2f0259f072b00a32b4dc37d765ccb5db6e"
+    },
+    {
+      "id": "R-ANSWER",
+      "kind": "FR",
+      "text": "Ответ архитектора и документ владельца доходят до записи подтверждённым требованием при приёме: владелец проверяет и фиксирует, запись остаётся готовой, разбор полного ответа не теряет ни одного блока.",
+      "acceptance": [
+        "Требование из документа или от владельца ложится в запись подтверждённым при приёме: draft false, source.by owner, запись остаётся ready.",
+        "Полный ответ архитектора в блоках Requirement|Case|Decision|Item|Plan item разбирается без нераспознанных записей (фикстура и тест)."
+      ],
+      "status": "proven",
+      "capability": "Ответ архитектора и документ владельца доходят до записи подтверждённым требованием при приёме: владелец проверяет и фиксирует, запись остаётся готовой, разбор полного ответа не теряет ни одного блока.",
+      "source": {
+        "kind": "owner",
+        "by": "owner",
+        "quote": "Подтверждаю. В конце ревью тем же архитектором что делал план",
+        "quoteHash": "7481e6b2e002dcad50db6d446ead2bd9a98647722ac02d063e6f6a6052818d44",
+        "capturedAt": "2026-12-16T09:01:10.203Z"
+      },
+      "draft": false,
+      "updatedAt": "2026-12-16T08:43:56.329Z",
+      "build": {
+        "kind": "tree",
+        "hash": "ae16b52569cfa955e24c128c2bfcfcda579bab99d3dd89b28a3e6ab00170e237"
+      },
+      "provenAt": "2026-12-16T09:38:05.454Z",
+      "criteriaHash": "5ceb8d3e83f3b715b59d048cbfe444d33cb37819ebd8de23d3d11413ad665327"
     }
   ],
   "architecture": {
@@ -962,6 +1813,50 @@
       "requirementIds": [
         "R-INLINE"
       ]
+    },
+    {
+      "id": "ARCH-PLANEXEC",
+      "decision": "Условия исполнения и связи храню в пункте плана, а не в отдельном spec. Подтверждённый Markdown записывает пункты, требования и кейсы через их службы. Повтор ничего не пишет, отсутствие ничего не удаляет.",
+      "rationale": "Два места для условий исполнения дают два ответа на вопрос «когда работа закончена».",
+      "alternatives": [],
+      "requirementIds": [
+        "R-PLANEXEC"
+      ]
+    },
+    {
+      "id": "ARCH-DOCTRUTH",
+      "decision": "Документация описывает текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями, запись анализа хранит требования и решения.",
+      "rationale": "Устаревший контракт плана противоречит реализованной сущности плана.",
+      "alternatives": [],
+      "requirementIds": [
+        "R-DOCTRUTH"
+      ]
+    },
+    {
+      "id": "ARCH-PLANVIEW-1",
+      "decision": "Экран плана показывает план как упорядоченную последовательность пунктов по order, сгруппированных по batchId, с запланированными (proposed) пунктами в том же ряду; требования — узлы, связанные с пунктами многие-ко-многим; кейсы и задачи — списки, открываемые из требования, а не колонки графа; экран показывает окно не более 8 пунктов вокруг текущего и сворачивает остальное; поля состояния не добавляются; проекция переходит на schemaVersion 2 в одном выпуске с панелью.",
+      "rationale": "Порядок задаёт сам план (order), а не время; связь «пункт = требование» по (recordId, itemId) давала шум; proposed был отфильтрован и потому не виден.",
+      "alternatives": [
+        "Четыре колонки графа со связью по (recordId, itemId) — отклонено: эта связь порождала шум и скрывала proposed.",
+        "Добавлять поля времени и перестраивать модель состояния — отклонено: порядок задаёт план, а не время."
+      ],
+      "requirementIds": [
+        "R-PLANVIEW"
+      ]
+    },
+    {
+      "id": "ARCH-SCOPE-1",
+      "decision": "Бюджет области (expectedFiles и expectedNetLines) архитектор задаёт в делегировании до старта, бриф печатает его, закрытие задачи измеряет фактический diff от baseCommit и печатает файлы и строки, а превышение помечает задачу для экономического ревью (delegate_review с economy:true), не блокируя закрытие; без бюджета поведение прежнее.",
+      "rationale": "Ориентир до старта удерживает объём, замер у закрытия даёт факт вместо оценки, блокировка держала бы готовую работу, поле необязательно — старые задачи и вызовы не меняются.",
+      "alternatives": [
+        "Отказ закрытия при превышении — отклонено: блокирует готовую работу.",
+        "Отдельный скрипт-замер — отклонено: второй замер того же diff.",
+        "Бюджет в записи анализа — отклонено: запись о требовании, а не о задаче.",
+        "Автозаведение ревью доской — отклонено: доска не делегирует."
+      ],
+      "requirementIds": [
+        "R-SCOPEBUDGET"
+      ]
     }
   ],
   "openQuestions": [],
@@ -1082,12 +1977,45 @@
         "CT-WRITE"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxj0ue9m-o8n0ff",
           "role": "BACKEND",
           "at": "2026-12-11T13:28:23.918Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq0v684-khzsqp",
+          "role": "BACKEND",
+          "at": "2026-12-16T11:03:25.081Z",
+          "evidence": [
+            {
+              "runId": "mxq1p66y-p72m4-1",
+              "build": {
+                "kind": "tree",
+                "hash": "11fdf5c4d72e2324f0fdfdeee072c8de8978b6ab89801c65a03d3ee0021f152e"
+              },
+              "finishedAt": "2026-12-16T11:26:45.409Z",
+              "exitCode": 0,
+              "caseId": "udalenie-trebovaniya-pishet-nadgrobie-zakryvaet-zadachu-perv",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxq1aub4-ylmnm4",
+          "role": "TESTER",
+          "at": "2026-12-16T11:15:36.170Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1s0hr-sg0xo8",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:28:57.592Z",
           "evidence": []
         }
       ]
@@ -1100,7 +2028,7 @@
         "CT-PLAN"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxj27rya-hosg8e",
@@ -1119,6 +2047,69 @@
           "role": "BACKEND",
           "at": "2026-12-11T14:39:31.645Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxncqfj1-phi6mz",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:12:19.975Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnhwr76-liis8j",
+          "role": "BACKEND",
+          "at": "2026-12-14T16:37:13.564Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoj1546-c0mfr7",
+          "role": "ARCHITECT",
+          "at": "2026-12-15T09:56:23.142Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxonbn7q-yontnb",
+          "role": "BACKEND",
+          "at": "2026-12-15T11:56:31.723Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxond07n-4sb8xp",
+          "role": "BACKEND",
+          "at": "2026-12-15T11:57:35.197Z",
+          "evidence": [
+            {
+              "runId": "mxpxuv6s-6wmil-1",
+              "build": {
+                "kind": "tree",
+                "hash": "7362176d5e54214c6d38098e13e22c8958f3cd798fabe5f4f5a7def84f2eca7e"
+              },
+              "finishedAt": "2026-12-16T09:39:10.880Z",
+              "exitCode": 0,
+              "caseId": "plan-svyazyvaet-punkty-s-trebovaniyami-keysami-i-zadachami-d",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxondj6t-val78y",
+          "role": "TESTER",
+          "at": "2026-12-15T11:57:59.841Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxonwh41-dsl9y5",
+          "role": "ARCHITECT",
+          "at": "2026-12-15T12:12:43.574Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoo01z2-e6e5bm",
+          "role": "BACKEND",
+          "at": "2026-12-15T12:15:30.882Z",
+          "evidence": []
         }
       ]
     },
@@ -1130,7 +2121,7 @@
         "CT-INTAKE"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxj0uand-9gci4p",
@@ -1143,6 +2134,75 @@
           "role": "BACKEND",
           "at": "2026-12-14T09:26:24.013Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxn2nzid-s7ss3w",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:30:29.041Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxncq96b-fh43ni",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:12:11.549Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoiv3e6-rmlei5",
+          "role": "BACKEND",
+          "at": "2026-12-15T09:51:41.042Z",
+          "evidence": [
+            {
+              "runId": "mxpxuhxo-7x2ma-1",
+              "build": {
+                "kind": "tree",
+                "hash": "087c59a60aad6eabcef68a613f905592b696e1bf3639cd5e7d245bee4f8b17e5"
+              },
+              "finishedAt": "2026-12-16T09:38:53.606Z",
+              "exitCode": 0,
+              "caseId": "povtornyy-razbor-dokumenta-nichego-ne-dobavlyaet-a-v-zapisya",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxoo69y4-530l0w",
+          "role": "BACKEND",
+          "at": "2026-12-15T12:20:20.986Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxop2ncv-7spnkc",
+          "role": "BACKEND",
+          "at": "2026-12-15T12:45:31.365Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoparku-wn3uil",
+          "role": "UX/UI",
+          "at": "2026-12-15T12:51:50.157Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxopc6uo-ofjf81",
+          "role": "BACKEND",
+          "at": "2026-12-15T12:52:56.544Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxophqsp-lqg0fn",
+          "role": "TESTER",
+          "at": "2026-12-15T12:57:16.012Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxopwx3b-n338k5",
+          "role": "BACKEND",
+          "at": "2026-12-15T13:09:03.511Z",
+          "evidence": []
         }
       ]
     },
@@ -1154,8 +2214,95 @@
         "CT-REQUIREMENT"
       ],
       "dataIds": [],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxn769sb-xejoq9",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:36:41.125Z",
+          "evidence": [
+            {
+              "runId": "mxq1n5ww-rdf5c-1",
+              "build": {
+                "kind": "tree",
+                "hash": "85035f6c558d2274e6d09083a474c5456bf3621f0efdf45b7c45d9e36a75cda3"
+              },
+              "finishedAt": "2026-12-16T11:25:18.866Z",
+              "exitCode": 0,
+              "caseId": "trebovanie-bez-nazvannoy-proverki-otklonyaetsya-do-zapisi",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxngxjo8-h8lqji",
+          "role": "BACKEND",
+          "at": "2026-12-14T16:09:50.688Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxngxu55-08290o",
+          "role": "TESTER",
+          "at": "2026-12-14T16:10:04.296Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnh3maw-vu9whx",
+          "role": "TESTER",
+          "at": "2026-12-14T16:14:34.092Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnh8qyi-vpk9z5",
+          "role": "TESTER",
+          "at": "2026-12-14T16:18:33.409Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnhbh1g-la4mq3",
+          "role": "BACKEND",
+          "at": "2026-12-14T16:20:40.381Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnhbz32-7nzc2u",
+          "role": "DOCS",
+          "at": "2026-12-14T16:21:03.835Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnhcyu7-qyebwx",
+          "role": "BACKEND",
+          "at": "2026-12-14T16:21:50.325Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnhd682-ws83dq",
+          "role": "BACKEND",
+          "at": "2026-12-14T16:21:59.700Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnhpcid-42w88x",
+          "role": "TESTER",
+          "at": "2026-12-14T16:31:27.815Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1aiym-429a1h",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:15:21.534Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1s0hr-sg0xo8",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:28:57.592Z",
+          "evidence": []
+        }
+      ]
     },
     {
       "requirementId": "R-DOC",
@@ -1165,7 +2312,7 @@
         "CT-DOC"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxj1lzpo-xxw5c1",
@@ -1189,7 +2336,23 @@
           "taskId": "task-mxmzcpso-llxz27",
           "role": "BACKEND",
           "at": "2026-12-14T07:57:44.385Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mxq1yotd-ggz2r-1",
+              "build": {
+                "kind": "tree",
+                "hash": "a00899bd190fb38142be5ffb95847640ac9c116cab2ed29c3adb39a84644f083"
+              },
+              "finishedAt": "2026-12-16T11:34:06.287Z",
+              "exitCode": 0,
+              "caseId": "zaregistrirovannye-dokumenty-pishet-tolko-dokumentatsionnyy",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mxmzkjvk-uig43x",
@@ -1214,6 +2377,48 @@
           "role": "TESTER",
           "at": "2026-12-14T08:54:51.932Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxn3n1ij-nkwi9r",
+          "role": "DOCS",
+          "at": "2026-12-14T09:57:44.593Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn75lxe-zgt3wp",
+          "role": "DOCS",
+          "at": "2026-12-14T11:36:10.309Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn7vjvh-sf66wq",
+          "role": "DOCS",
+          "at": "2026-12-14T11:56:20.897Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1aiym-429a1h",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:15:21.534Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1s0hr-sg0xo8",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:28:57.592Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1vwwc-2hioh7",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:31:59.557Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq20jwe-cji0r6",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:35:36.414Z",
+          "evidence": []
         }
       ]
     },
@@ -1225,7 +2430,7 @@
         "CT-CLOSE"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxj1lv67-zz0yn6",
@@ -1262,6 +2467,51 @@
           "role": "BACKEND",
           "at": "2026-12-14T09:26:24.013Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxncqlse-g3ygbb",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:12:28.000Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnfqme6-nd2mt9",
+          "role": "BACKEND",
+          "at": "2026-12-14T15:36:27.902Z",
+          "evidence": [
+            {
+              "runId": "mxpy9x8g-okajz-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b867e84b4a8ff85f41ba3844e1747c56465f08ec70f6a933548e53d0599174dc"
+              },
+              "finishedAt": "2026-12-16T09:50:57.233Z",
+              "exitCode": 0,
+              "caseId": "trebovanie-ne-zakryt-bez-verdikta-kritika-a-plan-zakryvaetsy",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxngaj4y-vsvv8f",
+          "role": "TESTER",
+          "at": "2026-12-14T15:51:56.856Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxngfqft-zn8k0n",
+          "role": "TESTER",
+          "at": "2026-12-14T15:55:59.679Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq2nof9-mx9jf0",
+          "role": "BACKEND",
+          "at": "2026-12-16T11:53:34.216Z",
+          "evidence": []
         }
       ]
     },
@@ -1273,7 +2523,7 @@
         "CT-HOST"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxizgaem-er0aul",
@@ -1310,6 +2560,20 @@
               "coveredCriterionIds": [
                 "AC-1"
               ]
+            },
+            {
+              "runId": "mxpxvfbi-869aw-1",
+              "build": {
+                "kind": "tree",
+                "hash": "7a697526823b1360a4bc09243068df55168965a4bebf30b2df1195661f4ab263"
+              },
+              "finishedAt": "2026-12-16T09:39:35.695Z",
+              "exitCode": 0,
+              "caseId": "one-host-adapter-defines-the-four-decisions-and-twelve-plugi",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
             }
           ]
         },
@@ -1330,6 +2594,24 @@
           "role": "TESTER",
           "at": "2026-12-11T13:21:42.910Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxn2x1ln-dm9o2l",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:37:31.453Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn33ew6-rwvyea",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:42:28.689Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn85axv-em4ijg",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:03:55.753Z",
+          "evidence": []
         }
       ]
     },
@@ -1341,7 +2623,7 @@
         "CT-PACK"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxhpke49-wc0uhw",
@@ -1365,12 +2647,62 @@
           "taskId": "task-mxn19w7g-p414yw",
           "role": "BACKEND",
           "at": "2026-12-14T08:51:31.879Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mxq0g02v-893bg-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b267f859fd9821b23646b031d93d4669569dd992a3782163d09fe55ae5f98891"
+              },
+              "finishedAt": "2026-12-16T10:51:39.029Z",
+              "exitCode": 0,
+              "caseId": "sobrannyy-bandl-sravnivaetsya-s-peresborkoy-raskhozhdenie-da",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mxn239h1-zp1waa",
           "role": "BACKEND",
           "at": "2026-12-14T09:14:22.147Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn2nzid-s7ss3w",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:30:29.041Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn2x1ln-dm9o2l",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:37:31.453Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn33ew6-rwvyea",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:42:28.689Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn3efq8-ihyqeh",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:51:03.138Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn3gbry-qmlvg5",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:52:31.169Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4b61k-zauqzj",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:16:30.270Z",
           "evidence": []
         }
       ]
@@ -1383,12 +2715,86 @@
         "CT-PROSE"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxhpke49-wc0uhw",
           "role": "TESTER",
           "at": "2026-12-10T15:26:06.550Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnb1nxm-cl69tm",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:25:04.363Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbaoau-x82lh0",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:32:04.610Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbfilf-beasc3",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:35:50.828Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbfnka-hjf9xz",
+          "role": "DOCS",
+          "at": "2026-12-14T13:35:56.989Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbgmti-eftckk",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:36:42.707Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbtgs0-gnvdwc",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:46:41.565Z",
+          "evidence": [
+            {
+              "runId": "mxq0eu8n-w2hw9-1",
+              "build": {
+                "kind": "tree",
+                "hash": "f4cebe3b4064c66d2dc07bc88db028f235963aa46e41bb34298744f14c7d25da"
+              },
+              "finishedAt": "2026-12-16T10:50:40.476Z",
+              "exitCode": 0,
+              "caseId": "predlozhenie-otkaza-u-odnogo-vladeltsa-doska-chitaet-predloz",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxnd5zu8-nwmau4",
+          "role": "DOCS",
+          "at": "2026-12-14T14:24:26.425Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxndeek0-67nwiu",
+          "role": "DOCS",
+          "at": "2026-12-14T14:30:58.673Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnfbfwt-z7owaq",
+          "role": "DOCS",
+          "at": "2026-12-14T15:24:39.487Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnfqe10-asa1b1",
+          "role": "DOCS",
+          "at": "2026-12-14T15:36:16.881Z",
           "evidence": []
         }
       ]
@@ -1401,15 +2807,22 @@
         "CT-LANG"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "deferred",
       "tasks": [
         {
           "taskId": "task-mxn0hxzx-hk0rdd",
           "role": "BACKEND",
           "at": "2026-12-14T08:29:48.018Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxq27py9-5u8zfe",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:41:10.398Z",
+          "evidence": []
         }
-      ]
+      ],
+      "reason": "no verified case yet: the rule lives in documentation and checks"
     },
     {
       "requirementId": "R-LEAN",
@@ -1419,15 +2832,76 @@
         "CT-TEST"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "deferred",
       "tasks": [
         {
           "taskId": "task-mxn1j5is-w3ndln",
           "role": "BACKEND",
           "at": "2026-12-14T08:58:43.830Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxn2x1ln-dm9o2l",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:37:31.453Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn33ew6-rwvyea",
+          "role": "BACKEND",
+          "at": "2026-12-14T09:42:28.689Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn6bp4m-d578ft",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:12:54.703Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn6fzfu-u6lpmw",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:16:14.645Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn6ya14-krxalj",
+          "role": "TESTER",
+          "at": "2026-12-14T11:30:28.672Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn79s9x-2pypjs",
+          "role": "TESTER",
+          "at": "2026-12-14T11:39:25.073Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn7tya6-ttfe3f",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:55:06.153Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8gomd-38pwa9",
+          "role": "TESTER",
+          "at": "2026-12-14T12:12:46.764Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnb445d-q2qf5w",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:26:58.527Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxndk2z9-4jn6j3",
+          "role": "TESTER",
+          "at": "2026-12-14T14:35:23.949Z",
+          "evidence": []
         }
-      ]
+      ],
+      "reason": "no verified case yet: the rule lives in documentation and checks"
     },
     {
       "requirementId": "R-SPLIT",
@@ -1437,7 +2911,7 @@
         "CT-STRUCT"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "deferred",
       "tasks": [
         {
           "taskId": "task-mxixvfx9-ixgiuk",
@@ -1456,8 +2930,57 @@
           "role": "DOCS",
           "at": "2026-12-11T12:33:10.935Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxn3p2te-qtr4qh",
+          "role": "ARCHITECT",
+          "at": "2026-12-14T09:59:19.397Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn3zfvh-8727oq",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:07:22.823Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn3zkru-yhik5t",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:07:29.181Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn3zsjz-wn976u",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:07:39.395Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn41gie-6bcaza",
+          "role": "ARCHITECT",
+          "at": "2026-12-14T10:08:57.045Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn45xkp-su6heo",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:12:25.756Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4627e-9fjurm",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:12:31.766Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4by70-565fah",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:17:06.549Z",
+          "evidence": []
         }
-      ]
+      ],
+      "reason": "no verified case yet: extraction rows done, no measured case"
     },
     {
       "requirementId": "R-INLINE",
@@ -1467,8 +2990,42 @@
         "CT-INLINE"
       ],
       "dataIds": [],
-      "status": "planned",
-      "tasks": []
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxorpywo-k11m0h",
+          "role": "BACKEND",
+          "at": "2026-12-15T13:59:38.644Z",
+          "evidence": [
+            {
+              "runId": "mxpxualv-upac4-1",
+              "build": {
+                "kind": "tree",
+                "hash": "70a1f04b9918b30505879731d57fadef635998945415bb39c81ba63007a834fa"
+              },
+              "finishedAt": "2026-12-16T09:38:43.130Z",
+              "exitCode": 0,
+              "caseId": "kazhdyy-modul-obyavlyaet-naznachenie-chetyrmya-polyami-prove",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxosdcvr-ucvxa0",
+          "role": "TESTER",
+          "at": "2026-12-15T14:17:49.758Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxov3g5f-zgq7i6",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:34:06.756Z",
+          "evidence": []
+        }
+      ]
     },
     {
       "requirementId": "R-SEAT",
@@ -1478,7 +3035,7 @@
         "CT-HOST"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "deferred",
       "tasks": [
         {
           "taskId": "task-mxhte78t-g2x3vg",
@@ -1522,7 +3079,8 @@
           "at": "2026-12-14T08:54:51.932Z",
           "evidence": []
         }
-      ]
+      ],
+      "reason": "no verified acceptance case yet"
     },
     {
       "requirementId": "R-WAIT",
@@ -1532,13 +3090,40 @@
         "CT-CLOSE"
       ],
       "dataIds": [],
-      "status": "planned",
+      "status": "proven",
       "tasks": [
         {
           "taskId": "task-mxn215sa-tm896c",
           "role": "BACKEND",
           "at": "2026-12-14T09:12:44.014Z",
-          "evidence": []
+          "evidence": [
+            {
+              "runId": "mxn2xftj-h05q0-1",
+              "build": {
+                "kind": "tree",
+                "hash": "b2a9a40527c53009091329a59307a12c97153e3a23b6518b6c644c04efe3e7e7"
+              },
+              "finishedAt": "2026-12-14T09:37:51.102Z",
+              "exitCode": 0,
+              "caseId": "task-wait-wakes-on-a-neighbour-task-s-change-and-still-retur",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            },
+            {
+              "runId": "mxq0erhd-uzp32-1",
+              "build": {
+                "kind": "tree",
+                "hash": "919d9171d6ba5940620a8a81890c8c0a8633a627d42a5c4e5607343ca52ee9c6"
+              },
+              "finishedAt": "2026-12-16T10:50:39.162Z",
+              "exitCode": 0,
+              "caseId": "ozhidanie-zadachi-prosypaetsya-na-izmenenie-lyuboy-zadachi-d",
+              "coveredCriterionIds": [
+                "AC-1"
+              ]
+            }
+          ]
         },
         {
           "taskId": "task-mxn239h1-zp1waa",
@@ -1557,412 +3142,1810 @@
           "role": "BACKEND",
           "at": "2026-12-14T09:26:24.013Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxn2x8qf-8rx7eq",
+          "role": "TESTER",
+          "at": "2026-12-14T09:37:40.652Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-NAV",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxn4er1g-0cd56f",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:19:17.327Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4i24u-07oeox",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:21:51.576Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4kswf-an60u1",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:23:59.692Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4plwm-3a2hbv",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:27:43.928Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn4xomw-5l2hah",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:34:00.739Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn50qxo-dij37d",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:36:24.666Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn52rs9-ww1dst",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:37:58.257Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn56mmx-59m8r6",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:40:58.868Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn59uzj-580kh7",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:43:33.051Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5gigd-lqbrig",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:48:39.414Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5jr5y-ejazsg",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:51:10.432Z",
+          "evidence": []
+        }
+      ],
+      "reason": "AC-1 measured; AC-2 (behaviour kept on extraction) has no honest wrong-product red"
+    },
+    {
+      "requirementId": "R-NAV2",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxn5lkam-urhz6u",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:52:34.946Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5n9e6-ku0emb",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:53:54.161Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5p4fe-t9p5il",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:55:21.233Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5qs39-zpme4c",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:56:38.339Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5s5p1-s1365v",
+          "role": "BACKEND",
+          "at": "2026-12-14T10:57:42.887Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5viza-rejkym",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:00:20.066Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5xlwk-0qvkej",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:01:57.215Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn5yu55-0qz3pi",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:02:54.500Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn625wg-d46868",
+          "role": "TESTER",
+          "at": "2026-12-14T11:05:29.792Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn65x7i-qcwdlx",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:08:25.187Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn687s8-dzk5ef",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:10:12.230Z",
+          "evidence": []
+        }
+      ],
+      "reason": "AC-1 measured; AC-2 (behaviour kept on extraction) has no honest wrong-product red"
+    },
+    {
+      "requirementId": "R-DRAW",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxn7i27y-n83pvm",
+          "role": "BACKEND",
+          "at": "2026-12-14T11:45:51.287Z",
+          "evidence": [
+            {
+              "runId": "mxpxu9df-s7qug-1",
+              "build": {
+                "kind": "tree",
+                "hash": "a0f0134c9d0b213fd062814cd9d7e0bbd4bbcd7e5982f071f1d18d489e6663e4"
+              },
+              "finishedAt": "2026-12-16T09:38:41.277Z",
+              "exitCode": 0,
+              "caseId": "the-diagrams-plugin-and-every-agent-drawing-grant-are-gone",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxn80hgl-6d5nzl",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:00:10.893Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn89nxt-jbhqjh",
+          "role": "DOCS",
+          "at": "2026-12-14T12:07:19.352Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8en66-q74x2w",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:11:11.510Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8fbuv-cmzz61",
+          "role": "DOCS",
+          "at": "2026-12-14T12:11:43.537Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-NAV3",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxn8m4p1-ni08lt",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:17:00.869Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8mksl-bkx4to",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:17:21.777Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8piij-8ozwmw",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:19:38.720Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8r4yd-oud112",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:20:54.496Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8u6qa-zffhhr",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:23:16.884Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8uk7b-btp2c2",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:23:34.261Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8vwol-cy45sz",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:24:37.150Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn8xaey-zvyfik",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:25:41.651Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn914xz-5uhc98",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:28:41.221Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn93beb-yc58yj",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:30:22.827Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn97pwa-kj24mz",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:33:48.351Z",
+          "evidence": [
+            {
+              "runId": "mxpxup55-8qxk3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "7adbed5996f9b7b47c585e87e0f4de6c8a3f64095e43d869d224fdec9fa5020d"
+              },
+              "finishedAt": "2026-12-16T09:39:01.731Z",
+              "exitCode": 0,
+              "caseId": "the-file-size-gate-measures-every-authored-source-under-plug",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "requirementId": "R-NAV4",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxn99psy-yyc8h6",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:35:21.480Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9b45t-b21ht0",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:36:26.741Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9frwb-rnfh1h",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:40:04.207Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9gmc7-d9vhh1",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:40:43.446Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9hbl7-5mbu84",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:41:16.188Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9kzap-29tv3h",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:44:06.855Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnazdcz-al11pt",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:23:17.193Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnazx1y-3apx1s",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:23:42.687Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbcgi0-2gzanl",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:33:27.936Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxneonb8-hb9i2c",
+          "role": "BACKEND",
+          "at": "2026-12-14T15:06:55.900Z",
+          "evidence": [
+            {
+              "runId": "mxpxuspb-yvdlp-1",
+              "build": {
+                "kind": "tree",
+                "hash": "227df0ce6c852de724d38c4ad90320e8dbe85d73598148cdb33056d8f34d74e9"
+              },
+              "finishedAt": "2026-12-16T09:39:06.376Z",
+              "exitCode": 0,
+              "caseId": "500-line-ceiling-gate-holds-with-a-ratchet-over-plugins-scri",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxnf3hj4-debrjv",
+          "role": "TESTER",
+          "at": "2026-12-14T15:18:28.433Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-MODEL",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxn9cbmu-wta3ki",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:37:23.101Z",
+          "evidence": [
+            {
+              "runId": "mxpxum4z-e91lk-1",
+              "build": {
+                "kind": "tree",
+                "hash": "01c46c71887ab61d97cf17d2ea3f7df06700a0758341c818c297451ae6c77fc6"
+              },
+              "finishedAt": "2026-12-16T09:38:57.604Z",
+              "exitCode": 0,
+              "caseId": "any-explicit-complete-route-is-accepted-for-any-preset-omitt",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxn9i0vp-z95hyu",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:41:49.024Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9mhki-2vgjpj",
+          "role": "DOCS",
+          "at": "2026-12-14T12:45:17.320Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9mr9u-8fpmoj",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:45:30.036Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn9odc8-d6lspf",
+          "role": "BACKEND",
+          "at": "2026-12-14T12:46:45.291Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnb33oz-bppws1",
+          "role": "DOCS",
+          "at": "2026-12-14T13:26:11.404Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnb4x12-d1je3t",
+          "role": "DOCS",
+          "at": "2026-12-14T13:27:36.060Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxndqe72-9ikot2",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:40:18.355Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnds6hz-eniz4s",
+          "role": "TESTER",
+          "at": "2026-12-14T14:41:41.414Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxneyn1v-m5azn8",
+          "role": "TESTER",
+          "at": "2026-12-14T15:14:42.163Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxokap70-1odcwb",
+          "role": "TESTER",
+          "at": "2026-12-15T10:31:48.709Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-UX",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxnbacjb-37shuk",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:31:49.343Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnbs68z-0avcgk",
+          "role": "BACKEND",
+          "at": "2026-12-14T13:45:41.298Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxncevoe-akmr0a",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:03:20.878Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxncokm7-v6l7ev",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:10:53.152Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxncxroz-32zw6s",
+          "role": "BACKEND",
+          "at": "2026-12-14T14:18:02.261Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxndw6ly-403voa",
+          "role": "TESTER",
+          "at": "2026-12-14T14:44:48.401Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxne7naz-qom8hr",
+          "role": "TESTER",
+          "at": "2026-12-14T14:53:42.897Z",
+          "evidence": []
+        }
+      ],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-VERDICT",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxniccp0-0bdqha",
+          "role": "BACKEND",
+          "at": "2026-12-14T16:49:21.076Z",
+          "evidence": [
+            {
+              "runId": "mxpxv3g2-7uxdz-1",
+              "build": {
+                "kind": "tree",
+                "hash": "12c6e7fb46656ea8c6195f6e5f8aea27654d879450b789c762ad94e9961e67e7"
+              },
+              "finishedAt": "2026-12-16T09:39:21.633Z",
+              "exitCode": 0,
+              "caseId": "verdikt-po-trebovaniyu-prinimaetsya-tolko-ot-testirovshchika",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxniqu14-r9mrut",
+          "role": "DOCS",
+          "at": "2026-12-14T17:00:36.887Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxnix95h-nznxuv",
+          "role": "BACKEND",
+          "at": "2026-12-14T17:05:36.323Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoicki4-hrybg3",
+          "role": "DOCS",
+          "at": "2026-12-15T09:37:17.788Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-UXPANEL",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxoiq93e-91bsa6",
+          "role": "UX/UI",
+          "at": "2026-12-15T09:47:55.085Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxol94j1-dp41mh",
+          "role": "TESTER",
+          "at": "2026-12-15T10:58:34.975Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoleuf6-oc7m97",
+          "role": "BACKEND",
+          "at": "2026-12-15T11:03:01.839Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxolfj07-zk8sm3",
+          "role": "TESTER",
+          "at": "2026-12-15T11:03:33.670Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxolh4q4-cz86vl",
+          "role": "TESTER",
+          "at": "2026-12-15T11:04:48.492Z",
+          "evidence": []
+        }
+      ],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-DOCSRC",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxoj1sxk-b94d50",
+          "role": "BACKEND",
+          "at": "2026-12-15T09:56:54.057Z",
+          "evidence": [
+            {
+              "runId": "mxq0evf0-g95x3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "3e4cb9ea1003c0d7fd77f55e5bf01441270c8e3756506e4712924ed63bd67fff"
+              },
+              "finishedAt": "2026-12-16T10:50:41.917Z",
+              "exitCode": 0,
+              "caseId": "obshchiy-blok-dokumentatsii-v-promptakh-profilya-generiruets",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "requirementId": "R-LIFECYCLE",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxokowy4-1vlzz4",
+          "role": "BACKEND",
+          "at": "2026-12-15T10:42:52.011Z",
+          "evidence": [
+            {
+              "runId": "mxpxuk08-dltz5-1",
+              "build": {
+                "kind": "tree",
+                "hash": "517bab51a31583f230bb7fecbdd806e5b553977d8e263c3a015a2b5e801e8b55"
+              },
+              "finishedAt": "2026-12-16T09:38:56.316Z",
+              "exitCode": 0,
+              "caseId": "zadacha-ukhodit-na-priemku-tolko-posle-obyavlennogo-zavershe",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxokpnqi-flvua3",
+          "role": "BACKEND",
+          "at": "2026-12-15T10:43:26.650Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-UXPOLISH",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxolx53e-fyfwik",
+          "role": "UX/UI",
+          "at": "2026-12-15T11:17:15.470Z",
+          "evidence": []
+        }
+      ],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-NOINIT",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-OWNERFORM",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-UXGUIDE",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-CHAIN",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxonc9rm-kwnzmx",
+          "role": "BACKEND",
+          "at": "2026-12-15T11:57:00.827Z",
+          "evidence": [
+            {
+              "runId": "mxpxttj2-987u7-1",
+              "build": {
+                "kind": "tree",
+                "hash": "0d0b9cc9aac1aaf59d2576582da350db13bed6f81985b47db487616ea7882d36"
+              },
+              "finishedAt": "2026-12-16T09:38:32.412Z",
+              "exitCode": 0,
+              "caseId": "zagolovok-modulya-obyavlyaet-trebovaniya-i-proverku-zhurnal",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxopvlme-nqllwo",
+          "role": "TESTER",
+          "at": "2026-12-15T13:08:01.949Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxourxwp-f5r5b2",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:25:09.581Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxovdwdl-bc8q76",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:42:14.289Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxovhle8-5vi7rv",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:45:07.217Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-BRIEFCTX",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxoncf4k-gtb01i",
+          "role": "BACKEND",
+          "at": "2026-12-15T11:57:07.784Z",
+          "evidence": [
+            {
+              "runId": "mxpxtj12-369wz-1",
+              "build": {
+                "kind": "tree",
+                "hash": "be5931d7d4a5d2df34f85767f4a450b29d3e37ef17e736fce2db0e30c9112a6b"
+              },
+              "finishedAt": "2026-12-16T09:38:18.530Z",
+              "exitCode": 0,
+              "caseId": "brif-neset-vyderzhku-pravil-iz-oblasti-zadachi-ne-dlinnee-12",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxq0ush5-4zbn7j",
+          "role": "BACKEND",
+          "at": "2026-12-16T11:03:07.353Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-PLANEXEC",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxorizo1-xdhjy8",
+          "role": "BACKEND",
+          "at": "2026-12-15T13:54:13.101Z",
+          "evidence": [
+            {
+              "runId": "mxpxuxjt-rwvt3-1",
+              "build": {
+                "kind": "tree",
+                "hash": "757e9b550fb67d515ceb08d96115ba6d8255c026cd49ce51bd176eb10d9193d5"
+              },
+              "finishedAt": "2026-12-16T09:39:12.780Z",
+              "exitCode": 0,
+              "caseId": "usloviya-ispolneniya-zhivut-v-punkte-plana-spec-i-spec-confi",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxosdcvr-ucvxa0",
+          "role": "TESTER",
+          "at": "2026-12-15T14:17:49.758Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-DOCTRUTH",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxorj6z6-2p6rl6",
+          "role": "DOCS",
+          "at": "2026-12-15T13:54:22.492Z",
+          "evidence": [
+            {
+              "runId": "mxpy4m7i-ovtft-1",
+              "build": {
+                "kind": "tree",
+                "hash": "cbe3909b6417d64d599123fc966f5d107a20fda6076036f28f3abc816f3f6933"
+              },
+              "finishedAt": "2026-12-16T09:46:47.382Z",
+              "exitCode": 0,
+              "caseId": "dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxosdcvr-ucvxa0",
+          "role": "TESTER",
+          "at": "2026-12-15T14:17:49.758Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxotsxa3-zwyb3w",
+          "role": "DOCS",
+          "at": "2026-12-15T14:57:55.764Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoulque-j416vd",
+          "role": "DOCS",
+          "at": "2026-12-15T15:20:20.537Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxov69p3-dcxzq9",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:36:18.125Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxpvvi7r-r9lgie",
+          "role": "DOCS",
+          "at": "2026-12-16T08:43:41.751Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxpw2sq4-57cp0y",
+          "role": "BACKEND",
+          "at": "2026-12-16T08:49:21.975Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1bme0-sxg848",
+          "role": "DOCS",
+          "at": "2026-12-16T11:16:12.887Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq2dad8-6usu4b",
+          "role": "DOCS",
+          "at": "2026-12-16T11:45:30.293Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq2wv86-p4ahtw",
+          "role": "DOCS",
+          "at": "2026-12-16T12:00:42.876Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-UXFEEDBACK",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxorjeil-fr0141",
+          "role": "BACKEND",
+          "at": "2026-12-15T13:54:32.350Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxosd79y-8bbm8v",
+          "role": "DESIGNER",
+          "at": "2026-12-15T14:17:42.534Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxou0ve2-2wx20n",
+          "role": "TESTER",
+          "at": "2026-12-15T15:04:06.584Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq0vf8e-x6ks0l",
+          "role": "BACKEND",
+          "at": "2026-12-16T11:03:36.701Z",
+          "evidence": []
+        }
+      ],
+      "reason": "UX/UI round has no verified case yet"
+    },
+    {
+      "requirementId": "R-ATTACHINHERIT",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxosj92n-8iq1hb",
+          "role": "BACKEND",
+          "at": "2026-12-15T14:22:24.681Z",
+          "evidence": [
+            {
+              "runId": "mxq0h1s3-btqi9-1",
+              "build": {
+                "kind": "tree",
+                "hash": "a3ad77755cc44cd64c80187822e20c663e8c6284fe3e10e12f835ff071b1c7b8"
+              },
+              "finishedAt": "2026-12-16T10:52:24.543Z",
+              "exitCode": 0,
+              "caseId": "privyazka-nasleduet-klass-i-trebovaniya-zadachi-legacyattach",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "requirementId": "R-AUTORESUME",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxosnjsf-gmp0rs",
+          "role": "BACKEND",
+          "at": "2026-12-15T14:25:45.382Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxou7cbp-v6tptr",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:09:08.593Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq0v684-khzsqp",
+          "role": "BACKEND",
+          "at": "2026-12-16T11:03:25.081Z",
+          "evidence": [
+            {
+              "runId": "mxq1p4x0-yjppd-1",
+              "build": {
+                "kind": "tree",
+                "hash": "ebde0e2d206e67429a409370c05b55278daaf95da3cfdc76fdeb86166a461510"
+              },
+              "finishedAt": "2026-12-16T11:26:40.550Z",
+              "exitCode": 0,
+              "caseId": "posle-perezapuska-koren-prosypaetsya-a-prervannye-ispolnitel",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxq1aub4-ylmnm4",
+          "role": "TESTER",
+          "at": "2026-12-16T11:15:36.170Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1s0hr-sg0xo8",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:28:57.592Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-PLANVIEW",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxou4qyv-r0w956",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:07:07.548Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxou4zh5-ki74r4",
+          "role": "DESIGNER",
+          "at": "2026-12-15T15:07:18.627Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxouhcx8-270yod",
+          "role": "TESTER",
+          "at": "2026-12-15T15:16:55.820Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxoun69j-zzbi7g",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:21:27.177Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxpvrb8m-89cvqf",
+          "role": "BACKEND",
+          "at": "2026-12-16T08:40:26.276Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxpvumkp-987kmh",
+          "role": "TESTER",
+          "at": "2026-12-16T08:43:01.102Z",
+          "evidence": []
+        }
+      ],
+      "reason": "AC-1 and AC-2 measured; AC-3 design criterion rests on the architect's design document"
+    },
+    {
+      "requirementId": "R-CHATLOAD",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "deferred",
+      "tasks": [
+        {
+          "taskId": "task-mxotcmr2-i6meq2",
+          "role": "BACKEND",
+          "at": "2026-12-15T14:45:15.613Z",
+          "evidence": []
+        }
+      ],
+      "reason": "performance measurement not done; no verified case yet"
+    },
+    {
+      "requirementId": "R-LEGACYFIX",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxotajey-c3kjka",
+          "role": "BACKEND",
+          "at": "2026-12-15T14:43:37.956Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxotkujg-vo36lk",
+          "role": "BACKEND",
+          "at": "2026-12-15T14:51:39.087Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxov3mey-lkwtrf",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:34:14.598Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxpvgmy4-yivqtw",
+          "role": "BACKEND",
+          "at": "2026-12-16T08:32:08.061Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1aiym-429a1h",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:15:21.534Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxn3zfvh-8727oq",
+          "role": "BACKEND",
+          "at": "2026-12-16T11:16:30.000Z",
+          "evidence": [
+            {
+              "runId": "mxq1p2jh-kutf9-1",
+              "build": {
+                "kind": "tree",
+                "hash": "f7114eed2c47a74e2e36091d35b4099b84f6fa45e6c936da87d9506eef6059f3"
+              },
+              "finishedAt": "2026-12-16T11:26:38.957Z",
+              "exitCode": 0,
+              "caseId": "legasi-ne-ostalos-privyazka-ne-ponizhaet-klass-spiski-klasso",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2",
+                "AC-3"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxq1s0hr-sg0xo8",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:28:57.592Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-DURATION",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxouq45t-58a0cn",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:23:44.559Z",
+          "evidence": [
+            {
+              "runId": "mxq1p19h-g2i2e-1",
+              "build": {
+                "kind": "tree",
+                "hash": "d8c31cd750f63af0f5283ae0de921846806049b3a761cc862e7a2c33206c2007"
+              },
+              "finishedAt": "2026-12-16T11:26:35.832Z",
+              "exitCode": 0,
+              "caseId": "otchet-analiza-sessiy-zapisyvaet-dlitelnost-raboty-i-chestno",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxq1aiym-429a1h",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:15:21.534Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq1s0hr-sg0xo8",
+          "role": "ARCHITECT",
+          "at": "2026-12-16T11:28:57.592Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-SCOPEBUDGET",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxov5u0r-jy7i0i",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:35:57.971Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxovtuah-3irls1",
+          "role": "BACKEND",
+          "at": "2026-12-15T15:54:38.056Z",
+          "evidence": [
+            {
+              "runId": "mxpxv0hb-vh9fg-1",
+              "build": {
+                "kind": "tree",
+                "hash": "62e33d7ea5d8ef2b4c14c116091a7842088247cac46b4c8e45342b6084181834"
+              },
+              "finishedAt": "2026-12-16T09:39:16.318Z",
+              "exitCode": 0,
+              "caseId": "brif-nazyvaet-byudzhet-oblasti-ekonomicheskoe-revyu-prinimae",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxovun6h-pocmwv",
+          "role": "TESTER",
+          "at": "2026-12-15T15:55:15.777Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxow0sir-ubkt3v",
+          "role": "DOCS",
+          "at": "2026-12-15T16:00:02.513Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxow15b5-guddj1",
+          "role": "TESTER",
+          "at": "2026-12-15T16:00:19.120Z",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "requirementId": "R-COMPACT",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxouyzgo-9k652e",
+          "role": "TESTER",
+          "at": "2026-12-15T15:30:38.774Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxpvguma-1s1pw6",
+          "role": "BACKEND",
+          "at": "2026-12-16T08:32:17.913Z",
+          "evidence": [
+            {
+              "runId": "mxq0ewiq-rgr2h-1",
+              "build": {
+                "kind": "tree",
+                "hash": "0891d310f07baa2042824b6320aa48fb891a86837eac4e9e2780802f92dca192"
+              },
+              "finishedAt": "2026-12-16T10:51:03.045Z",
+              "exitCode": 0,
+              "caseId": "vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "requirementId": "R-ANSWER",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "proven",
+      "tasks": [
+        {
+          "taskId": "task-mxpvw23e-wymx93",
+          "role": "BACKEND",
+          "at": "2026-12-16T08:44:07.635Z",
+          "evidence": [
+            {
+              "runId": "mxpxthq3-qqi7s-1",
+              "build": {
+                "kind": "tree",
+                "hash": "ae16b52569cfa955e24c128c2bfcfcda579bab99d3dd89b28a3e6ab00170e237"
+              },
+              "finishedAt": "2026-12-16T09:38:05.454Z",
+              "exitCode": 0,
+              "caseId": "trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr",
+              "coveredCriterionIds": [
+                "AC-1",
+                "AC-2"
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "task-mxpw0fe1-gghn4v",
+          "role": "TESTER",
+          "at": "2026-12-16T08:47:31.455Z",
+          "evidence": []
         }
       ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "2812795b39f9c6c23d2b036433c55b5bdef588257d50debb0a4e0fad4151885e",
+  "fingerprint": "83e7e6bc3333c73e4fcc356defe71610ffb7af651ea269d3bd20993df2c43fc0",
   "history": [
     {
-      "revision": 20,
-      "at": "2026-12-10T17:11:59.044Z",
-      "editedBy": "agent",
-      "action": "re-ready",
-      "status": "ready",
-      "summary": "the orchestrator resolved every pending impact and returned the record to ready; resolved 1 impact(s)"
-    },
-    {
-      "revision": 21,
-      "at": "2026-12-10T17:12:04.766Z",
+      "revision": 280,
+      "at": "2026-12-15T15:34:06.756Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxhte78t-g2x3vg -> R-SEAT"
+      "summary": "task-mxov3g5f-zgq7i6 -> R-INLINE"
     },
     {
-      "revision": 22,
-      "at": "2026-12-10T17:19:02.992Z",
+      "revision": 281,
+      "at": "2026-12-15T15:34:14.598Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxhtn624-ra4euu -> R-SEAT"
+      "summary": "task-mxov3mey-lkwtrf -> R-LEGACYFIX"
     },
     {
-      "revision": 23,
-      "at": "2026-12-10T17:31:18.676Z",
+      "revision": 282,
+      "at": "2026-12-15T15:35:57.971Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxhu2xoi-b5i7zh -> R-SEAT"
+      "summary": "task-mxov5u0r-jy7i0i -> R-SCOPEBUDGET"
     },
     {
-      "revision": 24,
-      "at": "2026-12-11T12:05:13.925Z",
+      "revision": 283,
+      "at": "2026-12-15T15:36:18.125Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxixvfx9-ixgiuk -> R-SPLIT"
+      "summary": "task-mxov69p3-dcxzq9 -> R-DOCTRUTH"
     },
     {
-      "revision": 25,
-      "at": "2026-12-11T12:15:31.627Z",
+      "revision": 284,
+      "at": "2026-12-15T15:42:14.289Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxixvfx9-ixgiuk -> R-SPLIT"
+      "summary": "task-mxovdwdl-bc8q76 -> R-CHAIN"
     },
     {
-      "revision": 26,
-      "at": "2026-12-11T12:24:15.824Z",
+      "revision": 285,
+      "at": "2026-12-15T15:45:07.217Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxiyjx0y-9tf86k -> R-SPLIT"
+      "summary": "task-mxovhle8-5vi7rv -> R-CHAIN"
     },
     {
-      "revision": 27,
-      "at": "2026-12-11T12:25:53.198Z",
+      "revision": 286,
+      "at": "2026-12-15T15:54:38.056Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxixvfx9-ixgiuk -> R-SPLIT"
+      "summary": "task-mxovtuah-3irls1 -> R-SCOPEBUDGET"
     },
     {
-      "revision": 28,
-      "at": "2026-12-11T12:33:10.935Z",
+      "revision": 287,
+      "at": "2026-12-15T15:55:15.777Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxiyvdp6-wsz141 -> R-SPLIT"
+      "summary": "task-mxovun6h-pocmwv -> R-SCOPEBUDGET"
     },
     {
-      "revision": 29,
-      "at": "2026-12-11T12:49:26.117Z",
+      "revision": 288,
+      "at": "2026-12-15T16:00:02.513Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxizgaem-er0aul -> R-HOST"
+      "summary": "task-mxow0sir-ubkt3v -> R-SCOPEBUDGET"
     },
     {
-      "revision": 30,
-      "at": "2026-12-11T12:51:36.660Z",
+      "revision": 289,
+      "at": "2026-12-15T16:00:19.120Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxizj31t-4y9o3y -> R-HOST"
+      "summary": "task-mxow15b5-guddj1 -> R-SCOPEBUDGET"
     },
     {
-      "revision": 31,
-      "at": "2026-12-11T12:53:57.148Z",
+      "revision": 290,
+      "at": "2026-12-16T08:32:08.061Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxizm3j6-gow7hx -> R-HOST"
+      "summary": "task-mxpvgmy4-yivqtw -> R-LEGACYFIX"
     },
     {
-      "revision": 32,
-      "at": "2026-12-11T13:00:11.352Z",
+      "revision": 291,
+      "at": "2026-12-16T08:32:17.913Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxizu44x-5w79c2 -> R-HOST"
+      "summary": "task-mxpvguma-1s1pw6 -> R-COMPACT"
     },
     {
-      "revision": 33,
-      "at": "2026-12-11T13:14:08.227Z",
+      "revision": 292,
+      "at": "2026-12-16T08:40:26.276Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxj0c1z9-1y4tio -> R-HOST"
+      "summary": "task-mxpvrb8m-89cvqf -> R-PLANVIEW"
     },
     {
-      "revision": 34,
-      "at": "2026-12-11T13:15:14.646Z",
-      "editedBy": "agent",
-      "action": "evidence",
-      "status": "ready",
-      "summary": "evidence: one-host-adapter-defines-the-four-decisions-and-twelve-plugi/mxj0cn98-lflwj-1 -> R-HOST"
-    },
-    {
-      "revision": 35,
-      "at": "2026-12-11T13:15:41.173Z",
+      "revision": 293,
+      "at": "2026-12-16T08:43:01.102Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxj0e1o3-hq8ysz -> R-HOST"
+      "summary": "task-mxpvumkp-987kmh -> R-PLANVIEW"
     },
     {
-      "revision": 36,
-      "at": "2026-12-11T13:18:55.374Z",
+      "revision": 294,
+      "at": "2026-12-16T08:43:41.751Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxj0e1o3-hq8ysz -> R-HOST"
+      "summary": "task-mxpvvi7r-r9lgie -> R-DOCTRUTH"
     },
     {
-      "revision": 37,
-      "at": "2026-12-11T13:21:42.910Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj0lss6-5j4w62 -> R-HOST"
-    },
-    {
-      "revision": 38,
-      "at": "2026-12-11T13:27:56.485Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj0tt2g-5rcm62 -> R-SEAT"
-    },
-    {
-      "revision": 39,
-      "at": "2026-12-11T13:28:19.234Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj0uand-9gci4p -> R-INTAKE"
-    },
-    {
-      "revision": 40,
-      "at": "2026-12-11T13:28:23.918Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj0ue9m-o8n0ff -> R-CONTROL"
-    },
-    {
-      "revision": 41,
-      "at": "2026-12-11T13:40:34.799Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj1a1t3-lphzui -> R-AUTH"
-    },
-    {
-      "revision": 42,
-      "at": "2026-12-11T13:49:45.715Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj1lv67-zz0yn6 -> R-CLOSE"
-    },
-    {
-      "revision": 43,
-      "at": "2026-12-11T13:49:51.543Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj1lzpo-xxw5c1 -> R-DOC"
-    },
-    {
-      "revision": 44,
-      "at": "2026-12-11T13:52:06.004Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj1ov4i-1q58ad -> R-PACK"
-    },
-    {
-      "revision": 45,
-      "at": "2026-12-11T14:06:47.926Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj27rya-hosg8e -> R-PLAN"
-    },
-    {
-      "revision": 46,
-      "at": "2026-12-11T14:21:21.125Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj2qh9s-viar3e -> R-SEAT"
-    },
-    {
-      "revision": 47,
-      "at": "2026-12-11T14:26:50.652Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj2xk0q-5wknwo -> R-PLAN"
-    },
-    {
-      "revision": 48,
-      "at": "2026-12-11T14:28:43.526Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj2zz2n-9cn28l -> R-DOC"
-    },
-    {
-      "revision": 49,
-      "at": "2026-12-11T14:39:31.645Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj3dv0u-m3tdsq -> R-PLAN"
-    },
-    {
-      "revision": 50,
-      "at": "2026-12-11T14:47:22.835Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxj3nykd-d80y7x -> R-PACK"
-    },
-    {
-      "revision": 51,
-      "at": "2026-12-14T07:54:07.770Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxmz82qc-nakm8u -> R-DOC"
-    },
-    {
-      "revision": 52,
-      "at": "2026-12-14T07:57:44.385Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxmzcpso-llxz27 -> R-DOC"
-    },
-    {
-      "revision": 53,
-      "at": "2026-12-14T08:03:49.826Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxmzkjvk-uig43x -> R-DOC"
-    },
-    {
-      "revision": 54,
-      "at": "2026-12-14T08:29:48.018Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn0hxzx-hk0rdd -> R-LANG"
-    },
-    {
-      "revision": 55,
-      "at": "2026-12-14T08:49:17.716Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn170oi-i7l5oi -> R-CLOSE, R-SEAT, R-DOC"
-    },
-    {
-      "revision": 56,
-      "at": "2026-12-14T08:51:31.879Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn19w7g-p414yw -> R-PACK, R-CLOSE"
-    },
-    {
-      "revision": 57,
-      "at": "2026-12-14T08:53:37.968Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn1clic-jgcinw -> R-DOC"
-    },
-    {
-      "revision": 58,
-      "at": "2026-12-14T08:54:51.932Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn1e6gw-uhv1th -> R-SEAT, R-CLOSE, R-DOC"
-    },
-    {
-      "revision": 59,
-      "at": "2026-12-14T08:58:43.830Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn1j5is-w3ndln -> R-LEAN"
-    },
-    {
-      "revision": 60,
-      "at": "2026-12-14T08:58:57.704Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxn1jg7j-tfgnpj -> R-CLOSE"
-    },
-    {
-      "revision": 61,
-      "at": "2026-12-14T09:03:25.376Z",
+      "revision": 295,
+      "at": "2026-12-16T08:43:56.335Z",
       "editedBy": "agent",
       "action": "upsert",
-      "status": "draft",
-      "summary": "requirements: R-WAIT added; impacts: 1"
+      "status": "ready",
+      "summary": "requirements: R-ANSWER added"
     },
     {
-      "revision": 62,
-      "at": "2026-12-14T09:07:49.556Z",
-      "editedBy": "human",
+      "revision": 296,
+      "at": "2026-12-16T08:44:07.635Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxpvw23e-wymx93 -> R-ANSWER"
+    },
+    {
+      "revision": 297,
+      "at": "2026-12-16T08:47:31.455Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxpw0fe1-gghn4v -> R-ANSWER"
+    },
+    {
+      "revision": 298,
+      "at": "2026-12-16T08:49:21.975Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxpw2sq4-57cp0y -> R-DOCTRUTH"
+    },
+    {
+      "revision": 299,
+      "at": "2026-12-16T09:01:57.728Z",
+      "editedBy": "agent",
       "action": "upsert",
-      "status": "draft",
-      "summary": "requirements: R-WAIT changed"
-    },
-    {
-      "revision": 63,
-      "at": "2026-12-14T09:10:15.721Z",
-      "editedBy": "agent",
-      "action": "re-ready",
       "status": "ready",
-      "summary": "the orchestrator resolved every pending impact and returned the record to ready; resolved 1 impact(s)"
+      "summary": "accepted a hand edit"
     },
     {
-      "revision": 64,
-      "at": "2026-12-14T09:11:59.300Z",
+      "revision": 300,
+      "at": "2026-12-16T09:43:59.419Z",
       "editedBy": "agent",
       "action": "upsert",
-      "status": "draft",
-      "summary": "impacts: 1"
-    },
-    {
-      "revision": 65,
-      "at": "2026-12-14T09:12:16.411Z",
-      "editedBy": "agent",
-      "action": "re-ready",
       "status": "ready",
-      "summary": "the orchestrator resolved every pending impact and returned the record to ready; resolved 1 impact(s)"
+      "summary": "proven: R-CHAIN, R-BRIEFCTX, R-ANSWER"
     },
     {
-      "revision": 66,
-      "at": "2026-12-14T09:12:44.014Z",
+      "revision": 301,
+      "at": "2026-12-16T09:44:17.365Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-INLINE, R-DRAW, R-LIFECYCLE"
+    },
+    {
+      "revision": 302,
+      "at": "2026-12-16T09:44:22.062Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-NAV3, R-NAV4, R-MODEL"
+    },
+    {
+      "revision": 303,
+      "at": "2026-12-16T09:44:27.622Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-PLAN, R-VERDICT, R-PLANEXEC, R-SCOPEBUDGET"
+    },
+    {
+      "revision": 304,
+      "at": "2026-12-16T09:44:34.670Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-HOST"
+    },
+    {
+      "revision": 305,
+      "at": "2026-12-16T09:44:48.435Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-INTAKE"
+    },
+    {
+      "revision": 306,
+      "at": "2026-12-16T09:49:09.432Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-DOCTRUTH"
+    },
+    {
+      "revision": 307,
+      "at": "2026-12-16T10:02:10.830Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-CLOSE"
+    },
+    {
+      "revision": 308,
+      "at": "2026-12-16T10:54:41.898Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-PROSE, R-WAIT"
+    },
+    {
+      "revision": 309,
+      "at": "2026-12-16T11:02:53.672Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-PACK, R-DOCSRC, R-ATTACHINHERIT, R-COMPACT"
+    },
+    {
+      "revision": 310,
+      "at": "2026-12-16T11:03:07.353Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxn215sa-tm896c -> R-WAIT"
+      "summary": "task-mxq0ush5-4zbn7j -> R-BRIEFCTX"
     },
     {
-      "revision": 67,
-      "at": "2026-12-14T09:14:22.147Z",
+      "revision": 311,
+      "at": "2026-12-16T11:03:25.081Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxn239h1-zp1waa -> R-PACK, R-WAIT"
+      "summary": "task-mxq0v684-khzsqp -> R-CONTROL, R-AUTORESUME"
     },
     {
-      "revision": 68,
-      "at": "2026-12-14T09:15:43.643Z",
+      "revision": 312,
+      "at": "2026-12-16T11:03:36.701Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxn250dp-99opxz -> R-WAIT"
+      "summary": "task-mxq0vf8e-x6ks0l -> R-UXFEEDBACK"
     },
     {
-      "revision": 69,
-      "at": "2026-12-14T09:26:24.013Z",
+      "revision": 313,
+      "at": "2026-12-16T11:14:47.848Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 314,
+      "at": "2026-12-16T11:15:21.534Z",
       "editedBy": "agent",
       "action": "link_task",
       "status": "ready",
-      "summary": "task-mxn2iqjb-z5675o -> R-INTAKE, R-CLOSE, R-WAIT"
+      "summary": "task-mxq1aiym-429a1h -> R-CHECK, R-DOC, R-DURATION, R-LEGACYFIX"
+    },
+    {
+      "revision": 315,
+      "at": "2026-12-16T11:15:36.170Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq1aub4-ylmnm4 -> R-AUTORESUME, R-CONTROL"
+    },
+    {
+      "revision": 316,
+      "at": "2026-12-16T11:16:12.887Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq1bme0-sxg848 -> R-DOCTRUTH"
+    },
+    {
+      "revision": 317,
+      "at": "2026-12-16T11:22:43.754Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 318,
+      "at": "2026-12-16T11:28:57.592Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq1s0hr-sg0xo8 -> R-CHECK, R-DOC, R-DURATION, R-LEGACYFIX, R-AUTORESUME, R-CONTROL"
+    },
+    {
+      "revision": 319,
+      "at": "2026-12-16T11:29:45.173Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-CONTROL, R-CHECK, R-AUTORESUME, R-LEGACYFIX, R-DURATION"
+    },
+    {
+      "revision": 320,
+      "at": "2026-12-16T11:31:59.557Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq1vwwc-2hioh7 -> R-DOC"
+    },
+    {
+      "revision": 321,
+      "at": "2026-12-16T11:35:36.414Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq20jwe-cji0r6 -> R-DOC"
+    },
+    {
+      "revision": 322,
+      "at": "2026-12-16T11:35:53.930Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "proven: R-DOC"
+    },
+    {
+      "revision": 323,
+      "at": "2026-12-16T11:41:10.398Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq27py9-5u8zfe -> R-LANG"
+    },
+    {
+      "revision": 324,
+      "at": "2026-12-16T11:42:33.111Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": "accepted a hand edit"
+    },
+    {
+      "revision": 325,
+      "at": "2026-12-16T11:45:30.293Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq2dad8-6usu4b -> R-DOCTRUTH"
+    },
+    {
+      "revision": 326,
+      "at": "2026-12-16T11:53:34.216Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq2nof9-mx9jf0 -> R-CLOSE"
+    },
+    {
+      "revision": 327,
+      "at": "2026-12-16T12:00:01.762Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
+    },
+    {
+      "revision": 328,
+      "at": "2026-12-16T12:00:42.876Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq2wv86-p4ahtw -> R-DOCTRUTH"
+    },
+    {
+      "revision": 329,
+      "at": "2026-12-16T12:03:56.395Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
     }
-  ]
+  ],
+  "architectVerdict": {
+    "verdict": "approved",
+    "planFingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "registryFingerprint": "53e768ee245b34ed52d1e8c074eba26c2596f18c37023c77a480defbe31b59da",
+    "at": "",
+    "role": "architect",
+    "sessionId": "4efa06b2-de06-4360-b2ef-095974ea945a",
+    "findings": []
+  }
 }

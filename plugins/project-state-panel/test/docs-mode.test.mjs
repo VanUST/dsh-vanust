@@ -1,10 +1,7 @@
 /*
 PROOF: the Documents mode lists path and date, says not measured, and opens read-only or names a refusal
-Behavior: DocsMode renders state/views/docs.json rows with path, review date and size; an unavailable
-  registry is "Not measured"; a row that failed to read carries its code and message instead of content.
-Fails when: a missing registry reads as an empty list, a row loses its path/date, or a failed read
-  shows an empty <pre> without a reason.
-Production path: plugins/project-state-panel/client.js - DocsMode, docsSize, DOCS_PATH.
+Behavior: DocsMode draws the registry rows and a read-only document view; a failed read names its refusal; Fails when: a missing registry reads as empty, a row loses path/date, or the view becomes editable.
+Production path: plugins/project-state-panel/client.js - DocsMode, DocsDocument, docsSize, DOCS_PATH.
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -47,7 +44,7 @@ test('a ready registry lists path, review date and size', () => {
     { path: 'docs/GUIDE.md', reviewed: '2026-12-06', nextReview: '2027-03-04', size: 512, stale: null },
   ] } }))
   assert.match(text, /docs\/INDEX\.md/)
-  assert.match(text, /reviewed 6 Dec 2026/)
+  assert.match(text, /Reviewed 6 Dec 2026/)
   assert.match(text, /2\.0 KB/)
   assert.match(text, /512 B/)
 })
@@ -63,7 +60,10 @@ test('Esc closes the open document and a refused read names its reason', () => {
 })
 
 test('opening a document is read-only and a refused read names its reason', () => {
-  assert.match(SOURCE, /className: 'ps-docpre'/, 'the read-only content block is missing')
-  assert.match(SOURCE, /Document not opened:/, 'a failed read must name its refusal')
-  assert.doesNotMatch(SOURCE, /contentEditable/, 'the document view must stay read-only')
+  const tree = api.DocsDocument({ row: { path: 'docs/INDEX.md', content: '# Index', readError: null }, onClose() {} })
+  const drawn = JSON.stringify(tree)
+  assert.match(drawn, /"className":"ps-docpre"/, 'the read-only content block is missing')
+  assert.doesNotMatch(drawn, /contentEditable/, 'the document view must stay read-only')
+  const refused = textOf(api.DocsDocument({ row: { path: 'docs/MISSING.md', content: null, readError: { code: 'not_found', message: 'no entry at docs/MISSING.md' } }, onClose() {} }))
+  assert.match(refused, /Document not opened:/, 'a failed read must name its refusal')
 })

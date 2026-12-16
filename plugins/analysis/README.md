@@ -50,7 +50,7 @@ written through the service only.
   still written and the record stays ready; `analysis_check` reports a
   `decision_without_alternative` WARNING (path `decisions[i].alternatives`) that names the fix.
   The warning never turns readiness into a refusal - the owner's choice is not blocked.
-- `sizing` — `L0 | L1 | L2` and the reasons, so proportionality is a recorded judgement.
+- `sizing` — `L0 | ops | L1 | L2` and the reasons, so proportionality is a recorded judgement.
 - `trace[]` — `{requirementId, processId, componentId, contractIds, dataIds, status, tasks[]}`
   where a task carries its id, role and evidence. `delegate_task` appends the task id before
   the child starts. THIS SERVICE IS THE ONLY WRITER OF `tasks[].evidence`: a task close hands it
@@ -152,10 +152,11 @@ delegation behaviour.
 | `changeClass` | Requirement |
 |---|---|
 | `L0` | A question or a local fix. No Analysis Record; the gate answers before reading a file. |
+| `ops` | A manifest version bump (repack, restore). Changes no contract and needs no Analysis Record. |
 | `L1` | A contained feature. Needs `analysisId`, `requirementIds` and a `ready` record. |
 | `L2` | Cross-component, contract or data change. Same, plus `architectureImpact: true` records an architecture-affecting delegation. |
 
-**Exempt:** a read-only **preset** (`research`, `gatherer`, `reviewer`, `critic`) and a `taskId`
+**Exempt:** a read-only **preset** (`research`, `gatherer`, `reviewer`) and a `taskId`
 attach with an explicit `legacyAttach: true`, with no `changeClass`/`analysisId`. The role label
 never exempts a write-capable preset, and an explicit class/record opts back in. There is no
 timestamp inference: a fresh attach without the flag is refused.

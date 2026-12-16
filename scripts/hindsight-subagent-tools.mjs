@@ -3,6 +3,21 @@
  * PURPOSE
  *   Make the installed Hindsight dsh plugin's `hindsight_*` TOOLS work inside a
  *   subagent session, while leaving its automatic recall / write-back ROOT-ONLY.
+ * INPUTS
+ *   --check    exit 0 when patched, 3 when the file is unpatched, 1 on an error
+ *   --apply    patch in place (idempotent; keeps one .pre-subagent-tools backup)
+ *   --revert   restore the backup
+ *   --probe    load the installed plugin exactly as the harness does and call one
+ *   hindsight tool with a SUBAGENT caller; exit 0 when real memory comes
+ *   back, 1 when it answers "disabled for this workspace"
+ *   --cwd <p>  workspace root the probe claims (default: the kit directory)
+ *   --json     one JSON object on stdout
+ *   --dist <p> override the plugin path (default: $HINDSIGHT_PLUGIN_DIST or
+ *   ~/.hindsight/coding-agents/dist/dsh.js)
+ * OUTPUTS
+ *   Human mode: `key: value` lines. JSON mode: { ok, path, state, sha256, error }.
+ * KEYWORDS
+ *   hindsight, subagent, tools, recall, write-back, patch
  *
  * WHY A PATCH AND NOT A CONFIG FLAG
  *   `@vectorize-io/hindsight-coding-agents` 0.8.7 (and upstream `main` as of
@@ -14,36 +29,20 @@
  *   "Hindsight memory is disabled for this workspace." even when the bank is live.
  *   There is no config key that separates the two paths, and no released version
  *   that fixes it.
- *
  *   The smallest honest change is therefore one line in the tool body: bind the
  *   caller's bank by its `cwd` (`workspaceFor(workspaceRoot(exec.agent))`) instead
  *   of through the subagent-excluding resolver. The hooks keep the root-only
  *   resolver, so no new automatic recall and no duplicate retain appear.
  *
- * INPUTS
- *   --check    exit 0 when patched, 3 when the file is unpatched, 1 on an error
- *   --apply    patch in place (idempotent; keeps one .pre-subagent-tools backup)
- *   --revert   restore the backup
- *   --probe    load the installed plugin exactly as the harness does and call one
- *              hindsight tool with a SUBAGENT caller; exit 0 when real memory comes
- *              back, 1 when it answers "disabled for this workspace"
- *   --cwd <p>  workspace root the probe claims (default: the kit directory)
- *   --json     one JSON object on stdout
- *   --dist <p> override the plugin path (default: $HINDSIGHT_PLUGIN_DIST or
- *              ~/.hindsight/coding-agents/dist/dsh.js)
- *
- * OUTPUTS
- *   Human mode: `key: value` lines. JSON mode: { ok, path, state, sha256, error }.
- *
  * BEHAVIOUR ON EDGE CASES
  *   - Plugin not installed: reported as `absent`, exit 0 (a machine without
- *     Hindsight is not a broken machine), and --apply writes nothing.
+ *   Hindsight is not a broken machine), and --apply writes nothing.
  *   - File patched twice / already patched: --apply is a no-op, exit 0.
  *   - Neither the original nor the patched line found (a new upstream version
- *     reformatted it): exit 1 with `unrecognized`, because guessing would be the
- *     silent edit this script exists to avoid.
+ *   reformatted it): exit 1 with `unrecognized`, because guessing would be the
+ *   silent edit this script exists to avoid.
  *   - A hindsight reinstall overwrites the file: --check goes back to 3, and the
- *     next kit boot re-applies it.
+ *   next kit boot re-applies it.
  */
 
 import { createHash } from 'node:crypto'

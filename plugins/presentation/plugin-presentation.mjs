@@ -1,19 +1,23 @@
 /**
- * PURPOSE: Define the two presentation tools — `presentation` (a deck) and
- *          `dashboard` (a board) — each turning a JSON spec into one standalone
- *          HTML file in the session workspace, which the harness's Sidebar
- *          document preview already renders (`.html` is previewed in a
- *          script-enabled sandboxed frame).
- * INPUTS:  args.spec (string, JSON spec), args.out (string, optional file name);
- *          exec carries the session working directory.
- * OUTPUTS: JSON { ok, degraded, path, bytes, theme, …, errors, warnings } on
- *          success, and { ok: false, errors } when the spec cannot be parsed or
- *          nothing could be drawn. `ok` means a file was written and nothing
- *          more: validity lives in `errors`, and `degraded` is true exactly when
- *          `errors` is non-empty, so an ignored `errors` array cannot pass for a
- *          clean document.
- * KEYWORDS: presentation, deck, dashboard, slides, tool, html, standalone, theme.
- */
+ * PURPOSE
+ *   Define the two presentation tools — `presentation` (a deck) and *   `dashboard` (a board) — each turning a JSON spec into one standalone
+ *   HTML file in the session workspace, which the harness's Sidebar
+ *   document preview already renders (`.html` is previewed in a
+ *   script-enabled sandboxed frame).
+ * INPUTS
+ *   args.spec (string, JSON spec), args.out (string, optional file name);
+ *   exec carries the session working directory.
+ * OUTPUTS
+ *   JSON { ok, degraded, path, bytes, theme, …, errors, warnings } on
+ *   success, and { ok: false, errors } when the spec cannot be parsed or
+ *   nothing could be drawn. `ok` means a file was written and nothing
+ *   more: validity lives in `errors`, and `degraded` is true exactly when
+ *   `errors` is non-empty, so an ignored `errors` array cannot pass for a
+ *   clean document.
+ * KEYWORDS
+ *   presentation, deck, dashboard, slides, tool, html, standalone, theme.
+ * ACCEPTS: NONE
+ * PROOF: node scripts/presentation-proof.mjs */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { renderBoard } from './render-board.mjs'
@@ -87,7 +91,6 @@ function parseSpec(raw) {
     return { error: `spec: invalid JSON — ${error.message}` }
   }
 }
-
 /**
  * Writes one rendered document and builds the tool result.
  * @param args - Tool arguments.
@@ -135,7 +138,6 @@ function writeDocument(args, exec, build, fallback, describe) {
       + 'A board prints on one page.',
   })
 }
-
 /**
  * Builds both tool definitions.
  * @param defineTool - The harness's tool factory, injected by the caller.
@@ -167,7 +169,6 @@ export function presentationTools(defineTool) {
         (result) => ({ slides: result.slides })))
     },
   })
-
   const board = defineTool({
     name: 'dashboard',
     description: 'Render a board spec into ONE standalone HTML file in the workspace — a dense summary a person '
@@ -189,6 +190,5 @@ export function presentationTools(defineTool) {
         (result) => ({ tiles: result.tiles, charts: result.charts })))
     },
   })
-
   return [deck, board]
 }

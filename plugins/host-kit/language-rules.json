@@ -1,0 +1,97 @@
+{
+  "source": "docs/TERMINOLOGY.md",
+  "registers": {
+    "ownerWords": 96,
+    "internalNames": 2
+  },
+  "rules": {
+    "forbiddenSubstitutes": [
+      {
+        "term": "гейт",
+        "say": "условие приёмки; проверка"
+      },
+      {
+        "term": "дрифт",
+        "say": "расхождение"
+      },
+      {
+        "term": "фолс-позитив",
+        "say": "ложное положительное"
+      },
+      {
+        "term": "фолс-негатив",
+        "say": "ложное отрицательное"
+      },
+      {
+        "term": "пруф",
+        "say": "доказательство"
+      },
+      {
+        "term": "провенанс",
+        "say": "происхождение доказательства"
+      },
+      {
+        "term": "оверлей",
+        "say": "временный слой настроек"
+      },
+      {
+        "term": "манифест",
+        "say": "список файлов сборки"
+      },
+      {
+        "term": "интейк",
+        "say": "приём требования"
+      },
+      {
+        "term": "зелёный",
+        "say": "успешный"
+      },
+      {
+        "term": "красный путь",
+        "say": "неуспешный прогон"
+      }
+    ],
+    "internalNames": [
+      {
+        "name": "human",
+        "fact": "человеческая формулировка записи: что, зачем, статус и от кого",
+        "when": "в записи анализа, кейса и таскборда, первой в панели и плане; поле вводится отдельно от этого словаря (решение ARCH-LANGUAGE-1)"
+      },
+      {
+        "name": "--emit-language-rules",
+        "fact": "флаг проверки словаря: печатает правила линта записи из этих же строк",
+        "when": "в команде `node scripts/check-glossary.mjs --emit-language-rules`; в тексте для владельца не используется"
+      }
+    ],
+    "identifiersRequiringGlossaryRow": [
+      "--emit-language-rules",
+      ".dsh/taskboard.events.ndjson",
+      ".dsh/taskboard.json",
+      ".dsh/taskboard.rows.json",
+      "<board>.lock",
+      "COMMAND_MISMATCH",
+      "alternatives[]",
+      "case",
+      "choreReason",
+      "criterionId",
+      "decisions[]",
+      "delegate_task",
+      "designmap/pages/<slug>.excalidraw",
+      "devops",
+      "devops_lane_busy",
+      "fail",
+      "human",
+      "independent",
+      "pass",
+      "proof",
+      "run_code",
+      "state/"
+    ]
+  },
+  "counts": {
+    "forbiddenSubstitutes": 11,
+    "internalNames": 2,
+    "identifiersRequiringGlossaryRow": 22,
+    "total": 35
+  }
+}

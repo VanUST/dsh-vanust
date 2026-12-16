@@ -6,35 +6,34 @@
  *   preset is history rather than a reuse target. It also settles `active` tasks whose
  *   children have all ended, which is state the live `childEnded` path only writes when the
  *   process saw the child finish.
- *
- * WHY A SCRIPT AND NOT A PLUGIN MIGRATION. The board is workspace data, not plugin state:
+ *   WHY A SCRIPT AND NOT A PLUGIN MIGRATION. The board is workspace data, not plugin state:
  *   ~/tasks/autolabel_pipeline/.dsh/taskboard.json carries 222 tasks and 11 role rows that
  *   predate this contract, and a migration that ran on plugin boot would rewrite a live board
  *   behind a running chat. An operator runs this, reads the counts, and keeps the backup.
- *
  * INPUTS
  *   --board <path>   ledger to migrate (default `.dsh/taskboard.json` under --cwd)
  *   --cwd <dir>      workspace the default board path is relative to (default: process cwd)
  *   --apply          write the result (default is a dry run that writes nothing)
  *   --backup-dir <d> where the pre-migration copy goes (default: `<board dir>/backups`)
- *
  * OUTPUTS
  *   One JSON object on stdout: `{board, changed, before, after, actions, reconcile}` plus,
  *   with `--apply`, `backup` and `revisionAfter`. Exit 0 when the board is already at the
  *   contract or was migrated, 2 when the file changed under the run (CAS refusal, nothing
  *   written), 1 on a bad invocation or an unreadable/invalid board.
+ * KEYWORDS
+ *   taskboard migrate, role contract, preset, active tasks, migration
  *
  * BEHAVIOUR ON EDGE CASES
  *   - IDEMPOTENT: every transform is "already at the target" aware, so a second run reports
- *     `changed: false` and writes nothing. A migration nobody can run twice is not one that
- *     can be run on a live board.
+ *   `changed: false` and writes nothing. A migration nobody can run twice is not one that
+ *   can be run on a live board.
  *   - COMPARE-AND-SET: the file is re-read immediately before the write; if its `revision`
- *     or bytes moved while this run worked, nothing is written and the exit code is 2.
+ *   or bytes moved while this run worked, nothing is written and the exit code is 2.
  *   - NO HISTORY LOSS: terminal tasks keep their status, result and timeline. A task whose
- *     role is renamed gets a `role_split` timeline entry naming the old role; nothing else on
- *     the row changes. A merged agent row keeps both sessions in its `history`.
+ *   role is renamed gets a `role_split` timeline entry naming the old role; nothing else on
+ *   the row changes. A merged agent row keeps both sessions in its `history`.
  *   - A MISSING `agents` ARRAY is not an error: an early board has tasks only, and the
- *     migration then has nothing to split.
+ *   migration then has nothing to split.
  */
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'

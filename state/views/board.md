@@ -2,26 +2,14 @@
 
 GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`.
 
-## active (1)
+## active (2)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
-| TASK-134 | Block A1 baseline commit and Block B deadlock fixes (F1-F4) plus E4 | R-INTAKE, R-CLOSE, R-WAIT | — | no |
+| TASK-433 | Git: commit and push all workspace changes (plan complete + fixes batch) | — | — | yes |
+| TASK-434 | Windows compatibility analysis: what breaks on Windows and minimal fixes | — | — | yes |
 
-## review (8)
-
-| id | title | reqs | steps | chore |
-|---|---|---|---|---|
-| TASK-103 | Analysis: confirm a draft, keep the owner basis | — | — | yes |
-| TASK-115 | One plan: consolidate the four documents | — | — | yes |
-| TASK-123 | Repack the two edited plugins and prove the tree gate green | R-PACK, R-CLOSE | — | no |
-| TASK-124 | Register the measured prompt dump and re-run the batch gates | R-DOC | — | no |
-| TASK-126 | Block 0.1 apply-guard and 0.5 un-poison the signals (B-3, B-5, B-6) | R-LEAN | — | no |
-| TASK-131 | Fix task_wait: wake on any board change, not only the named task (R-WAIT) | R-WAIT | — | no |
-| TASK-132 | Repack the orchestrator plugin after the task_wait fix | R-PACK, R-WAIT | — | no |
-| TASK-133 | Acceptance case: task_wait wakes on any board change (R-WAIT) | R-WAIT | — | no |
-
-## done (115)
+## done (160)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -117,6 +105,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-100 | Orchestrator: give the role-owned tools back | — | — | yes |
 | TASK-101 | Panel: confirm a draft requirement | — | — | yes |
 | TASK-102 | Drift ratchet: behind fails the check | — | — | yes |
+| TASK-103 | Analysis: confirm a draft, keep the owner basis | — | — | yes |
 | TASK-104 | Close gate: a draft is not an owner requirement | — | — | yes |
 | TASK-105 | Guide: three statements are now false | — | — | yes |
 | TASK-106 | Release: pack and install the session's fixes | — | — | yes |
@@ -128,6 +117,7 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-112 | Docs: the map belongs to the owner | — | — | yes |
 | TASK-113 | Panel: the plan screen from the projection's items | — | — | yes |
 | TASK-114 | Release: the new shell and the plan screen | — | — | yes |
+| TASK-115 | One plan: consolidate the four documents | — | — | yes |
 | TASK-116 | One plan: merge five documents, delete the rest | — | — | yes |
 | TASK-117 | Registry: drop the deleted addendum, point at the plan | — | — | yes |
 | TASK-118 | Document: the exact system prompt of every preset | — | — | yes |
@@ -135,13 +125,56 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-120 | Prompt layer facts before any prompt edit (PLAN-EXTRA P1.1) | — | — | yes |
 | TASK-121 | Prompt layer: the four personas, the critic alias, the backend surface, the retired documentation rule | R-CLOSE, R-SEAT, R-DOC | 9/9 | no |
 | TASK-122 | Prove the prompt-layer change and finish the one-plan merge | R-CLOSE, R-SEAT, R-DOC | — | no |
+| TASK-124 | Register the measured prompt dump and re-run the batch gates | R-DOC | — | no |
 | TASK-125 | Acceptance case: one acceptance seat and the prompt-layer gates | R-SEAT, R-CLOSE, R-DOC | — | no |
+| TASK-126 | Block 0.1 apply-guard and 0.5 un-poison the signals (B-3, B-5, B-6) | R-LEAN | — | no |
 | TASK-127 | Design decisions: B-7 tool budget and the critic-verdict close gate | R-CLOSE | — | no |
 | TASK-128 | Resolve the R-WAIT pending impact and return the analysis record to ready | — | — | yes |
 | TASK-129 | Fix task_wait: wake on any board change, not only the named task (R-WAIT) | R-WAIT | — | no |
 | TASK-130 | Add the trace row for R-WAIT so tasks can be traced to it | — | — | yes |
+| TASK-131 | Fix task_wait: wake on any board change, not only the named task (R-WAIT) | R-WAIT | — | no |
+| TASK-133 | Acceptance case: task_wait wakes on any board change (R-WAIT) | R-WAIT | — | no |
+| TASK-134 | Block A1 baseline commit and Block B deadlock fixes (F1-F4) plus E4 | R-INTAKE, R-CLOSE, R-WAIT | — | no |
+| TASK-136 | Block C checks (C1-C4) and Block E traps (E1-E2) | R-HOST, R-LEAN, R-PACK | — | no |
+| TASK-137 | Re-run the task_wait acceptance case on the current tree | R-WAIT | — | no |
+| TASK-138 | Finish Block C2-C4 and Block E1-E2 after TASK-136 | R-HOST, R-LEAN, R-PACK | — | no |
+| TASK-139 | Block E1: the ops class so repack and restore need no Analysis Record | R-PACK | — | no |
+| TASK-141 | Boundary gate after the reload: make verify and the four C/E checks | — | — | yes |
+| TASK-142 | Fix the stale plugin count and the seven stale registry rows (B-29) | R-DOC | — | no |
+| TASK-143 | Split plan: every source file over 500 lines, its seam and order (W-1/W-2) | R-SPLIT | — | no |
+| TASK-144 | Extraction row A: taskboard and project-state to 500 lines per file | R-SPLIT | — | no |
+| TASK-145 | Extraction row B: analysis and test-cases to 500 lines per file | R-SPLIT | — | no |
+| TASK-146 | Extraction row C: orchestrator, panel and the portability check to 500 lines per file | R-SPLIT | — | no |
+| TASK-147 | State contract for extraction: what an extracted owner receives (row A blocker) | R-SPLIT | — | no |
+| TASK-148 | Extraction A1 (mechanical): journal store and plan renderers | R-SPLIT | — | no |
+| TASK-149 | Extraction C1 (mechanical): portability check and panel styles | R-SPLIT | — | no |
+| TASK-150 | Repack the panel after the styles extraction (C1) | R-PACK | — | no |
+| TASK-151 | Extraction A2: taskboard.mjs to 500 lines via the factory contract | R-SPLIT | — | no |
+| TASK-152 | Extraction A2a: taskboard top-level helpers into eight modules | R-NAV | — | no |
+| TASK-153 | Extraction A2b: taskboard factories (storage, children, close, restore) | R-NAV | — | no |
+| TASK-154 | Extraction A2c: service methods into five factory modules | R-NAV | — | no |
+| TASK-155 | Extraction A2d: apply into modules, taskboard.mjs under 500 | R-NAV | — | no |
+| TASK-156 | Extraction P1: project-state core.mjs to 500 lines per file | R-NAV | — | no |
+| TASK-157 | Analysis S1: verify store.mjs against the 0.1.62 tarball, then move the pure helpers | R-NAV | — | no |
+| TASK-158 | Analysis S2: split the store.mjs service closure into factory modules | R-NAV | — | no |
+| TASK-159 | Analysis S3: remaining store.mjs helpers to 500 lines per file | R-NAV | — | no |
+| TASK-160 | Extraction: analysis.mjs to 500 lines per file | R-NAV | — | no |
+| TASK-161 | Extraction: test-cases.mjs to 500 lines per file | R-NAV | — | no |
+| TASK-162 | Extraction: acceptance.mjs to 500 lines | R-NAV | — | no |
+| TASK-163 | Extraction O1: orchestrator top-level helpers | R-NAV2 | — | no |
+| TASK-164 | Extraction O1 retry: orchestrator helpers with behavioural tests | R-NAV2 | — | no |
+| TASK-165 | Extraction O2: orchestrator apply, delegate_task and task_wait into modules | R-NAV2 | — | no |
+| TASK-166 | Extraction O2a: orchestrator reviewTool, task_wait, handlers, config | R-NAV2 | — | no |
+| TASK-167 | Extraction O2b: delegate_task schema and execute phases into modules | R-NAV2 | — | no |
+| TASK-168 | Extraction P2: panel store.mjs to 500 lines per file | R-NAV2 | — | no |
+| TASK-169 | Extraction P3: panel requirements.mjs to 500 lines per file | R-NAV2 | — | no |
+| TASK-170 | Extraction P4: panel page.mjs to 500 lines per file | R-NAV2 | — | no |
+| TASK-171 | Boundary gate after the extraction wave: make verify and the 500-line inventory | R-NAV2 | — | no |
+| TASK-201 | Добавить GPT-6.3 Astra в модели openai-codex | — | — | yes |
+| TASK-234 | UX-5: load measurements (one read per record, documents on open, scale check) | R-UX | — | no |
+| TASK-250 | PLAN.md W2-T5: refusal prose claim corrected | — | — | yes |
 
-## cancelled (10)
+## cancelled (272)
 
 | id | title | reqs | steps | chore |
 |---|---|---|---|---|
@@ -155,3 +188,265 @@ GENERATED — DO NOT EDIT. Regenerated from `state/task/` by `regenerateViews()`
 | TASK-097 | Re-measure the host-adapter case and re-point it | — | — | yes |
 | TASK-098 | Case: rosters unchanged by the host migration | — | — | yes |
 | TASK-099 | One run covering both host-adapter criteria | — | — | yes |
+| TASK-123 | Repack the two edited plugins and prove the tree gate green | R-PACK, R-CLOSE | — | no |
+| TASK-132 | Repack the orchestrator plugin after the task_wait fix | R-PACK, R-WAIT | — | no |
+| TASK-135 | Update the intake test to the new contract and repack analysis, taskboard, orchestrator | R-INTAKE, R-PACK | — | no |
+| TASK-140 | Repack analysis and taskboard after the ops class | R-PACK | — | no |
+| TASK-172 | Fix wave regressions: taskboard seam direction and the three policy-text readers (B-36, B-37) | R-NAV2 | — | no |
+| TASK-173 | Restore the project-state core exports lost in the P1 extraction | R-NAV2 | — | no |
+| TASK-174 | Review the extraction wave: duplicates, organisation and scalability, style, contract | R-NAV2 | — | yes |
+| TASK-175 | One boundary run after the extraction wave: make verify and make test | — | — | yes |
+| TASK-176 | Fix the two reds: stale-build measurement (B-30) and the viewport test fixture (B-23) | R-LEAN | — | no |
+| TASK-177 | Fix the reviewer findings: exports, cycles, duplicates, wrapper, style | R-LEAN | — | no |
+| TASK-178 | Confirmation run after the review fixes: make verify and make test | R-LEAN | — | no |
+| TASK-179 | Fix the broken probe link in PRESET-PROMPTS.md and the registry | R-DOC | — | no |
+| TASK-180 | Fix check-role-table.test.mjs expectation after the backend case surface change | R-CHECK | — | no |
+| TASK-181 | Final confirmation run: make verify and make test | R-LEAN | — | no |
+| TASK-182 | Remove the diagrams plugin and every diagram reference; keep only the owner's Excalidraw map | R-DRAW | — | no |
+| TASK-183 | Fix the red acceptance tests and surface-lint fixture after the contract changes | R-LEAN | — | no |
+| TASK-184 | Docs after the diagrams removal: counts, catalog, owner-only drawing | R-DOC | — | no |
+| TASK-185 | Finish diagrams text cleanup in NOTICE, PRESET-PROMPTS.md, host-kit README | R-DRAW | — | no |
+| TASK-186 | Fix DOCS_OWNER guard: docs-writable set from the one registry, not a hardcoded list | R-HOST | — | no |
+| TASK-187 | Remove the last diagram mentions from PRESET-PROMPTS.md (presenter paragraph) | R-DRAW | — | no |
+| TASK-188 | Repack proof-guard and host-kit after the guard and README edits | R-DRAW | — | no |
+| TASK-189 | Trim docs/ARCHITECTURE.md under the section byte budget | R-DRAW | — | no |
+| TASK-190 | Boundary run: make verify and make test after the test fix and repack | R-LEAN | — | no |
+| TASK-191 | Extraction S1: notify-core.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-192 | Extraction S2: work-modes.mjs and proof-guard.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-193 | Extraction S3: tool-families.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-194 | Extraction S4: outline.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-195 | Extraction S5: godot-mcp.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-196 | Extraction S6: rtk.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-197 | Extraction S7: test-cases CLI and designmap page-view to 500 lines per file | R-NAV3 | — | no |
+| TASK-198 | Extraction S8: kit-update.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-199 | Extraction S9: provision-tools.mjs to 500 lines per file | R-NAV3 | — | no |
+| TASK-200 | Extraction S10: audit-preset-composition.mjs to 500 lines; resolve unregistered TODO.md | R-NAV3 | — | no |
+| TASK-202 | Extraction S11: usage analytics scripts to 500 lines per file | R-NAV3 | — | no |
+| TASK-203 | Extraction S12: check-documentation and parse-plan to 500 lines per file | R-NAV4 | — | no |
+| TASK-204 | Extraction S13: session/analyse-corpus.mjs to 500 lines per file | R-NAV4 | — | no |
+| TASK-205 | Orchestrator chooses any model for a preset on delegation (R-MODEL) | R-MODEL | — | no |
+| TASK-206 | Fix check-token-reasons negative control after analyse-corpus split | R-NAV4 | — | no |
+| TASK-207 | Extraction S14: analysis-before-decomposition-proof.mjs to 500 lines per file | R-NAV4 | — | no |
+| TASK-208 | Extraction S15: presentation-proof and independent-verification-proof to 500 lines per file | R-NAV4 | — | no |
+| TASK-209 | Finish R-MODEL: role-route proof and the profile flash-guard route rule | R-MODEL | — | no |
+| TASK-210 | Extraction S16: code-search-benchmark and state-feed test to 500 lines per file | R-NAV4 | — | no |
+| TASK-211 | Docs after R-MODEL: flash-guard row disabled, route rule owner | R-MODEL | — | no |
+| TASK-212 | Inventory agrees with the disabled flash-guard profile row | R-MODEL | — | no |
+| TASK-213 | mountedInPatch counts disabled profile rows as not mounted | R-MODEL | — | no |
+| TASK-214 | Extraction S17: project-state views.test.mjs to 500 lines per file | R-NAV4 | — | no |
+| TASK-215 | Ceiling gate: scripts/check-file-size.mjs wired into make verify | R-NAV4 | — | no |
+| TASK-216 | ADDITION 7: compress the shared doc block, place ponytail blocks by role (Y2-Y4) | R-PROSE | — | no |
+| TASK-217 | Docs: orchestrator default model is now GPT-6.3 Astra at xhigh | R-MODEL | — | no |
+| TASK-218 | ADDITION 8 Z1+Z5: economy baseline script with paired metrics and stable JSON | R-LEAN | — | no |
+| TASK-219 | Docs correction: orchestrator default deepseek-flash High, architect gpt-6.3-astra High | R-MODEL | — | no |
+| TASK-220 | Register UX-PLAN.md in docs/INDEX.md | — | — | yes |
+| TASK-221 | UX-1: panel opens and takes a requirement (crash paths, one draft form) | R-UX | — | no |
+| TASK-222 | Fix check-prompt-budget reader after the policy moved to orch-policy.mjs | R-PROSE | — | no |
+| TASK-223 | ADDITION 8 Z2: per-file size ratchet in check-file-size | R-NAV4 | — | no |
+| TASK-224 | ADDITION 8 Z4: economy review pass on the architect's Codex route | R-PROSE | — | no |
+| TASK-225 | ADDITION 7 Y6: ponytail provenance in NOTICE and DEPLOYMENT | R-PROSE | — | no |
+| TASK-226 | ADDITION 7 Y7: amend inline-doc rule to module-level four-field block (Y-C1) | R-PROSE | — | no |
+| TASK-227 | UX-2: one selection per moment (counts, list, plan, cases, last run) | R-UX | — | no |
+| TASK-228 | Y7 leftovers: repack outline; drop the two extra four-field blocks | R-PROSE | — | no |
+| TASK-229 | UX-3: first screen, phone layout, theme, keyboard, accessibility | R-UX | — | no |
+| TASK-230 | UX-4: plan and requirement path, stage CRUD if supported, documents and map screens | R-UX | — | no |
+| TASK-231 | Block 2 seat A: M1 requirement purity, M2 plan authorship mask, G1 derived consultation | R-INTAKE | — | no |
+| TASK-232 | Block 2 seat B: parser carries architecture and batches (2.3, 2.4) | R-PLAN | — | no |
+| TASK-233 | Block 3 seat C: compact task_update, close by reference, no case_run in root (3.1, 3.2) | R-CLOSE | — | no |
+| TASK-235 | docs/ARCHITECTURE.md: CT-PLAN, G1 derived consultation, CT-INLINE module-level rule | R-PROSE | — | no |
+| TASK-236 | Restore the four invariant rows dropped from docs/ARCHITECTURE.md for the byte budget | R-PROSE | — | no |
+| TASK-237 | Boundary run after the implementation wave: make verify and make test | R-LEAN | — | no |
+| TASK-238 | Fix role-route-proof fixture after kimi-coding removal | R-MODEL | — | no |
+| TASK-239 | Full make test after the role-route-proof fixture fix | R-MODEL | — | no |
+| TASK-240 | Acceptance wave: cases for R-UX and the wave's requirements (red then green) | R-UX | — | no |
+| TASK-241 | Acceptance wave, second sitting: cases for the gaps (R-UX AC-1/2/4, R-PLAN, R-LEAN, R-NAV/2/3) | R-UX | — | no |
+| TASK-242 | One REVIEWER pass at the end of the wave: what should not exist, contracts preserved | — | — | yes |
+| TASK-243 | Fix REVIEWER BLOCK: gate counts untracked sources, dead imports, docs.mjs wrapper | R-NAV4 | — | no |
+| TASK-244 | Boundary run after the REVIEWER BLOCK fixes | R-MODEL | — | no |
+| TASK-245 | Fix the two acceptance drivers' gate wording and the state-notification board fixture; full make test | R-NAV4 | — | no |
+| TASK-246 | Record the proof-guard contract change (registry-derived allow-set) in docs/ARCHITECTURE.md | R-PROSE | — | no |
+| TASK-247 | ARCHITECT pass at plan completion: fit, cost, debt of the accepted rows | — | — | yes |
+| TASK-248 | ARCHITECTURE truthfulness: CT-PLAN current vs target, R-LEAN invariant corrections | R-PROSE | — | no |
+| TASK-249 | R-CLOSE: per-requirement verdict gate on both confirming paths and completion staleness/architect verdict | R-CLOSE | — | no |
+| TASK-251 | Boundary run after R-CLOSE + acceptance cases for R-CLOSE AC-1/AC-2 | R-CLOSE | — | no |
+| TASK-252 | Update 7 old acceptance tests to record the critic verdict; full make test | R-CLOSE | — | no |
+| TASK-253 | Un-quarantine three checks: architect-consult-gate, analysis-before-decomposition-proof, panel-proof-return | R-CHECK | — | no |
+| TASK-254 | Diagnose/repair three quarantined checks: presentation-proof, context-bounds-proof, register-closure | R-CHECK | — | no |
+| TASK-255 | Boundary run with TEST_QUARANTINE empty (all six checks back) | R-CHECK | — | no |
+| TASK-256 | R-LEAN audit: tests reading implementation text vs behaviour; stale quarantine row | R-CHECK | — | no |
+| TASK-257 | R-LEAN group 1: rewrite 8 tests from source-text scans to behaviour/owner constants | R-CHECK | — | no |
+| TASK-258 | Remove stale quarantine note from docs/ARCHITECTURE.md §4 | R-CHECK | — | no |
+| TASK-259 | R-LEAN group 2: rewrite 7 panel tests from source-text scans to behaviour | R-CHECK | — | no |
+| TASK-260 | R-LEAN group 3: rewrite designmap + b5/b6/b7 source-text tests to behaviour | R-CHECK | — | no |
+| TASK-261 | Boundary run after R-LEAN test rewrites (19 files) | R-CHECK | — | no |
+| TASK-262 | PLAN 1.4: measure the batching baseline (tool calls per requirement, tool-result share of context) | — | — | yes |
+| TASK-263 | PLAN 1.4: compute the batching baseline metrics in session analysis and measure | R-PLAN | — | no |
+| TASK-264 | ARCHITECT delta pass: debts from the first completion verdict addressed or open | — | — | yes |
+| TASK-265 | R-VERDICT: verdict author authority on both paths and plan completion; oracle test; refresh projection | R-VERDICT | — | no |
+| TASK-266 | docs/ARCHITECTURE.md: who issues each verdict and where authority is checked | R-VERDICT | — | no |
+| TASK-267 | ARCHITECT closing delta pass after R-VERDICT | — | — | yes |
+| TASK-268 | R-VERDICT part 2: verdict role from the session, authority before objection, projection quarantine 0 | R-VERDICT | — | no |
+| TASK-269 | docs/ARCHITECTURE.md: verdict role from session, authority before objection | R-VERDICT | — | no |
+| TASK-270 | ARCHITECT final completion pass after R-VERDICT part 2 | — | — | yes |
+| TASK-271 | R-UXPANEL: rework the state panel — clear execution picture and editing of requirements, plan, cases, tasks | R-UXPANEL | — | no |
+| TASK-272 | R-INTAKE: document intake — parse, preview added/changed/removed, commit idempotent, service op for the panel | R-INTAKE | — | no |
+| TASK-273 | Audit PLAN.md / UX-PLAN.md vs the tree: what is genuinely still missing | — | — | yes |
+| TASK-274 | ARCHITECT decisions (astra 6.3): G1–G3 chain, brief excerpts, SPEC fields, scope budget, plan entity | R-PLAN | — | no |
+| TASK-275 | P2.3: one owner for the shared documentation block + generator + byte-equality check | R-DOCSRC | — | no |
+| TASK-276 | Architect preset default route: gpt-6.3-astra at xhigh effort; model+budget shown in the panel tasks | — | — | yes |
+| TASK-277 | Proof: architect xhigh profile change (role-route-proof + devops-lane) | R-MODEL | — | yes |
+| TASK-278 | R-LIFECYCLE: task goes to review only after the worker declared and returned a message | R-LIFECYCLE | — | no |
+| TASK-279 | R-LIFECYCLE notification: root learns when a child is stopped by hand | R-LIFECYCLE | — | no |
+| TASK-280 | Boundary run after panel 0.1.135 and the settled slots | R-UXPANEL | — | yes |
+| TASK-281 | Boundary fixes: remove bench/browser.mjs, update taskboard-role-proof for the lifecycle rule | R-UXPANEL | — | no |
+| TASK-282 | Update panel-proof-return and panel-navigation tests for the redesigned panel | R-UXPANEL | — | no |
+| TASK-283 | Final boundary run after the four boundary fixes | R-UXPANEL | — | yes |
+| TASK-284 | R-UXPOLISH: panel UI bugs, English, model+budget, clear plan screen, quick actions, style, performance | R-UXPOLISH | — | no |
+| TASK-285 | P3.1 / ARCH-SPEC-1: SPEC schema fields in the analysis record | R-PLAN | — | no |
+| TASK-286 | R-CHAIN (G1–G3, first slice): ACCEPTS/PROOF header, proof journal by case library, conformanceFor, write-time rule | R-CHAIN | — | no |
+| TASK-287 | A5/A6 / ARCH-BRIEF-1: scope-derived rule excerpt in the delegation brief | R-BRIEFCTX | — | no |
+| TASK-288 | R-PLAN: plan ledger entity (kind plan) per ARCH-PLAN-1 + architect design | R-PLAN | — | no |
+| TASK-289 | W0-T2/W0-T3: analysis restore and board triage reports (read-only) | — | — | yes |
+| TASK-290 | PLAN 3.3: re-measure the 1.4 batching baseline after the batch practice | R-PLAN | — | no |
+| TASK-291 | Интерфейсная задача критика в MATRIX аудита | — | — | yes |
+| TASK-292 | Майндсет критика у тестера | — | — | yes |
+| TASK-293 | Проверить аудит после интерфейсной задачи критика | — | — | yes |
+| TASK-294 | Применить профиль: браузер у критика и MATRIX | — | — | yes |
+| TASK-295 | Проверить поправку тестера и сроки в отчётах | — | — | yes |
+| TASK-296 | Обе отметки времени: запуск на задаче и старт сессии | REQ-372 | — | yes |
+| TASK-297 | Подсказка строки: запуск на задаче и старт сессии | — | — | yes |
+| TASK-298 | ARCHITECT design (astra 6.3): move execution attributes to the plan item, drop analysis `spec`, intake commits plan items | R-PLAN | — | no |
+| TASK-299 | R-PLAN part 2: plan item execution fields + completion fingerprint | R-PLAN | — | no |
+| TASK-300 | ARCHITECT study (astra 6.3): cost of removing the user-vs-internal concept dichotomy | — | — | yes |
+| TASK-301 | R-INTAKE part 2: document intake commits plan items through the state core | R-INTAKE | — | no |
+| TASK-302 | R-INTAKE part 3: preview revision + human-origin check for owner-only writes | R-INTAKE | — | no |
+| TASK-303 | R-INTAKE: panel sends expectedRev from the preview revision | R-INTAKE | — | no |
+| TASK-304 | R-INTAKE: panel sends expectedRev from the preview revision (backend fallback) | R-INTAKE | — | no |
+| TASK-305 | Boundary: full make verify + make test after the plan/intake/panel batch | R-INTAKE | — | no |
+| TASK-306 | Fix schema-lint RED: shorten analysis_upsert description | — | — | yes |
+| TASK-307 | Verify: schema-lint after analysis_upsert description fix + repack analysis | R-INTAKE | — | no |
+| TASK-308 | Deploy: install current tarballs and run the GUI at :3080 on the new build | — | — | yes |
+| TASK-309 | Acceptance cases batch 1: R-PLAN, R-INTAKE, R-CHAIN, R-BRIEFCTX, R-LIFECYCLE, R-VERDICT | R-CHAIN | — | yes |
+| TASK-310 | Intake: explicit ARCH- decision ids from a document can be approved by the owner | R-INTAKE | — | no |
+| TASK-311 | Deploy analysis 0.1.82: install and restart :3080 | — | — | yes |
+| TASK-312 | Verify + repack: document intake keeps the record ready (unblock delegations) | — | — | yes |
+| TASK-313 | Deploy analysis 0.1.83: install and restart :3080 | — | — | yes |
+| TASK-314 | Verify + repack: preview shows only added/changed; draft record can be confirmed | — | — | yes |
+| TASK-315 | Deploy without touching :3080: apply profile (panel 0.1.139, analysis 0.1.84) + optional test instance on another port | — | — | yes |
+| TASK-316 | Re-seal analysis record rev 244 after the status repair (acceptHandEdit, empty patch) | — | — | yes |
+| TASK-317 | Re-seal analysis record rev 244 after the status repair (ARCHITECT has analysis_upsert) | — | — | yes |
+| TASK-318 | Re-seal analysis record rev 244 (acceptHandEdit + human layer) | — | — | yes |
+| TASK-319 | R-PLANEXEC: remove spec/specProposal and spec.confirm from the analysis record | R-PLANEXEC | — | no |
+| TASK-320 | R-DOCTRUTH: CT-PLAN, §7 and glossary updated to the plan-item model | R-DOCTRUTH | — | no |
+| TASK-321 | R-UXFEEDBACK: panel round — plan graph, quick actions, style, documents, import, filters, Progress bug | R-UXFEEDBACK | — | no |
+| TASK-322 | W10-T2/T3: inline-doc gate in make verify with ratchet + module blocks for missing modules (outside the panel) | R-INLINE | — | no |
+| TASK-323 | UX/UI design spec: plan graph + panel visual system (read-only, feeds next round) | — | — | yes |
+| TASK-324 | UX/UI round (deepseek-flash): graph spec + visual system on panel 0.1.142 | R-UXFEEDBACK | — | no |
+| TASK-325 | Acceptance cases: R-PLANEXEC, R-DOCTRUTH, R-INLINE | R-PLANEXEC, R-DOCTRUTH, R-INLINE | — | yes |
+| TASK-326 | Deploy: apply profile (panel 0.1.142 + repacked plugins) and run a test instance on a free port | — | — | yes |
+| TASK-327 | Verify + repack: papers registerForPresets fix + syntax scan of all modules | — | — | yes |
+| TASK-328 | R-ATTACHINHERIT: attach inherits the task's analysis binding; legacyAttach cannot bypass a classed task | R-ATTACHINHERIT | — | no |
+| TASK-329 | REVIEWER audit: legacy leftovers and partial migrations after the waves | — | — | yes |
+| TASK-330 | R-AUTORESUME: state-feed wakes the root session about interrupted tasks after a reload | R-AUTORESUME | — | no |
+| TASK-331 | ARCHITECT (astra 6.3): plan view design — chronology, multi-plan links, windows/scaling, TODO.md analysis | R-PLANVIEW | — | no |
+| TASK-332 | Cleanup: remove accumulated PNG frames from the repository root | — | — | yes |
+| TASK-333 | R-CHATLOAD investigation: why chats load ~10 s; measure and propose the fix | R-CHATLOAD | — | yes |
+| TASK-334 | R-LEGACYFIX: close attach class override (L-1), align class lists/ops (L-2, L-7), drop stale CRITIC (L-3), dead confirmSpec (L-4) | R-LEGACYFIX | — | no |
+| TASK-335 | R-CHATLOAD: compact state-feed injection + session cache size in profile (kit-side wins) | R-CHATLOAD | — | no |
+| TASK-336 | R-LEGACYFIX panel part: task start fields (L-5) + plan row duplication (L-8) | R-LEGACYFIX | — | no |
+| TASK-337 | R-DOCTRUTH follow-up: GUIDE state-feed line + check-documentation unknown package | R-DOCTRUTH | — | no |
+| TASK-338 | Boundary after the panel/state-feed/legacy batch: make verify + make test | R-UXFEEDBACK | — | yes |
+| TASK-339 | Re-seal record rev 265 after adding ARCH-PLANVIEW-1 (acceptHandEdit + human layer) | — | — | yes |
+| TASK-340 | P1 (ARCH-PLANVIEW-1): plan projection v2 — proposed items, groups, anchor, many-to-many links | R-PLANVIEW | — | no |
+| TASK-341 | P2 (ARCH-PLANVIEW-1): panel validator v2 + plan window + chronology screen (deepseek-flash) | R-PLANVIEW | — | no |
+| TASK-342 | R-AUTORESUME fix: one readiness listener (auto-resume joins the feed's onReady) | R-AUTORESUME | — | no |
+| TASK-343 | Boundary after P1/P2 + state-feed fix: make verify + make test | R-PLANVIEW | — | yes |
+| TASK-344 | P6: PLAN.md done/risks + old-programme leftovers + GUIDE row | R-DOCTRUTH | — | no |
+| TASK-345 | Deploy verified build to test instance: panel 0.147, project-state 0.70, state-feed 0.37, orchestrator 0.149, analysis 0.90, papers 0.1.9, p | — | — | yes |
+| TASK-346 | P3 (ARCH-PLANVIEW-1): plan item CRUD — /state create/reject with owner role and CAS + panel form | R-PLANVIEW | — | no |
+| TASK-347 | Old leftover 3.3: record wall-clock duration in session analysis + re-measure baseline | R-DURATION | — | no |
+| TASK-348 | Old leftover Z3 design: scope budget in delegation (ARCH-SCOPE-1 proposal) | R-SCOPEBUDGET | — | yes |
+| TASK-349 | Old leftover G1–G3: chain header rollout to plugin modules + check-chain gate | R-CHAIN | — | no |
+| TASK-350 | Proof (R-COMPACT): compaction limit per provider+model; all Codex at 0.8 across 11 presets | R-COMPACT | — | yes |
+| TASK-351 | Re-seal record rev 278 after adding ARCH-SCOPE-1 (acceptHandEdit + human layer) | — | — | yes |
+| TASK-352 | Old leftover inline-docs: unfreeze the 2 panel modules (block + empty baseline) | R-INLINE | — | no |
+| TASK-353 | Old leftover B-41: make tests/devops-lane/driver.mjs pass against current deployment contract | R-LEGACYFIX | — | no |
+| TASK-354 | Z3 S1 (ARCH-SCOPE-1): taskboard budget fields + measureBudget scopeUsage at close | R-SCOPEBUDGET | — | no |
+| TASK-355 | P6 follow-up: update PLAN.md (done/risks/leftovers) that DOCS guard could not edit | R-DOCTRUTH | — | no |
+| TASK-356 | Old leftover G1–G3: last frozen module plugins/project-state/index.mjs gets chain header | R-CHAIN | — | no |
+| TASK-357 | Chain leftover: ACCEPTS/PROOF for the two unfrozen panel modules + repack | R-CHAIN | — | no |
+| TASK-358 | Z3 S2 (ARCH-SCOPE-1): orchestrator scope budget in brief + economy review accepts excess-closed task | R-SCOPEBUDGET | — | no |
+| TASK-359 | Z3 S1 acceptance case (R-SCOPEBUDGET): budget measured at close, excess routes to economy review | R-SCOPEBUDGET | — | yes |
+| TASK-360 | Old leftover data repair: drop broken reqIds R-1..R-6 from .dsh/taskboard.json + report reasonless cancels | — | — | yes |
+| TASK-361 | Z3 S3 (ARCH-SCOPE-1): document scope budget in ARCHITECTURE CT-BRIEF + glossary | R-SCOPEBUDGET | — | no |
+| TASK-362 | Z3 S2 acceptance case (R-SCOPEBUDGET): brief scope budget + economy review with excess | R-SCOPEBUDGET | — | yes |
+| TASK-363 | R-SCOPEBUDGET proof closure: accept TEST-035 + TEST-036 runs into the record | R-SCOPEBUDGET | — | no |
+| TASK-364 | Boundary after yesterday's batch: make verify + make test | — | — | yes |
+| TASK-365 | Deploy profile to :3082 test instance + diagnose Hindsight daemon (18888 refused) | — | — | yes |
+| TASK-366 | Old leftover data repair 2: clean dangling legacy REQ-* refs in the board (owner approved) | — | — | yes |
+| TASK-367 | Boundary fix: move repair-taskboard-refs into the taskboard plugin (I-ONE-WRITER) | R-LEGACYFIX | — | no |
+| TASK-368 | Boundary fix: scripts/context-bounds-proof.mjs stale after R-COMPACT (Codex 0.8, all presets identical) | R-COMPACT | — | no |
+| TASK-369 | Boundary rerun after two fixes: make verify + make test | — | — | yes |
+| TASK-370 | Deploy taskboard 0.154 to profile + restart :3082 test instance | — | — | yes |
+| TASK-371 | P3 (ARCH-PLANVIEW-1): plan item CRUD — /state create/reject with owner role and CAS + panel form | R-PLANVIEW | — | no |
+| TASK-372 | P3 acceptance case (R-PLANVIEW): plan item CRUD /state + panel form | R-PLANVIEW | — | yes |
+| TASK-373 | P5b (R-DOCTRUTH): GUIDE row for the architect answer format + owner intake confirmation | R-DOCTRUTH | — | no |
+| TASK-374 | P5a (R-ANSWER): owner/doc requirement lands confirmed; full architect-answer fixture parses | R-ANSWER | — | no |
+| TASK-375 | Proof pack: record verified case runs as proofRuns → requirements proven | — | — | yes |
+| TASK-376 | P5 acceptance case (R-ANSWER): document requirement confirmed at intake + full architect answer parse | R-ANSWER | — | yes |
+| TASK-377 | P6 upkeep: PLAN.md after P3/P5 wave + proof-pack blocker | R-DOCTRUTH | — | no |
+| TASK-378 | Boundary after P3/P5 wave: make verify + make test | — | — | yes |
+| TASK-379 | Deploy analysis 0.93 to profile + restart :3082 test instance | — | — | yes |
+| TASK-380 | Owner confirmation basis on 44 requirement drafts (hand-applied on owner's 'Подтверждаю') | — | — | yes |
+| TASK-381 | Proof pack: re-run all stale verified acceptance cases on the current tree | R-SCOPEBUDGET | — | yes |
+| TASK-382 | Re-seal record rev 298 after owner confirmation bases (acceptHandEdit + human layer) | — | — | yes |
+| TASK-383 | Proof pack retry: proofRuns with traced implementing tasks and fresh verified runs | — | — | yes |
+| TASK-384 | Proof pack: relink verified cases to implementing tasks + fresh red/green runs | R-SCOPEBUDGET | — | yes |
+| TASK-385 | Proof pack final: proofRuns with linked implementing tasks and fresh runs | — | — | yes |
+| TASK-386 | Proof pack: wrong-product reds + fresh greens for relinked verified cases | R-SCOPEBUDGET | — | yes |
+| TASK-387 | Proof pack retry 2: proofRuns after wrong-product reds and fresh greens | — | — | yes |
+| TASK-388 | Proof pack: case_verify per requirement on fresh green runs | R-SCOPEBUDGET | — | yes |
+| TASK-389 | Final plan review by the same architect (astra): whole plan + document registry | — | — | yes |
+| TASK-390 | Proof pack final: proofRuns with fresh verdicts and runs | — | — | yes |
+| TASK-391 | Proof gaps: R-DOCTRUTH wrong-product red + AC-2 cases (R-CLOSE, R-PLANVIEW) + R-NAV/R-NAV2 assessment | R-CLOSE | — | yes |
+| TASK-392 | Proof gaps: proofRuns for R-DOCTRUTH, R-CLOSE, R-PLANVIEW | — | — | yes |
+| TASK-393 | Proof gaps: combined single-run cases for R-CLOSE and R-PLANVIEW | R-CLOSE | — | yes |
+| TASK-394 | Proof: combined cases proofRuns for R-CLOSE and R-PLANVIEW | — | — | yes |
+| TASK-395 | R-CLOSE case coverage: declare coveredCriterionIds AC-1+AC-2 (TEST-043) | R-CLOSE | — | yes |
+| TASK-396 | Proof: R-CLOSE proofRuns after coverage declaration | — | — | yes |
+| TASK-397 | Final plan review on ASTRA (same ARCHITECT session as PLAN.md): plan, registry, 3 criteria, all 12 bureaucracy findings | — | — | yes |
+| TASK-398 | P6 fix (L0): PLAN.md proof-status counts after proof pack (architect blocker) | — | — | yes |
+| TASK-399 | Diagnose why ARCHITECT runs on deepseek-flash instead of astra (aborted child, provider-unavailable) | — | — | yes |
+| TASK-400 | Check codex VPN proxy alive + requests pass before new astra session | — | — | yes |
+| TASK-401 | NEW astra session: review what was planned, goal and requirements (27 unverified excluded as tester work) | R-PLANVIEW | — | yes |
+| TASK-402 | Close the 27 debt requirements in one tester run: cases + wrong-product red + green + verdicts | R-CONTROL | — | yes |
+| TASK-403 | Fix astra review doc findings: draft count + case form claim, UX plan dead links | R-DOCTRUTH | — | yes |
+| TASK-404 | Fix UX-PLAN.md dead anchors (astra review finding, registered doc → DOCS role) | R-DOCTRUTH | — | yes |
+| TASK-405 | Proof: proofRuns for the 6 debt requirements closed by TEST-045..050 | — | — | yes |
+| TASK-406 | Second tester batch: close the automatable remainder of the 21 debt requirements | R-CONTROL | — | yes |
+| TASK-407 | Astra review: bureaucracy findings 5–12 delivered + design fix for 500-char silent truncation | — | — | yes |
+| TASK-408 | Third tester batch: coverage fix (4 cases) + drivers for 8 automatable + panel UX attempt | R-DOC | — | yes |
+| TASK-409 | Proof: batched proofRuns for 8 requirements (coverage fixes + TEST-051..054) | — | — | yes |
+| TASK-410 | Fix #13: never truncate messages between agents (taskboard + brief refusal) | R-BRIEFCTX | — | yes |
+| TASK-411 | Fix defects: all refusal reasons, orchestrator proofRuns, make test drift, auto-resume/tombstone gaps | R-CONTROL, R-AUTORESUME | — | yes |
+| TASK-412 | Fix panel findings: editor overwrite race, missing item body/link-lost, initiatives editable (UX-4) | R-UXFEEDBACK | — | yes |
+| TASK-413 | Tester follow-up: R-CHECK/R-DURATION coverage + R-DOC re-run (evidence_drift) | R-CHECK | — | yes |
+| TASK-414 | Proof: proofRuns for R-CHECK, R-DOC, R-DURATION, R-LEGACYFIX (attach trace) | — | — | yes |
+| TASK-415 | Tester: acceptance cases for R-AUTORESUME and R-CONTROL (gaps implemented) | R-AUTORESUME, R-CONTROL | — | yes |
+| TASK-416 | DEVOPS: sync fixed plugins (repack/apply), restart only :3082, run verify/tests | — | — | yes |
+| TASK-417 | DOCS: CT-BRIEF rule — full delivery or refusal, never truncate; orchestrator proofRuns | R-DOCTRUTH | — | yes |
+| TASK-418 | Tester: re-run six cases on final tree (evidence_drift) + verdicts | R-CHECK | — | yes |
+| TASK-419 | Proof: six proofRuns on final tree (R-CHECK, R-DOC, R-DURATION, R-LEGACYFIX, R-AUTORESUME, R-CONTROL) | — | — | yes |
+| TASK-420 | Tester: final R-DOC re-run after docs edit (evidence_drift) + verdict | R-DOC | — | yes |
+| TASK-421 | Proof: R-DOC after final re-run (mxq1ujts-pfaom-1) | — | — | yes |
+| TASK-422 | Tester: fix R-DOC self-referential surface docs/cases, re-measure + verdict | R-DOC | — | yes |
+| TASK-423 | Proof: R-DOC after self-referential surface fix (mxq1yotd-ggz2r-1) | — | — | yes |
+| TASK-424 | Accept 15 requirements batched: deferred with owner quote + expiry, seal and verify counts | — | — | yes |
+| TASK-425 | Final astra re-review: fixed plan verdict + record architectVerdict | R-PLANVIEW | — | yes |
+| TASK-426 | DOCS: refresh PLAN.md to rev 324 (31 proven / 15 deferred) + register PLAN.md in docs/INDEX | R-DOCTRUTH | — | yes |
+| TASK-427 | Diagnose completionContext after :3080 restart (registry_invalid still) | — | — | yes |
+| TASK-428 | Fix: publish completionContext on ccProjectState service (registry_invalid root cause) | R-CLOSE | — | yes |
+| TASK-429 | DEVOPS: apply project-state 0.1.76 + analysis 0.1.95, restart only :3082 | — | — | yes |
+| TASK-430 | Final astra verdict: record architectVerdict with real fingerprints → plan completion | R-CLOSE | — | yes |
+| TASK-431 | DOCS: archive PLAN.md and UX-PLAN.md after plan completion, update registry and links | R-DOCTRUTH | — | yes |
+| TASK-432 | Astra post-archive verdict: re-record architectVerdict with new fingerprints | R-CLOSE | — | yes |

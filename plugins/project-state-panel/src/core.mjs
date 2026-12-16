@@ -1,5 +1,4 @@
 /* Shared core: the React and designmap requires, the panel constants and the small pure helpers. */
-import { Status } from './components.mjs'
 
 export const React = require('react')
 export const h = React.createElement
@@ -32,7 +31,7 @@ export const PLAN_MD_PATH = 'state/views/plan.md'
 // THE DOCUMENT REGISTRY: one row per live document with its path, review date and size.
 export const DOCS_PATH = 'state/views/docs.json'
 export const ANALYSIS_DIR = 'docs/analysis'
-export const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision' }
+export const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision', plan: 'plan' }
 export const KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' }
 export const KIND_NAME = { req: 'Requirement', task: 'Task', test: 'Test', decision: 'Decision', evidence: 'Evidence', node: 'Map node' }
 // The prototype's entity grammar: one colour per type, used only as the chip marker and
@@ -41,16 +40,16 @@ export const TYPE_COLOR = { req: '#FFB020', task: '#38BDF8', test: '#A3E635', de
 export const TASK_COLUMNS = [
   { id: 'open', label: 'Open', statuses: ['open'] },
   { id: 'active', label: 'Active', statuses: ['active'] },
-  { id: 'needs-rebrief', label: 'Needs a new brief', statuses: ['needs-rebrief'] },
-  { id: 'review', label: 'Review', statuses: ['review'] },
+  { id: 'needs-rebrief', label: 'Needs clarification', statuses: ['needs-rebrief'] },
+  { id: 'review', label: 'In review', statuses: ['review'] },
   { id: 'blocked', label: 'Blocked', statuses: ['blocked'] },
-  { id: 'done', label: 'Done', statuses: ['done', 'cancelled'] },
+  { id: 'done', label: 'Closed', statuses: ['done', 'cancelled'] },
 ]
 // Relevance is the owner's reading order (D3): work in flight first, history at the bottom.
 // Inside a status the task that has moved furthest comes first, then the newest update, then id.
 export const STATUS_RELEVANCE = { active: 0, blocked: 1, review: 2, open: 3, done: 4, cancelled: 5 }
 export const SORT_TAGS = [
-  { id: 'relevance', label: 'Relevance', title: 'Active, blocked, review, open, done, cancelled; then more steps done, newest update, id' },
+  { id: 'relevance', label: 'Priority', title: 'Active, blocked, review, open, done, cancelled; then more steps done, newest update, id' },
   { id: 'updated', label: 'Updated', title: 'Newest update first' },
   { id: 'status', label: 'Status', title: 'Status name A–Z, newest update, id' },
   { id: 'title', label: 'Title', title: 'Task title A–Z, id' },

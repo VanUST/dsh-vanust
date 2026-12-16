@@ -4,13 +4,19 @@
  *   precondition: a task needs a `reqId` (the REQ it implements) or an explicit `chore: true`
  *   with a non-empty `choreReason`. The TASK is found again by `boardId`, so every update of the
  *   board task updates the SAME state file.
- *
+ * INPUTS
+ *   A taskboard task row (boardId, status, reqId or chore fields) and ccProjectState.
+ * OUTPUTS
+ *   TASK rows mirrored by boardId; refusals when the reqId or chore precondition fails.
+ * KEYWORDS
+ *   taskboard mirror, TASK, project state, reqId, chore
  * WHY THE REFUSAL IS HERE AND NOT IN THE TOOL
  *   `delegate_task`, `task_create` and the UI all reach the service; the precondition belongs
  *   where the write happens. It is enforced only when a project-state core is mounted: a
  *   composition without it keeps the old taskboard behaviour, which the existing proof scripts
  *   exercise directly.
- */
+ * ACCEPTS: R-PLAN
+ * PROOF: node scripts/taskboard-role-proof.mjs */
 
 const STATUS = {
   open: 'open',
@@ -24,10 +30,8 @@ const STATUS = {
   // restore after a lost board brings it back (CT-RESTORE); cancelled stays closed.
   'needs-rebrief': 'open',
 }
-
 /** What the register calls one board status. Exported: the startup check compares with it. */
 export const registerStatus = (status) => STATUS[status] ?? 'open'
-
 /** Does this task carry a requirement reference or a justified chore? */
 export function hasRequirement(task) {
   const reqId = typeof task?.reqId === 'string' ? task.reqId.trim() : ''
@@ -39,7 +43,6 @@ export function hasRequirement(task) {
   const reason = typeof task?.choreReason === 'string' ? task.choreReason.trim() : ''
   return task?.chore === true && reason !== ''
 }
-
 /** The refusal for `task_create`/`task_update` when the requirement is missing. */
 export function reqRefusal() {
   return {
@@ -48,7 +51,6 @@ export function reqRefusal() {
     message: 'a task needs a reqId (the REQ it implements); or chore:true with a non-empty choreReason (side work); or a new requirement with capability and newRequirementWhy through analysis_upsert. Three exits: attach the work to an existing requirement, record it as side work with a reason, or justify the new requirement and let analysis_upsert mirror it into REQ.',
   }
 }
-
 /**
  * The concrete task the Tasks panel edits, in the shape a TASK row stores it. Every field is
  * present — an empty list or string CLEARS the value on update — because the board is the
@@ -105,7 +107,6 @@ export function taskSpecifics(task) {
     resultArtifacts: strings(result.artifacts),
   }
 }
-
 /** The TASK payload of a board task. */
 export function taskPayload(task) {
   const reqId = typeof task?.reqId === 'string' && task.reqId.trim() !== '' ? task.reqId.trim() : undefined
@@ -122,7 +123,6 @@ export function taskPayload(task) {
     body: typeof task?.objective === 'string' ? task.objective : '',
   }
 }
-
 /**
  * Create or update the TASK that mirrors one board task.
  *

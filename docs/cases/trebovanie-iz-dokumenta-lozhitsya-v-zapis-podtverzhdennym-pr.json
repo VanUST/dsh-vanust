@@ -1,0 +1,819 @@
+{
+  "schemaVersion": 1,
+  "id": "trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr",
+  "title": "Требование из документа ложится в запись подтверждённым при приёме, полный ответ архитектора разбирается без нераспознанных записей",
+  "requirement": "Ответ архитектора и документ владельца доходят до записи подтверждённым требованием при приёме: владелец проверяет и фиксирует, запись остаётся готова; полный ответ в блоках Requirement|Case|Decision|Item|Plan item разбирается без нераспознанных записей (R-ANSWER).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/answer-intake.test.mjs",
+  "runCommand": "node --test tests/cases/answer-intake.test.mjs",
+  "human": {
+    "what": "Требование из документа ложится в запись подтверждённым при приёме, а полный ответ архитектора разбирается без нераспознанных записей",
+    "why": "Владелец фиксирует ответ одним действием и не теряет блоки при разборе",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "ответ архитектора и документ доходят подтверждённым требованием"
+  },
+  "steps": [
+    "node --test tests/cases/answer-intake.test.mjs поднимает запись анализа через createService, делает preview и commit документа с требованием владельца, затем пробует commit с by:'agent'.",
+    "Отдельно вызывает parseDocument из scripts/lib/plan/intake.mjs на полном ответе архитектора (Requirement, Case, Decision, Item, Plan item) и сверяет поля всех сущностей."
+  ],
+  "expected": "Требование из документа ложится в запись с draft:false и source.by 'owner', запись остаётся status 'ready'; commit с by:'agent' отвергается с кодом human_origin_required и не меняет файл записи. Полный ответ архитектора разбирается с пустым списком unrecognized, у Requirement сохраняются capability/acceptance/kind, у Case — expected/steps/runCommand/automated/reqId, у Decision — rationale/requirementIds, у Item — order/verification/completionCondition/stopReasons/batchId/links, у Plan item — verification/batchId/requirementIds. Метрики owner_commit_ok, agent_refused_ok, answer_parse_ok равны 1.",
+  "tags": [
+    "acceptance",
+    "R-ANSWER",
+    "P5a"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+    },
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    }
+  ],
+  "linkedTaskId": "task-mxpvw23e-wymx93",
+  "criterionId": "AC-1",
+  "reqId": "R-ANSWER",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "53f7fd556b36e4cb690427c5c8f5f0f98d750e54f7a69bf6a18f176a8c1caf87",
+  "failsWhen": "Закоммиченное требование остаётся черновиком или теряет основу владельца, запись уходит из ready при коммите владельца, агентский коммит принимается, либо разбор полного ответа сообщает unrecognized записи или теряет блок/поле.",
+  "trigger": "preview и commit документа с требованием владельца через documentIntake; commit с by:'agent'; parseDocument полного ответа архитектора с блоками Requirement, Case, Decision, Item, Plan item.",
+  "oracle": "Текст требования R-ANSWER и его критерии AC-1 (draft false, source.by owner, запись остаётся ready) и AC-2 (полный ответ разбирается без нераспознанных записей) в docs/analysis/harness-workflow.json.",
+  "realism": "Текущее дерево кита: documentIntake из plugins/analysis/lib/analysis-document-intake.mjs и parseDocument из scripts/lib/plan/intake.mjs; названный неверный продукт /tmp/wrong-answer (2135c91: коммит оставляет draft, блок Plan item не распознаётся).",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T08:55:00.000Z",
+  "checks": [
+    {
+      "name": "owner/document commit: draft false, source owner, record ready",
+      "metric": "owner_commit_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "agent-origin commit отвергнут",
+      "metric": "agent_refused_ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "полный ответ разобран без unrecognized",
+      "metric": "answer_parse_ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-16T08:48:35.449Z",
+  "updatedAt": "2026-12-16T09:42:34.890Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T08:48:41.405Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T08:48:44.843Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T08:48:48.560Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Красный: названный неверный продукт /tmp/wrong-answer (2135c91: коммит оставляет draft, блок Plan item не распознаётся), exit 1, AssertionError «the committed requirement must not stay a draft»; зелёный на текущем дереве: exit 0, все три метрики 1."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T08:48:51.114Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T08:48:51.114Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Требование из документа ложится в запись подтверждённым при приёме, полный ответ архитектора разбирается без нераспознанных записей",
+        "requirement": "Ответ архитектора и документ владельца доходят до записи подтверждённым требованием при приёме: владелец проверяет и фиксирует, запись остаётся готова; полный ответ в блоках Requirement|Case|Decision|Item|Plan item разбирается без нераспознанных записей (R-ANSWER).",
+        "expected": "Требование из документа ложится в запись с draft:false и source.by 'owner', запись остаётся status 'ready'; commit с by:'agent' отвергается с кодом human_origin_required и не меняет файл записи. Полный ответ архитектора разбирается с пустым списком unrecognized, у Requirement сохраняются capability/acceptance/kind, у Case — expected/steps/runCommand/automated/reqId, у Decision — rationale/requirementIds, у Item — order/verification/completionCondition/stopReasons/batchId/links, у Plan item — verification/batchId/requirementIds. Метрики owner_commit_ok, agent_refused_ok, answer_parse_ok равны 1.",
+        "steps": [
+          "node --test tests/cases/answer-intake.test.mjs поднимает запись анализа через createService, делает preview и commit документа с требованием владельца, затем пробует commit с by:'agent'.",
+          "Отдельно вызывает parseDocument из scripts/lib/plan/intake.mjs на полном ответе архитектора (Requirement, Case, Decision, Item, Plan item) и сверяет поля всех сущностей."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/answer-intake.test.mjs",
+        "runCommand": "node --test tests/cases/answer-intake.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "owner/document commit: draft false, source owner, record ready",
+            "metric": "owner_commit_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "agent-origin commit отвергнут",
+            "metric": "agent_refused_ok",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "полный ответ разобран без unrecognized",
+            "metric": "answer_parse_ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxpw0fe1-gghn4v"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:25:48.609Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:27:53.504Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:34:21.774Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:38:05.481Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:34.890Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/answer-intake.test.mjs",
+      "output": "green run mxpxthq3-qqi7s-1 exit 0; owner_commit_ok=1, agent_refused_ok=1, answer_parse_ok=1",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:34.866Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxpw1yn6-7maqp-1",
+      "at": "2026-12-16T08:48:41.371Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpw0fe1-gghn4v"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 423,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "8bdee3a8156eb1bce564efa44a62e3dfbb0f5db8411a17ff14f5aa449b02aa55",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        },
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw1yn6-7maqp-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw1yn6-7maqp-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw1yn6-7maqp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_commit_ok": 1,
+        "agent_refused_ok": 1,
+        "answer_parse_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpw21d7-3pv8x-1",
+      "at": "2026-12-16T08:48:44.815Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpw0fe1-gghn4v"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 357,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "8bdee3a8156eb1bce564efa44a62e3dfbb0f5db8411a17ff14f5aa449b02aa55",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "55670f26ff80267b8a83e8b6855fb6a5c65dce36f19896810f4cdd6359b8ebf7"
+        },
+        {
+          "path": "scripts",
+          "sha256": "9dc8bacbe962f56ed619af766d5d5156b17cb2d5be1e94836df60af77d57d6f9"
+        }
+      ],
+      "cwd": "/tmp/wrong-answer",
+      "cwdRelative": "../../../tmp/wrong-answer",
+      "head": "2135c915803362d05c4f328798d0bbbf980e9c30",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw21d7-3pv8x-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw21d7-3pv8x-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw21d7-3pv8x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"owner_commit_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"agent_refused_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"answer_parse_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpw264u-n3ikr-1",
+      "at": "2026-12-16T08:48:51.085Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpw0fe1-gghn4v"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 418,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "8bdee3a8156eb1bce564efa44a62e3dfbb0f5db8411a17ff14f5aa449b02aa55",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "71f6b5cce36d2128375230433492f14b56f0fed1a0cdf6d8bfe8fefb07b388e6"
+        },
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw264u-n3ikr-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw264u-n3ikr-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpw264u-n3ikr-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_commit_ok": 1,
+        "agent_refused_ok": 1,
+        "answer_parse_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxdp3b-jng2v-1",
+      "at": "2026-12-16T09:25:48.572Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvw23e-wymx93"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 524,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "53f7fd556b36e4cb690427c5c8f5f0f98d750e54f7a69bf6a18f176a8c1caf87",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxdp3b-jng2v-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxdp3b-jng2v-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxdp3b-jng2v-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_commit_ok": 1,
+        "agent_refused_ok": 1,
+        "answer_parse_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxgdib-s0ui3-1",
+      "at": "2026-12-16T09:27:53.478Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvw23e-wymx93"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 470,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "53f7fd556b36e4cb690427c5c8f5f0f98d750e54f7a69bf6a18f176a8c1caf87",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxgdib-s0ui3-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxgdib-s0ui3-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxgdib-s0ui3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_commit_ok": 1,
+        "agent_refused_ok": 1,
+        "answer_parse_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxop8y-5al8o-1",
+      "at": "2026-12-16T09:34:21.729Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvw23e-wymx93"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 251,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "53f7fd556b36e4cb690427c5c8f5f0f98d750e54f7a69bf6a18f176a8c1caf87",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "495d86e5a165038a751b377708ce5f266c6370eb08ac3f88c178d88418e9f085"
+        },
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxop8y-5al8o-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxop8y-5al8o-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxop8y-5al8o-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"owner_commit_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"agent_refused_ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"answer_parse_ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxthq3-qqi7s-1",
+      "at": "2026-12-16T09:38:05.454Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxpvw23e-wymx93"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 440,
+      "commandSha256": "e354e92340837a0123b636f034a0201356e5426455337a24260560c394fdb458",
+      "testHash": "53f7fd556b36e4cb690427c5c8f5f0f98d750e54f7a69bf6a18f176a8c1caf87",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "e1d1de749fe8bfe24dd27eb127652e0967753690d7f57f161a561e3ac6534e5b"
+        },
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxthq3-qqi7s-1/stdout.log",
+      "stderr": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxthq3-qqi7s-1/stderr.log",
+      "summary": "docs/cases/runs/trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr/mxpxthq3-qqi7s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "owner_commit_ok": 1,
+        "agent_refused_ok": 1,
+        "answer_parse_ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "owner/document commit: draft false, source owner, record ready",
+          "metric": "owner_commit_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "agent-origin commit отвергнут",
+          "metric": "agent_refused_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "полный ответ разобран без unrecognized",
+          "metric": "answer_parse_ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:05.481Z",
+    "command": "node --test tests/cases/answer-intake.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxthq3-qqi7s-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvw23e-wymx93"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-ANSWER",
+      "taskId": "task-mxpw0fe1-gghn4v",
+      "caseId": "trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr",
+      "runId": "mxpw1yn6-7maqp-1",
+      "passed": true,
+      "checked": "Коммит документа с требованием владельца ложится draft:false и source.by 'owner', запись остаётся ready; коммит с by:'agent' отвергается human_origin_required и не меняет файл; parseDocument полного ответа архитектора (Requirement/Case/Decision/Item/Plan item) даёт пустой unrecognized и сохраняет поля всех сущностей.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T08:48:48.560Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-ANSWER",
+      "taskId": "task-mxpvw23e-wymx93",
+      "caseId": "trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr",
+      "runId": "mxpxthq3-qqi7s-1",
+      "passed": true,
+      "checked": "Fresh green run of case trebovanie-iz-dokumenta-lozhitsya-v-zapis-podtverzhdennym-pr on /home/iustimov/dsh-kit: a document requirement lands draft:false with source.by owner and the record stays ready, an agent commit is refused, the full architect answer parses with zero unrecognized entries.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:34.866Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:21.774Z",
+    "runId": "mxpxop8y-5al8o-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/answer-intake.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "8329f419a6e2e40bd220f1d92fbea7707c1ba4a44bb3689f6a70ff52031fd3d0",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxpvw23e-wymx93"
+    }
+  }
+}

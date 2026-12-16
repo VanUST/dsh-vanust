@@ -6,23 +6,26 @@
  *   WITHOUT one. The first outline call is the cut point: rows before it are the baseline, rows
  *   after it are the effect. Until the profile ships the plugin, the audit reports zero calls —
  *   that is the baseline, not an error.
+ * INPUTS
+ *   Session logs containing outline and read tool calls, with the first outline call as cut point.
+ * OUTPUTS
+ *   Audit report: outline calls, sessions and read bytes with versus without outline; exit 0.
+ * KEYWORDS
+ *   outline, audit, sessions, read bytes, savings
  *
  * OUTPUT
  *   { sessions, outline: {calls, sessions, firstCall}, read: {withOutline, withoutOutline,
- *     baselineBefore}, byRole }
+ *   baselineBefore}, byRole }
  *
  * USAGE
  *   node scripts/outline-audit.mjs [--json]
  */
-
 import { readdir, stat } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-
 const HOME = process.env.DSH_HOME ?? join(homedir(), '.npm', 'dsh')
 const ROOT = join(HOME, 'sessions')
-
 async function walk(dir, out = []) {
   let entries = []
   try { entries = await readdir(dir, { withFileTypes: true }) } catch { return out }
@@ -33,7 +36,6 @@ async function walk(dir, out = []) {
   }
   return out
 }
-
 function decode(path) {
   return new Promise((resolve) => {
     const child = spawn('zstd', ['-dc', path], { stdio: ['ignore', 'pipe', 'ignore'] })
@@ -44,7 +46,6 @@ function decode(path) {
     child.on('error', () => resolve(''))
   })
 }
-
 const files = await walk(ROOT)
 const sessions = []
 let outlineCalls = 0
@@ -84,7 +85,6 @@ for (const file of files) {
   outlineCalls += outline
   if (readResults > 0) sessions.push({ sessionId, role, outline, readBytes, readResults })
 }
-
 const withOutline = sessions.filter((session) => session.outline > 0)
 const withoutOutline = sessions.filter((session) => session.outline === 0)
 const avg = (list) => (list.length === 0 ? 0 : Math.round(list.reduce((sum, session) => sum + session.readBytes, 0) / list.length))

@@ -3,8 +3,7 @@
  *   Keep the harness's chat history recoverable when the directory that holds it is
  *   replaced, moved or emptied: copy the session logs to a directory OUTSIDE the harness
  *   home before every launch, and say plainly which chats the live home no longer has.
- *
- * WHY. On 2026-12-06 three chats in this deployment failed on their first turn with
+ *   WHY. On 2026-12-06 three chats in this deployment failed on their first turn with
  *   ENOENT: no such file or directory, open
  *   'C:\Users\1\.dsh\sessions\--C-dsh-kit--\session-<id>\session.v4.jsonl.zstd'.
  *   The harness home had been created that same minute (18:06:45) and its session store
@@ -14,35 +13,33 @@
  *   removed by the harness: the server was pointed at a home that did not contain them.
  *   A log the server does not have is not recreated on resume - the turn fails - so one
  *   wrong home costs every chat that lived in the other one.
- *
  *   WHY A COPY OUTSIDE THE HOME. A backup inside <home> dies with <home>, which is
  *   exactly the failure that was observed. The default root is <kit>\.cache\session-backups:
  *   outside the profile, so a cleanup of the profile cannot take the snapshots with it.
- *
  *   WHY ON EVERY LAUNCH. The launch that switches the home is the one that loses the
  *   chats, and it is also the moment nobody is watching. The launcher wrapper calls
  *   `check` and then `snapshot` before it starts the harness; both are cheap when
  *   nothing changed, because an unchanged log is hard-linked, not copied again.
- *
  * INPUTS
  *   <command>             snapshot (default) | check | restore <stamp> | restore-latest | list
- *                         snapshot: add a snapshot of the live store; no-op when unchanged
- *                         check:    compare the live store with the newest snapshot
- *                         restore:  copy back the logs the live store lacks (needs --apply)
- *                         restore-latest: copy back every lacking log from the newest snapshot
- *                         list:     print the snapshots, oldest first
+ *   snapshot: add a snapshot of the live store; no-op when unchanged
+ *   check:    compare the live store with the newest snapshot
+ *   restore:  copy back the logs the live store lacks (needs --apply)
+ *   restore-latest: copy back every lacking log from the newest snapshot
+ *   list:     print the snapshots, oldest first
  *   --home <path>         harness home (default $DSH_HOME, else ~/.dsh)
  *   --backup <path>       snapshot root (default <kit>/.cache/session-backups)
  *   --keep <n>            snapshots to keep (default 7)
  *   --quiet               print only when something changed or is missing
  *   --strict              check exits 1 when the live store lacks a snapshotted log
  *   --json                one JSON object on stdout
- *
  * OUTPUTS
  *   Snapshot: `session-backup: snapshot <stamp>: N log(s)` (quiet: only when one was
  *   written). Check: one line per chat the live home lacks, then the restore command.
  *   Restore: one line per file, or the plan without --apply.
  *   `--json` replaces these lines with one object.
+ * KEYWORDS
+ *   session backup, chat history, restore, harness home, launch
  *
  * SIDE EFFECTS
  *   Creates and prunes directories under the backup root; `restore --apply` copies files

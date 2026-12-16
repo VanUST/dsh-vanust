@@ -14,11 +14,9 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createService } from '../store.mjs'
-import { runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
-
+import { requirementVerdictOf, runVerdictOf } from '../../test-cases/lib/acceptance.mjs'
 export const OWNER_DECISION = '# Owner decision\n\n## Scope\n\nThe owner approves this capability for the record.\n'
 export const FIXTURE_AT = '2026-12-03T10:00:00.000Z'
-
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex')
 
 /** The basis a requirement carries: an owner message that named a section of a versioned file. */
@@ -40,6 +38,7 @@ export function ownerDocument(cwd, overrides = {}) {
 export function independentService() {
   return createService({
     independence: (cwd, query) => runVerdictOf(cwd, { ...query, implementerPreset: 'backend' }),
+    verdict: (cwd, query) => requirementVerdictOf(cwd, query),
   }, { warn() {}, info() {} })
 }
 
@@ -47,7 +46,7 @@ export function independentService() {
  * One acceptable case record and its green run artifact; returns the proofRun reference.
  * @param criteria - the criteria the case says it measured; the first is its primary criterionId.
  */
-export function independentRun(cwd, { caseId = 'CASE-1', runId = 'RUN-1', taskId = 'TASK-1', criteria = ['AC-1'] } = {}) {
+export function independentRun(cwd, { caseId = 'CASE-1', runId = 'RUN-1', taskId = 'TASK-1', criteria = ['AC-1'], analysisRecord = '', requirementId = '' } = {}) {
   const command = 'node --test tests/fixture.test.mjs'
   const testPath = 'test.mjs'
   const surfacePath = 'src/a.js'
@@ -82,6 +81,7 @@ export function independentRun(cwd, { caseId = 'CASE-1', runId = 'RUN-1', taskId
     revision: 1,
     createdAt: FIXTURE_AT,
     updatedAt: FIXTURE_AT,
+    ...(analysisRecord !== '' && requirementId !== '' ? { verdicts: [{ analysisRecord, requirementId, taskId, caseId, runId, passed: true, role: 'tester', sessionId: 'session-tester', at: FIXTURE_AT, source: 'case_verify' }] } : {}),
   }
   writeFileSync(join(cwd, 'docs', 'cases', `${caseId}.json`), `${JSON.stringify(record, null, 2)}\n`)
   const artifact = {

@@ -14,14 +14,14 @@
  *   None. `proof/negative-control.mjs` runs THIS file against a copy of the module with the
  *   reference rule removed and requires a non-zero exit, so a green run here is only half of
  *   the proof.
- *
  * OUTPUTS
  *   One table row per check, then `read-once proof: PASS|FAIL (n checks)`. Exit code 0 only
  *   when every row passed. When `CASE_NEGATIVE_CONTROL` is set, one row fails on purpose so
  *   the case runner's red-first mode has a non-zero exit to measure.
- *
  * KEYWORDS
  *   read, read-once, reference line, spill, proof, tools/post-execute, session
+ * ACCEPTS: NONE
+ * PROOF: node plugins/read-once/proof/proof.mjs
  */
 
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

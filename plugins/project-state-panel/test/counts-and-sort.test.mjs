@@ -158,9 +158,9 @@ async function violations() {
   // THE MODEL ROUTE IS THE SESSION'S, and the row carries it so the list and the card can show
   // which model runs the work (REQ-358). lastUsed wins; a session that has not stepped yet
   // reports the route it will use.
-  const withModel = { 'sess-1': { running: true, projectionValues: { modelSelection: { lastUsed: { provider: 'deepseek-official', model: 'deepseek-flash' }, next: null, } } } }
+  const withModel = { 'sess-1': { running: true, projectionValues: { modelSelection: { lastUsed: { provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'high' }, next: null, } } } }
   const modelled = api.taskRow(task('TASK-9', 'active'), new Map([['TASK-9', { frontmatter: { sessions: [{ sessionId: 'sess-1', label: 'BACKEND', role: 'BACKEND' }] } }]]), withModel)
-  check('taskRow carries the model route of its session', { model: modelled.model, provider: modelled.provider, count: modelled.modelCount }, { model: 'deepseek-flash', provider: 'deepseek-official', count: 1 })
+  check('taskRow carries the model route of its session', { model: modelled.model, provider: modelled.provider, effort: modelled.reasoningEffort, count: modelled.modelCount }, { model: 'deepseek-flash', provider: 'deepseek-official', effort: 'high', count: 1 })
   const nextOnly = api.taskSessions({ status: 'active', sessions: [{ sessionId: 'sess-2', role: 'BACKEND' }] }, { 'sess-2': { running: false, projectionValues: { modelSelection: { lastUsed: null, next: { provider: 'openai', model: 'gpt-5' } } } } })
   check('a session without a step reports the route it will use', { model: nextOnly[0].model, provider: nextOnly[0].provider }, { model: 'gpt-5', provider: 'openai' })
   check('a session with no projection reports no model', api.taskSessions({ sessions: [{ sessionId: 'sess-3', role: 'X' }] }, {})[0].model, '')
@@ -174,7 +174,7 @@ async function violations() {
   if (!/'aria-label': 'Task view'/.test(source)) found.push('the Board/List toggle has no named group')
   if (!/'aria-label': 'Sort tasks'/.test(source)) found.push('the sort tags have no named group')
   if (!/'aria-pressed':\s*sort === tag\.id/.test(source)) found.push('the sort tags do not reflect the chosen sort through aria-pressed')
-  for (const label of ['Relevance', 'Updated', 'Status', 'Title']) {
+  for (const label of ['Priority', 'Updated', 'Status', 'Title']) {
     if (!source.includes(`label: '${label}'`)) found.push(`the ${label} sort tag is missing`)
   }
   if (!/className: 'ps-table ps-tasklist'/.test(source)) found.push('the list table (ps-table ps-tasklist) is missing')
@@ -275,11 +275,11 @@ async function violations() {
   // writer, the REQ mirror is not edited by hand). The design map is still not one of them: v2
   // P2 mounts the designmap PAGE EDITOR, which speaks to the host through its own bridge
   // (@cc/dsh-designmap client). A fourth call site means a new write path appeared.
-  // FOUR COMMAND CALL SITES since manual control (MC-1..MC-4): the case library's
-  // `/test-cases` update/remove joined the three. Each site is the owner's write through the
-  // service that owns the data; a fifth means a new write path appeared.
+  // FIVE COMMAND CALL SITES: the four owner writes plus /docs, which registers one document in
+  // docs/INDEX.md for the Documents screen. A sixth means a new write path appeared.
   const commandCalls = source.match(/commands\.execute\(/g) ?? []
-  if (commandCalls.length !== 4) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status, the state edit, the analysis requirement write and the case library write are allowed`)
+  if (commandCalls.length !== 5) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status, the state edit, the analysis requirement write, the case library write and the document registry write are allowed`)
+  if (!/\/docs /.test(source)) found.push('the document registry command is missing')
   if (!/\/test-cases /.test(source)) found.push('the case library command is missing')
   if (/\/designmap /.test(source)) found.push('the panel still sends designmap commands itself; the page editor owns that transport')
   if (!/\/taskboard /.test(source)) found.push('the taskboard owner-status command is missing')
@@ -307,7 +307,7 @@ async function violations() {
   // and the projection version were removed with the rest of the corner (2026-12-07).
   if (/owner edits through the services/.test(source)) found.push('the header plaque the owner asked to remove came back')
   if (!/className: 'ps-btn icon ps-back'/.test(source)) found.push('the header lost its way back to the chat')
-  if (!/'Refresh views'/.test(source)) found.push('the header lost its refresh control')
+  if (!/'Refresh'/.test(source)) found.push('the header lost its refresh control')
   if (!/Hide chores \(\$\{choreCount\}\)/.test(source)) found.push('the board subbar has no hide-chores toggle')
   if (!/'aria-pressed': hideChores === true/.test(source)) found.push('the hide-chores toggle does not reflect its state through aria-pressed')
   if (!/const visible = hideChores === true/.test(source)) found.push('the board/list does not filter chore tasks from the view')

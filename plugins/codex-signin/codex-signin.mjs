@@ -1,11 +1,8 @@
 /**
  * PURPOSE
- *   The ChatGPT Plus/Pro sign-in that the web Models page does not offer yet. The
- *   harness's pi-ai adapter registers an OAuth flow for llm-pi-ai/openai-codex, but
- *   no surface starts it; these three tools are that surface for the orchestrator.
+ *   The ChatGPT Plus/Pro sign-in that the web Models page does not offer yet. The *   harness's pi-ai adapter registers an OAuth flow for llm-pi-ai/openai-codex, but *   no surface starts it; these three tools are that surface for the orchestrator.
  *
- *   codex_signin_start begins the flow in the background and returns the verification
- *   URL and user code as soon as the provider issues them, because ctx.authorization.begin
+ *   codex_signin_start begins the flow in the background and returns the verification *   URL and user code as soon as the provider issues them, because ctx.authorization.begin
  *   only resolves after the human has finished. codex_signin_status reports the same
  *   attempt, and codex_signin_cancel withdraws it. The grant itself is written by the
  *   pi-ai flow through the credentials service; this plugin never sees a token.
@@ -35,6 +32,8 @@
  *     the flow settles as cancelled and a new start is accepted.
  *   - status falls back to the credential record, so a grant that survives a restart
  *     still reads authorized even though the in-memory attempt is gone.
+ * ACCEPTS: NONE
+ * PROOF: node --test plugins/codex-signin/test/codex-signin.test.mjs
  */
 
 import { randomUUID } from 'node:crypto'

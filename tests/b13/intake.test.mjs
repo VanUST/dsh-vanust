@@ -1,9 +1,11 @@
 /*
 PROOF: one owner message drafts a requirement with its verbatim quote; confirmation and auto-archive.
-Behavior: draftRequirement refuses an empty quote before writing, stores draft:true with source.quote;
-  confirmRequirement removes the flag and keeps the quote; archiveStale archives only old planned
+Behavior: draftRequirement refuses an empty quote before writing, stores draft:true with source.quote
+  and the capability and acceptance the intake carries, and writes the requirement's trace row;
+  an intake without capability (intake_capability_required) or acceptance (intake_acceptance_required)
+  is refused and writes nothing; confirmRequirement removes the flag and keeps the quote; archiveStale archives only old planned
   rows with a date and reason, leaving proven untouched.
-Fails when: a draft is written without a quote, confirmation loses the quote, or a proven row is archived.
+Fails when: a draft is written without a quote, without capability or acceptance, confirmation loses the quote, or a proven row is archived.
 Production path: plugins/analysis/store.mjs (draftRequirement, confirmRequirement, archiveStale).
 */
 import { test } from 'node:test'
@@ -15,7 +17,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createService, REQUIREMENT_ARCHIVE_DAYS } from '../../plugins/analysis/store.mjs'
 import { independentRun, independentService } from '../../plugins/analysis/test/proof-fixture.mjs'
-
+import { createTools } from '../../plugins/test-cases/test-cases.mjs'
+const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
 const service = () => createService()
 /** An owner message that named one section of a versioned document: the basis a confirm can check. */
 function ownerDocument(cwd) {
@@ -45,20 +48,39 @@ test('a draft needs the owner quote and stores it verbatim', () => {
   assert.equal(refused.ok, false)
   assert.equal(refused.code, 'intake_quote_required')
   const quote = 'Продолжай по плану — пункт B13: авто-черновик требования из одного сообщения владельца'
-  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём требования', quote, source: ownerDocument(cwd), human: HUMAN })
+  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём требования', quote, capability: 'владелец видит приём требования', acceptance: ['приём требования доступен владельцу'], source: ownerDocument(cwd), human: HUMAN })
   assert.equal(made.ok, true, JSON.stringify(made))
   const draft = made.record.requirements.find((row) => row.draft === true)
   assert.equal(draft.source.quote, quote)
   assert.equal(draft.source.kind, 'document', 'the basis is stored beside the quote, not inferred from it')
   assert.equal(draft.source.document.section, '## Scope')
   assert.equal(draft.status, 'unverified')
+  assert.equal(draft.capability, 'владелец видит приём требования')
+  assert.deepEqual(draft.acceptance, ['приём требования доступен владельцу'])
+  assert.equal(made.record.trace.some((row) => row.requirementId === draft.id), true, 'the trace row is created with the draft')
+})
+
+test('an intake without capability or acceptance is refused and writes nothing', () => {
+  const cwd = workspace()
+  const s = service()
+  s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13' }, human: HUMAN })
+  const quote = 'цитата владельца'
+  const recordPath = join(cwd, 'docs', 'analysis', 'b13.json')
+  const before = readFileSync(recordPath, 'utf8')
+  const noCapability = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote, acceptance: ['приём доступен'], human: HUMAN })
+  assert.equal(noCapability.ok, false)
+  assert.equal(noCapability.code, 'intake_capability_required')
+  const noAcceptance = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote, capability: 'владелец видит приём', acceptance: [], human: HUMAN })
+  assert.equal(noAcceptance.ok, false)
+  assert.equal(noAcceptance.code, 'intake_acceptance_required')
+  assert.equal(readFileSync(recordPath, 'utf8'), before, 'a refused intake writes nothing')
 })
 
 test('one confirmation removes the draft flag and keeps the quote', () => {
   const cwd = workspace()
   const s = service()
   s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13' }, human: HUMAN })
-  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', source: ownerDocument(cwd), human: HUMAN })
+  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', capability: 'владелец видит приём', acceptance: ['приём доступен'], source: ownerDocument(cwd), human: HUMAN })
   const id = made.record.requirements[0].id
   const confirmed = s.confirmRequirement(cwd, { initiative: 'b13', id, human: HUMAN })
   assert.equal(confirmed.ok, true, JSON.stringify(confirmed))
@@ -71,7 +93,7 @@ test('a proposal without an approval stays a draft; a legacy quote keeps its unk
   const cwd = workspace()
   const s = service()
   s.upsert(cwd, { initiative: 'b13', patch: { title: 'B13' }, human: HUMAN })
-  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', human: HUMAN })
+  const made = s.draftRequirement(cwd, { initiative: 'b13', text: 'Сделать приём', quote: 'цитата владельца', capability: 'владелец видит приём', acceptance: ['приём доступен'], human: HUMAN })
   const id = made.record.requirements[0].id
   assert.equal(made.record.requirements[0].source.kind, 'proposal', 'no basis is a proposal, not an approval')
   const refused = s.confirmRequirement(cwd, { initiative: 'b13', id, human: HUMAN })
@@ -84,8 +106,7 @@ test('a proposal without an approval stays a draft; a legacy quote keeps its unk
   legacy.requirements[0].source = { by: 'owner', quote: 'старая цитата' }
   assert.deepEqual(legacy.requirements[0].source, { by: 'owner', quote: 'старая цитата' })
 })
-
-test('auto-archive takes only old planned rows, with a date and reason', () => {
+test('auto-archive takes only old planned rows, with a date and reason', async () => {
   const cwd = workspace()
   const s = independentService()
   const old = new Date(Date.now() - (REQUIREMENT_ARCHIVE_DAYS + 1) * 86400000).toISOString()
@@ -97,7 +118,9 @@ test('auto-archive takes only old planned rows, with a date and reason', () => {
   ], trace: [{ requirementId: 'REQ-902', status: 'planned', tasks: [{ taskId: 'TASK-902', evidence: [] }] }] }, human: HUMAN })
   assert.equal(seeded.ok, true, seeded.message)
   // A proven row cannot be typed: it is proved by one independent measured run, in one revision.
-  const proved = s.upsert(cwd, { initiative: 'b13', expectedRev: seeded.rev, proofRuns: [{ ...independentRun(cwd, { taskId: 'TASK-902' }), requirementId: 'REQ-902' }], patch: { requirements: seeded.record.requirements.map((row) => row.id === 'REQ-902' ? { ...row, status: 'proven' } : row) } })
+  const run = independentRun(cwd, { taskId: 'TASK-902', caseId: 'case-1' })
+  await verifyVerdict(cwd, 'case-1', 1, [{ analysisRecord: 'b13', requirementId: 'REQ-902', taskId: 'TASK-902', runId: 'RUN-1' }], 'node --test tests/fixture.test.mjs')
+  const proved = s.upsert(cwd, { initiative: 'b13', expectedRev: seeded.rev, proofRuns: [{ ...run, requirementId: 'REQ-902' }], patch: { requirements: seeded.record.requirements.map((row) => row.id === 'REQ-902' ? { ...row, status: 'proven' } : row) } })
   assert.equal(proved.ok, true, proved.message)
   const result = s.archiveStale(cwd, new Date())
   assert.equal(result.ok, true)
@@ -109,7 +132,6 @@ test('auto-archive takes only old planned rows, with a date and reason', () => {
   assert.equal(byId.get('REQ-901').archivedAt, undefined)
   assert.equal(byId.get('REQ-902').archivedAt, undefined)
 })
-
 test('the plan shows drafts and the archive separately; active count excludes both', async () => {
   const { renderPlan } = await import('../../plugins/project-state/lib/views.mjs')
   const record = {
@@ -126,7 +148,6 @@ test('the plan shows drafts and the archive separately; active count excludes bo
   assert.match(text, /Автоархив требований \(1\)/)
   assert.match(text, /0 из 1/)
 })
-
 test('the root preset mounts analysis_intake; removing the allow row fails this test', () => {
   const kit = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
   const profile = process.env.B13_PROFILE || join(kit, 'profile', 'cordis.patch.yml')
@@ -142,4 +163,8 @@ test('the root preset mounts analysis_intake; removing the allow row fails this 
     allow.push(match[1])
   }
   assert.ok(allow.includes('analysis_intake'), 'analysis_intake is missing from the root allow-list')
+})
+
+test('negative control: CASE_NEGATIVE_CONTROL breaks the driver on its own check', () => {
+  if (process.env.CASE_NEGATIVE_CONTROL) assert.fail('negative control: the driver was asked to fail')
 })

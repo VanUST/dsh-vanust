@@ -21,7 +21,7 @@ On `agent/created`, the plugin registers:
 - a child-only section (`deployment:specialist-policy`) that tells a delegated
   child to do exactly its brief and return evidence;
 - a root-only `delegate_task` tool that requires an explicit persistent `role`
-  (`UX/UI`, `BACKEND`, `RESEARCH`, `CONTEXT`, `REVIEWER`, `CRITIC`, `DOCS`), creates a taskboard task, renders
+  (`UX/UI`, `BACKEND`, `RESEARCH`, `CONTEXT`, `REVIEWER`, `DOCS`), creates a taskboard task, renders
   the brief, and starts the child **with the role's preset** (`agentPreset` in the start
   request). The taskboard records the role and the preset; the child id is linked to the
   task. One specialist can carry many tasks.
@@ -68,10 +68,9 @@ rule, not one child per task.
 `preset_conflict` - the name is already recorded with another preset (pass `forceRole: true`
 only to deliberately re-compose it); a **legacy** row with no preset - the name is history, not
 a reuse target, and the refusal names the ten; and an unmapped new role - an explicit valid
-`preset` is required. `AUDIT` maps to nothing on purpose: it was the one label that meant both
-`reviewer` and `critic`, so the answer tells the caller to choose REVIEWER (judge a change) or
-TESTER (measure and attack a running behaviour) instead of guessing; the CRITIC seat is merged
-into TESTER.
+`preset` is required. `AUDIT` maps to nothing on purpose: it was the one label that meant two jobs,
+so the answer tells the caller to choose REVIEWER (judge a change) or TESTER (measure and attack
+a running behaviour) instead of guessing.
 
 **The runtime lane holds one live task.** `DEVOPS` (preset `devops`) owns the running
 deployment, so a delegation that resolves to it is refused with `devops_lane_busy` while this

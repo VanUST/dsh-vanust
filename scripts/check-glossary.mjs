@@ -6,25 +6,30 @@
  *   of that dictionary: by default it proves the dictionary is whole, and with
  *   `--emit-language-rules` it prints the rules as JSON for the record lint. There is no second
  *   editable list to drift from the dictionary.
- *
- * WHAT IT CHECKS (no flag)
+ *   WHAT IT CHECKS (no flag)
  *   1. both registers exist and every row of each is complete;
  *   2. no term is defined twice with the same definition, and no definition is empty;
  *   3. every table row of the file sits inside one of the two registers;
  *   4. each report-template term is defined here and still used in the root policy.
- *
- * WHAT IT PRINTS (--emit-language-rules)
+ *   WHAT IT PRINTS (--emit-language-rules)
  *   One JSON document built from the same rows and the same forbidden-substitute list:
- *     forbiddenSubstitutes             a substituted word -> what to say instead;
- *     internalNames                    an internal name, the fact it explains, when to use it;
- *     identifiersRequiringGlossaryRow  every identifier the dictionary explains.
+ *   forbiddenSubstitutes             a substituted word -> what to say instead;
+ *   internalNames                    an internal name, the fact it explains, when to use it;
+ *   identifiersRequiringGlossaryRow  every identifier the dictionary explains.
  *   The record lint refuses a substituted word, and an internal name used without its fact.
+ * INPUTS
+ *   docs/TERMINOLOGY.md and the glossary registers; --emit-language-rules prints the rules JSON.
+ * OUTPUTS
+ *   Dictionary completeness problems or emitted language rules; exit 1 on a finding.
+ * KEYWORDS
+ *   glossary, terminology, language rules, dictionary, verify gate
  *
  * USAGE
  *   node scripts/check-glossary.mjs [--json]
  *   node scripts/check-glossary.mjs --emit-language-rules
  */
 import { readFile } from 'node:fs/promises'
+import { ROOT_POLICY } from '../plugins/orchestrator/lib/orch-policy.mjs'
 import { join } from 'node:path'
 
 const KIT = process.cwd()
@@ -176,11 +181,9 @@ function glossaryIdentifiers(text, internal) {
   for (const row of internal) found.add(row[0].replace(/`/g, ''))
   return [...found].sort()
 }
-
 async function main() {
   const glossary = await readFile(join(KIT, 'docs', 'TERMINOLOGY.md'), 'utf8')
   const { owner, internal, forbidden, problems } = readGlossary(glossary)
-
   if (process.argv.includes('--emit-language-rules')) {
     if (problems.length > 0) {
       console.error(`glossary check: cannot emit rules, the dictionary is broken: ${problems.join('; ')}`)
@@ -210,8 +213,7 @@ async function main() {
     console.log(JSON.stringify(rules, null, 2))
     process.exit(0)
   }
-
-  const policy = await readFile(join(KIT, 'plugins', 'orchestrator', 'orchestrator.mjs'), 'utf8')
+  const policy = ROOT_POLICY
   const missingInGlossary = []
   const missingInTemplate = []
   for (const term of TEMPLATE_TERMS) {
@@ -237,7 +239,6 @@ async function main() {
   }
   process.exit(ok ? 0 : 1)
 }
-
 main().catch((error) => {
   console.error(`glossary check: ${error instanceof Error ? error.message : String(error)}`)
   process.exit(1)

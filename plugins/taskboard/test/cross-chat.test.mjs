@@ -101,7 +101,7 @@ test('the root closes and edits a foreign task with the explicit workspace scope
   const foreign = create(service, dir, 'Foreign task')
   const edited = await tool(tools, 'task_update', { id: foreign.id, expectedRevision: service.get(dir, foreign.id).revision, title: 'Edited by the root', human: HUMAN, scope: 'workspace' }, root)
   assert.equal(edited.ok, true, JSON.stringify(edited))
-  assert.equal(edited.task?.title, 'Edited by the root')
+  assert.equal(service.get(dir, foreign.id).title, 'Edited by the root')
   review(service, dir, foreign.id)
   const closed = await tool(tools, 'task_close', { id: foreign.id, scope: 'workspace', resultRuns: RUN }, root)
   assert.equal(closed.ok, true, JSON.stringify(closed))

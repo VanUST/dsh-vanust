@@ -2,10 +2,10 @@
 id: TASK-115
 kind: task
 title: "One plan: consolidate the four documents"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-14T07:54:09.056Z
-updatedAt: 2026-12-14T08:03:55.588Z
+updatedAt: 2026-12-14T09:44:03.906Z
 boardId: task-mxmz82qc-nakm8u
 chore: true
 choreReason: "Four separate plan documents with overlapping revisions are the only record of what the project owes; the owner asked for one plan that states honestly what is done, and the others deleted."

@@ -3,11 +3,17 @@
  * PURPOSE
  *   Make the outline saving MEASURABLE and repeatable on the kit's own sources. For every
  *   file it reports three numbers the prompt claims:
- *     1. `outline` alone (symbols with line ranges, no bodies);
- *     2. `outline + the MEDIAN symbol body` (the cheap follow-up a model actually needs);
- *     3. `outline + the LARGEST symbol body` (the worst-case follow-up).
+ *   1. `outline` alone (symbols with line ranges, no bodies);
+ *   2. `outline + the MEDIAN symbol body` (the cheap follow-up a model actually needs);
+ *   3. `outline + the LARGEST symbol body` (the worst-case follow-up).
  *   A generated bundle — one symbol spanning the file — is marked `no-gain`, because there the
  *   outline is the file.
+ * INPUTS
+ *   Kit source files and the outline implementation; optional file list arguments.
+ * OUTPUTS
+ *   Per-file outline, outline plus median body and full-read byte counts for comparison.
+ * KEYWORDS
+ *   outline, benchmark, tokens, source, savings
  *
  * WHAT IT DOES NOT DO
  *   It does not register the tool, change the prompt or write state. It runs the pinned
@@ -45,13 +51,11 @@ const files = explicit.length > 0 ? explicit : DEFAULT_FILES
 
 const bytes = (text) => Buffer.byteLength(text ?? '', 'utf8')
 const median = (list) => { const sorted = [...list].sort((a, b) => a - b); return sorted[Math.floor(sorted.length / 2)] ?? 0 }
-
 function outlineOf(file) {
   const result = spawnSync(bin, ['outline', join(KIT, file), '--depth', '1'], { encoding: 'utf8', timeout: 30_000 })
   if (result.status !== 0 || typeof result.stdout !== 'string' || result.stdout.trim() === '') return null
   try { return JSON.parse(result.stdout) } catch { return null }
 }
-
 const linesOf = (text) => text.split('\n')
 const rows = []
 for (const file of files) {
@@ -92,7 +96,6 @@ for (const file of files) {
     note: generated ? 'generated bundle: one symbol spans the file, no outline gain' : '',
   })
 }
-
 function runNegativeControl(file, wanted) {
   const text = readFileSync(join(KIT, file), 'utf8')
   const lines = text.split('\n')
@@ -115,12 +118,10 @@ function runNegativeControl(file, wanted) {
     tokensApprox: { withOutline: Math.ceil(withOutline / 4), withoutOutline: Math.ceil(full / 4) },
   }, null, 2))
 }
-
 const findIndex = argv.indexOf('--find')
 const findFile = findIndex >= 0 ? argv[findIndex + 1] : undefined
 const findSymbol = findIndex >= 0 ? argv[findIndex + 2] : undefined
 if (findFile !== undefined && findSymbol !== undefined) { runNegativeControl(findFile, findSymbol); process.exit(0) }
-
 const fmt = (value) => (value === null ? '—' : String(value))
 const totals = rows.filter((row) => row.outline !== null && !row.noGain).reduce((sum, row) => ({
   full: sum.full + row.full,
@@ -128,7 +129,6 @@ const totals = rows.filter((row) => row.outline !== null && !row.noGain).reduce(
   medianPair: sum.medianPair + row.medianPair,
   largestPair: sum.largestPair + row.largestPair,
 }), { full: 0, outline: 0, medianPair: 0, largestPair: 0 })
-
 if (argv.includes('--json')) {
   console.log(JSON.stringify({ bin, rows, totals: { ...totals, savingOutline: totals.full === 0 ? 0 : 1 - totals.outline / totals.full, savingMedian: 1 - totals.medianPair / totals.full, savingLargest: 1 - totals.largestPair / totals.full } }, null, 2))
 } else {

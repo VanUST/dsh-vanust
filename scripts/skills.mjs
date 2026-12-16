@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 /**
- * ROLE SKILL RECIPES. A role gets the skills its work needs, on demand; issuing one records which
- * role received it and when, and the record is mirrored into state/views/skills.json.
+ * PURPOSE
+ *   Role skill recipes: a role gets the skills its work needs on demand; issuance is recorded and mirrored to state/views/skills.json.
+ * INPUTS
+ *   --role <role>, --list or --issue <skill>, optional --json.
+ * OUTPUTS
+ *   Skill list or issuance result on stdout; the issued record mirrored into state/views/skills.json.
+ * KEYWORDS
+ *   skills, roles, recipes, issuance, state views
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -35,7 +41,6 @@ const HELP = [
   '--home <dir>    harness home (default: $DSH_HOME or ~/.dsh)',
   '--cwd <dir>     workspace holding .dsh/ and state/views (default: current directory)',
 ].join('\n')
-
 const argv = process.argv.slice(2)
 if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) {
   console.log(HELP)
@@ -55,7 +60,6 @@ if (roleArg !== '' && ROLES[roleArg] === undefined) {
   console.error('skills: unknown role "' + roleArg + '"; known: ' + Object.keys(ROLES).join(', '))
   process.exit(2)
 }
-
 function installedSkills() {
   const dir = join(home, 'skills')
   const out = new Map()
@@ -70,7 +74,6 @@ function installedSkills() {
   }
   return out
 }
-
 const registryPath = join(cwd, '.dsh', 'skills-issued.json')
 const projectionPath = join(cwd, 'state', 'views', 'skills.json')
 function readRegistry() {
@@ -97,11 +100,9 @@ function writeRegistry(registry) {
   writeFileSync(tempView, JSON.stringify(projection, null, 2) + '\n')
   renameSync(tempView, projectionPath)
 }
-
 const installed = installedSkills()
 const registry = readRegistry()
 const grantsFor = (role) => registry.grants.filter((grant) => grant.role === role)
-
 if (issue !== '') {
   if (roleArg === '') { console.error('skills: --issue needs --role'); process.exit(2) }
   if (!ROLES[roleArg].includes(issue)) {
@@ -116,7 +117,6 @@ if (issue !== '') {
   console.log(json ? JSON.stringify(result) : 'issued ' + issue + ' to ' + roleArg + (installed.has(issue) ? '' : ' (recipe-only, not installed in ' + join(home, 'skills') + ')') + ' -> state/views/skills.json')
   process.exit(0)
 }
-
 const roles = roleArg === '' ? Object.keys(ROLES) : [roleArg]
 const report = roles.map((role) => ({
   role,

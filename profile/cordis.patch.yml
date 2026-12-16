@@ -108,22 +108,6 @@
             budgetTokens: 200000
             marginTokens: 50000
 
-# ── diagrams: schemes the agent draws, shown by the file preview ────────────
-# Contributes one tool, `diagram`, which turns a JSON diagram spec into a standalone
-# HTML file whose SVG is inline. Four kinds over one contract — flow (flowcharts and
-# algorithm illustrations), arch (layered system design), sequence and state — because a
-# scheme is a description of relationships, not of coordinates: the agent supplies nodes
-# and edges and the plugin computes every position.
-#
-# No client half on purpose: the Sidebar document preview
-# already renders `.html` in a script-enabled sandboxed frame, so the document is its own
-# viewer and the file the user prints is the file the agent wrote. The layout engine is
-# dependency-free on purpose — a vendored renderer would put megabytes into every diagram
-# and a supply chain into the plugin.
-- insert:
-    - id: diagrams
-      name: '@cc/dsh-diagrams'
-
 # ── presentation: a deck and a board the preview can show ───────────────────
 # Contributes two tools, `presentation` (a slide deck) and `dashboard` (a KPI
 # board). Both turn a JSON spec into ONE standalone HTML file whose CSS, player
@@ -257,11 +241,10 @@
 # ── skills: the deployment's reusable instructions ─────────────────────────
 # Nineteen model-invocable runtime skills in one tarball (the twentieth, `grill-me`, is
 # user-invocable and the model reaches its procedure through `grilling`): Ponytail's lazy-senior discipline,
-# grill-me/grilling, Karpathy clear-writing/explain-webpage/explain-diagram
-# (adapted to the local `diagram` tool), the UI builder loop, the proof-not-tests
-# ruling, the literature-review procedure, and five added on 2026-10-26:
+# grill-me/grilling, Karpathy clear-writing/explain-webpage, the UI builder loop,
+# the proof-not-tests ruling, the literature-review procedure, and five added on 2026-10-26:
 # tests-that-could-fail (a check must be able to fail), visual-explanations (one
-# system across deck/diagram/page/animation), ui-testing (role-first, state
+# system across deck/page/animation), ui-testing (role-first, state
 # matrix, negative run), ui-design-system (tokens, states, layout patterns), and
 # research-first (read the current source before writing), and six added on
 # 2026-11-09 for UX/UI testing: canvas-test-bridge (a gated window.__APP_TEST__),
@@ -285,52 +268,19 @@
     - id: papers
       name: '@cc/dsh-papers'
 
-# ── flash-guard: delegated work stays on flash ─────────────────────────────
-# The default model is already deepseek-flash, but a workflow script can name
-# another route. This listener runs after `agent/request` resolves the frozen
-# LlmCallConfig and REFUSES a child's route unless it is listed below;
-# `enforceRoot: false` keeps the human's own model choice intact. External
-# providers do not route through this seam. The old `maxReasoningEffort` cap is
-# gone: the effort is part of the same frozen selection and lowering it here threw
-# the turn (`dsh-agent-loop` compares provider, model AND effort).
-#
-# Two rules, because they answer different questions. `allowedRoutes` says what a
-# CHILD may run on, so a child may be routed to either Kimi tier deliberately
-# rather than always collapsing to flash; `deniedModels` says what NOBODY may run
-# on, root included, and a match is refused rather than rewritten. Highspeed
-# variants are the deny case: they cost twice to three times the tokens for speed
-# this work does not need, and a silent substitution would spend the budget the
-# rule exists to protect. The Kimi model list in the `llm-pi-ai` row below already
-# omits them, so the deny pattern is the second line of defence, not the only one.
+# ── flash-guard: disabled, the orchestrator's route owner decides ──────────
+# The owner (2026-12-14) lets the orchestrator name any provider/model for any
+# preset, with the configured route as the default. That decision now lives in
+# one place, `childRouteFor()` in `plugins/orchestrator/lib/orch-route.mjs`:
+# a complete provider/model pair is accepted, a half route is refused.
+# The guard's `allowedRoutes`/`deniedModels` list was a second copy of the same
+# rule and refused routes the owner names (astra, sokimi, a preset's own model),
+# so the row is disabled instead of keeping two lists that disagree. Its empty
+# config would still default to flash-only, so the row itself must not mount.
 - insert:
     - id: flash-guard
       name: '@cc/dsh-flash-guard'
-      config:
-        provider: deepseek-official
-        model: deepseek-flash
-        # Refuse, never rewrite: dsh freezes a child's route before `agent/request`, so a
-        # plugin that returns a different provider/model/effort now throws inside the turn
-        # (`dsh-agent-loop`: 'use agent.model.select() before step preparation'). The guard
-        # keeps the policy and loses only the substitution.
-        onViolation: refuse
-        enforceRoot: false
-        allowedRoutes:
-          - provider: deepseek-official
-            model: deepseek-flash
-          - provider: kimi-coding
-            model: k3.1-pro
-          - provider: kimi-coding
-            model: kimi-for-coding
-          # The ARCHITECT role's route (`@cc/dsh-role-model` selects it for that preset, and the
-          # orchestrator may name it for a child since 2026-12-01, when it joined
-          # `subagent-model-selection-settings.allowedModels`). It must be listed here or the
-          # guard refuses every delegated architect child: the child's route is decided before
-          # `agent/request` runs. Without a grant the provider answers PI_AI_ERROR and
-          # role-model takes the role's fallback.
-          - provider: openai-codex
-            model: gpt-6.2-sol
-        deniedModels:
-          - '*highspeed*'
+      disabled: true
 
 # ── proof-guard: the no-autotest ruling at the write seam ───────────────────
 # A `tools/pre-execute` waterfall on write/edit: a test path needs a PROOF
@@ -553,6 +503,7 @@
               - codex_signin_cancel
               - codex_signin_start
               - codex_signin_status
+              - delegate_review
               - delegate_task
               - delegation_brief
               - edit
@@ -576,6 +527,7 @@
               - task_list
               - task_note
               - task_stop
+              - task_wait
               - task_break
               - task_update
               - todo_write
@@ -817,14 +769,13 @@
               - mcp__godot__*
 
           # The visual seat: a shell to verify, the file tools to author, the browser
-          # to look at the result, web for references, and the two kit renderers plus
-          # the diagram tool it composes slides from. No designmap (it is not designing
-          # the system), no Godot bridge, no board writes beyond its own task note.
+          # to look at the result, web for references, and the two kit renderers.
+          # No designmap (it is not designing the system), no Godot bridge, no board writes
+          # beyond its own task note.
           presenter:
             allow:
               - bash
               - dashboard
-              - diagram
               - edit
               - glob
               - grep
@@ -882,11 +833,13 @@
       name: '@cc/dsh-project-state-panel'
 
 # ── state-feed: L1 once, L2 by hash ─────────────────────────────────────────
-# Writes the project state into the CONVERSATION through agent.inject(): one L1 user message
-# on a root session (digest + plan + last snapshot), then one aggregated L2 delta at a turn
-# boundary only when the sha256 of digest+board+snapshot changed. A delegated worker and a
-# workspace without state/ get nothing. The harness journals every injected message as
-# user/message, so "model-visible means logged" needs no second mechanism.
+# Writes the project state into the CONVERSATION through agent.inject(): one compact L1 user
+# message on a root session (digest + open tasks + last snapshot + pointers), then one aggregated
+# L2 delta at a turn boundary only when the sha256 of digest+board+snapshot+plan+architecture
+# changed. The architecture page and plan view are pointed at, never copied, so the message stays
+# small in the session log. A delegated worker and a workspace without state/ get nothing. The
+# harness journals every injected message as user/message, so "model-visible means logged" needs
+# no second mechanism.
 - insert:
     - id: state-feed
       name: '@cc/dsh-state-feed'
@@ -1057,7 +1010,7 @@
 # The welcome notice is pinned to the version the operator has already seen; it is
 # a suppression marker, not a feature flag. The default model is the deployment's
 # model policy (flash, High reasoning effort on the root agent and on every role) —
-# the same choice flash-guard and model-gate assume, now stated once, portably.
+# the same choice model-gate assumes, now stated once, portably.
 # Owner, 2026-11-27: the default reasoning budget is High, not max, for the root and
 # for every working preset; the architect keeps its own route at High (role-model).
 - id: ui-settings-general
@@ -1116,8 +1069,7 @@
 # tier — planning, design, review, orchestration. `kimi-for-coding` (K2.8 Preview)
 # is the workhorse that stands in for DeepSeek during its peak hours. Neither
 # highspeed variant is listed: they cost two to three times the tokens for latency
-# this work does not need, and flash-guard refuses them outright if anything names
-# one anyway.
+# this work does not need.
 #
 # Why an explicit `models` list at all: the pi-ai catalog installed with this dsh
 # build predates the K3.1 family (it ships k3, k3-256k, kimi-for-coding and
@@ -1131,42 +1083,10 @@
   name: '@deepseek-ai/dsh-llm-pi-ai'
   config:
     providers:
-      kimi-coding:
-        apiKeyEnv: KIMI_CODING_API_KEY
-        models:
-          - id: k3.1-pro
-            name: Kimi K3.1 Pro
-            contextWindow: 1048576
-            maxTokens: 131072
-            input: [text, image]
-            reasoningEfforts:
-              low: low
-              high: high
-              max: max
-            compat:
-              supportsStrictMode: false
-              supportsStore: false
-              supportsDeveloperRole: false
-              supportsReasoningEffort: true
-              maxTokensField: max_tokens
-              thinkingFormat: openai
-              requiresReasoningContentOnAssistantMessages: true
-          - id: kimi-for-coding
-            name: Kimi K2.8 Preview
-            contextWindow: 1048576
-            maxTokens: 32768
-            input: [text, image]
-            reasoningEfforts:
-              low: low
-              high: high
-              max: max
-        # the same bounded retry as the DeepSeek route above, because a
-        # malformed answer is a property of the model's output, not of the route
-        retryPolicy:
-          mode: normal
-          maxRetries: 5
-          retryableCodes: [EMPTY_RESPONSE, RATE_LIMIT, SERVER, TIMEOUT, TRANSPORT, MALFORMED_RESPONSE]
-
+      # kimi-coding removed 2026-12-14: the Kimi Code subscription is gone on this
+      # machine (the owner has no k3.1-pro) and the dead route made a session hang
+      # on fetch ETIMEDOUT. The providers are deepseek-official and openai-codex,
+      # the routes the owner actually has.
 
       # The harness's own pi-ai catalog already ships this provider: baseUrl
       # https://chatgpt.com/backend-api, protocol openai-codex-responses, and an OAuth
@@ -1185,6 +1105,17 @@
       # their capacities and compat flags; the two new ids carry their own.
       openai-codex:
         models:
+          - id: gpt-6.3-astra
+            name: GPT-6.3 Astra
+            contextWindow: 272000
+            maxTokens: 128000
+            input: [text, image]
+            reasoningEfforts:
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
           - id: gpt-6.2-astra
             name: GPT-6.2 Astra
             contextWindow: 272000
@@ -1216,14 +1147,12 @@
           - id: gpt-5.6-terra
           - id: gpt-5.6-luna
 
-# ── subagent model selection: which routes an agent may hand to a child ─────
-# The harness's own gate for a model-facing child route: the `subagent` tool
-# accepts `provider`/`model` only for a route listed here, `delegate_task` reads
-# the same list through `childRouteFor()`, and the Plugins > Subagent page edits
-# this namespace. Enabling it is what makes the Kimi tiers reachable for delegated
-# work at all; without it a child request collapses to the configured flash route.
-# Same three routes as flash-guard's `allowedRoutes`, on purpose: a route this
-# list offers and the guard rewrites is a setting that lies to the operator.
+# ── subagent model selection: which routes the subagent tool offers ─────────
+# The harness's own gate for the model-facing `subagent` tool: it accepts
+# `provider`/`model` only for a route listed here, and the Plugins > Subagent
+# page edits this namespace. `delegate_task` decides its route in the
+# orchestrator's owner (`childRouteFor`), which accepts any complete
+# provider/model pair; this list does not gate it.
 - id: subagent-model-selection-settings
   name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
   config:
@@ -1231,22 +1160,21 @@
     allowedModels:
       - provider: deepseek-official
         model: deepseek-flash
-      - provider: kimi-coding
-        model: k3.1-pro
-      - provider: kimi-coding
-        model: kimi-for-coding
       # The ARCHITECT route, now CHOOSABLE by the orchestrator (owner, 2026-12-01: gpt or
       # deepseek). Without a grant the provider answers PI_AI_ERROR and role-model takes the
       # role's fallback in one logged retry, so the choice never kills the child.
+      - provider: openai-codex
+        model: gpt-6.3-astra
       - provider: openai-codex
         model: gpt-6.2-sol
 
 # ── role-model: a role's own route, and a fallback when its quota is gone ───
 # A preset has no model field (`PresetDefinition` is identity + plugins), so a role that must run
 # on an expensive model was re-routed by hand in every session. This row is that rule, and the
-# first entry is the ARCHITECT role: `openai-codex/gpt-6.2-sol` for a fresh session whose human
-# has not picked a model (the owner moved it off `gpt-6.2-astra` on 2026-11-20), at High effort,
-# and `deepseek-official/deepseek-flash` at High effort — the deployment default from
+# first entry is the ARCHITECT role: `openai-codex/gpt-6.3-astra` for a fresh session whose human
+# has not picked a model (the owner's choice on 2026-12-14; the orchestrator stays on
+# `deepseek-official/deepseek-flash` from `agent-default-model`), at High effort, and
+# `deepseek-official/deepseek-flash` at High effort — the deployment default from
 # `agent-default-model` above — when the provider answers QUOTA. The switch happens at
 # `agent/request-error` and the step is RETRIED, so an exhausted subscription costs one retried
 # step instead of a dead turn.
@@ -1254,12 +1182,11 @@
 # THE WORKING PRESETS ARE PINNED TOO (owner, 2026-11-27). Every specialist preset names its route
 # explicitly at High effort, so a chat started ON that preset and a delegated child of it get the
 # same default instead of inheriting whatever the deployment row says (the installed row is
-# machine-owned and kit-update keeps it verbatim: this machine carries `openai-codex/gpt-6.2-sol`
-# at xhigh, which is right for the architect, not for a working role). A rule names the pair
-# because role-model needs provider+model; it does not change what a human picked in the composer
-# (`model/selection` recorded since load wins). `gpt-6.2-sol` is in
-# `subagent-model-selection-settings` since 2026-12-01, so a delegation may name it; without a
-# grant the provider fails and the fallback above takes over.
+# machine-owned and kit-update keeps it verbatim). A rule names the pair because role-model needs
+# provider+model; it does not change what a human picked in the composer (`model/selection`
+# recorded since load wins). `gpt-6.3-astra` and `gpt-6.2-sol` are in
+# `subagent-model-selection-settings`, so a delegation may name either; without a grant the
+# provider fails and the fallback above takes over.
 - insert:
     - id: role-model
       name: '@cc/dsh-role-model'
@@ -1267,8 +1194,8 @@
         roles:
           architect:
             provider: openai-codex
-            model: gpt-6.2-sol
-            reasoningEffort: high
+            model: gpt-6.3-astra
+            reasoningEffort: xhigh
             fallback:
               provider: deepseek-official
               model: deepseek-flash
@@ -1344,8 +1271,8 @@
 # The documentation rule is repeated in every specialist persona on purpose. A preset is also
 # opened as a ROOT chat, and the orchestrator's root policy reaches only the orchestrator
 # preset; a delegated child reads its persona plus the specialist policy, which has no
-# documentation rule. The full rule stays in `plugins/orchestrator/orchestrator.mjs`
-# (ROOT_POLICY) and the orchestrator persona does not repeat it.
+# documentation rule. The rule lives in `plugins/orchestrator/lib/orch-policy.mjs`
+# (ROOT_POLICY; full rule in `docs/GUIDE.md`) and the orchestrator persona does not repeat it.
 - id: agent-preset-registry
   name: '@deepseek-ai/dsh-agent-preset-registry'
   config:
@@ -1376,6 +1303,8 @@
                 A requirement states product behaviour. A technology choice is architecture: when a proposed requirement names an implementation, send it to the architect instead of recording it. When a specialist reports that the plan or the architecture is wrong, stop that row and delegate ONE architect with the evidence and the alternatives; do not patch locally and do not decide it yourself.
 
                 In a report, name the session's age and the task's run separately — "the session has lived 22 minutes, on this task 12" — never one clock as if it were the other. The row shows the run on the task by design; the subagent session can be older, because it is reused.
+
+                Also question the request: before building, push back on any part the need doesn't justify.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1435,6 +1364,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1521,7 +1461,9 @@
                 under what condition, and what the smallest effective fix is. If the evidence
                 does not show a blocker, say so. Do not equate absence of evidence with safety.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                Also question the request: before building, push back on any part the need doesn't justify.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1550,25 +1492,43 @@
               compaction: true
               toolResultPruner: true
             config:
-              # Half of the 272K window (136K) instead of the deployment's 0.8: the route is the
-              # expensive one, so the session must stay small, and the summary is written by flash
-              # rather than by the expensive model. `summarizationProvider`/`summarizationModel`
-              # are set as a pair; without them the LAST ROUTED TARGET would write the summary,
-              # which is astra here.
+              # The limit is set per provider and model, never per preset: same default and the
+              # same modelPolicies as every other preset. All Codex models compact at 0.8 (272K
+              # window -> 78 464 with the 128K answer reserve and 64K headroom). The summary is
+              # written by flash rather than by the expensive model: `summarizationProvider` /
+              # `summarizationModel` are set as a pair; without them the LAST ROUTED TARGET
+              # would write the summary, which is astra here.
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
                 config:
-                  thresholdRatio: 0.5
+                  thresholdRatio: 0.8
                   retainRatio: 0.08
-                  # The Codex route reserves 32K for the answer, not the 64K default. Measured
-                  # over 41 sessions (19 compactions on this route, threshold 78 464; the three
-                  # steps after a compaction spend up to 26.6% fresh tokens). Expected effect:
-                  # about 13 compactions and a threshold of about 111 232 (272K window - 128K
-                  # answer reserve - 32K headroom). The flash route keeps its window-share
-                  # threshold; this headroom does not bind there.
-                  headroomTokens: 32768
                   summarizationProvider: deepseek-official
                   summarizationModel: deepseek-flash
+                  modelPolicies:
+                    - provider: deepseek-official
+                      model: deepseek-flash
+                      thresholdRatio: 0.5
+                    - provider: kimi-coding
+                      model: k3.1-pro
+                      thresholdRatio: 0.5
+                    - provider: kimi-coding
+                      model: kimi-for-coding
+                      thresholdRatio: 0.5
+                    - provider: kimi-coding
+                      model: k3
+                      thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1600,7 +1560,15 @@
                 for the keyboard and axe pass. Record what you measured with case_record; verification
                 belongs to TESTER.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
+                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
+                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
+                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
+                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
+                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
+                End with one or two lines: what you skipped or didn't check, and any risk.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1658,6 +1626,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1693,14 +1672,14 @@
       config:
         id: presenter
         name: Presentation maker
-        description: Makes an idea land for a stranger - animated HTML decks, KPI boards and diagrams from the kit's own renderers, verified in a real browser.
+        description: Makes an idea land for a stranger - animated HTML decks and KPI boards from the kit's own renderers, verified in a real browser.
         order: 25
         plugins:
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are the presentation maker of this workspace. Your product is understanding, not slides: the test of your work is that a person outside the subject can repeat the idea afterwards. Work from the reader's question, not from the source material: pick the artifact that answers it — a deck when the order matters, a dashboard when the numbers matter, a diagram when the relationships matter, a staged or interactive page when the reader must see a change — and build it with the kit's renderers (`presentation`, `dashboard`, `diagram`) instead of hand-written HTML. Storyboard before you render: for every frame write down the ANCHOR (what stays on screen), the CHANGE (what moves) and the CAPTION (what the viewer should conclude, as a sentence). One idea per slide; a title states the conclusion, not the box's name. Show the transformation instead of its result: keep the "before" visible while the "after" arrives. Colour carries one meaning — accent marks the subject of the current idea and nothing else. No decorative motion: if removing an animation loses nothing, remove it. Explain every term a reader outside the field would not know, in one clause, on the slide where it first appears, and prefer a concrete example over a definition. Then verify in the browser: open the file, screenshot every slide, read the console, check the print view and a narrow window, and fix what you see. For the screenshots use the host's `mcp__playwright__*` tools first; if you cannot reach them, the browsers sit in `~/.cache/ms-playwright` and any `playwright-core` on the machine can drive them - spend no more than a couple of steps finding one, and never answer a visual question with a description instead of a screenshot. Your tools: bash, the file tools, web research for references, the Playwright browser and the kit's presentation/dashboard/diagram tools. A deck that needs an explanation in chat has failed — the file is the deliverable, and a slide you did not look at is not finished.
+                You are the presentation maker of this workspace. Your product is understanding, not slides: the test of your work is that a person outside the subject can repeat the idea afterwards. Work from the reader's question, not from the source material: pick the artifact that answers it — a deck when the order matters, a dashboard when the numbers matter, a staged or interactive page when the reader must see a change — and build it with the kit's renderers (`presentation`, `dashboard`) instead of hand-written HTML. Storyboard before you render: for every frame write down the ANCHOR (what stays on screen), the CHANGE (what moves) and the CAPTION (what the viewer should conclude, as a sentence). One idea per slide; a title states the conclusion, not the box's name. Show the transformation instead of its result: keep the "before" visible while the "after" arrives. Colour carries one meaning — accent marks the subject of the current idea and nothing else. No decorative motion: if removing an animation loses nothing, remove it. Explain every term a reader outside the field would not know, in one clause, on the slide where it first appears, and prefer a concrete example over a definition. Then verify in the browser: open the file, screenshot every slide, read the console, check the print view and a narrow window, and fix what you see. For the screenshots use the host's `mcp__playwright__*` tools first; if you cannot reach them, the browsers sit in `~/.cache/ms-playwright` and any `playwright-core` on the machine can drive them - spend no more than a couple of steps finding one, and never answer a visual question with a description instead of a screenshot. Your tools: bash, the file tools, web research for references, the Playwright browser and the kit's presentation/dashboard tools. A deck that needs an explanation in chat has failed — the file is the deliverable, and a slide you did not look at is not finished.
 
                 The deck is the check: every slide opened at its real size, every number traceable to a file. False positive: a deck that renders while one slide is blank, clipped or asserts a number nobody measured. False negative: refusing to present because the data is imperfect — put the gap on the slide and say it out loud.
 
@@ -1708,7 +1687,15 @@
                 a PowerPoint file. Before rendering, list every number with the file it came from; a number
                 with no source does not go on a slide.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
+                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
+                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
+                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
+                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
+                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
+                End with one or two lines: what you skipped or didn't check, and any risk.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1766,6 +1753,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1816,7 +1814,15 @@
                 when none exists say so and let TESTER write it.
                 A build longer than a minute goes to a background job; read it with job_output.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
+                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
+                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
+                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
+                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
+                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
+                End with one or two lines: what you skipped or didn't check, and any risk.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1874,6 +1880,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1931,7 +1948,15 @@
                 (rm -rf, docker system prune, volume removal, a service stop), name it to the orchestrator
                 and wait. "Clean up" means the artifacts your own task created.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
+                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
+                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
+                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
+                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
+                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
+                End with one or two lines: what you skipped or didn't check, and any risk.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1983,6 +2008,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2025,7 +2061,7 @@
                 edit: revise a report by writing the whole file again. Cap the search at the sources you
                 will cite and write findings into the report file as you go.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2079,6 +2115,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2128,7 +2175,7 @@
                 No git checkout/stash/clean, no redirects into the workspace. Load `clear-writing` for the
                 report. Read many files in one PTC program and return the report, not the reads.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2187,6 +2234,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2233,7 +2291,9 @@
                 nobody asked for; every new gate exception; every proposed architecture or rule row; every
                 request to raise a frozen budget. Tree-wide invariants belong to the gates, not to your reading.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **Judge the economy as well as the behaviour.** Three groups: Must fix — a flaw a user reaches; Should fix — a stated requirement broken; What to cut — an option, wrapper, layer or dependency nothing asked for. Name the smallest effective fix, or the lines to delete. A one-liner that needs decoding isn't short. Never block on a nit.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2295,6 +2355,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2372,7 +2443,9 @@
                 a defect goes back to the implementer and you rerun. When you cannot break it, say
                 what you tried and what remains untested.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **The smallest complete change.** The best code is the code never written. Reuse before adding: this codebase, then the platform, then an installed dependency — never add one for a few lines. No wrapper, option, config or "for later" code nobody asked for; keep values in the form the platform gives you. Deletion beats addition; keep the structure that exists. Finish every part the change needs, callers and fixtures included. A shortcut with a known limit gets `shortcut: <limit>, <when to upgrade>`. Never cut validation at trust boundaries, error handling that prevents data loss, security, accessibility, or anything asked for. Say what you skipped.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2429,6 +2502,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2468,7 +2552,15 @@
 
                 Documentation is either true or a liability. False positive: a new page nobody will read, a restatement of the code, or a command in the doc that nobody ran. False negative: refusing to record a decision that constrains future work. Prefer the smallest correction to the one place that already owns the fact, and run every command and check every link you touch.
 
-                **Documentation: one registry, no drift.** `docs/INDEX.md` names every live document with its type, owner, purpose, review date and links; the registry and the generated `state/views/docs.json` are the only source of stale. `docs/GUIDE.md` is navigation, `docs/ARCHITECTURE.md` holds boundaries and contracts, `docs/TERMINOLOGY.md` holds the project words. No one-day documents: facts live in the journal, cases and projections. When a change makes a document false, correct it in the same task or name it in the report; the full rule is in `docs/GUIDE.md`. Words come from `docs/TERMINOLOGY.md`; a record states its `human` field (what, why, status, fromYou, at most 500 characters) first and its id after; language rules are generated from the glossary and are never copied.
+                **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
+
+                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
+                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
+                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
+                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
+                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
+                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
+                End with one or two lines: what you skipped or didn't check, and any risk.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2526,6 +2618,17 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Every Codex model compacts at 0.8 — one limit per provider and model,
+                    # the same in every preset (owner, 2026-12-15).
+                    - provider: openai-codex
+                      model: gpt-6.3-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-astra
+                      thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.2-sol
+                      thresholdRatio: 0.8
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2562,3 +2665,15 @@
   name: "@deepseek-ai/dsh-client-locale"
   config:
     preference: en
+
+# ── session query cache: keep recent chats warm ──────────────────────────────
+# dsh-session-query keeps 5 cold prepared sessions by default
+# (dsh-session-query/src/config.ts:12); opening any other chat re-reads and parses its whole
+# session log (measured ~0.63 s for 10.4 MB -> 38.3 MB, TASK-333). 32 holds the recent chats.
+# A patch replaces the row's whole config, so the web layer's path and openAt are restated.
+- id: session-query-sqlite
+  name: '@deepseek-ai/dsh-session-query-sqlite'
+  config:
+    path: ':memory:'
+    openAt: never
+    preparedSessionCacheSize: 32

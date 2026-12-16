@@ -1,12 +1,11 @@
 /*
-PROOF: the plan reaches the model
+PROOF: the plan reaches the model through a pointer
 Behavior: regenerateViews() writes state/plan.yaml from the same analysis records and journal the
   other projections read; a second run on unchanged state produces identical bytes; the file stays
-  inside PLAN_YAML_LIMIT_BYTES; readState() carries it and composeL1() puts it in the L1 message as
-  the "## Plan" section; the plan text is part of the state hash, so editing an analysis record
-  moves the hash and the next turn gets a delta instead of missing the change.
+  inside PLAN_YAML_LIMIT_BYTES; readState() carries it, its text is part of the state hash, and
+  composeL1() points at state/views/plan.md instead of copying plan.yaml into the message.
 Fails when: plan.yaml is not written, two regenerations differ, the file outgrows its cap, L1 has
-  no Plan section, or a plan change leaves the state hash where it was.
+  no pointer to the plan view or copies plan.yaml, or a plan change leaves the state hash where it was.
 Production path: plugins/project-state/lib/core.mjs (regenerateViews) with lib/views.mjs
   (renderPlanYaml, renderPlan) and plugins/state-feed/lib/feed.mjs (readState, composeL1).
 */
@@ -61,7 +60,7 @@ test('regenerateViews writes state/plan.yaml, and a second run is byte-identical
   assert.equal(await planOf(cwd), once, 'a second regeneration changed plan.yaml')
 })
 
-test('L1 carries the plan as its Plan section', async () => {
+test('L1 points at the plan view instead of copying plan.yaml', async () => {
   const { cwd, state } = await seeded()
   await state.regenerateViews()
   const plan = await planOf(cwd)
@@ -69,9 +68,8 @@ test('L1 carries the plan as its Plan section', async () => {
   assert.equal(view.ok, true)
   assert.equal(view.plan, plan, 'readState did not read state/plan.yaml')
   const l1 = composeL1(view)
-  const at = l1.indexOf('## Plan')
-  assert.ok(at >= 0, 'L1 has no Plan section')
-  assert.ok(l1.includes(plan.trim()), 'L1 does not carry the plan text')
+  assert.ok(l1.includes('- state/views/plan.md'), 'L1 has no pointer to the plan view')
+  assert.equal(l1.includes(plan.trim()), false, 'L1 copied plan.yaml into the message')
   assert.ok(Buffer.byteLength(l1, 'utf8') <= PLAN_YAML_LIMIT_BYTES + 4096, 'L1 grew past the plan cap plus a session-sized body')
 })
 

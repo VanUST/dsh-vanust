@@ -31,15 +31,6 @@
       "mounted": true
     },
     {
-      "id": "diagrams",
-      "package": "@cc/dsh-diagrams",
-      "tarballPrefix": "cc-dsh-diagrams",
-      "provenance": "in-repo",
-      "source": "plugins/diagrams",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": true
-    },
-    {
       "id": "presentation",
       "package": "@cc/dsh-presentation",
       "tarballPrefix": "cc-dsh-presentation",
@@ -111,7 +102,7 @@
       "provenance": "in-repo",
       "source": "plugins/flash-guard",
       "pack": "scripts/pack-plugin.mjs",
-      "mounted": true
+      "mounted": false
     },
     {
       "id": "role-model",

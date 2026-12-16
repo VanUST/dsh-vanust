@@ -1,20 +1,11 @@
 /*
 PROOF: the Requirements screen reads the analysis record, and the owner writes it through /analysis
-Behavior: analysisRequirementRows turns docs/analysis/*.json into rows carrying the status, tier,
-  source, criteria with ids, the evidence object and the deferral; the debt flag comes from
-  index.debt.items, not a second count; requirementEditChanges builds the owner's text, criteria
-  (with the unverified warning), tier, deferral, withdrawal and replacement changes; the Plan
-  screen draws the groups state/views/plan.json carries and decides none of them itself
-  (ARCH-PANEL-PLAN-1: the grouping rule lives in plugins/project-state/lib/views.mjs);
-  driftWordOf/driftCountOf say "Not measured" and null when there is no measurement, never 0.
-Fails when: the screen would read the REQ mirror again, a row loses status/tier/source/criteria/
-  evidence, the owner edit writes a status only a run may write, a deferral without a date or
-  quote is accepted, a second grouping rule reappears in the panel, or an unmeasured drift
-  renders as zero.
-Production path: plugins/project-state-panel/client.js (analysisRequirementRows,
-  requirementEditChanges, editAnalysisRequirement, PlanMode, planRequirementRow, buildLineOf)
-  with the /analysis command in plugins/analysis/analysis.mjs and the plan projection in
-  plugins/project-state/lib/views.mjs.
+Behavior: analysisRequirementRows builds rows with status, tier, source, criteria, evidence, deferral and
+  the projection debt; requirementEditChanges builds only accepted edits; PlanMode and RequirementsMode
+  draw the projection/record model; drift unmeasured is null; Drawer and TestsMode never use the REQ mirror.
+Fails when: a row loses a field, an edit writes a run-only status or bare deferral, the panel regroups
+  the plan, an unmeasured drift is zero, or a screen falls back to the REQ mirror.
+Production path: src/store/requirement-rows.mjs, requirements.mjs, plan.mjs, tests.mjs, dialogs.mjs.
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -23,71 +14,53 @@ import { join } from 'node:path'
 
 const ROOT = process.env.PANEL_ROOT ?? process.cwd()
 const SOURCE = readFileSync(join(ROOT, 'plugins/project-state-panel/client.js'), 'utf8')
-
+const react = {
+  createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }),
+  Component: class { constructor(props) { this.props = props } }, Fragment: Symbol.for('react.fragment'),
+  useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
+  useEffect: () => {}, useCallback: (fn) => fn, useMemo: (fn) => fn(), useRef: () => ({ current: null }),
+}
+globalThis.require = (name) => (name === 'react' ? react : null)
+const { RequirementsMode, RequirementRow } = await import('../src/requirements.mjs')
+const { PlanMode: SrcPlanMode } = await import('../src/plan.mjs')
+const { PlanGraph } = await import('../src/plan-graph.mjs')
+const { TestsMode } = await import('../src/tests.mjs')
+const { Drawer } = await import('../src/dialogs.mjs')
+const { renderPage } = await import('../src/page/page-view.mjs')
 function loadPanel() {
-  const react = {
-    createElement: () => null,
-    Component: class { constructor(props) { this.props = props } },
-    Fragment: Symbol.for('react.fragment'),
-    useState: () => [null, () => {}],
-    useEffect: () => {},
-    useCallback: (fn) => fn,
-    useMemo: (fn) => fn(),
-    useRef: () => ({ current: null }),
-  }
   let exported = null
   const window = { __ModuleLoader__: { load: ({ factory }) => { exported = factory((name) => (name === 'react' ? react : null)) } } }
-  new Function('window', 'document', 'sessionStorage', SOURCE)(
-    window,
-    { addEventListener: () => {}, removeEventListener: () => {}, getElementById: () => null, activeElement: null },
-    { getItem: () => null, setItem: () => {} },
-  )
+  new Function('window', 'document', 'sessionStorage', SOURCE)(window, { addEventListener: () => {}, removeEventListener: () => {}, getElementById: () => null, activeElement: null }, { getItem: () => null, setItem: () => {} })
   return exported
 }
-
 const api = loadPanel().__test
-
+const noop = () => {}
+const find = (node, pred, out = []) => { if (node === null || typeof node !== 'object') return out; if (Array.isArray(node)) { for (const child of node) find(child, pred, out); return out } if (pred(node)) out.push(node); if (node.props !== undefined) find(node.props.children, pred, out); return out }
+const textOf = (node) => (node === null || node === undefined ? '' : typeof node === 'string' || typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(textOf).join(' ') : textOf(node.props?.children))
+const namesOf = (node) => find(node, (entry) => typeof entry.type === 'function').map((entry) => entry.type.name)
+const classesOf = (node) => find(node, (entry) => typeof entry.props?.className === 'string').map((entry) => entry.props.className)
 const record = {
-  id: 'init-panel',
-  rev: 7,
-  requirements: [
-    {
-      id: 'P-1', kind: 'BR', text: 'The owner sees the status from the analysis record.', acceptance: ['row shows status', 'row shows tier'],
-      status: 'proven', tier: 'must', capability: 'the owner manages requirements', source: { by: 'owner', quote: 'yes' },
-      build: { kind: 'tree', hash: 'sha256:abc' }, provenAt: '2026-12-02T16:00:00.000Z',
-    },
-    {
-      id: 'P-2', kind: 'FR', text: 'A deferred requirement stays visible.', acceptance: ['deferral has a date'],
-      status: 'deferred', tier: 'normal', capability: 'nothing is lost', source: { by: 'owner', quote: 'later' },
-      reason: 'waiting', expiresAt: '2026-12-20T09:00:00.000Z', ownerQuote: 'later',
-    },
-    {
-      id: 'P-3', kind: 'FR', text: 'A backlog idea.', acceptance: ['idea'], status: 'unverified', tier: 'backlog',
-      capability: 'future', source: { by: 'agent' },
-    },
-    {
-      id: 'P-4', kind: 'FR', text: 'An unproven requirement.', acceptance: ['proof'], status: 'unverified', tier: 'normal',
-      capability: 'must be proven', source: { by: 'agent' },
-    },
+  id: 'init-panel', rev: 7, requirements: [
+    { id: 'P-1', kind: 'BR', text: 'The owner sees the status from the analysis record.', acceptance: ['row shows status', 'row shows tier'], status: 'proven', tier: 'must', capability: 'the owner manages requirements', source: { by: 'owner', quote: 'yes' }, build: { kind: 'tree', hash: 'sha256:abc' }, provenAt: '2026-12-02T16:00:00.000Z' },
+    { id: 'P-2', kind: 'FR', text: 'A deferred requirement stays visible.', acceptance: ['deferral has a date'], status: 'deferred', tier: 'normal', capability: 'nothing is lost', source: { by: 'owner', quote: 'later' }, reason: 'waiting', expiresAt: '2026-12-20T09:00:00.000Z', ownerQuote: 'later' },
+    { id: 'P-3', kind: 'FR', text: 'A backlog idea.', acceptance: ['idea'], status: 'unverified', tier: 'backlog', capability: 'future', source: { by: 'agent' } },
+    { id: 'P-4', kind: 'FR', text: 'An unproven requirement.', acceptance: ['proof'], status: 'unverified', tier: 'normal', capability: 'must be proven', source: { by: 'agent' } },
   ],
-  trace: [{
-    requirementId: 'P-1', componentId: 'panel', status: 'proven',
-    tasks: [{ taskId: 'TASK-1', evidence: [{ runId: 'run-1', build: { kind: 'tree', hash: 'sha256:abc' }, finishedAt: '2026-12-02T16:00:00.000Z', exitCode: 0, caseId: 'case-1', coveredCriterionIds: ['AC-1', 'AC-2'] }] }],
-  }],
+  trace: [{ requirementId: 'P-1', componentId: 'panel', status: 'proven', tasks: [{ taskId: 'TASK-1', evidence: [{ runId: 'run-1', build: { kind: 'tree', hash: 'sha256:abc' }, finishedAt: '2026-12-02T16:00:00.000Z', exitCode: 0, caseId: 'case-1', coveredCriterionIds: ['AC-1', 'AC-2'] }] }] }],
 }
-
 const data = {
-  phase: 'ready',
-  analysis: [record],
-  index: {
-    debt: { count: 2, threshold: 10, nextExpiry: '2026-12-20T09:00:00.000Z', items: [
-      { initiative: 'init-panel', requirementId: 'P-2', text: 'deferred', createdAt: '2026-12-02T00:00:00.000Z', status: 'deferred', tier: 'normal' },
-      { initiative: 'init-panel', requirementId: 'P-4', text: 'unproven', createdAt: '2026-12-02T00:00:00.000Z', status: 'unverified', tier: 'normal' },
-    ] },
-    tasks: [{ id: 'TASK-1', status: 'active', reqId: 'REQ-001' }],
-  },
+  phase: 'ready', analysis: [record], index: { debt: { count: 2, threshold: 10, nextExpiry: '2026-12-20T09:00:00.000Z', items: [{ initiative: 'init-panel', requirementId: 'P-2', text: 'deferred', createdAt: '2026-12-02T00:00:00.000Z', status: 'deferred', tier: 'normal' }, { initiative: 'init-panel', requirementId: 'P-4', text: 'unproven', createdAt: '2026-12-02T00:00:00.000Z', status: 'unverified', tier: 'normal' }] }, tasks: [{ id: 'TASK-1', status: 'active', reqId: 'REQ-001' }], reqs: [], tests: [], decisions: [] },
   entities: new Map([['REQ-001', { kind: 'req', id: 'REQ-001', frontmatter: { analysisRef: { initiative: 'init-panel', requirementId: 'P-1' } } }]]),
 }
+const planValue = {
+  schemaVersion: 1, counts: { nearestDeferral: null }, items: [], decisions: [], drafts: [], archived: [],
+  initiatives: [{ id: 'init-panel', title: 'init', counts: {}, groups: [
+    { id: 'decision', label: 'WRONG', requirements: [{ id: 'P-1', title: 'Принять.', status: 'proven', tier: 'must', debt: false, criteria: 2, evidence: { state: 'standing', verified: ['case-1'], failed: [], coveredCriterionIds: ['AC-1', 'AC-2'] }, workingTask: { id: 'TASK-1', title: 'Работа', status: 'active' } }] },
+    { id: 'custom', label: 'Own words', requirements: [] },
+  ] }],
+}
+const planTree = () => SrcPlanMode({ plan: { phase: 'ready', value: planValue }, rows: [], data: { index: { tasks: [] } }, selection: null, busy: false, notice: null, expandedKey: null, onToggle: noop, onReload: noop, remote: {}, sessionId: 's', onConfirmDraft: noop })
+const pageFields = (mode) => ({ acceptRunFromCard: noop, analysisLinks: [], analysisRecords: [], changeStatus: noop, clearFilter: noop, closeDrawer: noop, closeSheet: noop, confirmDraft: noop, createInitiativeFromForm: noop, createRequirementFromForm: noop, data: { phase: 'ready' }, decideRequirementFromCard: noop, docs: { phase: 'unavailable' }, drawer: null, entityBusy: false, entityNotice: null, filter: null, filterTitle: '', filteredTasks: null, filteredTests: null, generatedAtLabel: '', heroTitle: { current: null }, hideChores: false, index: { lastSeq: 1, tasks: [], reqs: [], tests: [], decisions: [] }, intakeRequirement: noop, mode, modeButton: (id, label) => react.createElement('button', { id: 'ps-tab-' + id }, label), openEntity: noop, openIntake: noop, openMode: noop, openSession: noop, plan: { phase: 'ready', value: planValue }, props: { layout: { selectPanel: noop } }, provenRequirements: [], railOpen: false, ready: true, refreshViews: noop, releaseEntityField: noop, remote: {}, removeRequirementFromCard: noop, reqBusy: false, reqCardKey: null, reqNotice: null, requirementRows: [], saveEntityFields: noop, saveRequirement: noop, selection: null, sessionId: 's', sessionsById: {}, setDocTarget: noop, setDrawerTab: noop, setFilter: noop, setHideChores: noop, setModeState: noop, setRailOpen: noop, setReloadToken: noop, setReqCardKey: noop, setReqNotice: noop, setTaskSort: noop, setTaskView: noop, sheet: null, sheetBusy: false, sheetNotice: null, startWork: noop, statusBusy: false, statusNotice: null, statusPinned: null, submitIntake: noop, taskSort: null, taskView: null, unfinishedTasks: 0, unpinRows: noop, verifiedTests: [], viewsBusy: false, viewsNote: null })
 
 test('the requirement row carries what the analysis record owns, not the REQ mirror', () => {
   const rows = api.analysisRequirementRows(data)
@@ -103,12 +76,9 @@ test('the requirement row carries what the analysis record owns, not the REQ mir
   assert.equal(rows[1].deferral.expiresAt, '2026-12-20T09:00:00.000Z')
   assert.deepEqual(rows.filter((row) => row.debt).map((row) => row.id), ['P-2', 'P-4'], 'the debt flag is the projection list, not a second count')
 })
-
 test('the owner edit builds only the fields the analysis service accepts', () => {
   const rows = api.analysisRequirementRows(data)
-  const text = api.requirementEditChanges(rows[3], { kind: 'text', text: 'New text' })
-  assert.equal(text.ok, true)
-  assert.deepEqual(text.changes, { text: 'New text' })
+  assert.deepEqual(api.requirementEditChanges(rows[3], { kind: 'text', text: 'New text' }).changes, { text: 'New text' })
   const criteria = api.requirementEditChanges(rows[0], { kind: 'criteria', criteria: ['new a', 'new b'] })
   assert.equal(criteria.ok, true)
   assert.match(criteria.warning, /returns this requirement to unverified/)
@@ -118,20 +88,15 @@ test('the owner edit builds only the fields the analysis service accepts', () =>
   assert.equal(defer.changes.status, 'deferred')
   assert.equal(defer.changes.expiresAt, '2026-12-30T23:59:59.000Z')
   assert.equal(defer.changes.source.by, 'owner')
-  const noQuote = api.requirementEditChanges(rows[1], { kind: 'defer', reason: 'r', expiresAt: '2026-12-30', quote: '' })
-  assert.equal(noQuote.ok, false)
-  assert.equal(noQuote.code, 'deferral_owner_quote_required')
-  const noDate = api.requirementEditChanges(rows[1], { kind: 'defer', reason: 'r', expiresAt: '', quote: 'q' })
-  assert.equal(noDate.code, 'deferral_expires_required')
+  assert.equal(api.requirementEditChanges(rows[1], { kind: 'defer', reason: 'r', expiresAt: '2026-12-30', quote: '' }).code, 'deferral_owner_quote_required')
+  assert.equal(api.requirementEditChanges(rows[1], { kind: 'defer', reason: 'r', expiresAt: '', quote: 'q' }).code, 'deferral_expires_required')
   const withdraw = api.requirementEditChanges(rows[1], { kind: 'withdraw', quote: 'stop it' })
   assert.equal(withdraw.changes.status, 'withdrawn')
   const supersede = api.requirementEditChanges(rows[1], { kind: 'supersede', replacement: 'P-1', quote: 'replaced' })
   assert.equal(supersede.changes.status, 'superseded')
   assert.equal(supersede.changes.by, 'P-1')
-  const unknownReplacement = api.requirementEditChanges(rows[1], { kind: 'supersede', replacement: 'NOPE', quote: 'q' })
-  assert.equal(unknownReplacement.code, 'supersession_owner_required')
+  assert.equal(api.requirementEditChanges(rows[1], { kind: 'supersede', replacement: 'NOPE', quote: 'q' }).code, 'supersession_owner_required')
 })
-
 test('the write is one /analysis upsert with the record revision and the full array', async () => {
   const calls = []
   const remote = { commands: { execute: async (sessionId, text) => { calls.push(text); return { ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: true, initiative: 'init-panel', rev: 8 }) } } } } } }
@@ -148,7 +113,6 @@ test('the write is one /analysis upsert with the record revision and the full ar
   assert.equal(op.patch.requirements.find((row) => row.id === 'P-2').text, record.requirements[1].text)
   assert.equal((await api.editAnalysisRequirement(remote, 's', { initiative: 'x', expectedRev: null, requirements: [] })).code, 'revision_required')
 })
-
 test('a refusal keeps its code and a success keeps its payload', () => {
   const refused = api.parseAnalysisReply({ ok: true, value: { result: { kind: 'error', text: 'analysis: owner_status_forbidden; proven is set by an accepted run' } } })
   assert.equal(refused.ok, false)
@@ -158,35 +122,26 @@ test('a refusal keeps its code and a success keeps its payload', () => {
   assert.equal(ok.ok, true)
   assert.equal(ok.payload.rev, 9)
 })
-
 test('the plan groups by the next action come from the projection, not from the panel', () => {
-  // THE RULE MOVED TO THE CORE (ARCH-PANEL-PLAN-1). The panel may draw a group but may not decide
-  // one: PLAN_GROUPS/planGroupsOf are gone from this file, and the labels the screen prints are
-  // the strings state/views/plan.json carries (their rule and their duplicate-free placement are
-  // proved in plugins/project-state/test/plan-json.test.mjs).
-  assert.equal(/planGroupsOf|PLAN_GROUPS/.test(SOURCE), false, 'a second grouping rule came back into the panel')
-  const planSource = SOURCE.slice(SOURCE.indexOf('function PlanMode'), SOURCE.indexOf('function EvidenceBlock'))
-  assert.equal(/not started/i.test(planSource), false)
-  assert.equal(/caseRows|parsePlanView|buildHierarchy|stageCount/.test(planSource), false, 'the plan must not compute its groups from case statuses')
-  assert.match(planSource, /value\.initiatives/, 'the plan does not read the initiatives the core emitted')
-  // THE PANEL MAPS THE SIX STABLE GROUP IDS to its own English words and falls back to the
-  // file's label, so the projection keeps owning the grouping (owner, 2026-12-07).
-  assert.match(planSource, /planGroupWord\(group\)/, 'the group label is not resolved through the panel mapping')
-  // THE WORKING TASK IS THE PROJECTION'S TOO: the core names the open task it traced, and the
-  // row draws it instead of searching index.json for a task that links the REQ.
-  const line = api.planRequirementRow({ id: 'init-panel', title: 'init' }, {
-    id: 'P-1', title: 'Подтверждено.', status: 'proven', tier: 'must', debt: false, criteria: 2,
-    evidence: { state: 'standing', verified: ['case-1'], failed: [], coveredCriterionIds: ['AC-1', 'AC-2'] },
-    workingTask: { id: 'TASK-1', title: 'Работа', status: 'active' },
-  })
-  assert.equal(line.key, 'init-panel#P-1')
-  assert.equal(line.workingTask.id, 'TASK-1')
-  assert.deepEqual(line.covered, ['AC-1', 'AC-2'])
-  assert.equal(line.proofLabel, 'Evidence holds · cases: 1')
-  assert.equal((SOURCE.match(/modeButton\('plan'/g) || []).length, 1, 'the Plan tab is drawn twice')
-  assert.equal((SOURCE.match(/h\(PlanMode/g) || []).length, 1, 'the Plan view is rendered twice')
+  const tree = planTree()
+  const text = textOf(tree)
+  assert.match(text, /Needs decision/, 'the six group ids lose their panel words')
+  assert.match(text, /Own words/, 'an unknown group loses the file label')
+  assert.doesNotMatch(text, /WRONG|not started/i, 'the panel regroups or uses its old stage word')
+  assert.equal(find(tree, (node) => node.type === PlanGraph).length, 1, 'the plan draws the graph instead of the repeated requirement list')
+  assert.equal(find(tree, (node) => node.type === RequirementRow).length, 0, 'the plan repeats the requirement rows')
+  assert.equal(namesOf(tree).includes('PlanRow'), false, 'the old plan row came back')
+  const row = find(tree, (node) => node.type === PlanGraph)[0].props.rows.find((entry) => entry.key === 'init-panel#P-1')
+  assert.equal(row.key, 'init-panel#P-1')
+  assert.equal(row.workingTask.id, 'TASK-1')
+  assert.deepEqual(row.evidence.coveredCriterionIds, ['AC-1', 'AC-2'])
+  assert.equal(row.proofLabel, 'Evidence valid · cases: 1')
+  const page = renderPage(pageFields('plan'))
+  const tabs = find(page, (node) => node.type === 'button' && String(node.props?.id ?? '').startsWith('ps-tab-')).map((node) => node.props.id)
+  assert.equal(tabs.filter((id) => id === 'ps-tab-plan').length, 1, 'the Plan tab is drawn twice')
+  assert.equal(find(page, (node) => node.type === SrcPlanMode).length, 1, 'the Plan view is rendered twice')
+  assert.equal(tabs.includes('ps-tab-drift'), false, 'drift is a line in the left column, not a mode')
 })
-
 test('an unmeasured drift is unknown and null, and an in-sync drift is zero', () => {
   assert.equal(api.driftWordOf(null), 'Not measured')
   assert.equal(api.driftCountOf(null), null)
@@ -194,37 +149,44 @@ test('an unmeasured drift is unknown and null, and an in-sync drift is zero', ()
   assert.equal(api.driftCountOf({ status: 'in-sync', count: 0 }), 0)
   assert.equal(api.driftCountOf({ status: 'behind', count: 3 }), 3)
   assert.equal(api.buildLineOf({ status: 'behind', count: 30 }), 'Build: behind (30)')
-  assert.equal(SOURCE.includes("modeButton('drift'"), false, 'drift is a line in the left column, not a mode')
 })
-
 test('Requirements and Plan share the model, not the card', () => {
-  const requirements = SOURCE.slice(SOURCE.indexOf('function RequirementsMode'), SOURCE.indexOf('/* ---------- the requirement card ---------- */'))
-  const plan = SOURCE.slice(SOURCE.indexOf('function PlanMode'), SOURCE.indexOf('function buildLineOf'))
-  assert.match(requirements, /RequirementRow/, 'the requirements screen draws no requirement row')
-  assert.match(SOURCE, /className: 'ps-reqrow'/, 'the requirements screen lost the version-A row')
-  assert.match(plan, /RequirementRow/, 'the plan does not draw the requirement rows')
-  assert.equal(/PlanRow/.test(SOURCE), false, 'the old plan row came back')
-  assert.match(plan, /ps-plansec/, 'the plan lost its group sections')
-  assert.match(plan, /ps-navframe/, 'the plan lost the version-A two-pane frame')
-  assert.match(plan, /ps-crumbs/, 'the plan lost the initiative breadcrumbs')
-  assert.equal(/ps-reqtile|ps-reqgrid/.test(SOURCE), false, 'the prototype card grid came back')
+  const row = api.analysisRequirementRows(data)[0]
+  const reqTree = RequirementsMode({ rows: [row], data, analysisState: null, selection: null, onReload: noop, selectedReqId: null, expandedKey: null, coverage: null, busy: false, notice: null, onToggle: noop, onClose: noop, onSave: noop, onIntake: noop, onStartWork: noop, onOpenRequirement: noop, onFilter: noop, onOpenDocument: noop, onOpenMode: noop, remote: {}, sessionId: 's', onCreateRequirement: noop, onCreateInitiative: noop, onRetire: noop, onAcceptRun: noop, onCloseByDecision: noop })
+  const line = RequirementRow({ row, selected: false, onToggle: noop, editor: null })
+  const plan = planTree()
+  assert.equal(find(reqTree, (node) => node.type === RequirementRow).length, 1, 'the requirements screen draws no requirement row')
+  assert.match(line.props.children[0].props.className, /ps-reqrow/, 'the requirements screen lost the version-A row')
+  assert.ok(find(plan, (node) => node.type === PlanGraph).length > 0, 'the plan does not draw the graph')
+  assert.equal(find(plan, (node) => node.type === RequirementRow).length, 0, 'the plan repeats the requirement list')
+  assert.equal(namesOf(plan).includes('PlanRow'), false, 'the old plan row came back')
+  const planClasses = classesOf(plan)
+  assert.ok(planClasses.some((name) => name.includes('ps-graph')), 'the plan lost its graph')
+  assert.ok(planClasses.some((name) => name.includes('ps-navframe')), 'the plan lost the version-A two-pane frame')
+  assert.ok(planClasses.some((name) => name.includes('ps-crumbs')), 'the plan lost the initiative breadcrumbs')
+  assert.equal(/ps-reqtile|ps-reqgrid/.test(JSON.stringify([reqTree, plan])), false, 'the prototype card grid came back')
 })
-
 test("a requirement status is the analysis record's, never the REQ mirror's", () => {
   assert.equal(api.analysisStatusOf(data, { initiative: 'init-panel', requirementId: 'P-1' }), 'proven')
   assert.equal(api.analysisStatusOf(data, { analysisRef: { initiative: 'init-panel', requirementId: 'P-2' } }), 'deferred')
   assert.equal(api.analysisStatusOf(data, { initiative: 'init-panel', requirementId: 'missing' }), null)
   assert.equal(api.analysisStatusOf({ analysis: [] }, { initiative: 'init-panel', requirementId: 'P-1' }), null)
-  // The trace matrix and the drawer used to draw the register's proposed/done word.
-  assert.equal(/h\(Status, \{ status: req\.status \}\)/.test(SOURCE), false, 'the trace matrix still shows the mirror status')
-  // The trace matrix is gone (owner, 2026-12-07); the Tests table draws the TEST's own status
-  // and the requirement chip is the link, so no screen falls back to the REQ mirror.
-  assert.equal(SOURCE.includes('function TraceMatrix'), false, 'the trace matrix came back')
+  const tests = TestsMode({ data: { phase: 'ready', index: { tests: [{ id: 'TEST-1', reqId: 'REQ-001', status: 'verified', updatedAt: '2026-12-01' }] }, entities: new Map([['REQ-001', { frontmatter: { status: 'done' } }]]) }, filter: null, cases: null, onOpenTest: noop, onSelectReq: noop, onEditTest: noop, onReload: noop })
+  const statusOf = (tree) => find(tree, (node) => typeof node.type === 'function' && node.type.name === 'Status').map((node) => node.props?.status)
+  assert.deepEqual(statusOf(tests), ['verified'], 'the tests screen shows the mirror status')
+  assert.equal(namesOf(tests).includes('TraceMatrix'), false, 'the trace matrix came back')
+  assert.equal(namesOf(tests).includes('CoverageMatrix'), false, 'the coverage matrix came back')
+  const drawer = Drawer({ drawer: { kind: 'req', id: 'REQ-001' }, data: { analysis: [record], index: { reqs: [{ id: 'REQ-001' }], tasks: [], tests: [] }, entities: new Map([['REQ-001', { frontmatter: { analysisRef: { initiative: 'init-panel', requirementId: 'P-1' }, status: 'done' } }]]) }, analysisLinks: [], filter: null, onClose: noop, onOpenEntity: noop, onOpenRequirement: noop, onOpenRequirementCard: noop, onOpenMode: noop, onClearFilter: noop, tab: 'overview', setTab: noop, sessionsById: {}, onChangeStatus: noop, statusBusy: null, onSaveEntity: noop, onReleaseField: noop, entityBusy: false, entityNotice: null })
+  const drawerText = textOf(drawer)
+  assert.deepEqual(statusOf(drawer), ['proven'], 'the drawer shows the analysis status, not the mirror status')
+  assert.match(drawerText, /Requirement card/, 'the requirement card link is missing')
+  assert.equal(find(drawer, (node) => node.props?.id === 'ps-dtab-edit').length, 0, 'the REQ drawer offers a mirror edit')
 })
-
 test('the REQ drawer no longer offers a mirror edit; the requirements screen reads the record', () => {
-  assert.equal(/const editable = !isNode && \(drawer\.kind === 'task' \|\| drawer\.kind === 'test'\)/.test(SOURCE), true)
-  assert.equal(/Requirement card/.test(SOURCE), true)
-  assert.equal(/analysisRequirementRows\(data\)/.test(SOURCE), true)
-  assert.equal(/function RequirementRow\(\{ req, data,/.test(SOURCE), false, 'the requirement row no longer takes the REQ mirror row')
+  const drawer = Drawer({ drawer: { kind: 'req', id: 'REQ-001' }, data: { analysis: [record], index: { reqs: [{ id: 'REQ-001' }], tasks: [], tests: [] }, entities: new Map([['REQ-001', { frontmatter: { analysisRef: { initiative: 'init-panel', requirementId: 'P-1' }, status: 'done' } }]]) }, analysisLinks: [], filter: null, onClose: noop, onOpenEntity: noop, onOpenRequirement: noop, onOpenRequirementCard: noop, onOpenMode: noop, onClearFilter: noop, tab: 'overview', setTab: noop, sessionsById: {}, onChangeStatus: noop, statusBusy: null, onSaveEntity: noop, onReleaseField: noop, entityBusy: false, entityNotice: null })
+  assert.match(textOf(drawer), /Requirement card/, 'the requirement card link is missing')
+  assert.equal(find(drawer, (node) => node.props?.id === 'ps-dtab-edit').length, 0, 'the REQ drawer offers a mirror edit')
+  const row = api.analysisRequirementRows(data)[0]
+  const reqTree = RequirementsMode({ rows: [row], data, analysisState: null, selection: null, onReload: noop, selectedReqId: null, expandedKey: null, coverage: null, busy: false, notice: null, onToggle: noop, onClose: noop, onSave: noop, onIntake: noop, onStartWork: noop, onOpenRequirement: noop, onFilter: noop, onOpenDocument: noop, onOpenMode: noop, remote: {}, sessionId: 's', onCreateRequirement: noop, onCreateInitiative: noop, onRetire: noop, onAcceptRun: noop, onCloseByDecision: noop })
+  assert.equal(find(reqTree, (node) => node.type === RequirementRow).length, 1, 'the requirements screen draws no row from the analysis record')
 })

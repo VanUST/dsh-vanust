@@ -2,10 +2,10 @@
 id: TASK-131
 kind: task
 title: "Fix task_wait: wake on any board change, not only the named task (R-WAIT)"
-status: review
-revision: 6
+status: done
+revision: 8
 createdAt: 2026-12-14T09:12:48.598Z
-updatedAt: 2026-12-14T09:18:16.158Z
+updatedAt: 2026-12-16T10:49:18.422Z
 acceptance:
   - text: "`task_wait` returns when ANY task on this chat's board changes state, not only the named one, and names which task changed and how"
     done: false
@@ -22,6 +22,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-WAIT]
+resultEvidence: ["case_run green on the current tree: runId mxn2xftj-h05q0-1, exit 0, 8 checks pass, status verified (revision 4)", "case_gate task-mxn215sa-tm896c: ok true, checked 10, blockers [], redSource wrong-product, testHashOk true", "red mxn28df6-qk2tm-1 kept; `node --test tests/acceptance-task-wait.test.mjs` 3/3 pass exit 0", "`plugins/orchestrator/test/child-wait.test.mjs` 16/16 after; evidence metric named_wait_evidence_count=1"]
+resultSummary: "`task_wait` просыпается на изменении любой задачи этой переписки и называет её в `changed`; названная задача возвращает результат и доказательства, таймаут возвращает состояние и не останавливает ребёнка. Свежий зелёный прогон mxn2xftj-h05q0-1 на текущем дереве, гейт TASK-131 чистый."
 role: BACKEND
 scope: [plugins/orchestrator/orchestrator.mjs, plugins/orchestrator/lib/, plugins/orchestrator/test/]
 ---

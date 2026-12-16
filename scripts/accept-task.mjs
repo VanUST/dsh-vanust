@@ -1,16 +1,13 @@
 #!/usr/bin/env node
 /**
- * ACCEPT A TASK WITH THE INSTALLED PLUGINS (P1). The acceptance gate has been run by the plugin
- * of the running session, so a fix in the working tree does not exist for that process until a
- * restart. This entry loads the INSTALLED taskboard and analysis from ~/.dsh/profiles/<profile>,
- * takes the same board lock as the plugin, and closes a review row against the real .dsh journal.
- *
- *   node scripts/accept-task.mjs --help
- *   node scripts/accept-task.mjs --id <task> --run <caseId>:<runId> [--run ...]
- *        [--summary text] [--evidence text] [--cwd dir] [--profile web] [--home ~/.dsh]
- *
- * It refuses with the task_close codes (analysis_incomplete, case_criterion_required, class_mismatch,
- * needs_review, ...) and writes nothing on a preflight refusal.
+ * PURPOSE
+ *   Accept a task through the installed taskboard and analysis plugins, not the working tree, so a fix is proven in a running process.
+ * INPUTS
+ *   Task id, board path, profile and acceptance options read from argv.
+ * OUTPUTS
+ *   The acceptance result printed to stdout; exit 1 on refusal or failure.
+ * KEYWORDS
+ *   accept task, installed plugins, taskboard, analysis, acceptance
  */
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'

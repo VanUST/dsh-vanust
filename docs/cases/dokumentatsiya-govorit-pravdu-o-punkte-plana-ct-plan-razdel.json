@@ -1,0 +1,1484 @@
+{
+  "schemaVersion": 1,
+  "id": "dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel",
+  "title": "Документация говорит правду о пункте плана: CT-PLAN, раздел 7 и словарь совпадают",
+  "requirement": "Читатель документации видит текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями, а запись анализа хранит требования и решения (R-DOCTRUTH).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/cases/doctruth.test.mjs",
+  "runCommand": "node --test tests/cases/doctruth.test.mjs",
+  "human": {
+    "what": "CT-PLAN, раздел 7 и словарь описывают пункт плана как сущность журнала состояния с условиями исполнения и связями",
+    "why": "Читатель документации видит текущую модель, а не старую",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "документация описывает текущую модель"
+  },
+  "steps": [
+    "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2) запускает check-documentation, check-file-size и check-portability.",
+    "Драйвер проверяет наличие CT-PLAN, S-9 и формулировки про условия исполнения в docs/ARCHITECTURE.md и определения «Пункт плана» в docs/TERMINOLOGY.md, пишет метрики docttruth_*."
+  ],
+  "expected": "CT-PLAN и раздел 7 (S-9) описывают текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями; архитектор предлагает, владелец подтверждает по ревизии; отсутствие в документе не удаляет записи; словарь даёт то же определение; проверки документации, размера файлов и портируемости проходят. Метрики docttruth_docs_exit, docttruth_size_exit, docttruth_portability_exit равны 0, docttruth_markers равна 4.",
+  "tags": [
+    "acceptance",
+    "R-DOCTRUTH",
+    "batch-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+    },
+    {
+      "path": "docs/TERMINOLOGY.md",
+      "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+    }
+  ],
+  "linkedTaskId": "task-mxorj6z6-2p6rl6",
+  "criterionId": "AC-1",
+  "reqId": "R-DOCTRUTH",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+  "failsWhen": "CT-PLAN или раздел 7 или словарь снова описывают старую модель (условия исполнения в записи анализа), либо проверка документации, размера файлов или портируемости падает.",
+  "trigger": "Чтение docs/ARCHITECTURE.md (CT-PLAN, раздел 7) и docs/TERMINOLOGY.md и прогон check-documentation, check-file-size, check-portability.",
+  "oracle": "Текст требования R-DOCTRUTH и его критерии в docs/analysis/harness-workflow.json: CT-PLAN и раздел 7 описывают текущую модель, словарь говорит то же, проверки документации, размера и портируемости проходят.",
+  "realism": "Текущее дерево кита: check-documentation, check-file-size, check-portability и документы docs/ARCHITECTURE.md и docs/TERMINOLOGY.md; прогон на прошлой версии (git clone 1418c5b) красный.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-15T14:20:00.000Z",
+  "checks": [
+    {
+      "name": "check-documentation exit 0",
+      "metric": "docttruth_docs_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "check-file-size exit 0",
+      "metric": "docttruth_size_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "check-portability exit 0",
+      "metric": "docttruth_portability_exit",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "заявленные фразы в документации",
+      "metric": "docttruth_markers",
+      "op": "==",
+      "threshold": 4
+    }
+  ],
+  "revision": 19,
+  "createdAt": "2026-12-15T14:19:30.388Z",
+  "updatedAt": "2026-12-16T09:47:50.275Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-15T14:19:45.416Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-15T14:19:45.416Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Документация говорит правду о пункте плана: CT-PLAN, раздел 7 и словарь совпадают",
+        "requirement": "Читатель документации видит текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями, а запись анализа хранит требования и решения (R-DOCTRUTH).",
+        "expected": "CT-PLAN и раздел 7 (S-9) описывают текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями; архитектор предлагает, владелец подтверждает по ревизии; отсутствие в документе не удаляет записи; словарь даёт то же определение; проверки документации, размера файлов и портируемости проходят. Метрики docttruth_docs_exit, docttruth_size_exit, docttruth_portability_exit равны 0, docttruth_markers равна 4.",
+        "steps": [
+          "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2) запускает check-documentation, check-file-size и check-portability.",
+          "Драйвер проверяет наличие CT-PLAN, S-9 и формулировки про условия исполнения в docs/ARCHITECTURE.md и определения «Пункт плана» в docs/TERMINOLOGY.md, пишет метрики docttruth_*."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/requirements-batch2.test.mjs",
+        "runCommand": "CASE_COVERED=AC-1,AC-2 node --test tests/cases/requirements-batch2.test.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "check-documentation exit 0",
+            "metric": "docttruth_docs_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-file-size exit 0",
+            "metric": "docttruth_size_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-portability exit 0",
+            "metric": "docttruth_portability_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "заявленные фразы в документации",
+            "metric": "docttruth_markers",
+            "op": "==",
+            "threshold": 4
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxosdcvr-ucvxa0"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-15T14:21:08.885Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-15T14:21:15.160Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-15T14:28:58.087Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-15T14:29:27.440Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный прогон: git clone 1418c5b, exit 1 (size 1, portability 1, markers 1); зелёный на текущем дереве после перепаковки papers (0.1.9): exit 0, portability 25/25."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:00:20.952Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: docs/ARCHITECTURE.md, docs/TERMINOLOGY.md"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:01:40.697Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:01:40.697Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Документация говорит правду о пункте плана: CT-PLAN, раздел 7 и словарь совпадают",
+        "requirement": "Читатель документации видит текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями, а запись анализа хранит требования и решения (R-DOCTRUTH).",
+        "expected": "CT-PLAN и раздел 7 (S-9) описывают текущую модель: пункт плана — сущность журнала состояния с условиями исполнения и связями; архитектор предлагает, владелец подтверждает по ревизии; отсутствие в документе не удаляет записи; словарь даёт то же определение; проверки документации, размера файлов и портируемости проходят. Метрики docttruth_docs_exit, docttruth_size_exit, docttruth_portability_exit равны 0, docttruth_markers равна 4.",
+        "steps": [
+          "node --test tests/cases/requirements-batch2.test.mjs (CASE_COVERED=AC-1,AC-2) запускает check-documentation, check-file-size и check-portability.",
+          "Драйвер проверяет наличие CT-PLAN, S-9 и формулировки про условия исполнения в docs/ARCHITECTURE.md и определения «Пункт плана» в docs/TERMINOLOGY.md, пишет метрики docttruth_*."
+        ],
+        "automated": true,
+        "testPath": "tests/cases/doctruth.test.mjs",
+        "runCommand": "node --test tests/cases/doctruth.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "check-documentation exit 0",
+            "metric": "docttruth_docs_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-file-size exit 0",
+            "metric": "docttruth_size_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "check-portability exit 0",
+            "metric": "docttruth_portability_exit",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "заявленные фразы в документации",
+            "metric": "docttruth_markers",
+            "op": "==",
+            "threshold": 4
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxosdcvr-ucvxa0"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:26:01.142Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-16T09:28:05.113Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-16T09:28:57.443Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-16T09:34:33.072Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-16T09:38:39.639Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-16T09:42:34.993Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-16T09:46:35.332Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-16T09:46:47.383Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-16T09:47:50.275Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/cases/doctruth.test.mjs",
+      "output": "green run mxpy4m7i-ovtft-1 exit 0; docttruth_docs_exit=0, docttruth_size_exit=0, docttruth_portability_exit=0, docttruth_markers=4",
+      "exitCode": 0,
+      "at": "2026-12-16T09:47:50.274Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxosfswo-brfcw-1",
+      "at": "2026-12-15T14:19:45.415Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3376,
+      "commandSha256": "31777e213d8b711e06c698643ca5030a48e31dd391256d1bd4bdeb7ea89fbb5f",
+      "testHash": "315b3a17017356fdd807966749030ff6385e8dc8be2b05040c403dc253bfd26b",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "9994b285d738a02b9ab6a0019edc3c55eb7ad0961da13e332555194618d36efe"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "a864f837e3d0830498e78d6c11c3749bbbbca1d7b3ea6cfa969058c3e23ee57f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxosfswo-brfcw-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxosfswo-brfcw-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxosfswo-brfcw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "planexec_spec_exit": 0,
+        "planexec_suite_exit": 0,
+        "planexec_plan_item_exit": 0,
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 1,
+        "inline_purpose_exit": 0,
+        "inline_check_exit": 0,
+        "planexec_spec_modules": 0,
+        "doctruth_markers": 4,
+        "inline_baseline_frozen": 2,
+        "inline_baseline_stale": 0,
+        "inline_verify_registered": 1,
+        "inline_missing_exit": 1,
+        "inline_missing_aggregated": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": null,
+          "threshold": 4,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"docttruth_markers\""
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoshmd5-2cszc-1",
+      "at": "2026-12-15T14:21:08.884Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2027,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "c6d08e7f887fa2f8701288321281546282818ff474367d02f40f321b69cf86b6",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "19e1188221689cf576c366cd6ada8199a2e4f6d76930a73919190a90391c9098"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "e8e1c0d0719dda6ee7f4a97042bbc9ab7a107e0b20bcf54ccac977da6ebf469d"
+        }
+      ],
+      "cwd": "/tmp/red-batch2",
+      "cwdRelative": "../../../tmp/red-batch2",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxoshmd5-2cszc-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxoshmd5-2cszc-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxoshmd5-2cszc-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 1,
+        "docttruth_portability_exit": 1,
+        "docttruth_markers": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 1,
+          "threshold": 4,
+          "pass": false,
+          "reason": "1 is not == 4"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxoshqn2-byt5a-1",
+      "at": "2026-12-15T14:21:15.158Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2744,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "c6d08e7f887fa2f8701288321281546282818ff474367d02f40f321b69cf86b6",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "9994b285d738a02b9ab6a0019edc3c55eb7ad0961da13e332555194618d36efe"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "a864f837e3d0830498e78d6c11c3749bbbbca1d7b3ea6cfa969058c3e23ee57f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxoshqn2-byt5a-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxoshqn2-byt5a-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxoshqn2-byt5a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 1,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxosrnnv-iesyp-1",
+      "at": "2026-12-15T14:28:58.084Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2959,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "c6d08e7f887fa2f8701288321281546282818ff474367d02f40f321b69cf86b6",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "9994b285d738a02b9ab6a0019edc3c55eb7ad0961da13e332555194618d36efe"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "a864f837e3d0830498e78d6c11c3749bbbbca1d7b3ea6cfa969058c3e23ee57f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxosrnnv-iesyp-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxosrnnv-iesyp-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxosrnnv-iesyp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwik6u-jwxop-1",
+      "at": "2026-12-16T09:01:40.696Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxosdcvr-ucvxa0"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 5322,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "c6d08e7f887fa2f8701288321281546282818ff474367d02f40f321b69cf86b6",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpwik6u-jwxop-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpwik6u-jwxop-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpwik6u-jwxop-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxdwj6-nljy3-1",
+      "at": "2026-12-16T09:26:01.141Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3449,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxdwj6-nljy3-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxdwj6-nljy3-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxdwj6-nljy3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 1,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxgkaz-u3byo-1",
+      "at": "2026-12-16T09:28:05.112Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3312,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxgkaz-u3byo-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxgkaz-u3byo-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxgkaz-u3byo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 1,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxhoxl-rcuou-1",
+      "at": "2026-12-16T09:28:57.441Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2977,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxhoxl-rcuou-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxhoxl-rcuou-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxhoxl-rcuou-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxow62-sjvm1-1",
+      "at": "2026-12-16T09:34:33.071Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2649,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxow62-sjvm1-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxow62-sjvm1-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxow62-sjvm1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 1,
+        "docttruth_size_exit": 1,
+        "docttruth_portability_exit": 1,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxu5vk-aprwl-1",
+      "at": "2026-12-16T09:38:39.637Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3340,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxu5vk-aprwl-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxu5vk-aprwl-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpxu5vk-aprwl-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy4d3h-l0uee-1",
+      "at": "2026-12-16T09:46:35.330Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3110,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "8f8bf50be6e769923a5311ac59358ddbb71ebc5bf9fef124eb4f172b912b6790"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "1eace74d54535f5eca5c4449d65f42fa3a488c65a41cb2070a1b6cdc1ba56d42"
+        }
+      ],
+      "cwd": "/tmp/wrong-docs",
+      "cwdRelative": "../../../tmp/wrong-docs",
+      "head": "c026eb55d25c4cbacbf9549cae59c033554b6478",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpy4d3h-l0uee-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpy4d3h-l0uee-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpy4d3h-l0uee-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 1,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 1,
+          "threshold": 4,
+          "pass": false,
+          "reason": "1 is not == 4"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpy4m7i-ovtft-1",
+      "at": "2026-12-16T09:46:47.382Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxorj6z6-2p6rl6"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3342,
+      "commandSha256": "47fbb74061f0e5bb9fdc24b0d879a8757ad607d2921816252d26ca13c025ec70",
+      "testHash": "f7bc6e2219243a4aac02a72263060492459a82fca08cdde6428c04cde5bad2ed",
+      "surfaceFiles": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "sha256": "7251a573ced8c66e3e5526b6a51310800cc38c2a07b0e95ef350da8d00b5c04f"
+        },
+        {
+          "path": "docs/TERMINOLOGY.md",
+          "sha256": "31e375a6f5a97686df26feb140da09159a1950958b546e3dcc0e957478fd22b8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpy4m7i-ovtft-1/stdout.log",
+      "stderr": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpy4m7i-ovtft-1/stderr.log",
+      "summary": "docs/cases/runs/dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel/mxpy4m7i-ovtft-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "docttruth_docs_exit": 0,
+        "docttruth_size_exit": 0,
+        "docttruth_portability_exit": 0,
+        "docttruth_markers": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "check-documentation exit 0",
+          "metric": "docttruth_docs_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-file-size exit 0",
+          "metric": "docttruth_size_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "check-portability exit 0",
+          "metric": "docttruth_portability_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "заявленные фразы в документации",
+          "metric": "docttruth_markers",
+          "op": "==",
+          "measured": 4,
+          "threshold": 4,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:46:47.383Z",
+    "command": "node --test tests/cases/doctruth.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpy4m7i-ovtft-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxorj6z6-2p6rl6"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOCTRUTH",
+      "taskId": "task-mxosdcvr-ucvxa0",
+      "caseId": "dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel",
+      "runId": "mxosrnnv-iesyp-1",
+      "passed": true,
+      "checked": "CT-PLAN, S-9 и формулировка про условия исполнения есть в docs/ARCHITECTURE.md, «Пункт плана» в docs/TERMINOLOGY.md (markers 4); check-documentation exit 0, check-file-size exit 0, check-portability exit 0 (25/25).",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-15T14:29:27.440Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOCTRUTH",
+      "taskId": "task-mxorj6z6-2p6rl6",
+      "caseId": "dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel",
+      "runId": "mxpxu5vk-aprwl-1",
+      "passed": true,
+      "checked": "Fresh green run of case dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel: CT-PLAN, section 7 and the glossary describe the plan item as a ledger entity with execution conditions and links; docs, size and portability gates pass.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:34.992Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DOCTRUTH",
+      "taskId": "task-mxorj6z6-2p6rl6",
+      "caseId": "dokumentatsiya-govorit-pravdu-o-punkte-plana-ct-plan-razdel",
+      "runId": "mxpy4m7i-ovtft-1",
+      "passed": true,
+      "checked": "Fresh green run after a wrong-product red where the docs surface differed (/tmp/wrong-docs overlays docs/ARCHITECTURE.md and docs/TERMINOLOGY.md from 0d7efad, driver failed docttruth_docs_exit=1 and docttruth_markers=1 of 4): CT-PLAN, section 7 and the glossary describe the plan item as a ledger entity with execution conditions and links; docs, size and portability gates pass.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:47:50.274Z",
+      "source": "case_verify"
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T09:46:35.332Z",
+    "runId": "mxpy4d3h-l0uee-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/cases/doctruth.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-docs",
+    "head": "c026eb55d25c4cbacbf9549cae59c033554b6478",
+    "dirty": true,
+    "fingerprint": "2eedba5de6200bd28cad4f48ba95f8398f236992e50279b55730de1c4010cb28",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxorj6z6-2p6rl6"
+    }
+  }
+}

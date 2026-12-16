@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "tests-assert-behaviour-not-source-text-documented-invariants",
+  "title": "Tests assert behaviour not source text; documented invariants name a live check or none (manual gap)",
+  "requirement": "Tests assert behaviour through a public surface, not implementation text, and each documented invariant names a live check or states that it has none (R-LEAN AC-1/AC-2).",
+  "kind": "scenario",
+  "status": "unverified",
+  "source": "agent",
+  "automated": false,
+  "reason": "Neither criterion is a behaviour of a public product surface: AC-1 is a property of the repository's own test corpus (a repository-wide scan) and AC-2 is a check of the documentation registry against live check names; no product command or tool carries either, and no such gate script was found under scripts/ in this sitting. A hand audit of 190+ test files did not fit the 35-minute box. Recorded as the named gap for R-LEAN.",
+  "human": {
+    "what": "Тесты проверяют поведение через публичную поверхность, а каждый записанный инвариант называет живую проверку или говорит, что её нет",
+    "why": "Волна закрепила правило тонких проверок и инвариантов",
+    "status": "не проверено, записан пробел",
+    "fromYou": "тесты не читают исходники, инварианты называют проверку"
+  },
+  "steps": [
+    "scan every test file under plugins/*/test, scripts/test and tests/ for assertions on source text (readFileSync of a product file matched by regex) and record each finding",
+    "read the invariants in docs/ARCHITECTURE.md and for each confirm it names a live check or says it has none"
+  ],
+  "expected": "no test asserts on implementation source text; every documented invariant names a live check or states it has no check",
+  "tags": [
+    "rlean",
+    "gap",
+    "manual-boundary"
+  ],
+  "surfaceFiles": [],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-LEAN",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "failsWhen": "A test asserts on implementation source text, or a documented invariant names no live check and does not say it has none.",
+  "trigger": "A scan of the test corpus for source-text assertions and a pass over docs/ARCHITECTURE.md invariants against live check names.",
+  "oracle": "R-LEAN AC-1/AC-2: tests assert behaviour through a public surface; each documented invariant names a live check or states no check.",
+  "realism": "The wave's rule for thin, behavioural tests and documented invariants (R-LEAN); the gap is that no product surface carries this rule.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T15:10:00Z",
+  "revision": 1,
+  "createdAt": "2026-12-14T14:56:47.991Z",
+  "updatedAt": "2026-12-14T14:56:47.991Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [],
+  "evidence": {}
+}

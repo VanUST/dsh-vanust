@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "id": "the-diagrams-plugin-and-every-agent-drawing-grant-are-gone",
+  "title": "The diagrams plugin and every agent drawing grant are gone",
+  "requirement": "The kit carries no diagram generator: the diagrams plugin and its tarball are removed, no agent allow row grants diagram/map_edit/map_render, and the tool-surface lint accepts the tree (R-DRAW AC-1/AC-2).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "tests/acceptance-draw-removed.test.mjs",
+  "runCommand": "node --test tests/acceptance-draw-removed.test.mjs",
+  "human": {
+    "what": "Плагин диаграмм и его архив удалены, ни одна роль не получает права рисовать карту, проверка поверхности проходит",
+    "why": "Владелец оставил рисование только себе в панели",
+    "status": "успешный на рабочем дереве, провальный на прошлой версии",
+    "fromYou": "диаграммы убрать, карту рисует только владелец"
+  },
+  "steps": [
+    "node --test tests/acceptance-draw-removed.test.mjs in the repository root",
+    "asserts plugins/diagrams is absent, no tracked diagrams path exists on disk, no profile allow entry grants diagram/map_edit/map_render, and audit-preset-composition --surface-lint exits 0"
+  ],
+  "expected": "exit 0: the diagrams plugin and its tarball are gone, no agent holds a drawing grant, and the surface lint passes",
+  "tags": [
+    "rdraw",
+    "diagrams",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+    },
+    {
+      "path": "scripts",
+      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+    }
+  ],
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-DRAW",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+  "purpose": "acceptance",
+  "testHash": "0e0b736e5c94b0c89e331952eb962cec4cb76fe80c5370f2c7598ba8e2abd127",
+  "failsWhen": "The diagrams plugin or its tarball survives, a profile allow row grants diagram/map_edit/map_render to an agent, or the tool-surface lint refuses the tree.",
+  "trigger": "node --test tests/acceptance-draw-removed.test.mjs at the repository root: reads the profile allow rows, the plugins tree, and runs scripts/audit-preset-composition.mjs --surface-lint.",
+  "oracle": "R-DRAW AC-1/AC-2: the kit carries no diagram generator and no agent tool can create or edit a map page.",
+  "realism": "The owner's decision to remove diagrams and keep only the owner's Excalidraw map (R-DRAW); the driver reads the real profile, tree and surface lint.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-14T14:49:29Z",
+  "checks": [
+    {
+      "name": "diagrams dir absent",
+      "metric": "diagrams_dir_absent",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "tracked diagram paths 0",
+      "metric": "diagrams_tracked_files",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "agent drawing grants 0",
+      "metric": "agent_map_or_diagram_grants",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "name": "surface lint exit 0",
+      "metric": "surface_lint_exit",
+      "op": "==",
+      "threshold": 0
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-14T14:52:09.895Z",
+  "updatedAt": "2026-12-16T09:42:35.031Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-14T14:52:42.411Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-14T14:52:51.724Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T09:00:21.669Z",
+      "editedBy": "agent",
+      "action": "stale",
+      "reason": "surface files changed since lastVerified: profile/cordis.patch.yml, scripts"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T09:02:37.120Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T09:02:37.120Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "The diagrams plugin and every agent drawing grant are gone",
+        "requirement": "The kit carries no diagram generator: the diagrams plugin and its tarball are removed, no agent allow row grants diagram/map_edit/map_render, and the tool-surface lint accepts the tree (R-DRAW AC-1/AC-2).",
+        "expected": "exit 0: the diagrams plugin and its tarball are gone, no agent holds a drawing grant, and the surface lint passes",
+        "steps": [
+          "node --test tests/acceptance-draw-removed.test.mjs in the repository root",
+          "asserts plugins/diagrams is absent, no tracked diagrams path exists on disk, no profile allow entry grants diagram/map_edit/map_render, and audit-preset-composition --surface-lint exits 0"
+        ],
+        "automated": true,
+        "testPath": "tests/acceptance-draw-removed.test.mjs",
+        "runCommand": "node --test tests/acceptance-draw-removed.test.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "diagrams dir absent",
+            "metric": "diagrams_dir_absent",
+            "op": "==",
+            "threshold": 1
+          },
+          {
+            "name": "tracked diagram paths 0",
+            "metric": "diagrams_tracked_files",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "agent drawing grants 0",
+            "metric": "agent_map_or_diagram_grants",
+            "op": "==",
+            "threshold": 0
+          },
+          {
+            "name": "surface lint exit 0",
+            "metric": "surface_lint_exit",
+            "op": "==",
+            "threshold": 0
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": null
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T09:26:06.378Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"negative-control\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-16T09:28:06.523Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-16T09:34:34.765Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-16T09:38:41.317Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-16T09:42:35.031Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node --test tests/acceptance-draw-removed.test.mjs",
+      "output": "green run mxpxu9df-s7qug-1 exit 0; diagrams_dir_absent=1, diagrams_tracked_files=0, agent_map_or_diagram_grants=0, surface_lint_exit=0",
+      "exitCode": 0,
+      "at": "2026-12-16T09:42:35.011Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxne6dxo-vj0d3-1",
+      "at": "2026-12-14T14:52:42.397Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 477,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "119e84d2fb1097868e6343d04a518db2d43807314c7725643fcfc86bfb50d094",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+        },
+        {
+          "path": "scripts",
+          "sha256": "e5e35abf051ac54039b8d976478acbd4ee33f84cadf1cce46b9cadaf7b0f0858"
+        }
+      ],
+      "cwd": "/tmp/wave-accept-head",
+      "cwdRelative": "../../../tmp/wave-accept-head",
+      "head": "30970c116eb61be97baa1d9427c6bb3da3d15758",
+      "dirty": false,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxne6dxo-vj0d3-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxne6dxo-vj0d3-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxne6dxo-vj0d3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 0,
+        "diagrams_tracked_files": 9,
+        "agent_map_or_diagram_grants": 1,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 9,
+          "threshold": 0,
+          "pass": false,
+          "reason": "9 is not == 0"
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxne6l5o-nf1fe-1",
+      "at": "2026-12-14T14:52:51.688Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 408,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "119e84d2fb1097868e6343d04a518db2d43807314c7725643fcfc86bfb50d094",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bbeb80e0ca50c743d086e726322ceb9098e32e0f4f22e974ee5905f82387affb"
+        },
+        {
+          "path": "scripts",
+          "sha256": "4f3370be77080da9e8cdc9954e5903dc0430a48b0b52bc17558d5c6d14937a74"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxne6l5o-nf1fe-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxne6l5o-nf1fe-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxne6l5o-nf1fe-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 1,
+        "diagrams_tracked_files": 0,
+        "agent_map_or_diagram_grants": 0,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpwjvh4-rboqh-1",
+      "at": "2026-12-16T09:02:37.101Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": null
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 465,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "119e84d2fb1097868e6343d04a518db2d43807314c7725643fcfc86bfb50d094",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "scripts",
+          "sha256": "4ecaa5b2ff2fc7bf4b8f084c0c11a89b2ca7e08186dcbf9a6a5a750689502c0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpwjvh4-rboqh-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpwjvh4-rboqh-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpwjvh4-rboqh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 1,
+        "diagrams_tracked_files": 0,
+        "agent_map_or_diagram_grants": 0,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxe2sf-8xsup-1",
+      "at": "2026-12-16T09:26:06.350Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn7i27y-n83pvm"
+      },
+      "control": "negative-control",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 532,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "0e0b736e5c94b0c89e331952eb962cec4cb76fe80c5370f2c7598ba8e2abd127",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxe2sf-8xsup-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxe2sf-8xsup-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxe2sf-8xsup-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 1,
+        "diagrams_tracked_files": 0,
+        "agent_map_or_diagram_grants": 0,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxgnk6-ngtry-1",
+      "at": "2026-12-16T09:28:06.502Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn7i27y-n83pvm"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 476,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "0e0b736e5c94b0c89e331952eb962cec4cb76fe80c5370f2c7598ba8e2abd127",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "scripts",
+          "sha256": "450ea9f8bf40fdf58e6d6af0262de708aec67608e833d41dfbacad918727b943"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxgnk6-ngtry-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxgnk6-ngtry-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxgnk6-ngtry-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 1,
+        "diagrams_tracked_files": 0,
+        "agent_map_or_diagram_grants": 0,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxoz5i-9euqq-1",
+      "at": "2026-12-16T09:34:34.745Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn7i27y-n83pvm"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 451,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "0e0b736e5c94b0c89e331952eb962cec4cb76fe80c5370f2c7598ba8e2abd127",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "3baa3d22798996c8606944dd35293b377923e998612dda2d80a91aa6682e39cb"
+        },
+        {
+          "path": "scripts",
+          "sha256": "90649ed3b3ac74fb1d9f95171a321a45d4ec36c63da948ec03ea43135d29bf2c"
+        }
+      ],
+      "cwd": "/tmp/wrong-old",
+      "cwdRelative": "../../../tmp/wrong-old",
+      "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxoz5i-9euqq-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxoz5i-9euqq-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxoz5i-9euqq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 0,
+        "diagrams_tracked_files": 9,
+        "agent_map_or_diagram_grants": 1,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 9,
+          "threshold": 0,
+          "pass": false,
+          "reason": "9 is not == 0"
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 1,
+          "threshold": 0,
+          "pass": false,
+          "reason": "1 is not == 0"
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxpxu9df-s7qug-1",
+      "at": "2026-12-16T09:38:41.277Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+        "taskId": "task-mxn7i27y-n83pvm"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 450,
+      "commandSha256": "3689c72c2c674bb47d590e3f4083382e8ac486efccb18fcb878c98987e19019e",
+      "testHash": "0e0b736e5c94b0c89e331952eb962cec4cb76fe80c5370f2c7598ba8e2abd127",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        },
+        {
+          "path": "scripts",
+          "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0d7efad8dae437add14ffe186ae5379125c1780f",
+      "dirty": true,
+      "stdout": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxu9df-s7qug-1/stdout.log",
+      "stderr": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxu9df-s7qug-1/stderr.log",
+      "summary": "docs/cases/runs/the-diagrams-plugin-and-every-agent-drawing-grant-are-gone/mxpxu9df-s7qug-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "diagrams_dir_absent": 1,
+        "diagrams_tracked_files": 0,
+        "agent_map_or_diagram_grants": 0,
+        "surface_lint_exit": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "diagrams dir absent",
+          "metric": "diagrams_dir_absent",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "tracked diagram paths 0",
+          "metric": "diagrams_tracked_files",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "agent drawing grants 0",
+          "metric": "agent_map_or_diagram_grants",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        {
+          "name": "surface lint exit 0",
+          "metric": "surface_lint_exit",
+          "op": "==",
+          "measured": 0,
+          "threshold": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-16T09:38:41.317Z",
+    "command": "node --test tests/acceptance-draw-removed.test.mjs",
+    "exitCode": 0,
+    "runId": "mxpxu9df-s7qug-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn7i27y-n83pvm"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "linkedTaskId": "task-mxn7i27y-n83pvm",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-16T09:34:34.765Z",
+    "runId": "mxpxoz5i-9euqq-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node --test tests/acceptance-draw-removed.test.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/wrong-old",
+    "head": "ea8e05002761b57181df1f511a9c81db63b8e441",
+    "dirty": true,
+    "fingerprint": "a181cac059402c0dfbf3541bc7db3ad602b10a18f6bd7396695b42cbee966b54",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "taskId": "task-mxn7i27y-n83pvm"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-workflow",
+      "requirementId": "R-DRAW",
+      "taskId": "task-mxn7i27y-n83pvm",
+      "caseId": "the-diagrams-plugin-and-every-agent-drawing-grant-are-gone",
+      "runId": "mxpxu9df-s7qug-1",
+      "passed": true,
+      "checked": "Fresh green run of case the-diagrams-plugin-and-every-agent-drawing-grant-are-gone: the diagrams plugin and archive are removed, no role has a drawing grant, the surface check passes.",
+      "role": "tester",
+      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
+      "at": "2026-12-16T09:42:35.012Z",
+      "source": "case_verify"
+    }
+  ]
+}

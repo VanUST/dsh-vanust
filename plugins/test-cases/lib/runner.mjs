@@ -39,6 +39,8 @@ import { join, relative } from 'node:path'
 import { aggregateMetrics, evaluateChecks, parseSummary } from './checks.mjs'
 import { fileHash } from './schema.mjs'
 import { Refusal } from './store.mjs'
+import { runFingerprintHash } from './run-fingerprint.mjs'
+import { appendProof } from './proof-journal.mjs'
 
 const MAX_STREAM_BYTES = 512 * 1024
 const DEFAULT_TIMEOUT_MS = 120_000
@@ -340,6 +342,8 @@ export function recordRun(record, { workspace, attempt, mode = 'green', at = new
       cwd: last.cwd,
       head: last.head,
       dirty: last.dirty,
+      // E2: the tree the red MEASURED, so acceptance compares two trees and not two commits.
+      fingerprint: runFingerprintHash(last),
       runBy: last.runBy ?? null,
     }
     history.push({ revision: next.revision - 1, at, editedBy: 'agent', action: 'red', reason: `negative control "${last.control ?? ''}" failed as expected (exit ${last.exitCode})` })
@@ -395,6 +399,9 @@ export function recordRun(record, { workspace, attempt, mode = 'green', at = new
     reason: `${attempt.attempts.length} run(s), ${attempt.attempts.filter((entry) => entry.passed).length} passed${needsRed ? '; no red run recorded, so the case is not verified' : ''}`,
   })
   next.history = history
+  // THE PROOF JOURNAL IS THE CASE LIBRARY'S OWN WRITE: only a passing measured run on a known
+  // build appends one line, and a repeat of the same case, command and build is not duplicated.
+  if (mode === 'green' && attempt.passed === true) appendProof(workspace, next, last)
   return {
     record: next,
     verdict: {

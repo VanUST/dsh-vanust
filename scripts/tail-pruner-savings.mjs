@@ -1,21 +1,12 @@
 /**
- * What the tail policy would have saved on the recorded sessions.
- *
- *   node scripts/tail-pruner-savings.mjs [days]
- *
- * The harness pruner appears in the log as a batch of compaction/prune events, each
- * carrying the price of the tool result it shadowed (shadowedTokenCount). The call
- * that follows pays the re-bill, and its own usage says how much: the fresh tokens
- * (inputTokens) are the observable cost of the break.
- *
- * Under the tail policy the break sits at the NEWEST rewritten result instead of the
- * oldest, so the re-billed suffix is the retained part of the rewritten results plus
- * the protected tail - never the whole context. The estimate below is an upper bound:
- * every rewritten result keeps 1280 tokens (4096 head + marker + 1024 tail) and the
- * three protected results add at most TAIL_TOKENS.
- *
- * A batch whose context was already under the budget would not have run at all, so its
- * whole re-bill is avoided. Budget = contextWindow x 0.45 (1M window -> 450K).
+ * PURPOSE
+ *   Report what the tail policy would have saved on recorded sessions.
+ * INPUTS
+ *   Recorded session logs and an optional days argument.
+ * OUTPUTS
+ *   Observed pruning savings on stdout; exit 1 on failure.
+ * KEYWORDS
+ *   tail pruner, savings, recorded sessions, tokens
  */
 import { spawnSync } from 'node:child_process'
 import { readdirSync, statSync } from 'node:fs'

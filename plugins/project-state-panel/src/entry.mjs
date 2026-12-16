@@ -1,16 +1,19 @@
 /* The module entry: the exports the DSH loader receives from the bundled client. */
 import { COUNTERS_PATH, DOCS_PATH, PANEL_ID, PLAN_MD_PATH, PLAN_PATH, STATE_CHANGED_EVENT, TASK_STATUS_CHOICES } from './core.mjs'
-import { EDIT_FIELDS, EDIT_STATUS_CHOICES, activeSubagents, analysisRequirementRows, analysisStatusOf, badgeCountsOfCounters, badgeCountsOfIndex, buildEditPatch, changeTaskStatus, chatRootOf, deferralOverdue, durationLabel, editAnalysisRequirement, editStateEntity, initialDraft, intakeConfirmRequest, intakeDraftRequest, isChoreTask, loadEntity, loadWorkspace, parseAnalysisReply, parseEntityText, parseStateReply, parseTaskboardReply, relativeLabel, requirementCriteriaOf, requirementEditChanges, requirementEvidenceOf, requirementIdsOf, requirementOwnerNeed, requirementProofState, requirementStatusOf, requirementStatusWord, requirementTierWord, requirementsAfterEdit, runAnalysisCommand, runLabel, runOfSessions, runStateCommand, runTaskboard, runTitle, shortValue, sortTasks, startRequirementWork, statusRank, taskCounts, taskRow, taskSessions, taskStartRequest, taskStatusRequest, validateCounters, validatePlan } from './store.mjs'
+import { EDIT_FIELDS, EDIT_STATUS_CHOICES, activeSubagents, buildEditPatch, changeTaskStatus, chatRootOf, initialDraft, isChoreTask, parseTaskboardReply, requirementIdsOf, runLabel, runOfSessions, runTaskboard, runTitle, sortTasks, statusRank, taskCounts, taskRow, taskStatusRequest } from './store/tasks.mjs'
+import { analysisRequirementRows, analysisStatusOf, deferralOverdue, loadEntity, loadWorkspace, requirementCriteriaOf, requirementEvidenceOf, requirementOwnerNeed, requirementProofState, requirementStatusOf, requirementStatusWord, requirementTierWord, shortValue } from './store/requirement-rows.mjs'
+import { badgeCountsOfCounters, badgeCountsOfIndex, durationLabel, parseEntityText, relativeLabel, taskSessions, validateCounters, validatePlan } from './store/projection.mjs'
+import { editAnalysisRequirement, editStateEntity, intakeConfirmRequest, intakeDraftRequest, parseAnalysisReply, parseStateReply, requirementEditChanges, requirementsAfterEdit, runAnalysisCommand, runStateCommand, startRequirementWork, taskStartRequest } from './store/commands.mjs'
 import { REQUIREMENT_STATUS_FILTERS, REQUIREMENT_TIER_FILTERS, RequirementCard, RequirementEvidence, RequirementRow, RequirementsMode, coverageReasonOf, filterRequirementRows, requirementCoverageOf } from './requirements.mjs'
-import { TaskCard, TaskListTable, progressLabelOf } from './board.mjs'
-import { PlanMdLink, PlanMode, buildLineOf, driftCountOf, driftWordOf, planProofLabel, planRequirementRow } from './plan.mjs'
-import { DocsDocument, DocsMode, docsSize } from './docs.mjs'
+import { TaskCard, TaskListTable, progressLabelOf, taskTerminal } from './board.mjs'
+import { PlanItemCrud, PlanMdLink, PlanMode, buildLineOf, driftCountOf, driftWordOf, planProofLabel, planRequirementRow } from './plan.mjs'
+import { PlanChronology, PlanGraph, buildPlanGraph, graphTone } from './plan-graph.mjs'; import { clampTitle, orderedPlanItems, planWindow } from './plan-window.mjs'
+import { DocsDocument, DocsMode, docsSize } from './docs-view.mjs'; import { DocumentRegister } from './docs-register.mjs'; import { DocumentIntake } from './intake.mjs'
 import { PanelTrigger, ProjectStatePage, applyTaskStatus } from './page.mjs'
-
 export const inject = ['slots', 'remote', 'remote.workspaceFiles', 'remote.commands', 'uiWorkspace', 'layout']
   // The pure count/sort helpers, so the test can exercise what the UI calls instead of a copy.
 export const __test = {
-    statusRank, sortTasks, taskCounts, activeSubagents, taskRow, chatRootOf, taskSessions, progressLabelOf, parseEntityText, TaskListTable, TaskCard,
+    statusRank, sortTasks, taskCounts, activeSubagents, taskRow, chatRootOf, taskSessions, progressLabelOf, taskTerminal, parseEntityText, TaskListTable, TaskCard,
     loadWorkspace, loadEntity, relativeLabel, durationLabel,
     // THE ROW'S CURRENT RUN (OV-4): the state, the duration label and the tooltip behind it.
     runOfSessions, runLabel, runTitle,
@@ -20,7 +23,7 @@ export const __test = {
     // produces, the owner's edit each control builds, and that the write is one /analysis
     // upsert with the record's revision - not a /state edit of the mirror.
     analysisRequirementRows, filterRequirementRows, requirementOwnerNeed, analysisStatusOf,
-    RequirementsMode, RequirementRow, RequirementCard, PlanMode, buildLineOf,
+    RequirementsMode, RequirementRow, RequirementCard, PlanMode, PlanItemCrud, PlanGraph, PlanChronology, buildPlanGraph, graphTone, buildLineOf, planWindow, orderedPlanItems, clampTitle,
     // THE PLAN IS READ, NOT DERIVED: the validator, the line the projection alone draws and
     // the human-plan reference. There is no group rule in this file to test.
     validatePlan, planRequirementRow, planProofLabel, PlanMdLink, PLAN_PATH, PLAN_MD_PATH,
@@ -29,7 +32,7 @@ export const __test = {
     REQUIREMENT_STATUS_FILTERS, REQUIREMENT_TIER_FILTERS,
     requirementEditChanges, requirementsAfterEdit, editAnalysisRequirement, runAnalysisCommand, parseAnalysisReply,
     intakeDraftRequest, intakeConfirmRequest, taskStartRequest, startRequirementWork,
-    DocsMode, DocsDocument, docsSize, DOCS_PATH,
+    DocsMode, DocsDocument, DocumentRegister, docsSize, DOCS_PATH, DocumentIntake,
     requirementCriteriaOf, requirementEvidenceOf, requirementCoverageOf, coverageReasonOf, RequirementEvidence,
     requirementStatusOf, requirementStatusWord, requirementTierWord, requirementProofState,
     driftWordOf, driftCountOf, deferralOverdue, shortValue,

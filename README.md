@@ -50,13 +50,6 @@ cost a retry.
   with argv-only arguments — no shell, and the text travels in environment variables on
   Windows — so it cannot block a turn, and a machine with no notifier loses the popup and
   nothing else. Silence it with `DSH_NOTIFY_DISABLED=1`.
-- **`@cc/dsh-diagrams`** — one tool, `diagram`, that turns a JSON diagram spec into a
-  standalone HTML document whose SVG is inline: flowcharts and algorithm illustrations,
-  layered system designs, sequence diagrams and state machines, over one contract. The
-  agent supplies nodes and relationships and the plugin computes every coordinate —
-  layered ranking, edge routing and label placement are its own dependency-free layout
-  engine — so a scheme is never handed a set of coordinates to maintain. Same reasoning
-  The Sidebar document preview renders the file, and the file prints as it looks.
 - **`@cc/dsh-presentation`** — two tools over one style system: `presentation` turns a JSON
   deck spec into a standalone HTML deck, `dashboard` turns a board spec into a KPI board.
   Both files carry their CSS, their charts and their player inline, so they open in the
@@ -126,21 +119,23 @@ cost a retry.
   `scripts/dsh-mcp-sync.mjs`, which imports the plugin's own row builder so the two
   cannot drift. It ships no MCP protocol code, by design: a second client implementation
   would diverge from the shipped one on precisely the details that are hard to get right.
-- **`@cc/dsh-skills`** — twenty runtime skills in one tarball: Ponytail's lazy-senior
+- **`@cc/dsh-skills`** — nineteen runtime skills in one tarball: Ponytail's lazy-senior
   discipline (its test paragraph patched to the proof rule), grill-me/grilling, Karpathy
-  clear-writing/explain-webpage/explain-diagram (the diagram skill adapted to the local
-  `diagram` tool), the UI builder loop, the proof-not-tests ruling, the literature
+  clear-writing/explain-webpage, the UI builder loop, the proof-not-tests ruling, the literature
   review procedure, and the 2026-11-09 UX/UI testing set: a gated canvas test bridge,
   Vitest/fast-check property tests, pixelmatch/Argos visual goldens, an axe/keyboard
   audit, Maestro mobile flows and a JSON-log/Playwright-trace failure bundle. They
   register through `ctx.skills.register`; no `$DSH_HOME/skills` copy.
-- **`@cc/dsh-flash-guard`** — one `agent/request` waterfall that REFUSES a delegated
-  child's disallowed model route before dispatch. It no longer rewrites: dsh freezes the
-  route before that hook and a mutation there throws inside the turn, so the guard keeps
-  the policy (allowed routes, `deniedModels`) and loses only the substitution. The old effort
-  cap is gone: dsh compares the reasoning effort as part of the same frozen selection, so
-  lowering it there threw the turn. This is the enforcement behind the Subagent
-  model-selection allowlist; external providers are the stated residual.
+- **`@cc/dsh-flash-guard`** — the child model-route guard; its profile row is **disabled**
+  (`disabled: true` in `profile/cordis.patch.yml`). The route rule has one owner, the
+  orchestrator's route owner `childRouteFor` (`plugins/orchestrator/lib/orch-route.mjs`): it
+  accepts any complete provider/model pair and refuses only a half route. The guard's
+  `allowedRoutes`/`deniedModels` lists are removed because they were a second copy of that
+  rule, and an empty config would fall back to an allow-list of flash-only — so the row must
+  not mount. It no longer rewrites: dsh freezes the route before that hook and a mutation
+  there throws inside the turn. The old effort cap is gone for the same reason: dsh compares
+  the reasoning effort as part of the same frozen selection. The harness's Subagent
+  model-selection allowlist is its own gate; external providers are the stated residual.
 - **`@cc/dsh-role-model`** — a role's own model route, and a fallback that keeps the turn
   alive: before a fresh session's first request the preset's configured route is selected
   (`agent/model.select`), and a `QUOTA`/`ACCOUNT_QUOTA` failure selects the fallback and
@@ -230,7 +225,7 @@ invent a justification.
   `profile/cordis.patch.yml`: `orchestrator`, `architect`, `ux`, `presenter`, `backend`, `devops`,
   `research`, `gatherer`, `reviewer`, `tester`, `docs`. **`presenter`** makes an idea
   land for a person outside the subject: it storyboards the explanation, renders it with
-  `presentation`/`dashboard`/`diagram` and proves every slide in a browser — the deck is
+  `presentation`/`dashboard` and proves every slide in a browser — the deck is
   the deliverable, and a slide nobody looked at is not finished. **`devops`** owns the running
   deployment: it deploys, switches the dev/prod version, rolls back and cleans up, one live
   deployment task per chat (`delegate_task` refuses a second with `devops_lane_busy`), and
@@ -244,8 +239,7 @@ invent a justification.
   current architecture and algorithm and returns one `file:line`-cited report, so the root designs
   from the report instead of filling its own context with the reading. New
   chats default to the orchestrator; `standard` stays in the picker as the hands-on escape
-  hatch. The kit's role-specific tools gate on the same id (`papers_*` research,
-  `diagram` for orchestrator + UX).
+  hatch. The kit's role-specific tools gate on the same id (`papers_*` research).
   **`tester` is the independent acceptance tester and the one acceptance seat**: it writes the
   acceptance case and its test/driver from the requirement and the task constraints, never from
   the implementation, and it attacks a running behaviour on a disposable copy — realistic
@@ -341,8 +335,8 @@ evidence: `reports/code-search/report.md`, a local report (the whole `reports/` 
 
 **Prompt, skills and model policy are now deployment surfaces.** The harness still owns the
 persona and the request pipeline, but this kit deliberately adds a root/child orchestration
-policy (`@cc/dsh-orchestrator`), twenty runtime skills (`@cc/dsh-skills`) and a flash-route
-guard (`@cc/dsh-flash-guard`). This is a change from the earlier "no plugin contributes
+policy (`@cc/dsh-orchestrator`), nineteen runtime skills (`@cc/dsh-skills`) and the route
+owner in the orchestrator; the `@cc/dsh-flash-guard` profile row is disabled. This is a change from the earlier "no plugin contributes
 prompt text" stance; `rules/DEPLOYMENT.md` §2 states the policy and the seams, and the
 model route still offers what the profile configures.
 
@@ -361,7 +355,7 @@ cd dsh-vanust               # the repository is dsh-vanust; the kit it contains 
 **What a clone alone gives you, stated exactly.** Everything the deployment
 installs is in the repository: the 29 plugin tarballs, the canonical profile, the
 procedure and the pinned version in both installers. Every plugin's source is here
-too — `plugins/notify/`, `plugins/diagrams/`,
+too — `plugins/notify/`,
 `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
 `plugins/proof-guard/`, `plugins/taskboard/` and `plugins/orchestrator/`. Two things come from
 outside it, and both are steps the installer performs rather than files a clone could
@@ -385,16 +379,15 @@ dsh-kit/
 │                              #   session-analysis`: every session, in seconds per question)
 ├── scripts/kit-update.mjs     # update path: hash drift check + convergence for an existing machine
 ├── plugins/inventory.json     # the shipped plugin set (the source of truth)
-├── plugins/*.tgz              # plugin tarballs: 29 packages, including notify, diagrams, presentation,
+├── plugins/*.tgz              # plugin tarballs: 29 packages, including notify, presentation,
 │                              #                  work-modes, godot-mcp, skills, flash-guard, role-model,
 │                              #                  proof-guard, taskboard, orchestrator
 ├── plugins/notify/            # source of @cc/dsh-notify (desktop notifications; packed above)
-├── plugins/diagrams/          # source of @cc/dsh-diagrams (scheme tool; own layout engine, no client half)
 ├── plugins/designmap/        # source of @cc/dsh-designmap (M4: YAML model → ELK scene → panel)
 ├── plugins/project-rules/    # source of @cc/dsh-project-rules (one frozen rules section + editor panel)
 ├── plugins/work-modes/        # source of @cc/dsh-work-modes (packed into its tarball above)
 ├── plugins/godot-mcp/         # source of @cc/dsh-godot-mcp (packed into its tarball above)
-├── plugins/skills/            # source of @cc/dsh-skills (twenty runtime skills)
+├── plugins/skills/            # source of @cc/dsh-skills (nineteen runtime skills)
 ├── plugins/flash-guard/       # source of @cc/dsh-flash-guard (child model-route guard)
 ├── plugins/role-model/        # source of @cc/dsh-role-model (role route + quota fallback)
 ├── plugins/proof-guard/       # source of @cc/dsh-proof-guard (test-file PROOF header)
@@ -452,7 +445,7 @@ patch version, packs, leaves one tarball behind and prints the sha256.
 **Reviewing this kit.** The reviewable units, and where they are. The machine this was
 verified on and the procedure for reproducing that verification are `rules/DEPLOYMENT.md`.
 
-- **Plugin source** — `plugins/notify/`, `plugins/diagrams/`,
+- **Plugin source** — `plugins/notify/`,
   `plugins/work-modes/`, `plugins/godot-mcp/`, `plugins/skills/`, `plugins/flash-guard/`,
   `plugins/proof-guard/`, `plugins/taskboard/`, `plugins/orchestrator/`,
   `plugins/papers/`.

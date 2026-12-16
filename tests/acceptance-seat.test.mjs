@@ -114,3 +114,7 @@ test('check-prompt-playbooks accepts the tree and prints one persona line per pr
   }
   assert.match(gateOut, /\[PASS\] a persona for every .+ with case tools — /)
 })
+
+test('negative control: CASE_NEGATIVE_CONTROL breaks the driver on its own check', () => {
+  if (process.env.CASE_NEGATIVE_CONTROL) assert.fail('negative control: the driver was asked to fail')
+})

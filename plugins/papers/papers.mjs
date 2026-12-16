@@ -4,26 +4,29 @@
  *   list Hugging Face daily papers, and download a paper's PDF with a text extraction
  *   when `pdftotext` is installed. The literature-review skill calls these tools; before
  *   this plugin they named tools that did not exist.
- *
  * INPUTS
  *   Public HTTP APIs, no keys:
  *   - arXiv Atom:  https://export.arxiv.org/api/query
  *   - HF search:   https://huggingface.co/api/papers/search?q=...
  *   - HF daily:    https://huggingface.co/api/daily_papers?limit=...
  *   - arXiv PDF:   https://arxiv.org/pdf/<id>
- *
  * OUTPUTS
  *   JSON-serialisable objects; each result is `{source,id,title,authors,published,summary,url,pdfUrl,...}`.
  *   A failed source is reported in `errors`; a failure of every requested source is thrown so
  *   the tool call is visibly failed rather than an empty success.
+ * KEYWORDS
+ *   papers, arxiv, hugging face, pdf, literature research, tools
  *
  * BEHAVIOUR ON EDGE CASES
  *   - Empty query: rejected before any network call.
  *   - arXiv XML: entities decoded, tags stripped, author/category/link attributes parsed.
  *   - HF shape drift: `paper` or the flat object is accepted; missing fields become empty.
  *   - Download: only safe arXiv ids; PDF magic checked; size capped; `pdftotext` absence is a
- *     warning on a successful PDF download, not a failed download.
+ *   warning on a successful PDF download, not a failed download.
  *   - No network: the fetch error is named per source; partial results survive.
+ *
+ * ACCEPTS: NONE
+ * PROOF: none
  */
 
 import { execFile } from 'node:child_process'
@@ -453,9 +456,6 @@ export const inject = ['tools']
  * @param tool - The tool definition.
  * @param presets - Preset ids that may see the tool.
  */
-/**
-
-
 export function registerForPresets(ctx, tool, presets) {
   installPresetGate(ctx, { tools: [tool], allows: (preset) => presets.includes(preset) })
 }
