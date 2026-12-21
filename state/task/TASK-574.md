@@ -2,10 +2,10 @@
 id: TASK-574
 kind: task
 title: "Собрать role-model 0.1.23 с переключением Qwen-архитектора при пробуждении"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T12:13:00.381Z
-updatedAt: 2026-12-21T13:46:37.721Z
+updatedAt: 2026-12-21T13:48:42.426Z
 acceptance:
   - text: "role-model 0.1.23 упакован, sha256 назван; тесты проходят; :3080 не перезапускался; названы drift и шаг владельца."
     done: false

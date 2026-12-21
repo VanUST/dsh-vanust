@@ -2,10 +2,10 @@
 id: TASK-575
 kind: task
 title: "Qwen-архитектор — согласовать план исправления сбоев harness"
-status: review
-revision: 7
+status: done
+revision: 8
 createdAt: 2026-12-21T12:16:43.571Z
-updatedAt: 2026-12-21T13:05:13.410Z
+updatedAt: 2026-12-21T13:49:43.626Z
 acceptance:
   - text: "Архитектор Qwen4-Max high оценил все четыре сбоя с file:line, назвал корень, предложил пункт плана/требования, приоритет, acceptance и проверки; ничего не изменено."
     done: false

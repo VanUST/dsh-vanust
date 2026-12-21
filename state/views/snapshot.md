@@ -2,7 +2,7 @@
 
 GENERATED — DO NOT EDIT.
 
-- last journal event: 6762
+- last journal event: 6796
 - REQ: 111
 - DECISION: 0
 - TASK: 588
@@ -14,8 +14,7 @@ GENERATED — DO NOT EDIT.
 ## Tasks by status
 
 - active: 2
-- blocked: 3
-- cancelled: 281
-- done: 253
+- cancelled: 284
+- done: 267
 - open: 2
-- review: 47
+- review: 33

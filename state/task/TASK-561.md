@@ -2,10 +2,10 @@
 id: TASK-561
 kind: task
 title: "Qwen: модели, reasoning high, архитектор на Qwen4-Max и раздельные сессии"
-status: blocked
-revision: 12
+status: cancelled
+revision: 13
 createdAt: 2026-12-21T11:09:43.964Z
-updatedAt: 2026-12-21T11:40:02.868Z
+updatedAt: 2026-12-21T13:48:19.574Z
 acceptance:
   - text: "В qwen-plus добавлены реальные доступные Qwen-модели; у моделей есть reasoningEfforts и понятный выбор бюджета, default high; реальный запрос с high проходит."
     done: false

@@ -2,10 +2,10 @@
 id: TASK-579
 kind: task
 title: "H13/R-H52 — исчезнувший исполнитель получает конечное состояние"
-status: review
-revision: 8
+status: done
+revision: 9
 createdAt: 2026-12-21T13:07:07.252Z
-updatedAt: 2026-12-21T13:15:34.992Z
+updatedAt: 2026-12-21T13:49:39.363Z
 acceptance:
   - text: "Исчезнувший исполнитель без возвращённого сообщения переводит задачу в blocked с причиной и именем сессии; reconcile срабатывает по триггеру, а не только при старте процесса."
     done: false

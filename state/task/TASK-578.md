@@ -2,10 +2,10 @@
 id: TASK-578
 kind: task
 title: "Qwen-архитектор — следующий шаг после повторного исчезновения TESTER"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T13:03:48.442Z
-updatedAt: 2026-12-21T13:32:49.203Z
+updatedAt: 2026-12-21T13:49:12.991Z
 acceptance:
   - text: "Архитектор Qwen дал решение о следующем шаге с учётом повторного падения TESTER и H13 proposed; названы 2–3 задачи, порядок, риски и ограничения."
     done: false

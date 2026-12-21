@@ -2,10 +2,10 @@
 id: TASK-581
 kind: task
 title: "H13/R-H53 — результат ребёнка сохраняется до завершения"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T13:15:08.784Z
-updatedAt: 2026-12-21T13:17:42.146Z
+updatedAt: 2026-12-21T13:49:33.565Z
 acceptance:
   - text: "Результат ребёнка или его последнее состояние записывается до завершения; прерванный wait возвращает сохранённый результат/состояние."
     done: false

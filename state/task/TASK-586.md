@@ -2,10 +2,10 @@
 id: TASK-586
 kind: task
 title: "Qwen-архитектор — согласовать обновление документации H13 и Qwen"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-21T13:31:11.764Z
-updatedAt: 2026-12-21T13:34:28.231Z
+updatedAt: 2026-12-21T13:49:00.898Z
 acceptance:
   - text: "Архитектор Qwen дал точный согласованный список правок документации и предупреждения, ничего не изменено."
     done: false

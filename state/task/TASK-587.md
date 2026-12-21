@@ -2,10 +2,10 @@
 id: TASK-587
 kind: task
 title: "Обновить документацию по ревизии планов, H13 и Qwen"
-status: review
-revision: 5
+status: done
+revision: 6
 createdAt: 2026-12-21T13:34:41.499Z
-updatedAt: 2026-12-21T13:45:55.977Z
+updatedAt: 2026-12-21T13:48:48.583Z
 acceptance:
   - text: "Документация отражает ARCH-H-22 (Qwen), H13 как целевой контракт с честным статусом, R-H51 0.5, исторический HARNESS-PLAN и обновлённый INDEX; проверка документации проходит."
     done: false

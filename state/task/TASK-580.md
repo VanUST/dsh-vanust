@@ -2,10 +2,10 @@
 id: TASK-580
 kind: task
 title: "Записать одобрение владельцем ARCH-H-23"
-status: review
-revision: 8
+status: done
+revision: 9
 createdAt: 2026-12-21T13:08:16.638Z
-updatedAt: 2026-12-21T13:13:11.625Z
+updatedAt: 2026-12-21T13:49:41.992Z
 acceptance:
   - text: "В записи анализа есть owner approval ARCH-H-23 с цитатой владельца и версией решения; analysis_check без ошибок."
     done: false

@@ -2,10 +2,10 @@
 id: TASK-583
 kind: task
 title: "H13/R-H54 — явный маршрут не подменяется молча"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T13:22:53.304Z
-updatedAt: 2026-12-21T13:24:42.168Z
+updatedAt: 2026-12-21T13:49:25.354Z
 acceptance:
   - text: "Явно заданный маршрут не подменяется молча при неуспешной probe; отказ именованный, причина таймаута отличается от отказа авторизации, результат probe виден владельцу."
     done: false

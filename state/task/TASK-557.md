@@ -2,10 +2,10 @@
 id: TASK-557
 kind: task
 title: "DOCS — обновить контракты ARCHITECTURE под ARCH-H-21 и H12/R-H41–R-H47"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T10:59:00.889Z
-updatedAt: 2026-12-21T13:35:09.012Z
+updatedAt: 2026-12-21T13:48:54.828Z
 acceptance:
   - text: "docs/ARCHITECTURE.md отражает актуальные контракты H07/H08 и H12-границу, не противоречит ARCH-H-21 и коду; docs checks проходят; названо что не проверено."
     done: false

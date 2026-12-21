@@ -2,10 +2,10 @@
 id: TASK-569
 kind: task
 title: "Диагностика падения Qwen-архитектора: найти реальную ошибку запроса"
-status: blocked
-revision: 7
+status: cancelled
+revision: 8
 createdAt: 2026-12-21T11:50:48.450Z
-updatedAt: 2026-12-21T12:20:47.557Z
+updatedAt: 2026-12-21T13:48:11.303Z
 acceptance:
   - text: "Точная причина падения Qwen-архитектора найдена и подтверждена минимальным запросом/логом; если дефект в мосте — исправлен и проверен streaming high запросом."
     done: false

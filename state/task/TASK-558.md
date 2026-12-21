@@ -2,10 +2,10 @@
 id: TASK-558
 kind: task
 title: "Астра — архитектура фолбэка Astra↔Qwen4-Max с раздельными сессиями"
-status: blocked
-revision: 6
+status: cancelled
+revision: 7
 createdAt: 2026-12-21T11:00:22.686Z
-updatedAt: 2026-12-21T11:44:14.836Z
+updatedAt: 2026-12-21T13:48:25.458Z
 acceptance:
   - text: "Архитектор вернул решение по фолбэку Astra↔qwen4-max с раздельными сессиями: владельцы, контракты, точки изменения по файлам, проверки контекста/возврата/защиты от цикла, альтернативы и риски."
     done: false

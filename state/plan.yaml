@@ -16,7 +16,7 @@ work:
     stage: "ready"
     confirmed: 6
     requirements: 53
-    openTasks: ["TASK-447", "TASK-459", "TASK-506", "TASK-515", "TASK-522", "TASK-532", "TASK-545", "TASK-546", "TASK-548", "TASK-549", "TASK-551", "TASK-552", "TASK-553", "TASK-554", "TASK-561", "TASK-563", "TASK-568", "TASK-569", "TASK-571", "TASK-573", "TASK-579", "TASK-580", "TASK-581", "TASK-582", "TASK-583", "TASK-584"]
+    openTasks: ["TASK-447", "TASK-459", "TASK-506", "TASK-515", "TASK-522", "TASK-532", "TASK-545", "TASK-546", "TASK-548", "TASK-549", "TASK-551", "TASK-552", "TASK-553", "TASK-554", "TASK-563", "TASK-568", "TASK-571", "TASK-573"]
   - id: "harness-workflow"
     title: "Harness refactor, dedupe, cleanup and workflow change"
     stage: "ready"
