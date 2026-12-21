@@ -1,11 +1,11 @@
-import { buildModel, renderPlanYaml, renderViews, VIEW_DIR } from './views.mjs'
+import { buildModel, historyProjection, renderPlanYaml, renderViews, reviewProjection, VIEW_DIR } from './views.mjs'
 import { collectCoverage, coverageProjection } from './coverage.mjs'
 import { dirname, join } from 'node:path'
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { fail, loadCases, loadInitiatives, sha256 } from './state-base.mjs'
 
 export function createStateViews(fields) {
-  const { computeDrift, coverageFresh, cwd, debtSource, fail, journalAbsent, journalLastSeq, logger, now, options, readIndexView, root, scanEntities, scheduleDebtBoundary, sha256, viewsComplete } = fields
+  const { computeDrift, coverageFresh, cwd, debtSource, fail, journalAbsent, journalLastSeq, logger, now, options, readIndexView, readJournal, root, scanEntities, scheduleDebtBoundary, sha256, viewsComplete } = fields
   return {
     /**
      * Regenerate every projection under `state/views/` from the current entities, then write
@@ -23,9 +23,20 @@ export function createStateViews(fields) {
         const absent = await journalAbsent()
         const previous = await readIndexView()
         const previousSeq = Number.isInteger(previous?.lastSeq) ? previous.lastSeq : null
+        const events = typeof readJournal === 'function' ? await readJournal() : []
+        const reviewPaths = [...new Set(events.filter((event) => event?.op === 'review').flatMap((event) => [...(Array.isArray(event.changed) ? event.changed : []), ...(Array.isArray(event.reviewed) ? event.reviewed : [])]).map((entry) => String(entry?.path ?? '')).filter((path) => path !== ''))]
+        const currentFiles = {}
+        for (const path of reviewPaths) { try { currentFiles[path] = sha256(await readFile(join(cwd, path), 'utf8')) } catch { currentFiles[path] = null } }
+        const reviewSourceHash = sha256(JSON.stringify(currentFiles))
+        const previousReviews = await readFile(join(root, VIEW_DIR, 'reviews.json'), 'utf8').then((text) => JSON.parse(text)).catch(() => null)
+        const reviewsFresh = previousReviews?.sourceHash === reviewSourceHash
         // A legacy index without `generatedAt` is not fresh for this feature: the first refresh
         // backfills the timestamp instead of reporting a view it cannot date.
-        if (options.skipIfFresh === true && previousSeq === lastSeq && typeof previous?.generatedAt === 'string' && await viewsComplete() && await coverageFresh()) {
+        const tombstoneSource = await readFile(join(cwd, 'docs', 'analysis', '.removed.jsonl'), 'utf8').catch(() => '')
+        const tombstoneHash = sha256(tombstoneSource)
+        const previousHistory = await readFile(join(root, VIEW_DIR, 'history.json'), 'utf8').then((text) => JSON.parse(text)).catch(() => null)
+        const historyFresh = previousHistory?.sourceHash === tombstoneHash
+        if (options.skipIfFresh === true && previousSeq === lastSeq && typeof previous?.generatedAt === 'string' && await viewsComplete() && await coverageFresh() && historyFresh && reviewsFresh) {
           return {
             ok: true,
             fresh: true,
@@ -108,8 +119,12 @@ export function createStateViews(fields) {
         // journal's entities. The coverage read is the one place that reports an unreadable
         // analysis or case file, and the entity scan reports a broken entity; an incomplete read
         // is named inside plan.json instead of rendering a smaller plan as a complete one.
+        const tombstones = tombstoneSource.split('\n').filter((line) => line.trim() !== '').map((line) => { try { return JSON.parse(line) } catch { return null } }).filter(Boolean)
+        const history = historyProjection({ events, tombstones, records: Array.isArray(plan) ? plan : [], lastSeq, sourceHash: tombstoneHash })
+        const reviewView = reviewProjection(events, currentFiles, lastSeq)
+        if (reviewView.document !== undefined) reviewView.document.sourceHash = reviewSourceHash
         const files = renderViews(model, {
-          lastSeq, staleIds, plan, cases, generatedAt, debt, drift, coverage, docsRoot: cwd,
+          lastSeq, staleIds, plan, cases, generatedAt, debt, drift, coverage, docsRoot: cwd, history, review: reviewView.summary, reviews: reviewView.document,
           planInputs: coverage.inputs,
           planComplete: coverage.complete === true && invalid.length === 0,
           planProblems: [

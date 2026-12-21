@@ -1,8 +1,9 @@
 import { HUMAN_EDITABLE, ID_PATTERN, KINDS, KIND_BY_PREFIX, PATCH_KEYS, acceptanceList, entityPath, fail, ownerOf, planActorOf, sessionList, sha256, stringList } from './state-base.mjs'
 import { planApplyUpdate } from './plan-fields.mjs'
+import { eidOf } from './merge.mjs'
 
 export function createStateEdit(fields) {
-  const { HUMAN_EDITABLE, ID_PATTERN, KINDS, KIND_BY_PREFIX, PATCH_KEYS, acceptanceList, appendJournal, entityPath, fail, now, ownerOf, readEntity, service, sessionList, sha256, stringList, withLock, writeEntity } = fields
+  const { HUMAN_EDITABLE, ID_PATTERN, KINDS, KIND_BY_PREFIX, PATCH_KEYS, acceptanceList, appendJournal, entityPath, fail, now, ownerOf, readEntity, readJournal, service, sessionList, sha256, stringList, withLock, writeEntity } = fields
   return {
     /** Compare-and-set update: a stale `expectedRevision` refuses and writes nothing. */
     async update(id, patch = {}) {
@@ -165,7 +166,19 @@ export function createStateEdit(fields) {
             return { ok: true, id: String(id), revision: current.revision, manualFields: previousMask, skipped: 'manual', hash: sha256(record.text) }
           }
           const text = await writeEntity(rel, next, body)
-          const event = await appendJournal({ op: 'update', id: String(id), kind, revision: next.revision, record: next, body, origin: human ? 'human' : 'mirror', ...(mask.length === 0 ? {} : { manualFields: mask }) })
+          const events = typeof readJournal === 'function' ? await readJournal() : []
+          const previous = [...events].reverse().find((entry) => entry !== null && typeof entry === 'object' && entry.kind === kind && entry.id === String(id))
+          const changeInput = patch.change !== null && typeof patch.change === 'object' && !Array.isArray(patch.change) ? patch.change : {}
+          const change = {
+            reason: String(changeInput.reason ?? ''),
+            origin: human ? 'human' : 'mirror',
+            previousEid: previous === undefined ? null : eidOf(previous),
+            ...(changeInput.initiative === undefined ? {} : { initiative: String(changeInput.initiative) }),
+            ...(changeInput.requirementId === undefined ? {} : { requirementId: String(changeInput.requirementId) }),
+            ...(changeInput.requirementVersion === undefined ? {} : { requirementVersion: changeInput.requirementVersion }),
+            ...(changeInput.analysisRev === undefined ? {} : { analysisRev: changeInput.analysisRev }),
+          }
+          const event = await appendJournal({ op: 'update', id: String(id), kind, revision: next.revision, record: next, body, origin: human ? 'human' : 'mirror', change, ...(mask.length === 0 ? {} : { manualFields: mask }) })
           return { ok: true, id: String(id), revision: next.revision, hash: sha256(text), event: event.seq, ...(mask.length === 0 ? {} : { manualFields: mask }) }
         })
       } catch (error) {

@@ -8,7 +8,7 @@ export const TOP_LEVEL_KEYS = new Set([
   'title', 'requestedSolution', 'businessOutcome', 'process', 'requirements',
   'architecture', 'data', 'contracts', 'invariants', 'decisions', 'openQuestions',
   'sizing', 'designRef', 'goalId', 'goalHistory', 'trace', 'pendingImpacts',
-  'fingerprint', 'history', 'human', 'architectVerdict',
+  'fingerprint', 'history', 'human', 'architectVerdict', 'approvals', 'productAcceptances', 'consentOperations', 'decisionVersions', 'planRevisions',
 ])
 /** Validate and normalize one stored document. Throws AnalysisError on a structural defect. */
 export function normalizeRecord(raw, initiative, options = {}) {
@@ -47,6 +47,11 @@ export function normalizeRecord(raw, initiative, options = {}) {
     fingerprint: asString(input.fingerprint),
     history: Array.isArray(input.history) ? input.history.slice(-50) : [],
     ...(input.architectVerdict === undefined ? {} : { architectVerdict: normalizeArchitectVerdict(input.architectVerdict) }),
+    ...(Array.isArray(input.approvals) ? { approvals: input.approvals } : {}),
+    ...(Array.isArray(input.productAcceptances) ? { productAcceptances: input.productAcceptances } : {}),
+    ...(Array.isArray(input.consentOperations) ? { consentOperations: input.consentOperations } : {}),
+    ...(Array.isArray(input.decisionVersions) ? { decisionVersions: input.decisionVersions } : {}),
+    ...(Array.isArray(input.planRevisions) ? { planRevisions: input.planRevisions } : {}),
   }
   if (!RECORD_STATUSES.includes(record.status)) invalid(`status must be one of ${RECORD_STATUSES.join(', ')}`, 'status')
   const requirementIds = new Set(record.requirements.map((entry) => entry.id))

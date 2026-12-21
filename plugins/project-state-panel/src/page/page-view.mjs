@@ -1,4 +1,4 @@
-import { h, useMemo } from '../core.mjs'
+import { h, useEffect, useMemo, useRef, SECTION_COLOR } from '../core.mjs'
 import { DocumentIntake } from '../intake.mjs'
 import { CSS } from '../styles.mjs'
 import { BackIcon, HERO, RightColumnIcon, metricCell } from './helpers.mjs'
@@ -7,19 +7,29 @@ import { Alert, Empty, TypeChip } from '../components.mjs'
 import { RequirementForm, RequirementsMode } from '../requirements.mjs'
 import { BoardMode } from '../board.mjs'
 import { MapMode } from '../map.mjs'
-import { DocsMode } from '../docs-view.mjs'
+import { DocDetail, DocsMode } from '../docs-view.mjs'
 import { TestsMode } from '../tests.mjs'
 import { Drawer } from '../dialogs.mjs'
+import { PlanDetail } from '../plan-graph.mjs'
 import { kindOfId } from '../store/requirement-rows.mjs'
+import { OwnerStatusMode } from '../owner-status.mjs'
 
 export function renderPage(fields) {
-  const { acceptRunFromCard, analysisLinks, changeStatus, docTarget, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote } = fields
+  const { acceptRunFromCard, analysisLinks, changeStatus, closeSide, docTarget, history, listState, reviews, setListState, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, openSide, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote } = fields
   const requirementSelection = selection?.requirements ?? null
   const caseSelection = selection?.cases ?? null
   const requirementCounts = requirementSelection?.counts ?? null
   const caseCounts = caseSelection?.counts ?? null
   const unavailableReason = (source) => (source !== null && source !== undefined && (source.phase === 'unavailable' || source.phase === 'diverged') ? String(source.reason ?? 'the source is incomplete') : null)
   const reload = () => setReloadToken((value) => value + 1)
+  const sectionColor = mode === 'trace' ? SECTION_COLOR.test : mode === 'map' ? SECTION_COLOR.status : SECTION_COLOR[mode] ?? SECTION_COLOR.status
+  const remember = (key, patch) => setListState((previous) => ({ ...previous, [key]: { ...(previous?.[key] ?? {}), ...patch } }))
+  const mainRef = useRef(null)
+  useEffect(() => {
+    const element = mainRef.current
+    if (element !== null) element.scrollTop = Number(listState?.[mode]?.scrollKey ?? 0)
+    return () => { if (element !== null) remember(mode, { scrollKey: element.scrollTop }) }
+  }, [mode])
   const requirementProps = {
     rows: requirementRows,
     selection: requirementSelection,
@@ -39,6 +49,10 @@ export function renderPage(fields) {
     cases: caseSelection,
     onStartWork: startWork,
     onConfirmDraft: confirmDraft,
+    listState: listState?.req ?? {},
+    onListState: (patch) => remember('req', patch),
+    onOpenEntity: (id) => openEntity(id),
+    onOpenPlanItem: (id) => openSide({ kind: 'plan', id }),
     onOpenRequirement: (id) => {
       const next = requirementRows.find((row) => row.id === id)
       if (next !== undefined) setReqCardKey(next.key)
@@ -54,6 +68,8 @@ export function renderPage(fields) {
 
   const board = useMemo(() => mode !== 'board' || !ready ? null : h(BoardMode, {
     remote, sessionId, data, setData: fields.setData,
+    listState: listState?.board ?? {},
+    onListState: (patch) => remember('board', patch),
     filter,
     onOpenTask: openEntity,
     onClearFilter: () => { unpinRows(); clearFilter() },
@@ -166,11 +182,13 @@ export function renderPage(fields) {
     ready ? h('div', { className: railOpen && drawer !== null ? 'ps-shell' : 'ps-shell ps-no-rail' },
       h('nav', { className: 'ps-nav', 'aria-label': 'Project sections' },
         h('div', { className: 'ps-brand' },
-          h('span', { className: 'mark', 'aria-hidden': 'true' }, 'DS'),
-          h('div', null, h('strong', null, 'DSH kit'), h('small', null, 'Project state')),
+          h('div', null,
+            h('strong', null, 'Project state'),
+            h('small', null, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named')),
         ),
         h('p', { className: 'ps-kicker ps-navlabel' }, 'Sections'),
         h('div', { className: 'ps-modes', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Project sections' },
+          modeButton('status', 'Owner status'),
           modeButton('plan', 'Plan'),
           modeButton('req', 'Requirements'),
           modeButton('board', 'Tasks'),
@@ -197,6 +215,9 @@ export function renderPage(fields) {
         index === null
           ? null
           : h('div', { className: 'ps-navfoot' },
+              driftNeedsAttention(index?.drift)
+                ? h('p', { className: 'ps-navcounts attention', title: buildLineOf(index.drift) }, index.drift?.status === 'behind' ? 'Сборки различаются' : 'Сборка не проверена')
+                : null,
               h('p', {
                 className: index.mutation !== undefined && index.mutation !== null && index.mutation.missed > 0 ? 'ps-navcounts attention' : 'ps-navcounts',
                 title: 'Cases measured against a break (case_mutate) and cases that stayed green on it',
@@ -207,8 +228,10 @@ export function renderPage(fields) {
       ),
       h('section', {
         key: mode,
+        ref: mainRef,
         className: mode === 'map' ? 'ps-main ps-main-map' : 'ps-main',
         id: 'ps-panel',
+        style: { '--ps-type': sectionColor },
         role: 'tabpanel',
         'aria-labelledby': `ps-tab-${mode}`,
         // Keep the plan scrollable from the keyboard even when no rows are available.
@@ -226,21 +249,17 @@ export function renderPage(fields) {
         // not a simulated run. The hero title is the focus target on a view change.
         h('div', { className: 'ps-hero' },
           h('div', null,
+            h('p', { className: 'ps-meta' }, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named'),
             h('h1', { id: 'ps-view-title', ref: heroTitle, tabIndex: -1 }, HERO[mode][0]),
           ),
-          mode === 'req'
-            ? h('div', { className: 'ps-hero-actions' },
-                h('button', { type: 'button', className: 'ps-btn primary', onClick: openIntake }, 'Add requirement'),
-              )
-            : null,
+          h('div', { className: 'ps-hero-actions' },
+            h('button', { type: 'button', className: 'ps-btn small', onClick: reload, title: 'Read the projections again' }, 'Обновить'),
+            mode === 'req'
+              ? h('button', { type: 'button', className: 'ps-btn primary', onClick: openIntake }, 'Add requirement')
+              : null,
+          ),
         ),
-        driftNeedsAttention(index?.drift)
-          ? h('div', { className: 'ps-callout warn' },
-              h('p', null, h('strong', null, 'The running build is behind the installation.')),
-              h('p', null, buildLineOf(index.drift)),
-              h('p', null, 'Converge with ', h('code', null, 'node scripts/kit-update.mjs --apply'), ', then restart the harness.'),
-            )
-          : null,
+
         // THE PLAN WAITS FOR ITS OWN PROJECTION, not for the analysis records: it draws
         // state/views/plan.json. The records are only what an expanded line edits.
         mode === 'req' && data.analysisLoaded !== true
@@ -252,10 +271,14 @@ export function renderPage(fields) {
               selectedReqId: filter,
 
             })
+          : mode === 'status'
+            ? h(OwnerStatusMode, { index, plan })
           : mode === 'plan'
             ? h(PlanMode, {
                 plan,
               ...requirementProps,
+                listState: listState?.plan ?? {},
+                onListState: (patch) => remember('plan', patch),
               })
           : mode === 'intake'
             ? h(DocumentIntake, { remote, sessionId, rows: requirementRows, onReload: reload })
@@ -263,9 +286,11 @@ export function renderPage(fields) {
             : mode === 'map'
               ? h(MapMode, { remote, sessionId })
               : mode === 'docs'
-                ? h(DocsMode, { docs, target: docTarget, remote, sessionId, onReload: reload })
+                ? h(DocsMode, { docs, target: docTarget, remote, sessionId, onReload: reload, listState: listState?.docs ?? {}, onListState: (patch) => remember('docs', patch), onOpen: (target) => { setDocTarget(target); openSide({ kind: 'doc', path: target.path }) } })
                 : h(TestsMode, {
                     data,
+                    listState: listState?.tests ?? {},
+                    onListState: (patch) => remember('tests', patch),
                     filter,
                     cases: caseSelection, requirements: requirementRows, remote, sessionId,
                     onReload: reload,
@@ -280,7 +305,11 @@ export function renderPage(fields) {
       // exactly what axe reports as aria-valid-attr-value (critical). Hidden, the element takes
       // no grid cell and draws nothing, so the panel looks the same.
       h('div', { className: 'ps-rail', id: 'ps-rail', hidden: !(railOpen && drawer !== null) },
-        railOpen && drawer !== null ? h(Drawer, {
+        railOpen && drawer !== null && drawer.kind === 'doc'
+          ? h(DocDetail, { path: drawer.path ?? drawer.id, docs, section: '', remote, sessionId, onClose: closeSide })
+          : railOpen && drawer !== null && drawer.kind === 'plan'
+            ? h(PlanDetail, { item: (Array.isArray(plan?.value?.items) ? plan.value.items : []).find((entry) => String(entry?.id ?? '') === String(drawer.id ?? '')) ?? null, onClose: closeSide, history, reviews, reviewSummary: index?.review })
+            : railOpen && drawer !== null ? h(Drawer, {
               drawer, remote, sessionId, onReload: reload,
               data,
               analysisLinks,
@@ -304,6 +333,9 @@ export function renderPage(fields) {
               onReleaseField: releaseEntityField,
               entityBusy,
               entityNotice,
+              history,
+              reviews,
+              reviewSummary: index?.review,
             }) : null,
       ),
     ) : null,

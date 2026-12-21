@@ -27,7 +27,7 @@ export const OBJECT_PATCHES = new Set(['businessOutcome', 'process', 'architectu
 /** The only fields a patch may carry. Trace is edited explicitly, never inferred. */
 export const PATCHABLE = new Set([
   ...SEMANTIC_FIELDS,
-  'trace', 'architectVerdict',
+  'trace', 'architectVerdict', 'approvals', 'productAcceptances', 'decisionVersions', 'planRevisions',
 ])
 
 /**
@@ -137,7 +137,12 @@ export function ownerAuthorshipMoved(before, after) {
   const previous = requirementMap(before.requirements ?? [])
   for (const requirement of after.requirements ?? []) {
     const original = previous.get(requirement.id)
-    if (original === undefined) return `requirement "${requirement.id}" is a new owner-authored requirement`
+    if (original === undefined) {
+      // The agent's proposal door is not authorship: a NEW draft with a proposal basis is
+      // allowed by ownerFieldIn above, so readiness must not turn it into an owner text.
+      if (requirement.draft === true && asString(requirement.source?.kind) === 'proposal') continue
+      return `requirement "${requirement.id}" is a new owner-authored requirement`
+    }
     const parkedAfter = CLOSED_REQUIREMENT_STATUSES.has(requirement.status)
     const parkedBefore = CLOSED_REQUIREMENT_STATUSES.has(original.status)
     for (const field of OWNER_REQUIREMENT_FIELDS) {

@@ -75,7 +75,7 @@ export const SHELL = `/* ── Night desk shell: a navigation rail, the mode, a
  whatever the order, so the narrow layout used to lose to the desktop grid and the content
  column stayed 308px wide at a 520px panel. */
   .ps-shell, .ps-shell.ps-no-rail { grid-template-columns: 196px minmax(0, 1fr); }
-  .ps-rail { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--ps-line); max-height: 46vh; }
+  .ps-rail { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 94vw); max-height: none; overflow-y: auto; z-index: 30; border-left: 1px solid var(--ps-line); box-shadow: -8px 0 24px rgb(0 0 0 / 22%); }
 }
 @container (max-width: 760px) {
   .ps-shell, .ps-shell.ps-no-rail { grid-template-columns: minmax(0, 1fr); }
@@ -86,7 +86,7 @@ export const SHELL = `/* ── Night desk shell: a navigation rail, the mode, a
   .ps-mode { flex: 0 0 auto; width: auto; }
   .ps-mode[aria-selected="true"]:before { display: none; }
   .ps-navsec, .ps-navfoot { display: none; }
-  .ps-rail { max-height: 55vh; }
+  .ps-rail { width: min(420px, 100vw); }
 }
 /* ── the owner's Edit mode ──────────────────────────────────────────────────────────────
    The form is the drawer's third tab. A field the owner has taken over keeps a badge and a

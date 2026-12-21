@@ -22,11 +22,22 @@ export function childRouteFor(ctx, args, defaults) {
   return { provider, model }
 }
 
+/** Keep the role rule's reasoning effort with its route; a route without one leaves it unset. */
+const effortOf = (value) => typeof value?.reasoningEffort === 'string' && value.reasoningEffort.trim() !== '' ? value.reasoningEffort.trim() : ''
+
 /** Providers whose route is OpenAI: a delegation on one of them pays for an availability probe. */
-export const OPENAI_ROUTE_PROVIDERS = new Set(['openai-codex', 'openai'])
+export const OPENAI_ROUTE_PROVIDERS = new Set(['openai-codex', 'openai', 'qwen-plus'])
 
 /** How long one availability probe may take before the route counts as unavailable. */
 export const PROBE_TIMEOUT_MS = 5000
+export const CODEX_PROBE_TIMEOUT_MS = 30000
+export const QWEN_PROBE_TIMEOUT_MS = 60000
+export function probeTimeoutFor(route, options) {
+  if (Number.isFinite(options?.timeoutMs) && options.timeoutMs > 0) return options.timeoutMs
+  if (route?.provider === 'qwen-plus') return QWEN_PROBE_TIMEOUT_MS
+  if (route?.provider === 'openai-codex') return CODEX_PROBE_TIMEOUT_MS
+  return PROBE_TIMEOUT_MS
+}
 
 /** Whether one route starts on an OpenAI provider. */
 export function isOpenAiRoute(route) {
@@ -58,13 +69,13 @@ export async function probeModelRoute(ctx, route, options) {
   if (llm === undefined || llm === null || typeof llm.stream !== 'function') {
     return { ok: true, skipped: true, error: 'llm-unmounted' }
   }
-  const timeoutMs = Number.isFinite(options?.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : PROBE_TIMEOUT_MS
+  const timeoutMs = probeTimeoutFor(route, options)
   const controller = new AbortController()
   let timer
   const timedOut = new Promise((resolve) => {
     timer = setTimeout(() => {
       try { controller.abort() } catch { /* abort is best effort */ }
-      resolve({ ok: false, error: 'probe-timeout' })
+      resolve({ ok: false, error: 'probe-timeout', reason: 'timeout', timeoutMs })
     }, timeoutMs)
     if (typeof timer?.unref === 'function') timer.unref()
   })
@@ -81,13 +92,17 @@ export async function probeModelRoute(ctx, route, options) {
         if (chunk?.type !== 'finish') continue
         const kind = chunk?.reason?.kind
         if (kind === 'error' || kind === 'aborted') {
-          return { ok: false, error: String(chunk?.reason?.failure?.message ?? kind) }
+          const error = String(chunk?.reason?.failure?.message ?? kind)
+          const yes = /auth|unauthor|credential|token|grant|expired|quota|usage limit|signin|login|forbidden|\b401\b|\b403\b/i.test(error)
+          return { ok: false, error, reason: yes ? 'auth' : 'error', timeoutMs }
         }
         return { ok: true }
       }
       return { ok: true }
     } catch (error) {
-      return { ok: false, error: String(error?.message ?? error) }
+      const message = String(error?.message ?? error)
+      const yes = /auth|unauthor|credential|token|grant|expired|quota|usage limit|signin|login|forbidden|\b401\b|\b403\b/i.test(message)
+      return { ok: false, error: message, reason: yes ? 'auth' : 'error', timeoutMs }
     }
   })()
   try {
@@ -107,10 +122,39 @@ export async function probeModelRoute(ctx, route, options) {
  * @param defaults - the configured `{ provider, model }` child route.
  * @returns The route the child actually starts on.
  */
-export async function withProbe(ctx, decided, defaults) {
+export async function withProbe(ctx, decided, defaults, preset = '') {
   if (!isOpenAiRoute(decided)) return decided
   const probe = await probeModelRoute(ctx, decided)
   if (probe.ok) return decided
+  if (preset === 'architect') {
+    let roleModel
+    try { roleModel = ctx.get?.('roleModel') } catch { roleModel = undefined }
+    const same = (route) => route !== null && route !== undefined && route.provider === decided.provider && route.model === decided.model && (route.reasoningEffort ?? '') === (decided.reasoningEffort ?? '')
+    const fallback = roleModel?.fallbackRouteFor?.('architect') ?? null
+    const primary = roleModel?.primaryRouteFor?.('architect') ?? null
+    const alternate = !same(fallback) ? fallback : (!same(primary) ? primary : null)
+    if (alternate !== null && typeof alternate.provider === 'string' && typeof alternate.model === 'string') {
+      const alternateProbe = await probeModelRoute(ctx, alternate)
+      if (alternateProbe.ok) {
+        try { ctx.logger?.warn?.(`orchestrator: architect route ${decided.provider}/${decided.model} failed its probe (${probe.error}); the architect continues on ${alternate.provider}/${alternate.model}`) } catch { /* logging must not fail the turn */ }
+        return { provider: alternate.provider, model: alternate.model, ...(typeof alternate.reasoningEffort === 'string' && alternate.reasoningEffort !== '' ? { reasoningEffort: alternate.reasoningEffort } : {}), source: 'role-fallback', cause: 'provider-unavailable', from: { provider: decided.provider, model: decided.model } }
+      }
+    }
+    const error = new Error(`delegate_task: architect_unavailable - the architect route ${decided.provider}/${decided.model} failed its availability probe (${probe.error}); no substitute model or child was started`)
+    error.code = 'architect_unavailable'
+    throw error
+  }
+  if (decided.source === 'orchestrator') {
+    const why = probe.reason === 'timeout'
+      ? `timeout after ${probe.timeoutMs} ms`
+      : probe.reason === 'auth'
+        ? `authorization failure: ${probe.error}`
+        : `probe error: ${probe.error}`
+    const error = new Error(`delegate_task: route_unavailable - the explicitly requested route ${decided.provider}/${decided.model} failed its availability probe (${why}); no substitute model or child was started`)
+    error.code = 'route_unavailable'
+    error.probe = { ok: false, reason: probe.reason, error: probe.error, ...(probe.timeoutMs === undefined ? {} : { timeoutMs: probe.timeoutMs }) }
+    throw error
+  }
   const fallback = { ...defaults }
   try {
     ctx.logger?.warn?.(`orchestrator: ${decided.provider}/${decided.model} failed its availability probe (${probe.error}); the child starts on ${fallback.provider}/${fallback.model}`)
@@ -155,9 +199,26 @@ export async function delegationRoute(ctx, args, defaults, preset) {
   const model = typeof args?.model === 'string' ? args.model.trim() : ''
   const route = childRouteFor(ctx, args, defaults)
   let decided
-  if (provider !== '' || model !== '') {
+  // THE ARCHITECT IS ASTRA XHIGH ONLY. The owner's declared route wins over any explicit
+  // delegate_task route; no route or no owner rule is a named refusal, not the default model.
+  if (preset === 'architect') {
+    let roleService
+    try { roleService = ctx.get?.('roleModel') } catch { roleService = undefined }
+    let ownerRoute = null
+    try { ownerRoute = roleService?.primaryRouteFor?.('architect') ?? null } catch { ownerRoute = null }
+    if ((ownerRoute === null || ownerRoute === undefined) && typeof roleService?.startRouteFor === 'function') {
+      try { ownerRoute = await roleService.startRouteFor('architect') } catch { ownerRoute = null }
+    }
+    if (ownerRoute === null || ownerRoute === undefined || typeof ownerRoute.provider !== 'string' || typeof ownerRoute.model !== 'string') {
+      const error = new Error('delegate_task: architect_unavailable - no owner route is declared for the architect; no substitute model or session was started')
+      error.code = 'architect_unavailable'
+      throw error
+    }
+    decided = { provider: ownerRoute.provider, model: ownerRoute.model, ...(effortOf(ownerRoute) === '' ? {} : { reasoningEffort: effortOf(ownerRoute) }), source: ownerRoute.source === 'role-fallback' ? 'role-rule' : (ownerRoute.source ?? 'role-rule') }
+  }
+  if (decided === undefined && (provider !== '' || model !== '')) {
     decided = { ...route, source: 'orchestrator' }
-  } else {
+  } else if (decided === undefined) {
     let roleModel
     try {
       roleModel = ctx.get?.('roleModel')
@@ -175,6 +236,7 @@ export async function delegationRoute(ctx, args, defaults, preset) {
         decided = {
           provider: started.provider,
           model: started.model,
+          ...(effortOf(started) === '' ? {} : { reasoningEffort: effortOf(started) }),
           source: started.source === 'role-fallback' ? 'role-fallback' : 'role-rule',
           ...(started.cause === undefined ? {} : { cause: started.cause }),
         }
@@ -183,12 +245,12 @@ export async function delegationRoute(ctx, args, defaults, preset) {
     if (decided === undefined) {
       const roleRoute = roleModel?.primaryRouteFor?.(preset) ?? null
       if (roleRoute !== null && typeof roleRoute.provider === 'string' && typeof roleRoute.model === 'string') {
-        decided = { provider: roleRoute.provider, model: roleRoute.model, source: 'role-rule' }
+        decided = { provider: roleRoute.provider, model: roleRoute.model, ...(effortOf(roleRoute) === '' ? {} : { reasoningEffort: effortOf(roleRoute) }), source: 'role-rule' }
       }
     }
     if (decided === undefined) decided = { ...route, source: 'default' }
   }
-  return await withProbe(ctx, decided, defaults)
+  return await withProbe(ctx, decided, defaults, preset)
 }
 
 /**

@@ -2,8 +2,9 @@
    Orientation is left to right: plan item -> requirement -> case -> task. Wide screens draw the
    SVG, narrow screens get the list fallback from PlanMode. Nothing is derived here that the
    projections do not carry: an edge exists only where a row names the linked id. */
-import { h, useEffect, useState } from './core.mjs'
+import { h, useEffect, useRef, useState } from './core.mjs'
 import { clampTitle, orderedPlanItems, planWindow } from './plan-window.mjs'
+import { HistoryReview } from './entity-history.mjs'
 
 export const GRAPH_KINDS = ['plan', 'req', 'case', 'task']
 export const GRAPH_KIND_WORD = { plan: 'Plan item', req: 'Requirement', case: 'Case', task: 'Task' }
@@ -285,7 +286,39 @@ function requirementProgress(item) {
  * one edge per (item, requirement). The window and capacities come from plan-window.mjs; no
  * selection or layout is stored, and the narrow screen is the same order as a list.
  */
-export function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, onOpenMode }) {
+/** Selected plan item details in the shared right column; Escape closes and focus returns. */
+export function PlanDetail({ item, onClose, history, reviews, reviewSummary }) {
+  const closeRef = useRef(null)
+  useEffect(() => {
+    if (closeRef.current !== null) closeRef.current.focus()
+    const onKeyDown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose() } }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+  if (item === null || item === undefined) return h('aside', { className: 'ps-drawer' }, h('p', { className: 'ps-empty' }, 'The plan item is not in the current window.'))
+  return h('aside', { className: 'ps-drawer', 'aria-label': 'Selected plan item' },
+    h('div', { className: 'ps-drawerhead' },
+      h('div', { className: 'grow' }, h('p', { className: 'ps-kicker' }, 'Plan item'), h('h2', { id: 'ps-drawer-title' }, item.id + ' — ' + item.title)),
+      h('button', { ref: closeRef, type: 'button', className: 'ps-btn close icon', onClick: onClose, title: 'Close details (Escape)', 'aria-label': 'Close details' }, '✕'),
+    ),
+    item.body ? h('p', null, String(item.body)) : null,
+    Array.isArray(item.unresolvedLinks) && item.unresolvedLinks.length > 0
+      ? h('p', { className: 'ps-warnline', role: 'status' }, 'Link unresolved: ' + item.unresolvedLinks.map((link) => String(link.kind ?? '') + '/' + String(link.id ?? '')).join(', '))
+      : null,
+    h('p', { className: 'ps-meta' }, 'Created ' + String(item.createdAt ?? 'not recorded') + ', changed ' + String(item.updatedAt ?? 'not recorded')),
+    h('p', { className: 'ps-meta' }, 'Batch: ' + (String(item.batchId ?? '') || 'No batch')),
+    item.verification ? h('p', { className: 'ps-meta' }, 'Verification: ' + String(item.verification)) : null,
+    item.completionCondition ? h('p', { className: 'ps-meta' }, 'Done when: ' + String(item.completionCondition)) : null,
+    Array.isArray(item.stopReasons) && item.stopReasons.length > 0 ? h('p', { className: 'ps-meta' }, 'Stop if: ' + item.stopReasons.join('; ')) : null,
+    h('p', { className: 'ps-meta' }, 'Requirements: ' + (planRequirements(item).map((req) => req.id).join(', ') || 'none')),
+    Array.isArray(item.tasks) && item.tasks.length > 0
+      ? h('ul', { className: 'ps-planlist' }, item.tasks.map((task) => h('li', { key: String(task.id) }, h('code', null, String(task.id)), ' ', h('span', null, String(task.title ?? '')), ' ', String(task.status ?? ''))))
+      : h('p', { className: 'ps-meta' }, 'Tasks: none'),
+    item.status ? h('p', { className: 'ps-meta' }, 'Status: ' + String(item.status)) : null,
+    h(HistoryReview, { entityId: item.id, entityKind: 'plan', currentVersion: item.version ?? item.updatedAt, history, reviews, reviewSummary }))
+}
+
+export function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, onOpenMode, onOpenItem }) {
   const narrow = useNarrow()
   const [focusId, setFocusId] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -296,7 +329,7 @@ export function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, 
   if (view.items.length === 0) return h('p', { className: 'ps-empty' }, 'No plan items yet: add a plan item.')
   const selectedItem = selected?.type === 'item' ? view.items.find((item) => item.id === selected.id) ?? null : null
   const selectedRequirement = selected?.type === 'req' ? view.requirements.find((req) => req.id === selected.id) ?? null : null
-  const chooseItem = (id) => { setFocusId(id); setSelected({ type: 'item', id }) }
+  const chooseItem = (id) => { setFocusId(id); setSelected({ type: 'item', id }); if (typeof onOpenItem === 'function') onOpenItem(id) }
   const chooseRequirement = (id) => setSelected({ type: 'req', id })
   const itemX = 16
   const reqX = 572
@@ -331,7 +364,7 @@ export function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, 
   let maxY = cursorY
   for (const place of reqPlace.values()) maxY = Math.max(maxY, place.y + cardH)
   const height = Math.max(140, maxY + 24)
-  const details = selectedItem !== null
+  const details = typeof onOpenItem === 'function' ? null : selectedItem !== null
     ? h('div', { className: 'ps-chronodetail', role: 'region', 'aria-label': 'Selected plan item' },
         h('p', { className: 'ps-kicker' }, (selectedItem.source === 'initiative' ? 'Initiative' : 'Plan item') + (selectedItem.planned ? ' · planned' : '')),
         h('h3', null, selectedItem.id + ' — ' + selectedItem.title),

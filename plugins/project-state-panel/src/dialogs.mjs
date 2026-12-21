@@ -6,6 +6,7 @@ import { analysisStatusOf, kindOfId, requirementsForNode, shortHash, titleOf } f
 import { listOf, relativeLabel, taskSessions } from './store/projection.mjs'
 import { Gap, Status, TypeChip } from './components.mjs'
 import { Model, TaskStatusBadge } from './board.mjs'
+import { HistoryReview } from './entity-history.mjs'
 export function EvidenceBlock({ text }) {
   if (typeof text !== 'string' || text.trim() === '') return null
   const lines = text.split('\n')
@@ -299,7 +300,7 @@ export function EntityEditor({ entity, kind, busy, notice, onSave, onRelease }) 
   )
 }
 
-export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice }) {
+export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice, history, reviews, reviewSummary }) {
   const closeRef = useRef(null)
   const isNode = drawer.kind === 'node'
   // A REQ IS NOT EDITED HERE ANY MORE. Its status, weight, criteria and evidence are owned
@@ -475,6 +476,9 @@ export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLink
                 : drawer.kind === 'test'
                   ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.'))
                   : null,
+              drawer.kind === 'req' || drawer.kind === 'test' || drawer.kind === 'task'
+                ? h(HistoryReview, { entityId: drawer.id, entityKind: drawer.kind, currentVersion: fm.version ?? fm.revision, history, reviews, reviewSummary })
+                : null,
               updatedAt !== null
                 ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === undefined ? '' : ` · created ${String(fm.createdAt)}`}` }, `Updated ${relativeLabel(updatedAt)}${fm.createdAt === undefined ? '' : ` · created ${relativeLabel(fm.createdAt)}`}`)
                 : null,

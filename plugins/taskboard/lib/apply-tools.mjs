@@ -6,6 +6,7 @@ import { acceptance } from './rules.mjs'
 import { executorPreset } from './shell.mjs'
 import { compact } from './service-owner.mjs'
 import { BUDGET_PARAMETERS } from './budget.mjs'
+import { askArchitect, overdueOf } from './apply-command.mjs'
 export function registerApplyTools(fields) {
   const { ctx, out, rootOf, service, workspaceScope } = fields
   ctx.tools.register(defineTool({
@@ -24,6 +25,7 @@ export function registerApplyTools(fields) {
       parentId: { type: 'string', description: 'Optional parent task id.' },
       priority: { type: 'string', enum: PRIORITIES, description: 'low | normal | high.' },
       class: { type: 'string', enum: TASK_CLASSES, description: 'incident | committed | improvement | invariant. incident bypasses board_limit and holds the reserved lane; only the owner (classBy.by owner) or an agent with the owner\'s verbatim quote may set it.' },
+      causeId: { type: 'string', description: 'The confirmed cause shared with affected case measurements. Creating a task with an existing causeId returns the existing task, closed or not, and starts no second investigation.' },
       severity: { type: 'string', enum: TASK_SEVERITIES, description: 'blocker | major | minor; only with class incident, and only one unclosed blocker may hold the lane.' },
       classBy: { type: 'object', additionalProperties: false, description: 'Who set the class: {by: "owner"} or {by: "agent", quote: <the owner\'s verbatim words>}.', properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } } },
       reqId: { type: 'string', description: 'The REQ this task implements (REQ-001). Required with the project-state core, unless reqIds or chore+choreReason is given.' },
@@ -168,7 +170,11 @@ export function registerApplyTools(fields) {
         }
       }
       const cwd = workingDir(exec.agent)
-      const human = humanFieldProblem(args.human, cwd)
+      // A scope-only edit is mechanical: keep the existing human layer instead of asking for it again.
+      const mechanical = Object.keys(patch).length > 0 && Object.keys(patch).every((key) => ['scope', 'nonScope', 'expectedFiles', 'expectedNetLines'].includes(key))
+      const existing = mechanical && args.human === undefined ? service.get(cwd, args.id) : undefined
+      const humanInput = args.human === undefined && existing?.human !== undefined ? existing.human : args.human
+      const human = humanFieldProblem(humanInput, cwd)
       if (!human.ok) return human
       const result = service.update(cwd, { id: args.id, expectedRevision: args.expectedRevision, patch, scope: widened.scope, chatId: rootOf(exec.agent?.id) })
       if (result !== undefined && result?.ok !== false) {
@@ -453,6 +459,102 @@ export function registerApplyTools(fields) {
     },
   }))
 
+  // THE ORCHESTRATOR ASKS THE SAME OPEN QUESTION AS THE OWNER: the same assignment row,
+  // the same snapshot, the same one-question rule, and no new specialist is started.
+  ctx.tools.register(defineTool({
+    name: 'ask',
+    description: 'Ask the assigned architect of this chat one question with a complete brief. The question text goes verbatim with the brief in one message; an incomplete brief sends nothing; a second open question is refused; a repeat of messageId returns the existing question.',
+    parameters: {
+      messageId: { type: 'string', required: true, description: 'Stable id of this question.' },
+      text: { type: 'string', required: true, description: 'The question, verbatim.' },
+      brief: { type: 'object', additionalProperties: true, description: 'Complete brief: {question, version, options, links, expectedResult, boundaries, doNotDuplicate, negativeExample, check, returnConditions}.' },
+      waitUntil: { type: 'string', description: 'Optional ISO deadline; an overdue question is marked, stays open and still accepts a late answer.' },
+      taskId: { type: 'string', description: 'Task whose work the architect reviews; the board measures its changed files from baseCommit.' },
+      snapshot: { type: 'object', additionalProperties: true, description: 'Basis snapshot: {questionRev, initiative, analysisRev, planRevisions, workHash, taskId, baseCommit, scopeHash, diffHash}.' },
+    },
+    output: out(),
+    async execute(args, exec) {
+      // THE TOOL ASKS ONLY FROM THE ROOT OF THE CHAT. A child session cannot open a second
+      // conversation with the architect; the shared owner function enforces the same rules.
+      const invocation = { agent: exec.agent, signal: exec.signal }
+      return askArchitect({ ctx, service, rootOf, invocation, op: args, rootOnly: true })
+    },
+  }))
+  // THE ARCHITECT PUBLISHES ITS OWN FULL ANSWER. The tool works only for the assigned child
+  // session of a chat with one open question, and stores the text verbatim with the measured
+  // route. It never writes into the parent's journal.
+  ctx.tools.register(defineTool({
+    name: 'reply',
+    description: 'Publish the complete answer of the assigned architect to the open question of its chat. Use verbatim text from the architect; the answer is stored with the question snapshot and measured route. A changed snapshot is refused architect_answer_stale and the question stays open; a repeat of messageId does not duplicate the answer.',
+    parameters: {
+      messageId: { type: 'string', description: 'The open question messageId.' },
+      text: { type: 'string', required: true, description: 'The complete answer text, verbatim.' },
+      snapshot: { type: 'object', additionalProperties: true, description: 'The question snapshot: {questionRev, briefHash, initiative, analysisRev, planRevisions, workHash}; questionId and chatId are checked from the open question.' },
+    },
+    output: out(),
+    async execute(args, exec) {
+      const cwd = workingDir(exec.agent)
+      const callerId = typeof exec.agent?.session?.id === 'string' ? exec.agent.session.id : (typeof exec.agent?.id === 'string' ? exec.agent.id : '')
+      const chatId = typeof rootOf === 'function' ? rootOf(callerId) : callerId
+      const agent = (service.agents(cwd) ?? []).find((entry) => String(entry.role ?? '').toLowerCase() === 'architect' && entry.sessionId === callerId && entry.chatSessionId === chatId)
+      if (agent === undefined) return { ok: false, code: 'architect_not_assigned', message: 'reply is available only to the assigned architect child of this chat' }
+      const pending = agent.pendingQuestion ?? null
+      if (pending === null) {
+        const prior = (Array.isArray(agent.messages) ? agent.messages : []).find((entry) => entry.author === 'architect' && (entry.messageId === args.messageId || entry.questionId === args.messageId))
+        if (prior !== undefined) return { ok: true, duplicate: true, questionId: prior.questionId, messageId: prior.messageId, text: prior.text, route: prior.route }
+        return { ok: false, code: 'architect_no_question', message: 'there is no open question for this architect' }
+      }
+      const messageId = typeof args.messageId === 'string' ? args.messageId : ''
+      if (messageId !== '' && messageId !== pending.messageId) return { ok: false, code: 'architect_no_question', message: 'reply names a question that is not open' }
+      const snapshot = args.snapshot !== null && typeof args.snapshot === 'object' ? args.snapshot : {}
+      const optionalSnapshot = ['chatId', 'generation', 'questionId', 'taskId', 'baseCommit', 'scopeHash', 'diffHash', 'changed']
+      for (const key of ['chatId', 'generation', 'questionId', 'questionRev', 'briefHash', 'initiative', 'analysisRev', 'planRevisions', 'workHash', 'taskId', 'baseCommit', 'scopeHash', 'diffHash', 'changed']) {
+        if (pending[key] === undefined) continue
+        const provided = snapshot[key]
+        if (provided === undefined && optionalSnapshot.includes(key)) continue
+        if (provided === undefined || JSON.stringify(provided) !== JSON.stringify(pending[key])) {
+          return { ok: false, code: 'architect_answer_stale', message: 'the answer snapshot does not match the open question; the question stays open' }
+        }
+      }
+      const prior = (Array.isArray(agent.messages) ? agent.messages : []).find((entry) => entry.author === 'architect' && entry.messageId === (messageId === '' ? pending.messageId : messageId))
+      if (prior !== undefined) return { ok: true, duplicate: true, questionId: prior.questionId, messageId: prior.messageId, text: prior.text, route: prior.route }
+      let measured = null
+      if (typeof pending.taskId === 'string' && pending.taskId !== '') {
+        const task = service.get(cwd, pending.taskId)
+        if (task === undefined) return { ok: false, code: 'architect_answer_stale', message: 'the task of the open question is gone; the question stays open' }
+        measured = service.measureReview(cwd, task)
+        if (measured?.ok !== true || measured.baseCommit !== pending.baseCommit || measured.scopeHash !== pending.scopeHash || measured.diffHash !== pending.diffHash) {
+          return { ok: false, code: 'architect_answer_stale', message: 'the measured work changed after the question; the question stays open' }
+        }
+      }
+      const reviewed = Array.isArray(args.reviewed) ? args.reviewed : []
+      const remarks = Array.isArray(args.remarks) ? args.remarks : []
+      let route = null
+      try { route = ctx.get?.('agents')?.get?.(agent.sessionId)?.model?.current?.() ?? null } catch { route = null }
+      const answer = { chatId, generation: pending.generation, childId: agent.sessionId, questionId: pending.questionId, messageId: pending.messageId, turnId: pending.turnId, author: 'architect', addressee: 'owner', text: args.text, route, overdue: overdueOf(pending), at: new Date().toISOString() }
+      const stored = service.registerAgent(cwd, { role: agent.role, label: agent.label, sessionId: agent.sessionId, preset: agent.preset ?? 'architect', chatSessionId: chatId, pendingQuestion: null, messages: [...(Array.isArray(agent.messages) ? agent.messages : []), answer] })
+      if (stored?.ok === false) return { ok: false, code: 'architect_reply_not_saved', message: 'the answer was not stored' }
+      const basis = {}
+      for (const key of ['questionRev', 'briefHash', 'initiative', 'analysisRev', 'planRevisions', 'workHash', 'taskId', 'baseCommit', 'scopeHash', 'diffHash']) if (pending[key] !== undefined) basis[key] = pending[key]
+      const hasReview = measured !== null || reviewed.length > 0 || remarks.length > 0
+      let review = null
+      if (hasReview) {
+        const reviewEvent = {
+          questionId: pending.questionId, messageId: pending.messageId, at: answer.at, basis,
+          requirements: Array.isArray(pending.requirements) ? pending.requirements : [],
+          changed: measured?.changed ?? [],
+          reviewed,
+          remarks,
+          replies: [],
+          measured: measured !== null,
+          ...(measured === null ? { missingReason: 'вопрос не назвал задачу для измерения работы' } : {}),
+          ...(measured === null ? {} : { taskId: pending.taskId, baseCommit: measured.baseCommit, scopeHash: measured.scopeHash, diffHash: measured.diffHash }),
+        }
+        try { review = await service.recordReview(cwd, reviewEvent) } catch { review = null }
+      }
+      return { ok: true, questionId: answer.questionId, messageId: answer.messageId, text: answer.text, route: answer.route, ...(review === null ? {} : { review }) }
+    },
+  }))
   ctx.tools.register(defineTool({
     name: 'task_remove',
     description: 'Remove a task from the workspace ledger. The task and its timeline are deleted; linked child sessions are deliberately left running, so pause or close first if they should stop.',

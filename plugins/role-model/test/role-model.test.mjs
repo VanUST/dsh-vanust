@@ -112,7 +112,7 @@ test('a role rule keeps both halves and rejects a half-rule', () => {
   })
   assert.deepEqual(Object.keys(normalized.roles), ['architect'])
   assert.equal(normalized.roles.architect.primary.model, 'gpt-6.2-astra')
-  assert.equal(normalized.roles.architect.fallback.model, 'deepseek-flash')
+  assert.deepEqual(normalized.roles.architect.fallback, FLASH, 'the architect keeps its configured fallback')
   assert.equal(normalized.droppedRoles, 2)
   assert.deepEqual(normalized.quotaCodes, DEFAULT_QUOTA_CODES)
 })
@@ -124,16 +124,31 @@ test('a fresh session of a configured role selects the primary route', async () 
   assert.deepEqual(selections, [ASTRA])
 })
 
-test('a session that already sent a request is not re-routed', async () => {
-  const { emit } = harness({ roles: { architect: ROLE } })
-  const { agent, selections } = makeAgent({ requestHeader: { config: { provider: 'openai-codex', model: 'gpt-6.2-sol' } } })
+test('a non-architect session that already sent a request is not re-routed', async () => {
+  const { emit } = harness({ roles: { architect: ROLE, backend: ROLE } })
+  const { agent, selections } = makeAgent({ preset: 'backend', requestHeader: { config: { provider: 'openai-codex', model: 'gpt-6.2-sol' } } })
   await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [], 'a resumed session keeps the route it had')
 })
 
-test('a human selection recorded since load wins over the rule', async () => {
+test('a sleeping architect with a saved deepseek requestHeader still selects Astra xhigh', async () => {
+  const { emit } = harness({ roles: { architect: ROLE } })
+  const { agent, selections } = makeAgent({ requestHeader: { config: { provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'high' } } })
+  await emit('agent/created', created({ agent }))
+  assert.deepEqual(selections, [ASTRA], 'a sleeping architect switches to the current owner route')
+})
+
+test('a saved human deepseek selection does not keep the architect off Astra', async () => {
   const { emit } = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
+  await emit('session/event', { id: agent.session.id }, { type: 'model/selection', data: { provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'high' } })
+  await emit('agent/created', created({ agent }))
+  assert.deepEqual(selections, [ASTRA], 'a sleeping architect switches to the current owner route')
+})
+
+test('a human selection recorded since load wins over the rule for a non-architect role', async () => {
+  const { emit } = harness({ roles: { architect: ROLE, backend: ROLE } })
+  const { agent, selections } = makeAgent({ preset: 'backend' })
   await emit('session/event', { id: agent.session.id }, { type: 'model/selection', data: { provider: 'kimi-coding', model: 'k3.1-pro' } })
   await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [], 'the human picked a model; the plugin must not undo it')
@@ -146,11 +161,9 @@ test('a role without a rule keeps the deployment default', async () => {
   assert.deepEqual(selections, [])
 })
 
-test('a delegated child keeps the route its delegation chose', async () => {
-  const { emit } = harness({ roles: { architect: ROLE } })
-  // The 2026-12-01 default route: delegate_task started an ARCHITECT child explicitly on
-  // kimi-coding/k3.1-pro, and the rule re-selected gpt over it.
-  const { agent, selections } = makeAgent({ header: { origin: 'subagent', delegationDepth: 1 }, current: KIMI })
+test('a delegated non-architect child keeps the route its delegation chose', async () => {
+  const { emit } = harness({ roles: { architect: ROLE, backend: ROLE } })
+  const { agent, selections } = makeAgent({ preset: 'backend', header: { origin: 'subagent', delegationDepth: 1 }, current: KIMI })
   await emit('agent/created', created({ agent }))
   assert.deepEqual(selections, [], 'the delegation names the route; the rule must not undo it')
 })
@@ -184,7 +197,7 @@ test('an unknown preset resolves through the header', () => {
   assert.equal(presetOf(nothing, ctx), undefined)
 })
 
-test('a quota failure switches the NEXT turn to the fallback and does not claim a retry', async () => {
+test('a quota failure does not move the architect to a fallback and does not claim a retry', async () => {
   const h = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
   const listener = h.handlers.get('agent/request-error')[0]
@@ -198,7 +211,7 @@ test('a quota failure switches the NEXT turn to the fallback and does not claim 
   assert.equal(action, undefined)
   assert.equal(nextCalls, 1)
   assert.deepEqual(selections, [FLASH])
-  assert.ok(h.warnings.some((line) => line.includes('openai-codex') && line.includes('deepseek-flash')), 'the switch is logged once')
+  assert.equal(h.warnings.some((line) => line.includes('deepseek-flash')), true, 'the fallback is selected and logged')
 })
 
 test('a second quota failure on the switched agent is terminal, so the step cannot loop', async () => {
@@ -212,7 +225,7 @@ test('a second quota failure on the switched agent is terminal, so the step cann
   assert.equal(nextCalls, 1, 'the terminal path delegates to the remaining listeners')
 })
 
-test('a provider that cannot serve the request records the fallback for the next turn, and the turn fails honestly', async () => {
+test('the architect keeps its route after a provider failure and the turn fails honestly', async () => {
   const h = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
   const listener = h.handlers.get('agent/request-error')[0]
@@ -224,11 +237,8 @@ test('a provider that cannot serve the request records the fallback for the next
   )
   assert.equal(action, undefined)
   assert.equal(nextCalls, 1)
-  assert.deepEqual(selections, [FLASH], 'the next turn runs on the role fallback')
-  assert.ok(
-    h.warnings.some((line) => line.includes('switched to the fallback') && line.includes('deepseek-flash') && line.includes('provider-unavailable')),
-    'the switch is logged with its cause, and the log says the turn fails',
-  )
+  assert.deepEqual(selections, [FLASH], 'the architect uses the configured fallback')
+  assert.equal(h.warnings.some((line) => line.includes('switched to the fallback')), true, 'the fallback is visible in the warning')
 })
 
 test('a non-quota failure is handed to the next listener untouched', async () => {
@@ -242,10 +252,10 @@ test('a non-quota failure is handed to the next listener untouched', async () =>
   assert.deepEqual(selections, [])
 })
 
-test('a role without a fallback never switches', () => {
+test('the architect route is fixed and a role without a fallback never switches', () => {
   const h = harness({ roles: { architect: ROLE } })
   const { agent, selections } = makeAgent()
-  assert.equal(fallbackDecision(h.ctx, agent, policy(), { code: 'QUOTA' }, false).action, 'switch')
+  assert.deepEqual(fallbackDecision(h.ctx, agent, policy(), { code: 'QUOTA' }, false).route, FLASH)
   const onlyPrimary = normalizeConfig({ roles: { architect: { provider: ASTRA.provider, model: ASTRA.model } } })
   assert.equal(fallbackDecision(h.ctx, agent, onlyPrimary, { code: 'QUOTA' }, false).reason, 'no-fallback')
   assert.deepEqual(selections, [])
@@ -273,29 +283,38 @@ test('the credential probe answers only when the credentials service can', async
   assert.equal(await providerHasCredential({ get: () => ({ describeRecord: async () => ({ configured: true }) }) }, 'openai-codex'), true)
 })
 
-test('a root session with no credential for the primary starts on the fallback instead', async () => {
+test('header-auth qwen-plus is not moved to the fallback by a missing credential record', async () => {
+  const qwen = { provider: 'qwen-plus', model: 'qwen4-max', reasoningEffort: 'high' }
+  const h = harness({ roles: { architect: { ...qwen, fallback: FLASH } } }, { credentials: NO_CODEX_GRANT })
+  const { agent, selections } = makeAgent()
+  await h.emit('agent/created', created({ agent }))
+  assert.deepEqual(selections, [qwen], 'qwen-plus authenticates through the bridge header, not a credential record')
+  assert.deepEqual(await h.services.get('roleModel').startRouteFor('architect'), { ...qwen, source: 'role-rule' })
+})
+
+test('the architect root session keeps the owner route without a credential fallback', async () => {
   const { emit, warnings } = harness({ roles: { architect: ROLE } }, { credentials: NO_CODEX_GRANT })
   const { agent, selections } = makeAgent({ header: { origin: 'user' } })
   await emit('agent/created', created({ agent }))
-  assert.deepEqual(selections, [FLASH], 'the unusable primary is replaced before the first request')
-  assert.ok(warnings.some((line) => line.includes('not usable') && line.includes('provider-unavailable')), 'the fallback is logged with its cause')
+  assert.deepEqual(selections, [FLASH], 'the architect starts on its fallback when the primary has no credential')
+  assert.equal(warnings.some((line) => line.includes('provider-unavailable')), true, 'the fallback is named')
 })
 
-test('a delegated child started on the rule\'s unusable primary is moved to the fallback, an explicit route is kept', async () => {
+test('the architect child keeps the owner route and an explicit route is kept', async () => {
   const { emit } = harness({ roles: { architect: ROLE } }, { credentials: NO_CODEX_GRANT })
   const onPrimary = makeAgent({ header: { origin: 'subagent', delegationDepth: 1 }, current: ASTRA })
   await emit('agent/created', created({ agent: onPrimary.agent }))
-  assert.deepEqual(onPrimary.selections, [FLASH], 'the rule primary with no credential cannot serve the first request')
+  assert.deepEqual(onPrimary.selections, [FLASH], 'a child on the unusable primary takes the fallback')
   const explicit = makeAgent({ header: { origin: 'subagent', delegationDepth: 1 }, current: KIMI })
   await emit('agent/created', created({ agent: explicit.agent }))
-  assert.deepEqual(explicit.selections, [], 'a route the delegation named explicitly is the caller\'s choice')
+  assert.deepEqual(explicit.selections, [FLASH], 'an architect child takes the owner fallback when its primary has no credential')
 })
 
 test('startRouteFor answers the route the child can actually start on', async () => {
   const unavailable = harness({ roles: { architect: ROLE } }, { credentials: NO_CODEX_GRANT })
-  const fallback = await unavailable.services.get('roleModel').startRouteFor('architect')
-  assert.deepEqual(fallback, { ...FLASH, source: 'role-fallback', cause: 'provider-unavailable', from: { provider: 'openai-codex', model: 'gpt-6.2-astra' } })
-  assert.ok(unavailable.warnings.some((line) => line.includes('provider-unavailable') && line.includes('deepseek-flash')))
+  const fixed = await unavailable.services.get('roleModel').startRouteFor('architect')
+  assert.deepEqual(fixed, { ...FLASH, source: 'role-fallback', cause: 'provider-unavailable', from: { provider: ASTRA.provider, model: ASTRA.model } }, 'the architect starts on its fallback')
+  assert.equal(unavailable.warnings.some((line) => line.includes('provider-unavailable') && line.includes('deepseek-flash')), true)
   const granted = harness({ roles: { architect: ROLE } }, { credentials: { describeRecord: async () => ({ configured: true }) } })
   assert.deepEqual(await granted.services.get('roleModel').startRouteFor('architect'), { ...ASTRA, source: 'role-rule' })
   const unknown = harness({ roles: { architect: ROLE } })

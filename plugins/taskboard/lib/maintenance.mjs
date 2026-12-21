@@ -57,16 +57,23 @@ export function reconcileTasks(board, limit = 120, options = {}) {
     }
     if (recorded) task.children = children
     const failed = known.filter((entry) => entry !== undefined && FAILED_STOP_REASONS.includes(stopReasonOf(entry)))
+    const vanishedFailed = linked
+      .map((childId, index) => ({ childId, entry: known[index] }))
+      .filter(({ childId, entry }) => vanished(childId) && entry?.returnedMessage !== true)
     const completed = linked.every((childId, index) => known[index] !== undefined && stopReasonOf(known[index]) === 'completed' && known[index].returnedMessage === true)
-    const next = failed.length > 0 ? 'blocked' : completed ? 'review' : 'active'
+    const next = failed.length > 0 || vanishedFailed.length > 0 ? 'blocked' : completed ? 'review' : 'active'
     if (next === 'active' && !recorded) continue
     task.status = next
-    if (next === 'blocked') task.reason = `reconciled: child ${failed[0].sessionId} ended with ${failed[0].stopReason}`
+    if (next === 'blocked') task.reason = failed.length > 0
+      ? `reconciled: child ${failed[0].sessionId} ended with ${failed[0].stopReason}`
+      : `reconciled: child ${vanishedFailed[0].childId} vanished from runtime without a returned message`
     task.revision = (Number.isSafeInteger(task.revision) ? task.revision : 1) + 1
     task.updatedAt = now()
     const vanishedNote = disappeared.length === 0 ? '' : `; ${disappeared.length} of them had disappeared from the runtime (no subagent/end arrived)`
     const text = next === 'blocked'
-      ? `Task blocked: child ${failed[0].sessionId} ended with ${failed[0].stopReason}${vanishedNote}`
+      ? (failed.length > 0
+        ? `Task blocked: child ${failed[0].sessionId} ended with ${failed[0].stopReason}${vanishedNote}`
+        : `Task blocked: child ${vanishedFailed[0].childId} vanished from runtime without a returned message${vanishedNote}`)
       : next === 'review'
         ? `Task moved to review: its ${linked.length} linked child session(s) finished with a returned message${vanishedNote}`
         : `Task stayed active: its ${linked.length} linked child session(s) have no returned completion message${vanishedNote}`

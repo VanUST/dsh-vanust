@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { arrayAt, asString, criteriaOf, invalid, objectAt, plainObject, uniqueIds } from '../store.mjs'
 
@@ -98,6 +98,17 @@ export function authorityOf(requirement, options = {}) {
       return { kind, approved: false, code: 'authority_document_missing' }
     }
     if (!bound) return { kind, approved: false, code: 'authority_text_changed' }
+    if (document.path.startsWith('pasted:')) {
+      const rest = document.path.slice('pasted:'.length)
+      const [embedded, sectionHash] = rest.split('#')
+      const normalized = embedded.startsWith('sha256:') ? embedded.slice('sha256:'.length) : embedded
+      if (normalized !== document.sha256) return { kind, approved: false, code: 'authority_document_version' }
+      if (document.section === '') return { kind, approved: false, code: 'authority_document_section' }
+      if (sectionHash !== undefined && createHash('sha256').update(document.section, 'utf8').digest('hex') !== sectionHash) {
+        return { kind, approved: false, code: 'authority_document_section' }
+      }
+      return { kind, approved: true, document }
+    }
     let bytes
     try {
       bytes = readFileSync(resolve(options.cwd ?? process.cwd(), document.path))
@@ -233,4 +244,258 @@ export function normalizeBasisObject(value, path, keys) {
     if (text !== '') row[key] = text
   }
   return Object.keys(row).length === 0 ? undefined : row
+}
+
+const CONSENT_ACCEPTANCE_FIELDS = ['id', 'decision', 'at', 'by', 'version', 'buildHash', 'scope', 'runs', 'verdict', 'limitations', 'returnTo']
+/** The effective version of a requirement: old rows without the field read as 1. */
+export const requirementVersionOf = (requirement) => Number.isSafeInteger(requirement?.version) && requirement.version >= 1 ? requirement.version : 1
+/** The content hash of one decision; an approval names this hash to bind the owner's choice to the text. */
+export const decisionHashOf = (decision) => 'sha256:' + createHash('sha256').update(JSON.stringify(stableConsentJson(decision ?? {}))).digest('hex')
+/** The measured build identity: canonical JSON of the running profile and plugins, when the drift is in sync. */
+function buildHashProblem(cwd, buildHash) {
+  let index
+  try {
+    index = JSON.parse(readFileSync(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
+  } catch {
+    return consentRefusal('build_measurement_unknown', 'the running build is not measured (no readable state/views/index.json drift); an owner acceptance cannot name an unmeasured build. Nothing was written.')
+  }
+  const drift = plainObject(index?.drift) ? index.drift : null
+  if (drift === null) return consentRefusal('build_measurement_unknown', 'the running build is not measured (no drift in state/views/index.json); an owner acceptance cannot name an unmeasured build. Nothing was written.')
+  if (asString(drift.status) !== 'in-sync') {
+    return consentRefusal('build_not_in_sync', 'the running build is not measured in sync (' + (asString(drift.status) || 'unknown') + '); an owner acceptance names only an in-sync build. Nothing was written.')
+  }
+  const running = plainObject(drift.running) ? drift.running : null
+  if (running === null || asString(running.profileHash) === '' || !plainObject(running.plugins)) {
+    return consentRefusal('build_measurement_unknown', 'the running build has no measured profileHash and plugins; an owner acceptance cannot name it. Nothing was written.')
+  }
+  const canonical = JSON.stringify(stableConsentJson({ profileHash: running.profileHash, plugins: running.plugins }))
+  const expected = 'sha256:' + createHash('sha256').update(canonical).digest('hex')
+  if (buildHash !== expected) {
+    return consentRefusal('build_hash_mismatch', 'owner acceptance names build "' + buildHash + '", the running measured build is "' + expected + '". Nothing was written.')
+  }
+  return null
+}
+const CONSENT_APPROVAL_DECISIONS = ['proposed', 'approved', 'rejected']
+const stableConsentJson = (value) => {
+  if (Array.isArray(value)) return value.map(stableConsentJson)
+  if (value !== null && typeof value === 'object') {
+    const out = {}
+    for (const key of Object.keys(value).sort()) if (value[key] !== undefined) out[key] = stableConsentJson(value[key])
+    return out
+  }
+  return value
+}
+const consentRefusal = (code, message) => ({ ok: false, code, message })
+const hasOwnConsent = (value, key) => plainObject(value) && Object.prototype.hasOwnProperty.call(value, key)
+const operationHashOf = (patch) => createHash('sha256').update(JSON.stringify(stableConsentJson(patch ?? {}))).digest('hex')
+const scopeOf = (entry) => Array.isArray(entry?.scope) ? entry.scope.map((row) => plainObject(row) ? asString(row.requirementId) + '@' + String(row.version ?? '') : '') : []
+const scopesOverlap = (left, right) => {
+  const ids = new Set(left.map((value) => value.split('@')[0]))
+  return right.some((value) => ids.has(value.split('@')[0]))
+}
+/** An owner outcome is its own record: version, build, scope, evidence, limits and the way back. */
+function acceptanceProblem(entry) {
+  if (!plainObject(entry)) return consentRefusal('invalid_acceptance', 'a product acceptance must be an object')
+  for (const field of CONSENT_ACCEPTANCE_FIELDS) {
+    if (entry[field] === undefined) return consentRefusal('invalid_acceptance', 'product acceptance carries ' + field)
+  }
+  if (asString(entry.id) === '') return consentRefusal('invalid_acceptance', 'a product acceptance needs an id')
+  if (asString(entry.decision) !== 'accepted') return consentRefusal('invalid_acceptance', 'decision must be accepted')
+  if (asString(entry.by) !== 'owner') return consentRefusal('invalid_acceptance', 'an owner outcome is recorded in the owner name')
+  if (asString(entry.at) === '' || Number.isNaN(Date.parse(asString(entry.at)))) return consentRefusal('invalid_acceptance', 'at must be an ISO time')
+  if (asString(entry.version) === '' || asString(entry.buildHash) === '' || asString(entry.returnTo) === '') return consentRefusal('invalid_acceptance', 'version, buildHash and returnTo must be named')
+  if (!Array.isArray(entry.limitations) || !entry.limitations.every((value) => typeof value === 'string')) return consentRefusal('invalid_acceptance', 'limitations must be a list of strings')
+  if (!Array.isArray(entry.runs)) return consentRefusal('invalid_acceptance', 'runs must be a list')
+  if (!plainObject(entry.verdict)) return consentRefusal('invalid_acceptance', 'verdict must be an object')
+  if (!Array.isArray(entry.scope) || entry.scope.length === 0) return consentRefusal('invalid_acceptance', 'scope must name at least one requirement version')
+  for (const row of entry.scope) {
+    if (!plainObject(row) || asString(row.requirementId) === '' || !Number.isSafeInteger(row.version) || row.version < 1) {
+      return consentRefusal('invalid_acceptance', 'each scope row names requirementId and a positive version')
+    }
+  }
+  if (entry.decisionVersions !== undefined) {
+    if (!Array.isArray(entry.decisionVersions)) return consentRefusal('invalid_acceptance', 'decisionVersions must be a list')
+    for (const row of entry.decisionVersions) {
+      if (!plainObject(row) || asString(row.decisionId) === '' || asString(row.hash) === '') return consentRefusal('invalid_acceptance', 'each decisionVersions row names decisionId and hash')
+    }
+  }
+  if (entry.planRevisions !== undefined) {
+    if (!Array.isArray(entry.planRevisions)) return consentRefusal('invalid_acceptance', 'planRevisions must be a list')
+    for (const row of entry.planRevisions) {
+      if (!plainObject(row) || asString(row.planId) === '' || !Number.isSafeInteger(row.revision) || row.revision < 0) return consentRefusal('invalid_acceptance', 'each planRevisions row names planId and revision')
+    }
+  }
+  return null
+}
+const ownerBasisOf = (requirement) => plainObject(requirement) && requirement.draft !== true
+  && plainObject(requirement.source) && asString(requirement.source.kind) === 'owner' && asString(requirement.source.quote) !== ''
+
+/** A repeat with a completed operationId returns the stored record without writing. */
+export function consentReplay(current, input) {
+  const id = asString(input?.operationId).trim()
+  if (id === '') return undefined
+  const operations = Array.isArray(current?.consentOperations) ? current.consentOperations : []
+  const known = operations.find((entry) => asString(entry?.id) === id)
+  if (known === undefined) return undefined
+  if (known.hash !== operationHashOf(input?.patch ?? {})) {
+    return consentRefusal('operation_id_conflict', 'operationId "' + id + '" already completed a different write; nothing was written')
+  }
+  return { ok: true, created: false, replay: true, rev: current.rev, record: current }
+}
+
+/** The operation to remember after a successful write; a document intake names its document hash. */
+export function consentOperationOf(input, patch, at, rev) {
+  const id = asString(input?.operationId).trim()
+  if (id === '') return undefined
+  const override = asString(input?.operationHash)
+  return { id, hash: override === '' ? operationHashOf(patch) : override, at, rev }
+}
+
+/**
+ * The owner's approvals and product acceptances merge by id, never disappear by absence, and
+ * never move an existing outcome to another build or scope. Agents cannot write either.
+ */
+export function consentInput(current, patch, input, { exists = false, cwd = '' } = {}) {
+  const touchesAcceptances = hasOwnConsent(patch, 'productAcceptances')
+  const touchesApprovals = hasOwnConsent(patch, 'approvals')
+  if (!touchesAcceptances && !touchesApprovals) return { ok: true }
+  if (asString(input?.by) !== 'human') {
+    return consentRefusal('owner_only_field', 'productAcceptances and approvals are written by the owner only; an agent cannot record consent. Nothing was written.')
+  }
+  const out = {}
+  if (touchesAcceptances) {
+    if (!Array.isArray(patch.productAcceptances)) return consentRefusal('invalid_acceptance', 'productAcceptances must be a list')
+    const rows = (Array.isArray(current?.productAcceptances) ? current.productAcceptances : []).slice()
+    const byId = new Map(rows.map((row, at) => [asString(row?.id), at]))
+    for (const incoming of patch.productAcceptances) {
+      const id = plainObject(incoming) ? asString(incoming.id).trim() : ''
+      if (id === '') return consentRefusal('invalid_acceptance', 'a product acceptance needs an id')
+      const at = byId.get(id)
+      if (at !== undefined) {
+        if (JSON.stringify(stableConsentJson(rows[at])) !== JSON.stringify(stableConsentJson(incoming))) {
+          return consentRefusal('product_acceptance_immutable', 'owner outcome "' + id + '" is immutable; another build or scope is a new acceptance, the old one stays in history')
+        }
+        continue
+      }
+      const problem = acceptanceProblem(incoming)
+      if (problem !== null) return problem
+      const buildProblem = cwd === '' ? null : buildHashProblem(cwd, asString(incoming.buildHash))
+      if (buildProblem !== null) return buildProblem
+      const scope = scopeOf(incoming)
+      const latest = rows.slice().reverse().find((row) => scopesOverlap(scopeOf(row), scope))
+      if (latest !== undefined && asString(latest.buildHash) === asString(incoming.buildHash)
+        && JSON.stringify(stableConsentJson(latest.scope)) === JSON.stringify(stableConsentJson(incoming.scope))) {
+        return consentRefusal('stale_consent', 'the owner outcome for this build and scope already exists; a stale view does not write consent')
+      }
+      rows.push(incoming)
+      byId.set(id, rows.length - 1)
+    }
+    out.productAcceptances = rows
+  }
+  if (touchesApprovals) {
+    if (!Array.isArray(patch.approvals)) return consentRefusal('invalid_approval', 'approvals must be a list')
+    const rows = (Array.isArray(current?.approvals) ? current.approvals : []).slice()
+    const byId = new Map(rows.map((row, at) => [asString(row?.id), at]))
+    for (const incoming of patch.approvals) {
+      const id = plainObject(incoming) ? asString(incoming.id).trim() : ''
+      if (id === '') return consentRefusal('invalid_approval', 'an approval needs an id')
+      const at = byId.get(id)
+      if (at === undefined) {
+        if (asString(incoming.decision) !== '' && !CONSENT_APPROVAL_DECISIONS.includes(asString(incoming.decision))) {
+          return consentRefusal('invalid_approval', 'approval decision must be one of ' + CONSENT_APPROVAL_DECISIONS.join(', '))
+        }
+        rows.push(incoming)
+        byId.set(id, rows.length - 1)
+        continue
+      }
+      const old = rows[at]
+      if (asString(old?.decision) === 'rejected' && asString(incoming.decision) !== 'rejected') {
+        return consentRefusal('approval_rejected_locked', 'approval "' + id + '" is rejected and cannot come back as approved; nothing was written')
+      }
+      if (JSON.stringify(stableConsentJson(old)) !== JSON.stringify(stableConsentJson(incoming))) rows[at] = incoming
+    }
+    out.approvals = rows
+  }
+  return { ok: true, patch: out, exists }
+}
+
+/** The stored owner outcomes name requirements with an owner basis in this same record. */
+export function consentValidate(record, { cwd = '', previous = [] } = {}) {
+  const requirements = new Map((Array.isArray(record?.requirements) ? record.requirements : []).map((row) => [asString(row?.id), row]))
+  const acceptances = Array.isArray(record?.productAcceptances) ? record.productAcceptances : []
+  const previousIds = new Set((Array.isArray(previous) ? previous : []).map((row) => asString(row?.id)))
+  const seen = new Set()
+  for (const entry of acceptances) {
+    const problem = acceptanceProblem(entry)
+    if (problem !== null) return problem
+    const id = asString(entry.id).trim()
+    if (seen.has(id)) return consentRefusal('invalid_acceptance', 'duplicate product acceptance id "' + id + '"')
+    seen.add(id)
+    // A stored outcome is history: a later requirement/decision/plan change does not invalidate
+    // the old record, only a new acceptance is compared with the versions it names.
+    if (previousIds.has(id)) continue
+    const scopeIds = new Set()
+    for (const row of entry.scope) {
+      const requirement = requirements.get(asString(row.requirementId))
+      if (requirement === undefined) return consentRefusal('acceptance_scope_unknown', 'product acceptance "' + id + '" names unknown requirement ' + asString(row.requirementId))
+      if (!ownerBasisOf(requirement)) {
+        return consentRefusal('acceptance_requires_owner_basis', 'requirement ' + asString(row.requirementId) + ' has no owner basis; it stays readable but cannot be accepted')
+      }
+      const currentVersion = requirementVersionOf(requirement)
+      if (currentVersion !== row.version) {
+        return consentRefusal('acceptance_scope_version_mismatch', 'requirement ' + asString(row.requirementId) + ' is at version ' + currentVersion + ', the owner acceptance names version ' + row.version + '; read the new version and accept it separately')
+      }
+      scopeIds.add(asString(row.requirementId))
+    }
+    const decisions = (Array.isArray(record?.decisions) ? record.decisions : [])
+      .filter((decision) => (Array.isArray(decision?.requirementIds) ? decision.requirementIds : []).some((requirementId) => scopeIds.has(asString(requirementId))))
+    const givenVersions = Array.isArray(entry.decisionVersions) ? entry.decisionVersions : []
+    for (const decision of decisions) {
+      const hash = decisionHashOf(decision)
+      const recordVersion = (Array.isArray(record?.decisionVersions) ? record.decisionVersions : []).find((row) => asString(row?.decisionId) === asString(decision.id))
+      const given = givenVersions.find((row) => asString(row?.decisionId) === asString(decision.id))
+      if (given === undefined || asString(given.hash) !== hash || (recordVersion !== undefined && asString(recordVersion.hash) !== hash)) {
+        return consentRefusal('acceptance_decision_version_mismatch', 'decision ' + asString(decision.id) + ' changed or its version was not named; the owner acceptance names decisionVersions matching the current decision')
+      }
+    }
+    if (cwd !== '' && existsSync(join(cwd, 'state', 'plan'))) {
+      const actual = new Map()
+      try {
+        for (const name of readdirSync(join(cwd, 'state', 'plan'))) {
+          if (!name.endsWith('.md')) continue
+          const text = readFileSync(join(cwd, 'state', 'plan', name), 'utf8')
+          const id = /^id:\s*(PLAN-\d+)\s*$/m.exec(text)?.[1]
+          const revision = Number(/^revision:\s*(\d+)\s*$/m.exec(text)?.[1])
+          if (id !== undefined) actual.set(id, revision)
+        }
+      } catch {
+        return consentRefusal('acceptance_plan_revision_unknown', 'the state plan revisions could not be read; the owner acceptance cannot be compared with them. Nothing was written.')
+      }
+      const given = Array.isArray(entry.planRevisions) ? entry.planRevisions : []
+      for (const row of given) {
+        if (!actual.has(asString(row.planId))) return consentRefusal('acceptance_plan_revision_mismatch', 'plan item ' + asString(row.planId) + ' is not in the state ledger; the owner acceptance cannot name its revision')
+        if (actual.get(asString(row.planId)) !== row.revision) {
+          return consentRefusal('acceptance_plan_revision_mismatch', 'plan item ' + asString(row.planId) + ' is at revision ' + actual.get(asString(row.planId)) + ', the owner acceptance names revision ' + row.revision)
+        }
+      }
+      for (const planId of actual.keys()) {
+        if (!given.some((row) => asString(row?.planId) === planId)) {
+          return consentRefusal('acceptance_plan_revision_mismatch', 'plan item ' + planId + ' is not named by the owner acceptance; read its current revision before accepting')
+        }
+      }
+    } else if (entry.planRevisions !== undefined) {
+      const actual = Array.isArray(record?.planRevisions) ? record.planRevisions : []
+      for (const row of entry.planRevisions) {
+        const stored = actual.find((candidate) => asString(candidate?.planId) === asString(row.planId))
+        if (stored === undefined || stored.revision !== row.revision) return consentRefusal('acceptance_plan_revision_mismatch', 'plan item ' + asString(row.planId) + ' has no matching stored revision; the owner acceptance cannot name it')
+      }
+    }
+  }
+  for (const entry of Array.isArray(record?.approvals) ? record.approvals : []) {
+    if (!plainObject(entry) || asString(entry.id) === '') return consentRefusal('invalid_approval', 'an approval needs an id')
+    if (asString(entry.decision) !== '' && !CONSENT_APPROVAL_DECISIONS.includes(asString(entry.decision))) {
+      return consentRefusal('invalid_approval', 'approval decision must be one of ' + CONSENT_APPROVAL_DECISIONS.join(', '))
+    }
+  }
+  return null
 }

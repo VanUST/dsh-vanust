@@ -6,7 +6,7 @@ import { assertKnownCriteria, humanFieldProblem, surfaceEntries, workingDir } fr
 import { join, relative } from 'node:path'
 import { purposeOf } from './acceptance.mjs'
 import { validWaiver } from './test-cases-gate.mjs'
-import { slugify, testHashOf } from './schema.mjs'
+import { caseVersionOf, slugify, testHashOf } from './schema.mjs'
 import { normalizeChecks } from './checks.mjs'
 import { canonicalSurfaces } from './surface.mjs'
 import { existsSync } from 'node:fs'
@@ -40,6 +40,7 @@ export function createToolsRecord(fields) {
       runCommand: { type: 'string', description: 'Exact command that runs that test (automated only). The driver must write the measurement to $CASE_SUMMARY (JSON: metrics, hashes, artifacts, coveredCriterionIds, notes?); a declared check reads metrics[metric] and a missing metric fails the run.' },
       reason: { type: 'string', description: 'Why this case cannot be automated (documented-only only).' },
       fixture: { type: 'string', description: 'Optional fixture/seed the case needs.' },
+      preparation: { type: 'object', additionalProperties: true, description: 'Optional shared preparation conditions: {buildKind, buildHash, realCwd, mode, prepareCommand, inputHashes, environment, fixtureHash, initialState, isolation, probe}. The library derives preparationId from these conditions; compatible cases run the prepareCommand once.' },
       tags: { type: 'array', items: { type: 'string' }, description: 'Free tags for filtering.' },
       surfaceFiles: { type: 'array', items: { type: 'string' }, description: 'Repository-relative files whose change invalidates this verification.' },
       source: { type: 'string', enum: ['human', 'agent'], description: 'Who stated the requirement. Default agent.' },
@@ -118,6 +119,18 @@ export function createToolsRecord(fields) {
       const checks = normalizeChecks(args.checks)
       if (automated !== true && checks.length > 0) {
         throw new Refusal('CHECKS_REQUIRE_AUTOMATED', 'checks are evaluated by case_run; a documented-only case has no command to run')
+      }
+      // R-H27: a user-visible scenario is proven continuously, with the substantive intermediate
+      // states named and at least one content check measured from the driver summary. A screenshot
+      // artifact alone, or a scenario that names only the final result, cannot close the case.
+      if (automated && kind === 'scenario' && purpose === 'acceptance') {
+        const scenarioSteps = (Array.isArray(args.steps) ? args.steps : []).filter((step) => typeof step === 'string' && step.trim() !== '')
+        if (scenarioSteps.length < 2) {
+          throw new Refusal('SCENARIO_INTERMEDIATE_REQUIRED', 'an automated scenario case must name its continuous scenario steps, including the substantive intermediate states, not only the final result')
+        }
+        if (checks.length === 0) {
+          throw new Refusal('SCENARIO_CHECKS_REQUIRED', 'an automated scenario case must declare content checks (checks); screenshot artifacts without a measured content check do not prove the intermediate or final state')
+        }
       }
       // AN AUTOMATED ACCEPTANCE CASE NAMES ITS SURFACE. The test hash pins the test file; the
       // surface list pins the product files the test exercises. A forgotten import is still
@@ -205,6 +218,7 @@ export function createToolsRecord(fields) {
         steps: Array.isArray(args.steps) ? args.steps.filter((step) => typeof step === 'string' && step !== '') : [],
         expected: args.expected.trim(),
         ...(typeof args.fixture === 'string' && args.fixture !== '' ? { fixture: args.fixture } : {}),
+        ...(args.preparation !== null && typeof args.preparation === 'object' && !Array.isArray(args.preparation) ? { preparation: args.preparation } : {}),
         tags: Array.isArray(args.tags) ? args.tags.filter((tag) => typeof tag === 'string' && tag !== '') : [],
         surfaceFiles: surfaceEntries(publicSurface.paths, workspace),
         ...(typeof args.linkedTaskId === 'string' && args.linkedTaskId !== '' ? { linkedTaskId: args.linkedTaskId } : {}),
@@ -231,6 +245,7 @@ export function createToolsRecord(fields) {
         history: [],
         evidence: {},
       }
+      record.caseVersion = caseVersionOf(record, workspace)
       const path = writeCase(dir, record)
       // THE TASK KNOWS ITS CASES. Without the link on the row, deleting this file would satisfy the
       // task (an unlinked library looks like a task that never owed a case); with it, the close

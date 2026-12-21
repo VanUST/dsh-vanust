@@ -165,7 +165,15 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
           const boardRows = () => (taskboard.list(cwd, chatId === '' ? {} : { chatId }) ?? [])
             .map((row) => taskboard.get(cwd, row?.id))
             .filter((row) => row !== undefined && row !== null)
-          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), list: boardRows, taskId, timeoutMs, signal: exec.signal })
+          let lastSavedResult
+          const save = async (value) => {
+            if (typeof taskboard.saveOutcome !== 'function') return
+            const result = typeof value?.result === 'string' ? value.result : ''
+            if (result === '' || result === lastSavedResult) return
+            const saved = await taskboard.saveOutcome(cwd, { id: value.taskId, resultSummary: result, status: value.status, children: value.children })
+            if (saved?.ok === true) lastSavedResult = result
+          }
+          const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), list: boardRows, taskId, timeoutMs, signal: exec.signal, save })
           // THE HARNESS TAKES THIS VALUE AS LOSSLESS JSON. waitValue leaves out every field that has
           // no value, so a finished task carries result and evidence and a timeout carries no
           // result property at all instead of `result: undefined` (which the harness rejected).

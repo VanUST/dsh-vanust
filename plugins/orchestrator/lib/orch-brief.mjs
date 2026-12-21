@@ -31,6 +31,7 @@ export function reviewTargetBlock(task) {
     const acceptance = (Array.isArray(task.acceptance) ? task.acceptance : []).map((entry) => (typeof entry === 'string' ? entry : entry?.text)).filter((value) => typeof value === 'string' && value !== '')
     if (acceptance.length > 0) lines.push(`Acceptance:\n${acceptance.map((value) => `  - ${value}`).join('\n')}`)
     if (typeof task.verification === 'string' && task.verification !== '') lines.push(`Verification level: ${task.verification}`)
+    if (typeof task.causeId === 'string' && task.causeId !== '') lines.push(`Confirmed environment cause: ${task.causeId}. This is one investigation shared with the affected case measurements; do not start a second one or treat it as a routine incident.`)
     if (criteria.length > 0) lines.push(`Criteria:\n${criteria.map((entry) => `  - ${entry.id}: ${entry.text ?? ''}`).join('\n')}`)
     if (typeof result.summary === 'string' && result.summary !== '') lines.push(`Result (the implementer's claim): ${result.summary}`)
     const evidence = listOf(result.evidence)

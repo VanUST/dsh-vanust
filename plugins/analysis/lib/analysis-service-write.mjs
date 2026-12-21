@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { completionContextFor } from './analysis-completion-context.mjs'
+import { consentInput, consentOperationOf, consentReplay, consentValidate, decisionHashOf, requirementVersionOf } from './analysis-basis.mjs'
 import { SCHEMA_VERSION, affectedOf, agentReReadyRefusal, architectureHash, asString, asStringArray, bindAuthority, canonical, checkRecord, completionOf, emptyRecord, fingerprintOf, mergePatch, mergePatchByIds, mintOwnerBasis, normalizeRecord, normalizedInitiative, ownerAuthorshipMoved, ownerFieldIn, ownerProposalOf, plainObject, requirementChanges, requirementCriteriaHash, requirementDecisionRefusal, requirementMap, requirementWriteRefusal, traceStatusForRequirement, validateStrict } from '../store.mjs'
 export function createServiceWrite(fields, scope) {
   const { historyLimit, config } = fields
@@ -23,6 +24,8 @@ export function createServiceWrite(fields, scope) {
     const fingerprintState = loaded.fingerprint ?? { matches: false, legacy: false, version: '' }
     const current = exists ? loaded.record : emptyRecord(initiative, timestamp())
     if (exists) {
+      const replay = consentReplay(current, input)
+      if (replay !== undefined) return replay
       if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: current.rev, message: `an edit of "${initiative}" needs the expectedRev it read (current rev ${current.rev})` }
       if (input.expectedRev !== current.rev) return { ok: false, code: 'stale', currentRev: current.rev, message: `expected rev ${input.expectedRev}, the record is at rev ${current.rev}` }
     } else if (input.expectedRev !== undefined && input.expectedRev !== null && input.expectedRev !== 0) {
@@ -101,6 +104,9 @@ export function createServiceWrite(fields, scope) {
       }
       submitted = { ...patch, requirements: rows }
     }
+    const consent = consentInput(current, patch, input, { exists, cwd })
+    if (consent.ok === false) return { ...consent, ...(exists ? { currentRev: current.rev } : {}) }
+    if (consent.patch !== undefined) submitted = { ...submitted, ...consent.patch }
     let merged
     try {
       merged = mergePatch(current, exists ? mergePatchByIds(submitted, current) : submitted)
@@ -155,6 +161,20 @@ export function createServiceWrite(fields, scope) {
     } catch (error) {
       return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
     }
+    const priorRequirements = new Map((exists ? current.requirements : []).map((requirement) => [requirement.id, requirement]))
+    for (const requirement of next.requirements) {
+      const before = priorRequirements.get(requirement.id)
+      if (before === undefined) { requirement.version = 1; continue }
+      const changed = asString(before.kind) !== asString(requirement.kind) || asString(before.text) !== asString(requirement.text)
+        || asString(before.capability) !== asString(requirement.capability)
+        || requirementCriteriaHash(before) !== requirementCriteriaHash(requirement)
+      if (changed) requirement.version = requirementVersionOf(before) + 1
+      else if (Number.isSafeInteger(before.version)) requirement.version = before.version
+      else delete requirement.version
+    }
+    next.decisionVersions = (Array.isArray(next.decisions) ? next.decisions : []).map((decision) => ({ decisionId: asString(decision.id), hash: decisionHashOf(decision) }))
+    const consentProblem = consentValidate(next, { cwd, previous: exists ? (current.productAcceptances ?? []) : [] })
+    if (consentProblem !== null) return { ...consentProblem, ...(exists ? { currentRev: current.rev } : {}) }
     // CT-AUTHORITY: every basis is bound to the text it now carries. A basis added to an existing
     // requirement - or one recorded without a binding - acts from this write on, without a caller
     // computing the hash. A basis that ALREADY carries one is left alone, and that is what keeps
@@ -390,6 +410,12 @@ export function createServiceWrite(fields, scope) {
       proof.proven === undefined || proof.proven.length === 0 ? '' : `proven: ${proof.proven.join(', ')}`,
       resolvedCount === 0 ? '' : `resolved ${resolvedCount} impact(s)`,
     ].filter((note) => note !== '')
+    const requirementHistory = (changes ?? []).map((change) => {
+      const before = priorRequirements.get(change.id)
+      const after = next.requirements.find((requirement) => requirement.id === change.id)
+      const pick = (requirement) => requirement === undefined ? null : { kind: requirement.kind, text: requirement.text, capability: requirement.capability, acceptance: requirement.acceptance, status: requirement.status }
+      return { requirementId: change.id, version: after?.version, analysisRev: next.rev, before: pick(before), after: pick(after), reason: String(input.reason ?? '') }
+    })
     next.history = [...next.history, {
       revision: next.rev,
       at: now,
@@ -397,7 +423,10 @@ export function createServiceWrite(fields, scope) {
       action,
       status: next.status,
       summary: notes.join('; '),
+      ...(requirementHistory.length === 0 ? {} : { changes: requirementHistory }),
     }].slice(-historyLimit)
+    const consentOperation = consentOperationOf(input, patch, now, next.rev)
+    if (consentOperation !== undefined) next.consentOperations = [...(Array.isArray(next.consentOperations) ? next.consentOperations : []), consentOperation]
     write(loaded.path, next)
     return {
       ok: true,

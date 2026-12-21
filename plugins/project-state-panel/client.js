@@ -35,7 +35,12 @@ module.exports = __toCommonJS(entry_exports);
 var React = require('react');
 var h = React.createElement;
 var { useCallback, useEffect, useMemo, useRef, useState } = React;
-var designmap = require('@cc/dsh-designmap');
+var designmap = null;
+try {
+  designmap = require('@cc/dsh-designmap');
+} catch {
+  designmap = null;
+}
 var PageEditor = designmap !== null && typeof designmap === 'object' ? designmap.PageEditor : void 0;
 var createDesignmapHost = designmap !== null && typeof designmap === 'object' ? designmap.createRemoteHost : void 0;
 var PANEL_ID = 'project-state';
@@ -47,11 +52,14 @@ var COVERAGE_PATH = 'state/views/coverage.json';
 var PLAN_PATH = 'state/views/plan.json';
 var PLAN_MD_PATH = 'state/views/plan.md';
 var DOCS_PATH = 'state/views/docs.json';
+var HISTORY_PATH = 'state/views/history.json';
+var REVIEWS_PATH = 'state/views/reviews.json';
 var ANALYSIS_DIR = 'docs/analysis';
 var KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision', plan: 'plan' };
 var KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' };
 var KIND_NAME = { req: 'Requirement', task: 'Task', test: 'Test', decision: 'Decision', evidence: 'Evidence', node: 'Map node' };
-var TYPE_COLOR = { req: '#FFB020', task: '#38BDF8', test: '#A3E635', decision: '#E879F9', evidence: '#22D3EE', node: '#94A3B8' };
+var TYPE_COLOR = { req: '#FFB020', task: '#38BDF8', test: '#A3E635', decision: '#E879F9', evidence: '#A78BFA', node: '#94A3B8' };
+var SECTION_COLOR = { status: '#94A3B8', req: '#FFB020', test: '#A3E635', docs: '#2DD4BF', plan: '#A78BFA', board: '#38BDF8', overview: '#F472B6', intake: '#F97316' };
 var TASK_COLUMNS = [
   { id: 'open', label: 'Open', statuses: ['open'] },
   { id: 'active', label: 'Active', statuses: ['active'] },
@@ -62,9 +70,10 @@ var TASK_COLUMNS = [
 ];
 var STATUS_RELEVANCE = { active: 0, blocked: 1, review: 2, open: 3, done: 4, cancelled: 5 };
 var SORT_TAGS = [
+  { id: 'oldest', label: 'Oldest first', title: 'Created first' },
+  { id: 'newest', label: 'Newest first', title: 'Created last' },
   { id: 'relevance', label: 'Priority', title: 'Active, blocked, review, open, done, cancelled; then more steps done, newest update, id' },
   { id: 'updated', label: 'Updated', title: 'Newest update first' },
-  { id: 'status', label: 'Status', title: 'Status name A–Z, newest update, id' },
   { id: 'title', label: 'Title', title: 'Task title A–Z, id' }
 ];
 var TASK_STATUS_CHOICES = ['open', 'active', 'needs-rebrief', 'review', 'blocked', 'done', 'cancelled'];
@@ -997,8 +1006,11 @@ function sortTasks(rows, sort) {
   if (sort === 'updated') {
     return list2.sort((left, right) => String(right.updatedAt ?? '').localeCompare(String(left.updatedAt ?? '')) || byIdAsc(left, right));
   }
-  if (sort === 'status') {
-    return list2.sort((left, right) => String(left.status ?? '').localeCompare(String(right.status ?? '')) || String(right.updatedAt ?? '').localeCompare(String(left.updatedAt ?? '')) || byIdAsc(left, right));
+  if (sort === 'oldest') {
+    return list2.sort((left, right) => String(left.createdAt ?? left.updatedAt ?? '').localeCompare(String(right.createdAt ?? right.updatedAt ?? '')) || byIdAsc(left, right));
+  }
+  if (sort === 'newest') {
+    return list2.sort((left, right) => String(right.createdAt ?? right.updatedAt ?? '').localeCompare(String(left.createdAt ?? left.updatedAt ?? '')) || byIdAsc(left, right));
   }
   if (sort === 'title') {
     return list2.sort((left, right) => String(left.title ?? '').toLowerCase().localeCompare(String(right.title ?? '').toLowerCase()) || byIdAsc(left, right));
@@ -1370,8 +1382,8 @@ function intakeDraftRequest({ initiative, text, quote, capability, acceptance, i
     ...source === void 0 ? {} : { source }
   };
 }
-function intakeConfirmRequest({ initiative, id, approval }) {
-  return { op: 'intake', action: 'confirm', initiative, id, ...approval === void 0 ? {} : { approval } };
+function intakeConfirmRequest({ initiative, id, approval, expectedRev, operationId }) {
+  return { op: 'intake', action: 'confirm', initiative, id, ...approval === void 0 ? {} : { approval }, ...Number.isSafeInteger(expectedRev) ? { expectedRev } : {}, ...typeof operationId === 'string' && operationId !== '' ? { operationId } : {} };
 }
 async function runAnalysisIntake(remote, sessionId, op) {
   return runAnalysisCommand(remote, sessionId, op);
@@ -1449,8 +1461,16 @@ async function decideRequirement(remote, sessionId, { initiative, expectedRev, r
     ...status === 'deferred' && String(expiresAt ?? '').trim() !== '' ? { expiresAt: String(expiresAt).trim() } : {}
   });
 }
-async function removeRequirement(remote, sessionId, { initiative, expectedRev, requirementId, reason }) {
-  return runAnalysisCommand(remote, sessionId, { op: 'requirement.remove', initiative, expectedRev, requirementId, reason, confirm: true });
+async function removeRequirement(remote, sessionId, { initiative, expectedRev, requirementId, reason, confirm, operationId }) {
+  return runAnalysisCommand(remote, sessionId, {
+    op: 'requirement.remove',
+    initiative,
+    expectedRev,
+    requirementId,
+    reason,
+    ...confirm === void 0 ? {} : { confirm },
+    ...operationId === void 0 ? {} : { operationId }
+  });
 }
 async function createInitiative(remote, sessionId, draft) {
   const initiative = String(draft.initiative ?? '').trim();
@@ -1539,11 +1559,11 @@ function taskStartRequest(row, form = {}) {
 async function startRequirementWork(remote, sessionId, row, form) {
   return runTaskboard(remote, sessionId, taskStartRequest(row, form));
 }
-async function editAnalysisRequirement(remote, sessionId, { initiative, expectedRev, requirements }) {
+async function editAnalysisRequirement(remote, sessionId, { initiative, expectedRev, requirements, operationId }) {
   if (typeof initiative !== 'string' || initiative === '') return { ok: false, code: 'initiative_required', message: 'the requirement has no plan' };
   if (!Number.isInteger(expectedRev)) return { ok: false, code: 'revision_required', message: 'the record has no revision; re-read it and retry' };
   if (!Array.isArray(requirements)) return { ok: false, code: 'patch_required', message: 'the edit has no requirements to write' };
-  return runAnalysisCommand(remote, sessionId, { op: 'upsert', initiative, expectedRev, patch: { requirements } });
+  return runAnalysisCommand(remote, sessionId, { op: 'upsert', initiative, expectedRev, patch: { requirements }, ...typeof operationId === 'string' && operationId !== '' ? { operationId } : {} });
 }
 function requirementsAfterEdit(record, requirementId, changes2) {
   const rows = Array.isArray(record?.requirements) ? record.requirements : [];
@@ -2467,7 +2487,61 @@ function CaseLinks({ row, cases, requirements, remote, sessionId, onReload }) {
     caseId ? h(CaseLimit, { key: caseId, caseId, remote, sessionId, requirements, onReload, target: row.id }) : null
   );
 }
-function RequirementCard({ row, cases, requirements, coverage, busy, notice, remote, sessionId, onReload, onClose, onSave, onConfirmDraft, onStartWork, onOpenRequirement, onFilter, onOpenMode, onOpenDocument, onRetire, onAcceptRun, onCloseByDecision, initialSection }) {
+function RequirementDelete({ row, onRetire, onCancel }) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteReason, setDeleteReason] = useState('');
+  const [retireBusy, setRetireBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const inFlight = useRef(false);
+  const linked = (Array.isArray(row?.record?.trace) ? row.record.trace : []).filter((entry) => String(entry?.requirementId ?? '') === String(row?.id ?? '')).flatMap((entry) => (Array.isArray(entry?.tasks) ? entry.tasks : []).map((task) => String(task?.taskId ?? task?.id ?? ''))).filter((id) => id !== '');
+  const close = () => {
+    if (retireBusy) return;
+    setDeleteOpen(false);
+    setDeleteReason('');
+    setNotice(null);
+    if (typeof onCancel === 'function') onCancel();
+  };
+  const confirm = () => {
+    if (inFlight.current || retireBusy || deleteReason.trim() === '' || typeof onRetire !== 'function') return;
+    inFlight.current = true;
+    setRetireBusy(true);
+    setNotice(null);
+    Promise.resolve(onRetire(row, deleteReason, true)).then((result) => {
+      inFlight.current = false;
+      setRetireBusy(false);
+      if (result?.ok === true) {
+        setDeleteOpen(false);
+        setDeleteReason('');
+        if (typeof onCancel === 'function') onCancel();
+      } else setNotice({ tone: 'bad', text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the requirement was not deleted') });
+    }, (error) => {
+      inFlight.current = false;
+      setRetireBusy(false);
+      setNotice({ tone: 'bad', text: errorText(error) });
+    });
+  };
+  return h(
+    'section',
+    { className: 'ps-sec ps-delete' },
+    h('h3', null, 'Delete'),
+    deleteOpen !== true ? h('button', { type: 'button', className: 'ps-btn small', disabled: typeof onRetire !== 'function', onClick: () => setDeleteOpen(true) }, 'Delete requirement') : h(
+      'div',
+      { className: 'ps-confirm', role: 'group', 'aria-label': 'Confirm deletion' },
+      h('p', { className: 'ps-meta' }, 'The plan will no longer count this requirement. Its history stays available. Give a reason.'),
+      linked.length === 0 ? h('p', { className: 'ps-meta' }, 'No linked task is recorded in the record trace.') : h('p', { className: 'ps-meta' }, 'Linked tasks: ' + linked.join(', ') + '. Their history stays; the plan stops counting this requirement.'),
+      h('input', { type: 'text', value: deleteReason, placeholder: 'reason', 'aria-label': 'Reason for deletion', onChange: (event) => setDeleteReason(event.target.value) }),
+      h('button', {
+        type: 'button',
+        className: 'ps-btn small',
+        disabled: deleteReason.trim() === '' || retireBusy || typeof onRetire !== 'function',
+        onClick: confirm
+      }, retireBusy ? 'Deleting…' : 'Delete'),
+      h('button', { type: 'button', className: 'ps-btn small', disabled: retireBusy, onClick: close }, 'Cancel'),
+      notice === null ? null : h('p', { className: 'ps-warnline', role: 'alert' }, notice.text)
+    )
+  );
+}
+function RequirementCard({ row, cases, requirements, coverage, busy, notice, remote, sessionId, onReload, onClose, onSave, onConfirmDraft, onStartWork, onOpenRequirement, onFilter: onFilter2, onOpenMode, onOpenDocument, onRetire, onAcceptRun, onCloseByDecision, initialSection }) {
   const [section, setSection] = useState(initialSection ?? 'Edit');
   useEffect(() => {
     if (typeof initialSection === 'string' && initialSection !== '') setSection(initialSection);
@@ -2599,7 +2673,7 @@ function RequirementCard({ row, cases, requirements, coverage, busy, notice, rem
       row.draft ? h('span', { className: 'ps-draftchip' }, 'Draft') : null,
       row.debt ? h('span', { className: 'ps-debtchip' }, 'Debt') : null,
       row.draft && typeof onConfirmDraft === 'function' ? h('button', { type: 'button', className: 'ps-btn small', disabled: busy || draft.text !== row.text || draft.tier !== row.tier || draft.capability !== (row.capability ?? '') || criteriaChanged(), onClick: () => onConfirmDraft(row) }, 'Confirm draft') : null,
-      row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(row.reqId), title: 'Show linked tasks and checks' }, 'Filter by ' + row.reqId),
+      row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter2(row.reqId), title: 'Show linked tasks and checks' }, 'Filter by ' + row.reqId),
       row.replacedBy === '' ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenRequirement(row.replacedBy), title: 'Open the replacement requirement' }, 'Replaced by ' + row.replacedBy)
     ),
     localNotice !== null ? h(Alert, { code: localNotice.code ?? void 0 }, localNotice.text) : null,
@@ -2933,42 +3007,49 @@ function RequirementCard({ row, cases, requirements, coverage, busy, notice, rem
           )
         )
       ),
-      h(
-        'section',
-        { className: 'ps-sec ps-delete' },
-        h('h3', null, 'Delete'),
-        deleteOpen !== true ? h('button', { type: 'button', className: 'ps-btn small', disabled: typeof onRetire !== 'function', onClick: () => setDeleteOpen(true) }, 'Delete requirement') : h(
-          'div',
-          { className: 'ps-confirm', role: 'group', 'aria-label': 'Confirm deletion' },
-          h('p', { className: 'ps-meta' }, 'The plan will no longer count this requirement. Its history stays available. Give a reason.'),
-          h('input', { type: 'text', value: deleteReason, placeholder: 'reason', 'aria-label': 'Reason for deletion', onChange: (event) => setDeleteReason(event.target.value) }),
-          h('button', {
-            type: 'button',
-            className: 'ps-btn small',
-            disabled: deleteReason.trim() === '' || retireBusy,
-            onClick: () => {
-              if (typeof onRetire !== 'function') return;
-              setRetireBusy(true);
-              Promise.resolve(onRetire(row, deleteReason)).then((result) => {
-                setRetireBusy(false);
-                if (result?.ok === true) {
-                  setDeleteOpen(false);
-                  setDeleteReason('');
-                } else setAcceptNotice({ ok: false, text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the requirement was not deleted') });
-              }, (error) => {
-                setRetireBusy(false);
-                setAcceptNotice({ ok: false, text: errorText(error) });
-              });
-            }
-          }, retireBusy ? 'Deleting…' : 'Delete'),
-          h('button', { type: 'button', className: 'ps-btn small', onClick: () => {
-            setDeleteOpen(false);
-            setDeleteReason('');
-          } }, 'Cancel')
-        )
-      )
+      h(RequirementDelete, { row, onRetire })
     )
   );
+}
+
+// src/list-rule.mjs
+var LIST_DIRECTIONS = [
+  { id: 'new', label: 'Newest first' },
+  { id: 'old', label: 'Oldest first' }
+];
+var LIST_STATUS_ALL = 'all';
+function timeValue(value) {
+  const time = Date.parse(String(value ?? ''));
+  return Number.isFinite(time) ? time : null;
+}
+function listSearchText(row) {
+  if (row === null || row === void 0) return '';
+  if (typeof row !== 'object') return String(row).toLowerCase();
+  return ['id', 'key', 'title', 'text', 'capability', 'path', 'purpose', 'reqId', 'status', 'command'].map((field) => row[field] === void 0 || row[field] === null ? '' : String(row[field])).join(' ').toLowerCase();
+}
+function selectRows(rows, options = {}, accessors = {}) {
+  const list2 = Array.isArray(rows) ? rows.slice() : [];
+  const direction = String(options.direction ?? 'new');
+  const status = String(options.status ?? LIST_STATUS_ALL);
+  const query = String(options.query ?? '').trim().toLowerCase();
+  const timeOf = typeof accessors.timeOf === 'function' ? accessors.timeOf : (row) => row?.updatedAt ?? row?.createdAt;
+  const statusOf = typeof accessors.statusOf === 'function' ? accessors.statusOf : (row) => row?.status ?? LIST_STATUS_ALL;
+  const keyOf = typeof accessors.keyOf === 'function' ? accessors.keyOf : (row) => row?.key ?? row?.id ?? row?.path ?? '';
+  const kept = list2.filter((row) => {
+    if (status !== LIST_STATUS_ALL && status !== '' && String(statusOf(row) ?? '') !== status) return false;
+    if (query !== '' && !listSearchText(row).includes(query)) return false;
+    return true;
+  });
+  const keyCompare = (left, right) => String(keyOf(left)).localeCompare(String(keyOf(right)));
+  return kept.sort((left, right) => {
+    const leftTime = timeValue(timeOf(left));
+    const rightTime = timeValue(timeOf(right));
+    if (leftTime === null && rightTime === null) return keyCompare(left, right);
+    if (leftTime === null) return 1;
+    if (rightTime === null) return -1;
+    if (leftTime !== rightTime) return direction === 'old' ? leftTime - rightTime : rightTime - leftTime;
+    return keyCompare(left, right);
+  });
 }
 
 // src/requirements.mjs
@@ -2984,30 +3065,26 @@ function requirementTone(status) {
 }
 var REQUIREMENT_SORTS = [
   { id: 'old', label: 'Oldest first' },
-  { id: 'must', label: 'Must first' },
-  { id: 'status', label: 'Status' }
+  { id: 'new', label: 'Newest first' }
 ];
-var REQUIREMENT_STATUS_RANK = { violated: 0, unverified: 1, deferred: 2, proven: 3, withdrawn: 4, superseded: 5 };
-var TIER_RANK = { must: 0, normal: 1, backlog: 2 };
 function filterRequirementRows(rows, filters = {}) {
-  const needle = String(filters.q ?? '').trim().toLowerCase();
   const status = String(filters.status ?? 'all');
   const tier = String(filters.tier ?? 'all');
   const debtOnly = filters.debt === true;
-  const sort = String(filters.sort ?? 'old');
-  const out = (Array.isArray(rows) ? rows : []).filter((row) => {
-    if (status === 'draft' ? !row.draft : status !== 'all' && row.status !== status) return false;
+  const kept = (Array.isArray(rows) ? rows : []).filter((row) => {
     if (tier !== 'all' && row.tier !== tier) return false;
     if (debtOnly && row.debt !== true) return false;
-    if (needle !== '' && !(row.id + ' ' + row.text + ' ' + row.capability).toLowerCase().includes(needle)) return false;
     return true;
   });
-  out.sort((left, right) => {
-    if (sort === 'must') return (TIER_RANK[left.tier] ?? 9) - (TIER_RANK[right.tier] ?? 9) || (REQUIREMENT_STATUS_RANK[left.status] ?? 9) - (REQUIREMENT_STATUS_RANK[right.status] ?? 9) || left.order - right.order;
-    if (sort === 'status') return (REQUIREMENT_STATUS_RANK[left.status] ?? 9) - (REQUIREMENT_STATUS_RANK[right.status] ?? 9) || left.order - right.order;
-    return left.order - right.order || String(left.id).localeCompare(String(right.id));
+  return selectRows(kept, {
+    direction: String(filters.sort ?? 'old') === 'new' ? 'new' : 'old',
+    status: status === 'draft' ? 'draft' : status,
+    query: filters.q ?? ''
+  }, {
+    timeOf: (row) => row.updatedAt ?? row.record?.updatedAt ?? row.createdAt,
+    statusOf: (row) => row.draft === true ? 'draft' : row.status,
+    keyOf: (row) => row.key ?? row.id
   });
-  return out;
 }
 function executionOf(row, task) {
   const run = row.evidence;
@@ -3038,12 +3115,6 @@ function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction }
     },
     ...extra
   }, label);
-  const buttonRef = useRef(null);
-  const wasOpen = useRef(selected);
-  useEffect(() => {
-    if (wasOpen.current === true && selected !== true && buttonRef.current !== null && typeof buttonRef.current.focus === 'function') buttonRef.current.focus();
-    wasOpen.current = selected;
-  }, [selected]);
   const meta = [
     !row.draft && h('span', { key: 'tier', className: 'ps-tier ' + row.tier }, requirementTierLabel(row.tier)),
     row.debt ? h('span', { key: 'debt', className: 'ps-debtchip' }, 'Debt') : null,
@@ -3053,34 +3124,24 @@ function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction }
     'li',
     { className: 'ps-reqitem ps-tone-' + tone + (selected ? ' open' : '') },
     h(
-      'button',
-      {
-        ref: buttonRef,
-        type: 'button',
-        className: 'ps-reqrow' + (selected ? ' sel' : ''),
-        'aria-expanded': selected ? 'true' : 'false',
-        'aria-controls': selected ? 'ps-reqeditor-' + row.key : void 0,
-        onClick: () => onToggle(row.key),
-        title: (selected ? 'Collapse requirement' : 'Open requirement') + (detail ? ' · ' + detail : '')
-      },
+      'div',
+      { className: 'ps-reqrow' + (selected ? ' sel' : ''), title: detail, tabIndex: -1, 'data-req-key': row.key },
       h(
         'span',
         { className: 'ps-reqline1' },
         h('strong', { className: 'ps-execution' }, state),
         h('span', { className: 'ps-reqtitle' }, row.title),
-        h('code', { className: 'ps-reqid' }, row.reqId === null ? row.id : row.reqId),
-        h('span', { className: 'ps-reqchevron' }, selected ? 'Collapse' : 'Details')
+        h('code', { className: 'ps-reqid' }, row.reqId === null ? row.id : row.reqId)
       ),
       h('span', { className: 'ps-reqline2' }, meta.flatMap((item, index) => index === 0 ? [item] : [h('span', { key: 'sep' + index, className: 'ps-reqsep', 'aria-hidden': 'true' }, '·'), item]))
     ),
     h(
       'div',
       { className: 'ps-reqquick', role: 'group', 'aria-label': 'Quick actions for requirement ' + row.id },
-      quick('open', 'Open'),
       quick('edit', 'Edit'),
       row.draft ? quick('confirm-draft', 'Confirm draft') : null,
-      quick('cases', 'Cases'),
-      quick('change-status', 'Change status')
+      quick('change-status', 'Change status'),
+      quick('delete', 'Delete')
     ),
     selected ? h('div', { id: 'ps-reqeditor-' + row.key, className: 'ps-reqeditor-slot' }, editor) : null
   );
@@ -3102,11 +3163,42 @@ var REQUIREMENT_TIER_FILTERS = [
   { id: 'normal', label: 'Normal' },
   { id: 'backlog', label: 'Later' }
 ];
-function RequirementsMode({ rows, data, analysisState, selection, onReload, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, cases, onConfirmDraft, onStartWork, onOpenRequirement, onFilter, onOpenDocument, onOpenMode, remote, sessionId, onRetire, onAcceptRun, onCloseByDecision }) {
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('all');
-  const [sort, setSort] = useState('old');
+function RequirementsMode({ rows, data, analysisState, selection, onReload, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, cases, onConfirmDraft, onStartWork, onOpenRequirement, onOpenDocument, onOpenMode, onOpenEntity, remote, sessionId, onRetire, onAcceptRun, onCloseByDecision, listState, onListState }) {
+  const [query, setQuery] = useState(listState?.query ?? '');
+  const [status, setStatus] = useState(listState?.status ?? 'all');
+  const [sort, setSort] = useState(listState?.direction === 'new' ? 'new' : 'old');
+  const rememberList = (patch) => {
+    if (typeof onListState === 'function') onListState(patch);
+  };
+  useEffect(() => {
+    const saved = listState?.selectedKey;
+    if (typeof saved === 'string' && saved !== '' && expandedKey !== saved && typeof onToggle === 'function') onToggle(saved);
+  }, []);
+  const toggleRow = (key) => {
+    const next = expandedKey === key ? null : key;
+    rememberList({ selectedKey: next });
+    if (typeof onToggle === 'function') onToggle(key);
+  };
+  const retireAndFocus = async (row, reason, confirm) => {
+    const result = typeof onRetire === 'function' ? await onRetire(row, reason, confirm) : { ok: false };
+    if (result?.ok === true) {
+      const keys = filtered.map((entry) => entry.key);
+      const at = keys.indexOf(row.key);
+      const neighbor = keys[at + 1] ?? keys[at - 1] ?? null;
+      if (neighbor !== null) rememberList({ selectedKey: neighbor });
+      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        window.setTimeout(() => {
+          const nodes = Array.from(document.querySelectorAll('[data-req-key]'));
+          const index = nodes.findIndex((node) => node.getAttribute('data-req-key') === row.key);
+          const target = nodes[index + 1] ?? nodes[index - 1] ?? null;
+          if (target !== null && typeof target.focus === 'function') target.focus();
+        }, 0);
+      }
+    }
+    return result;
+  };
   const [cardSection, setCardSection] = useState('Edit');
+  const [deleteKey, setDeleteKey] = useState(null);
   const filtered = filterRequirementRows(rows, { q: query, status: status === 'debt' ? 'all' : status, debt: status === 'debt', sort });
   const total = rows.length;
   const summary = 'Showing ' + filtered.length + ' of ' + total;
@@ -3114,14 +3206,23 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
     setQuery('');
     setStatus('all');
     setSort('old');
+    rememberList({ query: '', status: 'all', direction: 'old' });
   };
   const quick = (row, action) => {
     if (action === 'confirm-draft') {
       if (typeof onConfirmDraft === 'function') onConfirmDraft(row);
       return;
     }
-    const section = action === 'cases' ? 'Cases' : action === 'change-status' ? 'Change status' : 'Edit';
-    setCardSection(section);
+    if (action === 'delete') {
+      setDeleteKey(row.key);
+      if (expandedKey !== row.key && typeof onToggle === 'function') onToggle(row.key);
+      return;
+    }
+    if (action === 'edit' && typeof onOpenEntity === 'function') {
+      onOpenEntity(row.reqId ?? row.id);
+      return;
+    }
+    setCardSection(action === 'change-status' ? 'Change status' : 'Edit');
     if (expandedKey !== row.key && typeof onToggle === 'function') onToggle(row.key);
   };
   const groupOf = (row) => row.status === 'proven' ? 'proven' : row.status === 'deferred' ? 'deferred' : row.status === 'withdrawn' || row.status === 'superseded' ? 'closed' : 'attention';
@@ -3163,7 +3264,10 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
         'label',
         { className: 'ps-field ps-search' },
         h('span', null, 'Search'),
-        h('input', { type: 'search', value: query, placeholder: 'id, text, capability', onChange: (event) => setQuery(event.target.value) })
+        h('input', { type: 'search', value: query, placeholder: 'id, text, capability', onChange: (event) => {
+          setQuery(event.target.value);
+          rememberList({ query: event.target.value });
+        } })
       ),
       h(
         'label',
@@ -3171,7 +3275,10 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
         h('span', null, 'Status'),
         h(
           'select',
-          { value: status, onChange: (event) => setStatus(event.target.value) },
+          { value: status, onChange: (event) => {
+            setStatus(event.target.value);
+            rememberList({ status: event.target.value });
+          } },
           REQUIREMENT_STATUS_FILTERS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label))
         )
       ),
@@ -3181,7 +3288,10 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
         h('span', null, 'Order'),
         h(
           'select',
-          { value: sort, onChange: (event) => setSort(event.target.value) },
+          { value: sort, onChange: (event) => {
+            setSort(event.target.value);
+            rememberList({ direction: event.target.value });
+          } },
           REQUIREMENT_SORTS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label))
         )
       ),
@@ -3205,9 +3315,16 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
         row,
         data,
         selected: expandedKey === row.key,
-        onToggle,
+        onToggle: toggleRow,
         onQuickAction: (action) => quick(row, action),
-        editor: expandedKey !== row.key ? null : !row.record ? h('p', null, 'Requirement unavailable. Refresh to try again.') : h(RequirementCard, {
+        editor: expandedKey !== row.key ? null : deleteKey === row.key ? h(RequirementDelete, {
+          row,
+          onRetire: retireAndFocus,
+          onCancel: () => {
+            setDeleteKey(null);
+            if (typeof onClose === 'function') onClose();
+          }
+        }) : !row.record ? h('p', null, 'Requirement unavailable. Refresh to try again.') : h(RequirementCard, {
           row,
           coverage,
           busy,
@@ -3509,8 +3626,13 @@ function TaskListTable({ rows, onOpenTask, onChangeStatus, statusBusy }) {
     )))
   );
 }
-function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores }) {
+function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores, listState, onListState }) {
   const orderRef = useRef(/* @__PURE__ */ new Map());
+  const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all');
+  const [query, setQuery] = useState(listState?.query ?? '');
+  const rememberList = (patch) => {
+    if (typeof onListState === 'function') onListState(patch);
+  };
   const boardRef = useVisibleTasks({ remote, sessionId, data, setData, view, filter, hideChores });
   const scoped = data.index.tasks.filter((task) => filter === null || requirementIdsOf(task, data.entities.get(task.id)?.frontmatter).includes(filter));
   if (data.index.tasks.length === 0) return h(Empty, { title: 'No tasks yet' }, h('p', null, 'The task board is a projection of state/task/. Tasks are created in the Tasks panel or by the orchestrator.'));
@@ -3522,8 +3644,11 @@ function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onCle
   );
   const choreCount = scoped.filter((task) => isChoreTask(task, data.entities.get(task.id)?.frontmatter)).length;
   const visible = hideChores === true ? scoped.filter((task) => !isChoreTask(task, data.entities.get(task.id)?.frontmatter)) : scoped;
-  const allHidden = hideChores === true && visible.length === 0 && scoped.length > 0;
-  const rows = pinOrder(sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById, data.runs ?? {})), sort), statusPinned, orderRef.current);
+  const shown = statusFilter === 'all' ? visible : visible.filter((task) => task.status === statusFilter);
+  const allHidden = hideChores === true && shown.length === 0 && scoped.length > 0;
+  const needle = String(query ?? '').trim().toLowerCase();
+  const rowObjects = visible.map((task) => taskRow(task, data.entities, sessionsById, data.runs ?? {})).filter((row) => needle === '' || listSearchText(row).includes(needle));
+  const rows = sort === 'oldest' || sort === 'newest' ? selectRows(rowObjects, { direction: sort === 'oldest' ? 'old' : 'new', status: statusFilter }, { timeOf: (row) => row.updatedAt ?? row.createdAt, statusOf: (row) => row.status, keyOf: (row) => row.id }) : pinOrder(sortTasks(statusFilter === 'all' ? rowObjects : rowObjects.filter((row) => row.status === statusFilter), sort), statusPinned, orderRef.current);
   orderRef.current = new Map(rows.map((row, index) => [row.id, index]));
   const kicker = view === 'list' ? 'Task list' : 'Task board';
   return h(
@@ -3538,6 +3663,29 @@ function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onCle
         { className: 'ps-group', role: 'group', 'aria-label': 'Task view' },
         h('button', { type: 'button', className: view === 'board' ? 'on' : '', 'aria-pressed': view === 'board', title: 'Group tasks by status', onClick: () => onView('board') }, 'Board'),
         h('button', { type: 'button', className: view === 'list' ? 'on' : '', 'aria-pressed': view === 'list', title: 'Read tasks as a sortable table', onClick: () => onView('list') }, 'List')
+      ),
+      h(
+        'label',
+        { className: 'ps-field ps-search' },
+        h('span', null, 'Search'),
+        h('input', { type: 'search', value: query, placeholder: 'id, title, requirement', onChange: (event) => {
+          setQuery(event.target.value);
+          rememberList({ query: event.target.value });
+        } })
+      ),
+      h(
+        'label',
+        { className: 'ps-field' },
+        h('span', null, 'Status'),
+        h(
+          'select',
+          { value: statusFilter, onChange: (event) => {
+            setStatusFilter(event.target.value);
+            rememberList({ status: event.target.value });
+          } },
+          h('option', { value: 'all' }, 'All'),
+          TASK_COLUMNS.map((column) => h('option', { key: column.id, value: column.statuses[0] }, column.label))
+        )
       ),
       view === 'list' ? h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Sort tasks' }, SORT_TAGS.map((tag) => h('button', {
         key: tag.id,
@@ -3564,7 +3712,7 @@ function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onCle
       h('span', { className: 'ps-meta' }, `${rows.length} task${rows.length === 1 ? "" : "s"}`)
     ),
     view === 'list' ? allHidden ? h('p', { className: 'ps-empty' }, `Every task in this view is a chore (${choreCount}) and chore tasks are hidden. `, h('button', { type: 'button', className: 'ps-gap', onClick: () => onHideChores(false) }, 'Show chores'), ' to see them.') : h('div', { className: 'ps-tablewrap' }, h(TaskListTable, { rows, onOpenTask, onChangeStatus, statusBusy })) : allHidden ? h('p', { className: 'ps-empty' }, `Every task in this view is a chore (${choreCount}) and chore tasks are hidden. `, h('button', { type: 'button', className: 'ps-gap', onClick: () => onHideChores(false) }, 'Show chores'), ' to see them.') : h('div', { className: 'ps-board' }, TASK_COLUMNS.map((column) => {
-      const items = visible.filter((task) => column.statuses.includes(task.status));
+      const items = shown.filter((task) => column.statuses.includes(task.status));
       return h(
         'div',
         { className: 'ps-col', key: column.id, role: 'group', 'aria-label': `${column.label} tasks`, 'data-status': column.statuses[0] },
@@ -3707,7 +3855,7 @@ function Preview({ result, requirements, onLink, busy, proposal }) {
 function documentIntakeRequest({ action, text, initiative, preview }) {
   if (action !== 'commit') return { op: 'document-intake', action, text, initiative };
   if (preview === null || preview === void 0 || !Number.isSafeInteger(preview.rev)) return null;
-  return { op: 'document-intake', action, text, initiative: preview.initiative ?? initiative, expectedRev: preview.rev };
+  return { op: 'document-intake', action, text, initiative: preview.initiative ?? initiative, expectedRev: preview.rev, ...typeof preview.documentHash === 'string' ? { documentHash: preview.documentHash } : {} };
 }
 function DocumentIntake({ remote, sessionId, onReload, rows = [], record }) {
   const [text, setText] = useState('');
@@ -3804,6 +3952,109 @@ function Decisions({ record, rows = [], ...props }) {
       h('p', null, row.rationale),
       h('p', null, 'Alternatives: ' + (words(row.alternatives) || 'not recorded') + ' · Requirements: ' + (linkedNames(row.requirementIds ?? [], requirements) || 'not recorded'))
     ))
+  );
+}
+
+// src/entity-history.mjs
+function historyRows(history, kind, id) {
+  const value = history?.value ?? {};
+  const map = kind === 'plan' ? value.byPlanItem : value.byRequirement;
+  if (map === null || typeof map !== 'object') return [];
+  const direct = map[id];
+  if (Array.isArray(direct)) return direct;
+  const all = Object.values(map).flatMap((entry) => Array.isArray(entry) ? entry : entry !== null && typeof entry === 'object' ? [entry] : []);
+  return all.filter((entry) => String(entry?.planId ?? entry?.requirementId ?? entry?.eid ?? '') === String(id));
+}
+function reviewRows(reviews, id) {
+  const list2 = Array.isArray(reviews?.value?.reviews) ? reviews.value.reviews : [];
+  return list2.filter((entry) => [entry?.eid, entry?.requirementId, entry?.planId, entry?.id, entry?.target].some((value) => String(value ?? '') === String(id)));
+}
+function sideText(side) {
+  if (side === null || side === void 0) return 'Записи нет';
+  const record = side.record !== void 0 ? side.record : side;
+  if (record === null || typeof record !== 'object') return String(record);
+  const fields2 = ['title', 'text', 'body', 'status', 'tier', 'order', 'verification', 'completionCondition', 'reason', 'ownerQuote'];
+  const lines = [];
+  for (const field of fields2) {
+    if (record[field] !== void 0 && record[field] !== null && String(record[field]).trim() !== '') lines.push(field + ': ' + String(record[field]));
+  }
+  return lines.length > 0 ? lines.join('\n') : JSON.stringify(record).slice(0, 600);
+}
+function listText(value) {
+  if (value === null || value === void 0 || value === '') return '';
+  if (Array.isArray(value)) return value.map((entry) => typeof entry === 'string' ? entry : JSON.stringify(entry)).join('; ');
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+function ReviewBlock({ entry, currentVersion, summary }) {
+  const version = String(entry?.reviewVersion ?? entry?.version ?? 'не указана');
+  const old = currentVersion !== void 0 && currentVersion !== null && String(currentVersion) !== '' && version !== 'не указана' && String(currentVersion) !== version;
+  const changed = Array.isArray(entry?.changed) ? entry.changed : [];
+  const reviewed = Array.isArray(entry?.reviewed) ? entry.reviewed : [];
+  const deleted = Array.isArray(entry?.deleted) ? entry.deleted : [];
+  const stale = Array.isArray(entry?.stale) ? entry.stale : [];
+  const measured = entry?.measured === true;
+  const basis = listText(entry?.basis ?? entry?.reason ?? entry?.question ?? entry?.основание);
+  const findings = listText(entry?.findings ?? entry?.notes ?? entry?.comments ?? entry?.замечания);
+  const answers = listText(entry?.answers ?? entry?.responses ?? entry?.reply ?? entry?.ответы);
+  const files = (list2) => list2.map((file) => typeof file === 'string' ? file : file?.path ?? file?.id ?? '').filter(Boolean).join(', ');
+  return h(
+    'div',
+    { className: 'ps-reviewentry' },
+    h('p', { className: 'ps-meta' }, 'Ревью · версия ' + version + (entry?.at ? ' · ' + String(entry.at) : '')),
+    old ? h('p', { className: 'ps-warnline', role: 'status' }, 'Ревью старой версии — не текущее.') : null,
+    entry?.measured !== true ? h('p', { className: 'ps-meta' }, 'Не измерено' + (entry?.missingReason ? ': ' + String(entry.missingReason) : '')) : null,
+    basis !== '' ? h('p', null, 'Основание: ' + basis) : null,
+    findings !== '' ? h('p', null, 'Замечания: ' + findings) : null,
+    answers !== '' ? h('p', null, 'Ответы: ' + answers) : null,
+    changed.length > 0 ? h('p', { className: 'ps-meta' }, 'Изменённые файлы: ' + files(changed)) : null,
+    reviewed.length > 0 ? h('p', { className: 'ps-meta' }, 'Просмотренные файлы: ' + files(reviewed)) : null,
+    stale.length > 0 ? h('p', { className: 'ps-warnline' }, 'Устаревшие: ' + files(stale)) : null,
+    deleted.length > 0 ? h('p', { className: 'ps-meta' }, 'Удалённые: ' + files(deleted)) : null,
+    measured && changed.length > 0 && typeof entry?.percent === 'number' && Number.isFinite(entry.percent) ? h('p', { className: 'ps-meta' }, 'Доля просмотренного: ' + String(entry.percent) + '%') : null
+  );
+}
+function HistoryReview({ entityId, entityKind, currentVersion, history, reviews, reviewSummary }) {
+  const rows = historyRows(history, entityKind, entityId);
+  const reviewList = reviewRows(reviews, entityId);
+  const summary = reviewSummary !== null && typeof reviewSummary === 'object' ? reviewSummary : null;
+  const historyBody = history?.phase !== 'ready' && history?.phase !== 'refreshing' ? h('p', { className: 'ps-empty', role: 'status' }, history?.phase === 'unavailable' ? 'История не прочитана: ' + String(history.message ?? history.code ?? 'причина не записана') : 'История читается…') : rows.length === 0 ? h('p', { className: 'ps-meta' }, 'История изменений не записана.') : h('ol', { className: 'ps-historylist' }, rows.slice().reverse().map((entry, index) => h(
+    'li',
+    { key: String(entry?.eid ?? index) + '-' + index, className: entry?.complete === false || entry?.deleted === true ? 'incomplete' : '' },
+    h('p', { className: 'ps-meta' }, String(entry?.at ?? 'дата не записана') + ' · ' + String(entry?.action ?? 'действие не записано') + (entry?.revision !== void 0 ? ' · ревизия ' + String(entry.revision) : '') + (entry?.version !== void 0 ? ' · версия ' + String(entry.version) : '')),
+    entry?.deleted === true ? h('p', { className: 'ps-warnline', role: 'status' }, 'Удалённая запись') : null,
+    entry?.complete === false ? h('p', { className: 'ps-warnline', role: 'status' }, 'Неполная запись: часть содержимого не сохранена') : null,
+    h('p', null, 'Причина: ' + (String(entry?.reason ?? '').trim() === '' ? 'Причина не записана' : String(entry.reason))),
+    h(
+      'div',
+      { className: 'ps-histpair' },
+      h('div', null, h('h4', null, 'Прежнее'), h('pre', null, sideText(entry?.before))),
+      h('div', null, h('h4', null, 'Текущее'), h('pre', null, sideText(entry?.after)))
+    )
+  )));
+  const reviewsBody = reviews?.phase !== 'ready' && reviews?.phase !== 'refreshing' ? h('p', { className: 'ps-empty', role: 'status' }, reviews?.phase === 'unavailable' ? 'Ревью не прочитано: ' + String(reviews.message ?? reviews.code ?? 'причина не записана') : 'Ревью читается…') : reviewList.length === 0 ? h('p', { className: 'ps-meta' }, 'Ревью записи не записано.') : h('div', null, reviewList.map((entry, index) => h(ReviewBlock, { key: index, entry, currentVersion, summary })));
+  const summaryBody = summary === null ? null : summary.measured !== true ? h('p', { className: 'ps-meta' }, 'Доля просмотра не измерена' + (summary.missingReason ? ': ' + String(summary.missingReason) : '') + '.') : (() => {
+    const changed = Array.isArray(summary.changed) ? summary.changed : [];
+    const stale = Array.isArray(summary.stale) ? summary.stale : [];
+    const deleted = Array.isArray(summary.deleted) ? summary.deleted : [];
+    const old = currentVersion !== void 0 && currentVersion !== null && String(currentVersion) !== '' && summary.reviewVersion !== void 0 && String(summary.reviewVersion) !== String(currentVersion);
+    return h(
+      'div',
+      null,
+      old ? h('p', { className: 'ps-warnline', role: 'status' }, 'Сводка ревью относится к версии ' + String(summary.reviewVersion) + ' — не к текущей.') : null,
+      changed.length > 0 && typeof summary.percent === 'number' && Number.isFinite(summary.percent) ? h('p', { className: 'ps-meta' }, 'Просмотрено ' + String(summary.percent) + '% изменённых файлов (' + changed.length + ').') : h('p', { className: 'ps-meta' }, 'Изменённых файлов нет: доля не показывается.'),
+      stale.length > 0 ? h('p', { className: 'ps-warnline' }, 'Устаревшие: ' + stale.map((file) => String(file?.path ?? file)).join(', ')) : null,
+      deleted.length > 0 ? h('p', { className: 'ps-meta' }, 'Удалённые: ' + deleted.map((file) => String(file?.path ?? file)).join(', ')) : null
+    );
+  })();
+  return h(
+    'section',
+    { className: 'ps-sec ps-historyreview', 'aria-label': 'History and review' },
+    h('h3', null, 'История изменений'),
+    historyBody,
+    h('h3', null, 'Ревью'),
+    reviewsBody,
+    summaryBody
   );
 }
 
@@ -4096,7 +4347,43 @@ function requirementProgress(item) {
   const proven = reqs.filter((req) => String(req.status ?? '') === 'proven').length;
   return { proven, total: reqs.length };
 }
-function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, onOpenMode }) {
+function PlanDetail({ item, onClose, history, reviews, reviewSummary }) {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    if (closeRef.current !== null) closeRef.current.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+  if (item === null || item === void 0) return h('aside', { className: 'ps-drawer' }, h('p', { className: 'ps-empty' }, 'The plan item is not in the current window.'));
+  return h(
+    'aside',
+    { className: 'ps-drawer', 'aria-label': 'Selected plan item' },
+    h(
+      'div',
+      { className: 'ps-drawerhead' },
+      h('div', { className: 'grow' }, h('p', { className: 'ps-kicker' }, 'Plan item'), h('h2', { id: 'ps-drawer-title' }, item.id + ' — ' + item.title)),
+      h('button', { ref: closeRef, type: 'button', className: 'ps-btn close icon', onClick: onClose, title: 'Close details (Escape)', 'aria-label': 'Close details' }, '✕')
+    ),
+    item.body ? h('p', null, String(item.body)) : null,
+    Array.isArray(item.unresolvedLinks) && item.unresolvedLinks.length > 0 ? h('p', { className: 'ps-warnline', role: 'status' }, 'Link unresolved: ' + item.unresolvedLinks.map((link) => String(link.kind ?? '') + '/' + String(link.id ?? '')).join(', ')) : null,
+    h('p', { className: 'ps-meta' }, 'Created ' + String(item.createdAt ?? 'not recorded') + ', changed ' + String(item.updatedAt ?? 'not recorded')),
+    h('p', { className: 'ps-meta' }, 'Batch: ' + (String(item.batchId ?? '') || 'No batch')),
+    item.verification ? h('p', { className: 'ps-meta' }, 'Verification: ' + String(item.verification)) : null,
+    item.completionCondition ? h('p', { className: 'ps-meta' }, 'Done when: ' + String(item.completionCondition)) : null,
+    Array.isArray(item.stopReasons) && item.stopReasons.length > 0 ? h('p', { className: 'ps-meta' }, 'Stop if: ' + item.stopReasons.join('; ')) : null,
+    h('p', { className: 'ps-meta' }, 'Requirements: ' + (planRequirements(item).map((req) => req.id).join(', ') || 'none')),
+    Array.isArray(item.tasks) && item.tasks.length > 0 ? h('ul', { className: 'ps-planlist' }, item.tasks.map((task) => h('li', { key: String(task.id) }, h('code', null, String(task.id)), ' ', h('span', null, String(task.title ?? '')), ' ', String(task.status ?? '')))) : h('p', { className: 'ps-meta' }, 'Tasks: none'),
+    item.status ? h('p', { className: 'ps-meta' }, 'Status: ' + String(item.status)) : null,
+    h(HistoryReview, { entityId: item.id, entityKind: 'plan', currentVersion: item.version ?? item.updatedAt, history, reviews, reviewSummary })
+  );
+}
+function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, onOpenMode, onOpenItem }) {
   const narrow = useNarrow();
   const [focusId, setFocusId] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -4110,6 +4397,7 @@ function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, onOpenM
   const chooseItem = (id) => {
     setFocusId(id);
     setSelected({ type: 'item', id });
+    if (typeof onOpenItem === 'function') onOpenItem(id);
   };
   const chooseRequirement = (id) => setSelected({ type: 'req', id });
   const itemX = 16;
@@ -4145,7 +4433,7 @@ function PlanChronology({ value, narrow: forceNarrow, onOpenRequirement, onOpenM
   let maxY = cursorY;
   for (const place of reqPlace.values()) maxY = Math.max(maxY, place.y + cardH);
   const height = Math.max(140, maxY + 24);
-  const details = selectedItem !== null ? h(
+  const details = typeof onOpenItem === 'function' ? null : selectedItem !== null ? h(
     'div',
     { className: 'ps-chronodetail', role: 'region', 'aria-label': 'Selected plan item' },
     h('p', { className: 'ps-kicker' }, (selectedItem.source === 'initiative' ? 'Initiative' : 'Plan item') + (selectedItem.planned ? ' · planned' : '')),
@@ -4394,9 +4682,19 @@ function planGroupWord(group) {
   const id = String(group?.id ?? '');
   return PLAN_GROUP_WORD[id] ?? String(group?.label ?? id);
 }
+function planActualEvents(value) {
+  const items = Array.isArray(value?.items) ? value.items : [];
+  return items.map((item) => ({ id: String(item?.id ?? ''), title: String(item?.title ?? ''), status: String(item?.status ?? ''), at: String(item?.updatedAt ?? item?.createdAt ?? '') })).filter((event) => event.id !== '' && event.at !== '').sort((left, right) => right.at.localeCompare(left.at));
+}
 function PlanMode({ plan, rows, data, selection, onReload, remote, sessionId, busy, notice, expandedKey, onToggle, onConfirmDraft, ...actions }) {
   const [openInitiative, setOpenInitiative] = useState(null);
   const [sort, setSort] = useState('stage');
+  const [eventDirection, setEventDirection] = useState(actions.listState?.direction ?? 'new');
+  const [eventStatus, setEventStatus] = useState(actions.listState?.status ?? 'all');
+  const [eventQuery, setEventQuery] = useState(actions.listState?.query ?? '');
+  const rememberList = (patch) => {
+    if (typeof actions.onListState === 'function') actions.onListState(patch);
+  };
   if (plan.phase === 'idle' || plan.phase === 'loading') {
     return h(
       'div',
@@ -4421,12 +4719,70 @@ function PlanMode({ plan, rows, data, selection, onReload, remote, sessionId, bu
   }
   const value = plan.value;
   if (Number(value.schemaVersion) === 2) {
+    const events = selectRows(planActualEvents(value), { direction: eventDirection, status: eventStatus, query: eventQuery }, { timeOf: (event) => event.at, statusOf: (event) => event.status, keyOf: (event) => event.id });
     return h(
       'div',
       { className: 'ps-plan' },
-      h('p', { className: 'ps-kicker' }, 'Plan'),
-      h(PlanChronology, { value, onOpenRequirement: actions.onOpenRequirement, onOpenMode: actions.onOpenMode }),
-      h(PlanItemCrud, { value, remote, sessionId, busy, onReload })
+      h('p', { className: 'ps-kicker' }, 'Plan order'),
+      h('p', { className: 'ps-meta' }, 'Order and dependencies from the plan. What actually happened is listed separately below.'),
+      h(PlanChronology, { value, onOpenRequirement: actions.onOpenRequirement, onOpenMode: actions.onOpenMode, onOpenItem: actions.onOpenPlanItem }),
+      h(
+        'details',
+        { className: 'ps-fold' },
+        h('summary', null, 'Actual events (' + events.length + ')'),
+        h(
+          'div',
+          { className: 'ps-reqfilter', role: 'search', 'aria-label': 'Filter plan events' },
+          h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'), h('input', { type: 'search', value: eventQuery, placeholder: 'id, title, status', onChange: (event) => {
+            setEventQuery(event.target.value);
+            rememberList({ query: event.target.value });
+          } })),
+          h(
+            'label',
+            { className: 'ps-field' },
+            h('span', null, 'Status'),
+            h(
+              'select',
+              { value: eventStatus, onChange: (event) => {
+                setEventStatus(event.target.value);
+                rememberList({ status: event.target.value });
+              } },
+              h('option', { value: 'all' }, 'All'),
+              [...new Set(planActualEvents(value).map((event) => event.status))].filter(Boolean).map((word) => h('option', { key: word, value: word }, word))
+            )
+          ),
+          h(
+            'label',
+            { className: 'ps-field' },
+            h('span', null, 'Order'),
+            h(
+              'select',
+              { value: eventDirection, onChange: (event) => {
+                setEventDirection(event.target.value);
+                rememberList({ direction: event.target.value });
+              } },
+              LIST_DIRECTIONS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label))
+            )
+          )
+        ),
+        events.length === 0 ? h('p', { className: 'ps-empty' }, 'No event is recorded on the plan items.') : h('ol', { className: 'ps-planlist' }, events.map((event, index) => h(
+          'li',
+          { key: event.id + '-' + index },
+          h('span', { className: 'ps-meta' }, event.at.slice(0, 10)),
+          ' ',
+          h('code', null, event.id),
+          ' ',
+          event.title,
+          ' ',
+          h('span', { className: 'ps-meta' }, '· ' + event.status)
+        )))
+      ),
+      h(
+        'details',
+        { className: 'ps-fold' },
+        h('summary', null, 'Manage plan items'),
+        h(PlanItemCrud, { value, remote, sessionId, busy, onReload })
+      )
     );
   }
   const initiatives = [...value.initiatives ?? []];
@@ -4822,20 +5178,58 @@ async function runDocsCommand(remote, sessionId, op) {
 }
 
 // src/docs-register.mjs
-var DOC_TYPES = ['справочник', 'решение', 'доменный', 'проекция', 'реестр', 'эфемерное'];
-var emptyDocument = { path: '', type: 'справочник', owner: 'orchestrator', purpose: '', reviewed: '', nextReview: '', links: '' };
+var DOC_TYPES = [
+  { value: 'справочник', label: 'Reference' },
+  { value: 'решение', label: 'Decision' },
+  { value: 'доменный', label: 'Domain' },
+  { value: 'проекция', label: 'Projection' },
+  { value: 'реестр', label: 'Registry' },
+  { value: 'эфемерное', label: 'Temporary' }
+];
+var OWNER = 'orchestrator';
+function day(offset) {
+  const date = /* @__PURE__ */ new Date();
+  date.setDate(date.getDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+function emptyDocument() {
+  return { path: '', type: 'справочник', owner: OWNER, purpose: '', reviewed: day(0), nextReview: day(90), links: '' };
+}
+function fileName(path) {
+  const text = String(path ?? '');
+  return text.includes('/') ? text.slice(text.lastIndexOf('/') + 1) : text;
+}
 function DocumentRegister({ remote, sessionId, onReload }) {
   const [form, setForm] = useState(emptyDocument);
+  const [files, setFiles] = useState({ phase: 'loading', entries: [] });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  useEffect(() => {
+    if (remote?.workspaceFiles === void 0 || typeof remote.workspaceFiles.list !== 'function') {
+      setFiles({ phase: 'unavailable', entries: [] });
+      return void 0;
+    }
+    let cancelled = false;
+    remote.workspaceFiles.list(sessionId, 'docs').then((listing) => {
+      if (cancelled) return;
+      if (listing?.ok !== true) return setFiles({ phase: 'unavailable', entries: [] });
+      const entries = (Array.isArray(listing.value?.entries) ? listing.value.entries : []).filter((entry) => entry.type === 'file' && String(entry.name).endsWith('.md')).map((entry) => 'docs/' + String(entry.name));
+      setFiles({ phase: 'ready', entries });
+    }, () => {
+      if (!cancelled) setFiles({ phase: 'unavailable', entries: [] });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [remote, sessionId]);
   const submit = async (event) => {
     event.preventDefault();
     if (busy) return;
-    if (form.path.trim() === '' || form.purpose.trim() === '' || form.reviewed === '' || form.nextReview === '') {
-      setNotice({ tone: 'bad', text: 'Fill the path, purpose and both review dates.' });
-      return;
-    }
+    if (form.path.trim() === '') return setNotice({ tone: 'bad', text: 'Choose a document or write its path in More.' });
+    if (form.purpose.trim() === '') return setNotice({ tone: 'bad', text: 'Say what the document is for.' });
+    if (form.owner.trim() === '') return setNotice({ tone: 'bad', text: 'An owner is required.' });
+    if (form.reviewed === '' || form.nextReview === '') return setNotice({ tone: 'bad', text: 'Both review dates are required.' });
     setBusy(true);
     setNotice(null);
     const reply = await runDocsCommand(remote, sessionId, { op: 'register', ...form });
@@ -4850,28 +5244,51 @@ function DocumentRegister({ remote, sessionId, onReload }) {
       setNotice({ tone: 'bad', text: 'Document registered, but the registry projection was not rebuilt: ' + rebuilt.message + ' (' + rebuilt.code + ')' });
       return;
     }
-    setForm(emptyDocument);
+    setForm(emptyDocument());
     setNotice({ tone: 'ok', text: 'Registered ' + reply.payload.path + '. The registry was rebuilt.' });
     if (typeof onReload === 'function') onReload();
   };
+  const pickerReady = files.phase === 'ready' && files.entries.length > 0;
+  const filePicker = pickerReady ? h(
+    'select',
+    { value: form.path, onChange: set('path') },
+    h('option', { value: '' }, 'Choose a document'),
+    files.entries.map((path) => h('option', { key: path, value: path }, path))
+  ) : h('input', { type: 'text', value: form.path, placeholder: files.phase === 'loading' ? 'Reading docs/…' : 'docs/NEW.md', onChange: set('path') });
   return h(
     'form',
     { className: 'ps-docform', 'aria-label': 'Register document', onSubmit: submit },
     h('h3', null, 'Register document'),
     h(
-      'div',
-      { className: 'ps-docform-grid' },
-      h('label', { className: 'ps-field' }, h('span', null, 'Path'), h('input', { type: 'text', value: form.path, placeholder: 'docs/NEW.md', required: true, onChange: set('path') })),
+      'dl',
+      { className: 'ps-docpreview' },
+      h('dt', null, 'Document'),
+      h('dd', null, form.path === '' ? 'not chosen' : fileName(form.path)),
+      h('dt', null, 'Path'),
+      h('dd', null, form.path === '' ? 'not set' : h('code', null, form.path)),
+      h('dt', null, 'Owner'),
+      h('dd', null, form.owner),
+      h('dt', null, 'Reviewed'),
+      h('dd', null, form.reviewed),
+      h('dt', null, 'Next review'),
+      h('dd', null, form.nextReview)
+    ),
+    h('label', { className: 'ps-field' }, h('span', null, 'Document'), filePicker),
+    h('label', { className: 'ps-field' }, h('span', null, 'Purpose'), h('textarea', { rows: 2, value: form.purpose, required: true, onChange: set('purpose') })),
+    h(
+      'details',
+      { className: 'ps-fold' },
+      h('summary', null, 'More'),
+      h('label', { className: 'ps-field' }, h('span', null, 'Path (manual fallback)'), h('input', { type: 'text', value: form.path, placeholder: 'docs/NEW.md', onChange: set('path') })),
+      h('label', { className: 'ps-field' }, h('span', null, 'Owner'), h('input', { type: 'text', value: form.owner, onChange: set('owner') })),
       h('label', { className: 'ps-field' }, h('span', null, 'Type'), h(
         'select',
         { value: form.type, onChange: set('type') },
-        DOC_TYPES.map((type) => h('option', { key: type, value: type }, type))
+        DOC_TYPES.map((type) => h('option', { key: type.value, value: type.value }, type.label))
       )),
-      h('label', { className: 'ps-field' }, h('span', null, 'Owner'), h('input', { type: 'text', value: form.owner, required: true, onChange: set('owner') })),
-      h('label', { className: 'ps-field' }, h('span', null, 'Reviewed'), h('input', { type: 'date', value: form.reviewed, required: true, onChange: set('reviewed') })),
-      h('label', { className: 'ps-field' }, h('span', null, 'Next review'), h('input', { type: 'date', value: form.nextReview, required: true, onChange: set('nextReview') })),
-      h('label', { className: 'ps-field ps-docform-wide' }, h('span', null, 'Purpose'), h('textarea', { rows: 2, value: form.purpose, required: true, onChange: set('purpose') })),
-      h('label', { className: 'ps-field ps-docform-wide' }, h('span', null, 'Links'), h('input', { type: 'text', value: form.links, placeholder: 'docs/GUIDE.md, docs/ARCHITECTURE.md', onChange: set('links') }))
+      h('label', { className: 'ps-field' }, h('span', null, 'Links'), h('input', { type: 'text', value: form.links, placeholder: 'docs/GUIDE.md, docs/ARCHITECTURE.md', onChange: set('links') })),
+      h('label', { className: 'ps-field' }, h('span', null, 'Reviewed'), h('input', { type: 'date', value: form.reviewed, onChange: set('reviewed') })),
+      h('label', { className: 'ps-field' }, h('span', null, 'Next review'), h('input', { type: 'date', value: form.nextReview, onChange: set('nextReview') }))
     ),
     notice === null ? null : h('p', { className: 'ps-warnline', role: notice.tone === 'bad' ? 'alert' : 'status' }, notice.text),
     h('button', { type: 'submit', className: 'ps-btn primary', disabled: busy }, busy ? 'Registering…' : 'Register document')
@@ -4912,20 +5329,115 @@ function DocsDocument({ row, onClose, section }) {
     row.readError !== null && row.readError !== void 0 ? h(Alert, { code: row.readError.code }, 'Document not opened: ' + String(row.readError.message ?? 'reason not recorded')) : row.loading === true ? h('p', { className: 'ps-loading' }, 'Reading ' + String(row.path ?? '') + '…') : row.content === null || row.content === void 0 ? h('p', { className: 'ps-empty' }, 'The content was not read: no reason was recorded.') : h('pre', { className: 'ps-docpre', tabIndex: 0 }, at === -1 ? content : content.slice(0, at), at === -1 ? null : h('mark', { id: 'ps-doc-section' }, marker), at === -1 ? '' : content.slice(at + marker.length))
   );
 }
-function DocsMode({ docs, target, remote, sessionId, onReload }) {
+function DocDetail({ path, docs, section, remote, sessionId, onClose }) {
+  const [body, setBody] = useState({ loading: true, content: null, size: null, readError: null });
+  const closeRef = useRef(null);
+  useEffect(() => {
+    let cancelled = false;
+    setBody({ loading: true, content: null, size: null, readError: null });
+    readText(remote, sessionId, path).then((read) => {
+      if (cancelled) return;
+      if (read.ok !== true) return setBody({ loading: false, content: null, size: null, readError: { code: read.code ?? 'read_failed', message: read.message ?? 'document not read' } });
+      const size = typeof TextEncoder === 'function' ? new TextEncoder().encode(read.text).length : read.text.length;
+      setBody({ loading: false, content: read.text, size, readError: null });
+    }, (error) => {
+      if (!cancelled) setBody({ loading: false, content: null, size: null, readError: { code: 'read_failed', message: String(error?.message ?? error) } });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [path, remote, sessionId]);
+  useEffect(() => {
+    if (closeRef.current !== null) closeRef.current.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+  const base = (Array.isArray(docs?.rows) ? docs.rows : []).find((row) => String(row?.path ?? '') === String(path)) ?? { path };
+  return h(
+    'aside',
+    { className: 'ps-drawer', 'aria-label': 'Document ' + String(path ?? '') },
+    h(
+      'div',
+      { className: 'ps-drawerhead' },
+      h('div', { className: 'grow' }, h('p', { className: 'ps-kicker' }, 'Document'), h('h2', { id: 'ps-drawer-title' }, String(path ?? ''))),
+      h('button', { ref: closeRef, type: 'button', className: 'ps-btn close icon', onClick: onClose, title: 'Close details (Escape)', 'aria-label': 'Close details' }, '✕')
+    ),
+    h(DocsDocument, { row: { ...base, ...body }, onClose, section })
+  );
+}
+function DocsMode({ docs, target, remote, sessionId, onReload, onOpen, listState, onListState }) {
   const [selectedPath, setSelectedPath] = useState(void 0);
   const [bodies, setBodies] = useState({});
   const [loading, setLoading] = useState({});
+  const [direction, setDirection] = useState(listState?.direction ?? 'new');
+  const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all');
+  const [query, setQuery] = useState(listState?.query ?? '');
+  const [picked, setPicked] = useState(Array.isArray(listState?.picked) ? listState.picked : []);
+  const [copyState, setCopyState] = useState({ phase: 'idle' });
+  const [overview, setOverview] = useState({ phase: 'idle' });
+  const rememberList = (patch) => {
+    if (typeof onListState === 'function') onListState(patch);
+  };
+  const togglePicked = (path) => {
+    const next = picked.includes(path) ? picked.filter((entry) => entry !== path) : [...picked, path];
+    setPicked(next);
+    rememberList({ picked: next });
+  };
+  const copyDocuments = async (scope) => {
+    if (scope === 'selected' && picked.length === 0) {
+      setCopyState({ phase: 'bad', message: 'Ничего не выбрано: пустой выбор не копирует все документы.' });
+      return;
+    }
+    setCopyState({ phase: 'busy' });
+    const reply = await runDocsCommand(remote, sessionId, { op: 'clipboard', scope, ...scope === 'selected' ? { selected: picked } : {} });
+    if (reply.ok !== true) {
+      setCopyState({ phase: 'bad', message: String(reply.message ?? reply.code ?? 'документы не подготовлены') });
+      return;
+    }
+    const payload = reply.payload;
+    const text = String(payload.text ?? '');
+    const clipboard = typeof navigator !== 'undefined' && navigator.clipboard !== void 0 && typeof navigator.clipboard.writeText === 'function' ? navigator.clipboard : null;
+    if (clipboard === null) {
+      setCopyState({ phase: 'manual', payload, message: 'Буфер обмена недоступен. Скопируйте текст вручную.' });
+      return;
+    }
+    try {
+      await clipboard.writeText(text);
+      setCopyState({ phase: 'ok', payload });
+    } catch (error) {
+      setCopyState({ phase: 'manual', payload, message: 'Буфер обмена отказал: ' + String(error?.message ?? error) + '. Скопируйте текст вручную.' });
+    }
+  };
+  const openOverview = async () => {
+    setOverview({ phase: 'loading' });
+    const reply = await runDocsCommand(remote, sessionId, { op: 'overview' });
+    if (reply.ok !== true) {
+      setOverview({ phase: 'bad', message: String(reply.message ?? reply.code ?? 'Overview не подготовлен') });
+      return;
+    }
+    setOverview({ phase: 'ready', payload: reply.payload });
+  };
   const returnRef = useRef(null);
   const registryRows = Array.isArray(docs?.rows) ? docs.rows : [];
   const targetPath = target !== null && target !== void 0 && typeof target.path === 'string' ? target.path : null;
   const chosenPath = selectedPath === void 0 ? targetPath : selectedPath;
-  const rows = registryRows.map((row) => {
+  const allRows = registryRows.map((row) => {
     const path = String(row?.path ?? '');
     const body = bodies[path];
     return body === void 0 ? { ...row, path, loading: loading[path] === true } : { ...row, ...body, path, loading: false };
   });
-  const viewed = chosenPath === null || chosenPath === void 0 || chosenPath === '' ? null : rows.find((row) => row.path === chosenPath) ?? null;
+  const rows = selectRows(allRows, { direction, status: statusFilter, query }, {
+    timeOf: (row) => row.updatedAt ?? row.reviewed ?? row.nextReview,
+    statusOf: (row) => row.stale ? 'stale' : 'current',
+    keyOf: (row) => row.path
+  });
+  const viewed = chosenPath === null || chosenPath === void 0 || chosenPath === '' ? null : allRows.find((row) => row.path === chosenPath) ?? null;
   const section = viewed !== null && targetPath !== null && viewed.path === targetPath ? String(target?.section ?? '') : '';
   useEffect(() => {
     if (docs.phase !== 'ready' && docs.phase !== 'refreshing') return void 0;
@@ -4975,16 +5487,102 @@ function DocsMode({ docs, target, remote, sessionId, onReload }) {
     setSelectedPath(null);
     if (element !== null && typeof element.focus === 'function') element.focus();
   };
+  const copied = copyState.payload?.copied ?? [];
+  const skipped = Array.isArray(copyState.payload?.skipped) ? copyState.payload.skipped : [];
+  const payloadMeta = copyState.payload === void 0 ? null : h(
+    'p',
+    { className: 'ps-meta' },
+    'Документов: ' + copied.length + ' · объём: ' + String(copyState.payload.totalBytes ?? 0) + ' байт · скрытых строк: ' + String(copyState.payload.redactedLines ?? 0)
+  );
+  const overviewHtml = overview.payload?.html;
+  const handoff = h(
+    'section',
+    { className: 'ps-docs-handoff', 'aria-label': 'Document handoff' },
+    h(
+      'div',
+      { className: 'ps-rowbtns' },
+      h('button', { type: 'button', className: 'ps-btn small', disabled: copyState.phase === 'busy', onClick: () => copyDocuments('all') }, copyState.phase === 'busy' ? 'Готовим…' : 'Скопировать все документы'),
+      h('button', { type: 'button', className: 'ps-btn small', disabled: picked.length === 0 || copyState.phase === 'busy', onClick: () => copyDocuments('selected') }, 'Скопировать выбранные (' + picked.length + ')'),
+      h('button', { type: 'button', className: 'ps-btn small', onClick: openOverview }, 'Overview')
+    ),
+    copyState.phase === 'ok' ? h(
+      'div',
+      { role: 'status' },
+      h('p', null, 'Документы скопированы в буфер обмена.'),
+      payloadMeta,
+      skipped.length > 0 ? h('ul', null, skipped.map((entry) => h('li', { key: String(entry.path) }, String(entry.path) + ' — ' + String(entry.reason)))) : null
+    ) : copyState.phase === 'manual' ? h(
+      'div',
+      { role: 'alert' },
+      h('p', null, copyState.message),
+      payloadMeta,
+      skipped.length > 0 ? h('ul', null, skipped.map((entry) => h('li', { key: String(entry.path) }, String(entry.path) + ' — ' + String(entry.reason)))) : null,
+      h('textarea', { readOnly: true, rows: 6, value: String(copyState.payload?.text ?? ''), 'aria-label': 'Подготовленный текст для ручного копирования', className: 'ps-manualcopy' })
+    ) : copyState.phase === 'bad' ? h('p', { className: 'ps-warnline', role: 'alert' }, copyState.message) : null,
+    overview.phase === 'loading' ? h('p', { className: 'ps-loading' }, 'Overview готовится…') : null,
+    overview.phase === 'bad' ? h('p', { className: 'ps-warnline', role: 'alert' }, overview.message) : null,
+    overview.phase === 'ready' ? h(
+      'section',
+      { className: 'ps-overview', 'aria-label': 'Project overview' },
+      h(
+        'div',
+        { className: 'ps-rowbtns' },
+        h('h3', null, 'Overview'),
+        h('button', { type: 'button', className: 'ps-btn small', onClick: () => setOverview({ phase: 'idle' }) }, 'Закрыть')
+      ),
+      Array.isArray(overview.payload?.sources) && overview.payload.sources.length > 0 ? h('p', { className: 'ps-meta' }, 'Источники: ' + overview.payload.sources.join(', ')) : null,
+      Array.isArray(overview.payload?.missing) && overview.payload.missing.length > 0 ? h('p', { className: 'ps-warnline', role: 'status' }, 'Нет данных: ' + overview.payload.missing.map((entry) => String(entry.path) + ' (' + String(entry.reason) + ')').join(', ')) : null,
+      typeof overviewHtml === 'string' && overviewHtml !== '' ? h('iframe', { title: 'Project overview', sandbox: '', srcDoc: overviewHtml, referrerPolicy: 'no-referrer', className: 'ps-overviewframe' }) : h('pre', { className: 'ps-pre', tabIndex: 0 }, String(overview.payload?.text ?? ''))
+    ) : null
+  );
   return h(
     'div',
     { className: 'ps-docs' },
     h('h2', { className: 'ps-planh' }, 'Live documents'),
     h('p', { className: 'ps-meta' }, 'Registry ' + DOCS_PATH + (docs.generatedAt ? ' · ' + dateTimeLabel(docs.generatedAt) : '') + ' · ' + rows.length + (rows.length === 1 ? ' document' : ' documents')),
+    handoff,
     h(DocumentRegister, { remote, sessionId, onReload }),
     docs.problems !== void 0 && Array.isArray(docs.problems) && docs.problems.length > 0 ? h('p', { className: 'ps-warnline', role: 'status' }, 'Registry problems: ' + String(docs.problems.length)) : null,
+    h(
+      'div',
+      { className: 'ps-reqfilter', role: 'search', 'aria-label': 'Filter documents' },
+      h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'), h('input', { type: 'search', value: query, placeholder: 'path, purpose, owner', onChange: (event) => {
+        setQuery(event.target.value);
+        rememberList({ query: event.target.value });
+      } })),
+      h(
+        'label',
+        { className: 'ps-field' },
+        h('span', null, 'Status'),
+        h(
+          'select',
+          { value: statusFilter, onChange: (event) => {
+            setStatusFilter(event.target.value);
+            rememberList({ status: event.target.value });
+          } },
+          h('option', { value: 'all' }, 'All'),
+          h('option', { value: 'current' }, 'Current'),
+          h('option', { value: 'stale' }, 'Stale')
+        )
+      ),
+      h(
+        'label',
+        { className: 'ps-field' },
+        h('span', null, 'Order'),
+        h(
+          'select',
+          { value: direction, onChange: (event) => {
+            setDirection(event.target.value);
+            rememberList({ direction: event.target.value });
+          } },
+          LIST_DIRECTIONS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label))
+        )
+      )
+    ),
     rows.length === 0 ? h('p', { className: 'ps-empty' }, 'The registry is read but names no document.') : h('ul', { className: 'ps-doclist' }, rows.map((row, at) => h(
       'li',
       { key: String(row.path ?? at) + '|' + at },
+      h('input', { type: 'checkbox', checked: picked.includes(String(row.path ?? '')), 'aria-label': 'Выбрать ' + String(row.path ?? ''), onChange: () => togglePicked(String(row.path ?? '')) }),
       h(
         'button',
         {
@@ -4993,7 +5591,8 @@ function DocsMode({ docs, target, remote, sessionId, onReload }) {
           'aria-expanded': viewed !== null && viewed.path === row.path ? 'true' : 'false',
           onClick: (event) => {
             returnRef.current = event.currentTarget;
-            setSelectedPath(String(row.path ?? ''));
+            if (typeof onOpen === 'function') onOpen({ path: String(row.path ?? '') });
+            else setSelectedPath(String(row.path ?? ''));
           }
         },
         h('code', { className: 'ps-docpath' }, String(row.path ?? 'path not recorded')),
@@ -5005,12 +5604,13 @@ function DocsMode({ docs, target, remote, sessionId, onReload }) {
         row.stale ? h('span', { className: 'ps-docstale', title: String(row.stale.detail ?? row.stale) }, 'stale ' + String(row.stale.code ?? '') + (row.stale.detail ? ': ' + String(row.stale.detail) : '')) : null
       )
     ))),
-    viewed === null ? null : h(DocsDocument, { row: viewed, onClose: close, section })
+    viewed === null || typeof onOpen === 'function' ? null : h(DocsDocument, { row: viewed, onClose: close, section })
   );
 }
 
 // src/page/helpers.mjs
 var HERO = {
+  status: ['Owner status', 'Nine answers from the state projections; missing data is named.'],
   plan: ['Plan', 'See what is proven, what remains and what needs your decision.'],
   req: ['Requirements', 'Open a requirement to edit its text, criteria or verification method.'],
   board: ['Tasks', 'Open a task to edit it or check the result.'],
@@ -5112,6 +5712,8 @@ function usePageState({ props }) {
   const [plan, setPlan] = useState({ phase: 'idle' });
   const [cases, setCases] = useState({ phase: 'idle' });
   const [docs, setDocs] = useState({ phase: 'idle' });
+  const [history, setHistory] = useState({ phase: 'idle' });
+  const [reviews, setReviews] = useState({ phase: 'idle' });
   const [docTarget, setDocTarget] = useState(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [data, setData] = useState({ phase: 'loading' });
@@ -5120,6 +5722,8 @@ function usePageState({ props }) {
   const [drawer, setDrawer] = useState(null);
   const [drawerTab, setDrawerTab] = useState('overview');
   const [railOpen, setRailOpen] = useState(false);
+  const [side, setSide] = useState(null);
+  const [listState, setListState] = useState({});
   const [taskView, setTaskView] = useState('list');
   const [taskSort, setTaskSort] = useState('relevance');
   const [hideChores, setHideChores] = useState(false);
@@ -5299,13 +5903,44 @@ function usePageState({ props }) {
       controller.abort();
     };
   }, [mode, sessionId, remote, reloadToken]);
+  useEffect(() => {
+    if (typeof sessionId !== 'string' || sessionId === '') return void 0;
+    let cancelled = false;
+    const controller = new AbortController();
+    readJson(remote, sessionId, HISTORY_PATH, controller.signal).then((result) => {
+      if (cancelled) return;
+      if (result.ok !== true) return setHistory({ phase: 'unavailable', code: result.code ?? 'history_unreadable', message: result.message ?? HISTORY_PATH + ' could not be read' });
+      const value = result.value;
+      if (value === null || typeof value !== 'object' || typeof value.byRequirement !== 'object' || typeof value.byPlanItem !== 'object') {
+        return setHistory({ phase: 'unavailable', code: 'history_incomplete', message: 'history.json has no byRequirement/byPlanItem objects' });
+      }
+      setHistory({ phase: 'ready', value });
+    }, (error) => {
+      if (!cancelled) setHistory({ phase: 'unavailable', code: 'history_unreadable', message: errorText(error) });
+    });
+    readJson(remote, sessionId, REVIEWS_PATH, controller.signal).then((result) => {
+      if (cancelled) return;
+      if (result.ok !== true) return setReviews({ phase: 'unavailable', code: result.code ?? 'reviews_unreadable', message: result.message ?? REVIEWS_PATH + ' could not be read' });
+      const value = result.value;
+      if (value === null || typeof value !== 'object' || !Array.isArray(value.reviews)) {
+        return setReviews({ phase: 'unavailable', code: 'reviews_incomplete', message: 'reviews.json has no reviews array' });
+      }
+      setReviews({ phase: 'ready', value });
+    }, (error) => {
+      if (!cancelled) setReviews({ phase: 'unavailable', code: 'reviews_unreadable', message: errorText(error) });
+    });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [sessionId, remote, reloadToken]);
   const selection = useMemo(() => selectionOf({ data, plan, cases }), [data, plan, cases]);
-  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, mode, plan, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setSheet, setSheetBusy, setSheetNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, taskSort, taskView, workspaces };
+  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, history, listState, mode, plan, reviews, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setHistory, setListState, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setReviews, setSheet, setSheetBusy, setSheetNotice, setSide, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, taskSort, taskView, workspaces };
 }
 
 // src/page/page-actions.mjs
 function usePageActions(fields2) {
-  const { data, dataRef, props, remote, reqBusy, returnFocus, selection, sessionId, setData, setDrawer, setDrawerTab, setFilter, setModeState, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setSheet, setSheetBusy, setSheetNotice, sheet, sheetBusy } = fields2;
+  const { data, dataRef, props, remote, reqBusy, returnFocus, selection, sessionId, setData, setDrawer, setDrawerTab, setFilter, setModeState, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setSheet, setSheetBusy, setSheetNotice, setSide, sheet, sheetBusy } = fields2;
   const analysisLinks = useMemo(() => data.phase === 'ready' ? buildAnalysisLinks(data.analysis ?? [], data.entities) : null, [data]);
   const requirementRows = useMemo(() => selection !== void 0 ? [...selection.requirements?.active ?? [], ...selection.requirements?.drafts ?? []] : data.phase === 'ready' ? analysisRequirementRows(data) : [], [data, selection]);
   const requirementRowByKey = useMemo(() => selection?.requirements?.byKey instanceof Map ? selection.requirements.byKey : new Map(requirementRows.map((row) => [row.key, row])), [requirementRows, selection]);
@@ -5338,8 +5973,8 @@ function usePageActions(fields2) {
     }
     return result;
   }, [remote, sessionId]);
-  const removeRequirementFromCard = useCallback(async (row, reason) => {
-    const result = await removeRequirement(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, reason });
+  const removeRequirementFromCard = useCallback(async (row, reason, confirm) => {
+    const result = await removeRequirement(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, reason, confirm });
     if (result.ok === true) {
       setReqCardKey(null);
       setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }));
@@ -5425,7 +6060,7 @@ function usePageActions(fields2) {
     if (reqBusy) return { ok: false, code: 'busy', message: 'the previous write is still running' };
     setReqBusy(true);
     setReqNotice(null);
-    const result = await runAnalysisIntake(remote, sessionId, intakeConfirmRequest({ initiative: row.initiative, id: row.id }));
+    const result = await runAnalysisIntake(remote, sessionId, intakeConfirmRequest({ initiative: row.initiative, id: row.id, expectedRev: row.record?.rev }));
     setReqBusy(false);
     if (result.ok === true) {
       setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }));
@@ -5463,7 +6098,6 @@ function usePageActions(fields2) {
     setDrawer({ kind, id });
     setDrawerTab('overview');
     setRailOpen(true);
-    if (kind === 'req') setFilter(id);
     if (typeof sessionId !== 'string' || sessionId === '') return;
     const snapshot = dataRef.current;
     if (kind === 'task' && snapshot.sessionId === sessionId && snapshot.entities.get(id)?.body !== void 0) return;
@@ -5484,6 +6118,16 @@ function usePageActions(fields2) {
     const target = returnFocus.current;
     if (target !== null && typeof target.focus === 'function') window.setTimeout(() => target.focus(), 0);
   }, []);
+  const openSide = useCallback((detail) => {
+    returnFocus.current = document.activeElement;
+    setDrawer(detail);
+    setRailOpen(true);
+  }, []);
+  const closeSide = useCallback(() => {
+    setDrawer(null);
+    const target = returnFocus.current;
+    if (target !== null && typeof target.focus === 'function') window.setTimeout(() => target.focus(), 0);
+  }, []);
   const clearFilter = useCallback(() => setFilter(null), []);
   const openSession = useCallback((id) => {
     const navigate = props.uiWorkspace?.openSession;
@@ -5494,7 +6138,7 @@ function usePageActions(fields2) {
       console.error('[project-state-panel] could not open session', id, error);
     }
   }, [props.uiWorkspace]);
-  return { acceptRunFromCard, analysisLinks, clearFilter, closeDrawer, closeSheet, confirmDraft, decideRequirementFromCard, intakeRequirement, openEntity, openIntake, openMode, openRequirementCard, openSession, removeRequirementFromCard, requirementRowByKey, requirementRows, retireRequirementFromCard, saveRequirement, setMode, startWork, submitIntake };
+  return { acceptRunFromCard, analysisLinks, clearFilter, closeDrawer, closeSheet, closeSide, confirmDraft, decideRequirementFromCard, intakeRequirement, openEntity, openIntake, openMode, openRequirementCard, openSession, openSide, removeRequirementFromCard, requirementRowByKey, requirementRows, retireRequirementFromCard, saveRequirement, setMode, startWork, submitIntake };
 }
 
 // src/styles/base.mjs
@@ -6293,7 +6937,7 @@ var SHELL = `/* ── Night desk shell: a navigation rail, the mode, and a pers
  whatever the order, so the narrow layout used to lose to the desktop grid and the content
  column stayed 308px wide at a 520px panel. */
   .ps-shell, .ps-shell.ps-no-rail { grid-template-columns: 196px minmax(0, 1fr); }
-  .ps-rail { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--ps-line); max-height: 46vh; }
+  .ps-rail { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 94vw); max-height: none; overflow-y: auto; z-index: 30; border-left: 1px solid var(--ps-line); box-shadow: -8px 0 24px rgb(0 0 0 / 22%); }
 }
 @container (max-width: 760px) {
   .ps-shell, .ps-shell.ps-no-rail { grid-template-columns: minmax(0, 1fr); }
@@ -6304,7 +6948,7 @@ var SHELL = `/* ── Night desk shell: a navigation rail, the mode, and a pers
   .ps-mode { flex: 0 0 auto; width: auto; }
   .ps-mode[aria-selected="true"]:before { display: none; }
   .ps-navsec, .ps-navfoot { display: none; }
-  .ps-rail { max-height: 55vh; }
+  .ps-rail { width: min(420px, 100vw); }
 }
 /* ── the owner's Edit mode ──────────────────────────────────────────────────────────────
    The form is the drawer's third tab. A field the owner has taken over keeps a badge and a
@@ -6777,7 +7421,7 @@ function usePageStatusActions(fields2) {
   const analysisRecords = ready && Array.isArray(data.analysis) ? data.analysis.filter((record) => typeof record?.id === 'string' && record.id !== '') : [];
   const filteredTasks = index === null || filter === null ? null : index.tasks.filter((task) => requirementIdsOf(task, data.entities?.get?.(task.id)?.frontmatter).includes(filter)).length;
   const filteredTests = index === null || filter === null ? null : index.tests.filter((test) => test.reqId === filter).length;
-  const MODE_COLOR = { req: TYPE_COLOR.req, plan: TYPE_COLOR.evidence, board: TYPE_COLOR.task, map: TYPE_COLOR.node, trace: TYPE_COLOR.test, docs: '#94A3B8', intake: TYPE_COLOR.evidence };
+  const MODE_COLOR = { status: SECTION_COLOR.status, req: SECTION_COLOR.req, plan: SECTION_COLOR.plan, board: SECTION_COLOR.board, map: SECTION_COLOR.status, trace: SECTION_COLOR.test, docs: SECTION_COLOR.docs, intake: SECTION_COLOR.intake };
   const modeButton = (id, label) => h('button', {
     id: `ps-tab-${id}`,
     type: 'button',
@@ -6893,24 +7537,18 @@ function testRowsOf(data, filter) {
     };
   });
 }
-function sortTestRows(rows, sort, dir) {
-  const sign = dir === 'desc' ? -1 : 1;
-  const text = (row) => sort === 'test' ? row.id : sort === 'requirement' ? row.reqId : row.updatedAt;
-  return rows.slice().sort((left, right) => {
-    if (sort === 'status') {
-      const cmp2 = (TEST_STATUS_RANK[String(left.status)] ?? 5) - (TEST_STATUS_RANK[String(right.status)] ?? 5);
-      return cmp2 === 0 ? byIdAsc(left, right) : cmp2 * sign;
-    }
-    const cmp = String(text(left)).localeCompare(String(text(right)));
-    return cmp === 0 ? byIdAsc(left, right) : cmp * sign;
-  });
-}
-function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload }) {
-  const [sort, setSort] = useState({ id: 'status', dir: 'asc' });
+function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload, listState, onListState }) {
+  const [sort, setSort] = useState({ id: 'updated', dir: 'desc' });
+  const [direction, setDirection] = useState(listState?.direction ?? 'new');
+  const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all');
+  const [query, setQuery] = useState(listState?.query ?? '');
+  const rememberList = (patch) => {
+    if (typeof onListState === 'function') onListState(patch);
+  };
   const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId });
   if (data.index.tests.length === 0) return h('div', null, library, h(Empty, { title: 'No old test record' }, h('p', null, 'The TEST registry is empty. Old test records are kept as their own rows; the case library above is read from docs/cases.')));
   const all = testRowsOf(data, filter);
-  const rows = sortTestRows(all, sort.id, sort.dir);
+  const rows = selectRows(all, { direction, status: statusFilter, query }, { timeOf: (row) => row.updatedAt, statusOf: (row) => row.status, keyOf: (row) => row.id });
   const attention = all.filter((row) => (TEST_STATUS_RANK[row.status] ?? 5) <= 1).length;
   const toggle = (id) => setSort((previous) => previous.id === id ? { id, dir: previous.dir === 'asc' ? 'desc' : 'asc' } : { id, dir: id === 'updated' ? 'desc' : 'asc' });
   const head = (id, label) => h('th', {
@@ -6934,16 +7572,51 @@ function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpe
       h('p', { className: 'ps-kicker' }, 'Old test records'),
       h('p', { className: 'ps-meta' }, `${all.length} ${count}`, attention > 0 ? h('b', { className: 'ps-attention', style: { marginLeft: 6, color: 'var(--ps-bad)' } }, `${attention} need attention`) : null)
     ),
+    h(
+      'div',
+      { className: 'ps-reqfilter', role: 'search', 'aria-label': 'Filter tests' },
+      h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'), h('input', { type: 'search', value: query, placeholder: 'id, title, requirement', onChange: (event) => {
+        setQuery(event.target.value);
+        rememberList({ query: event.target.value });
+      } })),
+      h(
+        'label',
+        { className: 'ps-field' },
+        h('span', null, 'Status'),
+        h(
+          'select',
+          { value: statusFilter, onChange: (event) => {
+            setStatusFilter(event.target.value);
+            rememberList({ status: event.target.value });
+          } },
+          h('option', { value: 'all' }, 'All'),
+          [...new Set(all.map((row) => row.status))].filter(Boolean).map((word) => h('option', { key: word, value: word }, word))
+        )
+      ),
+      h(
+        'label',
+        { className: 'ps-field' },
+        h('span', null, 'Order'),
+        h(
+          'select',
+          { value: direction, onChange: (event) => {
+            setDirection(event.target.value);
+            rememberList({ direction: event.target.value });
+          } },
+          LIST_DIRECTIONS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label))
+        )
+      )
+    ),
     rows.length === 0 ? h('p', { className: 'ps-empty' }, `No test is linked to ${String(filter)}. That is a traceability gap, not an empty registry: clear the filter to see every test.`) : h('div', { className: 'ps-tablewrap' }, h(
       'table',
       { className: 'ps-table ps-tests' },
       h('thead', null, h(
         'tr',
         null,
-        head('test', 'Test'),
-        head('requirement', 'Requirement'),
-        head('status', 'Status'),
-        head('updated', 'Updated'),
+        h('th', { scope: 'col' }, 'Test'),
+        h('th', { scope: 'col' }, 'Requirement'),
+        h('th', { scope: 'col' }, 'Status'),
+        h('th', { scope: 'col' }, 'Updated'),
         h('th', { scope: 'col', className: 'ps-th-action' }, h('span', { className: 'ps-visually-hidden' }, 'Edit'))
       )),
       h('tbody', null, rows.map((row) => h(
@@ -7401,7 +8074,7 @@ function EntityEditor({ entity, kind, busy, notice, onSave, onRelease }) {
     )
   );
 }
-function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice }) {
+function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filter, onClose, onOpenEntity, onOpenRequirement, onOpenRequirementCard, onOpenMode, onClearFilter, tab, setTab, sessionsById = {}, onOpenSession, onChangeStatus, statusBusy, onSaveEntity, onReleaseField, entityBusy, entityNotice, history, reviews, reviewSummary }) {
   const closeRef = useRef(null);
   const isNode = drawer.kind === 'node';
   const entity = isNode ? null : data.entities.get(drawer.id);
@@ -7554,7 +8227,100 @@ function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filt
           h('h3', null, drawer.kind === 'test' ? 'Recorded evidence' : drawer.kind === 'task' ? 'Objective' : 'Body'),
           drawer.kind === 'test' ? h(EvidenceBlock, { text: entity.body }) : h('pre', { className: 'ps-pre', tabIndex: 0 }, entity.body)
         ) : drawer.kind === 'test' ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.')) : null,
+        drawer.kind === 'req' || drawer.kind === 'test' || drawer.kind === 'task' ? h(HistoryReview, { entityId: drawer.id, entityKind: drawer.kind, currentVersion: fm.version ?? fm.revision, history, reviews, reviewSummary }) : null,
         updatedAt !== null ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === void 0 ? "" : ` · created ${String(fm.createdAt)}`}` }, `Updated ${relativeLabel(updatedAt)}${fm.createdAt === void 0 ? "" : ` · created ${relativeLabel(fm.createdAt)}`}`) : null
+      )
+    )
+  );
+}
+
+// src/owner-status.mjs
+var provenStatus = /* @__PURE__ */ new Set(['proven']);
+function reqsOf(index) {
+  return Array.isArray(index?.reqs) ? index.reqs : [];
+}
+function tasksOf(index) {
+  return Array.isArray(index?.tasks) ? index.tasks : [];
+}
+function shortList(rows, limit = 5) {
+  const names = rows.slice(0, limit).map((row) => String(row.id ?? '') + ' ' + String(row.title ?? '').slice(0, 70));
+  return names.join('; ') + (rows.length > limit ? ' +' + (rows.length - limit) : '');
+}
+function ownerAnswers({ index, plan }) {
+  if (index === null || index === void 0) {
+    return { answers: [], missing: 'The state projection was not read; no answer can be computed.' };
+  }
+  const reqs = reqsOf(index);
+  const tasks = tasksOf(index);
+  const proven = reqs.filter((row) => provenStatus.has(String(row.status)));
+  const openReqs = reqs.filter((row) => !provenStatus.has(String(row.status)) && String(row.status) !== 'withdrawn' && String(row.status) !== 'superseded');
+  const openTasks = tasks.filter((task) => task.status !== 'done' && task.status !== 'cancelled');
+  const active = tasks.filter((task) => task.status === 'active' || task.status === 'review');
+  const blocked = tasks.filter((task) => task.status === 'blocked');
+  const violated = reqs.filter((row) => String(row.status) === 'violated');
+  const drafts = Number(plan?.counts?.drafts ?? 0);
+  const decisions = Array.isArray(plan?.decisions) ? plan.decisions : [];
+  const answers = [
+    { id: 'works', question: 'What works', answer: proven.length === 0 ? 'No requirement is proven in the projection.' : proven.length + ' requirements are proven with accepted evidence.', details: proven.map((row) => String(row.id) + ' ' + String(row.title ?? '')) },
+    { id: 'now', question: 'What is happening now', unknown: active.length === 0, answer: active.length === 0 ? 'No active task is recorded in the tasks projection.' : active.length + ' active or reviewed tasks: ' + shortList(active, 3), details: active.map((row) => String(row.id) + ' ' + String(row.title ?? '') + ' · ' + String(row.status ?? '')) },
+    { id: 'left', question: 'What is left', answer: openReqs.length + ' requirements are not proven; ' + openTasks.length + ' tasks are not closed' + (index.debt?.count !== void 0 ? '; evidence debt: ' + String(index.debt.count) : '') + '.', details: openReqs.map((row) => String(row.id) + ' ' + String(row.title ?? '')) },
+    { id: 'spent', question: 'What has been spent', unknown: true, answer: 'Not measured: the state projections carry no time, agent work or cost record.', details: [] },
+    { id: 'finish', question: 'When will it finish', unknown: true, answer: 'No forecast recorded: the state projections carry no expected finish date.', details: [] },
+    { id: 'changed', question: 'Why did the date change', unknown: true, answer: 'Not recorded: the plan projection carries no forecast history or reason for a date change.', details: [] },
+    { id: 'blocked', question: 'What is blocking', unknown: blocked.length === 0 && violated.length === 0, answer: blocked.length === 0 && violated.length === 0 ? 'No blocked task or violated requirement is recorded.' : blocked.length + ' blocked tasks and ' + violated.length + ' violated requirements.', details: [...blocked.map((row) => 'TASK ' + String(row.id) + ' ' + String(row.title ?? '')), ...violated.map((row) => 'REQ ' + String(row.id) + ' ' + String(row.title ?? ''))] },
+    { id: 'stop', question: 'What happens if work stops', answer: 'Proven requirements stay proven: ' + proven.length + '. Unproven requirements: ' + openReqs.length + '; open tasks: ' + openTasks.length + '.', details: [] },
+    { id: 'owner', question: 'When is the owner needed', unknown: drafts === 0 && decisions.length === 0 && violated.length === 0, answer: drafts === 0 && decisions.length === 0 && violated.length === 0 ? 'No owner decision is pending in the projections.' : 'Owner input is pending: drafts ' + drafts + ', decisions ' + decisions.length + ', violated requirements ' + violated.length + '.', details: [...decisions.map((row) => String(row.id ?? '') + ' ' + String(row.title ?? row.decision ?? '')), ...violated.map((row) => 'REQ ' + String(row.id) + ' ' + String(row.title ?? ''))] }
+  ];
+  return { answers, missing: null };
+}
+function reviewCoverage(index) {
+  const review = index?.review;
+  const changed = Array.isArray(review?.changed) ? review.changed : null;
+  if (changed === null) return { measured: false, reason: 'No review record is present in state/views/index.json.' };
+  const reviewedRows = Array.isArray(review?.reviewed) ? review.reviewed : [];
+  const reviewed = new Map(reviewedRows.map((row) => [String(row.path ?? ''), String(row.version ?? row.hash ?? '')]));
+  const unique = /* @__PURE__ */ new Map();
+  for (const row of changed) {
+    const path = String(row?.path ?? '');
+    if (path !== '' && !unique.has(path)) unique.set(path, String(row?.version ?? row?.hash ?? row?.sha256 ?? 'not recorded'));
+  }
+  const current = [];
+  const stale = [];
+  const unreviewed = [];
+  for (const [path, version] of unique) {
+    const seen = reviewed.get(path);
+    if (seen === void 0) unreviewed.push({ path, version });
+    else if (seen === version) current.push({ path, version });
+    else stale.push({ path, version, reviewedVersion: seen });
+  }
+  return { measured: true, total: unique.size, current, stale, unreviewed, share: unique.size === 0 ? null : Math.round(current.length / unique.size * 100) };
+}
+function OwnerStatusMode({ index, plan }) {
+  const { answers, missing } = ownerAnswers({ index, plan });
+  const coverage = reviewCoverage(index);
+  return h(
+    'div',
+    { className: 'ps-plan ps-answers' },
+    h('p', { className: 'ps-kicker' }, 'Owner status'),
+    missing === null ? null : h('p', { className: 'ps-empty', role: 'status' }, missing),
+    answers.length === 0 ? null : h('ol', { className: 'ps-answerlist' }, answers.map((entry) => h(
+      'li',
+      { key: entry.id, className: entry.unknown === true ? 'unknown' : '' },
+      h('h2', null, entry.question),
+      h('p', null, entry.answer),
+      entry.details !== void 0 && entry.details.length > 0 ? h('details', { className: 'ps-fold' }, h('summary', null, 'Evidence (' + entry.details.length + ')'), h('ul', null, entry.details.map((line, at) => h('li', { key: at }, line)))) : null
+    ))),
+    h(
+      'section',
+      { className: 'ps-review', 'aria-label': 'Review coverage' },
+      h('h2', null, 'Review coverage'),
+      coverage.measured === false ? h('p', { className: 'ps-empty', role: 'status' }, 'Not measured: ' + coverage.reason) : h(
+        'div',
+        null,
+        h('p', null, coverage.share === null ? 'No changed file is recorded.' : coverage.share + '% of ' + coverage.total + ' changed files are reviewed at their current version. This does not block work.'),
+        coverage.stale.length > 0 ? h('p', { className: 'ps-warnline' }, 'Changed after review: ' + coverage.stale.length + ' · ' + coverage.stale.map((row) => row.path + '@' + row.version + ' (reviewed ' + row.reviewedVersion + ')').join('; ')) : null,
+        coverage.unreviewed.length > 0 ? h('p', { className: 'ps-meta' }, 'Not reviewed yet: ' + coverage.unreviewed.length + ' · ' + coverage.unreviewed.map((row) => row.path + '@' + row.version).join('; ')) : null,
+        coverage.current.length > 0 ? h('details', { className: 'ps-fold' }, h('summary', null, 'Reviewed at current version (' + coverage.current.length + ')'), h('ul', null, coverage.current.map((row) => h('li', { key: row.path }, row.path + '@' + row.version)))) : null
       )
     )
   );
@@ -7562,13 +8328,23 @@ function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filt
 
 // src/page/page-view.mjs
 function renderPage(fields2) {
-  const { acceptRunFromCard, analysisLinks, changeStatus, docTarget, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote } = fields2;
+  const { acceptRunFromCard, analysisLinks, changeStatus, closeSide, docTarget, history, listState, reviews, setListState, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, openSide, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote } = fields2;
   const requirementSelection = selection?.requirements ?? null;
   const caseSelection = selection?.cases ?? null;
   const requirementCounts = requirementSelection?.counts ?? null;
   const caseCounts = caseSelection?.counts ?? null;
   const unavailableReason = (source) => source !== null && source !== void 0 && (source.phase === 'unavailable' || source.phase === 'diverged') ? String(source.reason ?? 'the source is incomplete') : null;
   const reload = () => setReloadToken((value) => value + 1);
+  const sectionColor = mode === 'trace' ? SECTION_COLOR.test : mode === 'map' ? SECTION_COLOR.status : SECTION_COLOR[mode] ?? SECTION_COLOR.status;
+  const remember = (key, patch) => setListState((previous) => ({ ...previous, [key]: { ...previous?.[key] ?? {}, ...patch } }));
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const element = mainRef.current;
+    if (element !== null) element.scrollTop = Number(listState?.[mode]?.scrollKey ?? 0);
+    return () => {
+      if (element !== null) remember(mode, { scrollKey: element.scrollTop });
+    };
+  }, [mode]);
   const requirementProps = {
     rows: requirementRows,
     selection: requirementSelection,
@@ -7588,6 +8364,10 @@ function renderPage(fields2) {
     cases: caseSelection,
     onStartWork: startWork,
     onConfirmDraft: confirmDraft,
+    listState: listState?.req ?? {},
+    onListState: (patch) => remember('req', patch),
+    onOpenEntity: (id) => openEntity(id),
+    onOpenPlanItem: (id) => openSide({ kind: 'plan', id }),
     onOpenRequirement: (id) => {
       const next = requirementRows.find((row) => row.id === id);
       if (next !== void 0) setReqCardKey(next.key);
@@ -7608,6 +8388,8 @@ function renderPage(fields2) {
     sessionId,
     data,
     setData: fields2.setData,
+    listState: listState?.board ?? {},
+    onListState: (patch) => remember('board', patch),
     filter,
     onOpenTask: openEntity,
     onClearFilter: () => {
@@ -7760,13 +8542,18 @@ function renderPage(fields2) {
         h(
           'div',
           { className: 'ps-brand' },
-          h('span', { className: 'mark', 'aria-hidden': 'true' }, 'DS'),
-          h('div', null, h('strong', null, 'DSH kit'), h('small', null, 'Project state'))
+          h(
+            'div',
+            null,
+            h('strong', null, 'Project state'),
+            h('small', null, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named')
+          )
         ),
         h('p', { className: 'ps-kicker ps-navlabel' }, 'Sections'),
         h(
           'div',
           { className: 'ps-modes', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Project sections' },
+          modeButton('status', 'Owner status'),
           modeButton('plan', 'Plan'),
           modeButton('req', 'Requirements'),
           modeButton('board', 'Tasks'),
@@ -7793,6 +8580,7 @@ function renderPage(fields2) {
         index === null ? null : h(
           'div',
           { className: 'ps-navfoot' },
+          driftNeedsAttention(index?.drift) ? h('p', { className: 'ps-navcounts attention', title: buildLineOf(index.drift) }, index.drift?.status === 'behind' ? 'Сборки различаются' : 'Сборка не проверена') : null,
           h('p', {
             className: index.mutation !== void 0 && index.mutation !== null && index.mutation.missed > 0 ? 'ps-navcounts attention' : 'ps-navcounts',
             title: 'Cases measured against a break (case_mutate) and cases that stayed green on it'
@@ -7803,8 +8591,10 @@ function renderPage(fields2) {
         'section',
         {
           key: mode,
+          ref: mainRef,
           className: mode === 'map' ? 'ps-main ps-main-map' : 'ps-main',
           id: 'ps-panel',
+          style: { '--ps-type': sectionColor },
           role: 'tabpanel',
           'aria-labelledby': `ps-tab-${mode}`,
           // Keep the plan scrollable from the keyboard even when no rows are available.
@@ -7826,32 +8616,34 @@ function renderPage(fields2) {
           h(
             'div',
             null,
+            h('p', { className: 'ps-meta' }, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named'),
             h('h1', { id: 'ps-view-title', ref: heroTitle, tabIndex: -1 }, HERO[mode][0])
           ),
-          mode === 'req' ? h(
+          h(
             'div',
             { className: 'ps-hero-actions' },
-            h('button', { type: 'button', className: 'ps-btn primary', onClick: openIntake }, 'Add requirement')
-          ) : null
+            h('button', { type: 'button', className: 'ps-btn small', onClick: reload, title: 'Read the projections again' }, 'Обновить'),
+            mode === 'req' ? h('button', { type: 'button', className: 'ps-btn primary', onClick: openIntake }, 'Add requirement') : null
+          )
         ),
-        driftNeedsAttention(index?.drift) ? h(
-          'div',
-          { className: 'ps-callout warn' },
-          h('p', null, h('strong', null, 'The running build is behind the installation.')),
-          h('p', null, buildLineOf(index.drift)),
-          h('p', null, 'Converge with ', h('code', null, 'node scripts/kit-update.mjs --apply'), ', then restart the harness.')
-        ) : null,
         // THE PLAN WAITS FOR ITS OWN PROJECTION, not for the analysis records: it draws
         // state/views/plan.json. The records are only what an expanded line edits.
         mode === 'req' && data.analysisLoaded !== true ? h('p', { className: 'ps-loading' }, 'Loading requirements…') : mode === 'req' ? h(RequirementsMode, {
           ...requirementProps,
           analysisState: data.analysisError ? { code: 'analysis_unreadable', message: String(data.analysisError) } : null,
           selectedReqId: filter
-        }) : mode === 'plan' ? h(PlanMode, {
+        }) : mode === 'status' ? h(OwnerStatusMode, { index, plan }) : mode === 'plan' ? h(PlanMode, {
           plan,
-          ...requirementProps
-        }) : mode === 'intake' ? h(DocumentIntake, { remote, sessionId, rows: requirementRows, onReload: reload }) : mode === 'board' ? board : mode === 'map' ? h(MapMode, { remote, sessionId }) : mode === 'docs' ? h(DocsMode, { docs, target: docTarget, remote, sessionId, onReload: reload }) : h(TestsMode, {
+          ...requirementProps,
+          listState: listState?.plan ?? {},
+          onListState: (patch) => remember('plan', patch)
+        }) : mode === 'intake' ? h(DocumentIntake, { remote, sessionId, rows: requirementRows, onReload: reload }) : mode === 'board' ? board : mode === 'map' ? h(MapMode, { remote, sessionId }) : mode === 'docs' ? h(DocsMode, { docs, target: docTarget, remote, sessionId, onReload: reload, listState: listState?.docs ?? {}, onListState: (patch) => remember('docs', patch), onOpen: (target) => {
+          setDocTarget(target);
+          openSide({ kind: 'doc', path: target.path });
+        } }) : h(TestsMode, {
           data,
+          listState: listState?.tests ?? {},
+          onListState: (patch) => remember('tests', patch),
           filter,
           cases: caseSelection,
           requirements: requirementRows,
@@ -7874,7 +8666,7 @@ function renderPage(fields2) {
       h(
         'div',
         { className: 'ps-rail', id: 'ps-rail', hidden: !(railOpen && drawer !== null) },
-        railOpen && drawer !== null ? h(Drawer, {
+        railOpen && drawer !== null && drawer.kind === 'doc' ? h(DocDetail, { path: drawer.path ?? drawer.id, docs, section: '', remote, sessionId, onClose: closeSide }) : railOpen && drawer !== null && drawer.kind === 'plan' ? h(PlanDetail, { item: (Array.isArray(plan?.value?.items) ? plan.value.items : []).find((entry) => String(entry?.id ?? '') === String(drawer.id ?? '')) ?? null, onClose: closeSide, history, reviews, reviewSummary: index?.review }) : railOpen && drawer !== null ? h(Drawer, {
           drawer,
           remote,
           sessionId,
@@ -7909,7 +8701,10 @@ function renderPage(fields2) {
           onSaveEntity: saveEntityFields,
           onReleaseField: releaseEntityField,
           entityBusy,
-          entityNotice
+          entityNotice,
+          history,
+          reviews,
+          reviewSummary: index?.review
         }) : null
       )
     ) : null,
@@ -7954,9 +8749,9 @@ function renderPage(fields2) {
 // src/page.mjs
 function ProjectStatePage(props) {
   const part1 = usePageState({ props });
-  const part2 = usePageActions({ data: part1.data, dataRef: part1.dataRef, props, remote: part1.remote, reqBusy: part1.reqBusy, returnFocus: part1.returnFocus, sessionId: part1.sessionId, setData: part1.setData, setDrawer: part1.setDrawer, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqBusy: part1.setReqBusy, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setSheet: part1.setSheet, setSheetBusy: part1.setSheetBusy, setSheetNotice: part1.setSheetNotice, sheet: part1.sheet, sheetBusy: part1.sheetBusy, selection: part1.selection });
+  const part2 = usePageActions({ data: part1.data, dataRef: part1.dataRef, props, remote: part1.remote, reqBusy: part1.reqBusy, returnFocus: part1.returnFocus, sessionId: part1.sessionId, setData: part1.setData, setDrawer: part1.setDrawer, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqBusy: part1.setReqBusy, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setSheet: part1.setSheet, setSheetBusy: part1.setSheetBusy, setSheetNotice: part1.setSheetNotice, sheet: part1.sheet, sheetBusy: part1.sheetBusy, selection: part1.selection, side: part1.side, setSide: part1.setSide });
   const part3 = usePageStatusActions({ data: part1.data, dataRef: part1.dataRef, docs: part1.docs, drawer: part1.drawer, filter: part1.filter, mode: part1.mode, plan: part1.plan, props, remote: part1.remote, sessionId: part1.sessionId, setData: part1.setData, setMode: part2.setMode, setReloadToken: part1.setReloadToken, sheet: part1.sheet, selection: part1.selection });
-  return renderPage({ setData: part1.setData, acceptRunFromCard: part2.acceptRunFromCard, analysisLinks: part2.analysisLinks, analysisRecords: part3.analysisRecords, changeStatus: part3.changeStatus, clearFilter: part2.clearFilter, closeDrawer: part2.closeDrawer, closeSheet: part2.closeSheet, confirmDraft: part2.confirmDraft, coverage: part1.coverage, docTarget: part1.docTarget, emptyFailure: part3.emptyFailure, data: part1.data, decideRequirementFromCard: part2.decideRequirementFromCard, docs: part1.docs, drawer: part1.drawer, drawerTab: part1.drawerTab, entityBusy: part3.entityBusy, entityNotice: part3.entityNotice, filter: part1.filter, filterTitle: part3.filterTitle, filteredTasks: part3.filteredTasks, filteredTests: part3.filteredTests, generatedAtLabel: part3.generatedAtLabel, heroTitle: part1.heroTitle, hideChores: part1.hideChores, index: part3.index, intakeRequirement: part2.intakeRequirement, mode: part1.mode, modeButton: part3.modeButton, openEntity: part2.openEntity, openIntake: part2.openIntake, openMode: part2.openMode, openSession: part2.openSession, plan: part1.plan, props, provenRequirements: part3.provenRequirements, railOpen: part1.railOpen, ready: part3.ready, refreshViews: part3.refreshViews, releaseEntityField: part3.releaseEntityField, remote: part1.remote, removeRequirementFromCard: part2.removeRequirementFromCard, reqBusy: part1.reqBusy, reqCardKey: part1.reqCardKey, reqNotice: part1.reqNotice, requirementRows: part2.requirementRows, saveEntityFields: part3.saveEntityFields, saveRequirement: part2.saveRequirement, sessionId: part1.sessionId, selection: part1.selection, sessionsById: part1.sessionsById, setDocTarget: part1.setDocTarget, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setHideChores: part1.setHideChores, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setTaskSort: part1.setTaskSort, setTaskView: part1.setTaskView, sheet: part1.sheet, sheetBusy: part1.sheetBusy, sheetNotice: part1.sheetNotice, startWork: part2.startWork, statusBusy: part3.statusBusy, statusNotice: part3.statusNotice, statusPinned: part3.statusPinned, submitIntake: part2.submitIntake, taskSort: part1.taskSort, taskView: part1.taskView, unfinishedTasks: part3.unfinishedTasks, unpinRows: part3.unpinRows, verifiedTests: part3.verifiedTests, viewsBusy: part3.viewsBusy, viewsNote: part3.viewsNote });
+  return renderPage({ history: part1.history, reviews: part1.reviews, listState: part1.listState, setListState: part1.setListState, setData: part1.setData, acceptRunFromCard: part2.acceptRunFromCard, analysisLinks: part2.analysisLinks, analysisRecords: part3.analysisRecords, changeStatus: part3.changeStatus, clearFilter: part2.clearFilter, closeDrawer: part2.closeDrawer, closeSide: part2.closeSide, openSide: part2.openSide, side: part1.side, closeSheet: part2.closeSheet, confirmDraft: part2.confirmDraft, coverage: part1.coverage, docTarget: part1.docTarget, emptyFailure: part3.emptyFailure, data: part1.data, decideRequirementFromCard: part2.decideRequirementFromCard, docs: part1.docs, drawer: part1.drawer, drawerTab: part1.drawerTab, entityBusy: part3.entityBusy, entityNotice: part3.entityNotice, filter: part1.filter, filterTitle: part3.filterTitle, filteredTasks: part3.filteredTasks, filteredTests: part3.filteredTests, generatedAtLabel: part3.generatedAtLabel, heroTitle: part1.heroTitle, hideChores: part1.hideChores, index: part3.index, intakeRequirement: part2.intakeRequirement, mode: part1.mode, modeButton: part3.modeButton, openEntity: part2.openEntity, openIntake: part2.openIntake, openMode: part2.openMode, openSession: part2.openSession, plan: part1.plan, props, provenRequirements: part3.provenRequirements, railOpen: part1.railOpen, ready: part3.ready, refreshViews: part3.refreshViews, releaseEntityField: part3.releaseEntityField, remote: part1.remote, removeRequirementFromCard: part2.removeRequirementFromCard, reqBusy: part1.reqBusy, reqCardKey: part1.reqCardKey, reqNotice: part1.reqNotice, requirementRows: part2.requirementRows, saveEntityFields: part3.saveEntityFields, saveRequirement: part2.saveRequirement, sessionId: part1.sessionId, selection: part1.selection, sessionsById: part1.sessionsById, setDocTarget: part1.setDocTarget, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setHideChores: part1.setHideChores, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setTaskSort: part1.setTaskSort, setTaskView: part1.setTaskView, sheet: part1.sheet, sheetBusy: part1.sheetBusy, sheetNotice: part1.sheetNotice, startWork: part2.startWork, statusBusy: part3.statusBusy, statusNotice: part3.statusNotice, statusPinned: part3.statusPinned, submitIntake: part2.submitIntake, taskSort: part1.taskSort, taskView: part1.taskView, unfinishedTasks: part3.unfinishedTasks, unpinRows: part3.unpinRows, verifiedTests: part3.verifiedTests, viewsBusy: part3.viewsBusy, viewsNote: part3.viewsNote });
 }
 function PanelTrigger({ layout: layout2, sessionId, remote, useSessions }) {
   const sessionsRaw = useSessions === void 0 ? {} : useSessions((snapshot) => snapshot.byId);
@@ -8055,6 +8850,46 @@ function PanelTrigger({ layout: layout2, sessionId, remote, useSessions }) {
     )
   );
 }
+function architectSwitchPair(sessionId, agents) {
+  if (typeof sessionId !== 'string' || sessionId === '') return null;
+  const list2 = Array.isArray(agents) ? agents : [];
+  const isArchitect = (agent) => agent !== null && typeof agent === 'object' && (String(agent.preset ?? '') === 'architect' || String(agent.role ?? '').toLowerCase() === 'architect');
+  const self = list2.find((agent) => isArchitect(agent) && agent.sessionId === sessionId);
+  if (self !== void 0 && typeof self.chatSessionId === 'string' && self.chatSessionId !== '' && self.chatSessionId !== sessionId) {
+    return { target: self.chatSessionId, text: 'Оркестратор', label: 'Переключиться на оркестратора', title: 'Открыть ленту оркестратора' };
+  }
+  const paired = list2.find((agent) => isArchitect(agent) && agent.chatSessionId === sessionId && typeof agent.sessionId === 'string' && agent.sessionId !== '');
+  if (paired !== void 0) return { target: paired.sessionId, text: 'Архитектор', label: 'Переключиться на архитектора', title: 'Открыть ленту архитектора' };
+  return null;
+}
+function ArchitectSwitch({ sessionId, remote, uiWorkspace }) {
+  const [agents, setAgents] = useState([]);
+  useEffect(() => {
+    if (typeof sessionId !== 'string' || sessionId === '') return void 0;
+    let cancelled = false;
+    runTaskboard(remote, sessionId, { op: 'agents' }).then((result) => {
+      if (cancelled || result.ok !== true) return;
+      const rows = Array.isArray(result.payload?.agents) ? result.payload.agents : [];
+      setAgents(rows);
+    }).catch(() => {
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [remote, sessionId]);
+  const pair = architectSwitchPair(sessionId, agents);
+  if (pair === null || typeof uiWorkspace?.openSession !== 'function') return null;
+  const style = { border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', borderRadius: 7, minHeight: 24, padding: '3px 8px', font: 'inherit', fontSize: 11.5, cursor: 'pointer' };
+  return h('button', {
+    type: 'button',
+    title: pair.title,
+    'aria-label': pair.label,
+    onClick: () => {
+      uiWorkspace.openSession(pair.target);
+    },
+    style
+  }, pair.text);
+}
 
 // src/entry.mjs
 var inject = ['slots', 'remote', 'remote.workspaceFiles', 'remote.commands', 'uiWorkspace', 'layout'];
@@ -8096,6 +8931,8 @@ var __test = {
   RequirementsMode,
   RequirementRow,
   RequirementCard,
+  RequirementDelete,
+  removeRequirement,
   PlanMode,
   PlanItemCrud,
   PlanGraph,
@@ -8159,7 +8996,12 @@ var __test = {
   editStateEntity,
   runStateCommand,
   applyTaskStatus,
-  STATE_CHANGED_EVENT
+  STATE_CHANGED_EVENT,
+  OwnerStatusMode,
+  ownerAnswers,
+  reviewCoverage,
+  selectRows,
+  HistoryReview
 };
 function apply(ctx) {
   ctx.slots.inject('main', () => ctx.slots.register({
@@ -8171,8 +9013,14 @@ function apply(ctx) {
     name: 'conversation.session.header.actions',
     id: 'project-state',
     order: 15,
-    inject: (sessionId) => ({ layout: ctx.layout, sessionId, remote: ctx.remote })
+    inject: (sessionId) => ({ layout: ctx.layout, sessionId, remote: ctx.remote, uiWorkspace: ctx.uiWorkspace })
   }, PanelTrigger));
+  ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
+    name: 'conversation.session.header.actions',
+    id: 'architect-switch',
+    order: 16,
+    inject: (sessionId) => ({ sessionId, remote: ctx.remote, uiWorkspace: ctx.uiWorkspace })
+  }, ArchitectSwitch));
 }
 
     return module.exports;

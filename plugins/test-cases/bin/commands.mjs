@@ -16,7 +16,7 @@ import { join, relative, resolve } from 'node:path'
 import { KNOWN_PRESETS, REASONS, gateRows } from '../lib/acceptance.mjs'
 import { testHashState } from '../lib/schema.mjs'
 import { Refusal, deprecateCase, readCase, readCases, writeCase } from '../lib/store.mjs'
-import { runAttempts, recordRun, spawnExec } from '../lib/runner.mjs'
+import { retryAffected, runAttempts, recordRun, runPreparations, spawnExec } from '../lib/runner.mjs'
 import { options, workspace, dir, json, now, runId, fail, say } from './cli-context.mjs'
 
 function provenance(record) {
@@ -107,6 +107,19 @@ function matches(record, filter) {
   return true
 }
 
+export async function commandRetry() {
+  const causeId = typeof options.causeId === 'string' ? options.causeId.trim() : ''
+  if (causeId === '') fail('RETRY_CAUSE_REQUIRED', 'case-retry needs --cause <causeId>')
+  const result = await retryAffected({ workspace, dir, causeId, executor: spawnExec(), runs: options.runs === undefined ? 1 : Number(options.runs), timeoutMs: options.timeout === undefined ? 120000 : Number(options.timeout), commit: typeof options.commit === 'string' ? options.commit : null })
+  if (result.ok !== true) fail(String(result.code ?? 'RETRY_REFUSED'), String(result.message ?? 'the retry was refused'))
+  if (json()) say(JSON.stringify(result))
+  else {
+    say('retry: ' + causeId + ' preparation ' + result.preparationId)
+    for (const entry of result.cases) say('  ' + entry.id + ': ' + (entry.skipped ?? entry.status))
+  }
+  if (result.cases.some((entry) => entry.skipped !== undefined || entry.passed !== true)) process.exitCode = 1
+}
+
 export async function commandSuite() {
   const filter = {
     tag: typeof options.tag === 'string' ? options.tag : undefined,
@@ -118,9 +131,17 @@ export async function commandSuite() {
   if (cases.length === 0) fail('EMPTY_SUITE', 'no automated case matches this filter')
   const suiteId = `suite-${runId()}`
   const exec = spawnExec()
+  const prepared = await runPreparations({ workspace, dir, records: cases.map((row) => row.record), suiteId, executor: exec, timeoutMs: options.timeout === undefined ? 120000 : Number(options.timeout) })
+  const preparations = prepared.entries
+  const prepByCase = prepared.byCase
   const results = []
   for (const row of cases) {
     const record = row.record
+    const preparation = prepByCase.get(record.id)
+    if (preparation !== undefined && preparation.ok !== true) {
+      results.push({ id: record.id, status: record.status, skipped: 'PREPARATION_FAILED', causeId: preparation.causeId, preparationId: preparation.preparationId, passed: false, flaky: false, needsRed: false, checks: [] })
+      continue
+    }
     // A case whose test bytes are unknown or changed is reported, not measured: the suite is the
     // CI hook, so skipping it silently would make a red suite look green.
     const hashes = testHashState(record, workspace)
@@ -134,7 +155,7 @@ export async function commandSuite() {
     results.push({ id: record.id, status: result.verdict.status, runId: result.verdict.runId, needsRed: result.verdict.needsRed === true, passed: result.verdict.passed, flaky: result.verdict.flaky, checks: result.verdict.checks })
   }
   const failed = results.filter((entry) => entry.status !== 'verified' || entry.skipped !== undefined)
-  const report = { suiteId, at: now(), filter, checked: results.length, verified: results.length - failed.length, failed: failed.length, cases: results }
+  const report = { suiteId, at: now(), filter, preparations, checked: results.length, verified: results.length - failed.length, failed: failed.length, cases: results }
   const reportDir = join(dir, 'runs', 'suites')
   const reportPath = join(reportDir, `${suiteId}.json`)
   try {

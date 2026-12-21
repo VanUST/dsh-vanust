@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "id": "h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk",
+  "title": "H02: перенос старого проекта сохраняет идентификаторы, ссылки и историю",
+  "requirement": "R-H02 AC-1: перенос старого проекта на копии сохраняет идентификаторы, ссылки и историю; повтор не дублирует записи, события и ревизии; возврат восстанавливает файлы и историю. R-H02 AC-2: повтор и возврат проверены на копии. Покрывает критерий задачи H02 AC-1.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h02-model/transition.mjs",
+  "runCommand": "node docs/cases/h02-model/transition.mjs",
+  "human": {
+    "what": "Перенос старого проекта на копии сохраняет идентификаторы, ссылки и историю; повтор без дублей; возврат восстанавливает",
+    "why": "Без перехода нельзя безопасно менять модель проекта и терять историю владельца",
+    "status": "кейс написан до реализации; на текущей версии падает",
+    "fromYou": "Сначала совместимое чтение, затем запись; проверить возврат на копии."
+  },
+  "steps": [
+    "node docs/cases/h02-model/transition.mjs в корне дерева под проверкой.",
+    "Драйвер копирует state/ и docs/analysis/ в отдельный временный каталог (старый проект) и считает хеши исходных файлов без производных state/views/.",
+    "Читает план через stateFor/state.list/state.get: хеши не меняются.",
+    "Делает предпросмотр нового пункта с section и dependsOn через planPreviewItems: до подтверждения владельца хеши не меняются.",
+    "Выполняет перенос через commitPlanItems: PLAN-nnn сохранён, recordId/itemId/order/section/dependsOn/ссылка REQ-047 на месте, старые пункты не потеряны.",
+    "Повторяет предпросмотр и перенос: новых записей/событий/ревизий нет, пункт один.",
+    "Восстанавливает исходный state из снимка и повторно читает: файлы и идентификаторы совпадают с исходными, перенесённого пункта нет."
+  ],
+  "expected": "exit 0 и строка ok true, check h02-transition; на текущей версии до H02 драйвер падает на «section is stored on the plan item» (exit 1).",
+  "tags": [
+    "H02",
+    "R-H02",
+    "transition",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+    },
+    {
+      "path": "scripts",
+      "sha256": "18b74290fa1fd8d10fff6c73538d7c3fc1e11f1cd24bf9d60f644ac269ffe1b9"
+    }
+  ],
+  "linkedTaskId": "task-mxq90v1n-a7psr2",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-H02",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "1e0bb7e011e4b31d9039b3c34a8bff092d0a062ba24132f1d6a00defc502385c",
+  "failsWhen": "Перенос старого проекта на копии теряет или меняет идентификатор/ссылку/историю, предпросмотр пишет до подтверждения владельца, повтор создаёт записи/события/ревизии или возврат не восстанавливает исходные файлы.",
+  "trigger": "node docs/cases/h02-model/transition.mjs: stateFor + state.list/get по копии старого state, planPreviewItems, commitPlanItems с пунктом section/dependsOn, повтор и откат из снимка.",
+  "oracle": "R-H02 AC-1/AC-2, критерий задачи H02 AC-1, PLAN-002 и решение архитектора о модели проекта и переходе (сохранение PLAN-nnn, recordId, itemId, ссылок, истории; повтор без записей; возврат).",
+  "realism": "Одноразовая копия реального state/ и docs/analysis/ этого проекта (старый формат без section/dependsOn); запись идёт через штатные stateFor/planPreviewItems/commitPlanItems.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T14:57:00.000Z",
+  "revision": 6,
+  "createdAt": "2026-12-16T14:55:39.862Z",
+  "updatedAt": "2026-12-16T15:12:55.708Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T15:04:15.871Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T15:04:30.012Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T15:04:45.116Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон case_run mxq9h5yp-ciipu-1 в рабочем дереве; красный mxq9gxyb-j8gk8-1 на базе 0b06be3. Продукт и данные замеров не менялись."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T15:12:26.591Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T15:12:55.708Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green после изменения поверхности scripts: case_run mxq9rdj2-5cqfw-1; кейсы и продукт не менялись."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h02-model/transition.mjs",
+      "output": "{\"ok\":true,\"check\":\"h02-transition\",\"copied\":\"/tmp/h02-transition-PW0NAF\",\"oldPlanItems\":10,\"transferred\":\"PLAN-011\",\"newFields\":[\"section\",\"dependsOn\"],\"repeatWritten\":0,\"rollback\":\"original files and history restored\"}",
+      "exitCode": 0,
+      "at": "2026-12-16T15:12:55.677Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq9gxyb-j8gk8-1",
+      "at": "2026-12-16T15:04:15.842Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 956,
+      "commandSha256": "50d633c0928f4b385841de64a876da6bba4dab155bcf83990a5ab0969ce05152",
+      "testHash": "1e0bb7e011e4b31d9039b3c34a8bff092d0a062ba24132f1d6a00defc502385c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        },
+        {
+          "path": "scripts",
+          "sha256": "9df1c795e837270715682e0f8433af031124c99c634a5f725c6ba89e506eea28"
+        }
+      ],
+      "cwd": "/tmp/h02-red-mxq9fbh6",
+      "cwdRelative": "../../../tmp/h02-red-mxq9fbh6",
+      "head": "13c3bd5f9d11940f6b85586291de039c0392e607",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9gxyb-j8gk8-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9gxyb-j8gk8-1/stderr.log",
+      "summary": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9gxyb-j8gk8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq9h5yp-ciipu-1",
+      "at": "2026-12-16T15:04:29.983Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4714,
+      "commandSha256": "50d633c0928f4b385841de64a876da6bba4dab155bcf83990a5ab0969ce05152",
+      "testHash": "1e0bb7e011e4b31d9039b3c34a8bff092d0a062ba24132f1d6a00defc502385c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        },
+        {
+          "path": "scripts",
+          "sha256": "39cb36724102e65a845c3e50b66bfd1aed3d3778196cfcbee8eb7d6c90d9692d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9h5yp-ciipu-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9h5yp-ciipu-1/stderr.log",
+      "summary": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9h5yp-ciipu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq9rdj2-5cqfw-1",
+      "at": "2026-12-16T15:12:26.557Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4916,
+      "commandSha256": "50d633c0928f4b385841de64a876da6bba4dab155bcf83990a5ab0969ce05152",
+      "testHash": "1e0bb7e011e4b31d9039b3c34a8bff092d0a062ba24132f1d6a00defc502385c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        },
+        {
+          "path": "scripts",
+          "sha256": "18b74290fa1fd8d10fff6c73538d7c3fc1e11f1cd24bf9d60f644ac269ffe1b9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9rdj2-5cqfw-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9rdj2-5cqfw-1/stderr.log",
+      "summary": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxq9rdj2-5cqfw-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T15:04:15.871Z",
+    "runId": "mxq9gxyb-j8gk8-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h02-model/transition.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h02-red-mxq9fbh6",
+    "head": "13c3bd5f9d11940f6b85586291de039c0392e607",
+    "dirty": true,
+    "fingerprint": "cccb8caba72159c506705e3ae2c5b545ab402f389d70aea9ba764795ab46ac11",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxq90v1n-a7psr2"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T15:12:26.591Z",
+    "command": "node docs/cases/h02-model/transition.mjs",
+    "exitCode": 0,
+    "runId": "mxq9rdj2-5cqfw-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxq90v1n-a7psr2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H02",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk",
+      "runId": "mxq9h5yp-ciipu-1",
+      "passed": true,
+      "checked": "Перенос на копии старого проекта сохранил PLAN-011, recordId/itemId/order, section, dependsOn и ссылку REQ-047; предпросмотр не писал; повтор без записей (repeatWritten 0); откат восстановил исходные файлы, идентификаторы и историю.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:04:45.087Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H02",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk",
+      "runId": "mxq9rdj2-5cqfw-1",
+      "passed": true,
+      "checked": "Повторная проверка на текущем дереве: перенос на копии сохранил PLAN-011, recordId/itemId/order, section, dependsOn и ссылку REQ-047; предпросмотр не писал; повтор без записей (repeatWritten 0); откат восстановил исходные файлы и историю.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:12:55.678Z",
+      "source": "case_verify"
+    }
+  ]
+}

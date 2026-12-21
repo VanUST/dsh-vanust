@@ -3,13 +3,16 @@ import { COUNTERS_PATH, DOCS_PATH, PANEL_ID, PLAN_MD_PATH, PLAN_PATH, STATE_CHAN
 import { EDIT_FIELDS, EDIT_STATUS_CHOICES, activeSubagents, buildEditPatch, changeTaskStatus, chatRootOf, initialDraft, isChoreTask, parseTaskboardReply, requirementIdsOf, runLabel, runOfSessions, runTaskboard, runTitle, sortTasks, statusRank, taskCounts, taskRow, taskStatusRequest } from './store/tasks.mjs'
 import { analysisRequirementRows, analysisStatusOf, deferralOverdue, loadEntity, loadWorkspace, requirementCriteriaOf, requirementEvidenceOf, requirementOwnerNeed, requirementProofState, requirementStatusOf, requirementStatusWord, requirementTierWord, shortValue } from './store/requirement-rows.mjs'
 import { badgeCountsOfCounters, badgeCountsOfIndex, durationLabel, parseEntityText, relativeLabel, taskSessions, validateCounters, validatePlan } from './store/projection.mjs'
-import { editAnalysisRequirement, editStateEntity, intakeConfirmRequest, intakeDraftRequest, parseAnalysisReply, parseStateReply, requirementEditChanges, requirementsAfterEdit, runAnalysisCommand, runStateCommand, startRequirementWork, taskStartRequest } from './store/commands.mjs'
-import { REQUIREMENT_STATUS_FILTERS, REQUIREMENT_TIER_FILTERS, RequirementCard, RequirementEvidence, RequirementRow, RequirementsMode, coverageReasonOf, filterRequirementRows, requirementCoverageOf } from './requirements.mjs'
+import { editAnalysisRequirement, editStateEntity, intakeConfirmRequest, intakeDraftRequest, parseAnalysisReply, parseStateReply, removeRequirement, requirementEditChanges, requirementsAfterEdit, runAnalysisCommand, runStateCommand, startRequirementWork, taskStartRequest } from './store/commands.mjs'
+import { REQUIREMENT_STATUS_FILTERS, REQUIREMENT_TIER_FILTERS, RequirementCard, RequirementDelete, RequirementEvidence, RequirementRow, RequirementsMode, coverageReasonOf, filterRequirementRows, requirementCoverageOf } from './requirements.mjs'
 import { TaskCard, TaskListTable, progressLabelOf, taskTerminal } from './board.mjs'
 import { PlanItemCrud, PlanMdLink, PlanMode, buildLineOf, driftCountOf, driftWordOf, planProofLabel, planRequirementRow } from './plan.mjs'
 import { PlanChronology, PlanGraph, buildPlanGraph, graphTone } from './plan-graph.mjs'; import { clampTitle, orderedPlanItems, planWindow } from './plan-window.mjs'
 import { DocsDocument, DocsMode, docsSize } from './docs-view.mjs'; import { DocumentRegister } from './docs-register.mjs'; import { DocumentIntake } from './intake.mjs'
-import { PanelTrigger, ProjectStatePage, applyTaskStatus } from './page.mjs'
+import { ArchitectSwitch, PanelTrigger, ProjectStatePage, applyTaskStatus } from './page.mjs'
+import { OwnerStatusMode, ownerAnswers, reviewCoverage } from './owner-status.mjs'
+import { selectRows } from './list-rule.mjs'
+import { HistoryReview } from './entity-history.mjs'
 export const inject = ['slots', 'remote', 'remote.workspaceFiles', 'remote.commands', 'uiWorkspace', 'layout']
   // The pure count/sort helpers, so the test can exercise what the UI calls instead of a copy.
 export const __test = {
@@ -23,7 +26,7 @@ export const __test = {
     // produces, the owner's edit each control builds, and that the write is one /analysis
     // upsert with the record's revision - not a /state edit of the mirror.
     analysisRequirementRows, filterRequirementRows, requirementOwnerNeed, analysisStatusOf,
-    RequirementsMode, RequirementRow, RequirementCard, PlanMode, PlanItemCrud, PlanGraph, PlanChronology, buildPlanGraph, graphTone, buildLineOf, planWindow, orderedPlanItems, clampTitle,
+    RequirementsMode, RequirementRow, RequirementCard, RequirementDelete, removeRequirement, PlanMode, PlanItemCrud, PlanGraph, PlanChronology, buildPlanGraph, graphTone, buildLineOf, planWindow, orderedPlanItems, clampTitle,
     // THE PLAN IS READ, NOT DERIVED: the validator, the line the projection alone draws and
     // the human-plan reference. There is no group rule in this file to test.
     validatePlan, planRequirementRow, planProofLabel, PlanMdLink, PLAN_PATH, PLAN_MD_PATH,
@@ -38,7 +41,7 @@ export const __test = {
     driftWordOf, driftCountOf, deferralOverdue, shortValue,
     // The hand-edit surface of TASK and TEST: what the Edit tab builds and what it sends.
     EDIT_FIELDS, EDIT_STATUS_CHOICES, initialDraft, buildEditPatch, parseStateReply, editStateEntity, runStateCommand,
-    applyTaskStatus, STATE_CHANGED_EVENT,
+    applyTaskStatus, STATE_CHANGED_EVENT, OwnerStatusMode, ownerAnswers, reviewCoverage, selectRows, HistoryReview,
 }
 export function apply(ctx) {
     ctx.slots.inject('main', () => ctx.slots.register({
@@ -50,7 +53,13 @@ export function apply(ctx) {
       name: 'conversation.session.header.actions',
       id: 'project-state',
       order: 15,
-      inject: (sessionId) => ({ layout: ctx.layout, sessionId, remote: ctx.remote }),
+      inject: (sessionId) => ({ layout: ctx.layout, sessionId, remote: ctx.remote, uiWorkspace: ctx.uiWorkspace }),
     }, PanelTrigger))
+    ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
+      name: 'conversation.session.header.actions',
+      id: 'architect-switch',
+      order: 16,
+      inject: (sessionId) => ({ sessionId, remote: ctx.remote, uiWorkspace: ctx.uiWorkspace }),
+    }, ArchitectSwitch))
 }
 

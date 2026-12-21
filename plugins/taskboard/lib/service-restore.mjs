@@ -160,7 +160,11 @@ export function createRestore(fields) {
     } catch {
       return
     }
-    if (swept.has(path)) return
+    if (swept.has(path)) {
+      // A read is a trigger: a child that disappeared after the load pass must not leave its task active.
+      try { reconcileBoard(cwd) } catch (error) { logger?.warn?.(`taskboard: the trigger reconcile of ${path} failed: ${error instanceof Error ? error.message : String(error)}`) }
+      return
+    }
     swept.add(path)
     // THE DERIVED FILES ARE REBUILT FROM THE JOURNAL ON LOAD (C1 F1/F2). A process killed in the
     // old timer window, or an export skipped past the size threshold, leaves the export and the

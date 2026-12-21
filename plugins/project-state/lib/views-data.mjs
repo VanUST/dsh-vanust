@@ -199,7 +199,7 @@ export function planItemRows(plans = [], model = {}, cases = [], initiatives = [
       stopReasons: (Array.isArray(plan.stopReasons) ? plan.stopReasons : []).map(String),
       createdAt: typeof plan.createdAt === 'string' && plan.createdAt !== '' ? plan.createdAt : null,
       updatedAt: typeof plan.updatedAt === 'string' && plan.updatedAt !== '' ? plan.updatedAt : null,
-      recordId, itemId, counts: { requirements: requirements.length, cases: caseRows.length, tasks: taskRows.length },
+      recordId, itemId, section: String(plan.section ?? ''), dependsOn: (Array.isArray(plan.dependsOn) ? plan.dependsOn : []).map(String), counts: { requirements: requirements.length, cases: caseRows.length, tasks: taskRows.length },
       requirements, cases: caseRows, tasks: taskRows,
     }
   })

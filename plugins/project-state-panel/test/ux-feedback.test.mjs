@@ -77,7 +77,7 @@ test('requirement rows carry visible quick actions and the filters are reduced',
     onOpenMode: noop, remote: {}, sessionId: 's', onRetire: noop, onAcceptRun: noop, onCloseByDecision: noop,
   })
   const text = textOf(tree)
-  for (const label of ['Open', 'Edit', 'Confirm draft', 'Cases', 'Change status']) {
+  for (const label of ['Edit', 'Confirm draft', 'Change status', 'Delete']) {
     assert.ok(text.includes(label), 'the requirement quick action ' + label + ' is missing')
   }
   assert.ok(text.includes('Debt only'), 'the debtor filter option was lost')

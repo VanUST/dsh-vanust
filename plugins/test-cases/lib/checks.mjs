@@ -76,7 +76,7 @@ export function normalizeChecks(input) {
 
 /** Read a driver summary; a missing or invalid summary is a recorded reason, never a throw. */
 export function parseSummary(path) {
-  const empty = { metrics: {}, hashes: {}, artifacts: [], coveredCriterionIds: [], notes: '', error: null }
+  const empty = { metrics: {}, hashes: {}, artifacts: [], coveredCriterionIds: [], notes: '', error: null, causeId: '', preparationId: '', affected: [] }
   if (!existsSync(path)) return { ...empty, error: 'no summary written (CASE_SUMMARY was not used)' }
   let value
   try {
@@ -99,7 +99,22 @@ export function parseSummary(path) {
   const coveredCriterionIds = Array.isArray(value.coveredCriterionIds)
     ? [...new Set(value.coveredCriterionIds.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim()))]
     : []
-  return { metrics, hashes, artifacts, coveredCriterionIds, notes: typeof value.notes === 'string' ? value.notes.slice(0, 2000) : '', error: null }
+  const causeId = typeof value.causeId === 'string' ? value.causeId.trim() : ''
+  const preparationId = typeof value.preparationId === 'string' ? value.preparationId.trim() : ''
+  const affected = Array.isArray(value.affected)
+    ? value.affected.map((entry) => {
+      if (typeof entry === 'string') return entry.trim() === '' ? null : entry.trim()
+      if (entry === null || typeof entry !== 'object') return null
+      const fields = ['causeId', 'preparationId', 'caseId', 'buildKind', 'buildHash', 'caseVersion', 'checkId', 'runId']
+      const row = {}
+      for (const field of fields) {
+        if (field === 'runId' && entry[field] === null) row.runId = null
+        else if (typeof entry[field] === 'string' && entry[field] !== '') row[field] = entry[field]
+      }
+      return Object.keys(row).length === 0 ? null : row
+    }).filter((entry) => entry !== null)
+    : []
+  return { metrics, hashes, artifacts, coveredCriterionIds, notes: typeof value.notes === 'string' ? value.notes.slice(0, 2000) : '', causeId, preparationId, affected, error: null }
 }
 
 /** Compare two values with one of the check operators; non-numeric comparisons are equality only. */
@@ -176,11 +191,11 @@ export function evaluateChecks(checks, summary, options = {}) {
     // 3. A METRIC check compares the number the driver reported with the threshold.
     const measured = summary?.metrics?.[check.metric]
     if (!Number.isFinite(measured)) {
-      results.push({ ...base, measured: null, threshold, pass: false, reason: missingReason(check) })
+      results.push({ ...base, measured: null, threshold, pass: false, passed: false, reason: missingReason(check) })
       continue
     }
     const pass = compare(measured, check.op, threshold)
-    results.push({ ...base, measured, threshold, pass, ...(pass ? {} : { reason: `${measured} is not ${check.op} ${threshold}` }) })
+    results.push({ ...base, measured, threshold, pass, passed: pass, ...(pass ? {} : { reason: `${measured} is not ${check.op} ${threshold}` }) })
   }
   return { results, passed: results.every((result) => result.pass === true) }
 }

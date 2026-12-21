@@ -81,7 +81,7 @@ export async function delegatePhaseC(fields) {
       const brief = renderBrief(task, args, maxBriefChars)
       const roleBrief = `You are the persistent ${role} specialist for this workspace. Responsibility: ${typeof args.roleDescription === 'string' && args.roleDescription.trim() !== '' ? args.roleDescription.trim() : role}. Your tool set is the ${preset} preset: if the work needs something that is not in it, stop and report that instead of improvising around it. Stay in this role across every task you receive; do not spawn subagents. Each new message is a separate task brief. Use task_note/task_get for the task you are handling; the orchestrator owns acceptance.`
       const agentOptions = subagentProvider.capabilities?.agentOptions === true
-        ? { provider: childRoute.provider, model: childRoute.model, reasoningEffort: 'high' }
+        ? { provider: childRoute.provider, model: childRoute.model, reasoningEffort: typeof childRoute.reasoningEffort === 'string' && childRoute.reasoningEffort !== '' ? childRoute.reasoningEffort : 'high' }
         : undefined
       if (agentOptions === undefined && (childRoute.provider !== childProvider || childRoute.model !== childModel)) {
         throw new Error(`delegate_task: subagent provider "${provider}" does not accept a model override; omit provider/model to use its own route`)
@@ -116,6 +116,25 @@ export async function delegatePhaseC(fields) {
           // A diagnostic note is never control flow.
         }
         if (typeof childId === 'string' && childId !== '') {
+          if (preset === 'architect') {
+            // A STORED ARCHITECT SESSION MAY STILL RUN THE OLD DEEPSEEK SELECTION. Choose the
+            // owner route before the brief reaches it; if the session cannot be switched,
+            // refuse instead of continuing the work on the wrong model.
+            const live = ctx.get?.('agents')?.get?.(childId)
+            // A sleeping session has no live Agent yet: the message wakes it and role-model
+            // selects Astra on agent/created before the first request. A live session without
+            // select, or a failed select, is a named refusal before the brief is delivered.
+            if (live !== undefined && live !== null) {
+              if (typeof live.model?.select !== 'function') {
+                return { ok: false, code: 'architect_unavailable', message: `delegate_task: architect_unavailable - the permanent architect session ${childId} cannot select its owner route ${childRoute.provider}/${childRoute.model}/${childRoute.reasoningEffort ?? 'xhigh'}; no brief was delivered` }
+              }
+              try {
+                live.model.select({ provider: childRoute.provider, model: childRoute.model, reasoningEffort: typeof childRoute.reasoningEffort === 'string' && childRoute.reasoningEffort !== '' ? childRoute.reasoningEffort : 'xhigh' })
+              } catch (error) {
+                return { ok: false, code: 'architect_unavailable', message: `delegate_task: architect_unavailable - the permanent architect session ${childId} could not select ${childRoute.provider}/${childRoute.model}/${childRoute.reasoningEffort ?? 'xhigh'}: ${error instanceof Error ? error.message : String(error)}; no brief was delivered` }
+              }
+            }
+          }
           try {
             await ctx.subagents.sendMessage(parent, childId, [{ type: 'text', text: brief }], { signal: exec.signal })
             reused = true
@@ -157,7 +176,7 @@ export async function delegatePhaseC(fields) {
           // recorded, and a child started against a row it refused is the orphan this path
           // exists to prevent. forceRole is passed through because the refusal above already
           // decided the switch was deliberate.
-          const registered = taskboard.registerAgent(taskCwd, { role, label: role, sessionId: childId, taskId: task.id, chatSessionId: parent.id, preset, force: args.forceRole === true })
+          const registered = taskboard.registerAgent(taskCwd, { role, label: role, sessionId: childId, taskId: task.id, chatSessionId: parent.id, preset, route: childRoute, force: args.forceRole === true })
           if (registered?.ok === false) {
             try { ctx.subagents.interrupt?.(childId, { kind: 'ancestor', agent: parent }) } catch { /* reported, not hidden */ }
             taskboard.update(taskCwd, {

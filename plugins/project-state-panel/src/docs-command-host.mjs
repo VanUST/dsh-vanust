@@ -1,4 +1,4 @@
-/* The host-side /docs command: the owner registers one document in docs/INDEX.md. */
+/* The host-side /docs command: registration writes docs/INDEX.md; clipboard and overview delegate to the state service. */
 import { statSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, normalize } from 'node:path'
 
@@ -31,9 +31,19 @@ export function registerDocsCommand(ctx) {
       } catch {
         return refuse('bad_input', 'expected a JSON operation')
       }
-      if (String(op?.op ?? '') !== 'register') return refuse('unknown_op', 'the panel sends "register"')
-      if (!isHuman(invocation)) return refuse('human_origin_required', 'the document registry is the owner\'s; an agent-origin call writes nothing')
       const cwd = typeof invocation?.agent?.session?.header?.cwd === 'string' && invocation.agent.session.header.cwd !== '' ? invocation.agent.session.header.cwd : process.cwd()
+      if (op?.op === 'clipboard' || op?.op === 'overview') {
+        const state = ctx.ccProjectState ?? null
+        if (state === null) return refuse('docs_service_unavailable', 'the project state service is not mounted')
+        if (op.op === 'overview') {
+          if (typeof state.docsOverview !== 'function') return refuse('docs_service_unavailable', 'the project state service has no overview')
+          return { kind: 'success', text: JSON.stringify(state.docsOverview(cwd)) }
+        }
+        if (typeof state.docsClipboard !== 'function') return refuse('docs_service_unavailable', 'the project state service has no clipboard')
+        return { kind: 'success', text: JSON.stringify(state.docsClipboard(cwd, { scope: op.scope, selected: op.selected })) }
+      }
+      if (String(op?.op ?? '') !== 'register') return refuse('unknown_op', 'the panel sends "register", "clipboard" or "overview"')
+      if (!isHuman(invocation)) return refuse('human_origin_required', 'the document registry is the owner\'s; an agent-origin call writes nothing')
       const relative = String(op.path ?? '').trim()
       if (relative === '' || relative.includes('\0') || isAbsolute(relative) || relative.includes('\\')) return refuse('path_invalid', 'path must be workspace-relative')
       const clean = normalize(relative)

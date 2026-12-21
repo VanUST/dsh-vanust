@@ -2,10 +2,10 @@
 id: TASK-440
 kind: task
 title: "DEVOPS: apply Windows-fix versions + commit/push all changes"
-status: active
-revision: 3
+status: cancelled
+revision: 5
 createdAt: 2026-12-16T12:20:29.561Z
-updatedAt: 2026-12-16T12:20:30.968Z
+updatedAt: 2026-12-16T12:21:24.051Z
 acceptance:
   - text: "sync the installed profile with the Windows-fix batch: run `node scripts/kit-update.mjs --check --json` first (expect designmap 1.0.17, test-cases 0.1.93, taskboard 0.1.156, papers 0.1.12, notify 1.1.8, rtk 0.1.16 in the plan plus any script changes are in-repo not installed) then `node scripts/kit-update.mjs --apply --port <free>` (try a free port, e.g. 3084; if apply refuses under the running :3080, quote the exact refusal and stop, do NOT stop :3080 — the owner restarts by plain dsh web); restart only :3082 if it exists/is managed by us? (you may leave :3082 as is and report; do not touch :3080/:3081)"
     done: false
@@ -28,7 +28,7 @@ sessions:
   - sessionId: 64956dfd-b7f9-46c1-9e52-61f707d84614
     label: DEVOPS
     role: DEVOPS
-    status: active
+    status: sleeping
     createdAt: 2026-12-15T13:03:49.150Z
 ---
 

@@ -3,7 +3,7 @@ import { acceptRequirementRun, createInitiative, decideRequirement, editAnalysis
 import { analysisRequirementRows, buildAnalysisLinks, kindOfId, loadEntity } from '../store/requirement-rows.mjs'
 
 export function usePageActions(fields) {
-  const { data, dataRef, props, remote, reqBusy, returnFocus, selection, sessionId, setData, setDrawer, setDrawerTab, setFilter, setModeState, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setSheet, setSheetBusy, setSheetNotice, sheet, sheetBusy } = fields
+  const { data, dataRef, props, remote, reqBusy, returnFocus, selection, sessionId, setData, setDrawer, setDrawerTab, setFilter, setModeState, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setSheet, setSheetBusy, setSheetNotice, setSide, sheet, sheetBusy } = fields
   const analysisLinks = useMemo(() => (data.phase === 'ready' ? buildAnalysisLinks(data.analysis ?? [], data.entities) : null), [data])
 
   // THE ROWS THE REQUIREMENTS AND PLAN SCREENS DRAW, from the analysis records the panel
@@ -34,8 +34,8 @@ export function usePageActions(fields) {
     return result
   }, [remote, sessionId])
 
-  const removeRequirementFromCard = useCallback(async (row, reason) => {
-    const result = await removeRequirement(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, reason })
+  const removeRequirementFromCard = useCallback(async (row, reason, confirm) => {
+    const result = await removeRequirement(remote, sessionId, { initiative: row?.record?.id, expectedRev: row?.record?.rev, requirementId: row?.id, reason, confirm })
     if (result.ok === true) { setReqCardKey(null); setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null })); setReloadToken((value) => value + 1) }
     return result
   }, [remote, sessionId])
@@ -123,7 +123,7 @@ export function usePageActions(fields) {
     if (reqBusy) return { ok: false, code: 'busy', message: 'the previous write is still running' }
     setReqBusy(true)
     setReqNotice(null)
-    const result = await runAnalysisIntake(remote, sessionId, intakeConfirmRequest({ initiative: row.initiative, id: row.id }))
+    const result = await runAnalysisIntake(remote, sessionId, intakeConfirmRequest({ initiative: row.initiative, id: row.id, expectedRev: row.record?.rev }))
     setReqBusy(false)
     if (result.ok === true) {
       setData((previous) => ({ ...previous, analysis: [], analysisLoaded: false, analysisSession: null }))
@@ -165,7 +165,6 @@ export function usePageActions(fields) {
     setDrawer({ kind, id })
     setDrawerTab('overview')
     setRailOpen(true)
-    if (kind === 'req') setFilter(id)
     if (typeof sessionId !== 'string' || sessionId === '') return
     const snapshot = dataRef.current
     if (kind === 'task' && snapshot.sessionId === sessionId && snapshot.entities.get(id)?.body !== undefined) return
@@ -182,6 +181,17 @@ export function usePageActions(fields) {
   }, [remote, sessionId])
 
   const closeDrawer = useCallback(() => {
+    setDrawer(null)
+    const target = returnFocus.current
+    if (target !== null && typeof target.focus === 'function') window.setTimeout(() => target.focus(), 0)
+  }, [])
+
+  const openSide = useCallback((detail) => {
+    returnFocus.current = document.activeElement
+    setDrawer(detail)
+    setRailOpen(true)
+  }, [])
+  const closeSide = useCallback(() => {
     setDrawer(null)
     const target = returnFocus.current
     if (target !== null && typeof target.focus === 'function') window.setTimeout(() => target.focus(), 0)
@@ -205,5 +215,5 @@ export function usePageActions(fields) {
   // THE OWNER'S STATUS WRITE. One write in the whole panel: the task status goes through the
   // board (which owns the row), the mirror moves the TASK and the projections, and the
   // panel re-reads index.json. A refusal is quoted with its code, never swallowed.
-  return { acceptRunFromCard, analysisLinks, clearFilter, closeDrawer, closeSheet, confirmDraft, decideRequirementFromCard, intakeRequirement, openEntity, openIntake, openMode, openRequirementCard, openSession, removeRequirementFromCard, requirementRowByKey, requirementRows, retireRequirementFromCard, saveRequirement, setMode, startWork, submitIntake }
+  return { acceptRunFromCard, analysisLinks, clearFilter, closeDrawer, closeSheet, closeSide, confirmDraft, decideRequirementFromCard, intakeRequirement, openEntity, openIntake, openMode, openRequirementCard, openSession, openSide, removeRequirementFromCard, requirementRowByKey, requirementRows, retireRequirementFromCard, saveRequirement, setMode, startWork, submitIntake }
 }

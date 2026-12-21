@@ -64,7 +64,9 @@ export function humanFieldProblem(human, cwd) {
     if (new RegExp('(^|\\W)' + humanEscape(rule.name) + '(?=\\W|$)', 'i').test(all) && !humanExplained(all, rule.name)) return { ok: false, code: 'human_name_unexplained', message: 'internal name "' + rule.name + '" needs its human explanation: ' + rule.fact }
   }
   for (const id of LANGUAGE_RULES.rules.identifiersRequiringGlossaryRow) {
-    if (all.includes(id) && !humanExplained(all, id)) return { ok: false, code: 'human_identifier_unglossed', message: 'identifier "' + id + '" needs a human explanation or a glossary row' }
+    const found = all.match(new RegExp('(^|\\W)(' + humanEscape(id) + '[\\w-]*)(?=\\W|$)', 'i'))
+    const token = found === null ? '' : found[2]
+    if (token !== '' && !humanExplained(all, token)) return { ok: false, code: 'human_identifier_unglossed', message: 'identifier "' + token + '" needs a human explanation: write "' + token + ' (what it does)" or add a glossary row in docs/TERMINOLOGY.md' }
   }
   const warnings = []
   for (const match of all.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {

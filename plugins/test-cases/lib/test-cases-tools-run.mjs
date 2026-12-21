@@ -6,7 +6,7 @@ import { CLOSED, Refusal, readCase, readCases, writeCase } from './store.mjs'
 import { acceptanceFor, verificationPlan } from './test-cases-gate.mjs'
 import { fileHash, testHashState, textHash } from './schema.mjs'
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { gitState, recordRun, runAttempts } from './runner.mjs'
+import { gitState, preparationRecords, recordRun, retryAffected, runAttempts, runPreparations } from './runner.mjs'
 import { collectVerdicts } from './verdicts.mjs'
 export function createToolsRun(fields) {
   const { dirFor, env, executor, knownPresets, mirror, record } = fields
@@ -209,6 +209,23 @@ export function createToolsRun(fields) {
    * Run every automated case that matches a filter, record each, and write the report a gate or a
    * CI job reads. The suite is a WRITER: it moves every case it ran to its measured status.
    */
+  const retry = defineTool({
+    name: 'case_retry',
+    description: 'Retry the still-open affected measurements of one confirmed environment cause. Input is only causeId: open rows in the preparation records are matched by caseId/caseVersion/checkId; the dependency probe must pass; an old version is not run, a changed case is measured as the full new version; each attempt gets a new preparationId.',
+    parameters: {
+      causeId: { type: 'string', required: true, description: 'The causeId from the preparation record.' },
+      runs: { type: 'number', description: 'Runs per case, 1-5. Default 1.' },
+      timeoutMs: { type: 'number' },
+      commit: { type: 'string' },
+    },
+    output: OUTPUT,
+    execute: (args, exec) => guarded(async () => {
+      const workspace = workingDir(exec.agent)
+      const dir = dirFor(exec.agent)
+      const runBy = { preset: callerIdentity(exec, env, {}).authorPreset, sessionId: exec?.agent?.session?.id ?? null, taskId: null }
+      return retryAffected({ workspace, dir, causeId: args.causeId, executor, timeoutMs: args.timeoutMs ?? 120000, runs: args.runs === undefined ? 1 : Number(args.runs), runBy, commit: typeof args.commit === 'string' ? args.commit : null })
+    }),
+  })
   const suite = defineTool({
     name: 'case_suite',
     description: 'Execute every automated case matching a filter (tag/kind/status), record each run, write docs/cases/runs/suites/<suiteId>.json and return the per-case verdicts. A case that is not verified makes the suite not green; the report is the artifact a gate or a CI job reads.',
@@ -231,9 +248,17 @@ export function createToolsRun(fields) {
       if (candidates.length === 0) throw new Refusal('EMPTY_SUITE', 'no automated case matches this filter')
       const suiteId = `suite-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
       const runBy = { preset: callerIdentity(exec, env, {}).authorPreset, sessionId: exec?.agent?.session?.id ?? null, taskId: null }
+      const prepared = await runPreparations({ workspace, dir, records: candidates.map((row) => row.record), suiteId, executor, timeoutMs: args.timeoutMs ?? 120000 })
+      const preparations = prepared.entries
+      const prepByCase = prepared.byCase
       const results = []
       for (const row of candidates) {
         const record = row.record
+        const preparation = prepByCase.get(record.id)
+        if (preparation !== undefined && preparation.ok !== true) {
+          results.push({ id: record.id, status: record.status, skipped: 'PREPARATION_FAILED', causeId: preparation.causeId, preparationId: preparation.preparationId, passed: false, flaky: false, needsRed: false, checks: [] })
+          continue
+        }
         // A case whose test bytes are unknown or changed is not run: the suite reports it as not
         // green with the named reason, so one legacy case cannot be measured over the wrong code.
         const hashes = testHashState(record, workspace)
@@ -252,7 +277,7 @@ export function createToolsRun(fields) {
       const reportDir = join(dir, 'runs', 'suites')
       const reportPath = join(reportDir, `${suiteId}.json`)
       mkdirSync(reportDir, { recursive: true })
-      writeFileSync(reportPath, `${JSON.stringify({ suiteId, at: new Date().toISOString(), runBy, filter: { tag: args.tag ?? null, kind: args.kind ?? null, status: args.status ?? null }, checked: results.length, verified: results.length - failed.length, failed: failed.length, cases: results }, null, 2)}\n`, 'utf8')
+      writeFileSync(reportPath, `${JSON.stringify({ suiteId, at: new Date().toISOString(), runBy, filter: { tag: args.tag ?? null, kind: args.kind ?? null, status: args.status ?? null }, preparations, checked: results.length, verified: results.length - failed.length, failed: failed.length, cases: results }, null, 2)}\n`, 'utf8')
       try {
         const reports = readdirSync(reportDir).filter((name) => name.endsWith('.json')).sort()
         for (const name of reports.slice(0, Math.max(0, reports.length - 50))) rmSync(join(reportDir, name), { force: true })
@@ -326,5 +351,5 @@ export function createToolsRun(fields) {
     }),
   })
 
-  return { gate, run, suite, verify }
+  return { gate, retry, run, suite, verify }
 }

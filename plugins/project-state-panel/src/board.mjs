@@ -1,6 +1,7 @@
 /* Board screen: the task table, the task card and the status editor. */
 import { useVisibleTasks } from './visible-tasks.mjs'
 import { SORT_TAGS, TASK_COLUMNS, TASK_STATUS_CHOICES, h, useRef, useState } from './core.mjs'
+import { selectRows, listSearchText } from './list-rule.mjs'
 import { isChoreTask, pinOrder, requirementIdsOf, runLabel, runOfSessions, runTitle, sortTasks, taskRow } from './store/tasks.mjs'
 import { statusTone, titleOf } from './store/requirement-rows.mjs'
 import { Empty, Status, TypeChip } from './components.mjs'
@@ -213,9 +214,12 @@ export function TaskListTable({ rows, onOpenTask, onChangeStatus, statusBusy }) 
     ))),
   )
 }
-export function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores }) {
+export function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask, onClearFilter, view, sort, onView, onSort, sessionsById = {}, onChangeStatus, statusBusy, statusPinned = null, hideChores, onHideChores, listState, onListState }) {
   // The order of the previous paint, so a row whose status just changed can be kept in it.
   const orderRef = useRef(new Map())
+  const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all')
+  const [query, setQuery] = useState(listState?.query ?? '')
+  const rememberList = (patch) => { if (typeof onListState === 'function') onListState(patch) }
   const boardRef = useVisibleTasks({ remote, sessionId, data, setData, view, filter, hideChores })
   // A FILTER MATCHES EVERY LINKED REQUIREMENT, not just `reqId`: a batch task carries
   // `reqIds` and used to disappear from a board filtered by one of them.
@@ -229,8 +233,13 @@ export function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask
   // what is DRAWN, so hiding chores never touches state/ or .dsh/taskboard.json.
   const choreCount = scoped.filter((task) => isChoreTask(task, data.entities.get(task.id)?.frontmatter)).length
   const visible = hideChores === true ? scoped.filter((task) => !isChoreTask(task, data.entities.get(task.id)?.frontmatter)) : scoped
-  const allHidden = hideChores === true && visible.length === 0 && scoped.length > 0
-  const rows = pinOrder(sortTasks(visible.map((task) => taskRow(task, data.entities, sessionsById, data.runs ?? {})), sort), statusPinned, orderRef.current)
+  const shown = statusFilter === 'all' ? visible : visible.filter((task) => task.status === statusFilter)
+  const allHidden = hideChores === true && shown.length === 0 && scoped.length > 0
+  const needle = String(query ?? '').trim().toLowerCase()
+  const rowObjects = visible.map((task) => taskRow(task, data.entities, sessionsById, data.runs ?? {})).filter((row) => needle === '' || listSearchText(row).includes(needle))
+  const rows = sort === 'oldest' || sort === 'newest'
+    ? selectRows(rowObjects, { direction: sort === 'oldest' ? 'old' : 'new', status: statusFilter }, { timeOf: (row) => row.updatedAt ?? row.createdAt, statusOf: (row) => row.status, keyOf: (row) => row.id })
+    : pinOrder(sortTasks(statusFilter === 'all' ? rowObjects : rowObjects.filter((row) => row.status === statusFilter), sort), statusPinned, orderRef.current)
   orderRef.current = new Map(rows.map((row, index) => [row.id, index]))
   const kicker = view === 'list' ? 'Task list' : 'Task board'
   return h('div', { ref: boardRef },
@@ -240,6 +249,13 @@ export function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask
         h('button', { type: 'button', className: view === 'board' ? 'on' : '', 'aria-pressed': view === 'board', title: 'Group tasks by status', onClick: () => onView('board') }, 'Board'),
         h('button', { type: 'button', className: view === 'list' ? 'on' : '', 'aria-pressed': view === 'list', title: 'Read tasks as a sortable table', onClick: () => onView('list') }, 'List'),
       ),
+      h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'),
+        h('input', { type: 'search', value: query, placeholder: 'id, title, requirement', onChange: (event) => { setQuery(event.target.value); rememberList({ query: event.target.value }) } })),
+      h('label', { className: 'ps-field' }, h('span', null, 'Status'),
+        h('select', { value: statusFilter, onChange: (event) => { setStatusFilter(event.target.value); rememberList({ status: event.target.value }) } },
+          h('option', { value: 'all' }, 'All'),
+          TASK_COLUMNS.map((column) => h('option', { key: column.id, value: column.statuses[0] }, column.label)),
+        )),
       view === 'list'
         ? h('div', { className: 'ps-group', role: 'group', 'aria-label': 'Sort tasks' }, SORT_TAGS.map((tag) => h('button', {
             key: tag.id,
@@ -273,7 +289,7 @@ export function BoardMode({ remote, sessionId, data, setData, filter, onOpenTask
       : (allHidden
           ? h('p', { className: 'ps-empty' }, `Every task in this view is a chore (${choreCount}) and chore tasks are hidden. `, h('button', { type: 'button', className: 'ps-gap', onClick: () => onHideChores(false) }, 'Show chores'), ' to see them.')
           : h('div', { className: 'ps-board' }, TASK_COLUMNS.map((column) => {
-          const items = visible.filter((task) => column.statuses.includes(task.status))
+          const items = shown.filter((task) => column.statuses.includes(task.status))
           return h('div', { className: 'ps-col', key: column.id, role: 'group', 'aria-label': `${column.label} tasks`, 'data-status': column.statuses[0] },
             h('h2', null, column.label, h('span', { className: 'n' }, String(items.length))),
             items.length === 0

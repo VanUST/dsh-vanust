@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "harness-workflow",
-  "rev": 332,
+  "rev": 334,
   "status": "ready",
   "createdAt": "2026-12-10T14:44:58.094Z",
-  "updatedAt": "2026-12-16T12:17:36.950Z",
+  "updatedAt": "2026-12-16T13:51:11.612Z",
   "updatedBy": "agent",
   "title": "Harness refactor, dedupe, cleanup and workflow change",
   "human": {
@@ -4549,6 +4549,18 @@
           "role": "TESTER",
           "at": "2026-12-16T08:47:31.455Z",
           "evidence": []
+        },
+        {
+          "taskId": "task-mxq53d5h-qwvstw",
+          "role": "DOCS",
+          "at": "2026-12-16T13:01:45.149Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-mxq6uy0u-m8ky5k",
+          "role": "TESTER",
+          "at": "2026-12-16T13:51:11.612Z",
+          "evidence": []
         }
       ]
     }
@@ -4556,22 +4568,6 @@
   "pendingImpacts": [],
   "fingerprint": "83e7e6bc3333c73e4fcc356defe71610ffb7af651ea269d3bd20993df2c43fc0",
   "history": [
-    {
-      "revision": 283,
-      "at": "2026-12-15T15:36:18.125Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxov69p3-dcxzq9 -> R-DOCTRUTH"
-    },
-    {
-      "revision": 284,
-      "at": "2026-12-15T15:42:14.289Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxovdwdl-bc8q76 -> R-CHAIN"
-    },
     {
       "revision": 285,
       "at": "2026-12-15T15:45:07.217Z",
@@ -4955,6 +4951,22 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxq3ilp4-p9bd2r -> R-HOST"
+    },
+    {
+      "revision": 333,
+      "at": "2026-12-16T13:01:45.149Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq53d5h-qwvstw -> R-ANSWER"
+    },
+    {
+      "revision": 334,
+      "at": "2026-12-16T13:51:11.612Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-mxq6uy0u-m8ky5k -> R-ANSWER"
     }
   ],
   "architectVerdict": {

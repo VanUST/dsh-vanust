@@ -169,6 +169,9 @@ export function createReads(fields) {
             history: [],
             ...(preset === '' ? {} : { preset }),
             ...(chatSessionId === '' ? {} : { chatSessionId }),
+            ...(input?.route !== null && typeof input?.route === 'object' ? { route: input.route } : {}),
+            ...(input?.pendingQuestion !== undefined ? { pendingQuestion: input.pendingQuestion } : {}),
+            ...(Array.isArray(input?.messages) ? { messages: input.messages.slice(-100) } : {}),
             createdAt: time,
             updatedAt: time,
           })
@@ -206,6 +209,12 @@ export function createReads(fields) {
             existing.preset = preset
           }
           if (chatSessionId !== '') existing.chatSessionId = chatSessionId
+          if (input?.route !== null && typeof input?.route === 'object') existing.route = input.route
+          if (input?.pendingQuestion !== undefined) {
+            if (input.pendingQuestion === null) delete existing.pendingQuestion
+            else existing.pendingQuestion = input.pendingQuestion
+          }
+          if (Array.isArray(input?.messages)) existing.messages = input.messages.slice(-100)
           existing.status = 'active'
           existing.updatedAt = time
           if (typeof input?.taskId === 'string' && input.taskId !== '' && input.taskId !== existing.lastTaskId) {

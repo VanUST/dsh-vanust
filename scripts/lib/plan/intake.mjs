@@ -247,7 +247,7 @@ function entityFromFields(kind, map, raw, quoteHash, fallbackTitle = '') {
     requirementIds: listOf(map.get('requirementids') ?? []),
     caseIds: listOf(map.get('caseids') ?? []),
     taskIds: listOf(map.get('taskids') ?? []),
-    links: linksOf(map),
+    ...(map.has('links') || map.has('requirementids') || map.has('reqid') || map.has('caseids') || map.has('taskids') ? { links: linksOf(map) } : {}),
     ...(listOf(map.get('acceptance') ?? []).length === 0 ? {} : { acceptance: listOf(map.get('acceptance')) }),
     raw, quoteHash: quoteHashValue,
   } }
@@ -433,7 +433,7 @@ export function parseDocument(text) {
   const items = dedupe([
     ...base.items.map((item) => ({ ...item, raw: item.quote, body: item.body ?? item.description ?? '',
       stopReasons: Array.isArray(item.stopReasons) ? item.stopReasons : [item.blockTriggers?.architect, item.blockTriggers?.owner].filter((value) => typeof value === 'string' && value.trim() !== ''),
-      links: Array.isArray(item.links) ? item.links : [],
+      ...(Array.isArray(item.links) ? { links: item.links } : {}),
     })),
     ...blocks.items,
   ])

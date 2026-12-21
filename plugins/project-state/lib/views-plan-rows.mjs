@@ -1,5 +1,5 @@
 import { PLAN_JSON_SCHEMA_VERSION, byId, cell, debtProjection, planItemRows } from './views-data.mjs'
-import { planAnchorOf, planDecisions, planItemGroupsOf, planStatusCounts } from './views-plan-groups.mjs'
+import { dependencyReportOf, derivedSectionsOf, planAnchorOf, planDecisions, planItemGroupsOf, planStatusCounts } from './views-plan-groups.mjs'
 import { coveredIdsOf, criteriaOfRaw } from './coverage.mjs'
 export const CONFIRMED_REQUIREMENT_STATUSES = new Set(['done', 'accepted', 'completed', 'implemented', 'verified', 'met', 'proven'])
 /**
@@ -439,17 +439,13 @@ export function planProjection(initiatives = [], model = { tasks: [] }, cases = 
     groups: planGroupsOf(requirements),
     openTasks: row.openTasks.map((task) => ({ id: task.id, title: String(task.title ?? ''), status: String(task.status ?? 'unknown') })),
   }))
-  // THE ITEM JOIN, AND ITS FALLBACK. Ledger entities approved or proposed are the items; when the
-  // ledger has none, each initiative stands in for one and says so in `source`.
-  const hasPlans = (Array.isArray(model.plans) ? model.plans : []).some((plan) => plan !== null && typeof plan === 'object' && typeof plan.id === 'string')
+  // THE ITEM JOIN: ledger entities approved or proposed are the items; an empty plan stays empty
+  // and is never replaced by the initiative's requirements.
   const planItems = planItemRows(model.plans ?? [], model, cases, initiatives)
-  const items = hasPlans ? planItems : joins.map(({ row, liveRows }, order) => ({
-    id: String(row.record.id), title: String(row.record.title ?? ''), order, status: String(row.record.status ?? 'unknown'),
-    source: 'initiative', planned: false, batchId: '', verification: '', completionCondition: '', stopReasons: [], createdAt: null,
-    updatedAt: null, counts: planCounts(liveRows, row.confirmed.length, debtView !== undefined), requirements: liveRows, cases: [], tasks: [],
-  }))
-  const groups = hasPlans ? planItemGroupsOf(planItems) : []
-  const anchor = hasPlans ? planAnchorOf(planItems) : null
+  const sections = derivedSectionsOf(planItems)
+  const { cycles, unresolvedDependencies } = dependencyReportOf(planItems)
+  const groups = planItemGroupsOf(planItems)
+  const anchor = planAnchorOf(planItems)
   // THE NEAREST DEFERRAL, not a computed age: the earliest stored deadline, no wall clock, so
   // unchanged state still renders identical bytes. Overdue is the reader's comparison with today.
   const deferrals = initiativesOut
@@ -479,7 +475,8 @@ export function planProjection(initiatives = [], model = { tasks: [] }, cases = 
       nearestDeferral: deferrals[0] ?? null,
     },
     initiatives: initiativesOut,
-    items,
+    items: planItems,
+    sections, cycles, unresolvedDependencies,
     groups,
     anchor,
     openTasks: initiativesOut.flatMap((initiative) => initiative.openTasks.map((task) => ({ initiative: initiative.id, ...task }))),

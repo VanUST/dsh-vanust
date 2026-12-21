@@ -1,0 +1,1622 @@
+{
+  "schemaVersion": 1,
+  "id": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+  "title": "H03: версия требования, измеренная сборка, решения и план, допуск зависимой работы",
+  "requirement": "R-H06 AC-1/AC-2: приёмка конкретной версии владельцем, сборка и согласованный объём; R-H05 AC-1/AC-2: изменение решения/ревизии пункта и устаревшее согласие не пишут; R-H24 AC-1/AC-2: согласование архитектуры владельцем до зависимой работы. Новые правила H03: requirements[].version с 1 и рост при изменении; scope.version сверяется; buildHash = sha256 канонического {profileHash, plugins} из drift.running (in-sync, иначе отказ); decisionVersions и planRevisions сверяются; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем; expectedRev обязателен; documentHash сверяется; operationId повторяется безопасно. Покрывает AC-1/AC-2 задачи H03.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h03-consent/rules.mjs",
+  "runCommand": "node docs/cases/h03-consent/rules.mjs",
+  "human": {
+    "what": "Кейс проверяет версию требования, измеренную сборку, решения, план, приём документа и защиту черновика от подмены",
+    "why": "Без этих правил другой документ может подменить черновик и занять operationId",
+    "status": "добавлена подмена черновика другим документом и повтор исходного; проходит",
+    "fromYou": "Принимаю version требования, buildHash по drift.running, decisionVersions и planRevisions."
+  },
+  "steps": [
+    "node docs/cases/h03-consent/rules.mjs в корне дерева под проверкой.",
+    "Собирает одноразовую запись: owner-требования, решение D-1, пункт плана, drift.running in-sync.",
+    "Проверяет версию требования, buildHash, decisionVersions, planRevisions, отсутствие измерения и каталога state/, пропуск ревизии пункта, gate, documentHash и повтор operationId.",
+    "Документом меняет R-OWN3 с кейсом при недоступном каталоге кейсов: отказ оставляет черновик.",
+    "Другой документ с тем же id меняет заголовок и критерий: черновик, раздел, хеш и поля не подменяются, operationId не записан.",
+    "Повтор исходного документа с тем же operationId подтверждает исходное требование без operation_id_conflict; кейс и операция по одному разу.",
+    "Проверяет смену раздела, отказ разбора единственного требования и отказ первой записи требований."
+  ],
+  "expected": "exit 0 и строка ok true, check h03-rules: прежние поля плюс otherDraftKept true, originalRepeat true. Другой документ с тем же id R-OWN3 не заменяет черновик (раздел, хеш, поля те же), operationId не занимает; повтор исходного документа подтверждает исходное требование без operation_id_conflict, кейс и операция записаны один раз.",
+  "tags": [
+    "H03",
+    "R-H05",
+    "R-H06",
+    "R-H24",
+    "version",
+    "buildHash",
+    "gate",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "583e8623a1c53acb785632af679b694a5ef872a90c89ba4a79211afef472fcaf"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+    }
+  ],
+  "linkedTaskId": "task-mxqa10f6-3rod5q",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H06",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "8aa92babdab69cbf079b8e7dfbaed8fbdb3c401c8763de90d7b38ebd04e72a97",
+  "failsWhen": "Версия требования не растёт при изменении содержания или принимается старый scope.version; buildHash не сверяется с drift.running (in-sync) или принимается несовпадающая/неизмеренная сборка; принимаются чужие decisionVersions/planRevisions; зависимая задача стартует без owner-approved architecture approval с совпадающим decisionId/хешем; expectedRev необязателен, documentHash не сверяется или operationId повторяет запись.",
+  "trigger": "node docs/cases/h03-consent/rules.mjs: createService().upsert, documentIntake и service.gate на одноразовой записи анализа с drift.running in-sync, решением D-1, пунктом плана и owner-требованиями.",
+  "oracle": "R-H05 AC-1/AC-2, R-H06 AC-1/AC-2, R-H24 AC-1/AC-2, критерии задачи H03 AC-1/AC-2, план H03 и решение владельца 2026-12-18: version требования с 1, buildHash sha256({profileHash, plugins}) из drift.running при in-sync, decisionVersions и planRevisions, approvals[] kind architecture/decision approved/by owner, expectedRev/documentHash/operationId.",
+  "realism": "Одноразовая запись анализа в форме рабочего проекта: owner-основания, архитектурное решение с требованием, пункт плана в state/plan, drift.running in-sync в state/views/index.json, штатные upsert, documentIntake и gate.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-18T13:35:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 28,
+  "createdAt": "2026-12-18T13:23:58.845Z",
+  "updatedAt": "2026-12-18T15:03:34.950Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-18T13:24:21.230Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-18T13:24:28.632Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-18T13:24:40.677Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Green: case_run mxt0sc0j-hx1l5-1; red mxt0s6fv-35xls-1 на /tmp/h03-red-2-mxqat0. Новый кейс на новые правила H03."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-18T13:35:48.679Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-18T13:35:59.332Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green после правки analysis-document-intake.mjs: case_run mxt16wcj-cl1cf-1. Кейс и продукт не менялись."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-18T13:35:59.332Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версия требования, измеренная сборка, решения и план, допуск зависимой работы",
+        "requirement": "R-H06 AC-1/AC-2: приёмка конкретной версии владельцем, сборка и согласованный объём; R-H05 AC-1/AC-2: изменение решения/ревизии пункта и устаревшее согласие не пишут; R-H24 AC-1/AC-2: согласование архитектуры владельцем до зависимой работы. Новые правила H03: requirements[].version с 1 и рост при изменении; scope.version сверяется; buildHash = sha256 канонического {profileHash, plugins} из drift.running (in-sync, иначе отказ); decisionVersions и planRevisions сверяются; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем; expectedRev обязателен; documentHash сверяется; operationId повторяется безопасно. Покрывает AC-1/AC-2 задачи H03.",
+        "expected": "exit 0 и строка ok true, check h03-rules: requirementVersion 2, buildHash sha256:be02ec57…, planRevision 1, gateBefore analysis_decision_required, gateAfter true, acceptance PA-V2. До H03 драйвер падает на отсутствии новых полей/правил (exit 1).",
+        "steps": [
+          "node docs/cases/h03-consent/rules.mjs в корне дерева под проверкой.",
+          "Собирает одноразовую запись анализа: R-OWN/R-OWN2 с owner-основанием, решение D-1 на оба требования, пункт плана в state/plan, state/views/index.json с drift.running in-sync (profileHash и plugins), запись через публичный upsert.",
+          "Проверяет version=1 у нового требования; меняет текст владельцем — version становится 2.",
+          "Пытается принять scope version 1 — отказ acceptance_scope_version_mismatch; scope version 2 с текущими buildHash, decisionVersions и planRevisions — принято (PA-V2).",
+          "Проверяет отказы: чужой buildHash (build_hash_mismatch), drift behind (build_not_in_sync), неизмеренная сборка (build_measurement_unknown), чужой хеш решения (acceptance_decision_version_mismatch), чужая ревизия пункта (acceptance_plan_revision_mismatch).",
+          "Вызывает service.gate на зависимую задачу без согласования — analysis_decision_required; записывает approvals[] kind architecture, decision approved, by owner, decisionId D-1 и текущий хеш; gate разрешает.",
+          "Проверяет обязательный expectedRev (needs_revision), неверный documentHash в documentIntake commit (document_changed), отсутствие expectedRev там же (revision_required), безопасный повтор operationId без изменения записи."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rules.mjs",
+        "runCommand": "node docs/cases/h03-consent/rules.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-18T13:53:12.558Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-18T13:53:19.076Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-18T13:53:31.607Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После правок H03 по вердикту архитектора: green case_run mxt1tf9d-ngog2-1; red mxt1tacg-v0kg5-1 на /tmp/h03-red-2-mxqat0. Добавлены отсутствие измерения/дрейфа, реальное изменение state/plan, обязательный documentHash, сохранение старых приёмок."
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-18T13:53:31.607Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версия требования, измеренная сборка, решения и план, допуск зависимой работы",
+        "requirement": "R-H06 AC-1/AC-2: приёмка конкретной версии владельцем, сборка и согласованный объём; R-H05 AC-1/AC-2: изменение решения/ревизии пункта и устаревшее согласие не пишут; R-H24 AC-1/AC-2: согласование архитектуры владельцем до зависимой работы. Новые правила H03: requirements[].version с 1 и рост при изменении; scope.version сверяется; buildHash = sha256 канонического {profileHash, plugins} из drift.running (in-sync, иначе отказ); decisionVersions и planRevisions сверяются; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем; expectedRev обязателен; documentHash сверяется; operationId повторяется безопасно. Покрывает AC-1/AC-2 задачи H03.",
+        "expected": "exit 0 и строка ok true, check h03-rules: requirementVersion 3, livePlanRevision 2, noMeasurement build_measurement_unknown, documentHashRequired document_hash_required, oldAcceptance PA-V2@2, gateBefore analysis_decision_required, gateAfter true, acceptance PA-V3. Отсутствие файла измерения/дрейфа — build_measurement_unknown; реальное изменение пункта плана — acceptance_plan_revision_mismatch; приём без documentHash — document_hash_required; старая приёмка PA-V2 сохраняется при росте версии; новый приём v2 отклонён.",
+        "steps": [
+          "node docs/cases/h03-consent/rules.mjs в корне дерева под проверкой.",
+          "Собирает одноразовую запись: owner-требования R-OWN/R-OWN2, решение D-1, пункт плана в state/plan, drift.running in-sync в state/views/index.json.",
+          "Проверяет version=1 и рост до 2 при изменении текста; scope version 1 отклонён, scope version 2 принят (PA-V2).",
+          "Проверяет чужие buildHash, drift behind, неизмеренную сборку, отсутствие файла измерения и отсутствие drift: build_hash_mismatch/build_not_in_sync/build_measurement_unknown.",
+          "Проверяет чужие decisionVersions и planRevisions; реально меняет revision файла state/plan — старый снимок отклонён acceptance_plan_revision_mismatch, живой revision принят.",
+          "Меняет текст R-OWN после приёмки: version растёт до 3, старая PA-V2 сохраняет scope version 2; новый приём v2 отклонён, v3 принят (PA-V3).",
+          "Проверяет gate: без owner-approved architecture approval — analysis_decision_required, после approvals[] kind architecture approved by owner с decisionId и хешем — ok true.",
+          "Проверяет обязательный expectedRev, приём документа без documentHash (document_hash_required), чужой documentHash (document_changed), отсутствие expectedRev (revision_required), безопасный повтор operationId."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rules.mjs",
+        "runCommand": "node docs/cases/h03-consent/rules.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-18T14:19:30.249Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-18T14:19:36.855Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-18T14:19:46.432Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После исправления analysis-document-intake.mjs: green case_run mxt2r8kj-cm4wf-1; red mxt2r3p8-52558-1 на /tmp/h03-red-2-mxqat0 (коммит c86255c). Проверены отсутствие измерения и каталога state/, пропуск ревизии пункта, отказ записи кейса при приёме документа (требование остаётся draft, operationId не записан) и повтор operationId после восстановления."
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-18T14:39:59.241Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-18T14:40:10.313Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После правки analysis-mask.mjs (черновик-предложение): green case_run mxt3hfs3-fqkl4-1; red не перемерялся по условию."
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-18T14:40:10.313Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версия требования, измеренная сборка, решения и план, допуск зависимой работы",
+        "requirement": "R-H06 AC-1/AC-2: приёмка конкретной версии владельцем, сборка и согласованный объём; R-H05 AC-1/AC-2: изменение решения/ревизии пункта и устаревшее согласие не пишут; R-H24 AC-1/AC-2: согласование архитектуры владельцем до зависимой работы. Новые правила H03: requirements[].version с 1 и рост при изменении; scope.version сверяется; buildHash = sha256 канонического {profileHash, plugins} из drift.running (in-sync, иначе отказ); decisionVersions и planRevisions сверяются; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем; expectedRev обязателен; documentHash сверяется; operationId повторяется безопасно. Покрывает AC-1/AC-2 задачи H03.",
+        "expected": "exit 0 и строка ok true, check h03-rules: requirementVersion 3, livePlanRevision 2, noMeasurement build_measurement_unknown, documentHashRequired document_hash_required, oldAcceptance PA-V2@2, gateBefore analysis_decision_required, gateAfter true, acceptance PA-V3. Отсутствие файла измерения/дрейфа — build_measurement_unknown; реальное изменение пункта плана — acceptance_plan_revision_mismatch; приём без documentHash — document_hash_required; старая приёмка PA-V2 сохраняется при росте версии; новый приём v2 отклонён.",
+        "steps": [
+          "node docs/cases/h03-consent/rules.mjs в корне дерева под проверкой.",
+          "Собирает одноразовую запись: owner-требования R-OWN/R-OWN2, решение D-1, пункт плана в state/plan, drift.running in-sync в state/views/index.json.",
+          "Проверяет version=1 и рост до 2 при изменении текста; scope version 1 отклонён, scope version 2 принят (PA-V2).",
+          "Проверяет чужие buildHash, drift behind, неизмеренную сборку, отсутствие файла измерения и отсутствие drift: build_hash_mismatch/build_not_in_sync/build_measurement_unknown.",
+          "Проверяет чужие decisionVersions и planRevisions; реально меняет revision файла state/plan — старый снимок отклонён acceptance_plan_revision_mismatch, живой revision принят.",
+          "Меняет текст R-OWN после приёмки: version растёт до 3, старая PA-V2 сохраняет scope version 2; новый приём v2 отклонён, v3 принят (PA-V3).",
+          "Проверяет gate: без owner-approved architecture approval — analysis_decision_required, после approvals[] kind architecture approved by owner с decisionId и хешем — ok true.",
+          "Проверяет обязательный expectedRev, приём документа без documentHash (document_hash_required), чужой documentHash (document_changed), отсутствие expectedRev (revision_required), безопасный повтор operationId."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rules.mjs",
+        "runCommand": "node docs/cases/h03-consent/rules.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-18T14:50:40.788Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-18T14:50:47.729Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-18T14:50:59.611Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После пятого исправления H03: green case_run mxt3vc0p-fhhqh-1; red mxt3v70g-61j52-1 на /tmp/h03-red-2-mxqat0 (коммит d44b2e0). Добавлен повтор изменённого подтверждённого требования, смена раздела документа и отказ разбора."
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-18T14:50:59.611Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версия требования, измеренная сборка, решения и план, допуск зависимой работы",
+        "requirement": "R-H06 AC-1/AC-2: приёмка конкретной версии владельцем, сборка и согласованный объём; R-H05 AC-1/AC-2: изменение решения/ревизии пункта и устаревшее согласие не пишут; R-H24 AC-1/AC-2: согласование архитектуры владельцем до зависимой работы. Новые правила H03: requirements[].version с 1 и рост при изменении; scope.version сверяется; buildHash = sha256 канонического {profileHash, plugins} из drift.running (in-sync, иначе отказ); decisionVersions и planRevisions сверяются; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем; expectedRev обязателен; documentHash сверяется; operationId повторяется безопасно. Покрывает AC-1/AC-2 задачи H03.",
+        "expected": "exit 0 и строка ok true, check h03-rules: прежние поля плюс changedRetry true, sectionChanged true, brokenRefused R-BROKEN. Сценарий изменённого подтверждённого требования: отказ записи кейса оставляет R-OWN2 черновиком, operationId не завершён, повтор тем же operationId подтверждает один раз, запись снова ready. Смена раздела документа не подтверждает старый черновик; отказанное разбором требование R-BROKEN не сохранено.",
+        "steps": [
+          "node docs/cases/h03-consent/rules.mjs в корне дерева под проверкой.",
+          "Собирает одноразовую запись: owner-требования, решение D-1, пункт плана, drift.running in-sync.",
+          "Проверяет версию требования, buildHash, decisionVersions, planRevisions, отсутствие измерения и каталога state/, пропуск ревизии пункта, gate, documentHash и повтор operationId.",
+          "Документом добавляет R-DOC и кейс: при недоступном каталоге кейсов кейс отклонён, R-DOC остаётся черновиком, operationId не записан; после восстановления повтор с тем же operationId даёт одну запись.",
+          "Ранее подтверждённый R-OWN2 меняется документом с кейсом: отказ кейса оставляет R-OWN2 черновиком, повтор тем же operationId подтверждает один раз и возвращает запись в ready.",
+          "Меняет раздел документа (заголовок требования) при том же содержании — старый черновик не подтверждается.",
+          "Документ с требованием без capability/acceptance (R-BROKEN) отклонён разбором, требование не сохранено."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rules.mjs",
+        "runCommand": "node docs/cases/h03-consent/rules.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-18T14:54:33.582Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-18T14:54:40.047Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-18T14:54:51.587Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После шестого исправления H03: green case_run mxt40ba6-opjgj-1; red mxt406lf-1fu5z-1 на /tmp/h03-red-2-mxqat0 (коммит 0751552). Смена раздела оставляет pendingImpacts и не пишет operationId; отказ первой записи и отказ разбора единственного требования не завершают операцию."
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-18T14:54:51.587Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: версия требования, измеренная сборка, решения и план, допуск зависимой работы",
+        "requirement": "R-H06 AC-1/AC-2: приёмка конкретной версии владельцем, сборка и согласованный объём; R-H05 AC-1/AC-2: изменение решения/ревизии пункта и устаревшее согласие не пишут; R-H24 AC-1/AC-2: согласование архитектуры владельцем до зависимой работы. Новые правила H03: requirements[].version с 1 и рост при изменении; scope.version сверяется; buildHash = sha256 канонического {profileHash, plugins} из drift.running (in-sync, иначе отказ); decisionVersions и planRevisions сверяются; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем; expectedRev обязателен; documentHash сверяется; operationId повторяется безопасно. Покрывает AC-1/AC-2 задачи H03.",
+        "expected": "exit 0 и строка ok true, check h03-rules: прежние поля плюс sectionPending больше нуля, dataFailed true. Смена раздела документа оставляет R-OWN2 черновиком, pendingImpacts не снят, op-section не записан. Отказ первой записи требований (R-DATA) и отказ разбора единственного требования (R-BROKEN) не завершают операцию. Повтор изменённого подтверждённого требования проходит один раз, запись снова ready.",
+        "steps": [
+          "node docs/cases/h03-consent/rules.mjs в корне дерева под проверкой.",
+          "Собирает одноразовую запись: owner-требования, решение D-1, пункт плана, drift.running in-sync.",
+          "Проверяет версию требования, buildHash, decisionVersions, planRevisions, отсутствие измерения и каталога state/, пропуск ревизии пункта, gate, documentHash и повтор operationId.",
+          "Документом добавляет R-DOC и кейс: отказ записи кейса оставляет R-DOC черновиком, operationId не записан; повтор после восстановления — одна запись.",
+          "Меняет ранее подтверждённый R-OWN2 документом с кейсом: отказ кейса оставляет черновик, повтор тем же operationId подтверждает один раз и возвращает ready.",
+          "Меняет раздел документа: R-OWN2 остаётся черновиком, pendingImpacts не снят, op-section не записан.",
+          "Документ с требованием R-BROKEN без capability/acceptance отклонён разбором, требование не сохранено, op-broken не записан.",
+          "Делает docs/analysis недоступным для записи, принимает документ с R-DATA: первая запись отклонена, требование не сохранено, op-data не записан."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rules.mjs",
+        "runCommand": "node docs/cases/h03-consent/rules.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-18T15:03:15.871Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-18T15:03:22.990Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-18T15:03:34.950Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "После седьмого исправления H03: green case_run mxt4bio6-95fq4-1; red mxt4bdmn-xjd2j-1 на /tmp/h03-red-2-mxqat0 (коммит b9c4e98). Другой документ с тем же id R-OWN3 не подменяет черновик и не занимает operationId; повтор исходного подтверждает без operation_id_conflict."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h03-consent/rules.mjs",
+      "output": "{\"ok\":true,\"check\":\"h03-rules\",\"copied\":\"/tmp/h03-consent-v2epmW\",\"buildHash\":\"sha256:be02ec57a19ab9331a75ea702871bf9dd8e7e7c7d29be4df4c421b5fe42fc562\",\"requirementVersion\":3,\"decisionHash\":\"sha256:55071205605\",\"planRevision\":1,\"gateBefore\":\"analysis_decision_required\",\"gateAfter\":true,\"requirementVersionNow\":3,\"livePlanRevision\":2,\"noMeasurement\":\"build_measurement_unknown\",\"documentHashRequired\":\"document_hash_required\",\"oldAcceptance\":\"PA-V2@2\",\"acceptance\":\"PA-V3\",\"noStateDir\":\"build_measurement_unknown\",\"missedPlan\":\"acceptance_plan_revision_mismatch\",\"intakeCaseRefused\":1,\"intakeRepeat\":true,\"changedRetry\":true,\"sectionChanged\":true,\"brokenRefused\":\"R-BROKEN\",\"sectionPending\":1,\"dataFailed\":true,\"otherDraftKept\":true,\"originalRepeat\":true}",
+      "exitCode": 0,
+      "at": "2026-12-18T15:03:34.937Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxt0s6fv-35xls-1",
+      "at": "2026-12-18T13:24:21.218Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 154,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "e3a1491397c665dd2e877aab35318447f3d69572fa79e5ced3001b5a08911b8f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "207ec01842b5f461f044426b6f7edd76dca789d0",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt0s6fv-35xls-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt0s6fv-35xls-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt0s6fv-35xls-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt0sc0j-hx1l5-1",
+      "at": "2026-12-18T13:24:28.617Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 310,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "e3a1491397c665dd2e877aab35318447f3d69572fa79e5ced3001b5a08911b8f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "69f64713809b579108e740449e14bfc816fcc27db7aed5ef6f984d405aa66a88"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt0sc0j-hx1l5-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt0sc0j-hx1l5-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt0sc0j-hx1l5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt16wcj-cl1cf-1",
+      "at": "2026-12-18T13:35:48.661Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 813,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "e3a1491397c665dd2e877aab35318447f3d69572fa79e5ced3001b5a08911b8f",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "354f2c47b2a4c8cff9d3ca5be81d59c964d4f492ef70f6e6f49c8dc49c2d7e29"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt16wcj-cl1cf-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt16wcj-cl1cf-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt16wcj-cl1cf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt1tacg-v0kg5-1",
+      "at": "2026-12-18T13:53:12.547Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 140,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "0f64a98c39495eb1a27ac0be7db1a2bfbb9ab0bd4b455f2eb82c4319c213ac7d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "98c893c83a4bb6fd097182faeac58a6a8a0de8cf",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt1tacg-v0kg5-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt1tacg-v0kg5-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt1tacg-v0kg5-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt1tf9d-ngog2-1",
+      "at": "2026-12-18T13:53:19.060Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 288,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "0f64a98c39495eb1a27ac0be7db1a2bfbb9ab0bd4b455f2eb82c4319c213ac7d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "a3657b6a84fa38b25bd407e23c41ced2d2882f1f044f315634779ed629f07c83"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt1tf9d-ngog2-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt1tf9d-ngog2-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt1tf9d-ngog2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt2r3p8-52558-1",
+      "at": "2026-12-18T14:19:30.231Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 139,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "4979bb04ad2bf3cdd52377b3627c3fee7d05648144390c49e8c18b5c570ba0d4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "c86255cbc109ce0913d5b3f038eb17e3723db768",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt2r3p8-52558-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt2r3p8-52558-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt2r3p8-52558-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt2r8kj-cm4wf-1",
+      "at": "2026-12-18T14:19:36.840Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 421,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "4979bb04ad2bf3cdd52377b3627c3fee7d05648144390c49e8c18b5c570ba0d4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "107fa1f3313be68ca574cbd158f60e57c058244e1d9018bc8dc7e072a735958d"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt2r8kj-cm4wf-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt2r8kj-cm4wf-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt2r8kj-cm4wf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt3hfs3-fqkl4-1",
+      "at": "2026-12-18T14:39:59.229Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 408,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "4979bb04ad2bf3cdd52377b3627c3fee7d05648144390c49e8c18b5c570ba0d4",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "068e7a51745bd8e0bc5539fc67a4e66df3feb87c32df04e19a563fcbd14d5989"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3hfs3-fqkl4-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3hfs3-fqkl4-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3hfs3-fqkl4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt3v70g-61j52-1",
+      "at": "2026-12-18T14:50:40.779Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 138,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "1b6c45568f7f6ab476e734293453dfd9432f5821a54fece310dd887d378af1ea",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "d44b2e05acc5935126a9f63f5694f47521457f4b",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3v70g-61j52-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3v70g-61j52-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3v70g-61j52-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt3vc0p-fhhqh-1",
+      "at": "2026-12-18T14:50:47.715Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 586,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "1b6c45568f7f6ab476e734293453dfd9432f5821a54fece310dd887d378af1ea",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "0c7dcab95776397ca38e5c25884c64582b41d41a58e7015c5194d287bf5f11b7"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3vc0p-fhhqh-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3vc0p-fhhqh-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt3vc0p-fhhqh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt406lf-1fu5z-1",
+      "at": "2026-12-18T14:54:33.570Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 189,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "b43c5b8749e680ace43646b86a5e69de23f393edb7bc260960e448db2d6b19e6",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "07515527dcd16f73162f2fb37c7034cd72ec6447",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt406lf-1fu5z-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt406lf-1fu5z-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt406lf-1fu5z-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt40ba6-opjgj-1",
+      "at": "2026-12-18T14:54:40.034Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 585,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "b43c5b8749e680ace43646b86a5e69de23f393edb7bc260960e448db2d6b19e6",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "1c0c6a82f32172de8ad1b71ad592f4f0e90a46e07ae341fb08ef388b58ebd6cf"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt40ba6-opjgj-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt40ba6-opjgj-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt40ba6-opjgj-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt4bdmn-xjd2j-1",
+      "at": "2026-12-18T15:03:15.852Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 154,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "8aa92babdab69cbf079b8e7dfbaed8fbdb3c401c8763de90d7b38ebd04e72a97",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/tmp/h03-red-2-mxqat0",
+      "cwdRelative": "../../../tmp/h03-red-2-mxqat0",
+      "head": "b9c4e982e00f16a0c1baaf4d72a26e2ead8e8796",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt4bdmn-xjd2j-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt4bdmn-xjd2j-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt4bdmn-xjd2j-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt4bio6-95fq4-1",
+      "at": "2026-12-18T15:03:22.977Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 729,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "8aa92babdab69cbf079b8e7dfbaed8fbdb3c401c8763de90d7b38ebd04e72a97",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "583e8623a1c53acb785632af679b694a5ef872a90c89ba4a79211afef472fcaf"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt4bio6-95fq4-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt4bio6-95fq4-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxt4bio6-95fq4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-18T15:03:22.990Z",
+    "command": "node docs/cases/h03-consent/rules.mjs",
+    "exitCode": 0,
+    "runId": "mxt4bio6-95fq4-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxqa10f6-3rod5q"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt0sc0j-hx1l5-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: принятие с устаревшей версией требования отклонено (acceptance_scope_version_mismatch), чужой хеш решения (acceptance_decision_version_mismatch) и чужая ревизия пункта (acceptance_plan_revision_mismatch) отклонены без записи; повтор operationId ничего не изменил.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:24:40.664Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt0sc0j-hx1l5-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version требования растёт 1→2 при изменении текста; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; чужая сборка (build_hash_mismatch), behind (build_not_in_sync) и неизмеренная (build_measurement_unknown) отклонены; expectedRev обязателен (needs_revision), documentHash сверяется (document_changed); итог PA-V2 хранит версию/сборку/объём.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:24:40.664Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt0sc0j-hx1l5-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение/версия решения и ревизия пункта сверяются.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:24:40.664Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt16wcj-cl1cf-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: принятие с устаревшей версией требования отклонено (acceptance_scope_version_mismatch), чужой хеш решения (acceptance_decision_version_mismatch) и чужая ревизия пункта (acceptance_plan_revision_mismatch) отклонены без записи; повтор operationId ничего не изменил.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:35:59.319Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt16wcj-cl1cf-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version требования растёт 1→2; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; чужая сборка, behind и неизмеренная сборка отклонены; expectedRev обязателен, documentHash сверяется (document_changed); итог PA-V2 хранит версию/сборку/объём.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:35:59.319Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt16wcj-cl1cf-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение и ревизия пункта сверяются.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:35:59.319Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt1tf9d-ngog2-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: устаревшая версия требования отклонена (acceptance_scope_version_mismatch), чужие decisionVersions и planRevisions отклонены; после реального изменения revision файла state/plan старый снимок отклонён acceptance_plan_revision_mismatch, живой revision принят. Старые приёмки не пересверяются: после роста версии PA-V2@2 сохранена, новый приём v2 отклонён.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:53:31.593Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt1tf9d-ngog2-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version растёт 1→2→3; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; отказы build_hash_mismatch, build_not_in_sync, build_measurement_unknown (включая отсутствие файла измерения и отсутствие drift); expectedRev обязателен (needs_revision); documentHash обязателен (document_hash_required) и сверяется (document_changed); operationId повторяется безопасно.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:53:31.593Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt1tf9d-ngog2-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение/версия решения и ревизия пункта сверяются с живым state/plan.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T13:53:31.593Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt2r8kj-cm4wf-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: устаревшая версия требования отклонена (acceptance_scope_version_mismatch), чужие decisionVersions и planRevisions отклонены; после реального изменения revision state/plan старый снимок и пропуск затронутого пункта отклонены acceptance_plan_revision_mismatch, живой revision принят. Старые приёмки не пересверяются: PA-V2@2 сохранена, новый приём v2 отклонён.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:19:46.419Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt2r8kj-cm4wf-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version растёт 1→2→3; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; отказы build_hash_mismatch, build_not_in_sync, build_measurement_unknown (нет файла, нет drift, нет каталога state/); documentHash обязателен (document_hash_required) и сверяется (document_changed); при отказе записи кейса требование остаётся draft и operationId не записан, повтор с тем же operationId после восстановления даёт одну запись.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:19:46.419Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt2r8kj-cm4wf-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение/версия решения и ревизия пункта сверяются с живым state/plan.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:19:46.419Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt3hfs3-fqkl4-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: устаревшая версия требования отклонена (acceptance_scope_version_mismatch), чужие decisionVersions и planRevisions отклонены; после реального изменения revision state/plan старый снимок и пропуск затронутого пункта отклонены acceptance_plan_revision_mismatch, живой revision принят. Старые приёмки не пересверяются: PA-V2@2 сохранена, новый приём v2 отклонён.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:40:10.299Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt3hfs3-fqkl4-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version растёт 1→2→3; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; отказы build_hash_mismatch, build_not_in_sync, build_measurement_unknown (нет файла, нет drift, нет каталога state/); documentHash обязателен (document_hash_required) и сверяется (document_changed); при отказе записи кейса требование остаётся draft и operationId не записан, повтор с тем же operationId после восстановления даёт одну запись.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:40:10.299Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt3hfs3-fqkl4-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение/версия решения и ревизия пункта сверяются с живым state/plan.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:40:10.299Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt3vc0p-fhhqh-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: устаревшая версия требования и чужие decisionVersions/planRevisions отклонены, старый снимок и пропуск пункта — acceptance_plan_revision_mismatch, старые приёмки сохраняются; изменённое документом ранее подтверждённое требование при отказе записи кейса остаётся черновиком, повтор тем же operationId подтверждает его один раз и возвращает запись в ready; смена раздела документа старый черновик не подтверждает.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:50:59.598Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt3vc0p-fhhqh-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version растёт при изменении текста; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; отказы build_hash_mismatch, build_not_in_sync, build_measurement_unknown (нет файла, drift, каталога state/); documentHash обязателен и сверяется; при отказе кейса/пункта требование остаётся draft и operationId не записан; повтор operationId даёт одну запись; отказанное разбором требование R-BROKEN не сохранено.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:50:59.598Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt3vc0p-fhhqh-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение и ревизия пункта сверяются с живым state/plan.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:50:59.598Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt40ba6-opjgj-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: устаревшая версия, чужие decisionVersions/planRevisions и пропуск пункта отклонены; старые приёмки сохраняются; изменённое документом подтверждённое требование при отказе кейса остаётся черновиком, повтор тем же operationId подтверждает один раз и возвращает ready; при смене раздела черновик и pendingImpacts сохраняются, op-section не записан.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:54:51.574Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt40ba6-opjgj-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version растёт при изменении; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; отказы build_hash_mismatch, build_not_in_sync, build_measurement_unknown (нет файла, drift, state/); documentHash обязателен и сверяется; отказ записи кейса, отказ первой записи требований (R-DATA) и отказ разбора единственного требования (R-BROKEN) не завершают операцию; повтор operationId — одна запись.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:54:51.574Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt40ba6-opjgj-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение и ревизия пункта сверяются с живым state/plan.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T14:54:51.574Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H05",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt4bio6-95fq4-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: устаревшая версия, чужие decisionVersions/planRevisions и пропуск пункта отклонены; старые приёмки сохраняются; изменённое документом подтверждённое требование при отказе кейса остаётся черновиком, повтор тем же operationId подтверждает один раз; при смене раздела черновик и pendingImpacts сохраняются, operationId не записан; другой документ с тем же id не подменяет раздел/хеш/поля черновика и не занимает operationId, повтор исходного подтверждает исходное требование.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T15:03:34.937Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H06",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt4bio6-95fq4-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: version растёт при изменении; buildHash = sha256({profileHash, plugins}) из drift.running in-sync; отказы build_hash_mismatch, build_not_in_sync, build_measurement_unknown (нет файла, drift, state/); documentHash обязателен и сверяется; отказ записи кейса, отказ первой записи требований (R-DATA) и отказ разбора единственного требования (R-BROKEN) не завершают операцию; повтор operationId — одна запись, без operation_id_conflict.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T15:03:34.937Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxt4bio6-95fq4-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: зависимая задача без approvals[] kind architecture, decision approved, by owner с decisionId D-1 и текущим хешем отклонена (analysis_decision_required); после владельческого согласования gate вернул ok true; решение и ревизия пункта сверяются с живым state/plan.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T15:03:34.937Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-18T15:03:15.871Z",
+    "runId": "mxt4bdmn-xjd2j-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h03-consent/rules.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h03-red-2-mxqat0",
+    "head": "b9c4e982e00f16a0c1baaf4d72a26e2ead8e8796",
+    "dirty": false,
+    "fingerprint": "9f99255eeec8f03a1f9698341bce3acdfe09278eb863f0f82a25ebb5dfe66d58",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxqa10f6-3rod5q"
+    }
+  }
+}

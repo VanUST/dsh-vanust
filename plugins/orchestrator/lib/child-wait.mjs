@@ -154,7 +154,7 @@ function boardChanges(snapshot, rows) {
   return changed
 }
 
-export async function waitForTask({ get, list, taskId, timeoutMs = 120000, pollMs = 1000, now = Date.now, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), signal }) {
+export async function waitForTask({ get, list, taskId, timeoutMs = 120000, pollMs = 1000, now = Date.now, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), signal, save }) {
   const started = now()
   let polls = 0
   let snapshot = null
@@ -167,6 +167,13 @@ export async function waitForTask({ get, list, taskId, timeoutMs = 120000, pollM
     if (snapshot === null) snapshot = boardSnapshot(board)
     const changed = boardChanges(snapshot, board)
     const base = { taskId, status: outcome.status, task: task ?? null, evidence: outcome.evidence, children: outcome.children, waitedMs, polls, ...(outcome.result === undefined ? {} : { result: outcome.result }), ...(changed.length > 0 ? { changed } : {}) }
+    if (typeof save === 'function') {
+      try {
+        await save({ taskId, status: outcome.status, state: outcome.state, task: task ?? null, evidence: outcome.evidence, children: outcome.children, ...(outcome.result === undefined ? {} : { result: outcome.result }), waitedMs, polls })
+      } catch {
+        // Saving the last state is best effort; the wait answer still carries it.
+      }
+    }
     if (outcome.state !== 'running') return { ...base, state: outcome.state, timedOut: false }
     if (changed.length > 0) return { ...base, state: outcome.state, timedOut: false }
     if (waitedMs >= timeoutMs) return { ...base, state: 'running', timedOut: true }

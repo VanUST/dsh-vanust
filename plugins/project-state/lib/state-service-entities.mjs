@@ -22,7 +22,9 @@ export function createStateEntities(fields) {
           }
           const rel = entityPath(clean, id)
           const text = await writeEntity(rel, built.frontmatter, built.body)
-          const event = await appendJournal({ op: 'create', id, kind: clean, revision: 1, record: built.frontmatter, body: built.body })
+          const changeInput = input.change !== null && typeof input.change === 'object' && !Array.isArray(input.change) ? input.change : {}
+          const change = { reason: String(changeInput.reason ?? input.reason ?? ''), origin: 'human', previousEid: null, ...(changeInput.initiative === undefined ? {} : { initiative: String(changeInput.initiative) }), ...(changeInput.requirementId === undefined ? {} : { requirementId: String(changeInput.requirementId) }), ...(changeInput.requirementVersion === undefined ? {} : { requirementVersion: changeInput.requirementVersion }), ...(changeInput.analysisRev === undefined ? {} : { analysisRev: changeInput.analysisRev }) }
+          const event = await appendJournal({ op: 'create', id, kind: clean, revision: 1, record: built.frontmatter, body: built.body, change })
           return { ok: true, id, path: rel, revision: 1, hash: sha256(text), event: event.seq }
         })
       } catch (error) {

@@ -11,11 +11,13 @@
  * `{kind:'error', text}` carries a stable `designmap: <code>: <detail>` prefix the panel
  * can quote.
  */
-import { MapRefusal, listPages, readPage, writePage } from './pages.mjs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { MapRefusal, copyDocuments, listPages, overviewDocuments, readPage, writePage } from './pages.mjs'
 import { OPS as MAP_OPS, applyOp, renderPage } from './ops.mjs'
 import { lintOutline } from './outline.mjs'
 
-const OPS = ['pages', 'page', 'save', 'tidy-page', 'render-page', 'lint', 'edit']
+const OPS = ['pages', 'page', 'save', 'tidy-page', 'render-page', 'lint', 'edit', 'overview', 'copy-docs']
 
 /**
  * The ops the panel may run as a FINDING REPAIR.
@@ -28,7 +30,7 @@ const REPAIR_OPS = new Set(['node.move', 'node.resize', 'node.label', 'node.styl
 
 export function createCommandHandler({ hostFor }) {
   return async function handler(invocation) {
-    const { designmapDir } = hostFor({ agent: invocation.agent })
+    const { designmapDir, workspace } = hostFor({ agent: invocation.agent })
     let op
     try {
       op = JSON.parse(invocation.rawInput)
@@ -42,6 +44,21 @@ export function createCommandHandler({ hostFor }) {
       let value
       switch (op.op) {
         case 'pages': value = { ok: true, pages: listPages(designmapDir) }; break
+        case 'overview': {
+          const overview = overviewDocuments({ workspace })
+          if (overview.ok !== true) return { kind: 'error', text: 'designmap: ' + (overview.code ?? 'overview_failed') + ': ' + overview.message }
+          mkdirSync(join(designmapDir, 'out'), { recursive: true })
+          const htmlPath = join(designmapDir, 'out', 'overview.html')
+          const textPath = join(designmapDir, 'out', 'overview.txt')
+          if (overview.html !== null) writeFileSync(htmlPath, overview.html, 'utf8')
+          writeFileSync(textPath, overview.text, 'utf8')
+          value = { ok: true, htmlPath: overview.html === null ? null : htmlPath, textPath, text: overview.text, html: overview.html, sources: overview.sources, missing: overview.missing }
+          break
+        }
+        case 'copy-docs': {
+          value = copyDocuments({ workspace, destination: op.destination, selected: op.selected, allowed: op.allowed })
+          break
+        }
         case 'page': value = { ok: true, page: op.page, scene: readPage(designmapDir, op.page) }; break
         case 'save': {
           if (op.scene === null || typeof op.scene !== 'object' || !Array.isArray(op.scene.elements)) {

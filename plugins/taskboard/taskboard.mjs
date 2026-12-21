@@ -135,6 +135,8 @@ import { CHANGE_CLASSES, REVIEW_BATCH_MAX, REVIEW_BATCH_MIN, TASK_CLASSES, TASK_
 import { closeRefusal, validWaiver, waiverRefusal } from './lib/rules.mjs'
 import { INITIAL_STATUSES } from './lib/transitions.mjs'
 import { readBoard, writeBoard } from './lib/disk.mjs'
+import { hashOfFile } from './lib/workspace.mjs'
+import { createHash } from 'node:crypto'
 import { shellAreaOwner, shellFilesForTask } from './lib/shell.mjs'
 import { reconcileTasks, releaseGoneAgents } from './lib/maintenance.mjs'
 import { createStorage } from './lib/service-storage.mjs'
@@ -183,7 +185,26 @@ function createService(config, logger, hooks = {}) {
   const lifecycleService = createLifecycle({ chatOf, childLinks, hooks, interruptChildren, markChildren, mirrorTasks, mutate, otherChat, reconcileBoard, sessionStartedAtOf, timelineLimit, writable, writeLinks })
   const closeService = createCloseMethods({ batchIds, cancelOne, closeOne, file, frameOf, hooks, logger, interruptChildren, markChildren, mirrorByIds, mirrorTasks, mutate, otherChat, pathFor, perTaskResults, storeFor, summary, timelineLimit, writable })
   const ownerService = createOwner({ chatOf, childLinks, closeOne, file, hooks, logger, mutate, otherChat, pathFor, summary, timelineLimit, writable, writeLinks })
-  return { ...readsService, ...writesService, ...lifecycleService, ...closeService, ...ownerService }
+  return {
+    ...readsService, ...writesService, ...lifecycleService, ...closeService, ...ownerService,
+    /** Measure the actual worktree difference of one task by the existing scope mechanism. */
+    measureReview(cwd, task) {
+      if (task === null || typeof task !== 'object') return { ok: false, code: 'review_task_required' }
+      const measured = typeof hooks.classifyChange === 'function' ? hooks.classifyChange(task, cwd) : undefined
+      if (measured === undefined || measured === null || !Array.isArray(measured.files)) return { ok: false, code: 'review_measure_unavailable' }
+      const changed = measured.files.map((path) => ({ path, version: hashOfFile(cwd, path) })).filter((row) => row.path !== '')
+      const baseCommit = typeof measured.baseCommit === 'string' && measured.baseCommit !== '' ? measured.baseCommit : (typeof task.baseCommit === 'string' ? task.baseCommit : null)
+      if (baseCommit === null) return { ok: false, code: 'review_base_required' }
+      const scopeHash = createHash('sha256').update(JSON.stringify(Array.isArray(task.scope) ? task.scope : [])).digest('hex')
+      const diffHash = createHash('sha256').update(JSON.stringify(changed)).digest('hex')
+      return { ok: true, changed, baseCommit, scopeHash, diffHash }
+    },
+    /** Record one architect review/reply through the mounted project-state journal. */
+    recordReview(cwd, event) {
+      if (typeof hooks.recordReview === 'function') return hooks.recordReview(cwd, event)
+      return { ok: false, code: 'review_journal_unavailable' }
+    },
+  }
 }
 
 /**
@@ -197,7 +218,7 @@ export function apply(ctx, config = {}) {
   const state = createApplyState({ createService, ctx, config, logger: ctx.logger, coreOf: runtime.coreOf, flushViews: runtime.flushViews, mirrorCheck: runtime.mirrorCheck, mirrorQueue: runtime.mirrorQueue, mirrorResults: runtime.mirrorResults, rootOf: runtime.rootOf, scheduleMirror: runtime.scheduleMirror })
   const { service, out, workspaceScope } = state
   registerApplyTools({ ctx, service, out, workspaceScope, rootOf: runtime.rootOf })
-  registerApplyCommand({ ctx, service })
+  registerApplyCommand({ ctx, service, rootOf: runtime.rootOf })
 }
 
 export { workingDir, name, inject, VERIFICATION_LEVELS, REVIEW_BATCH_MIN, REVIEW_BATCH_MAX, TASK_UPDATE_FIELDS, CHANGE_CLASSES, TASK_CLASSES, TASK_SEVERITIES, closeRefusal, validWaiver, waiverRefusal, INITIAL_STATUSES, shellAreaOwner, shellFilesForTask, reconcileTasks, releaseGoneAgents }

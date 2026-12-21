@@ -222,9 +222,18 @@ export function installPlugins({ items, home, profile, kit, runner = runToolVisi
     // drop above does not reach (`node_modules/.pnpm/lock.yaml`). Measured 2026-12-10: the
     // first add leaves the profile with no dependencies at all, and the treatment that works
     // is the full clear of node_modules, not the lockfile alone. One retry, bounded, so a
-    // genuine failure still surfaces on the second attempt. The lockfile drop and the store
-    // prune are part of this fallback too, so a same-filename tarball still lands when the
-    // first add was served from a stale snapshot.
+    // genuine failure still surfaces on the second attempt. The lockfile drop is part of this
+    // fallback too, so a same-filename tarball still lands when the first add was served from
+    // a stale snapshot.
+    //
+    // THE STORE IS NOT PRUNED HERE. It used to be, right after node_modules was removed - and
+    // `pnpm store prune` deletes every package nothing links to any more, which at that moment
+    // is the whole offline cache the retry needs. Measured 2026-12-19: the prune removed 3229
+    // files / 439 MB / 271 packages, and the retry had to fetch 19 tarballs again over a network
+    // that answers with ECONNRESET and 10 s / 60 s retries - minutes of a launcher that prints
+    // nothing. A `file:` tarball's integrity is computed from its bytes, so with node_modules and
+    // the lockfile both gone there is no stale snapshot left for the store to serve: the drop
+    // above is the whole treatment, and the retry installs from the local store in seconds.
     warn('plugin install failed; clearing node_modules and retrying once (pnpm supply-chain window)')
     rmSync(join(profileDir, 'node_modules'), { recursive: true, force: true })
     if (existsSync(lockfile)) {
@@ -235,7 +244,6 @@ export function installPlugins({ items, home, profile, kit, runner = runToolVisi
         warn(`could not drop ${lockfile}: ${error.message.split('\n')[0]}`)
       }
     }
-    runner('corepack', [...pnpm, 'store', 'prune'], { cwd: profileDir, exec: PNPM_EXEC })
     ok = add()
   }
   return { installed: items.map((p) => p.id), ok }

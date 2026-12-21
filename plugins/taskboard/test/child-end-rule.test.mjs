@@ -3,12 +3,12 @@ PROOF: a task reaches review only after its child ended normally with a returned
 Behavior: childEnded moves an active task to review only when subagent/end reports stopReason
   "completed" AND lastAssistantMessage carries non-empty text. A normal end without a message
   stays active; a stop by hand (interrupted/aborted/cancelled) stays active even with earlier
-  text; a hard failure (error/timeout/failed) still blocks. reconcile() leaves an active row
-  active when its child vanished without a recorded completion message, recording that on the
-  child row as returnedMessage: false.
-Fails when: a normal end without a message, a manual interrupt, or a vanished child after a
-  reload moves the task to review or blocked; or a failure stops blocking; or the child row
-  does not record whether a message was returned.
+  text; a hard failure (error/timeout/failed) still blocks. A child vanished from the runtime
+  without a returned message blocks the task and names the session; a later read triggers the
+  same reconcile after the load pass.
+Fails when: a normal end without a message, a manual interrupt, or a vanished child with a
+  returned message moves the task wrongly; a vanished child without a message stays active; or a
+  later read does not trigger reconcile.
 Production path: plugins/taskboard/taskboard.mjs (childEnded, reconcile, linkChild) over
   plugins/taskboard/lib/service-lifecycle.mjs and plugins/taskboard/lib/maintenance.mjs.
 */
@@ -71,12 +71,35 @@ test('a hard failure blocks the task for error, timeout and failed', async () =>
   }
 })
 
-test('a vanished child after reload leaves the task active and records the absent message', async () => {
+test('a vanished child after reload blocks the task and names its session', async () => {
   const { cwd, service, id } = await mount({ childLiveness: () => 'gone' })
   const result = service.reconcile(cwd)
   assert.equal(result?.ok, true, JSON.stringify(result))
   const task = service.get(cwd, id)
-  assert.equal(task.status, 'active')
+  assert.equal(task.status, 'blocked')
+  assert.match(String(task.reason), /S1/)
+  assert.match(String(task.reason), /vanished/)
   assert.equal(task.children[0].status, 'sleeping')
   assert.equal(task.children[0].returnedMessage, false)
+})
+
+test('a read after the load pass reconciles a child that vanished later', async () => {
+  let liveness = 'running'
+  const { cwd, service, id } = await mount({ childLiveness: () => liveness })
+  assert.equal(service.get(cwd, id).status, 'active')
+  liveness = 'gone'
+  const task = service.get(cwd, id)
+  assert.equal(task.status, 'blocked')
+  assert.match(String(task.reason), /S1/)
+})
+
+
+test('an intermediate outcome is saved before the child finishes', async () => {
+  const { cwd, service, id } = await mount({ childLiveness: () => 'running' })
+  const saved = service.saveOutcome(cwd, { id, resultSummary: 'partial result before completion', status: 'active' })
+  assert.equal(saved?.ok, true, JSON.stringify(saved))
+  const task = service.get(cwd, id)
+  assert.equal(task.status, 'active')
+  assert.equal(task.result.summary, 'partial result before completion')
+  assert.equal(task.lastState.status, 'active')
 })

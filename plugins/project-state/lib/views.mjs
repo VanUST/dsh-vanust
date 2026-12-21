@@ -16,7 +16,7 @@
  */
 import { docsProjection } from './docs-registry.mjs'
 import { DIGEST_LIMIT_BYTES } from './views-data.mjs'
-import { countersProjection, indexProjection, renderBoard, renderCasesIndex, renderDigest, renderMaps, renderSnapshot, renderTraceability } from './views-render.mjs'
+import { countersProjection, historyProjection, indexProjection, reviewProjection, renderBoard, renderCasesIndex, renderDigest, renderMaps, renderSnapshot, renderTraceability } from './views-render.mjs'
 import { renderPlan, renderPlanJson } from './views-plan-render.mjs'
 export * from './views-data.mjs'
 export * from './views-render.mjs'
@@ -29,11 +29,13 @@ export function renderViews(model, options = {}) {
   // ONE INDEX DERIVATION, TWO FILES. counters.json is read off the index projection object
   // itself, so the badge's numbers cannot drift from the numbers the panel draws, and the index
   // is not built twice for one pass.
-  const index = indexProjection(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift, cases: options.cases ?? [] })
+  const index = indexProjection(model, { lastSeq, generatedAt: options.generatedAt ?? null, initiatives: options.plan ?? [], debt: options.debt, drift: options.drift, cases: options.cases ?? [], review: options.review })
   return {
     'index.json': `${JSON.stringify(index)}\n`,
     'counters.json': `${JSON.stringify(countersProjection(index))}\n`,
     'cases.json': renderCasesIndex(options.cases ?? [], model),
+    'history.json': JSON.stringify(options.history ?? historyProjection({ lastSeq })) + '\n',
+    'reviews.json': JSON.stringify(options.reviews ?? reviewProjection([], {}, lastSeq).document) + '\n',
     ...(options.coverage === undefined ? {} : { 'coverage.json': JSON.stringify(options.coverage, null, 2) + '\n' }),
     ...(options.docsRoot === undefined ? {} : { 'docs.json': JSON.stringify(docsProjection(options.docsRoot, options.generatedAt ?? new Date().toISOString()), null, 2) + '\n' }),
     'digest.md': renderDigest(model, { lastSeq, limit: options.digestLimit ?? DIGEST_LIMIT_BYTES }),

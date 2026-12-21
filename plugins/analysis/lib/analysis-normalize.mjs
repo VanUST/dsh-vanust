@@ -128,6 +128,7 @@ export function normalizeRequirements(value) {
       ...(build === undefined ? {} : { build }),
       ...(provenAt === '' ? {} : { provenAt }),
       ...(asString(raw.criteriaHash) === '' ? {} : { criteriaHash: asString(raw.criteriaHash) }),
+      ...(Number.isSafeInteger(raw.version) && raw.version >= 1 ? { version: raw.version } : {}),
       ...(criteria === undefined ? {} : { criteria }),
     }
   })

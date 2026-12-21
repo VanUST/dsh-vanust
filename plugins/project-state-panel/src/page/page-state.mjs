@@ -1,4 +1,4 @@
-import { COVERAGE_PATH, DOCS_PATH, PLAN_PATH, useEffect, useMemo, useRef, useState } from '../core.mjs'
+import { COVERAGE_PATH, DOCS_PATH, HISTORY_PATH, PLAN_PATH, REVIEWS_PATH, useEffect, useMemo, useRef, useState } from '../core.mjs'
 import { pickSession } from './helpers.mjs'
 import { errorText, loadAnalysis, readJson, validateCoverage, validatePlan, withLoadedEntities } from '../store/projection.mjs'
 import { loadWorkspace, readCachedIndex, workspaceFromIndex, writeCachedIndex } from '../store/requirement-rows.mjs'
@@ -21,6 +21,8 @@ export function usePageState({ props }) {
   // The live-document registry: idle/loading, ready with rows and content, unavailable when
   // state/views/docs.json is missing or incomplete.
   const [docs, setDocs] = useState({ phase: 'idle' })
+  const [history, setHistory] = useState({ phase: 'idle' })
+  const [reviews, setReviews] = useState({ phase: 'idle' })
   const [docTarget, setDocTarget] = useState(null)
   const [reloadToken, setReloadToken] = useState(0)
   const [data, setData] = useState({ phase: 'loading' })
@@ -33,6 +35,9 @@ export function usePageState({ props }) {
   // The evidence column belongs to the panel, not to the shell layout: layout has no
   // handle on it, so the panel keeps the show/hide state and the button reflects it.
   const [railOpen, setRailOpen] = useState(false)
+  const [side, setSide] = useState(null)
+  // R-H36: filters, search and selected keys survive a switch between sections (memory only).
+  const [listState, setListState] = useState({})
   // D4: the view and sort choice lives in the panel memory, not in localStorage.
   const [taskView, setTaskView] = useState('list')
   const [taskSort, setTaskSort] = useState('relevance')
@@ -273,6 +278,33 @@ export function usePageState({ props }) {
     return () => { cancelled = true; controller.abort() }
   }, [mode, sessionId, remote, reloadToken])
 
+  // THE STATE CORE'S HISTORY AND REVIEWS are read once with the panel; a missing or malformed
+  // projection is named, never guessed from text.
+  useEffect(() => {
+    if (typeof sessionId !== 'string' || sessionId === '') return undefined
+    let cancelled = false
+    const controller = new AbortController()
+    readJson(remote, sessionId, HISTORY_PATH, controller.signal).then((result) => {
+      if (cancelled) return
+      if (result.ok !== true) return setHistory({ phase: 'unavailable', code: result.code ?? 'history_unreadable', message: result.message ?? HISTORY_PATH + ' could not be read' })
+      const value = result.value
+      if (value === null || typeof value !== 'object' || typeof value.byRequirement !== 'object' || typeof value.byPlanItem !== 'object') {
+        return setHistory({ phase: 'unavailable', code: 'history_incomplete', message: 'history.json has no byRequirement/byPlanItem objects' })
+      }
+      setHistory({ phase: 'ready', value })
+    }, (error) => { if (!cancelled) setHistory({ phase: 'unavailable', code: 'history_unreadable', message: errorText(error) }) })
+    readJson(remote, sessionId, REVIEWS_PATH, controller.signal).then((result) => {
+      if (cancelled) return
+      if (result.ok !== true) return setReviews({ phase: 'unavailable', code: result.code ?? 'reviews_unreadable', message: result.message ?? REVIEWS_PATH + ' could not be read' })
+      const value = result.value
+      if (value === null || typeof value !== 'object' || !Array.isArray(value.reviews)) {
+        return setReviews({ phase: 'unavailable', code: 'reviews_incomplete', message: 'reviews.json has no reviews array' })
+      }
+      setReviews({ phase: 'ready', value })
+    }, (error) => { if (!cancelled) setReviews({ phase: 'unavailable', code: 'reviews_unreadable', message: errorText(error) }) })
+    return () => { cancelled = true; controller.abort() }
+  }, [sessionId, remote, reloadToken])
+
   const selection = useMemo(() => selectionOf({ data, plan, cases }), [data, plan, cases])
-  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, mode, plan, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setSheet, setSheetBusy, setSheetNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, taskSort, taskView, workspaces }
+  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, history, listState, mode, plan, reviews, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setHistory, setListState, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setReviews, setSheet, setSheetBusy, setSheetNotice, setSide, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, taskSort, taskView, workspaces }
 }

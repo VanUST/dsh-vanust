@@ -59,7 +59,7 @@ export function createApplyCommand(fields) {
           }
         }
         if (opName === 'document-intake') {
-          const result = await service.documentIntake(cwd, { action: op.action, text: op.text, initiative: initiative || undefined, expectedRev: op.expectedRev, core: coreOf() })
+          const result = await service.documentIntake(cwd, { action: op.action, text: op.text, initiative: initiative || undefined, expectedRev: op.expectedRev, documentHash: op.documentHash, operationId: op.operationId, core: coreOf() })
           if (result?.ok === false) return refuse(result)
           const core = coreOf()
           const mirrored = result.reqMirror ?? (core === undefined || core === null || result.action !== 'commit' || !result.initiative ? { ok: true, skipped: 'no-core-or-preview' } : await mirror(core, { cwd, initiative: result.initiative, record: service.read(cwd, { initiative: result.initiative }).record }))
@@ -178,7 +178,7 @@ export function createApplyCommand(fields) {
             // THE PANEL IS THE HUMAN DOOR: it names its origin, so an owner basis can be minted
             // here and only here (ARCH-AUTH-2). The model tool passes no origin and cannot mint it.
             else if (action === 'draft') intakeResult = service.draftRequirement(cwd, { initiative: intakeInitiative, id: op.id, text: op.text, quote: op.quote, source: op.source, capability: op.capability, acceptance: op.acceptance, human: op.human, by: 'human' })
-            else intakeResult = service.confirmRequirement(cwd, { initiative: intakeInitiative, id: op.id, approval: op.approval, human: op.human, by: 'human' })
+            else intakeResult = service.confirmRequirement(cwd, { initiative: intakeInitiative, id: op.id, approval: op.approval, expectedRev: op.expectedRev, human: op.human, by: 'human' })
           } catch (error) {
             return { kind: 'error', text: 'analysis: ' + (error?.code ?? 'intake_failed') + '; ' + (error instanceof Error ? error.message : String(error)) }
           }
@@ -227,6 +227,7 @@ export function createApplyCommand(fields) {
             patch: authored.patch,
             proofRuns: Array.isArray(op.proofRuns) ? op.proofRuns : undefined,
             acceptHandEdit: op.acceptHandEdit === true,
+            operationId: op.operationId,
             by: 'human',
           })
         } catch (error) {

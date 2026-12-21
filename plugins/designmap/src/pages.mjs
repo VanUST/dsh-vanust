@@ -8,7 +8,8 @@
  * the pages directory).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { join, relative, resolve } from 'node:path'
 
 /** The refusal a caller can name: only an unknown page is worth stopping for. */
 export class MapRefusal extends Error {
@@ -130,3 +131,5 @@ export function deletePage(designmapDir, slug) {
   rmSync(path)
   return path
 }
+
+export { renderOverview, clipboardDocuments, overviewDocuments, copyDocuments } from '../../project-state/lib/docs-handoff.mjs'

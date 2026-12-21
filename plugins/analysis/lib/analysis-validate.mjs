@@ -149,10 +149,11 @@ export function validateStrict(raw, options = {}) {
     // E-W2a: `expectedRev` is a delta's CONTROL field (the record revision the row was read at),
     // accepted here so a one-field delta passes validation, and never stored: mergePatchByIds strips
     // it after the compare-and-set.
-    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt', 'expectedRev'])
+    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt', 'expectedRev', 'version'])
     if (item === null) continue
     const id = string(item, 'id', `${path}.id`, true)
     if (id !== '') requirementIds.add(id)
+    if (item.version !== undefined && (!Number.isSafeInteger(item.version) || item.version < 1)) add('invalid_value', `${path}.version`, 'version must be an integer of at least 1')
     const kind = string(item, 'kind', `${path}.kind`, true).toUpperCase()
     if (kind !== '' && !REQUIREMENT_KINDS.includes(kind)) add('invalid_enum', `${path}.kind`, `kind must be one of ${REQUIREMENT_KINDS.join(', ')}`)
     string(item, 'text', `${path}.text`, false, LIMITS.requirementText)

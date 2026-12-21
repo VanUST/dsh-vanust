@@ -7,7 +7,7 @@ import { canonicalSurfaces } from './surface.mjs'
 import { normalizeChecks } from './checks.mjs'
 import { purposeOf } from './acceptance.mjs'
 import { validWaiver } from './test-cases-gate.mjs'
-import { testHashOf } from './schema.mjs'
+import { caseVersionOf, testHashOf } from './schema.mjs'
 
 export function createToolsUpdate(fields) {
   const { dirFor, env, mirror, record } = fields
@@ -23,7 +23,7 @@ export function createToolsUpdate(fields) {
       authorPreset: { type: 'string', description: 'Humans only: name the author. An agent cannot change it (AUTHOR_IMMUTABLE).' },
       purpose: { type: 'string', enum: ['acceptance', 'implementation'], description: 'acceptance | implementation. An agent cannot turn an automated acceptance case into an implementation case (PURPOSE_IMMUTABLE).' },
       waiver: { type: 'object', additionalProperties: false, description: 'Human only, for switching automation off or downgrading an automated acceptance case: {reason, by: "human"}.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
-      fixture: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } },
+      fixture: { type: 'string' }, preparation: { type: 'object', additionalProperties: true, description: 'Shared preparation conditions (replace the stored object; an empty object clears it).' }, tags: { type: 'array', items: { type: 'string' } },
       surfaceFiles: { type: 'array', items: { type: 'string' } },
       negativeControl: { type: 'string', description: 'Driver control name for a measured red (pass an empty string to clear it).' },
       criterionId: { type: 'string', description: 'The primary acceptance criterion id the case covers (AC-1), from the requirement acceptance. An id the requirement does not declare is refused (CRITERION_UNKNOWN).' },
@@ -270,6 +270,11 @@ export function createToolsUpdate(fields) {
         // driver; only the green must be measured again, because the close asks the green artifact
         // about the task being closed (RUN_MISMATCH).
       }
+      if (args.preparation !== undefined) {
+        if (args.preparation === null || (typeof args.preparation === 'object' && !Array.isArray(args.preparation) && Object.keys(args.preparation).length === 0)) delete next.preparation
+        else if (typeof args.preparation === 'object' && !Array.isArray(args.preparation)) next.preparation = args.preparation
+      }
+      next.caseVersion = caseVersionOf(next, workspace)
       const path = writeCase(dir, next)
       const testMirror = await mirror(exec.agent, next)
       return { ok: true, case: summary(next), path: relative(workspace, path), ...(testMirror === null ? {} : { testMirror }) }

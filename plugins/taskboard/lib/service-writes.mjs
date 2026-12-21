@@ -12,6 +12,14 @@ export function createWrites(fields) {
     create(cwd, input, actor = 'orchestrator') {
       const title = typeof input?.title === 'string' ? input.title.trim() : ''
       if (title === '') throw new Error('taskboard: a task needs a non-empty title')
+      // ONE INVESTIGATION PER CONFIRMED CAUSE. The causeId is the only link to the case
+      // library's affected measurements; a second task with the same cause returns the first,
+      // including a closed one, so recovery does not erase the investigation or start a twin.
+      const causeId = typeof input?.causeId === 'string' ? input.causeId.trim().slice(0, 200) : ''
+      if (causeId !== '') {
+        const existing = (readBoard(pathFor(cwd)).tasks ?? []).find((task) => task?.causeId === causeId)
+        if (existing !== undefined) return existing
+      }
       const itemsRefusal = itemLimitRefusal(input)
       if (itemsRefusal !== null) return itemsRefusal
       // P2.1: a review batch names 2-8 tasks that must exist on this board.
@@ -114,6 +122,7 @@ export function createWrites(fields) {
           ...(batch !== null && batch.length > 0 ? { reviewedTaskIds: batch } : {}),
           ...(strings(input?.constraints).length === 0 ? {} : { constraints: strings(input?.constraints) }),
           ...(typeof input?.reason === 'string' && input.reason.trim() !== '' ? { reason: input.reason.trim() } : {}),
+          ...(causeId === '' ? {} : { causeId }),
           ...(reqId === '' ? {} : { reqId: reqId.slice(0, 80) }),
           ...(reqIds.length === 0 ? {} : { reqIds: reqIds.map((id) => id.slice(0, 80)) }),
           ...(steps.length === 0 ? {} : { steps }),
@@ -331,6 +340,31 @@ export function createWrites(fields) {
         hooks.mirror?.(cwd, updated.task)
       }
       return updated
+    },
+    /** Save a child's result or last observed state without changing the task status. */
+    saveOutcome(cwd, input = {}) {
+      const id = typeof input?.id === 'string' ? input.id : ''
+      if (id === '') return { ok: false, code: 'task_required' }
+      const saved = mutate(cwd, (board) => {
+        const task = board.tasks.find((entry) => entry.id === id)
+        if (task === undefined) return { value: { ok: false, code: 'not_found' } }
+        if (input.result !== undefined) {
+          const result = resultOf(input.result, task.result)
+          if (result === undefined) delete task.result
+          else task.result = result
+        } else if (typeof input.resultSummary === 'string' && input.resultSummary !== '') {
+          task.result = { ...(task.result?.summary === undefined ? {} : { summary: task.result.summary }), ...task.result, summary: input.resultSummary }
+        }
+        if (typeof input.status === 'string' && input.status !== '') {
+          task.lastState = { status: input.status, at: now(), ...(Array.isArray(input.children) ? { children: input.children } : {}) }
+        }
+        task.revision = (Number.isSafeInteger(task.revision) ? task.revision : 1) + 1
+        task.updatedAt = now()
+        timeline(task, 'outcome_saved', 'child', 'Intermediate outcome saved', {}, timelineLimit)
+        return { changed: true, value: { ok: true, task } }
+      })
+      if (saved?.ok === true && saved.task !== undefined) hooks.mirror?.(cwd, saved.task)
+      return saved
     },
   }
 }

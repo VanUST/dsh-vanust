@@ -330,17 +330,8 @@ test('the real analysis records build a plan with every requirement listed once'
     .map((requirement) => String(record.id) + '#' + String(requirement.id)))
   assert.equal(plan.counts.requirements, live.length)
   assert.equal(plan.counts.drafts, live.filter((key) => !expected.includes(key)).length)
-  // THE ITEM JOIN carries every live requirement with its criteria and tasks; with no plan-item
-  // entity in the ledger an initiative stands in for one and says so.
-  assert.equal(plan.items.length, plan.initiatives.length)
-  for (const item of plan.items) {
-    assert.equal(item.source, 'initiative')
-    assert.equal(item.requirements.length, item.counts.requirements)
-    for (const requirement of item.requirements) {
-      assert.equal(requirement.criteria, requirement.evidence.criteria.length)
-      assert.equal(requirement.evidence.criteria.filter((criterion) => criterion.covered).length, requirement.covered)
-    }
-  }
+  // THE ITEM JOIN is the ledger's plan items only; with none the plan is empty, never the initiative rows.
+  assert.equal(plan.items.length, 0)
   assert.equal(plan.initiatives.length, records.length)
   // Every initiative is drawable from this file alone: an id, a title and at least the six groups.
   for (const entry of plan.initiatives) {

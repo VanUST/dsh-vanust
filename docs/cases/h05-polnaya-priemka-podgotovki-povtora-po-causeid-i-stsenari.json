@@ -1,0 +1,669 @@
+{
+  "schemaVersion": 1,
+  "id": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+  "title": "H05: полная приёмка подготовки, повтора по causeId и сценария с проверками",
+  "requirement": "H05 целиком: подготовка по preparationId и causeId с affected[] runId:null, одно расследование на доске включая закрытую задачу, повтор по causeId только открытых версий с новым полным набором для изменённой версии и точечным снятием checkId, сценарный кейс с промежуточными шагами и checks, разный класс проверки по риску и независимость исполнителя (R-H12, R-H13, R-H14, R-H27).",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h05-verification/acceptance.mjs",
+  "runCommand": "node docs/cases/h05-verification/acceptance.mjs",
+  "human": {
+    "what": "Полная приёмка H05 одним прогоном",
+    "why": "Для закрытия задачи нужен один успешный прогон с вердиктами по всем требованиям",
+    "status": "кейс измеряется на текущем дереве и копии без H05",
+    "fromYou": "Закрой H05, когда все требования подтверждены одним прогоном."
+  },
+  "steps": [
+    "Запустить агрегирующий драйвер docs/cases/h05-verification/acceptance.mjs.",
+    "Он последовательно запускает preparation.mjs (группы подготовки, causeId только по probe, affected[] runId:null, одно расследование), retry.mjs (повтор по causeId, новая версия полным набором, старые строки runId:null, точечное снятие checkId) и scenario.mjs (промежуточные шаги и checks, ловля неверного промежуточного состояния, отказ без checks, риск и независимость).",
+    "Каждый дочерний драйвер должен выйти с кодом 0 и числом ok true; иначе агрегат падает exit 1.",
+    "Драйвер пишет CASE_SUMMARY с ok 1 и coveredCriterionIds AC-1, AC-2."
+  ],
+  "expected": "exit 0, строка ok true, check h05-acceptance, results preparation/retry/scenario; все три дочерних драйвера exit 0 с ok true.",
+  "tags": [
+    "H05",
+    "R-H12",
+    "R-H13",
+    "R-H14",
+    "R-H27",
+    "acceptance",
+    "AC-1",
+    "AC-2"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+    }
+  ],
+  "linkedTaskId": "task-mxt5k62c-di7hbl",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H27",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+  "failsWhen": "Хотя бы один из трёх сценариев H05 падает или не подтверждает требование: общий успех при сбое подготовки, causeId без probe, второе расследование, повтор не той версии, снятие чужого checkId, сценарий без шагов/checks или пропуск неверного промежуточного состояния.",
+  "trigger": "node docs/cases/h05-verification/acceptance.mjs: запуск preparation.mjs, retry.mjs, scenario.mjs.",
+  "oracle": "R-H12, R-H13, R-H14, R-H27; критерии H05 AC-1/AC-2; контракт preparationGroups/runPreparations/retryAffected, create(causeId), case_record scenario и evaluateChecks.",
+  "realism": "Задача H05 (task-mxt5k62c-di7hbl) и четыре её требования; одноразовые библиотеки кейсов, доски taskboard, штатные preparation/retry API, case_record/case_run и computeChangeClass; агрегат собирает три уже измеренных сценария в один прогон.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T08:45:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 9,
+  "createdAt": "2026-12-19T08:36:13.690Z",
+  "updatedAt": "2026-12-19T08:46:04.613Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T08:36:27.212Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T08:36:34.031Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T08:36:41.820Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H05 полная приёмка одним прогоном: green case_run mxu5xx26-dyu0o-1; red mxu5xsad-0cbby-1 на /tmp/h05-red-verification (коммит 6060070). Все три сценария exit 0 с ok true."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T08:42:36.959Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:42:46.657Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:44:56.514Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-19T08:45:14.002Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-19T08:46:04.613Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H05 после исправления повтора: green case_run mxu6926y-033dh-1; red mxu68nfy-gbiey-1 на /tmp/h05-red-verification (коммит 13afd2a). Все три сценария exit 0 с ok true."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h05-verification/acceptance.mjs",
+      "output": "{\"ok\":true,\"check\":\"h05-acceptance\",\"results\":[{\"driver\":\"preparation.mjs\",\"check\":\"h05-preparation\"},{\"driver\":\"retry.mjs\",\"check\":\"h05-retry\"},{\"driver\":\"scenario.mjs\",\"check\":\"h05-scenario\"}]}",
+      "exitCode": 0,
+      "at": "2026-12-19T08:46:04.590Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxu5xsad-0cbby-1",
+      "at": "2026-12-19T08:36:27.181Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 255,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "fa179f02c2f32028fa418bfe2f77dec9e8051f6ba9608d0219ce891a6b13f93d"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "673bb5a794ce2ca8975bdb975af45a4cd356d3d0d0660b63a17712ad3a8d8d07"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        }
+      ],
+      "cwd": "/tmp/h05-red-verification",
+      "cwdRelative": "../../../tmp/h05-red-verification",
+      "head": "6060070ad016b7855c9c00b3221f493524dd5020",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu5xsad-0cbby-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu5xsad-0cbby-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu5xsad-0cbby-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu5xx26-dyu0o-1",
+      "at": "2026-12-19T08:36:34.013Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 885,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c3822fd69654df04e1264bc8636d70f2ad33e79ce1582539f232d47d0824c398"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu5xx26-dyu0o-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu5xx26-dyu0o-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu5xx26-dyu0o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu65p1y-o45ly-1",
+      "at": "2026-12-19T08:42:36.925Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "79af4210-2fe3-4f48-b1e0-dcfd47e76aa4",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 932,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu65p1y-o45ly-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu65p1y-o45ly-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu65p1y-o45ly-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu68nfy-gbiey-1",
+      "at": "2026-12-19T08:44:56.499Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2623,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "fa179f02c2f32028fa418bfe2f77dec9e8051f6ba9608d0219ce891a6b13f93d"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "673bb5a794ce2ca8975bdb975af45a4cd356d3d0d0660b63a17712ad3a8d8d07"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        }
+      ],
+      "cwd": "/tmp/h05-red-verification",
+      "cwdRelative": "../../../tmp/h05-red-verification",
+      "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu68nfy-gbiey-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu68nfy-gbiey-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu68nfy-gbiey-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6926y-033dh-1",
+      "at": "2026-12-19T08:45:13.952Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 901,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu6926y-033dh-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu6926y-033dh-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxu6926y-033dh-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-19T08:44:56.514Z",
+    "runId": "mxu68nfy-gbiey-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h05-verification/acceptance.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h05-red-verification",
+    "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
+    "dirty": true,
+    "fingerprint": "cea061fe2add3a9c899e93d1a87cd6c75cba2318fa90d415e1a01f557717b99b",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt5k62c-di7hbl"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-19T08:45:14.002Z",
+    "command": "node docs/cases/h05-verification/acceptance.mjs",
+    "exitCode": 0,
+    "runId": "mxu6926y-033dh-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt5k62c-di7hbl"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu5xx26-dyu0o-1",
+      "passed": true,
+      "checked": "Объём проверки по риску: локальная правка одного файла — L0, изменение контракта по architectureImpact и по пути docs/ARCHITECTURE.md — L2; совместимые кейсы с измеренной подготовкой объединены в одну группу, кейс без измерения изолирован; изменение файла теста меняет caseVersion и требует нового полного измерения.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.800Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H13",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu5xx26-dyu0o-1",
+      "passed": true,
+      "checked": "Независимый результат: кейс записан и измерен сессией tester, не исполнителем; неверное промежуточное состояние обнаруживается при верном конечном результате; старые приёмки не пересверяются при росте версии (R-H05-часть истории) и проверки содержат pass и passed.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.800Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu5xx26-dyu0o-1",
+      "passed": true,
+      "checked": "Сбой общей подготовки даёт causeId только при падении и подготовки, и probe; affected[] с runId:null на каждый checkId; одно расследование на causeId на доске включая закрытую задачу; повтор по causeId запускает открытые версии, новая версия — полным набором, старые строки остаются runId:null, успешный повтор снимает только измеренные checkId.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.800Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H27",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu5xx26-dyu0o-1",
+      "passed": true,
+      "checked": "Автоматизированный сценарный кейс приёмки без промежуточных шагов отклонён SCENARIO_INTERMEDIATE_REQUIRED, без checks — SCENARIO_CHECKS_REQUIRED; кейс с шагами и checks intermediate/final ловит неверное промежуточное состояние при верном финале и проходит при обоих верных; снимки без checks недостаточны.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:36:41.800Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu65p1y-o45ly-1",
+      "passed": true,
+      "checked": "Повтор по causeId идемпотентен, подготовка выполняется перед кейсами, R-H27 сценарий с промежуточными состояниями и проверками.",
+      "role": "backend",
+      "sessionId": "79af4210-2fe3-4f48-b1e0-dcfd47e76aa4",
+      "at": "2026-12-19T08:42:46.640Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H13",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu65p1y-o45ly-1",
+      "passed": true,
+      "checked": "Повтор по causeId идемпотентен, подготовка выполняется перед кейсами, R-H27 сценарий с промежуточными состояниями и проверками.",
+      "role": "backend",
+      "sessionId": "79af4210-2fe3-4f48-b1e0-dcfd47e76aa4",
+      "at": "2026-12-19T08:42:46.640Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu65p1y-o45ly-1",
+      "passed": true,
+      "checked": "Повтор по causeId идемпотентен, подготовка выполняется перед кейсами, R-H27 сценарий с промежуточными состояниями и проверками.",
+      "role": "backend",
+      "sessionId": "79af4210-2fe3-4f48-b1e0-dcfd47e76aa4",
+      "at": "2026-12-19T08:42:46.640Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H27",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu65p1y-o45ly-1",
+      "passed": true,
+      "checked": "Повтор по causeId идемпотентен, подготовка выполняется перед кейсами, R-H27 сценарий с промежуточными состояниями и проверками.",
+      "role": "backend",
+      "sessionId": "79af4210-2fe3-4f48-b1e0-dcfd47e76aa4",
+      "at": "2026-12-19T08:42:46.640Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu6926y-033dh-1",
+      "passed": true,
+      "checked": "Объём проверки по риску: локальная правка — L0, изменение контракта — L2; совместимые кейсы с измеренной подготовкой в одной группе, кейс без измерения изолирован; изменение файла теста меняет caseVersion и требует нового полного измерения.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.591Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H13",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu6926y-033dh-1",
+      "passed": true,
+      "checked": "Независимый результат: кейс записан и измерен сессией tester; неверное промежуточное состояние обнаруживается при верном конечном результате; проверки содержат pass и passed.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.591Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu6926y-033dh-1",
+      "passed": true,
+      "checked": "Сбой общей подготовки даёт causeId только при падении подготовки и probe; affected[] с runId:null; одно расследование на causeId включая закрытую задачу; повтор по causeId запускает открытые версии, выполняет prepareCommand и пишет фактический результат подготовки, изменённая версия — полным набором, старые строки runId:null, повтор снимает только измеренные checkId; второй повтор — RETRY_NOTHING.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.591Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H27",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari",
+      "runId": "mxu6926y-033dh-1",
+      "passed": true,
+      "checked": "Сценарный кейс без промежуточных шагов отклонён SCENARIO_INTERMEDIATE_REQUIRED, без checks — SCENARIO_CHECKS_REQUIRED; кейс с шагами и checks ловит неверное промежуточное состояние при верном финале; снимки без checks недостаточны.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.591Z",
+      "source": "case_verify"
+    }
+  ]
+}

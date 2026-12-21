@@ -1,4 +1,5 @@
-import { appendFileSync, readdirSync, unlinkSync } from 'node:fs'
+import { appendFileSync, readFileSync, readdirSync, unlinkSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { REQUIREMENT_ARCHIVE_DAYS, asString, authorityOf, capabilityActionOf, fingerprintOf, mintOwnerBasis, normalizedInitiative, plainObject, requirementBasisHash, validateStrict } from '../store.mjs'
@@ -69,6 +70,11 @@ export function createServiceActions(fields, scope) {
     const loaded = load(cwd, initiative)
     if (!loaded.exists || !loaded.ok) return { ok: false, code: 'analysis_required', message: 'the Analysis Record does not exist' }
     const current = loaded.record
+    if (input.by === 'human' && !Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: current.rev, message: 'confirm needs the revision the owner reviewed' }
+    if (input.expectedRev !== undefined) {
+      if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: current.rev, message: 'confirm needs the revision the owner reviewed' }
+      if (input.expectedRev !== current.rev) return { ok: false, code: 'stale', currentRev: current.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + current.rev + '; the confirmation was read from an old view and was not written' }
+    }
     const draft = current.requirements.find((requirement) => requirement.id === id)
     if (draft === undefined) return { ok: false, code: 'intake_requirement_missing', message: 'requirement ' + id + ' does not exist' }
     if (draft.draft !== true) return { ok: false, code: 'intake_not_draft', message: 'requirement ' + id + ' is not a draft' }
@@ -106,7 +112,7 @@ export function createServiceActions(fields, scope) {
     }
     // THE ORIGIN TRAVELS WITH THE WRITE. Without it the minted owner basis reached upsert as an
     // agent submission and was demoted back to a proposal plus a draft in the same call.
-    return upsert(cwd, { initiative, expectedRev: current.rev, patch: { requirements }, human: input.human, by: input.by })
+    return upsert(cwd, { initiative, expectedRev: input.expectedRev ?? current.rev, patch: { requirements }, human: input.human, by: input.by })
   }
 
 
@@ -293,6 +299,28 @@ export function createServiceActions(fields, scope) {
     if (loaded.ok !== true) return { ok: false, code: loaded.code, message: loaded.message }
     if (loaded.exists !== true) return { ok: false, code: 'analysis_required', message: 'no Analysis Record "' + initiative + '" in ' + storeDir(cwd) }
     const record = loaded.record
+    const operationId = asString(input.operationId) || randomUUID()
+    const journal = typeof input.journal === 'function' ? input.journal : null
+    // A partial failure leaves the tombstone but no journal event. The same operationId resumes
+    // the link without deleting the requirement a second time.
+    if (!record.requirements.some((row) => row.id === id)) {
+      let recovered = null
+      try {
+        const text = readFileSync(join(storeDir(cwd), '.removed.jsonl'), 'utf8')
+        for (const line of text.split('\n')) {
+          if (line.trim() === '') continue
+          const entry = JSON.parse(line)
+          if (asString(entry.operationId) === operationId && asString(entry.requirementId) === id && asString(entry.initiative) === initiative) { recovered = entry; break }
+        }
+      } catch { /* no tombstone */ }
+      if (recovered !== null) {
+        let journaled = false
+        if (journal !== null) {
+          try { journaled = journal({ kind: 'requirement-removed', operationId, initiative, requirementId: id, rev: record.rev, reason: recovered.reason, at: recovered.at, requirement: recovered.requirement, change: { reason: recovered.reason, origin: 'human', previousEid: null, initiative, requirementId: id, requirementVersion: recovered.requirement?.version, analysisRev: record.rev } }) === true } catch { journaled = false }
+        }
+        return { ok: true, recovered: true, initiative, rev: record.rev, requirementId: id, operationId, journaled, tombstone: '.removed.jsonl' }
+      }
+    }
     if (!Number.isSafeInteger(input.expectedRev)) return { ok: false, code: 'needs_revision', currentRev: record.rev, message: 'deleting a requirement needs the expectedRev it read (current rev ' + record.rev + ')' }
     if (input.expectedRev !== record.rev) return { ok: false, code: 'stale', currentRev: record.rev, message: 'expected rev ' + input.expectedRev + ', the record is at rev ' + record.rev }
     const requirement = record.requirements.find((row) => row.id === id)
@@ -406,18 +434,17 @@ export function createServiceActions(fields, scope) {
     let tombstoneWritten = true
     let tombstoneError
     try {
-      appendFileSync(join(storeDir(cwd), '.removed.jsonl'), JSON.stringify({ at: now, by: 'human', reason, initiative, rev: next.rev, requirementId: id, requirement, tasks: taskIds, cases: caseIds }) + '\n')
+      appendFileSync(join(storeDir(cwd), '.removed.jsonl'), JSON.stringify({ at: now, by: 'human', operationId, reason, initiative, rev: next.rev, requirementId: id, requirement, requirementVersion: requirement.version, tasks: taskIds, cases: caseIds }) + '\n')
     } catch (error) {
       tombstoneWritten = false
       tombstoneError = error.message
     }
     // THE PLAN TOMBSTONE IS THE STATE CORE'S, through its own door: this store writes no state file.
-    const journal = typeof input.journal === 'function' ? input.journal : null
     let journaled = false
     let journalError
     if (journal !== null) {
       try {
-        journaled = journal({ kind: 'requirement-removed', initiative, requirementId: id, rev: next.rev, reason, at: now }) === true
+        journaled = journal({ kind: 'requirement-removed', operationId, initiative, requirementId: id, rev: next.rev, reason, at: now, requirement, change: { reason, origin: 'human', previousEid: null, initiative, requirementId: id, requirementVersion: requirement.version, analysisRev: next.rev } }) === true
       } catch (error) {
         journalError = error.message
       }
@@ -427,6 +454,7 @@ export function createServiceActions(fields, scope) {
       initiative,
       rev: next.rev,
       requirementId: id,
+      operationId,
       tombstone: '.removed.jsonl',
       tombstoneWritten,
       ...(tombstoneError === undefined ? {} : { tombstoneError }),

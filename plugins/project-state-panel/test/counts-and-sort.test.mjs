@@ -109,7 +109,9 @@ async function violations() {
   ]
   check('Relevance tie-break: steps done, then updatedAt desc, then id', titles(api.sortTasks(ties, 'relevance')), ['T-01', 'T-02', 'T-04', 'T-03'])
   check('Updated sort is newest first', titles(api.sortTasks(ties, 'updated')), ['T-02', 'T-04', 'T-03', 'T-01'])
-  check('Status sort is alphabetical', titles(api.sortTasks(rows, 'status')), ['T-01', 'T-02', 'T-30', 'T-21', 'T-11', 'T-05'])
+  const aged = [task('T-02', 'open', { createdAt: '2026-11-18T11:00:00Z' }), task('T-01', 'open', { createdAt: '2026-11-18T06:00:00Z' }), task('T-03', 'open', { createdAt: '2026-11-18T09:00:00Z' })]
+  check('Oldest sort follows createdAt', titles(api.sortTasks(aged, 'oldest')), ['T-01', 'T-03', 'T-02'])
+  check('Newest sort follows createdAt', titles(api.sortTasks(aged, 'newest')), ['T-02', 'T-03', 'T-01'])
   const named = [task('T-02', 'open', { title: 'beta' }), task('T-01', 'open', { title: 'Alpha' }), task('T-03', 'open', { title: 'alpha' })]
   check('Title sort is case-insensitive with id tie-break', titles(api.sortTasks(named, 'title')), ['T-01', 'T-03', 'T-02'])
 
@@ -174,7 +176,7 @@ async function violations() {
   if (!/'aria-label': 'Task view'/.test(source)) found.push('the Board/List toggle has no named group')
   if (!/'aria-label': 'Sort tasks'/.test(source)) found.push('the sort tags have no named group')
   if (!/'aria-pressed':\s*sort === tag\.id/.test(source)) found.push('the sort tags do not reflect the chosen sort through aria-pressed')
-  for (const label of ['Priority', 'Updated', 'Status', 'Title']) {
+  for (const label of ['Priority', 'Updated', 'Title', 'Oldest first', 'Newest first']) {
     if (!source.includes(`label: '${label}'`)) found.push(`the ${label} sort tag is missing`)
   }
   if (!/className: 'ps-table ps-tasklist'/.test(source)) found.push('the list table (ps-table ps-tasklist) is missing')
@@ -316,6 +318,17 @@ async function violations() {
   if (!/const reqIds = requirementIdsOf\(/.test(source)) found.push('the board card does not read reqId and reqIds through requirementIdsOf')
   return found
 }
+
+test('architect switch is one keyboard button resolved from both feeds', () => {
+  const source = readFileSync(join(ROOT, 'plugins/project-state-panel/src/page.mjs'), 'utf8')
+  assert.match(source, /export function architectSwitchPair\(sessionId, agents\)/)
+  assert.match(source, /agent\.sessionId === sessionId/, 'architect feed resolves the pair through its own sessionId')
+  assert.match(source, /agent\.chatSessionId === sessionId/, 'orchestrator feed resolves the pair through the chat sessionId')
+  assert.match(source, /return h\('button', \{/, 'the switch renders one button')
+  assert.match(source, /'aria-label': pair\.label/)
+  assert.match(source, /title: pair\.title/)
+  assert.match(source, /onClick: \(\) => \{ uiWorkspace\.openSession\(pair\.target\) \}/)
+})
 
 test('state counters and task list sort invariants', async () => {
   const found = await violations()

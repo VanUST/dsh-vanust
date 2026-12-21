@@ -40,7 +40,7 @@
 
 import { Refusal } from '../lib/store.mjs'
 import { options, fail, usage } from './cli-context.mjs'
-import { commandList, commandAudit, commandDeprecate, commandRun, commandSuite, commandGate } from './commands.mjs'
+import { commandList, commandAudit, commandDeprecate, commandRun, commandRetry, commandSuite, commandGate } from './commands.mjs'
 
 const command = options._[0]
 try {
@@ -49,6 +49,7 @@ try {
   else if (command === 'deprecate') await commandDeprecate()
   else if (command === 'run') await commandRun()
   else if (command === 'suite') await commandSuite()
+  else if (command === 'case-retry') await commandRetry()
   else if (command === 'gate') commandGate()
   else { process.stderr.write(`${usage()}\n`); process.exit(2) }
 } catch (error) {

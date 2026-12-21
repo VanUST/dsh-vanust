@@ -1,16 +1,22 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 1
-initiativesListed: 1
+initiativesWithOpenWork: 2
+initiativesListed: 2
 provenWithoutCapability: 1
 provenWithoutCapabilityListed: 1
-planItems: 0
-planItemsListed: 0
-planApproved: 0
-planProposed: 0
+planItems: 13
+planItemsListed: 6
+planApproved: 11
+planProposed: 2
 planRejected: 0
 work:
+  - id: "harness-evolution"
+    title: "Разработка и приёмка продукта в dsh-kit"
+    stage: "ready"
+    confirmed: 6
+    requirements: 53
+    openTasks: ["TASK-447", "TASK-459", "TASK-506", "TASK-515", "TASK-522", "TASK-532", "TASK-545", "TASK-546", "TASK-548", "TASK-549", "TASK-551", "TASK-552", "TASK-553", "TASK-554", "TASK-561", "TASK-563", "TASK-568", "TASK-569", "TASK-571", "TASK-573", "TASK-579", "TASK-580", "TASK-581", "TASK-582", "TASK-583", "TASK-584"]
   - id: "harness-workflow"
     title: "Harness refactor, dedupe, cleanup and workflow change"
     stage: "ready"
@@ -19,3 +25,19 @@ work:
     openTasks: []
 provenWithoutCapabilityItems:
   - id: "harness-workflow/R-WAIT"
+items:
+  - { id: "PLAN-001", title: "Исходные замеры до оптимизации", status: "approved", order: 10, batchId: "", planned: false, requirements: 2, cases: 0, tasks: 0 }
+  - { id: "PLAN-002", title: "Модель проекта и переход", status: "approved", order: 20, batchId: "", planned: false, requirements: 3, cases: 0, tasks: 0 }
+  - { id: "PLAN-003", title: "Права, версии и согласие владельца", status: "approved", order: 30, batchId: "", planned: false, requirements: 4, cases: 0, tasks: 0 }
+  - { id: "PLAN-004", title: "Постоянный архитектор и возврат по существу", status: "approved", order: 40, batchId: "", planned: false, requirements: 10, cases: 0, tasks: 0 }
+  - { id: "PLAN-005", title: "Риск, независимость и каскад отказов", status: "approved", order: 50, batchId: "", planned: false, requirements: 6, cases: 0, tasks: 0 }
+  - { id: "PLAN-013", title: "Надёжность исполнения и честные отказы", status: "proposed", order: 55, batchId: "", planned: true, requirements: 5, cases: 0, tasks: 0 }
+  # +7 more plan items: state/views/plan.md
+groups:
+  - { batchId: "", order: 10, items: ["PLAN-001"] }
+  - { batchId: "", order: 20, items: ["PLAN-002"] }
+  - { batchId: "", order: 30, items: ["PLAN-003"] }
+  - { batchId: "", order: 40, items: ["PLAN-004"] }
+  - { batchId: "", order: 50, items: ["PLAN-005"] }
+  - { batchId: "", order: 55, items: ["PLAN-013"] }
+  # +7 more plan groups: state/views/plan.md

@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "id": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+  "title": "H08: статический Overview и слепая передача документов через copy-docs",
+  "requirement": "H08 AC-1: designmap overview строит четыре документа проекта в изолированный статический HTML (CSP default-src 'none', без script/network/storage, экранирование) и читаемую текстовую замену; copy-docs копирует разрешённые документы в designmap/out/handoff с объёмом, списком скопированных и пропущенных с причинами, маскирует секретные строки, исключает секретные пути, docs/analysis, docs/cases и выход за workspace, уважает явный selected/allowed; старые designmap/pages/*.excalidraw остаются нетронутыми; скопированный набор сам называет владельца правила, связи и способ проверки (R-H17, R-H18, R-H20).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h08-docs/overview-copy.mjs",
+  "runCommand": "node docs/cases/h08-docs/overview-copy.mjs",
+  "human": {
+    "what": "Статический Overview и передача документов без утечки секретов",
+    "why": "Документы должны читаться без второго источника и без секретов и старых страниц",
+    "status": "кейс H08 измеряется на текущем дереве и копии до H08",
+    "fromYou": "Хочу передавать документы безопасно и видеть Overview."
+  },
+  "steps": [
+    "Создать одноразовый workspace с docs/{GUIDE,ARCHITECTURE,TERMINOLOGY,INDEX}.md, docs/plan.md, docs/notes.md с секретами, docs/secret.env, docs/analysis, docs/cases, README.md, .env и designmap/pages/old.excalidraw.",
+    "Выполнить команду designmap overview: проверить overview.html и overview.txt, CSP, отсутствие script/network/storage, экранирование < > & \" и читаемый текст.",
+    "Выполнить copy-docs с явным selected, включая разрешённые, секретные, analysis, cases, отсутствующий и внешний пути: проверить copied, skipped с причинами, totalBytes, маскировку секретных строк и отсутствие секретных файлов в handoff.",
+    "Проверить, что скопированный docs/plan.md называет владельца правила, связи и способ проверки; что старый excalidraw не изменён и не скопирован.",
+    "Проверить явный allowed ['docs','README.md'], отказ по умолчанию для README.md и отказ destination вне workspace."
+  ],
+  "expected": "exit 0 и строка ok true, check h08-docs: sources 4, copied [docs/notes.md, docs/plan.md], skipped 6, redacted true, oldPageUnchanged true, explicit [README.md, docs/plan.md].",
+  "tags": [
+    "H08",
+    "R-H17",
+    "R-H18",
+    "R-H20",
+    "overview",
+    "copy-docs",
+    "redaction",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/designmap",
+      "sha256": "edf3931047547b6c9c743ecd55c9f0f4b6c01f5fec7a013fb5eaf6473d7ee42b"
+    }
+  ],
+  "linkedTaskId": "task-mxuamsln-nkowqq",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-H17",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "706247444c7f82d5a04abe35cbd581b9f2bb41b2f505f13aaa3aa16471a6a6be",
+  "failsWhen": "Overview включает скрипт или сеть/хранилище, не экранирует текст, не имеет текстовой замены; copy-docs копирует секретные пути, docs/analysis, docs/cases или внешний путь, не маскирует секреты, не называет причины пропуска, меняет или копирует старые excalidraw, либо скопированный набор не называет владельца/связи/проверку.",
+  "trigger": "node docs/cases/h08-docs/overview-copy.mjs: createCommandHandler designmap с операциями overview и copy-docs на одноразовом workspace.",
+  "oracle": "R-H17, R-H18, R-H20, критерий H08 AC-1; контракт overview/copy-docs в plugins/designmap/src/command.mjs и pages.mjs, HTML должен быть изолирован и экранирован, handoff — с причинами пропуска и маскировкой.",
+  "realism": "Задача H08 (task-mxuamsln-nkowqq) и R-H17/R-H18/R-H20: реальная команда designmap overview и copy-docs на одноразовом рабочем каталоге с четырьмя документами, секретными строками, анализационной записью, кейсами и старым excalidraw; скопированный набор читается без истории чата.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T11:15:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-19T10:58:27.406Z",
+  "updatedAt": "2026-12-19T10:58:58.629Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T10:58:48.790Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T10:58:52.817Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T10:58:58.629Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H08 green case_run mxub0xvv-t91a3-1; red mxub0uum-lx3h7-1 на /tmp/h08-red-docs (plugins/designmap/src/{pages,command}.mjs возвращены к HEAD, коммит b7ac6a8)."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h08-docs/overview-copy.mjs",
+      "output": "{\"ok\":true,\"check\":\"h08-docs\",\"workspace\":\"/tmp/h08-docs-cJj303\",\"sources\":4,\"copied\":[\"docs/notes.md\",\"docs/plan.md\"],\"skipped\":6,\"redacted\":true,\"oldPageUnchanged\":true,\"explicit\":[\"README.md\",\"docs/plan.md\"]}",
+      "exitCode": 0,
+      "at": "2026-12-19T10:58:58.219Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxub0uum-lx3h7-1",
+      "at": "2026-12-19T10:58:48.425Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 135,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "706247444c7f82d5a04abe35cbd581b9f2bb41b2f505f13aaa3aa16471a6a6be",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "0fe8e71d650d39558c36947a8061d164978fefae96e126f3b05acd99c604c2e8"
+        }
+      ],
+      "cwd": "/tmp/h08-red-docs",
+      "cwdRelative": "../../../tmp/h08-red-docs",
+      "head": "b7ac6a800fbfae0c4e091fa3c218155db596d605",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0uum-lx3h7-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0uum-lx3h7-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0uum-lx3h7-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxub0xvv-t91a3-1",
+      "at": "2026-12-19T10:58:52.396Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxuamsln-nkowqq"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 149,
+      "commandSha256": "83f3c6e6ae9489b3df8d02638f95c4c292ca35f063b25b52ac6e471575909dd6",
+      "testHash": "706247444c7f82d5a04abe35cbd581b9f2bb41b2f505f13aaa3aa16471a6a6be",
+      "surfaceFiles": [
+        {
+          "path": "plugins/designmap",
+          "sha256": "edf3931047547b6c9c743ecd55c9f0f4b6c01f5fec7a013fb5eaf6473d7ee42b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0xvv-t91a3-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0xvv-t91a3-1/stderr.log",
+      "summary": "docs/cases/runs/h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che/mxub0xvv-t91a3-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-19T10:58:48.790Z",
+    "runId": "mxub0uum-lx3h7-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h08-docs/overview-copy.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h08-red-docs",
+    "head": "b7ac6a800fbfae0c4e091fa3c218155db596d605",
+    "dirty": true,
+    "fingerprint": "29088d5ac6fb591c49d49ee9ec978de9cf2c0a65d00623a05ed6370d1728eb9c",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxuamsln-nkowqq"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-19T10:58:52.817Z",
+    "command": "node docs/cases/h08-docs/overview-copy.mjs",
+    "exitCode": 0,
+    "runId": "mxub0xvv-t91a3-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxuamsln-nkowqq"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H17",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxub0xvv-t91a3-1",
+      "passed": true,
+      "checked": "Overview строит docs/GUIDE.md, ARCHITECTURE.md, TERMINOLOGY.md, INDEX.md в designmap/out/overview.html и overview.txt; CSP default-src 'none', нет script/network/localStorage/sessionStorage, HTML экранирует < > & \" и не вставляет сырой HTML; текстовая замена читаемая и равна возвращённому тексту; Overview — производная страница, старые excalidraw не тронуты.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T10:58:58.220Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H18",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxub0xvv-t91a3-1",
+      "passed": true,
+      "checked": "copy-docs копирует только разрешённые документы в designmap/out/handoff, сообщает объём и хеш каждого файла, список скопированных и пропущенных с причинами (record_not_document для docs/analysis и docs/cases, secret_path, missing, outside_workspace, outside_allowed); маскирует api_key/password в notes.md; явный allowed ['docs','README.md'] копирует README.md, по умолчанию README.md отклонён outside_allowed; destination вне workspace — outside_workspace.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T10:58:58.220Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H20",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-staticheskiy-overview-i-slepaya-peredacha-dokumentov-che",
+      "runId": "mxub0xvv-t91a3-1",
+      "passed": true,
+      "checked": "Слепая передача: скопированный набор docs/plan.md и docs/notes.md фактически прочитан; plan.md называет владельца правила (Оркестратор), связи (R-H17, docs/ARCHITECTURE.md, кейс H08) и способ проверки (node docs/cases/h08-docs/overview-copy.mjs); старый designmap/pages/old.excalidraw не изменён и не скопирован в handoff.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T10:58:58.220Z",
+      "source": "case_verify"
+    }
+  ]
+}

@@ -37,6 +37,58 @@ function CaseLinks({ row, cases, requirements, remote, sessionId, onReload }) {
     caseId ? h(CaseLimit, { key: caseId, caseId, remote, sessionId, requirements, onReload, target: row.id }) : null)
 }
 
+/** Delete confirmation: an explicit reason and an explicit confirm; nothing is sent before the owner confirms. */
+export function RequirementDelete({ row, onRetire, onCancel }) {
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteReason, setDeleteReason] = useState('')
+  const [retireBusy, setRetireBusy] = useState(false)
+  const [notice, setNotice] = useState(null)
+  const inFlight = useRef(false)
+  const linked = (Array.isArray(row?.record?.trace) ? row.record.trace : [])
+    .filter((entry) => String(entry?.requirementId ?? '') === String(row?.id ?? ''))
+    .flatMap((entry) => (Array.isArray(entry?.tasks) ? entry.tasks : []).map((task) => String(task?.taskId ?? task?.id ?? '')))
+    .filter((id) => id !== '')
+  const close = () => {
+    if (retireBusy) return
+    setDeleteOpen(false)
+    setDeleteReason('')
+    setNotice(null)
+    if (typeof onCancel === 'function') onCancel()
+  }
+  const confirm = () => {
+    if (inFlight.current || retireBusy || deleteReason.trim() === '' || typeof onRetire !== 'function') return
+    inFlight.current = true
+    setRetireBusy(true)
+    setNotice(null)
+    Promise.resolve(onRetire(row, deleteReason, true)).then((result) => {
+      inFlight.current = false
+      setRetireBusy(false)
+      if (result?.ok === true) { setDeleteOpen(false); setDeleteReason(''); if (typeof onCancel === 'function') onCancel() }
+      else setNotice({ tone: 'bad', text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the requirement was not deleted') })
+    }, (error) => { inFlight.current = false; setRetireBusy(false); setNotice({ tone: 'bad', text: errorText(error) }) })
+  }
+  return h('section', { className: 'ps-sec ps-delete' },
+    h('h3', null, 'Delete'),
+    deleteOpen !== true
+      ? h('button', { type: 'button', className: 'ps-btn small', disabled: typeof onRetire !== 'function', onClick: () => setDeleteOpen(true) }, 'Delete requirement')
+      : h('div', { className: 'ps-confirm', role: 'group', 'aria-label': 'Confirm deletion' },
+          h('p', { className: 'ps-meta' }, 'The plan will no longer count this requirement. Its history stays available. Give a reason.'),
+          linked.length === 0
+            ? h('p', { className: 'ps-meta' }, 'No linked task is recorded in the record trace.')
+            : h('p', { className: 'ps-meta' }, 'Linked tasks: ' + linked.join(', ') + '. Their history stays; the plan stops counting this requirement.'),
+          h('input', { type: 'text', value: deleteReason, placeholder: 'reason', 'aria-label': 'Reason for deletion', onChange: (event) => setDeleteReason(event.target.value) }),
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            disabled: deleteReason.trim() === '' || retireBusy || typeof onRetire !== 'function',
+            onClick: confirm,
+          }, retireBusy ? 'Deleting…' : 'Delete'),
+          h('button', { type: 'button', className: 'ps-btn small', disabled: retireBusy, onClick: close }, 'Cancel'),
+          notice === null ? null : h('p', { className: 'ps-warnline', role: 'alert' }, notice.text),
+        ),
+  )
+}
+
 export function RequirementCard({ row, cases, requirements, coverage, busy, notice, remote, sessionId, onReload, onClose, onSave, onConfirmDraft, onStartWork, onOpenRequirement, onFilter, onOpenMode, onOpenDocument, onRetire, onAcceptRun, onCloseByDecision, initialSection }) {
   const [section, setSection] = useState(initialSection ?? 'Edit')
   useEffect(() => { if (typeof initialSection === 'string' && initialSection !== '') setSection(initialSection) }, [initialSection])
@@ -425,30 +477,7 @@ export function RequirementCard({ row, cases, requirements, coverage, busy, noti
       ),
     ),
   ),
-  h('section', { className: 'ps-sec ps-delete' },
-    h('h3', null, 'Delete'),
-    deleteOpen !== true
-      ? h('button', { type: 'button', className: 'ps-btn small', disabled: typeof onRetire !== 'function', onClick: () => setDeleteOpen(true) }, 'Delete requirement')
-      : h('div', { className: 'ps-confirm', role: 'group', 'aria-label': 'Confirm deletion' },
-          h('p', { className: 'ps-meta' }, 'The plan will no longer count this requirement. Its history stays available. Give a reason.'),
-          h('input', { type: 'text', value: deleteReason, placeholder: 'reason', 'aria-label': 'Reason for deletion', onChange: (event) => setDeleteReason(event.target.value) }),
-          h('button', {
-            type: 'button',
-            className: 'ps-btn small',
-            disabled: deleteReason.trim() === '' || retireBusy,
-            onClick: () => {
-              if (typeof onRetire !== 'function') return
-              setRetireBusy(true)
-              Promise.resolve(onRetire(row, deleteReason)).then((result) => {
-                setRetireBusy(false)
-                if (result?.ok === true) { setDeleteOpen(false); setDeleteReason('') }
-                else setAcceptNotice({ ok: false, text: (result?.code ?? 'refused') + ': ' + (result?.message ?? 'the requirement was not deleted') })
-              }, (error) => { setRetireBusy(false); setAcceptNotice({ ok: false, text: errorText(error) }) })
-            },
-          }, retireBusy ? 'Deleting…' : 'Delete'),
-          h('button', { type: 'button', className: 'ps-btn small', onClick: () => { setDeleteOpen(false); setDeleteReason('') } }, 'Cancel'),
-        ),
-  ),
+  h(RequirementDelete, { row, onRetire }),
   ),
   )
 }

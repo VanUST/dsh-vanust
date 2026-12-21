@@ -36,8 +36,11 @@ export function sortTasks(rows, sort) {
   if (sort === 'updated') {
     return list.sort((left, right) => String(right.updatedAt ?? '').localeCompare(String(left.updatedAt ?? '')) || byIdAsc(left, right))
   }
-  if (sort === 'status') {
-    return list.sort((left, right) => String(left.status ?? '').localeCompare(String(right.status ?? '')) || String(right.updatedAt ?? '').localeCompare(String(left.updatedAt ?? '')) || byIdAsc(left, right))
+  if (sort === 'oldest') {
+    return list.sort((left, right) => String(left.createdAt ?? left.updatedAt ?? '').localeCompare(String(right.createdAt ?? right.updatedAt ?? '')) || byIdAsc(left, right))
+  }
+  if (sort === 'newest') {
+    return list.sort((left, right) => String(right.createdAt ?? right.updatedAt ?? '').localeCompare(String(left.createdAt ?? left.updatedAt ?? '')) || byIdAsc(left, right))
   }
   if (sort === 'title') {
     return list.sort((left, right) => String(left.title ?? '').toLowerCase().localeCompare(String(right.title ?? '').toLowerCase()) || byIdAsc(left, right))

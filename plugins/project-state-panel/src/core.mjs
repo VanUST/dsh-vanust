@@ -3,7 +3,10 @@
 export const React = require('react')
 export const h = React.createElement
 export const { useCallback, useEffect, useMemo, useRef, useState } = React
-export const designmap = require('@cc/dsh-designmap')
+// THE MAP EDITOR IS OPTIONAL: Overview and the document registry work without it.
+let designmap = null
+try { designmap = require('@cc/dsh-designmap') } catch { designmap = null }
+export { designmap }
 // v2 P2: the design map mode hosts the PAGE EDITOR, not the v1 React Flow scene. The client
 // external stays in package.json; only the import target changes.
 export const PageEditor = designmap !== null && typeof designmap === 'object' ? designmap.PageEditor : undefined
@@ -30,13 +33,18 @@ export const PLAN_PATH = 'state/views/plan.json'
 export const PLAN_MD_PATH = 'state/views/plan.md'
 // THE DOCUMENT REGISTRY: one row per live document with its path, review date and size.
 export const DOCS_PATH = 'state/views/docs.json'
+// The state core's history and review projections: the panel draws them, never derives them.
+export const HISTORY_PATH = 'state/views/history.json'
+export const REVIEWS_PATH = 'state/views/reviews.json'
 export const ANALYSIS_DIR = 'docs/analysis'
 export const KIND_DIR = { req: 'req', task: 'task', test: 'test', decision: 'decision', plan: 'plan' }
 export const KIND_LABEL = { req: 'REQ', task: 'TASK', test: 'TEST', decision: 'DEC', evidence: 'EVIDENCE', node: 'NODE' }
 export const KIND_NAME = { req: 'Requirement', task: 'Task', test: 'Test', decision: 'Decision', evidence: 'Evidence', node: 'Map node' }
 // The prototype's entity grammar: one colour per type, used only as the chip marker and
 // as a tint; the text stays the theme's ink so contrast does not depend on the type.
-export const TYPE_COLOR = { req: '#FFB020', task: '#38BDF8', test: '#A3E635', decision: '#E879F9', evidence: '#22D3EE', node: '#94A3B8' }
+export const TYPE_COLOR = { req: '#FFB020', task: '#38BDF8', test: '#A3E635', decision: '#E879F9', evidence: '#A78BFA', node: '#94A3B8' }
+// ONE PALETTE FOR THE SECTIONS: menu, headers, rows and the right column read these names.
+export const SECTION_COLOR = { status: '#94A3B8', req: '#FFB020', test: '#A3E635', docs: '#2DD4BF', plan: '#A78BFA', board: '#38BDF8', overview: '#F472B6', intake: '#F97316' }
 export const TASK_COLUMNS = [
   { id: 'open', label: 'Open', statuses: ['open'] },
   { id: 'active', label: 'Active', statuses: ['active'] },
@@ -49,9 +57,10 @@ export const TASK_COLUMNS = [
 // Inside a status the task that has moved furthest comes first, then the newest update, then id.
 export const STATUS_RELEVANCE = { active: 0, blocked: 1, review: 2, open: 3, done: 4, cancelled: 5 }
 export const SORT_TAGS = [
+  { id: 'oldest', label: 'Oldest first', title: 'Created first' },
+  { id: 'newest', label: 'Newest first', title: 'Created last' },
   { id: 'relevance', label: 'Priority', title: 'Active, blocked, review, open, done, cancelled; then more steps done, newest update, id' },
   { id: 'updated', label: 'Updated', title: 'Newest update first' },
-  { id: 'status', label: 'Status', title: 'Status name A–Z, newest update, id' },
   { id: 'title', label: 'Title', title: 'Task title A–Z, id' },
 ]
 // THE OWNER'S STATUS CONTROL offers the statuses the TASK registry holds, including the one

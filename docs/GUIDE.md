@@ -161,9 +161,9 @@ the current state of the work lives in `state/views/`, not in the page.
 
 ### 2.4 Плагин состояния
 
-`plugins/project-state/` (`@cc/dsh-project-state`) — владелец журнала, сущностей и проекций `state/`: сущности REQ/DECISION/TASK/TEST в `state/req|decision|task|test/<ID>.md`, журнал `state/events.jsonl` (append-only, с replay), `state/plan.yaml`, проекции `state/views/` с хешами `.hashes.json`, `snapshot()` и `verify()`; `state/clarity.ndjson` дописывает запись анализа. Модельных инструментов он не регистрирует: его единственная команда — `/state`, через неё ручная правка владельца из панели доходит до ядра (`origin: human`). Проекции не правят руками: `verify()` называет правку `view_modified`, а `regenerateViews()` перезаписывает файл.
+`plugins/project-state/` (`@cc/dsh-project-state`) — владелец журнала, сущностей и проекций `state/`: сущности REQ/DECISION/TASK/TEST/PLAN в `state/req|decision|task|test|plan/<ID>.md`, журнал `state/events.jsonl` (append-only, с replay), `state/plan.yaml`, проекции `state/views/` с хешами `.hashes.json`, `snapshot()` и `verify()`; `state/clarity.ndjson` дописывает запись анализа. Модельных инструментов он не регистрирует: его единственная команда — `/state`, через неё ручная правка владельца из панели доходит до ядра (`origin: human`). Проекции не правят руками: `verify()` называет правку `view_modified`, а `regenerateViews()` перезаписывает файл.
 
-**Кто ещё пишет состояние.** Запись анализа `docs/analysis/<initiative>.json` владеет требованиями, решениями и принятым доказательством; таскборд `plugins/taskboard/` — исполнением в журнале `.dsh/taskboard.events.ndjson` (`.dsh/taskboard.json` — производный экспорт); библиотека кейсов `plugins/test-cases/` — измерениями в `docs/cases/` (прогоны — `docs/cases/runs/`); реестр `docs/INDEX.md` — живыми документами, а его проекция — `state/views/docs.json`.
+**Кто ещё пишет состояние.** Запись анализа `docs/analysis/<initiative>.json` владеет требованиями, решениями, согласиями владельца (`approvals[]`, `productAcceptances[]`) и принятым доказательством; таскборд `plugins/taskboard/` — исполнением в журнале `.dsh/taskboard.events.ndjson` (`.dsh/taskboard.json` — производный экспорт); библиотека кейсов `plugins/test-cases/` — измерениями в `docs/cases/` (прогоны — `docs/cases/runs/`); реестр `docs/INDEX.md` — живыми документами, а его проекция — `state/views/docs.json`.
 
 **Проекции и для чего они.** `index.json` — машинный контракт панели и её первого экрана: счётчики, строки REQ/TASK/TEST со стабильными полями, `debt` и `drift`. `counters.json` — бейдж в заголовке сессии. `plan.json` — машинный план экрана Plan; `plan.md` и `state/plan.yaml` — его человеческая копия и копия для первого сообщения сессии. `coverage.json` — покрытие требования: состояние, кейс, причина, последний прогон. `cases.json` — индекс кейсов, `docs.json` — реестр документов. `board.md`, `digest.md`, `snapshot.md`, `traceability.md` и `map/REQ-*.mmd` — человеческие проекции доски, сводки и трассировки.
 
@@ -385,6 +385,38 @@ on the number of closed tasks. The state of each initiative is the generated vie
 | 5 | Context rules change only on measurement | 4 | every change has a before/after measurement and behaviour did not regress |
 | 6 | An architecture-conformance check runs on one pilot | 3 | a change that breaks an accepted boundary does not reach acceptance; moving a block on the map does not stop work |
 
+### 6.2 The architect and the two panels
+
+The chat header switches between two panels, Оркестратор and Архитектор; each opens that session's
+native feed. The architect is one permanent child for the chat, now on `qwen-plus/qwen4-max` at `high`
+(ARCH-H-22). When Qwen is unavailable it switches to Astra `openai-codex/gpt-6.3-astra` at
+`xhigh`, and when Astra is unavailable back to Qwen at `high`; the session stays the same, the
+primary architect and the main chat change, and the owner sees the model and the reason. Route
+choice and model change belong to the orchestrator and `role-model`. Questions and answers go
+through `ask`/`reply` verbatim and are stored in the chat row, not in the parent session journal.
+One open question per chat; `waitUntil` only marks it overdue. An answer to an old snapshot is
+refused `architect_answer_stale`; a brief has ten fields and an incomplete one sends nothing. The
+orchestrator and architect are equal interlocutors; the architect has no execution control. On a
+review, `ask` names the `taskId`; the taskboard measures that task's changed files from
+`baseCommit`, `reply` returns `reviewed`/`remarks`, and the review goes to the common journal and
+`state/views/reviews.json`; the share counts unique current files (SHA-256), not repeats or stale
+versions. H12 (root architect) is not enabled: it needs agreement on R-H26 AC1, H04 rev 6,
+ARCH-H-8 and ARCH-H-10. H13 is an agreed target contract: packages are not rebuilt or installed
+and there are no independent cases. H07's wrong-product red has not been obtained. The current
+plan is [state/views/plan.md](../state/views/plan.md).
+
+### 6.3 Preparations and retries
+
+Compatible cases share one preparation (`preparationId` from `groupKey` and `attemptNo`); its record
+is immutable. A confirmed `causeId` exists only after both the preparation and its `probe` fail. A
+failed shared preparation records `affected[]` with `runId: null`; a row stays open until a later
+successful run measured the same `causeId`, case version and `checkId`. `case_retry` by `causeId`
+repeats the preparation and measures only open affected checks; a changed case version runs as the
+full set. The board keeps one investigation per `causeId`, even when the task is closed. `buildHash`
+is the measured `drift.running` build while `in-sync`; the run fingerprint names the test and case
+surface, not the environment. A scenario case needs intermediate steps and checks; a wrong middle
+state fails even when the final result is right.
+
 ## 7. Acceptance: analysis, cases, and what counts as proof
 
 ### 7.1 The Analysis Record and its gates
@@ -395,14 +427,30 @@ acceptance), architecture (components with an owner, contract impact), data, con
 decisions, trace. `analysis_check` must pass before `delegate_task` accepts a delegation with
 `changeClass` + `analysisId` + `requirementIds` (the FR/NFR ids, not the REQ ids).
 
-**Architect answer for requirement intake.** The architect writes the answer in the intake blocks — `Requirement`, `Case`, `Decision`, `Item` or `Plan item` with fields; the parser `scripts/lib/plan/intake.mjs:15-17` is the one owner of that grammar, so this guide does not repeat the table. The owner previews and commits the parsed answer. A requirement from the owner or a document is confirmed at intake by that commit (`source.by: owner`) and the record stays ready.
+**Architect answer for requirement intake.** The architect writes the answer in the intake blocks — `Requirement`, `Case`, `Decision`, `Item` or `Plan item` with fields; the parser `scripts/lib/plan/intake.mjs:15-17` is the one owner of that grammar, so this guide does not repeat the table. The owner previews and commits the parsed answer. A requirement from the owner is confirmed at intake by that commit (`source.by: owner`) and the record stays ready. A requirement from a document keeps the document as its source (`kind: 'document'`, sha256 and section); new requirements arrive as drafts, and the owner's confirmation plus `status: ready` is the last write after cases and plan items.
 
 **An architecture change is consulted before it starts.** Set `architectureImpact: true` when the
 change adds a component, changes a contract, changes who owns data, or brings a new external
 dependency. `delegate_task` then refuses `architect_consult_required` unless the record holds an
 `ARCH-` decision in `decisions[]`, and refuses `analysis_required` when the record names no component;
 `analysis_impact` names the requirements, components, contracts and tasks the change touches and
-reopens the record as `draft`.
+reopens the record as `draft`. For a decision linked to the requirements of the work, the owner
+must approve it before a dependent task starts: `approvals[]` carries `kind: 'architecture'`,
+`decision: 'approved'` and the current decision hash; without it `delegate_task` refuses
+`analysis_decision_required`. Unrelated tasks and research are not blocked, and the owner's product
+acceptance is not checked there.
+
+Acceptance and document intake follow the same version rules. A product acceptance names the
+measured `buildHash` (sha256 of canonical `{profileHash, plugins}` from `drift.running`, only when
+`in-sync`; without a measurement or `drift` the write is refused `build_measurement_unknown`), the
+current requirement versions, the decision hashes and the live `state/plan` revisions. Every live
+plan item must be named at its live revision; a missing item or a plan read error is refused. An old
+acceptance stays in history when they change. Document intake requires the preview's `documentHash`
+(`document_hash_required`, `document_changed`), keeps `kind: 'document'` as the source (a `pasted:`
+path is checked by its embedded sha256 and section, not read as a file), repeats safely by
+`operationId`, confirms a previously changed draft once, clears its own pending impacts and returns
+the record to `ready`, and writes the owner's confirmation last; a requirement refused by the parser
+is not confirmed.
 
 The record mirrors every requirement into the project ledger as a `REQ` row with criteria. A
 requirement becomes `proven` in one of two ways, and neither accepts a text claim: a

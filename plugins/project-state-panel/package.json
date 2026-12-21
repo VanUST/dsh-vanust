@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-project-state-panel",
-  "version": "0.1.151",
+  "version": "0.1.154",
   "description": "Project state panel: plan, requirements, tasks, cases, documents, design map and Markdown intake through the owning services.",
   "type": "module",
   "main": "index.mjs",

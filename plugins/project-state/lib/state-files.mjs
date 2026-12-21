@@ -120,7 +120,7 @@ export function createStateFiles(fields) {
     // `eid` is the event's content identity: two machines can write the same change, and the
     // state merge (scripts/state-merge.mjs) deduplicates on it. `seq` cannot serve, because each
     // machine numbers its own lines.
-    record.eid = sha256([record.at, record.op ?? '', record.kind ?? '', record.id ?? '', JSON.stringify(record.record ?? null), typeof record.body === 'string' ? record.body : ''].join('|'))
+    record.eid = sha256([record.at, record.op ?? '', record.kind ?? '', record.id ?? '', JSON.stringify(record.record ?? null), typeof record.body === 'string' ? record.body : '', JSON.stringify(record.change ?? null), record.operationId ?? '', record.requirementId ?? ''].join('|'))
     await writeFile(join(root, 'events.jsonl'), `${JSON.stringify(record)}\n`, { flag: 'a', encoding: 'utf8' })
     // AFTER the append: a counter that ran ahead would leave a hole in the numbering if the
     // process died here, while a counter that lags is repaired by the tail read above.

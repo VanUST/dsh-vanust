@@ -374,3 +374,21 @@ test('an explicit task removal is still refused, and dropping a requirement does
     await rm(cwd, { recursive: true, force: true })
   }
 })
+
+test('an agent draft proposal is accepted beside a ready record and stays a draft', async () => {
+  const cwd = await workspace()
+  try {
+    const current = await read(cwd)
+    const proposal = { id: 'FR-PROPOSED', kind: 'FR', text: 'The agent proposes a new requirement.', acceptance: ['AC-1: the draft is visible'], capability: 'The owner can review the proposal.', draft: true, source: { kind: 'proposal', by: 'agent', quote: 'agent proposal text' } }
+    const made = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: current.rev, by: 'agent', patch: { requirements: [proposal] } })
+    assert.equal(made.ok, true, JSON.stringify(made))
+    const after = await read(cwd)
+    assert.equal(after.status, 'ready')
+    const stored = after.requirements.find((row) => row.id === 'FR-PROPOSED')
+    assert.equal(stored?.draft, true, 'the proposal is stored as a draft, not confirmed')
+    assert.equal(stored?.source?.kind, 'proposal')
+    assert.equal(after.requirements.find((row) => row.id === 'FR1')?.text, current.requirements.find((row) => row.id === 'FR1')?.text, 'the owner requirement stayed unchanged')
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})

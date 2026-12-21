@@ -104,8 +104,8 @@ export function intakeDraftRequest({ initiative, text, quote, capability, accept
   }
 }
 
-export function intakeConfirmRequest({ initiative, id, approval }) {
-  return { op: 'intake', action: 'confirm', initiative, id, ...(approval === undefined ? {} : { approval }) }
+export function intakeConfirmRequest({ initiative, id, approval, expectedRev, operationId }) {
+  return { op: 'intake', action: 'confirm', initiative, id, ...(approval === undefined ? {} : { approval }), ...(Number.isSafeInteger(expectedRev) ? { expectedRev } : {}), ...(typeof operationId === 'string' && operationId !== '' ? { operationId } : {}) }
 }
 
 export async function runAnalysisIntake(remote, sessionId, op) {
@@ -203,9 +203,13 @@ export async function decideRequirement(remote, sessionId, { initiative, expecte
   })
 }
 
-/** Deleting a requirement is the service's own remove verb, with a reason and a confirm. */
-export async function removeRequirement(remote, sessionId, { initiative, expectedRev, requirementId, reason }) {
-  return runAnalysisCommand(remote, sessionId, { op: 'requirement.remove', initiative, expectedRev, requirementId, reason, confirm: true })
+/** Deleting a requirement is the service's own remove verb; the owner's reason and confirm travel as entered. */
+export async function removeRequirement(remote, sessionId, { initiative, expectedRev, requirementId, reason, confirm, operationId }) {
+  return runAnalysisCommand(remote, sessionId, {
+    op: 'requirement.remove', initiative, expectedRev, requirementId, reason,
+    ...(confirm === undefined ? {} : { confirm }),
+    ...(operationId === undefined ? {} : { operationId }),
+  })
 }
 
 /** One initiative from nothing: expectedRev 0 creates the record file. */
@@ -317,11 +321,11 @@ export async function startRequirementWork(remote, sessionId, row, form) {
  * edited requirement changed. expectedRev is the revision the panel read; a refusal keeps
  * its code (revision_conflict, deferral_expires_required, owner_status_forbidden, ...).
  */
-export async function editAnalysisRequirement(remote, sessionId, { initiative, expectedRev, requirements }) {
+export async function editAnalysisRequirement(remote, sessionId, { initiative, expectedRev, requirements, operationId }) {
   if (typeof initiative !== 'string' || initiative === '') return { ok: false, code: 'initiative_required', message: 'the requirement has no plan' }
   if (!Number.isInteger(expectedRev)) return { ok: false, code: 'revision_required', message: 'the record has no revision; re-read it and retry' }
   if (!Array.isArray(requirements)) return { ok: false, code: 'patch_required', message: 'the edit has no requirements to write' }
-  return runAnalysisCommand(remote, sessionId, { op: 'upsert', initiative, expectedRev, patch: { requirements } })
+  return runAnalysisCommand(remote, sessionId, { op: 'upsert', initiative, expectedRev, patch: { requirements }, ...(typeof operationId === 'string' && operationId !== '' ? { operationId } : {}) })
 }
 
 /** The full requirements array after one requirement is changed; every other row is kept. */

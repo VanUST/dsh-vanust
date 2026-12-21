@@ -7,6 +7,7 @@ Production path: scripts/lib/plan/intake.mjs, plugins/analysis/lib/analysis-docu
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { chmodSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -94,10 +95,6 @@ verification: proof
 completionCondition: never while the link is missing
 links: req:R-MISSING
 
-### Plan item: Bad verification
-id: PLAN-BADF
-verification: impossible
-
 ## Unparseable region
 ### Requirement
 UNPARSEABLE-UNIQUE-TEXT
@@ -164,21 +161,17 @@ test('preview and commit add, change, report removed, refuse half requirements a
   assert.equal(preview.refused.requirements.some((row) => row.id === 'R-BAD' && row.code === 'intake_capability_required'), true)
   assert.equal(preview.unrecognized.some((row) => row.heading === '### Requirement' && row.reason.includes('not guessed')), true)
 
-  const first = await service.documentIntake(cwd, { action: 'commit', text: DOC, expectedRev: preview.rev })
+  const first = await service.documentIntake(cwd, { action: 'commit', text: DOC, expectedRev: preview.rev, documentHash: preview.documentHash })
   assert.equal(first.ok, true, JSON.stringify(first))
   const wireWritten = first.committed.items.written.find((row) => row.id === 'PLAN-I1')
   assert.equal(wireWritten?.action, 'created', JSON.stringify(first.committed.items))
-  assert.equal(wireWritten?.status, 'approved')
+  assert.equal(wireWritten?.status, 'proposed')
   assert.equal(first.committed.items.unapproved.some((row) => row.id === 'PLAN-BAD' && row.code === 'plan_link_unresolved'), true, JSON.stringify(first.committed.items))
-  assert.equal(first.committed.items.refused.some((row) => row.id === 'PLAN-BADF' && row.code === 'verification_invalid' && row.part === 'plan'), true, JSON.stringify(first.committed.items))
   const wireFile = await readFile(join(cwd, 'state', 'plan', wireWritten.planId + '.md'), 'utf8')
-  assert.match(wireFile, /^status: approved$/m)
+  assert.match(wireFile, /^status: proposed$/m)
   assert.match(wireFile, /^\s+- kind: req$/m)
   assert.match(wireFile, /^\s+- kind: test$/m)
   assert.match(wireFile, /^\s+id: TEST-001$/m)
-  const badWritten = first.committed.items.written.find((row) => row.id === 'PLAN-BAD')
-  assert.equal(badWritten?.status, 'proposed')
-  assert.match(await readFile(join(cwd, 'state', 'plan', badWritten.planId + '.md'), 'utf8'), /^status: proposed$/m)
   const newReq = (await core.list('req')).rows.find((row) => row.analysisRef?.requirementId === 'R-NEW')
   assert.ok(newReq !== undefined, 'the linked requirement was mirrored before the plan item')
   assert.match(wireFile, new RegExp('id: ' + newReq.id))
@@ -197,7 +190,9 @@ test('preview and commit add, change, report removed, refuse half requirements a
   for (const id of ['R-NEW', 'R-OLD']) {
     const landed = record.requirements.find((row) => row.id === id)
     assert.equal(landed?.draft, false, id + ' lands confirmed at intake, not as a draft')
-    assert.equal(landed?.source?.by, 'owner', id + ' carries the owner basis')
+    assert.equal(landed?.source?.by, 'owner', id + ' carries the owner origin')
+    assert.equal(landed?.source?.kind, 'document', id + ' keeps the document as its source, not an owner quote')
+    assert.equal(landed?.source?.document?.sha256, createHash('sha256').update(DOC, 'utf8').digest('hex'), id + ' stores the document hash separately')
   }
   assert.equal(record.status, 'ready', 'the owner commit keeps the record ready')
   assert.equal(record.requirements.some((row) => row.id === 'R-BAD'), false, 'a half requirement was stored')
@@ -207,12 +202,15 @@ test('preview and commit add, change, report removed, refuse half requirements a
   const caseAfter = await readFile(join(cwd, 'docs', 'cases', 'case-new.json'), 'utf8')
   const docHash = createHash('sha256').update(DOC, 'utf8').digest('hex')
   for (const bytes of [recordAfter, caseAfter]) {
-    assert.equal(bytes.includes(docHash), false, 'the document hash was persisted')
-    assert.equal(bytes.includes(cwd), false, 'the document path was persisted')
+    assert.equal(bytes.includes(cwd), false, 'the local workspace path was persisted')
     assert.equal(bytes.includes('UNPARSEABLE-UNIQUE-TEXT'), false, 'an unrecognized region was persisted')
   }
+  assert.equal(caseAfter.includes(docHash), false, 'the case does not carry the document hash')
+  const sourceDocument = JSON.parse(recordAfter).requirements.find((row) => row.id === 'R-NEW')?.source?.document
+  assert.equal(sourceDocument?.sha256, docHash.replace(/^sha256:/, ''), 'the document source carries its own hash')
+
   const journalAfterFirst = await readFile(join(cwd, 'state', 'events.jsonl'), 'utf8')
-  const second = await service.documentIntake(cwd, { action: 'commit', text: DOC, expectedRev: first.rev })
+  const second = await service.documentIntake(cwd, { action: 'commit', text: DOC, expectedRev: first.rev, documentHash: first.documentHash })
   assert.equal(await readFile(join(cwd, 'state', 'events.jsonl'), 'utf8'), journalAfterFirst, 'a repeat appends nothing to the journal')
   assert.equal(second.committed.items.written.length, 0)
   assert.equal(second.changed.items.length, 0)
@@ -229,13 +227,35 @@ test('preview and commit add, change, report removed, refuse half requirements a
   const changedItem = changedPreview.changed.items.find((row) => row.id === 'PLAN-I1')
   assert.equal(changedItem?.changes.includes('verification'), true, JSON.stringify(changedPreview.changed.items))
   assert.equal(changedItem?.changes.includes('completionCondition'), true)
-  const changedCommit = await service.documentIntake(cwd, { action: 'commit', text: changedDoc, expectedRev: changedPreview.rev })
+  const changedCommit = await service.documentIntake(cwd, { action: 'commit', text: changedDoc, expectedRev: changedPreview.rev, documentHash: changedPreview.documentHash })
   const changedWritten = changedCommit.committed.items.written.find((row) => row.id === 'PLAN-I1')
   assert.equal(changedWritten?.action, 'updated')
-  assert.equal(changedWritten?.status, 'approved')
+  assert.equal(changedWritten?.status, 'proposed')
   const changedFile = await readFile(join(cwd, 'state', 'plan', wireWritten.planId + '.md'), 'utf8')
   assert.match(changedFile, /^verification: independent$/m)
-  assert.match(changedFile, /^revision: 3$/m)
+  assert.match(changedFile, /^revision: 2$/m)
+})
+
+test('a refused plan item keeps the intake requirement unconfirmed and stores no completed operation', async () => {
+  const { cwd, service } = await workspace()
+  const doc = `# Plan
+**Initiative:** intake-test
+
+### Requirement: Plan item refusal
+id: R-ITEM
+capability: The owner sees a refused plan item.
+acceptance: AC-1: the requirement stays a draft
+
+### Plan item: Bad verification
+id: PLAN-BAD-V
+verification: impossible
+`
+  const preview = await service.documentIntake(cwd, { action: 'preview', text: doc })
+  const result = await service.documentIntake(cwd, { action: 'commit', text: doc, expectedRev: preview.rev, documentHash: preview.documentHash, operationId: 'op-bad-plan', by: 'human' })
+  assert.ok((result?.committed?.items?.refused ?? []).length > 0, 'the refused plan item is visible')
+  const record = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', INIT + '.json'), 'utf8'))
+  assert.equal(record.requirements.find((row) => row.id === 'R-ITEM')?.draft, true, 'a refused plan item keeps the requirement unconfirmed')
+  assert.equal((record.consentOperations ?? []).some((op) => op.id === 'op-bad-plan'), false, 'no completed operation is stored')
 })
 
 test('the /analysis command serves document-intake preview and commit', async () => {
@@ -252,9 +272,51 @@ test('the /analysis command serves document-intake preview and commit', async ()
   assert.equal(previewed.rev, 1, 'the command preview carries the revision the panel sends back')
   assert.equal(previewed.added.requirements.some((row) => row.id === 'R-NEW'), true)
   assert.equal(previewed.added.items.some((row) => row.id === 'PLAN-I1'), true)
-  const commit = await command.handler({ rawInput: JSON.stringify({ op: 'document-intake', action: 'commit', text: DOC, expectedRev: previewed.rev }), agent })
+  const commit = await command.handler({ rawInput: JSON.stringify({ op: 'document-intake', action: 'commit', text: DOC, expectedRev: previewed.rev, documentHash: previewed.documentHash }), agent })
   assert.equal(commit.kind, 'success', commit.text)
   const committed = JSON.parse(commit.text)
   assert.equal(committed.committed.requirements.written.includes('R-NEW'), true)
   assert.equal(committed.committed.items.written.some((row) => row.id === 'PLAN-I1'), true)
+})
+
+test('a failed commit leaves a changed confirmed requirement as a draft and the same operationId confirms it on retry', async () => {
+  const { cwd, service } = await workspace()
+  const current = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', INIT + '.json'), 'utf8'))
+  const ready = await service.upsert(cwd, { initiative: INIT, expectedRev: current.rev, by: 'human', human: HUMAN, patch: { status: 'ready' }, resolveImpacts: 'all' })
+  assert.equal(ready.ok, true, JSON.stringify(ready))
+  const doc = `# Plan
+**Initiative:** intake-test
+
+### Requirement: Changed capability
+id: R-OLD
+capability: Changed capability
+acceptance: AC-1: new check
+
+### Case: Retry case
+id: case-retry
+requirement: Retry case requirement
+expected: The changed requirement is confirmed on retry
+reason: documented case
+`
+  const preview = await service.documentIntake(cwd, { action: 'preview', text: doc })
+  const caseDir = join(cwd, 'docs', 'cases')
+  chmodSync(caseDir, 0o555)
+  let failed
+  try {
+    failed = await service.documentIntake(cwd, { action: 'commit', text: doc, expectedRev: preview.rev, documentHash: preview.documentHash, operationId: 'op-changed', by: 'human' })
+  } catch (error) {
+    failed = { ok: false, code: 'write_failed', message: error instanceof Error ? error.message : String(error) }
+  }
+  chmodSync(caseDir, 0o755)
+  const afterFail = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', INIT + '.json'), 'utf8'))
+  assert.equal(afterFail.requirements.find((row) => row.id === 'R-OLD')?.draft, true, 'the changed requirement is a draft before consent')
+  assert.equal((afterFail.consentOperations ?? []).some((op) => op.id === 'op-changed'), false, 'no completed operation on failure')
+  assert.ok(failed.ok !== false || failed.committed?.cases?.refused?.length > 0)
+  const again = await service.documentIntake(cwd, { action: 'preview', text: doc })
+  const retried = await service.documentIntake(cwd, { action: 'commit', text: doc, expectedRev: again.rev, documentHash: again.documentHash, operationId: 'op-changed', by: 'human' })
+  assert.notEqual(retried.ok, false, JSON.stringify(retried))
+  const after = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', INIT + '.json'), 'utf8'))
+  assert.equal(after.requirements.find((row) => row.id === 'R-OLD')?.draft, false, 'the retry confirms the changed requirement')
+  assert.equal(after.status, 'ready')
+  assert.equal((after.consentOperations ?? []).filter((op) => op.id === 'op-changed').length, 1)
 })

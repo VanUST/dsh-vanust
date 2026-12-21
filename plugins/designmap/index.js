@@ -88,7 +88,7 @@ const DEFAULT_PRESETS = ['orchestrator']
 export function apply(ctx, config = {}) {
   const dirName = typeof config.dir === 'string' && config.dir !== '' ? config.dir : 'designmap'
   const presets = Array.isArray(config.presets) && config.presets.length > 0 ? config.presets : DEFAULT_PRESETS
-  const pageHostFor = (exec) => ({ designmapDir: join(workingDir(exec.agent), dirName) })
+  const pageHostFor = (exec) => ({ designmapDir: join(workingDir(exec.agent), dirName), workspace: workingDir(exec.agent) })
 
   const pageTools = createPageTools({ defineTool, pageHostFor })
 
@@ -96,7 +96,7 @@ export function apply(ctx, config = {}) {
 
   ctx.commands.register({
     name: 'designmap',
-    description: 'Read or change one design-map page (pages | page | save | tidy-page | render-page). Used by the Project state -> Map editor and by the human.',
+    description: 'Read or change one design-map page (pages | page | save | tidy-page | render-page | overview | copy-docs). Used by the Project state -> Map editor and by the human.',
     recordInput: false,
     handler: createCommandHandler({ hostFor: (invocation) => pageHostFor(invocation) }),
   })

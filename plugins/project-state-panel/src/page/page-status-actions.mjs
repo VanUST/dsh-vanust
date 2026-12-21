@@ -1,4 +1,4 @@
-import { STATE_CHANGED_EVENT, TYPE_COLOR, h, useCallback, useEffect, useRef, useState } from '../core.mjs'
+import { STATE_CHANGED_EVENT, SECTION_COLOR, TYPE_COLOR, h, useCallback, useEffect, useRef, useState } from '../core.mjs'
 import { changeTaskStatus, requirementIdsOf } from '../store/tasks.mjs'
 import { editStateEntity, runStateCommand } from '../store/commands.mjs'
 import { errorText } from '../store/projection.mjs'
@@ -279,7 +279,7 @@ export function usePageStatusActions(fields) {
   const filteredTasks = index === null || filter === null ? null : index.tasks.filter((task) => requirementIdsOf(task, data.entities?.get?.(task.id)?.frontmatter).includes(filter)).length
   const filteredTests = index === null || filter === null ? null : index.tests.filter((test) => test.reqId === filter).length
 
-  const MODE_COLOR = { req: TYPE_COLOR.req, plan: TYPE_COLOR.evidence, board: TYPE_COLOR.task, map: TYPE_COLOR.node, trace: TYPE_COLOR.test, docs: '#94A3B8', intake: TYPE_COLOR.evidence }
+  const MODE_COLOR = { status: SECTION_COLOR.status, req: SECTION_COLOR.req, plan: SECTION_COLOR.plan, board: SECTION_COLOR.board, map: SECTION_COLOR.status, trace: SECTION_COLOR.test, docs: SECTION_COLOR.docs, intake: SECTION_COLOR.intake }
   const modeButton = (id, label) => h('button', {
     id: `ps-tab-${id}`,
     type: 'button',

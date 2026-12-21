@@ -1,10 +1,248 @@
 // index.js
-import { join as join4 } from "node:path";
+import { join as join7 } from "node:path";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 
+// src/command.mjs
+import { existsSync as existsSync5, mkdirSync as mkdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
+import { join as join6 } from "node:path";
+
 // src/pages.mjs
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync as existsSync3, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync3, renameSync, rmSync, statSync as statSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { join as join3, relative as relative2, resolve as resolve2 } from "node:path";
+
+// ../project-state/lib/docs-handoff.mjs
+import { existsSync as existsSync2, lstatSync, mkdirSync, readFileSync as readFileSync2, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { join as join2, relative, resolve } from "node:path";
+import { createHash } from "node:crypto";
+
+// ../project-state/lib/docs-registry.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+var DOCUMENT_TYPES = Object.freeze(["\u0441\u043F\u0440\u0430\u0432\u043E\u0447\u043D\u0438\u043A", "\u0440\u0435\u0448\u0435\u043D\u0438\u0435", "\u0434\u043E\u043C\u0435\u043D\u043D\u044B\u0439", "\u043F\u0440\u043E\u0435\u043A\u0446\u0438\u044F", "\u0440\u0435\u0435\u0441\u0442\u0440", "\u044D\u0444\u0435\u043C\u0435\u0440\u043D\u043E\u0435"]);
+var REGISTRY_PATH = "docs/INDEX.md";
+var clean = (value) => String(value ?? "").trim().replace(/^`|`$/g, "").trim();
+var day = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? "").trim());
+  if (match === null) return null;
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+};
+var today = (now) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+function parseRegistry(text) {
+  const lines = String(text ?? "").split("\n");
+  const headerAt = lines.findIndex((line) => /^\s*\|/.test(line) && /Путь/.test(line));
+  if (headerAt < 0) return { rows: [], problems: ['docs/INDEX.md has no table header with "\u041F\u0443\u0442\u044C"'] };
+  const cells = (line) => line.split("|").slice(1, -1).map(clean);
+  const header = cells(lines[headerAt]);
+  const at = (name2) => header.findIndex((cell) => cell === name2);
+  const columns = { path: at("\u041F\u0443\u0442\u044C"), type: at("\u0422\u0438\u043F"), owner: at("\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446"), purpose: at("\u041D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435"), next: at("\u0421\u0440\u043E\u043A"), reviewed: at("\u0414\u0430\u0442\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0438"), links: at("\u0421\u0441\u044B\u043B\u043A\u0438") };
+  const problems = [];
+  for (const [name2, index] of Object.entries(columns)) if (index < 0) problems.push("docs/INDEX.md has no column " + name2);
+  if (problems.length > 0) return { rows: [], problems };
+  const rows = [];
+  for (let line = headerAt + 1; line < lines.length; line += 1) {
+    if (!/^\s*\|/.test(lines[line])) continue;
+    if (/^\s*\|[\s|:-]+\|?\s*$/.test(lines[line])) continue;
+    const values = cells(lines[line]);
+    if (values.length < header.length) continue;
+    rows.push({
+      path: values[columns.path],
+      type: values[columns.type],
+      owner: values[columns.owner],
+      purpose: values[columns.purpose],
+      nextReview: values[columns.next],
+      reviewed: values[columns.reviewed],
+      links: values[columns.links].split(",").map(clean).filter((entry) => entry !== "")
+    });
+  }
+  return { rows, problems };
+}
+function isSourceLink(link) {
+  if (typeof link !== "string" || link === "") return false;
+  if (/^(?:https?:|mailto:|#)/i.test(link)) return false;
+  if (link.startsWith("state/views/")) return false;
+  return true;
+}
+function sourceDate(root, relative3) {
+  try {
+    const committed = execFileSync("git", ["-C", root, "log", "-1", "--format=%cs", "--", relative3], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    if (committed !== "") return committed;
+  } catch {
+  }
+  try {
+    return statSync(join(root, relative3)).mtime.toISOString().slice(0, 10);
+  } catch {
+    return null;
+  }
+}
+function projectRow(root, row, now = /* @__PURE__ */ new Date()) {
+  const base = { path: row.path, type: row.type, owner: row.owner, purpose: row.purpose, nextReview: row.nextReview, reviewed: row.reviewed, links: row.links };
+  if (!DOCUMENT_TYPES.includes(row.type)) return { ...base, stale: { code: "registry_invalid", detail: "unknown document type " + JSON.stringify(row.type) } };
+  if (row.owner === "") return { ...base, stale: { code: "registry_invalid", detail: "document has no owner" } };
+  if (day(row.reviewed) === null) return { ...base, stale: { code: "registry_invalid", detail: "document has no review date" } };
+  if (row.type === "\u043F\u0440\u043E\u0435\u043A\u0446\u0438\u044F" || row.type === "\u044D\u0444\u0435\u043C\u0435\u0440\u043D\u043E\u0435") return { ...base, stale: null };
+  if (!existsSync(join(root, row.path))) return { ...base, stale: { code: "document_missing", detail: "document " + row.path + " is registered but does not exist" } };
+  for (const link of row.links) {
+    if (!isSourceLink(link)) continue;
+    if (!existsSync(join(root, link))) return { ...base, stale: { code: "document_link_broken", detail: "link " + link + " does not exist" } };
+  }
+  const next = day(row.nextReview);
+  if (next !== null && today(now) > next) return { ...base, stale: { code: "document_review_overdue", detail: "next review " + row.nextReview + " has passed" } };
+  for (const link of row.links) {
+    if (!isSourceLink(link)) continue;
+    const date = sourceDate(root, link);
+    if (date !== null && date > row.reviewed) return { ...base, stale: { code: "document_stale", detail: "dependency " + link + " changed on " + date + ", after the review " + row.reviewed } };
+  }
+  return { ...base, stale: null };
+}
+function docsProjection(root, generatedAt = (/* @__PURE__ */ new Date()).toISOString(), now = /* @__PURE__ */ new Date()) {
+  const path = join(root, REGISTRY_PATH);
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const parsed = parseRegistry(text);
+  const rows = parsed.rows.map((row) => projectRow(root, row, now));
+  const problems = [...parsed.problems, ...rows.filter((row) => row.stale !== null && row.stale.code === "registry_invalid").map((row) => row.path + ": " + row.stale.detail)];
+  return {
+    schemaVersion: 1,
+    generatedAt,
+    complete: parsed.problems.length === 0 && problems.length === 0,
+    rows,
+    stale: rows.filter((row) => row.stale !== null).map((row) => ({ path: row.path, reason: row.stale.code, detail: row.stale.detail })),
+    problems
+  };
+}
+
+// ../project-state/lib/docs-handoff.mjs
+var escapeHtml = (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+var SECRET_PATH = /(^|\/)(\.env(\..*)?|\.credentials.*|credentials\.ya?ml|secrets?(\..*)?|id_(rsa|ed25519)(\..*)?|.*\.(pem|key|p12|pfx))$/i;
+var SECRET_LINE = /(api[_-]?key|access[_-]?token|secret|password|passwd|authorization|bearer)\s*[:=]\s*\S+/i;
+var PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
+var EXCLUDED_DOC_PREFIXES = ["docs/analysis", "docs/cases"];
+function renderOverview({ title = "Overview", sections = [] } = {}) {
+  const rows = Array.isArray(sections) ? sections : [];
+  const text = rows.map((section) => {
+    const heading = String(section?.heading ?? "");
+    const body = String(section?.body ?? "");
+    return (heading === "" ? "" : heading + "\n" + "=".repeat(heading.length) + "\n") + body;
+  }).join("\n\n");
+  const html = `<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>` + escapeHtml(title) + "</title><style>body{font:15px/1.55 system-ui,sans-serif;max-width:72rem;margin:2rem auto;padding:0 1rem;color:#111;background:#fff}h1{font-size:1.8rem}h2{font-size:1.25rem;margin-top:2rem}pre{white-space:pre-wrap;font:inherit}</style></head><body><h1>" + escapeHtml(title) + "</h1>" + rows.map((section) => "<section><h2>" + escapeHtml(section?.heading ?? "") + "</h2><pre>" + escapeHtml(section?.body ?? "") + "</pre></section>").join("") + "</body></html>\n";
+  return { html, text };
+}
+function allowedPaths(workspace) {
+  try {
+    const projection = docsProjection(workspace, (/* @__PURE__ */ new Date()).toISOString());
+    return projection.rows.map((row) => String(row.path ?? "").trim()).filter((path) => path !== "" && !path.startsWith("/") && !path.split("/").includes(".."));
+  } catch {
+    return [];
+  }
+}
+function safePath(workspace, rel) {
+  const root = resolve(workspace);
+  const candidate = resolve(root, rel);
+  const lexical = relative(root, candidate);
+  if (lexical.startsWith("..") || lexical === "" || rel.startsWith("/")) return { ok: false, reason: "outside_workspace" };
+  if (!existsSync2(candidate)) return { ok: false, reason: "missing" };
+  let real;
+  try {
+    real = realpathSync(candidate);
+  } catch {
+    return { ok: false, reason: "missing" };
+  }
+  const realRoot = realpathSync(root);
+  const inside = relative(realRoot, real);
+  if (inside.startsWith("..") || inside === "") return { ok: false, reason: "symlink_outside" };
+  try {
+    if (lstatSync(real).isDirectory()) return { ok: false, reason: "directory" };
+  } catch {
+    return { ok: false, reason: "missing" };
+  }
+  return { ok: true, path: real, relative: relative(realRoot, real).split("\\").join("/") };
+}
+function readDocument(workspace, rel) {
+  if (SECRET_PATH.test(rel)) return { ok: false, reason: "secret_path" };
+  if (EXCLUDED_DOC_PREFIXES.some((prefix) => rel === prefix || rel.startsWith(prefix + "/"))) return { ok: false, reason: "record_not_document" };
+  const safe = safePath(workspace, rel);
+  if (!safe.ok) return safe;
+  let bytes;
+  try {
+    bytes = readFileSync2(safe.path);
+  } catch {
+    return { ok: false, reason: "unreadable" };
+  }
+  if (bytes.includes(0)) return { ok: false, reason: "binary" };
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return { ok: false, reason: "binary" };
+  }
+  if (PRIVATE_KEY.test(text)) return { ok: false, reason: "secret_content" };
+  let redactedLines = 0;
+  const lines = text.split("\n").map((line) => {
+    if (!SECRET_LINE.test(line)) return line;
+    redactedLines += 1;
+    return "[\u0441\u0442\u0440\u043E\u043A\u0430 \u0441\u043A\u0440\u044B\u0442\u0430: \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u044B\u0439 \u0441\u0435\u043A\u0440\u0435\u0442]";
+  });
+  return { ok: true, path: safe.relative, text: lines.join("\n"), bytes: Buffer.byteLength(lines.join("\n"), "utf8"), redactedLines };
+}
+function overviewDocuments({ workspace } = {}) {
+  if (typeof workspace !== "string" || workspace === "") return { ok: false, code: "workspace_required", message: "a workspace directory is required" };
+  const allowed = allowedPaths(workspace);
+  const sections = [];
+  const sources = [];
+  const missing = [];
+  for (const rel of allowed) {
+    const read = readDocument(workspace, rel);
+    if (!read.ok) {
+      missing.push({ path: rel, reason: read.reason });
+      continue;
+    }
+    sources.push(read.path);
+    sections.push({ heading: read.path, body: read.text });
+  }
+  const view = renderOverview({ title: "Overview", sections });
+  return { ok: true, html: sections.length === 0 ? null : view.html, text: view.text, sources, missing };
+}
+function copyDocuments({ workspace, destination, selected, allowed = ["docs"] } = {}) {
+  if (typeof workspace !== "string" || workspace === "") throw new Error("a workspace directory is required");
+  const root = resolve(workspace);
+  const requested = Array.isArray(selected) && selected.length > 0 ? selected : allowed.flatMap((prefix) => {
+    const base = resolve(root, String(prefix));
+    if (!existsSync2(base)) return [];
+    const files = [];
+    const walk = (dir, rel) => {
+      for (const name2 of readdirSync(dir, { withFileTypes: true })) {
+        const nextRel = rel === "" ? name2.name : rel + "/" + name2.name;
+        const full = join2(dir, name2.name);
+        if (name2.isDirectory()) walk(full, nextRel);
+        else if (name2.isFile()) files.push(nextRel);
+      }
+    };
+    walk(base, String(prefix));
+    return files.sort();
+  });
+  const dest = destination === void 0 || destination === "" ? join2(root, "designmap", "out", "handoff") : resolve(root, String(destination));
+  const inside = relative(root, dest);
+  if (inside.startsWith("..")) throw new Error("the handoff destination leaves the workspace");
+  const copied = [];
+  const skipped = [];
+  let totalBytes = 0;
+  for (const rel of [...new Set(requested)]) {
+    const read = readDocument(root, String(rel).replace(/\\/g, "/").replace(/^\.\//, ""));
+    if (!read.ok) {
+      skipped.push({ path: rel, reason: read.reason });
+      continue;
+    }
+    const target = join2(dest, read.path);
+    mkdirSync(join2(target, ".."), { recursive: true });
+    writeFileSync(target, read.text, "utf8");
+    totalBytes += read.bytes;
+    copied.push({ path: read.path, bytes: read.bytes, sha256: createHash("sha256").update(read.text).digest("hex"), ...read.redactedLines === 0 ? {} : { redactedLines: read.redactedLines } });
+  }
+  return { ok: true, destination: relative(root, dest).split("\\").join("/"), copied, skipped, totalBytes, selected: Array.isArray(selected) && selected.length > 0 ? selected : "all_allowed" };
+}
+
+// src/pages.mjs
 var MapRefusal = class extends Error {
   constructor(code, message) {
     super(message);
@@ -16,7 +254,7 @@ var PAGE_SUFFIX = ".excalidraw";
 var SCENE_SOURCE = "https://github.com/iustimov/dsh-kit/tree/main/plugins/designmap";
 var SLUG = /^[a-z0-9][a-z0-9-]*$/;
 function pagesDir(designmapDir) {
-  return join(designmapDir, "pages");
+  return join3(designmapDir, "pages");
 }
 function emptyScene() {
   return {
@@ -35,39 +273,39 @@ function assertSlug(slug) {
   return slug;
 }
 function pagePath(designmapDir, slug) {
-  return join(pagesDir(designmapDir), `${assertSlug(slug)}${PAGE_SUFFIX}`);
+  return join3(pagesDir(designmapDir), `${assertSlug(slug)}${PAGE_SUFFIX}`);
 }
 function listPages(designmapDir) {
   const dir = pagesDir(designmapDir);
-  if (!existsSync(dir)) return [];
+  if (!existsSync3(dir)) return [];
   const rows = [];
-  for (const file of readdirSync(dir)) {
+  for (const file of readdirSync2(dir)) {
     if (!file.endsWith(PAGE_SUFFIX)) continue;
     const page = file.slice(0, -PAGE_SUFFIX.length);
     if (!SLUG.test(page)) continue;
     let scene;
     try {
-      scene = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      scene = JSON.parse(readFileSync3(join3(dir, file), "utf8"));
     } catch {
-      rows.push({ page, nodes: 0, edges: 0, modified: statSync(join(dir, file)).mtime.toISOString(), unreadable: true });
+      rows.push({ page, nodes: 0, edges: 0, modified: statSync2(join3(dir, file)).mtime.toISOString(), unreadable: true });
       continue;
     }
     const elements = Array.isArray(scene?.elements) ? scene.elements : [];
     const shapes = elements.filter((entry) => SHAPES.has(entry?.type)).length;
     const arrows = elements.filter((entry) => entry?.type === "arrow").length;
-    rows.push({ page, nodes: shapes, edges: arrows, modified: statSync(join(dir, file)).mtime.toISOString() });
+    rows.push({ page, nodes: shapes, edges: arrows, modified: statSync2(join3(dir, file)).mtime.toISOString() });
   }
   return rows.sort((left, right) => left.modified < right.modified ? 1 : left.modified > right.modified ? -1 : 0);
 }
 var SHAPES = /* @__PURE__ */ new Set(["rectangle", "ellipse", "diamond"]);
 function readPage(designmapDir, slug) {
   const path = pagePath(designmapDir, slug);
-  if (!existsSync(path)) {
+  if (!existsSync3(path)) {
     throw new MapRefusal("unknown_page", `no page "${slug}" in ${pagesDir(designmapDir)}`);
   }
   let scene;
   try {
-    scene = JSON.parse(readFileSync(path, "utf8"));
+    scene = JSON.parse(readFileSync3(path, "utf8"));
   } catch (error) {
     throw new MapRefusal("unreadable_page", `${path}: ${error.message}`);
   }
@@ -78,36 +316,36 @@ function readPage(designmapDir, slug) {
 }
 function writePage(designmapDir, slug, scene) {
   const path = pagePath(designmapDir, slug);
-  mkdirSync(pagesDir(designmapDir), { recursive: true });
+  mkdirSync2(pagesDir(designmapDir), { recursive: true });
   const temp = `${path}.${process.pid}.tmp`;
-  writeFileSync(temp, `${JSON.stringify(scene, null, 2)}
+  writeFileSync2(temp, `${JSON.stringify(scene, null, 2)}
 `, "utf8");
   renameSync(temp, path);
   return path;
 }
 function createPage(designmapDir, slug) {
   const path = pagePath(designmapDir, slug);
-  if (existsSync(path)) throw new MapRefusal("page_exists", `page "${slug}" already exists`);
+  if (existsSync3(path)) throw new MapRefusal("page_exists", `page "${slug}" already exists`);
   return writePage(designmapDir, slug, emptyScene());
 }
 function renamePage(designmapDir, from, to) {
   const source = pagePath(designmapDir, from);
-  if (!existsSync(source)) throw new MapRefusal("unknown_page", `no page "${from}"`);
+  if (!existsSync3(source)) throw new MapRefusal("unknown_page", `no page "${from}"`);
   const target = pagePath(designmapDir, to);
-  if (existsSync(target)) throw new MapRefusal("page_exists", `page "${to}" already exists`);
-  mkdirSync(pagesDir(designmapDir), { recursive: true });
+  if (existsSync3(target)) throw new MapRefusal("page_exists", `page "${to}" already exists`);
+  mkdirSync2(pagesDir(designmapDir), { recursive: true });
   renameSync(source, target);
   return target;
 }
 function deletePage(designmapDir, slug) {
   const path = pagePath(designmapDir, slug);
-  if (!existsSync(path)) throw new MapRefusal("unknown_page", `no page "${slug}"`);
+  if (!existsSync3(path)) throw new MapRefusal("unknown_page", `no page "${slug}"`);
   rmSync(path);
   return path;
 }
 
 // src/ops.mjs
-import { join as join3 } from "node:path";
+import { join as join5 } from "node:path";
 
 // src/elements.mjs
 var SHAPE_TYPES = /* @__PURE__ */ new Set(["rectangle", "ellipse", "diamond"]);
@@ -1061,9 +1299,9 @@ function tidyElements(elements, { originX = ORIGIN_X, originY = ORIGIN_Y } = {})
 }
 
 // src/excalidraw-render.mjs
-import { existsSync as existsSync2, mkdirSync as mkdirSync2, readFileSync as readFileSync2, readdirSync as readdirSync2, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync4, mkdirSync as mkdirSync3, readFileSync as readFileSync4, readdirSync as readdirSync3, statSync as statSync3 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join as join2, resolve, win32 as win32Path } from "node:path";
+import { dirname, join as join4, resolve as resolve3, win32 as win32Path } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // client/bundle-patch.js
@@ -1087,8 +1325,8 @@ function patchExportSwitch(text) {
 
 // src/excalidraw-render.mjs
 var HERE = dirname(fileURLToPath(import.meta.url));
-var PLUGIN_DIR = resolve(HERE, "..");
-var FRAME_FILE = join2(PLUGIN_DIR, "client.frame.js");
+var PLUGIN_DIR = resolve3(HERE, "..");
+var FRAME_FILE = join4(PLUGIN_DIR, "client.frame.js");
 var PADDING = 24;
 var MIN_VIEWPORT = { width: 320, height: 200 };
 var MAX_VIEWPORT = { width: 2400, height: 2400 };
@@ -1168,11 +1406,11 @@ async function loadPlaywright() {
   } catch {
   }
   const candidates = [
-    join2(PLUGIN_DIR, "..", "..", ".tools", "node_modules", "playwright-core", "index.mjs"),
-    join2(homedir(), "dsh-kit", ".tools", "node_modules", "playwright-core", "index.mjs")
+    join4(PLUGIN_DIR, "..", "..", ".tools", "node_modules", "playwright-core", "index.mjs"),
+    join4(homedir(), "dsh-kit", ".tools", "node_modules", "playwright-core", "index.mjs")
   ];
   for (const candidate of candidates) {
-    if (!existsSync2(candidate)) continue;
+    if (!existsSync4(candidate)) continue;
     try {
       return await import(pathToFileURL(candidate).href);
     } catch {
@@ -1183,10 +1421,10 @@ async function loadPlaywright() {
 function chromiumBinary(options = {}) {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
-  const exists = options.exists ?? existsSync2;
-  const readdir = options.readdir ?? readdirSync2;
+  const exists = options.exists ?? existsSync4;
+  const readdir = options.readdir ?? readdirSync3;
   const home = options.home ?? homedir();
-  const pathJoin = platform === "win32" ? win32Path.join : join2;
+  const pathJoin = platform === "win32" ? win32Path.join : join4;
   const override = env.DESIGNMAP_CHROMIUM;
   if (typeof override === "string" && override !== "" && exists(override)) return override;
   const root = platform === "win32" ? pathJoin(options.localAppData ?? env.LOCALAPPDATA ?? pathJoin(home, "AppData", "Local"), "ms-playwright") : platform === "darwin" ? pathJoin(home, "Library", "Caches", "ms-playwright") : pathJoin(home, ".cache", "ms-playwright");
@@ -1227,7 +1465,7 @@ function chromiumBinary(options = {}) {
   return candidates.length === 0 ? null : candidates[0].binary;
 }
 function patchedFrame() {
-  const text = readFileSync2(FRAME_FILE, "utf8");
+  const text = readFileSync4(FRAME_FILE, "utf8");
   try {
     return patchExportSwitch(text);
   } catch (error) {
@@ -1249,7 +1487,7 @@ async function renderWithExcalidraw(elements, outDir, page, { timeoutMs = 9e4 } 
   if (executablePath === null) {
     throw new MapRefusal("renderer_unavailable", "no Chromium binary in the Playwright cache for this platform (set DESIGNMAP_CHROMIUM)");
   }
-  if (!existsSync2(FRAME_FILE)) {
+  if (!existsSync4(FRAME_FILE)) {
     throw new MapRefusal("renderer_unavailable", `the vendored Excalidraw bundle is missing: ${FRAME_FILE}`);
   }
   const bundle = patchedFrame();
@@ -1279,8 +1517,8 @@ async function renderWithExcalidraw(elements, outDir, page, { timeoutMs = 9e4 } 
       }
     });
     await tab.waitForTimeout(1800);
-    mkdirSync2(outDir, { recursive: true });
-    const pngPath = join2(outDir, `${page}.png`);
+    mkdirSync3(outDir, { recursive: true });
+    const pngPath = join4(outDir, `${page}.png`);
     await tab.evaluate(({ selector, id }) => {
       const style = document.createElement("style");
       style.id = id;
@@ -1298,7 +1536,7 @@ async function renderWithExcalidraw(elements, outDir, page, { timeoutMs = 9e4 } 
     }, CLEAN_STYLE_ID);
     const png = {
       path: pngPath,
-      bytes: statSync2(pngPath).size,
+      bytes: statSync3(pngPath).size,
       width: Math.round(box.width * DEVICE_SCALE),
       height: Math.round(box.height * DEVICE_SCALE)
     };
@@ -1318,9 +1556,9 @@ async function renderWithExcalidraw(elements, outDir, page, { timeoutMs = 9e4 } 
         if (download === null) {
           svg.reason = "Excalidraw's export dialog produced no download";
         } else {
-          const svgPath = join2(outDir, `${page}.svg`);
+          const svgPath = join4(outDir, `${page}.svg`);
           await download.saveAs(svgPath);
-          svg = { path: svgPath, bytes: statSync2(svgPath).size, reason: null };
+          svg = { path: svgPath, bytes: statSync3(svgPath).size, reason: null };
         }
       }
     } catch (error) {
@@ -1700,17 +1938,17 @@ function applyOp(designmapDir, op) {
 }
 async function renderPage(designmapDir, page) {
   const scene = readPage(designmapDir, page);
-  const outDir = join3(designmapDir, "out");
+  const outDir = join5(designmapDir, "out");
   const rendered = await renderWithExcalidraw(Array.isArray(scene.elements) ? scene.elements : [], outDir, page);
   return { ok: true, page, ...rendered, readability: verdictOf(scene) };
 }
 
 // src/command.mjs
-var OPS2 = ["pages", "page", "save", "tidy-page", "render-page", "lint", "edit"];
+var OPS2 = ["pages", "page", "save", "tidy-page", "render-page", "lint", "edit", "overview", "copy-docs"];
 var REPAIR_OPS = /* @__PURE__ */ new Set(["node.move", "node.resize", "node.label", "node.style", "edge.label", "element.delete", "layout", "tidy", "align"]);
 function createCommandHandler({ hostFor }) {
   return async function handler(invocation) {
-    const { designmapDir } = hostFor({ agent: invocation.agent });
+    const { designmapDir, workspace } = hostFor({ agent: invocation.agent });
     let op;
     try {
       op = JSON.parse(invocation.rawInput);
@@ -1726,6 +1964,21 @@ function createCommandHandler({ hostFor }) {
         case "pages":
           value = { ok: true, pages: listPages(designmapDir) };
           break;
+        case "overview": {
+          const overview = overviewDocuments({ workspace });
+          if (overview.ok !== true) return { kind: "error", text: "designmap: " + (overview.code ?? "overview_failed") + ": " + overview.message };
+          mkdirSync4(join6(designmapDir, "out"), { recursive: true });
+          const htmlPath = join6(designmapDir, "out", "overview.html");
+          const textPath = join6(designmapDir, "out", "overview.txt");
+          if (overview.html !== null) writeFileSync3(htmlPath, overview.html, "utf8");
+          writeFileSync3(textPath, overview.text, "utf8");
+          value = { ok: true, htmlPath: overview.html === null ? null : htmlPath, textPath, text: overview.text, html: overview.html, sources: overview.sources, missing: overview.missing };
+          break;
+        }
+        case "copy-docs": {
+          value = copyDocuments({ workspace, destination: op.destination, selected: op.selected, allowed: op.allowed });
+          break;
+        }
         case "page":
           value = { ok: true, page: op.page, scene: readPage(designmapDir, op.page) };
           break;
@@ -1952,12 +2205,12 @@ var DEFAULT_PRESETS = ["orchestrator"];
 function apply(ctx, config = {}) {
   const dirName = typeof config.dir === "string" && config.dir !== "" ? config.dir : "designmap";
   const presets = Array.isArray(config.presets) && config.presets.length > 0 ? config.presets : DEFAULT_PRESETS;
-  const pageHostFor = (exec) => ({ designmapDir: join4(workingDir(exec.agent), dirName) });
+  const pageHostFor = (exec) => ({ designmapDir: join7(workingDir(exec.agent), dirName), workspace: workingDir(exec.agent) });
   const pageTools = createPageTools({ defineTool, pageHostFor });
   installSurfaceGate(ctx, pageTools, (preset) => presets.includes(preset));
   ctx.commands.register({
     name: "designmap",
-    description: "Read or change one design-map page (pages | page | save | tidy-page | render-page). Used by the Project state -> Map editor and by the human.",
+    description: "Read or change one design-map page (pages | page | save | tidy-page | render-page | overview | copy-docs). Used by the Project state -> Map editor and by the human.",
     recordInput: false,
     handler: createCommandHandler({ hostFor: (invocation) => pageHostFor(invocation) })
   });

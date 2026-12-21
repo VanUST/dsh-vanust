@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { CHANGE_CLASSES, CLOSED_REQUIREMENT_STATUSES, OPEN_REQUIREMENT_STATUSES, REQUIREMENT_TASK_LIMIT, asString, asStringArray, checkRecord, completionOf, criteriaOf, normalizedInitiative } from '../store.mjs'
 import { completionContextFor } from './analysis-completion-context.mjs'
+import { decisionHashOf } from './analysis-basis.mjs'
 export function createServiceGates(fields, scope) {
   const { config = {} } = fields
   const admitCloseRuns = (...args) => scope.admitCloseRuns(...args)
@@ -207,6 +208,24 @@ export function createServiceGates(fields, scope) {
     })
     if (unavailable.length > 0) {
       return { ok: false, code: 'analysis_required', rev: record.rev, message: `requirement ${unavailable.join(', ')} is closed by a recorded decision in "${normalized}"; reopen it with analysis_upsert before delegating implementation` }
+    }
+    // A dependent task may start only after the owner approved the architecture decision that
+    // names its requirement, bound to the decision text the record still carries. Acceptance of a
+    // product version (productAcceptances) is a different act and is not checked here.
+    const linkedDecisions = record.decisions.filter((decision) => (Array.isArray(decision.requirementIds) ? decision.requirementIds : []).some((requirementId) => requirementIds.includes(requirementId)))
+    if (linkedDecisions.length > 0) {
+      const versions = Array.isArray(record.decisionVersions) ? record.decisionVersions : []
+      const approvals = Array.isArray(record.approvals) ? record.approvals : []
+      for (const decision of linkedDecisions) {
+        const hash = decisionHashOf(decision)
+        const version = versions.find((row) => asString(row?.decisionId) === asString(decision.id))
+        const approved = approvals.some((row) => row !== null && typeof row === 'object'
+          && asString(row.kind) === 'architecture' && asString(row.decision) === 'approved' && asString(row.by) === 'owner'
+          && asString(row.decisionId) === asString(decision.id) && asString(row.hash) === hash)
+        if (version === undefined || asString(version.hash) !== hash || !approved) {
+          return { ok: false, code: 'analysis_decision_required', rev: record.rev, decisionId: asString(decision.id), message: 'decision "' + asString(decision.id) + '" names requirement ' + requirementIds.join(', ') + ' and has no owner-approved architecture version; the owner approves the decision before dependent work starts' }
+        }
+      }
     }
     // A REQUIREMENT WITH MORE THAN TEN TRACED TASKS IS A SHELF, NOT A REQUIREMENT (OV-5). New
     // work attaches to a requirement whose capability it implements; one requirement collecting

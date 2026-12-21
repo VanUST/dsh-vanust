@@ -183,6 +183,11 @@ apply_kit() {
 
 converge() {
   log_line "converge start (drift, server ${1}, harness ${HARNESS_PENDING:-unknown})"
+  # THE LAUNCHER SAYS IT IS WORKING. Every line of the convergence goes to the log, so a
+  # plugin install that waits on the network for minutes looked exactly like a command that
+  # hung: measured 2026-12-19, over two minutes of silence on the terminal while pnpm retried.
+  # One line, before the work, names the wait and where to watch it.
+  echo "dsh: the kit changed, converging now - progress in $LOG" >&2
   if [ "$HARNESS_PENDING" = "harness" ]; then
     apply_kit full
   else

@@ -8,6 +8,7 @@ import { createPlanItem, editStateEntity, rejectPlanItem } from './store/command
 import { errorText, readText } from './store/projection.mjs'
 import { Empty, RequirementNotice, Status } from './components.mjs'
 import { PlanChronology, PlanGraph } from './plan-graph.mjs'
+import { selectRows, LIST_DIRECTIONS } from './list-rule.mjs'
 /* ---------- plan: the machine plan the core emits, drawn and never rebuilt ---------- */
 
 /** One plan line: the projection row plus its graph key and proof word; nothing is re-derived. */
@@ -115,9 +116,22 @@ export function planGroupWord(group) {
   return PLAN_GROUP_WORD[id] ?? String(group?.label ?? id)
 }
 
+/** Actual events recorded on the plan items, separate from the plan's own order. */
+export function planActualEvents(value) {
+  const items = Array.isArray(value?.items) ? value.items : []
+  return items
+    .map((item) => ({ id: String(item?.id ?? ''), title: String(item?.title ?? ''), status: String(item?.status ?? ''), at: String(item?.updatedAt ?? item?.createdAt ?? '') }))
+    .filter((event) => event.id !== '' && event.at !== '')
+    .sort((left, right) => right.at.localeCompare(left.at))
+}
+
 export function PlanMode({ plan, rows, data, selection, onReload, remote, sessionId, busy, notice, expandedKey, onToggle, onConfirmDraft, ...actions }) {
   const [openInitiative, setOpenInitiative] = useState(null)
   const [sort, setSort] = useState('stage')
+  const [eventDirection, setEventDirection] = useState(actions.listState?.direction ?? 'new')
+  const [eventStatus, setEventStatus] = useState(actions.listState?.status ?? 'all')
+  const [eventQuery, setEventQuery] = useState(actions.listState?.query ?? '')
+  const rememberList = (patch) => { if (typeof actions.onListState === 'function') actions.onListState(patch) }
   if (plan.phase === 'idle' || plan.phase === 'loading') {
     return h('div', { className: 'ps-plan' },
       h('p', { className: 'ps-kicker' }, 'Plan'),
@@ -137,10 +151,31 @@ export function PlanMode({ plan, rows, data, selection, onReload, remote, sessio
   }
   const value = plan.value
   if (Number(value.schemaVersion) === 2) {
+    const events = selectRows(planActualEvents(value), { direction: eventDirection, status: eventStatus, query: eventQuery }, { timeOf: (event) => event.at, statusOf: (event) => event.status, keyOf: (event) => event.id })
     return h('div', { className: 'ps-plan' },
-      h('p', { className: 'ps-kicker' }, 'Plan'),
-      h(PlanChronology, { value, onOpenRequirement: actions.onOpenRequirement, onOpenMode: actions.onOpenMode }),
-      h(PlanItemCrud, { value, remote, sessionId, busy, onReload }))
+      h('p', { className: 'ps-kicker' }, 'Plan order'),
+      h('p', { className: 'ps-meta' }, 'Order and dependencies from the plan. What actually happened is listed separately below.'),
+      h(PlanChronology, { value, onOpenRequirement: actions.onOpenRequirement, onOpenMode: actions.onOpenMode, onOpenItem: actions.onOpenPlanItem }),
+      h('details', { className: 'ps-fold' },
+        h('summary', null, 'Actual events (' + events.length + ')'),
+        h('div', { className: 'ps-reqfilter', role: 'search', 'aria-label': 'Filter plan events' },
+          h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'), h('input', { type: 'search', value: eventQuery, placeholder: 'id, title, status', onChange: (event) => { setEventQuery(event.target.value); rememberList({ query: event.target.value }) } })),
+          h('label', { className: 'ps-field' }, h('span', null, 'Status'),
+            h('select', { value: eventStatus, onChange: (event) => { setEventStatus(event.target.value); rememberList({ status: event.target.value }) } },
+              h('option', { value: 'all' }, 'All'),
+              [...new Set(planActualEvents(value).map((event) => event.status))].filter(Boolean).map((word) => h('option', { key: word, value: word }, word)))),
+          h('label', { className: 'ps-field' }, h('span', null, 'Order'),
+            h('select', { value: eventDirection, onChange: (event) => { setEventDirection(event.target.value); rememberList({ direction: event.target.value }) } },
+              LIST_DIRECTIONS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
+        ),
+        events.length === 0
+          ? h('p', { className: 'ps-empty' }, 'No event is recorded on the plan items.')
+          : h('ol', { className: 'ps-planlist' }, events.map((event, index) => h('li', { key: event.id + '-' + index },
+              h('span', { className: 'ps-meta' }, event.at.slice(0, 10)), ' ', h('code', null, event.id), ' ', event.title, ' ', h('span', { className: 'ps-meta' }, '· ' + event.status)))),
+      ),
+      h('details', { className: 'ps-fold' },
+        h('summary', null, 'Manage plan items'),
+        h(PlanItemCrud, { value, remote, sessionId, busy, onReload })))
   }
   const initiatives = [...(value.initiatives ?? [])]
   for (const row of rows ?? []) {

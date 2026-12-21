@@ -187,6 +187,16 @@ export async function delegatePhaseA(fields) {
         }
       }
 
+      // THE ARCHITECT IS ONE PER CHAT. A busy architect is not replaced by a second child:
+      // wait with task_wait or attach to the same task; a different architect needs an explicit
+      // owner decision (forceRole is the documented escape hatch).
+      const busyArchitect = preset === 'architect' && knownAgent !== undefined && args.forceRole !== true
+        && typeof knownAgent.currentTaskId === 'string' && knownAgent.currentTaskId !== ''
+        && knownAgent.currentTaskId !== attachTaskId
+        && knownAgent.status === 'active'
+      if (busyArchitect) {
+        throw new Error(`delegate_task: architect_busy - the architect for this chat is already working on task "${knownAgent.currentTaskId}"; wait for it with task_wait or attach to that task, because a second architect is created only by an explicit owner decision.`)
+      }
       // A legacy attach is an EXPLICIT declaration for a task that predates the analysis
       // contour. It is never inferred from omitted arguments or from a timestamp; the root
       // must say legacyAttach: true on the attach call.

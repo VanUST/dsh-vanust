@@ -34,6 +34,7 @@ export function createDelegateTask(fields) {
       cwd: { type: 'string', description: 'Optional working directory; inherits the parent cwd.' },
       priority: { type: 'string', enum: ['low', 'normal', 'high'], description: 'Task priority.' },
       class: { type: 'string', enum: ['incident', 'committed', 'improvement', 'invariant'], description: 'Incident bypasses board_limit and holds the reserved lane (two incidents, one blocker); only the owner or an agent carrying the owner\'s verbatim quote may set it. Omit for committed work.' },
+      causeId: { type: 'string', description: 'The confirmed environment cause shared with the case library affected measurements. A task with an existing causeId returns that task instead of starting a second investigation.' },
       severity: { type: 'string', enum: ['blocker', 'major', 'minor'], description: 'Only with class incident; one blocker in the lane.' },
       classBy: { type: 'object', additionalProperties: false, properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } }, description: 'Who set the class: {by:"owner"} or {by:"agent", quote:<owner verbatim words>}.' },
       classPreview: { type: 'boolean', description: 'Return ONLY the computed change class, the paths that drove it and what the call would need; creates no task and starts no child. The class is the delegation gate\'s own computeChangeClass, so a caller can write the rest of the call knowing it.' },

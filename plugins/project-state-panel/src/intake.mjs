@@ -68,7 +68,7 @@ function Preview({ result, requirements, onLink, busy, proposal }) {
 export function documentIntakeRequest({ action, text, initiative, preview }) {
   if (action !== 'commit') return { op: 'document-intake', action, text, initiative }
   if (preview === null || preview === undefined || !Number.isSafeInteger(preview.rev)) return null
-  return { op: 'document-intake', action, text, initiative: preview.initiative ?? initiative, expectedRev: preview.rev }
+  return { op: 'document-intake', action, text, initiative: preview.initiative ?? initiative, expectedRev: preview.rev, ...(typeof preview.documentHash === 'string' ? { documentHash: preview.documentHash } : {}) }
 }
 
 export function DocumentIntake({ remote, sessionId, onReload, rows = [], record }) {

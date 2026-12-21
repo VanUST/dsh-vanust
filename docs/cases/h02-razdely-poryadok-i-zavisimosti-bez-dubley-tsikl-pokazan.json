@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "id": "h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan",
+  "title": "H02: разделы, порядок и зависимости без дублей; цикл показан; пустой план пуст",
+  "requirement": "R-H07 AC-1: при 5 и 50 требованиях связанные записи не дублируются; R-H07 AC-2: цикл зависимостей показан, отсутствие пунктов не выдаётся за один большой пункт. R-H02 AC-2: раздел — производное объединение по section, order отдельно от dependsOn. Покрывает критерий задачи H02 AC-2.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h02-model/model.mjs",
+  "runCommand": "node docs/cases/h02-model/model.mjs",
+  "human": {
+    "what": "Разделы — производное объединение по section; order отдельно от dependsOn; 5 и 50 требований без дублей; цикл показан; пустой план не подменяется инициативой",
+    "why": "Владелец видит план без дублей и понимает порядок, зависимости и пустой план",
+    "status": "кейс написан до реализации; на текущей версии падает",
+    "fromYou": "План должен разделять разделы и пункты, порядок и зависимости."
+  },
+  "steps": [
+    "node docs/cases/h02-model/model.mjs в корне дерева под проверкой.",
+    "Строит план на 5 и 50 требованиях: у каждого пункта свой section, order и ссылка на REQ; проверяет уникальность пунктов и требований, производные разделы по section (два названия → два раздела), отсутствие дублей связанных записей.",
+    "Строит план с A→B→A, зависимым C→A, независимым D, неизвестной ссылкой NOPE и ссылкой F→F: проверяет порядок по order, сохранение dependsOn, полный цикл с A и B, показ неизвестной и собственной ссылки.",
+    "Строит пустой план без пунктов при наличии требований инициативы: items должен быть пуст, без подмены строками инициативы."
+  ],
+  "expected": "exit 0 и строка ok true, check h02-model; на текущей версии до H02 драйвер падает на «item PLAN-001 keeps its section» (exit 1).",
+  "tags": [
+    "H02",
+    "R-H07",
+    "sections",
+    "dependsOn",
+    "cycle",
+    "acceptance"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+    }
+  ],
+  "linkedTaskId": "task-mxq90v1n-a7psr2",
+  "criterionId": "AC-2",
+  "coveredCriterionIds": [
+    "AC-2"
+  ],
+  "reqId": "R-H07",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "9c64210ca9496e0dffd90d1d2f60f136b16289632809fe449ed5e53efc0bb9c2",
+  "failsWhen": "План теряет section или dependsOn, смешивает order с зависимостями, дублирует связанные записи при 5/50 требованиях, не показывает цикл целиком, не называет неизвестную/собственную ссылку или подменяет пустой план строками инициативы.",
+  "trigger": "node docs/cases/h02-model/model.mjs: planProjection на плане из 5 и 50 пунктов с section/order/links, на плане с циклом A↔B, неизвестной и собственной ссылкой, и на пустом плане.",
+  "oracle": "R-H07 AC-1/AC-2, R-H02 AC-2, критерий задачи H02 AC-2, PLAN-002 и решение архитектора о производном section, order отдельно от dependsOn, batchId и запрете подмены пустого плана.",
+  "realism": "Штатная проекция planProjection на данных формы рабочего плана: 5 и 50 требований с REQ-ссылками, цикл из двух пунктов, зависимый и независимый пункт, пустой план при живой инициативе.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-16T14:57:00.000Z",
+  "revision": 6,
+  "createdAt": "2026-12-16T14:55:44.937Z",
+  "updatedAt": "2026-12-16T15:12:55.747Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-16T15:04:17.727Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-16T15:04:31.674Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-16T15:04:45.150Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон case_run mxq9hard-nd5by-1; красный mxq9h004-0dtfa-1 на базе 0b06be3. Требования и запись анализа не менялись."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-16T15:12:28.619Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T15:12:55.747Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green на текущем дереве: case_run mxq9rir9-krk4t-1; продукт и кейс не менялись."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h02-model/model.mjs",
+      "output": "{\"ok\":true,\"check\":\"h02-model\",\"counts\":[5,50],\"sections\":\"derived by section\",\"cycles\":\"shown with participants\",\"emptyPlan\":\"items: []\"}",
+      "exitCode": 0,
+      "at": "2026-12-16T15:12:55.741Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxq9h004-0dtfa-1",
+      "at": "2026-12-16T15:04:17.721Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 156,
+      "commandSha256": "40bba40e15318ae92875189454b4c58ec90acb2e3a91ac275e4bc8714816e5bd",
+      "testHash": "9c64210ca9496e0dffd90d1d2f60f136b16289632809fe449ed5e53efc0bb9c2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        }
+      ],
+      "cwd": "/tmp/h02-red-mxq9fbh6",
+      "cwdRelative": "../../../tmp/h02-red-mxq9fbh6",
+      "head": "13c3bd5f9d11940f6b85586291de039c0392e607",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9h004-0dtfa-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9h004-0dtfa-1/stderr.log",
+      "summary": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9h004-0dtfa-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq9hard-nd5by-1",
+      "at": "2026-12-16T15:04:31.667Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 176,
+      "commandSha256": "40bba40e15318ae92875189454b4c58ec90acb2e3a91ac275e4bc8714816e5bd",
+      "testHash": "9c64210ca9496e0dffd90d1d2f60f136b16289632809fe449ed5e53efc0bb9c2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9hard-nd5by-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9hard-nd5by-1/stderr.log",
+      "summary": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9hard-nd5by-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxq9rir9-krk4t-1",
+      "at": "2026-12-16T15:12:28.612Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 179,
+      "commandSha256": "40bba40e15318ae92875189454b4c58ec90acb2e3a91ac275e4bc8714816e5bd",
+      "testHash": "9c64210ca9496e0dffd90d1d2f60f136b16289632809fe449ed5e53efc0bb9c2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9rir9-krk4t-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9rir9-krk4t-1/stderr.log",
+      "summary": "docs/cases/runs/h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan/mxq9rir9-krk4t-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-16T15:04:17.727Z",
+    "runId": "mxq9h004-0dtfa-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h02-model/model.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h02-red-mxq9fbh6",
+    "head": "13c3bd5f9d11940f6b85586291de039c0392e607",
+    "dirty": true,
+    "fingerprint": "f991f0d5b37fd1613c8c9d4fae9c11c25098c7617bf4c45585129dd57628d877",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxq90v1n-a7psr2"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-16T15:12:28.619Z",
+    "command": "node docs/cases/h02-model/model.mjs",
+    "exitCode": 0,
+    "runId": "mxq9rir9-krk4t-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxq90v1n-a7psr2"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H07",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan",
+      "runId": "mxq9hard-nd5by-1",
+      "passed": true,
+      "checked": "При 5 и 50 требованиях пункты и связанные требования не дублируются; section объединяет пункты производно; order идёт отдельно от dependsOn; цикл A↔B показан с обоими участниками; неизвестная и собственная ссылка показаны; пустой план — items: [] без подмены инициативой.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:04:45.144Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H07",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-razdely-poryadok-i-zavisimosti-bez-dubley-tsikl-pokazan",
+      "runId": "mxq9rir9-krk4t-1",
+      "passed": true,
+      "checked": "При 5 и 50 требованиях пункты и связанные требования не дублируются; section объединяет пункты производно; order отдельно от dependsOn; цикл A↔B показан с обоими участниками; неизвестная и собственная ссылка показаны; пустой план — items: [] без подмены инициативой.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-16T15:12:55.741Z",
+      "source": "case_verify"
+    }
+  ]
+}

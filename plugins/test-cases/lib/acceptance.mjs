@@ -211,6 +211,9 @@ export function acceptanceOf(record, options = {}) {
   if (artifact?.code === 'RUN_MISMATCH' && options.caseAuthorOnly !== true) found.add('RUN_MISMATCH')
   if (hashes.recorded !== null && !hashes.ok) found.add('TEST_CHANGED')
   if (record.status === 'stale' || drift.status === 'stale') found.add('STALE')
+  // An open environment mark means an affected measurement was not reverified yet; a green run
+  // that covered something else must not make the version acceptable.
+  if (record.needsReverification !== undefined && record.needsReverification !== null) found.add('STALE')
   // FR6: THE RED THAT COUNTS. A negative-control red proves the CHECK can fail; only a failure
   // against another version proves the check is about THIS product. The driver self-check alone is
   // not acceptance evidence.

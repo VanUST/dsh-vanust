@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne",
+  "title": "Подготовка по preparationId и один causeId: общий сбой не даёт общего успеха",
+  "requirement": "Совместимые кейсы делят подготовку по preparationId; сбой общей подготовки оставляет строки affected[] с runId:null и не даёт общего успеха; causeId появляется только при сбое и подготовки, и probe; на доске одно расследование на causeId, включая закрытую задачу (R-H14, R-H12).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h05-verification/preparation.mjs",
+  "runCommand": "node docs/cases/h05-verification/preparation.mjs",
+  "human": {
+    "what": "Общий сбой подготовки не создаёт общего успеха и второго расследования",
+    "why": "Иначе сбой среды даст массовый ложный успех или два расследования",
+    "status": "кейс H05 измеряется на текущем дереве и копии без H05",
+    "fromYou": "Хочу, чтобы повтор после сбоя среды шёл по одной причине."
+  },
+  "steps": [
+    "Сгруппировать два кейса с одинаковой измеренной подготовкой и один без измерения; проверить preparationId и изоляцию.",
+    "Запустить подготовку с падающими prepareCommand и probe: causeId подтверждён, affected[] содержит строку на каждый checkId обоих кейсов, все runId:null.",
+    "Проверить, что падение только probe или только подготовки не даёт causeId.",
+    "На доске с закрытой задачей TASK-CAUSE создать новую задачу с тем же causeId: возвращается существующая закрытая задача; другой causeId создаёт новую."
+  ],
+  "expected": "exit 0 и строка ok true, check h05-preparation: sharedCases [c1,c2], affected 4, allRunIdNull true, probeOnlyCause null, prepOnlyCause null, reuseTask TASK-CAUSE, newTask отличается.",
+  "tags": [
+    "H05",
+    "R-H14",
+    "R-H12",
+    "preparationId",
+    "causeId",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+    }
+  ],
+  "linkedTaskId": "task-mxt5k62c-di7hbl",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-H14",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+  "failsWhen": "Сбой общей подготовки пишет runId или общий успех, causeId появляется без подтверждённого probe, а второй вызов create с тем же causeId создаёт второе расследование или теряет закрытую задачу.",
+  "trigger": "node docs/cases/h05-verification/preparation.mjs: preparationGroups/runPreparations с фейковым executor, preparationRecords, createService.create с causeId.",
+  "oracle": "R-H14, R-H12, критерий H05 AC-1; контракт preparationGroups/runPreparations/preparationRecords в plugins/test-cases/lib/runner.mjs и create(causeId) в plugins/taskboard/lib/service-writes.mjs.",
+  "realism": "Задача H05 AC-1 и R-H14/R-H12: общая подготовка группы кейсов, affected[] с runId:null, causeId только по подтверждённому probe, одно расследование на causeId на доске; штатные runner preparation API и taskboard createService на одноразовом каталоге.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T08:35:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 8,
+  "createdAt": "2026-12-19T08:32:28.775Z",
+  "updatedAt": "2026-12-19T08:46:04.646Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T08:32:55.351Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T08:33:02.861Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T08:33:14.949Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H05 green case_run mxu5teka-ou6va-1; red mxu5t8un-24m8i-1 на /tmp/h05-red-2 (H05-файлы возвращены к HEAD, H04/H03 сохранены; коммит 3c53e74)."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T08:42:31.960Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:44:59.320Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:45:16.742Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-19T08:46:04.646Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H05 после исправления повтора: green case_run mxu694wj-53hbb-1; red mxu68ri9-luhsz-1 на /tmp/h05-red-verification (коммит 13afd2a)."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h05-verification/preparation.mjs",
+      "output": "{\"ok\":true,\"check\":\"h05-preparation\",\"workspace\":\"/tmp/h05-preparation-yz8YaH\",\"groups\":2,\"sharedCases\":[\"c1\",\"c2\"],\"preparationId\":\"fb213728e91655190a6a37d8119d891deeca359685374ae264a6090cb3de6bf8\",\"causeId\":\"preparation:60e45de3f92e581cea690b3fac9f6578bde14a8e79cc4e56a7324606b8f268da\",\"affected\":4,\"allRunIdNull\":true,\"probeOnlyCause\":null,\"prepOnlyCause\":null,\"reuseTask\":\"TASK-CAUSE\",\"newTask\":\"task-mxu68dcv-3akqv1\"}",
+      "exitCode": 0,
+      "at": "2026-12-19T08:46:04.631Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxu5t8un-24m8i-1",
+      "at": "2026-12-19T08:32:55.334Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 198,
+      "commandSha256": "e48ed027a7f0236f954982a91b7e496672a40672ed6ed5c156c346d37fffd2d7",
+      "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "fa179f02c2f32028fa418bfe2f77dec9e8051f6ba9608d0219ce891a6b13f93d"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "673bb5a794ce2ca8975bdb975af45a4cd356d3d0d0660b63a17712ad3a8d8d07"
+        }
+      ],
+      "cwd": "/tmp/h05-red-verification",
+      "cwdRelative": "../../../tmp/h05-red-verification",
+      "head": "3c53e740fe7b3d20e60137f387872eba968066f5",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu5t8un-24m8i-1/stdout.log",
+      "stderr": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu5t8un-24m8i-1/stderr.log",
+      "summary": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu5t8un-24m8i-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu5teka-ou6va-1",
+      "at": "2026-12-19T08:33:02.842Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 294,
+      "commandSha256": "e48ed027a7f0236f954982a91b7e496672a40672ed6ed5c156c346d37fffd2d7",
+      "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c3822fd69654df04e1264bc8636d70f2ad33e79ce1582539f232d47d0824c398"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu5teka-ou6va-1/stdout.log",
+      "stderr": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu5teka-ou6va-1/stderr.log",
+      "summary": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu5teka-ou6va-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu65lpv-ruiho-1",
+      "at": "2026-12-19T08:42:31.928Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "backend",
+        "sessionId": "79af4210-2fe3-4f48-b1e0-dcfd47e76aa4",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 255,
+      "commandSha256": "e48ed027a7f0236f954982a91b7e496672a40672ed6ed5c156c346d37fffd2d7",
+      "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu65lpv-ruiho-1/stdout.log",
+      "stderr": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu65lpv-ruiho-1/stderr.log",
+      "summary": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu65lpv-ruiho-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu68ri9-luhsz-1",
+      "at": "2026-12-19T08:44:59.291Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 159,
+      "commandSha256": "e48ed027a7f0236f954982a91b7e496672a40672ed6ed5c156c346d37fffd2d7",
+      "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "fa179f02c2f32028fa418bfe2f77dec9e8051f6ba9608d0219ce891a6b13f93d"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "673bb5a794ce2ca8975bdb975af45a4cd356d3d0d0660b63a17712ad3a8d8d07"
+        }
+      ],
+      "cwd": "/tmp/h05-red-verification",
+      "cwdRelative": "../../../tmp/h05-red-verification",
+      "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu68ri9-luhsz-1/stdout.log",
+      "stderr": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu68ri9-luhsz-1/stderr.log",
+      "summary": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu68ri9-luhsz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu694wj-53hbb-1",
+      "at": "2026-12-19T08:45:16.724Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 221,
+      "commandSha256": "e48ed027a7f0236f954982a91b7e496672a40672ed6ed5c156c346d37fffd2d7",
+      "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu694wj-53hbb-1/stdout.log",
+      "stderr": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu694wj-53hbb-1/stderr.log",
+      "summary": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxu694wj-53hbb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-19T08:44:59.320Z",
+    "runId": "mxu68ri9-luhsz-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h05-verification/preparation.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h05-red-verification",
+    "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
+    "dirty": true,
+    "fingerprint": "a81580f03b4adbdd2e9098af2bf6635a4add0e5aa221ab17796097093f9b7baf",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt5k62c-di7hbl"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-19T08:45:16.742Z",
+    "command": "node docs/cases/h05-verification/preparation.mjs",
+    "exitCode": 0,
+    "runId": "mxu694wj-53hbb-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt5k62c-di7hbl"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne",
+      "runId": "mxu5teka-ou6va-1",
+      "passed": true,
+      "checked": "Сбой общей подготовки с падающим probe даёт causeId и affected[] с runId:null на каждый checkId; падение только probe или только подготовки causeId не даёт; второй create с тем же causeId возвращает существующую закрытую задачу TASK-CAUSE, другой causeId создаёт новую.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:33:14.930Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne",
+      "runId": "mxu5teka-ou6va-1",
+      "passed": true,
+      "checked": "Совместимые кейсы с одинаковой измеренной подготовкой объединены в одну группу с общим preparationId; кейс без измерения изолирован; общий сбой не даёт runId ни одному кейсу.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:33:14.930Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H14",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne",
+      "runId": "mxu694wj-53hbb-1",
+      "passed": true,
+      "checked": "Сбой общей подготовки с падающим probe даёт causeId и affected[] с runId:null на каждый checkId; падение только probe или только подготовки causeId не даёт; второй create с тем же causeId возвращает существующую закрытую задачу TASK-CAUSE, другой causeId создаёт новую.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.631Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne",
+      "runId": "mxu694wj-53hbb-1",
+      "passed": true,
+      "checked": "Совместимые кейсы с одинаковой измеренной подготовкой объединены в одну группу с общим preparationId; кейс без измерения изолирован; общий сбой не даёт runId ни одному кейсу.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:46:04.631Z",
+      "source": "case_verify"
+    }
+  ]
+}

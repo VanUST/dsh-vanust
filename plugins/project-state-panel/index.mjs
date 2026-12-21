@@ -14,7 +14,7 @@
 import { registerDocsCommand } from './src/docs-command-host.mjs'
 
 export const name = '@cc/dsh-project-state-panel'
-export const inject = ['commands']
+export const inject = ['commands', 'ccProjectState']
 
 export function apply(ctx) {
   registerDocsCommand(ctx)

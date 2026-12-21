@@ -258,6 +258,7 @@ export async function delegatePhaseB(fields) {
           parentSessionId: parent.id,
           chatId,
           priority: args.priority,
+          ...(typeof args.causeId === 'string' && args.causeId.trim() !== '' ? { causeId: args.causeId.trim() } : {}),
           ...(typeof args.class === 'string' ? { class: args.class } : {}),
           ...(typeof args.changeClass === 'string' ? { changeClass: args.changeClass } : {}),
           ...(typeof args.severity === 'string' ? { severity: args.severity } : {}),

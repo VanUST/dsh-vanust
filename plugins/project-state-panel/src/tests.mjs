@@ -1,5 +1,6 @@
 /* Tests and trace screen. */
 import { h, useState } from './core.mjs'
+import { selectRows, LIST_DIRECTIONS } from './list-rule.mjs'
 import { byIdAsc } from './store/tasks.mjs'
 import { relativeLabel } from './store/projection.mjs'
 import { titleOf } from './store/requirement-rows.mjs'
@@ -52,12 +53,16 @@ export function sortTestRows(rows, sort, dir) {
   })
 }
 
-export function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload }) {
-  const [sort, setSort] = useState({ id: 'status', dir: 'asc' })
+export function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload, listState, onListState }) {
+  const [sort, setSort] = useState({ id: 'updated', dir: 'desc' })
+  const [direction, setDirection] = useState(listState?.direction ?? 'new')
+  const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all')
+  const [query, setQuery] = useState(listState?.query ?? '')
+  const rememberList = (patch) => { if (typeof onListState === 'function') onListState(patch) }
   const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId })
   if (data.index.tests.length === 0) return h('div', null, library, h(Empty, { title: 'No old test record' }, h('p', null, 'The TEST registry is empty. Old test records are kept as their own rows; the case library above is read from docs/cases.')))
   const all = testRowsOf(data, filter)
-  const rows = sortTestRows(all, sort.id, sort.dir)
+  const rows = selectRows(all, { direction, status: statusFilter, query }, { timeOf: (row) => row.updatedAt, statusOf: (row) => row.status, keyOf: (row) => row.id })
   const attention = all.filter((row) => (TEST_STATUS_RANK[row.status] ?? 5) <= 1).length
   const toggle = (id) => setSort((previous) => previous.id === id
     ? { id, dir: previous.dir === 'asc' ? 'desc' : 'asc' }
@@ -81,14 +86,24 @@ export function TestsMode({ data, filter, requirements, cases, remote, sessionId
       h('p', { className: 'ps-kicker' }, 'Old test records'),
       h('p', { className: 'ps-meta' }, `${all.length} ${count}`, attention > 0 ? h('b', { className: 'ps-attention', style: { marginLeft: 6, color: 'var(--ps-bad)' } }, `${attention} need attention`) : null),
     ),
+    h('div', { className: 'ps-reqfilter', role: 'search', 'aria-label': 'Filter tests' },
+      h('label', { className: 'ps-field ps-search' }, h('span', null, 'Search'), h('input', { type: 'search', value: query, placeholder: 'id, title, requirement', onChange: (event) => { setQuery(event.target.value); rememberList({ query: event.target.value }) } })),
+      h('label', { className: 'ps-field' }, h('span', null, 'Status'),
+        h('select', { value: statusFilter, onChange: (event) => { setStatusFilter(event.target.value); rememberList({ status: event.target.value }) } },
+          h('option', { value: 'all' }, 'All'),
+          [...new Set(all.map((row) => row.status))].filter(Boolean).map((word) => h('option', { key: word, value: word }, word)))),
+      h('label', { className: 'ps-field' }, h('span', null, 'Order'),
+        h('select', { value: direction, onChange: (event) => { setDirection(event.target.value); rememberList({ direction: event.target.value }) } },
+          LIST_DIRECTIONS.map((entry) => h('option', { key: entry.id, value: entry.id }, entry.label)))),
+    ),
     rows.length === 0
       ? h('p', { className: 'ps-empty' }, `No test is linked to ${String(filter)}. That is a traceability gap, not an empty registry: clear the filter to see every test.`)
       : h('div', { className: 'ps-tablewrap' }, h('table', { className: 'ps-table ps-tests' },
           h('thead', null, h('tr', null,
-            head('test', 'Test'),
-            head('requirement', 'Requirement'),
-            head('status', 'Status'),
-            head('updated', 'Updated'),
+            h('th', { scope: 'col' }, 'Test'),
+            h('th', { scope: 'col' }, 'Requirement'),
+            h('th', { scope: 'col' }, 'Status'),
+            h('th', { scope: 'col' }, 'Updated'),
             h('th', { scope: 'col', className: 'ps-th-action' }, h('span', { className: 'ps-visually-hidden' }, 'Edit')),
           )),
           h('tbody', null, rows.map((row) => h('tr', {

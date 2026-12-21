@@ -111,27 +111,32 @@ export async function resolvePlanLinks(state, initiative, links = []) {
   return { resolved, unresolved }
 }
 
-/** The canonical execution fields of one parsed plan item. */
+/** The canonical execution fields of one parsed plan item; an absent field stays null. */
 export function planCanonical(item, initiative, index) {
+  const bodyGiven = typeof item.body === 'string' || typeof item.description === 'string'
+  const stopReasons = Array.isArray(item.stopReasons) ? stringsOf(item.stopReasons) : []
   return {
     recordId: initiative,
     itemId: textOf(item.id),
-    title: textOf(item.title) || textOf(item.id),
-    body: textOf(item.body) || textOf(item.description),
-    order: Number.isSafeInteger(item.order) ? item.order : index,
+    title: textOf(item.title) || null,
+    body: bodyGiven ? (textOf(item.body) || textOf(item.description)) : null,
+    order: Number.isSafeInteger(item.order) ? item.order : null,
     verification: textOf(item.verification) || null,
     completionCondition: textOf(item.completionCondition) || null,
-    stopReasons: stringsOf(item.stopReasons),
+    stopReasons: stopReasons.length > 0 ? stopReasons : null,
     batchId: textOf(item.batchId) || null,
+    section: textOf(item.section) || null,
+    dependsOn: Array.isArray(item.dependsOn) ? stringsOf(item.dependsOn) : null,
   }
 }
 
-/** The status an owner commit reaches: unresolved links keep the item proposed, never approved. */
+/** The status an owner commit reaches: unresolved links keep the item proposed, never approved; an absent status says nothing. */
 export function planStatusOf(item, unresolved) {
   const asked = textOf(item.askedStatus === undefined ? item.status : item.askedStatus)
   if (asked === 'rejected') return 'rejected'
   if (asked === 'proposed') return 'proposed'
-  return unresolved.length > 0 ? 'proposed' : 'approved'
+  if (asked === 'approved') return unresolved.length > 0 ? 'proposed' : 'approved'
+  return null
 }
 
 const linksOfFrontmatter = (fm) => (Array.isArray(fm?.links) ? fm.links : []).map((link) => ({ kind: String(link.kind ?? ''), id: String(link.id ?? '') }))
@@ -149,23 +154,36 @@ export async function planPreviewItems(state, currentPlans, parsedItems, initiat
     const resolved = await resolvePlanLinks(state, initiative, entity.links)
     const desiredStatus = planStatusOf(entity, resolved.unresolved)
     const existing = currentPlans.get(canonical.itemId)
-    const shown = { ...entity, order: canonical.order, askedStatus: textOf(entity.status) || null, status: desiredStatus, ...(resolved.unresolved.length === 0 ? {} : { unresolvedLinks: resolved.unresolved }) }
     if (existing === undefined) {
-      added.push(shown)
+      added.push({ ...entity, order: canonical.order ?? index, askedStatus: textOf(entity.status) || null, status: desiredStatus ?? 'proposed', ...(resolved.unresolved.length === 0 ? {} : { unresolvedLinks: resolved.unresolved }) })
       continue
     }
     const fm = existing.frontmatter
+    const storedStatus = textOf(fm.status)
+    // A rejected item is history until the owner reopens it explicitly elsewhere; an intake without a status never revives it.
+    const nextStatus = storedStatus === 'rejected' && desiredStatus !== 'rejected' ? null : desiredStatus
     const diffs = []
-    if (canonical.title !== textOf(fm.title)) diffs.push('title')
-    if (canonical.body !== textOf(existing.body)) diffs.push('body')
-    if (canonical.order !== (Number.isSafeInteger(fm.order) ? fm.order : canonical.order)) diffs.push('order')
+    if (canonical.title !== null && canonical.title !== textOf(fm.title)) diffs.push('title')
+    if (canonical.body !== null && canonical.body !== textOf(existing.body)) diffs.push('body')
+    if (canonical.order !== null && canonical.order !== (Number.isSafeInteger(fm.order) ? fm.order : null)) diffs.push('order')
     if (canonical.verification !== null && canonical.verification !== (textOf(fm.verification) || null)) diffs.push('verification')
     if (canonical.completionCondition !== null && canonical.completionCondition !== (textOf(fm.completionCondition) || null)) diffs.push('completionCondition')
-    if (!same(canonical.stopReasons, stringsOf(fm.stopReasons))) diffs.push('stopReasons')
+    if (canonical.stopReasons !== null && !same(canonical.stopReasons, stringsOf(fm.stopReasons))) diffs.push('stopReasons')
     if (canonical.batchId !== null && canonical.batchId !== (textOf(fm.batchId) || null)) diffs.push('batchId')
-    if (desiredStatus !== textOf(fm.status)) diffs.push('status')
-    if (linksDiffer(linksOfFrontmatter(fm), resolved.resolved)) diffs.push('links')
-    if (diffs.length > 0) changed.push({ ...shown, changes: diffs })
+    if (canonical.section !== null && canonical.section !== textOf(fm.section)) diffs.push('section')
+    if (canonical.dependsOn !== null && !same(canonical.dependsOn, stringsOf(fm.dependsOn))) diffs.push('dependsOn')
+    if (nextStatus !== null && nextStatus !== storedStatus) diffs.push('status')
+    if (Array.isArray(entity.links) && linksDiffer(linksOfFrontmatter(fm), resolved.resolved)) diffs.push('links')
+    if (diffs.length > 0) {
+      changed.push({
+        ...entity,
+        ...(canonical.order === null ? {} : { order: canonical.order }),
+        askedStatus: textOf(entity.status) || null,
+        status: nextStatus ?? storedStatus,
+        ...(resolved.unresolved.length === 0 ? {} : { unresolvedLinks: resolved.unresolved }),
+        changes: diffs,
+      })
+    }
   }
   for (const [itemId, entry] of currentPlans) {
     if (parsedIds.has(itemId)) continue
@@ -179,7 +197,8 @@ export async function commitPlanItems({ state, currentPlans, parsed, added, chan
   for (const item of [...added, ...changed]) {
     const index = Math.max(parsed.items.findIndex((row) => row.id === item.id), 0)
     const canonical = planCanonical(item, initiative, index)
-    const resolved = await resolvePlanLinks(state, initiative, item.links)
+    const linksGiven = Array.isArray(item.links)
+    const resolved = linksGiven ? await resolvePlanLinks(state, initiative, item.links) : { resolved: [], unresolved: [] }
     const desiredStatus = planStatusOf(item, resolved.unresolved)
     if (state === null || state === undefined) {
       committed.items.refused.push({ id: canonical.itemId, code: 'state_core_unavailable', message: 'no project state core to write the plan item', part: 'plan' })
@@ -193,12 +212,14 @@ export async function commitPlanItems({ state, currentPlans, parsed, added, chan
     try {
       if (existing === undefined) {
         const payload = {
-          title: canonical.title, body: canonical.body, recordId: initiative, itemId: canonical.itemId,
-          order: canonical.order, origin: 'human', status: 'proposed',
+          title: canonical.title ?? canonical.itemId, body: canonical.body ?? '', recordId: initiative, itemId: canonical.itemId,
+          order: canonical.order ?? index, origin: 'human', status: 'proposed',
           ...(canonical.verification === null ? {} : { verification: canonical.verification }),
           ...(canonical.completionCondition === null ? {} : { completionCondition: canonical.completionCondition }),
-          ...(canonical.stopReasons.length === 0 ? {} : { stopReasons: canonical.stopReasons }),
+          ...(canonical.stopReasons === null ? {} : { stopReasons: canonical.stopReasons }),
           ...(canonical.batchId === null ? {} : { batchId: canonical.batchId }),
+          ...(canonical.section === null ? {} : { section: canonical.section }),
+          ...(canonical.dependsOn === null ? {} : { dependsOn: canonical.dependsOn }),
           ...(resolved.resolved.length === 0 ? {} : { links: resolved.resolved }),
         }
         const created = await state.create('plan', payload)
@@ -208,7 +229,7 @@ export async function commitPlanItems({ state, currentPlans, parsed, added, chan
         }
         let revision = Number.isInteger(created.revision) ? created.revision : 1
         let status = 'proposed'
-        if (desiredStatus !== 'proposed') {
+        if (desiredStatus === 'approved' || desiredStatus === 'rejected') {
           const confirmed = await state.update(created.id, { expectedRevision: revision, origin: 'human', status: desiredStatus })
           if (confirmed?.ok === false) {
             committed.items.refused.push({ id: canonical.itemId, planId: created.id, code: confirmed.code ?? 'plan_confirm_failed', message: confirmed.message ?? 'the owner confirmation was refused', part: 'plan' })
@@ -225,18 +246,39 @@ export async function commitPlanItems({ state, currentPlans, parsed, added, chan
       }
       const fm = existing.frontmatter
       const existingLinks = linksOfFrontmatter(fm)
-      const linksToRemove = existingLinks.filter((link) => !resolved.resolved.some((wanted) => wanted.kind === link.kind && wanted.id === link.id))
-      const linksToAdd = resolved.resolved.filter((wanted) => !existingLinks.some((link) => link.kind === wanted.kind && link.id === wanted.id))
+      const linksToRemove = linksGiven ? existingLinks.filter((link) => !resolved.resolved.some((wanted) => wanted.kind === link.kind && wanted.id === link.id)) : []
+      const linksToAdd = linksGiven ? resolved.resolved.filter((wanted) => !existingLinks.some((link) => link.kind === wanted.kind && link.id === wanted.id)) : []
       const changes = Array.isArray(item.changes) ? item.changes : []
       if (changes.length === 0 && linksToAdd.length === 0 && linksToRemove.length === 0) {
         continue
       }
+      const storedStatus = textOf(fm.status)
+      const statusChange = changes.includes('status') && desiredStatus !== null && (storedStatus !== 'rejected' || desiredStatus === 'rejected')
       let revision = Number(existing.revision ?? fm.revision ?? 0)
       let failure = null
-      for (const link of linksToRemove) {
-        const result = await state.unlink(existing.planId, link.id, { origin: 'human', expectedRevision: revision })
-        if (result?.ok === false) { failure = result; break }
-        revision = Number(result.revision ?? revision)
+      const patch = { expectedRevision: revision, origin: 'human' }
+      if (changes.includes('title')) patch.title = canonical.title ?? textOf(fm.title)
+      if (changes.includes('body')) patch.body = canonical.body ?? existing.body
+      if (changes.includes('order')) patch.order = canonical.order
+      if (changes.includes('verification')) patch.verification = canonical.verification
+      if (changes.includes('completionCondition')) patch.completionCondition = canonical.completionCondition ?? ''
+      if (changes.includes('stopReasons')) patch.stopReasons = canonical.stopReasons
+      if (changes.includes('batchId')) patch.batchId = canonical.batchId ?? ''
+      if (changes.includes('section')) patch.section = canonical.section
+      if (changes.includes('dependsOn')) patch.dependsOn = canonical.dependsOn
+      if (statusChange) patch.status = desiredStatus
+      if (Object.keys(patch).length > 2) {
+        const updated = await state.update(existing.planId, patch)
+        if (updated?.ok === false) failure = updated
+        else revision = Number(updated.revision ?? revision)
+      }
+      // Old links are unlinked only after the record write succeeded.
+      if (failure === null) {
+        for (const link of linksToRemove) {
+          const result = await state.unlink(existing.planId, link.id, { origin: 'human', expectedRevision: revision })
+          if (result?.ok === false) { failure = result; break }
+          revision = Number(result.revision ?? revision)
+        }
       }
       if (failure === null) {
         for (const link of linksToAdd) {
@@ -245,27 +287,11 @@ export async function commitPlanItems({ state, currentPlans, parsed, added, chan
           revision = Number(result.revision ?? revision)
         }
       }
-      if (failure === null) {
-        const patch = { expectedRevision: revision, origin: 'human' }
-        if (changes.includes('title')) patch.title = canonical.title
-        if (changes.includes('body')) patch.body = canonical.body
-        if (changes.includes('order')) patch.order = canonical.order
-        if (changes.includes('verification')) patch.verification = canonical.verification
-        if (changes.includes('completionCondition')) patch.completionCondition = canonical.completionCondition ?? ''
-        if (changes.includes('stopReasons')) patch.stopReasons = canonical.stopReasons
-        if (changes.includes('batchId')) patch.batchId = canonical.batchId ?? ''
-        if (changes.includes('status')) patch.status = desiredStatus
-        if (Object.keys(patch).length > 2) {
-          const updated = await state.update(existing.planId, patch)
-          if (updated?.ok === false) failure = updated
-          else revision = Number(updated.revision ?? revision)
-        }
-      }
       if (failure !== null) {
         committed.items.refused.push({ id: canonical.itemId, planId: existing.planId, code: failure.code ?? 'plan_write_failed', message: failure.message ?? 'the state core refused the plan item', part: 'plan' })
         continue
       }
-      const finalStatus = changes.includes('status') ? desiredStatus : textOf(fm.status)
+      const finalStatus = statusChange ? desiredStatus : storedStatus
       committed.items.written.push({ id: canonical.itemId, planId: existing.planId, action: 'updated', revision, status: finalStatus })
       if (finalStatus !== 'approved') {
         committed.items.unapproved.push({ id: canonical.itemId, planId: existing.planId, status: finalStatus, ...(resolved.unresolved.length > 0 ? { code: 'plan_link_unresolved', message: 'an unresolved link keeps the plan item unapproved', links: resolved.unresolved } : { code: 'plan_status_not_approved', message: `the plan item is ${finalStatus}` }) })

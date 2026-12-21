@@ -273,12 +273,35 @@ export function createStateService(options = {}) {
       }
     },
 
+    /**
+     * Record one architect review, idempotent by messageId. The review event carries the
+     * question basis, requirement/file versions, remarks, replies and measurement; a reply to
+     * a remark is a separate event linked by remarkId.
+     */
+    async recordReview(input = {}) {
+      const op = String(input.op ?? 'review')
+      if (op !== 'review' && op !== 'review-reply') return fail('review_op_invalid', 'review op must be review or review-reply')
+      const messageId = String(input.messageId ?? '')
+      if (messageId === '') return fail('review_message_required', 'a review needs messageId')
+      try {
+        return await withLock(async () => {
+          const events = await readJournal()
+          const prior = events.find((event) => event !== null && typeof event === 'object' && event.op === op && event.messageId === messageId)
+          if (prior !== undefined) return { ok: true, duplicate: true, eid: prior.eid, seq: prior.seq, messageId }
+          const event = await appendJournal({ ...input, op, kind: 'review', id: messageId, at: input.at ?? now() })
+          return { ok: true, duplicate: false, eid: event.eid, seq: event.seq, messageId }
+        })
+      } catch (error) {
+        return fail('review_write_failed', error.message)
+      }
+    },
+
     /** Create one entity and append its event to the journal. */
     },
     createStateEntities({ ID_PATTERN, KINDS, KIND_BY_PREFIX, appendJournal, buildFrontmatter, entityPath, fail, normaliseKind, peekNextId, readEntity, scanEntities, sha256, withLock, writeEntity }),
-    createStateEdit({ HUMAN_EDITABLE, ID_PATTERN, KINDS, KIND_BY_PREFIX, PATCH_KEYS, acceptanceList, appendJournal, entityPath, fail, now, ownerOf, readEntity, service, sessionList, sha256, stringList, withLock, writeEntity }),
+    createStateEdit({ HUMAN_EDITABLE, ID_PATTERN, KINDS, KIND_BY_PREFIX, PATCH_KEYS, acceptanceList, appendJournal, entityPath, fail, now, ownerOf, readEntity, readJournal, service, sessionList, sha256, stringList, withLock, writeEntity }),
     createStateLink({ ID_PATTERN, KIND_BY_PREFIX, appendJournal, entityPath, fail, now, readEntity, service, sha256, withLock, writeEntity }),
-    createStateViews({ computeDrift, coverageFresh, cwd, debtSource, fail, journalAbsent, journalLastSeq, logger, now, options, readIndexView, root, scanEntities, scheduleDebtBoundary, sha256, viewsComplete }),
+    createStateViews({ computeDrift, coverageFresh, cwd, debtSource, fail, journalAbsent, journalLastSeq, logger, now, options, readIndexView, readJournal, root, scanEntities, scheduleDebtBoundary, sha256, viewsComplete }),
     createStateRestore({ ID_PATTERN, KINDS, KIND_BY_PREFIX, fail, readJournal, root, scanEntities, sha256 }),
   )
 

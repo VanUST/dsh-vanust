@@ -176,14 +176,16 @@ test('a child the runtime holds but will not stop still fails the close', () => 
   assert.equal(stored().tasks.find((entry) => entry.id === 'task-dead').status, 'review')
 })
 
-test('loading the board leaves an active task active when its child disappeared without a message', () => {
+test('loading the board blocks an active task when its child disappeared without a message', () => {
   const { dir, service, stored } = harness(activeBoard(), [])
   service.list(dir, { chatId: 'chat-1' })
   const row = stored().tasks.find((entry) => entry.id === 'task-dead')
-  assert.equal(row.status, 'active', `the load-time sweep moved the row to ${row.status}`)
+  assert.equal(row.status, 'blocked', `the load-time sweep moved the row to ${row.status}`)
+  assert.match(String(row.reason), /child/)
+  assert.match(String(row.reason), /vanished/)
   assert.deepEqual({ status: row.children[0].status, returnedMessage: row.children[0].returnedMessage }, { status: 'sleeping', returnedMessage: false })
-  assert.ok(row.timeline.some((entry) => entry.kind === 'reconciled' && entry.text.includes('stayed active') && entry.text.includes('disappeared')), JSON.stringify(row.timeline))
-  assert.equal(service.get(dir, 'task-dead').status, 'active')
+  assert.ok(row.timeline.some((entry) => entry.kind === 'reconciled' && entry.text.includes('Task blocked') && entry.text.includes('vanished')), JSON.stringify(row.timeline))
+  assert.equal(service.get(dir, 'task-dead').status, 'blocked')
 })
 
 test('a load never settles a row whose child the runtime still runs', () => {

@@ -1,6 +1,7 @@
+import { eidOf } from './merge.mjs'
 import { COUNTERS_SCHEMA_VERSION, DIGEST_LIMIT_BYTES, INDEX_SCHEMA_VERSION, TEST_QUARANTINE, byId, byStatusThenId, cell, debtProjection, driftProjection, mutationProjection, taskRequirementIds, truncateBytes } from './views-data.mjs'
 import { requirementStatusOf } from './views-plan-rows.mjs'
-export function indexProjection(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined, cases = [] } = {}) {
+export function indexProjection(model, { lastSeq = 0, generatedAt = null, initiatives = [], debt = undefined, drift = undefined, cases = [], review = undefined } = {}) {
   const debtView = debtProjection(debt)
   const driftView = driftProjection(drift)
   const index = {
@@ -28,6 +29,7 @@ export function indexProjection(model, { lastSeq = 0, generatedAt = null, initia
     ...(driftView === undefined ? {} : { drift: driftView }),
     // EX-4: the case strength is a MEASUREMENT, not an opinion; the panel reads these counts.
     mutation: mutationProjection(cases),
+    ...(review === undefined ? {} : { review }),
     // THE PANEL'S FIRST PAINT READS THIS ONE FILE. It used to follow the index with one read
     // per entity (hundreds of round trips, several seconds); the rows below carry every field
     // a list or a card draws, and the entity file is fetched only when a body is opened.
@@ -365,3 +367,95 @@ export function renderDigest(model, { lastSeq = 0, limit = DIGEST_LIMIT_BYTES } 
 }
 
 /** Requirement statuses the analysis record uses for a CONFIRMED requirement. */
+
+
+/** The history projection: events of plan items and requirements, with tombstones joined by operationId. */
+export function historyProjection({ events = [], tombstones = [], records = [], lastSeq = 0, sourceHash = '' } = {}) {
+  const eventEid = (event) => typeof event?.eid === 'string' && event.eid !== '' ? event.eid : eidOf(event)
+  const reasonOf = (event) => typeof event?.change?.reason === 'string' && event.change.reason !== '' ? event.change.reason : 'Причина не записана'
+  const snapshot = (event) => event === undefined ? null : { record: event.record ?? null, body: typeof event.body === 'string' ? event.body : null }
+  const seenPlanEvents = new Set()
+  const planEvents = events.filter((event) => event?.kind === 'plan' && typeof event?.id === 'string').filter((event) => { const id = eventEid(event); if (seenPlanEvents.has(id)) return false; seenPlanEvents.add(id); return true }).sort((a, b) => String(a.at).localeCompare(String(b.at)) || eventEid(a).localeCompare(eventEid(b)))
+  const byPlanItem = []
+  const previous = new Map()
+  for (const event of planEvents) {
+    const before = previous.get(event.id)
+    const row = {
+      eid: eventEid(event), at: event.at, revision: event.revision ?? null, action: String(event.op ?? 'update'),
+      reason: reasonOf(event), before: snapshot(before), after: snapshot(event), deleted: event.op === 'delete',
+      complete: reasonOf(event) !== 'Причина не записана' && (event.op !== 'update' || before !== undefined),
+    }
+    byPlanItem.push({ planId: event.id, ...row })
+    previous.set(event.id, event)
+  }
+  const byRequirement = []
+  for (const record of Array.isArray(records) ? records : []) {
+    for (const entry of Array.isArray(record?.history) ? record.history : []) {
+      for (const change of Array.isArray(entry?.changes) ? entry.changes : []) {
+        const reason = typeof change.reason === 'string' && change.reason !== '' ? change.reason : 'Причина не записана'
+        byRequirement.push({ requirementId: change.requirementId, initiative: record.id, eid: 'analysis:' + record.id + ':' + entry.revision + ':' + change.requirementId, at: entry.at, revision: entry.revision, version: change.version, action: entry.action, reason, before: change.before ?? null, after: change.after ?? null, deleted: false, complete: reason !== 'Причина не записана' && Boolean(change.before) && Boolean(change.after) })
+      }
+    }
+  }
+  const removedEvents = new Map()
+  for (const event of events) if (event?.kind === 'requirement-removed' && typeof event.operationId === 'string') removedEvents.set(event.operationId, event)
+  const seen = new Set()
+  for (const tomb of Array.isArray(tombstones) ? tombstones : []) {
+    const operationId = typeof tomb?.operationId === 'string' ? tomb.operationId : ''
+    if (operationId !== '' && seen.has(operationId)) continue
+    if (operationId !== '') seen.add(operationId)
+    const event = operationId === '' ? undefined : removedEvents.get(operationId)
+    const before = tomb.requirement ?? null
+    const reason = typeof tomb.reason === 'string' && tomb.reason !== '' ? tomb.reason : 'Причина не записана'
+    byRequirement.push({ requirementId: tomb.requirementId, initiative: tomb.initiative, eid: event === undefined ? 'tombstone:' + (operationId || tomb.at) : eventEid(event), at: event?.at ?? tomb.at, revision: tomb.rev ?? event?.rev ?? null, version: tomb.requirementVersion ?? null, action: 'delete-requirement', reason, before, after: null, deleted: true, complete: Boolean(event) && reason !== 'Причина не записана', operationId: operationId || null })
+  }
+  byPlanItem.sort((a, b) => String(a.at).localeCompare(String(b.at)) || String(a.eid).localeCompare(String(b.eid)))
+  byRequirement.sort((a, b) => String(a.at).localeCompare(String(b.at)) || String(a.eid).localeCompare(String(b.eid)))
+  return { schemaVersion: 1, lastSeq, sourceHash, byRequirement, byPlanItem }
+}
+
+
+/** Review projection: versions are SHA-256, repeats and stale files never count as reviewed. */
+export function reviewProjection(events = [], currentFiles = {}, lastSeq = 0) {
+  const reviews = []
+  const rows = events.filter((event) => event !== null && typeof event === 'object' && event.op === 'review').sort((a, b) => String(a.at).localeCompare(String(b.at)) || eidOf(a).localeCompare(eidOf(b)))
+  const fileRow = (entry) => {
+    const path = String(entry?.path ?? '')
+    const version = String(entry?.version ?? '')
+    const currentVersion = Object.prototype.hasOwnProperty.call(currentFiles, path) ? currentFiles[path] : null
+    return { path, version, currentVersion, stale: currentVersion !== version, deleted: currentVersion === null }
+  }
+  const replyEvents = events.filter((event) => event !== null && typeof event === 'object' && event.op === 'review-reply')
+  for (const event of rows) {
+    const changed = (Array.isArray(event.changed) ? event.changed : []).map(fileRow)
+    const reviewed = (Array.isArray(event.reviewed) ? event.reviewed : []).map(fileRow)
+    const uniqueChanged = new Map()
+    for (const row of changed) if (row.path !== '' && !row.deleted && !uniqueChanged.has(row.path)) uniqueChanged.set(row.path, row)
+    const uniqueReviewed = new Map()
+    for (const row of reviewed) if (row.path !== '' && row.currentVersion === row.version && !uniqueReviewed.has(row.path)) uniqueReviewed.set(row.path, row)
+    const measured = event.measured === true
+    const percent = measured && uniqueChanged.size > 0 ? Math.round((uniqueReviewed.size / uniqueChanged.size) * 100) : null
+    const missingReason = typeof event.missingReason === 'string' && event.missingReason !== '' ? event.missingReason : (measured ? null : 'измерение не записано')
+    const replies = (Array.isArray(event.replies) ? event.replies : []).map((reply) => ({ ...reply }))
+    for (const reply of replyEvents) {
+      if (reply.questionId !== event.questionId) continue
+      const linked = reply.remarkId !== undefined || reply.replies === undefined
+      if (!linked) continue
+      if (replies.some((row) => row.messageId === reply.messageId)) continue
+      replies.push({ remarkId: reply.remarkId, messageId: reply.messageId, authorRole: reply.authorRole, text: reply.text, at: reply.at })
+    }
+    const review = {
+      eid: typeof event.eid === 'string' && event.eid !== '' ? event.eid : eidOf(event), questionId: event.questionId, messageId: event.messageId, at: event.at,
+      basis: event.basis ?? {}, requirements: Array.isArray(event.requirements) ? event.requirements : [],
+      changed, reviewed, remarks: Array.isArray(event.remarks) ? event.remarks : [], replies,
+      measured, missingReason, percent, changedAfter: changed.filter((row) => row.stale && !row.deleted), deleted: changed.filter((row) => row.deleted), complete: measured && percent !== null && changed.filter((row) => row.deleted).length === 0,
+    }
+    reviews.push(review)
+  }
+  const latest = reviews.at(-1)
+  const summary = latest === undefined ? undefined : {
+    measured: latest.measured, missingReason: latest.missingReason, reviewVersion: latest.eid,
+    changed: latest.changed, reviewed: latest.reviewed, deleted: latest.deleted, ...(latest.percent === null ? {} : { percent: latest.percent }),
+  }
+  return { reviews, summary, document: { schemaVersion: 1, lastSeq, reviews } }
+}

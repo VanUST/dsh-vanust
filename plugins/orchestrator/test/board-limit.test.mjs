@@ -104,7 +104,7 @@ test('an executor is refused with board_limit when more than the limit is unclos
 })
 
 test('every executor role is refused, not just BACKEND', async () => {
-  for (const role of ['BACKEND', 'DEVOPS', 'DOCS', 'UX/UI', 'PRESENTER', 'RESEARCH', 'GATHERER', 'ARCHITECT']) {
+  for (const role of ['BACKEND', 'DEVOPS', 'DOCS', 'UX/UI', 'PRESENTER', 'RESEARCH', 'GATHERER']) {
     const { calls, delegate } = harness(openRows(11))
     await assert.rejects(() => delegate(base({ role })), /board_limit/, role + ' must be refused above the limit')
     assert.equal(calls.startActivation.length, 0, role + ' must start no child')

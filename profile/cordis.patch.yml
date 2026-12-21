@@ -1108,7 +1108,7 @@
           - id: gpt-6.3-astra
             name: GPT-6.3 Astra
             contextWindow: 272000
-            maxTokens: 128000
+            maxTokens: 32768
             input: [text, image]
             reasoningEfforts:
               low: low
@@ -1119,7 +1119,7 @@
           - id: gpt-6.2-astra
             name: GPT-6.2 Astra
             contextWindow: 272000
-            maxTokens: 128000
+            maxTokens: 32768
             input: [text, image]
             reasoningEfforts:
               low: low
@@ -1130,7 +1130,7 @@
           - id: gpt-6.2-sol
             name: GPT-6.2 Sol
             contextWindow: 272000
-            maxTokens: 128000
+            maxTokens: 32768
             input: [text, image]
             reasoningEfforts:
               low: low
@@ -1139,13 +1139,59 @@
               xhigh: xhigh
               max: max
           - id: gpt-6.1-sol
+            maxTokens: 32768
           - id: gpt-6.1-terra
+            maxTokens: 32768
           - id: gpt-6-astra
+            maxTokens: 32768
           - id: gpt-6-sol
+            maxTokens: 32768
           - id: gpt-6-luna
+            maxTokens: 32768
           - id: gpt-5.6-sol
+            maxTokens: 32768
           - id: gpt-5.6-terra
+            maxTokens: 32768
           - id: gpt-5.6-luna
+            maxTokens: 32768
+
+      # Qwen Plus subscription through the local stdlib bridge on 127.0.0.1:18081.
+      qwen-plus:
+        displayName: Qwen Plus
+        api: openai-completions
+        baseURL: http://127.0.0.1:18081/v1
+        headers:
+          Authorization: "Bearer local-qwen-proxy"
+        reasoning: high
+        compat:
+          thinkingFormat: qwen
+          supportsReasoningEffort: true
+          supportsStore: false
+        models:
+          - id: qwen4-max
+            name: Qwen4-Max
+            contextWindow: 1000000
+            maxTokens: 131072
+            reasoningEfforts:
+              low: low
+              high: high
+              xhigh: xhigh
+          - id: qwen3.8-max
+            name: Qwen3.8-Max
+            contextWindow: 1000000
+            maxTokens: 131072
+            reasoningEfforts:
+              low: low
+              medium: medium
+              xhigh: xhigh
+          - id: qwen3.8-flash
+            name: Qwen3.8-Flash
+            contextWindow: 1000000
+            maxTokens: 131072
+            reasoningEfforts:
+              low: low
+              medium: medium
+              xhigh: xhigh
 
 # ── subagent model selection: which routes the subagent tool offers ─────────
 # The harness's own gate for the model-facing `subagent` tool: it accepts
@@ -1165,8 +1211,12 @@
       # role's fallback in one logged retry, so the choice never kills the child.
       - provider: openai-codex
         model: gpt-6.3-astra
+        headroomTokens: 0
+        maxTokens: 16384
       - provider: openai-codex
         model: gpt-6.2-sol
+        headroomTokens: 0
+        maxTokens: 16384
 
 # ── role-model: a role's own route, and a fallback when its quota is gone ───
 # A preset has no model field (`PresetDefinition` is identity + plugins), so a role that must run
@@ -1193,13 +1243,13 @@
       config:
         roles:
           architect:
-            provider: openai-codex
-            model: gpt-6.3-astra
-            reasoningEffort: xhigh
+            provider: qwen-plus
+            model: qwen4-max
+            reasoningEffort: high
             fallback:
-              provider: deepseek-official
-              model: deepseek-flash
-              reasoningEffort: high
+              provider: openai-codex
+              model: gpt-6.3-astra
+              reasoningEffort: xhigh
           # The working presets: their own cheapest route, at High effort. One block per preset
           # because role-model keys by preset id; the route is the one delegation already uses.
           backend:
@@ -1345,7 +1395,7 @@
                 config:
                   # Absolute budget ~500K where the window allows it, and never more than
                   # 80% of the window: a 1M window compacts at 524K (0.5), a 272K Codex
-                  # window at 206K (0.8, capped by the 64K headroom). A flat 0.5 cut the
+                  # window at 217600 (0.8, no extra headroom). A flat 0.5 cut the
                   # 272K window at 136K and paid for a summarization call plus a cache reset
                   # mid-turn (session-0b50bf39, 2026-11-18).
                   thresholdRatio: 0.8
@@ -1364,17 +1414,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1518,17 +1624,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1560,15 +1722,13 @@
                 for the keyboard and axe pass. Record what you measured with case_record; verification
                 belongs to TESTER.
 
+                For web-quality-skills, load `ui-testing`, `ui-design-system`, `visual-golden-tests`,
+                `a11y-keyboard-audit` and `canvas-test-bridge` on request for the interface under test;
+                do not paste their procedures into this prompt.
+
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
-                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
-                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
-                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
-                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
-                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
-                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
-                End with one or two lines: what you skipped or didn't check, and any risk.
+                Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1626,17 +1786,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1689,13 +1905,7 @@
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
-                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
-                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
-                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
-                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
-                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
-                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
-                End with one or two lines: what you skipped or didn't check, and any risk.
+                Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1753,17 +1963,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1816,13 +2082,7 @@
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
-                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
-                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
-                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
-                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
-                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
-                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
-                End with one or two lines: what you skipped or didn't check, and any risk.
+                Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -1880,17 +2140,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -1950,13 +2266,7 @@
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
-                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
-                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
-                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
-                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
-                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
-                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
-                End with one or two lines: what you skipped or didn't check, and any risk.
+                Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2008,17 +2318,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2115,17 +2481,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2234,17 +2656,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2280,6 +2758,8 @@
                 You are the independent reviewer for this workspace. Review the change against the requirement and the design, not the author's summary. Run it, read the diff and the callers, and look for the defect that will bite: a wrong owner, a value derived twice, a missing case, a contract the caller never agreed to. Report severities with file:line and a reproduction.  Do not edit code; the orchestrator routes fixes. Your tools: bash plus the pinned `difft` (syntax-aware structural diff), `betterleaks` (secrets) and `osv-scanner` (dependency vulnerabilities), all installed by scripts/provision-tools.mjs.
 
                 You judge the change, not its description. False positive: approving a diff on the author's summary without running it or reading the test, or calling a gate green when it measured nothing. False negative: blocking on style, on a decision already made, or demanding a case for an edit that has no behaviour to pin. Verdict per task, findings with `file:line`, and name what you did not check.
+
+                Before you read the implementer's explanation, form your own view from the requirements and the result: what the change claims to prove and where it can fail. The review names any duplication of a rule, the cost of the next similar change, new entities and dependencies, and what should be deleted. Do not add agents or model families by default; the existing roles and checks are the instrument.
 
                 Load `tests-that-could-fail` when you judge a test. Severity: P0 breaks the product or loses
                 data, P1 breaks a stated requirement, P2 is a defect a user can reach, P3 is a nit — never
@@ -2355,17 +2835,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2445,9 +2981,7 @@
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
-                **The smallest complete change.** The best code is the code never written. Reuse before adding: this codebase, then the platform, then an installed dependency — never add one for a few lines. No wrapper, option, config or "for later" code nobody asked for; keep values in the form the platform gives you. Deletion beats addition; keep the structure that exists. Finish every part the change needs, callers and fixtures included. A shortcut with a known limit gets `shortcut: <limit>, <when to upgrade>`. Never cut validation at trust boundaries, error handling that prevents data loss, security, accessibility, or anything asked for. Say what you skipped.
-
-                State plugin: `docs/GUIDE.md` §2.4.
+                Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt.                State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -2502,17 +3036,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -2554,13 +3144,7 @@
 
                 **Documentation: one registry, no drift.** `docs/INDEX.md` is the registry; only it and `state/views/docs.json` show stale. `docs/GUIDE.md` navigation, `docs/ARCHITECTURE.md` boundaries/contracts, `docs/TERMINOLOGY.md` words. No one-day documents: facts live in journal, cases, projections. Fix false ones in the same task or report them.
 
-                **The smallest complete change.** The best code is the code never written. Take the first option that fully works: does it need to exist? already in this codebase — use it the way the surrounding code does? standard library, unless the project has its own? an installed dependency — never add one for a few lines? one line a reader gets at a glance? otherwise the minimum that works.
-                No abstraction, wrapper, type conversion, option, config or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has.
-                Be lazy about the solution, never about the change: finish each part it needs, including the callers, tests and fixtures your change breaks. The shortest working diff wins, once you know everything it must touch; a one-liner that needs decoding isn't short.
-                Bug fix: grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
-                New non-trivial logic leaves a measured run of the product; trivial changes need none. A shortcut with a known limit gets `shortcut: <the limit>, <when to upgrade>`.
-                Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for.
-                End with one or two lines: what you skipped or didn't check, and any risk.
+                Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt.
 
                 State plugin: `docs/GUIDE.md` §2.4.
           - id: agent-instructions
@@ -2618,17 +3202,73 @@
                     - provider: kimi-coding
                       model: k3
                       thresholdRatio: 0.5
+                    # Qwen 1M windows use the same half-window budget as DeepSeek: ~500K.
+                    - provider: qwen-plus
+                      model: qwen4-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-max
+                      thresholdRatio: 0.5
+                    - provider: qwen-plus
+                      model: qwen3.8-flash
+                      thresholdRatio: 0.5
                     # Every Codex model compacts at 0.8 — one limit per provider and model,
                     # the same in every preset (owner, 2026-12-15).
                     - provider: openai-codex
                       model: gpt-6.3-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-astra
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
                     - provider: openai-codex
                       model: gpt-6.2-sol
+                      headroomTokens: 0
+                      maxTokens: 16384
                       thresholdRatio: 0.8
+                    - provider: openai-codex
+                      model: gpt-6.1-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6.1-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-astra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-sol
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-terra
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
+                    - provider: openai-codex
+                      model: gpt-5.6-luna
+                      thresholdRatio: 0.8
+                      headroomTokens: 0
+                      maxTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner

@@ -185,6 +185,11 @@ const routeKey = (route) => `${route?.provider ?? ''}/${route?.model ?? ''}/${ro
  * @param provider - Provider route to probe.
  * @returns true/false, or null when the service is absent or refuses to answer.
  */
+export const CREDENTIAL_RECORD_PROVIDERS = new Set(['openai-codex'])
+export function credentialRecordApplies(provider) {
+  return CREDENTIAL_RECORD_PROVIDERS.has(String(provider ?? ''))
+}
+
 export async function providerHasCredential(ctx, provider) {
   let credentials
   try {
@@ -211,6 +216,18 @@ export async function providerHasCredential(ctx, provider) {
  * @returns `{ route, cause?, from? }`; route null means "leave the agent alone".
  */
 export async function initialRoute(ctx, agent, policy, seenSelection = false, presetOverride) {
+  const earlyPreset = typeof presetOverride === 'string' && presetOverride !== '' ? presetOverride : presetOf(agent, ctx)
+  // A resumed/sleeping architect session must switch to the owner's current route before its
+  // first request. The saved selection may name the previous model; the same session and chat
+  // stay in place, only the model changes.
+  if (earlyPreset === 'architect') {
+    const earlyRule = policy.roles.architect
+    if (earlyRule === undefined || typeof agent?.model?.select !== 'function') return { route: null }
+    if (earlyRule.fallback !== undefined && credentialRecordApplies(earlyRule.primary.provider) && (await providerHasCredential(ctx, earlyRule.primary.provider)) === false) {
+      return { route: earlyRule.fallback, cause: 'provider-unavailable', from: { provider: earlyRule.primary.provider, model: earlyRule.primary.model } }
+    }
+    return { route: earlyRule.primary }
+  }
   if (seenSelection) return { route: null }
   // A delegated child's route belongs to its delegation (see BEHAVIOUR ON EDGE CASES). The
   // delegation resolved it and passed it as the child's options; selecting again here would
@@ -234,7 +251,7 @@ export async function initialRoute(ctx, agent, policy, seenSelection = false, pr
   // the step's fixed selection, so a switch at `agent/request-error` cannot save the turn.
   // For a child it replaces only the rule's OWN primary: a route the delegation named explicitly
   // is the caller's choice and stays.
-  if (rule.fallback !== undefined && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
+  if (rule.fallback !== undefined && credentialRecordApplies(rule.primary.provider) && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
     let current
     try {
       current = agent.model.current?.()
@@ -324,10 +341,14 @@ export function apply(ctx, config = {}) {
       const rule = typeof preset === 'string' ? policy.roles[preset] : undefined
       return rule === undefined ? null : { ...rule.primary }
     },
+    fallbackRouteFor(preset) {
+      const rule = typeof preset === 'string' ? policy.roles[preset] : undefined
+      return rule === undefined || rule.fallback === undefined ? null : { ...rule.fallback }
+    },
     async startRouteFor(preset) {
       const rule = typeof preset === 'string' ? policy.roles[preset] : undefined
       if (rule === undefined) return null
-      if (rule.fallback !== undefined && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
+      if (rule.fallback !== undefined && credentialRecordApplies(rule.primary.provider) && (await providerHasCredential(ctx, rule.primary.provider)) === false) {
         ctx.logger.warn(`role-model: ${preset} runs on ${rule.primary.provider}/${rule.primary.model}, which is not usable (no credential record for llm-pi-ai/${rule.primary.provider}); the child starts on the fallback ${rule.fallback.provider}/${rule.fallback.model} [provider-unavailable]`)
         return { ...rule.fallback, source: 'role-fallback', cause: 'provider-unavailable', from: { provider: rule.primary.provider, model: rule.primary.model } }
       }

@@ -45,6 +45,12 @@ export function planBuildFields(input = {}) {
   if (typeof input.completionCondition === 'string' && input.completionCondition.trim() !== '') fields.completionCondition = input.completionCondition.trim()
   if (Array.isArray(input.stopReasons)) fields.stopReasons = [...new Set(input.stopReasons.map((value) => String(value).trim()).filter((value) => value !== ''))]
   if (typeof input.batchId === 'string' && input.batchId.trim() !== '') fields.batchId = input.batchId.trim()
+  if (typeof input.section === 'string' && input.section.trim() !== '') fields.section = input.section.trim()
+  if (input.dependsOn !== undefined) {
+    if (!Array.isArray(input.dependsOn)) return fail('dependsOn_invalid', 'dependsOn must be a list of item ids')
+    const dependsOn = [...new Set(input.dependsOn.map((value) => String(value).trim()).filter((value) => value !== ''))]
+    if (dependsOn.length > 0) fields.dependsOn = dependsOn
+  }
   return { ok: true, fields }
 }
 
@@ -79,6 +85,16 @@ export async function planApplyUpdate(next, current, patch, { readEntity, entity
   if (patch.batchId !== undefined) {
     if (text(patch.batchId) === '') delete next.batchId
     else next.batchId = text(patch.batchId)
+  }
+  if (patch.section !== undefined) {
+    if (text(patch.section) === '') delete next.section
+    else next.section = text(patch.section)
+  }
+  if (patch.dependsOn !== undefined) {
+    if (!Array.isArray(patch.dependsOn)) return fail('dependsOn_invalid', 'dependsOn must be a list of item ids')
+    const dependsOn = [...new Set(patch.dependsOn.map((value) => String(value).trim()).filter((value) => value !== ''))]
+    if (dependsOn.length === 0) delete next.dependsOn
+    else next.dependsOn = dependsOn
   }
   if (next.status === 'approved') {
     for (const link of Array.isArray(next.links) ? next.links : []) {

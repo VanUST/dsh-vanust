@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+  "title": "Владелец говорит с постоянным архитектором: один архитектор, полный бриф, дословный ответ",
+  "requirement": "Владелец и оркестратор говорят с одним постоянным архитектором чата; вопрос уходит с полным брифом и дословно, ответ возвращается тому же архитектору и дословно, ответ на устаревший снимок отклонён; оркестратор возвращается к тому же архитектору в назначенных точках (R-H08, R-H03, R-H11, R-H26).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h04-architect/permanent.mjs",
+  "runCommand": "node docs/cases/h04-architect/permanent.mjs",
+  "human": {
+    "what": "Один постоянный архитектор, полный бриф и дословный ответ",
+    "why": "Возврат к тому же архитектору и полный бриф сохраняют ответственность за замысел",
+    "status": "повторные проверки неполного брифа и старого снимка убраны как дубли ask-reply; полный бриф и ответ остались",
+    "fromYou": "Хочу говорить с одним архитектором в этом чате."
+  },
+  "steps": [
+    "Собрать одноразовый taskboard с зарегистрированным архитектором чата (или без него) и фейковой доставкой.",
+    "Без архитектора /architect ask отказывает и не создаёт замену.",
+    "Неполный бриф не отправляется; полный бриф уходит дословно с вопросом и каноническим briefHash.",
+    "Ответ не-архитектора отклонён architect_not_assigned; ответ на устаревший briefHash отклонён architect_answer_stale и оставляет вопрос открытым.",
+    "Архитектор отвечает дословно; вопрос закрыт, следующий вопрос идёт тому же childId и generation, строка архитектора одна; политика оркестратора называет возврат к тому же архитектору."
+  ],
+  "expected": "exit 0 и строка ok true, check h04-permanent: childId arch-1, staleRefused architect_answer_stale, answerVerbatim true, secondChild arch-1, architectRows 1; неполный бриф назван и ничего не отправлено.",
+  "tags": [
+    "H04",
+    "R-H08",
+    "R-H03",
+    "R-H11",
+    "R-H26",
+    "architect",
+    "brief",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5ee171fe655f3155e26a4bccae3a6cf095354ede62f4dc616f9c2816301bba25"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "ac2ab316e1347582318fbf8438d7747bd3af76ec1afb19f67b01a92bbdcaf92b"
+    }
+  ],
+  "linkedTaskId": "task-mxt4gsg2-3nin3y",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H08",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "bc5a793b0eb2b75992fea297533363f30c3c87e7b6376fffcecdf7fae4d78b2c",
+  "failsWhen": "Вопрос уходит новому архитектору, неполный бриф отправляется, ответ чужой сессии принимается, устаревший ответ закрывает вопрос или политика не возвращает к тому же архитектору.",
+  "trigger": "node docs/cases/h04-architect/permanent.mjs: apply taskboard, /architect ask с полным и неполным брифом, reply из чужой сессии и от архитектора, повторный ask после ответа.",
+  "oracle": "R-H08, R-H03, R-H11, R-H26, критерий H04 AC-1; интерфейс /architect ask/read, tool reply в plugins/taskboard/lib/apply-command.mjs и apply-tools.mjs; правило возврата в ROOT_POLICY.",
+  "realism": "Задача H04 (task-mxt4gsg2-3nin3y) и требования R-H08/R-H03/R-H11/R-H26: постоянный архитектор чата, прямой диалог владельца, возврат к тому же архитектору в точках ревью; одноразовый taskboard через штатный apply/registerAgent и фейковая доставка.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-18T16:45:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "H04_PERMANENT_NEGATIVE",
+  "revision": 8,
+  "createdAt": "2026-12-18T16:41:21.531Z",
+  "updatedAt": "2026-12-19T08:54:16.114Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-18T16:41:50.081Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H04_PERMANENT_NEGATIVE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-18T16:41:59.251Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-18T16:42:14.251Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 green case_run mxt7uc0n-x37mn-1; red mxt7u4zu-bag7j-1 на /tmp/h04-red-architect (H04-файлы возвращены к HEAD, H03 сохранён; коммит 63f0825)."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-18T16:42:14.251Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Владелец говорит с постоянным архитектором: один архитектор, полный бриф, дословный ответ",
+        "requirement": "Владелец и оркестратор говорят с одним постоянным архитектором чата; вопрос уходит с полным брифом и дословно, ответ возвращается тому же архитектору и дословно, ответ на устаревший снимок отклонён; оркестратор возвращается к тому же архитектору в назначенных точках (R-H08, R-H03, R-H11, R-H26).",
+        "expected": "exit 0 и строка ok true, check h04-permanent: childId arch-1, staleRefused architect_answer_stale, answerVerbatim true, secondChild arch-1, architectRows 1; неполный бриф назван и ничего не отправлено.",
+        "steps": [
+          "Собрать одноразовый taskboard с зарегистрированным архитектором чата (или без него) и фейковой доставкой.",
+          "Без архитектора /architect ask отказывает и не создаёт замену.",
+          "Неполный бриф не отправляется; полный бриф уходит дословно с вопросом и каноническим briefHash.",
+          "Ответ не-архитектора отклонён architect_not_assigned; ответ на устаревший briefHash отклонён architect_answer_stale и оставляет вопрос открытым.",
+          "Архитектор отвечает дословно; вопрос закрыт, следующий вопрос идёт тому же childId и generation, строка архитектора одна; политика оркестратора называет возврат к тому же архитектору."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h04-architect/permanent.mjs",
+        "runCommand": "node docs/cases/h04-architect/permanent.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "H04_PERMANENT_NEGATIVE",
+        "linkedTaskId": "task-mxt4gsg2-3nin3y"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T08:52:58.674Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H04_PERMANENT_NEGATIVE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T08:53:10.854Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-19T08:54:16.114Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H04 после исправления ask: green case_run mxu6jaov-7846o-1; red mxu6j1dm-93civ-1 на /tmp/h04-red-architect (коммит ab6a84e). Проверки неполного брифа и старого снимка убраны из permanent как дубли ask-reply."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h04-architect/permanent.mjs",
+      "output": "{\"ok\":true,\"check\":\"h04-permanent\",\"dir\":\"/tmp/h04-architect-8p7M9s\",\"childId\":\"arch-1\",\"messages\":3,\"answerVerbatim\":true,\"secondChild\":\"arch-1\",\"architectRows\":1}",
+      "exitCode": 0,
+      "at": "2026-12-19T08:54:16.092Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxt7u4zu-bag7j-1",
+      "at": "2026-12-18T16:41:50.056Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "H04_PERMANENT_NEGATIVE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 193,
+      "commandSha256": "c0d113d26874d2d43724483b3ae950b1ff49c337ff739a658f21e056c22e8062",
+      "testHash": "0ad3e56a42339dbb0017bb422fa0bbd60933d1a1218047cb37a039e5051667a2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "dbb29042094ff5493e7e18828c5e144a256a4810592b3b02af770a5a5e20222e"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "63f0825523c12b353dbfa766898b2ed73beff584",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxt7u4zu-bag7j-1/stdout.log",
+      "stderr": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxt7u4zu-bag7j-1/stderr.log",
+      "summary": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxt7u4zu-bag7j-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxt7uc0n-x37mn-1",
+      "at": "2026-12-18T16:41:59.227Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 258,
+      "commandSha256": "c0d113d26874d2d43724483b3ae950b1ff49c337ff739a658f21e056c22e8062",
+      "testHash": "0ad3e56a42339dbb0017bb422fa0bbd60933d1a1218047cb37a039e5051667a2",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxt7uc0n-x37mn-1/stdout.log",
+      "stderr": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxt7uc0n-x37mn-1/stderr.log",
+      "summary": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxt7uc0n-x37mn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6j1dm-93civ-1",
+      "at": "2026-12-19T08:52:58.663Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "H04_PERMANENT_NEGATIVE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 160,
+      "commandSha256": "c0d113d26874d2d43724483b3ae950b1ff49c337ff739a658f21e056c22e8062",
+      "testHash": "bc5a793b0eb2b75992fea297533363f30c3c87e7b6376fffcecdf7fae4d78b2c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "0abf27459a98f9fb82291d60ba78d354c082326478314fcc357a40a16b675509"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "dbb29042094ff5493e7e18828c5e144a256a4810592b3b02af770a5a5e20222e"
+        }
+      ],
+      "cwd": "/tmp/h04-red-architect",
+      "cwdRelative": "../../../tmp/h04-red-architect",
+      "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxu6j1dm-93civ-1/stdout.log",
+      "stderr": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxu6j1dm-93civ-1/stderr.log",
+      "summary": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxu6j1dm-93civ-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu6jaov-7846o-1",
+      "at": "2026-12-19T08:53:10.841Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 266,
+      "commandSha256": "c0d113d26874d2d43724483b3ae950b1ff49c337ff739a658f21e056c22e8062",
+      "testHash": "bc5a793b0eb2b75992fea297533363f30c3c87e7b6376fffcecdf7fae4d78b2c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5ee171fe655f3155e26a4bccae3a6cf095354ede62f4dc616f9c2816301bba25"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "ac2ab316e1347582318fbf8438d7747bd3af76ec1afb19f67b01a92bbdcaf92b"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxu6jaov-7846o-1/stdout.log",
+      "stderr": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxu6jaov-7846o-1/stderr.log",
+      "summary": "docs/cases/runs/vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt/mxu6jaov-7846o-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-19T08:53:10.854Z",
+    "command": "node docs/cases/h04-architect/permanent.mjs",
+    "exitCode": 0,
+    "runId": "mxu6jaov-7846o-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H08",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxt7uc0n-x37mn-1",
+      "passed": true,
+      "checked": "Постоянный архитектор один: одна строка архитектора чата, первый и второй вопрос идут одному childId arch-1 и generation 1, ответ закрывает вопрос, новая строка не создаётся.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.228Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxt7uc0n-x37mn-1",
+      "passed": true,
+      "checked": "Замысел обсуждается в одном чате: /architect ask/read в чате владельца, вопрос и ответ в одной переписке, второй вопрос после ответа в том же чате.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.228Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H11",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxt7uc0n-x37mn-1",
+      "passed": true,
+      "checked": "Политика оркестратора называет назначенные точки возврата (Return to the architect in the assigned points) и требует читать ответ дословно через read/reply; повторный вопрос идёт тому же архитектору.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.228Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxt7uc0n-x37mn-1",
+      "passed": true,
+      "checked": "Прямой диалог владельца с архитектором: /architect ask передаёт текст владельца дословно с полным брифом, /architect read возвращает переписку и открытый вопрос, ответ архитектора хранится дословно.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-18T16:42:14.228Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H08",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxu6jaov-7846o-1",
+      "passed": true,
+      "checked": "Постоянный архитектор один: одна строка архитектора, первый и второй вопрос идут childId arch-1 и generation 1, ответ закрывает вопрос, новая строка не создаётся.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.093Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H03",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxu6jaov-7846o-1",
+      "passed": true,
+      "checked": "Замысел обсуждается в одном чате: /architect ask/read в чате владельца, вопрос и ответ в одной переписке, второй вопрос после ответа в том же чате.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.093Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H11",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxu6jaov-7846o-1",
+      "passed": true,
+      "checked": "Политика оркестратора называет назначенные точки возврата и требует читать ответ дословно через read/reply; повторный вопрос идёт тому же архитектору.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.093Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H26",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "vladelets-govorit-s-postoyannym-arkhitektorom-odin-arkhitekt",
+      "runId": "mxu6jaov-7846o-1",
+      "passed": true,
+      "checked": "Прямой диалог владельца с архитектором: /architect ask передаёт текст владельца дословно с полным брифом, /architect read возвращает переписку и открытый вопрос, ответ архитектора хранится дословно; ответ не-архитектора отклонён architect_not_assigned.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T08:54:16.093Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-19T08:52:58.674Z",
+    "runId": "mxu6j1dm-93civ-1",
+    "exitCode": 1,
+    "control": "H04_PERMANENT_NEGATIVE",
+    "command": "node docs/cases/h04-architect/permanent.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h04-red-architect",
+    "head": "ab6a84e828b89806792965b94c3994249fcfb3b4",
+    "dirty": true,
+    "fingerprint": "89a0c0487300bcaf2f863cc0df412228c5fd39ec2b797f60505c8f988fbf765a",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    }
+  }
+}

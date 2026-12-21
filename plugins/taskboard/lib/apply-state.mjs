@@ -63,6 +63,14 @@ export function createApplyState(fields) {
       if (state === null || state === undefined || typeof state.journal !== 'function') return undefined
       return state.journal({ code: 'owner_status_override', by: 'human', ...event })
     },
+    /** Write one architect review or reply into the common state journal. */
+    recordReview(cwd, event) {
+      const core = coreOf()
+      if (core === undefined || core === null) return { ok: false, code: 'review_journal_unavailable' }
+      const state = typeof core.open === 'function' ? core.open(cwd) : core
+      if (state === null || state === undefined || typeof state.recordReview !== 'function') return { ok: false, code: 'review_journal_unavailable' }
+      return Promise.resolve(state.recordReview(event))
+    },
     /**
      * THE CLASS AT CLOSE comes from the same classifier the delegation used; the optional
      * service keeps the board free of a second list of contract/data paths.

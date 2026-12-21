@@ -1,6 +1,7 @@
 /* Page helpers: sessions, icons, boundary and task status patching. */
 import { React, SESSION_KEY, h } from '../core.mjs'
 export const HERO = {
+  status: ['Owner status', 'Nine answers from the state projections; missing data is named.'],
   plan: ['Plan', 'See what is proven, what remains and what needs your decision.'],
   req: ['Requirements', 'Open a requirement to edit its text, criteria or verification method.'],
   board: ['Tasks', 'Open a task to edit it or check the result.'],

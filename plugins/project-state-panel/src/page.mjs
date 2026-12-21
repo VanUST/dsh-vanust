@@ -1,6 +1,6 @@
 /* The page shell: modes, sidebar, header badge and the slot registration. */
 import { COUNTERS_PATH, INDEX_PATH, PANEL_ID, SESSION_KEY, h, useEffect, useState } from './core.mjs'
-import { activeSubagents } from './store/tasks.mjs'
+import { activeSubagents, runTaskboard } from './store/tasks.mjs'
 import { badgeCountsOfCounters, badgeCountsOfIndex, errorText, readJson, validateCounters, validateIndex } from './store/projection.mjs'
 
 /* ---------- shell ---------- */
@@ -14,9 +14,9 @@ export { sessionsOfWorkspace, pickSession, BackIcon, SidebarToggleIcon, RightCol
 
 export function ProjectStatePage(props) {
   const part1 = usePageState({ props })
-  const part2 = usePageActions({ data: part1.data, dataRef: part1.dataRef, props, remote: part1.remote, reqBusy: part1.reqBusy, returnFocus: part1.returnFocus, sessionId: part1.sessionId, setData: part1.setData, setDrawer: part1.setDrawer, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqBusy: part1.setReqBusy, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setSheet: part1.setSheet, setSheetBusy: part1.setSheetBusy, setSheetNotice: part1.setSheetNotice, sheet: part1.sheet, sheetBusy: part1.sheetBusy, selection: part1.selection,  })
+  const part2 = usePageActions({ data: part1.data, dataRef: part1.dataRef, props, remote: part1.remote, reqBusy: part1.reqBusy, returnFocus: part1.returnFocus, sessionId: part1.sessionId, setData: part1.setData, setDrawer: part1.setDrawer, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqBusy: part1.setReqBusy, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setSheet: part1.setSheet, setSheetBusy: part1.setSheetBusy, setSheetNotice: part1.setSheetNotice, sheet: part1.sheet, sheetBusy: part1.sheetBusy, selection: part1.selection, side: part1.side, setSide: part1.setSide,  })
   const part3 = usePageStatusActions({  data: part1.data, dataRef: part1.dataRef, docs: part1.docs, drawer: part1.drawer, filter: part1.filter, mode: part1.mode, plan: part1.plan, props, remote: part1.remote, sessionId: part1.sessionId, setData: part1.setData, setMode: part2.setMode, setReloadToken: part1.setReloadToken, sheet: part1.sheet, selection: part1.selection })
-  return renderPage({ setData: part1.setData, acceptRunFromCard: part2.acceptRunFromCard, analysisLinks: part2.analysisLinks, analysisRecords: part3.analysisRecords, changeStatus: part3.changeStatus, clearFilter: part2.clearFilter, closeDrawer: part2.closeDrawer, closeSheet: part2.closeSheet, confirmDraft: part2.confirmDraft, coverage: part1.coverage, docTarget: part1.docTarget, emptyFailure: part3.emptyFailure, data: part1.data, decideRequirementFromCard: part2.decideRequirementFromCard, docs: part1.docs, drawer: part1.drawer, drawerTab: part1.drawerTab, entityBusy: part3.entityBusy, entityNotice: part3.entityNotice, filter: part1.filter, filterTitle: part3.filterTitle, filteredTasks: part3.filteredTasks, filteredTests: part3.filteredTests, generatedAtLabel: part3.generatedAtLabel, heroTitle: part1.heroTitle, hideChores: part1.hideChores, index: part3.index, intakeRequirement: part2.intakeRequirement, mode: part1.mode, modeButton: part3.modeButton, openEntity: part2.openEntity, openIntake: part2.openIntake, openMode: part2.openMode, openSession: part2.openSession, plan: part1.plan, props, provenRequirements: part3.provenRequirements, railOpen: part1.railOpen, ready: part3.ready, refreshViews: part3.refreshViews, releaseEntityField: part3.releaseEntityField, remote: part1.remote, removeRequirementFromCard: part2.removeRequirementFromCard, reqBusy: part1.reqBusy, reqCardKey: part1.reqCardKey, reqNotice: part1.reqNotice, requirementRows: part2.requirementRows, saveEntityFields: part3.saveEntityFields, saveRequirement: part2.saveRequirement, sessionId: part1.sessionId, selection: part1.selection, sessionsById: part1.sessionsById, setDocTarget: part1.setDocTarget, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setHideChores: part1.setHideChores, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setTaskSort: part1.setTaskSort, setTaskView: part1.setTaskView, sheet: part1.sheet, sheetBusy: part1.sheetBusy, sheetNotice: part1.sheetNotice, startWork: part2.startWork, statusBusy: part3.statusBusy, statusNotice: part3.statusNotice, statusPinned: part3.statusPinned, submitIntake: part2.submitIntake, taskSort: part1.taskSort, taskView: part1.taskView, unfinishedTasks: part3.unfinishedTasks, unpinRows: part3.unpinRows, verifiedTests: part3.verifiedTests, viewsBusy: part3.viewsBusy, viewsNote: part3.viewsNote })
+  return renderPage({ history: part1.history, reviews: part1.reviews, listState: part1.listState, setListState: part1.setListState, setData: part1.setData, acceptRunFromCard: part2.acceptRunFromCard, analysisLinks: part2.analysisLinks, analysisRecords: part3.analysisRecords, changeStatus: part3.changeStatus, clearFilter: part2.clearFilter, closeDrawer: part2.closeDrawer, closeSide: part2.closeSide, openSide: part2.openSide, side: part1.side, closeSheet: part2.closeSheet, confirmDraft: part2.confirmDraft, coverage: part1.coverage, docTarget: part1.docTarget, emptyFailure: part3.emptyFailure, data: part1.data, decideRequirementFromCard: part2.decideRequirementFromCard, docs: part1.docs, drawer: part1.drawer, drawerTab: part1.drawerTab, entityBusy: part3.entityBusy, entityNotice: part3.entityNotice, filter: part1.filter, filterTitle: part3.filterTitle, filteredTasks: part3.filteredTasks, filteredTests: part3.filteredTests, generatedAtLabel: part3.generatedAtLabel, heroTitle: part1.heroTitle, hideChores: part1.hideChores, index: part3.index, intakeRequirement: part2.intakeRequirement, mode: part1.mode, modeButton: part3.modeButton, openEntity: part2.openEntity, openIntake: part2.openIntake, openMode: part2.openMode, openSession: part2.openSession, plan: part1.plan, props, provenRequirements: part3.provenRequirements, railOpen: part1.railOpen, ready: part3.ready, refreshViews: part3.refreshViews, releaseEntityField: part3.releaseEntityField, remote: part1.remote, removeRequirementFromCard: part2.removeRequirementFromCard, reqBusy: part1.reqBusy, reqCardKey: part1.reqCardKey, reqNotice: part1.reqNotice, requirementRows: part2.requirementRows, saveEntityFields: part3.saveEntityFields, saveRequirement: part2.saveRequirement, sessionId: part1.sessionId, selection: part1.selection, sessionsById: part1.sessionsById, setDocTarget: part1.setDocTarget, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setHideChores: part1.setHideChores, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setTaskSort: part1.setTaskSort, setTaskView: part1.setTaskView, sheet: part1.sheet, sheetBusy: part1.sheetBusy, sheetNotice: part1.sheetNotice, startWork: part2.startWork, statusBusy: part3.statusBusy, statusNotice: part3.statusNotice, statusPinned: part3.statusPinned, submitIntake: part2.submitIntake, taskSort: part1.taskSort, taskView: part1.taskView, unfinishedTasks: part3.unfinishedTasks, unpinRows: part3.unpinRows, verifiedTests: part3.verifiedTests, viewsBusy: part3.viewsBusy, viewsNote: part3.viewsNote })
 }
 
 
@@ -143,4 +143,43 @@ export function PanelTrigger({ layout, sessionId, remote, useSessions }) {
       h('span', { title: `Active subagents: ${subagentText} — live child sessions of this chat` }, subagentText),
     ),
   )
+}
+
+/* The owner's switch between the orchestrator chat and its permanent architect session. */
+export function architectSwitchPair(sessionId, agents) {
+  if (typeof sessionId !== 'string' || sessionId === '') return null
+  const list = Array.isArray(agents) ? agents : []
+  const isArchitect = (agent) => agent !== null && typeof agent === 'object'
+    && (String(agent.preset ?? '') === 'architect' || String(agent.role ?? '').toLowerCase() === 'architect')
+  const self = list.find((agent) => isArchitect(agent) && agent.sessionId === sessionId)
+  if (self !== undefined && typeof self.chatSessionId === 'string' && self.chatSessionId !== '' && self.chatSessionId !== sessionId) {
+    return { target: self.chatSessionId, text: 'Оркестратор', label: 'Переключиться на оркестратора', title: 'Открыть ленту оркестратора' }
+  }
+  const paired = list.find((agent) => isArchitect(agent) && agent.chatSessionId === sessionId && typeof agent.sessionId === 'string' && agent.sessionId !== '')
+  if (paired !== undefined) return { target: paired.sessionId, text: 'Архитектор', label: 'Переключиться на архитектора', title: 'Открыть ленту архитектора' }
+  return null
+}
+
+export function ArchitectSwitch({ sessionId, remote, uiWorkspace }) {
+  const [agents, setAgents] = useState([])
+  useEffect(() => {
+    if (typeof sessionId !== 'string' || sessionId === '') return undefined
+    let cancelled = false
+    runTaskboard(remote, sessionId, { op: 'agents' }).then((result) => {
+      if (cancelled || result.ok !== true) return
+      const rows = Array.isArray(result.payload?.agents) ? result.payload.agents : []
+      setAgents(rows)
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [remote, sessionId])
+  const pair = architectSwitchPair(sessionId, agents)
+  if (pair === null || typeof uiWorkspace?.openSession !== 'function') return null
+  const style = { border: '1px solid var(--dsw-alias-border-l1)', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', borderRadius: 7, minHeight: 24, padding: '3px 8px', font: 'inherit', fontSize: 11.5, cursor: 'pointer' }
+  return h('button', {
+    type: 'button',
+    title: pair.title,
+    'aria-label': pair.label,
+    onClick: () => { uiWorkspace.openSession(pair.target) },
+    style,
+  }, pair.text)
 }

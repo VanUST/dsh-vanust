@@ -38,6 +38,7 @@
 
 import { createStateService, resolveProjectRoot } from './lib/core.mjs'
 import { planRejectUpdate } from './lib/plan-fields.mjs'
+import { clipboardDocuments, overviewDocuments } from './lib/docs-handoff.mjs'
 import { createRequire } from 'node:module'
 // The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
 // a checkout resolves the sibling directory. createRequire returns the ESM namespace
@@ -145,6 +146,8 @@ export function apply(ctx, config = {}) {
     // opens a ledger. Without this delegate state-feed sees no projectRoot and writes the start
     // event into the launch directory again.
     projectRoot: (cwd) => resolveProjectRoot(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()),
+    docsClipboard: (cwd, input = {}) => clipboardDocuments({ workspace: cwd, ...input }),
+    docsOverview: (cwd) => overviewDocuments({ workspace: cwd }),
     // The analysis completion gates ask the published service for the registry and plan fingerprints;
     // the per-workspace core owns the calculation, so delegate to the same cached instance as open().
     completionContext: (cwd, now) => {
@@ -167,6 +170,10 @@ export function apply(ctx, config = {}) {
     // A conversation-level consumer (the taskboard's owner-status override) records a waiver
     // event here; without the delegate the trail silently disappears.
     journal: delegate('journal'),
+    recordReview: (cwd, event) => {
+      const root = typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd()
+      return open(root).recordReview(event)
+    },
     snapshot: delegate('snapshot'),
     regenerateViews: delegate('regenerateViews'),
     replay: delegate('replay'),
@@ -175,6 +182,21 @@ export function apply(ctx, config = {}) {
   // THE PANEL'S ONE WRITE. `recordInput: false` keeps the entity text out of the command log:
   // the payload carries a requirement's wording or a test case's description, and the command
   // Remote's input record is not the place for it (the state journal already keeps the change).
+  if (typeof ctx.commands?.register === 'function') {
+    ctx.commands.register({
+      name: 'docs',
+      description: 'Prepare project documents: {"op":"clipboard","scope":"all"|"selected","selected":[...]} or {"op":"overview"}. Reads only; writes no file, journal or chat.',
+      recordInput: false,
+      handler: async (invocation) => {
+        let op
+        try { op = JSON.parse(invocation.rawInput) } catch { return { kind: 'error', text: 'docs: expected a JSON operation' } }
+        const cwd = workingDir(invocation.agent)
+        if (op?.op === 'clipboard') return { kind: 'success', text: JSON.stringify(clipboardDocuments({ workspace: cwd, scope: op.scope, selected: op.selected })) }
+        if (op?.op === 'overview') return { kind: 'success', text: JSON.stringify(overviewDocuments({ workspace: cwd })) }
+        return { kind: 'error', text: 'docs: unknown op; use clipboard or overview' }
+      },
+    })
+  }
   if (typeof ctx.commands?.register === 'function') {
     ctx.commands.register({
       name: 'state',
@@ -246,6 +268,8 @@ export function apply(ctx, config = {}) {
           }
           if (typeof op.body === 'string') patch.body = op.body
           if (Array.isArray(op.release)) patch.release = op.release
+          if (op.change !== null && typeof op.change === 'object' && !Array.isArray(op.change)) patch.change = op.change
+          if (typeof op.reason === 'string' && patch.change === undefined) patch.change = { reason: op.reason }
           // ONE DOOR FOR A TASK TRANSITION. A human edit may touch a TASK's title, scope or
           // result; its status is the board's, and the board's close rule answers first.
           if (typeof patch.status === 'string') {

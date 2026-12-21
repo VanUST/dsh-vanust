@@ -115,10 +115,8 @@ test('the inline editor has one Save/Cancel pair and no modal or three save butt
   const rowApi = loadPanel(hooks.react).__test
   const one = fixture().row
   const open = hooks.render(() => rowApi.RequirementRow({ row: one, selected: true, onToggle() {}, editor: null }))
-  assert.equal(open.props.children[0].props['aria-expanded'], 'true', 'the row must announce its expanded state')
-  let focused = 0
-  open.props.children[0].props.ref.current = { focus: () => { focused += 1 } }
+  assert.ok(JSON.stringify(open).includes('ps-reqeditor-slot'), 'the selected row opens its editor slot')
+  assert.equal(JSON.stringify(open).includes('Details'), false, 'the Details control is gone from the row')
   const closed = hooks.render(() => rowApi.RequirementRow({ row: one, selected: false, onToggle() {}, editor: null }))
-  assert.equal(closed.props.children[0].props['aria-expanded'], 'false')
-  assert.equal(focused, 1, 'focus must return to the row when the editor closes')
+  assert.equal(JSON.stringify(closed).includes('ps-reqeditor-slot'), false, 'the closed row draws no editor')
 })

@@ -46,6 +46,12 @@ test('one shape at a time, and an unknown form is an explicit refusal', () => {
   assert.deepEqual([...ACTIVATION_FORMS], ['both', 'request', 'flat'])
 })
 
+test('the root policy returns to the same architect through ask at review points', () => {
+  assert.match(orchestrator.ROOT_POLICY, /Return to the architect in the assigned points/)
+  assert.match(orchestrator.ROOT_POLICY, /basisChanged/)
+  assert.match(orchestrator.ROOT_POLICY, /waitUntil only marks the question/)
+})
+
 test('the orchestrator exports the seam builder, not a second one', () => {
   assert.equal(orchestrator.activationSpec, activationSpec, 'the orchestrator must use the seam builder')
   const spec = orchestrator.activationSpec(input)

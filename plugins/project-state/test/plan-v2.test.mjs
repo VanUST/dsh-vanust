@@ -16,6 +16,7 @@ Production path: plugins/project-state/lib/views-data.mjs (planItemRows), views-
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { renderPlan, renderPlanJson, renderPlanYaml } from '../lib/views.mjs'
+import { planProjection } from '../lib/views-plan-rows.mjs'
 
 const initiatives = [{
   id: 'rec', title: 'Record', status: 'ready',
@@ -121,4 +122,27 @@ test('plan.md, plan.yaml and plan.json carry one model and rerender byte-identic
   assert.match(yaml, /^planProposed: 1$/m)
   assert.match(yaml, /^planRejected: 1$/m)
   assert.match(yaml, /^groups:$/m)
+})
+
+test('sections and dependencies stay inside one initiative when itemIds repeat', () => {
+  const twoInitiatives = [
+    { id: 'rec-a', title: 'A', status: 'ready', requirements: [], trace: [] },
+    { id: 'rec-b', title: 'B', status: 'ready', requirements: [], trace: [] },
+  ]
+  const twoModel = {
+    reqs: [], tasks: [], decisions: [],
+    plans: [
+      { id: 'PLAN-001', title: 'A1', status: 'approved', order: 1, recordId: 'rec-a', itemId: 'H1', section: 'Same', dependsOn: ['H2'], links: [] },
+      { id: 'PLAN-002', title: 'A2', status: 'approved', order: 2, recordId: 'rec-a', itemId: 'H2', section: 'Same', dependsOn: ['H1'], links: [] },
+      { id: 'PLAN-003', title: 'B1', status: 'approved', order: 3, recordId: 'rec-b', itemId: 'H1', section: 'Same', dependsOn: ['NOPE'], links: [] },
+      { id: 'PLAN-004', title: 'B2', status: 'approved', order: 4, recordId: 'rec-b', itemId: 'H2', section: 'Same', dependsOn: [], links: [] },
+    ],
+  }
+  const plan = planProjection(twoInitiatives, twoModel, [], options)
+  assert.equal(plan.sections.length, 2, 'two initiatives with the same section name form two sections')
+  const byRecord = new Map(plan.sections.map((entry) => [entry.recordId, entry]))
+  assert.deepEqual(byRecord.get('rec-a').items, ['PLAN-001', 'PLAN-002'])
+  assert.deepEqual(byRecord.get('rec-b').items, ['PLAN-003', 'PLAN-004'])
+  assert.deepEqual(plan.cycles, [{ recordId: 'rec-a', items: ['H1', 'H2'] }], 'the cycle exists only in rec-a')
+  assert.deepEqual(plan.unresolvedDependencies, [{ recordId: 'rec-b', itemId: 'H1', dependsOn: ['NOPE'] }], 'rec-b H1 does not resolve against rec-a H2')
 })

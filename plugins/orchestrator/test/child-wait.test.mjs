@@ -94,6 +94,19 @@ test('an interrupted wait returns the current state at once and leaves the child
   assert.deepEqual(outcome.children.running.map((entry) => entry.sessionId), ['child-b'])
 })
 
+test('a wait saves the last outcome and an interrupted wait returns the saved result', async () => {
+  const controller = new AbortController()
+  const withResult = { ...running, resultSummary: 'partial result already saved' }
+  const saved = []
+  const pending = waitForTask({ get: () => withResult, taskId: 'TASK-2', timeoutMs: 5000, pollMs: 1000, signal: controller.signal, save: async (value) => saved.push(value) })
+  setTimeout(() => controller.abort(), 50)
+  const outcome = await pending
+  assert.equal(outcome.interrupted, true)
+  assert.equal(outcome.result, 'partial result already saved')
+  assert.equal(saved[0].result, 'partial result already saved')
+  assert.equal(saved[0].status, 'active')
+})
+
 test('a wait whose signal is already aborted answers without sleeping, and the answer is lossless', async () => {
   const { waitValue } = await import('../lib/child-wait.mjs')
   const controller = new AbortController()
@@ -225,6 +238,13 @@ test('negative control expect-pre-fix accepts the poll series the change refuses
   if (control !== 'expect-pre-fix') return
   const observed = Array.from({ length: 20 }, () => ({ tool: 'task_list', newResult: false }))
   assert.equal(pollSeriesRefusal(observed, Number.POSITIVE_INFINITY), null)
+})
+
+test('the task_wait handler wires the save callback to taskboard.saveOutcome', async () => {
+  const { readFileSync: read } = await import('node:fs')
+  const source = read('plugins/orchestrator/lib/orch-apply-handlers.mjs', 'utf8')
+  assert.match(source, /waitForTask\(\{[^}]*\bsave\b/s)
+  assert.match(source, /taskboard\.saveOutcome\(cwd/)
 })
 
 test('the tool and the rule are in the orchestrator', () => {

@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "id": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+  "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+  "requirement": "H06 AC-1: реально загружаемые пресеты проходят проверки kit (check-preset-configs, check-role-table, audit-preset-composition, check-prompt-budget); полный текст Ponytail не дублируется в профиле; UX/UI называет доступные UI-навыки по запросу; CONTEXT только чтение, DOCS пишет и право записи есть не у всех; инструкции ревьюера несут R-H28; стоимость инструкций после правки — max prefix 4410 B и файл 150729 B (R-H15, R-H16, R-H28).",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h06-roles/roles.mjs",
+  "runCommand": "node docs/cases/h06-roles/roles.mjs",
+  "human": {
+    "what": "Проверка ролей, прав, навыков и стоимости инструкций",
+    "why": "Число файлов профиля растёт вместе с библиотекой кейсов, поэтому проверка аудита сверяет, что декодированы все найденные файлы",
+    "status": "тест перепривязан на подсчёт всех декодированных файлов",
+    "fromYou": "Хочу, чтобы роли получали нужные инструкции и права без раздувания."
+  },
+  "steps": [
+    "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+    "Запустить четыре проверки kit и сверить их вывод: пресеты 133 validated/1 unverifiable/0 refused, role table ok, audit 209/209/0 unreadable, prompt budget max 4410 B на 11 префиксах.",
+    "Проверить размер profile/cordis.patch.yml = 150729 B и отсутствие полного текста Ponytail (фразы lazy senior/The best code/Levels).",
+    "Проверить блок UX/UI: ссылки ui-testing, ui-design-system, visual-golden-tests, a11y-keyboard-audit, canvas-test-bridge по запросу.",
+    "Проверить права: gatherer write:false/edit:false, docs с tool-fs без запрета записи, write:false минимум у двух ролей.",
+    "Проверить инструкции reviewer: мнение по требованиям и результату до объяснения исполнителя, дублирование правила, стоимость следующего изменения, новые сущности/зависимости, что удалить, без новых агентов и семейств моделей по умолчанию."
+  ],
+  "expected": "exit 0 и строка ok true, check h06-roles: bytes 150729, maxPrefix 4410, prefixes 11, presets 133/1/0, audit 209/209/0, writeFalse 2, skills из пяти UI-навыков, rH28 true. До правки: max prefix 4794 B и профиль без R-H28/UI-ссылок — кейс падает.",
+  "tags": [
+    "H06",
+    "R-H15",
+    "R-H16",
+    "R-H28",
+    "roles",
+    "prompt-budget",
+    "AC-1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "8c48d2efb26e82fa21a8d67dca2ee9d06bda27f0ff911cfc5c61cccffdd70d41"
+    }
+  ],
+  "linkedTaskId": "task-mxu7b1ki-yu4ijz",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "reqId": "R-H15",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+  "purpose": "acceptance",
+  "testHash": "cb9ab75262803e3369a6cd94b6ad5a36b9cdfd38d009c4ebca7068318c420269",
+  "failsWhen": "Пресеты не проходят проверки kit, полный Ponytail остаётся в профиле, UX/UI не называет UI-навыки, gatherer получает запись, docs лишён записи, ревьюер не содержит R-H28 или стоимость инструкций выше измеренной.",
+  "trigger": "node docs/cases/h06-roles/roles.mjs: запуск check-preset-configs, check-role-table, audit-preset-composition, check-prompt-budget и разбор profile/cordis.patch.yml.",
+  "oracle": "R-H15, R-H16, R-H28, критерий H06 AC-1; вывод четырёх проверок kit, размер профиля и тексты пресетов (gatherer, docs, ux, reviewer), а также замер до правки: max prefix 4794 B на профиле HEAD.",
+  "realism": "Задача H06 (task-mxu7b1ki-yu4ijz) и R-H15/R-H16/R-H28: реальные пресеты и их промпты/права/навыки в profile/cordis.patch.yml, проверяемые штатными проверками kit; до правки профиль в HEAD даёт старый набор инструкций и стоимость.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-19T09:30:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-19T09:34:23.227Z",
+  "updatedAt": "2026-12-19T09:40:54.392Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-19T09:35:27.162Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-19T09:36:35.152Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-19T09:36:35.152Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H06: реальные роли, права, навыки UX/UI, R-H28 и стоимость инструкций",
+        "requirement": "H06 AC-1: реально загружаемые пресеты проходят проверки kit (check-preset-configs, check-role-table, audit-preset-composition, check-prompt-budget); полный текст Ponytail не дублируется в профиле; UX/UI называет доступные UI-навыки по запросу; CONTEXT только чтение, DOCS пишет и право записи есть не у всех; инструкции ревьюера несут R-H28; стоимость инструкций после правки — max prefix 4410 B и файл 150729 B (R-H15, R-H16, R-H28).",
+        "expected": "exit 0 и строка ok true, check h06-roles: bytes 150729, maxPrefix 4410, prefixes 11, presets 133/1/0, audit 209/209/0, writeFalse 2, skills из пяти UI-навыков, rH28 true. До правки: max prefix 4794 B и профиль без R-H28/UI-ссылок — кейс падает.",
+        "steps": [
+          "Запустить docs/cases/h06-roles/roles.mjs в корне дерева.",
+          "Запустить четыре проверки kit и сверить их вывод: пресеты 133 validated/1 unverifiable/0 refused, role table ok, audit 209/209/0 unreadable, prompt budget max 4410 B на 11 префиксах.",
+          "Проверить размер profile/cordis.patch.yml = 150729 B и отсутствие полного текста Ponytail (фразы lazy senior/The best code/Levels).",
+          "Проверить блок UX/UI: ссылки ui-testing, ui-design-system, visual-golden-tests, a11y-keyboard-audit, canvas-test-bridge по запросу.",
+          "Проверить права: gatherer write:false/edit:false, docs с tool-fs без запрета записи, write:false минимум у двух ролей.",
+          "Проверить инструкции reviewer: мнение по требованиям и результату до объяснения исполнителя, дублирование правила, стоимость следующего изменения, новые сущности/зависимости, что удалить, без новых агентов и семейств моделей по умолчанию."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h06-roles/roles.mjs",
+        "runCommand": "node docs/cases/h06-roles/roles.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxu7b1ki-yu4ijz"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-19T09:39:59.999Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-19T09:40:49.036Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-19T09:40:54.392Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "H06 green case_run mxu87kno-qhwht-1; red mxu86hw6-mw9z6-1 на /tmp/h06-red-roles (профиль HEAD, коммит bb5d306). Аудит профиля теперь сверяет равенство files/decoded на текущем числе файлов."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h06-roles/roles.mjs",
+      "output": "{\"ok\":true,\"check\":\"h06-roles\",\"bytes\":150729,\"maxPrefix\":4410,\"prefixes\":11,\"presets\":\"133/1/0\",\"audit\":\"209/209/0\",\"writeFalse\":2,\"skills\":[\"ui-testing\",\"ui-design-system\",\"visual-golden-tests\",\"a11y-keyboard-audit\",\"canvas-test-bridge\"],\"rH28\":true}",
+      "exitCode": 0,
+      "at": "2026-12-19T09:40:54.390Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxu80kcf-tebsc-1",
+      "at": "2026-12-19T09:35:27.159Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 51317,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "74802cb46e4b94c412ab7986502bda8ace9c62eb37fa256df106a51a8ce05885",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/tmp/h06-red-roles",
+      "cwdRelative": "../../../tmp/h06-red-roles",
+      "head": "454523ee7dcac335737991fa30257b9dcfe23745",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu80kcf-tebsc-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu80kcf-tebsc-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu80kcf-tebsc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu824ea-3h8oa-1",
+      "at": "2026-12-19T09:36:35.148Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46671,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "74802cb46e4b94c412ab7986502bda8ace9c62eb37fa256df106a51a8ce05885",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "8c48d2efb26e82fa21a8d67dca2ee9d06bda27f0ff911cfc5c61cccffdd70d41"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu824ea-3h8oa-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu824ea-3h8oa-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu824ea-3h8oa-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu86hw6-mw9z6-1",
+      "at": "2026-12-19T09:39:59.995Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 47402,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "cb9ab75262803e3369a6cd94b6ad5a36b9cdfd38d009c4ebca7068318c420269",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+        }
+      ],
+      "cwd": "/tmp/h06-red-roles",
+      "cwdRelative": "../../../tmp/h06-red-roles",
+      "head": "bb5d306274f737e2900a9915fc3a4e05b7eb158d",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu86hw6-mw9z6-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu86hw6-mw9z6-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu86hw6-mw9z6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxu87kno-qhwht-1",
+      "at": "2026-12-19T09:40:49.030Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+        "taskId": "task-mxu7b1ki-yu4ijz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 46198,
+      "commandSha256": "ae0ad945ad876905ce10dd858185904385046d6808c89aed8a5418cb95f991ac",
+      "testHash": "cb9ab75262803e3369a6cd94b6ad5a36b9cdfd38d009c4ebca7068318c420269",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "8c48d2efb26e82fa21a8d67dca2ee9d06bda27f0ff911cfc5c61cccffdd70d41"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu87kno-qhwht-1/stdout.log",
+      "stderr": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu87kno-qhwht-1/stderr.log",
+      "summary": "docs/cases/runs/h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk/mxu87kno-qhwht-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-19T09:40:49.036Z",
+    "command": "node docs/cases/h06-roles/roles.mjs",
+    "exitCode": 0,
+    "runId": "mxu87kno-qhwht-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxu7b1ki-yu4ijz"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-19T09:39:59.999Z",
+    "runId": "mxu86hw6-mw9z6-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h06-roles/roles.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h06-red-roles",
+    "head": "bb5d306274f737e2900a9915fc3a4e05b7eb158d",
+    "dirty": true,
+    "fingerprint": "cf18ca5e4cf0cfca9e9209d4da8733b306350e4b27c65f35f350b6303a4a298d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "taskId": "task-mxu7b1ki-yu4ijz"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H15",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxu87kno-qhwht-1",
+      "passed": true,
+      "checked": "Стоимость инструкций: max prefix 4410 B при бюджете 4800 B на 11 префиксах, профиль 150729 B; полный текст Ponytail не дублируется (нет lazy senior/The best code/Levels), роли ссылаются на навык ponytail.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T09:40:54.391Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H16",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxu87kno-qhwht-1",
+      "passed": true,
+      "checked": "Реальные пресеты проходят проверки kit: check-preset-configs 133 validated/1 unverifiable/0 refused, check-role-table role table ok, audit-preset-composition files=decoded unreadable 0, check-prompt-budget 11 prefixes; права: gatherer write:false/edit:false, docs пишет, write:false минимум у двух ролей; UX/UI называет пять UI-навыков по запросу.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T09:40:54.391Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H28",
+      "taskId": "task-mxu7b1ki-yu4ijz",
+      "caseId": "h06-realnye-roli-prava-navyki-ux-ui-r-h28-i-stoimost-instruk",
+      "runId": "mxu87kno-qhwht-1",
+      "passed": true,
+      "checked": "Инструкции ревьюера: сначала своё мнение по требованиям и результату до объяснения исполнителя; назвать дублирование правила, стоимость следующего изменения, новые сущности и зависимости, что удалить; не добавлять агентов и семейства моделей по умолчанию; ревьюер read-only.",
+      "role": "tester",
+      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "at": "2026-12-19T09:40:54.391Z",
+      "source": "case_verify"
+    }
+  ]
+}

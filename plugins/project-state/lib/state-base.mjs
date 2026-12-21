@@ -101,10 +101,10 @@ export const HUMAN_EDITABLE = {
   decision: ['title', 'status', 'body', 'reason', 'supersededBy'],
   task: ['title', 'status', 'body', 'reqId', 'reqIds', 'scope', 'nonScope', 'acceptance', 'steps', 'stepsDone', 'role', 'preset', 'inline', 'ownerRole', 'reason', 'chore', 'choreReason', 'resultSummary', 'resultEvidence', 'resultArtifacts'],
   test: ['title', 'status', 'body', 'reqId', 'authorRole', 'command', 'testPath', 'evidenceRefs'],
-  plan: ['title', 'status', 'body', 'order', 'verification', 'completionCondition', 'stopReasons', 'batchId'],
+  plan: ['title', 'status', 'body', 'order', 'verification', 'completionCondition', 'stopReasons', 'batchId', 'section', 'dependsOn'],
 }
 /** Keys a hand edit carries that are not fields: routing, the CAS and the mask release. */
-export const PATCH_KEYS = ['origin', 'expectedRevision', 'release', 'preserveUpdatedAt']
+export const PATCH_KEYS = ['origin', 'expectedRevision', 'release', 'preserveUpdatedAt', 'change']
 
 export const nowIso = () => new Date().toISOString()
 export const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex')

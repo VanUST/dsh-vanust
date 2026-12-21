@@ -191,6 +191,68 @@ function describeRepository(kit, state) {
 // ── convergence ────────────────────────────────────────────────────────────
 
 /**
+ * The `minimumReleaseAgeExclude` rows of a workspace file, as written.
+ *
+ * pnpm 11 verifies the WHOLE lockfile against its supply-chain window before every add or
+ * remove, so a version somebody installed with a one-shot approval must stay approved or
+ * every later install on the machine is refused (ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION).
+ * The approval is written into the profile's `pnpm-workspace.yaml` by whoever installed the
+ * version - the dsh-mobile-plugin updater records itself AND its platform binaries there
+ * (`recordReleaseAgeExclusion`, `optionalDepsToExclude`) - not by this kit.
+ *
+ * A row may be folded over several lines (pnpm rewrites a long `name@v || name@v2` rule that
+ * way, the break often landing right after `||`), so the block is read by entry, not by line,
+ * and every entry is returned on one line.
+ */
+function readReleaseAgeExclusions(file) {
+  if (!existsSync(file)) return []
+  const lines = readFileSync(file, 'utf8').split('\n')
+  const at = lines.findIndex((line) => /^minimumReleaseAgeExclude\s*:/.test(line))
+  if (at === -1) return []
+  const inline = lines[at].replace(/^minimumReleaseAgeExclude\s*:/, '').trim()
+  const unquote = (value) => value.trim().replace(/^['"]|['"]$/g, '')
+  if (inline.startsWith('[')) {
+    // Flow form: read it, never rewrite it - reformatting a file the kit does not own is the
+    // more expensive mistake (same rule the plugin's own recorder follows).
+    return inline.replace(/^\[|\]$/g, '').split(',').map(unquote).filter(Boolean)
+  }
+  const entries = []
+  for (let i = at + 1; i < lines.length; i += 1) {
+    const line = lines[i]
+    if (line.trim() === '' || !/^\s/.test(line)) break
+    if (line.trim().startsWith('#')) continue
+    const item = line.match(/^\s*-\s*(.*)$/)
+    if (item) entries.push(unquote(item[1]))
+    else if (entries.length) entries[entries.length - 1] += ` ${line.trim()}`
+  }
+  return entries.filter(Boolean)
+}
+
+/**
+ * Append rows to a workspace file's `minimumReleaseAgeExclude` block, on one line each.
+ *
+ * A flow-form block (`minimumReleaseAgeExclude: [a, b]`) is left as it is: appending to it
+ * would mean rewriting the machine's file shape, and the kit's copy of the file is block form.
+ */
+function withReleaseAgeExclusions(text, rows) {
+  if (rows.length === 0) return text
+  const lines = text.split('\n')
+  const at = lines.findIndex((line) => /^minimumReleaseAgeExclude\s*:/.test(line))
+  if (at === -1) {
+    return `${text.replace(/\s*$/, '')}\nminimumReleaseAgeExclude:\n${rows.map((row) => `  - ${row}`).join('\n')}\n`
+  }
+  const inline = lines[at].replace(/^minimumReleaseAgeExclude\s*:/, '').trim()
+  if (inline !== '' && !inline.startsWith('#')) return text
+  let end = at
+  for (let i = at + 1; i < lines.length; i += 1) {
+    if (lines[i].trim() === '' || !/^\s/.test(lines[i])) break
+    end = i
+  }
+  lines.splice(end + 1, 0, ...rows.map((row) => `  - ${row}`))
+  return lines.join('\n')
+}
+
+/**
  * Copy the canonical profile files and global rules into DSH_HOME. Returns the
  * list of items written; a missing kit file is skipped and warned about rather
  * than aborting, so one damaged file cannot block the rest of the update.
@@ -209,6 +271,22 @@ function installFiles({ items, home, profile }) {
     }
     const dst = join(home, item.dst)
     mkdirSync(dirname(dst), { recursive: true })
+    // THE SUPPLY-CHAIN APPROVALS IN THE WORKSPACE FILE ARE THE MACHINE'S, NOT THE KIT'S.
+    // A plugin that installs itself inside pnpm's release-age window records that approval in
+    // the profile's `pnpm-workspace.yaml`; the kit's copy names only the plugins the KIT installs.
+    // Copying it over the machine's file erased those approvals, and the next convergence was
+    // refused for a version the machine had already trusted - measured 2026-12-19: pnpm refused
+    // the lockfile (dsh-mobile-tailcat-*@1.1.14), the plugin install fell back to wiping
+    // node_modules and the profile re-downloaded its whole tree over the network.
+    if (/(^|\/)pnpm-workspace\.yaml$/.test(item.dst)) {
+      const kitRows = readReleaseAgeExclusions(item.src)
+      const machineRows = readReleaseAgeExclusions(dst)
+      const carried = machineRows.filter((row) => !kitRows.includes(row))
+      writeFileSync(dst, withReleaseAgeExclusions(readFileSync(item.src, 'utf8'), carried))
+      if (carried.length > 0) log('files.release-age-kept', { path: dst, entries: carried })
+      written.push(item.id)
+      continue
+    }
     copyFileSync(item.src, dst)
     written.push(item.id)
   }
