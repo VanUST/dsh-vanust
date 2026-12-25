@@ -111,6 +111,7 @@
       "id": "role-model",
       "package": "@cc/dsh-role-model",
       "tarballPrefix": "cc-dsh-role-model",
+      "localPin": "cc-dsh-role-model-0.1.23.tgz",
       "provenance": "in-repo",
       "source": "plugins/role-model",
       "pack": "scripts/pack-plugin.mjs",

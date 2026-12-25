@@ -49,6 +49,7 @@ a different one. That is why the plugin uses `agent.model.select()`, which recor
 
 | Field | Meaning |
 |---|---|
+| `blockCodexFast` | Enabled in the kit. Reject Fast / Ultrafast on `openai-codex` for any role, including manually selected routes and auxiliary requests. Other providers are unaffected. |
 | `roles.<preset>` | The preset id whose sessions get this rule. A preset without a rule keeps the deployment default. |
 | `roles.<preset>.provider` / `.model` | Required pair; a half-rule is dropped with one warning. |
 | `roles.<preset>.reasoningEffort` | Optional; omit to let the adapter resolve its default. |

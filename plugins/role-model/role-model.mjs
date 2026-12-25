@@ -22,6 +22,7 @@
  *
  * INPUTS
  *   Config (all optional):
+ *     blockCodexFast     refuse accelerated ChatGPT Codex requests before dispatch, for every role.
  *     roles              map of preset id -> { provider, model, reasoningEffort?, fallback? }.
  *                        `fallback` has the same shape; a role without a fallback never switches.
  *     quotaCodes         failure codes that mean "this route is out of quota". Default
@@ -35,7 +36,7 @@
  *                        the next turn, exactly like a quota failure — one switch, logged.
  *
  * OUTPUTS
- *   Two listeners, a `roleModel` service and a `model/selection` event per decision. The service
+ *   Route listeners, a `roleModel` service and a `model/selection` event per decision. The service
  *   answers `startRouteFor(preset)` — the route the machine can serve, with `source` and `cause`
  *   — so the delegation tool can start a child on the rule's primary, or on its fallback when the
  *   primary's provider has no credential record; `primaryRouteFor(preset)` stays as the rule as
@@ -300,6 +301,26 @@ export function fallbackDecision(ctx, agent, policy, failure, alreadySwitched = 
   return { action: 'switch', route: rule.fallback, from: current ?? null, cause: quota ? 'quota' : 'provider-unavailable', code }
 }
 
+// DSH sends both prepared and one-shot calls through llm/stream. Match only
+// routing fields, never message text, tool arguments, or unrelated providers.
+const accelerated = /(?:^|[-_:/\s])(?:priority|(?:ultra[-_ ]?)?fast)(?:$|[-_:/\s])/i
+function guardCodexSpeed(request, next) {
+  if (request.provider !== 'openai-codex') return next()
+  // pi-ai uses serviceTier, the Codex wire format uses service_tier. Reject
+  // unknown explicit tiers rather than treating a new paid tier as ordinary.
+  const tiers = [request.serviceTier, request.service_tier]
+  if (tiers.some(t => t != null && !/^(?:default|standard|flex)$/i.test(String(t).trim()))) return deniedCodexSpeed()
+  const names = [request.model, request.speed, request.mode, request.reasoningEffort]
+  const flags = [request.fast, request.ultrafast, request.fastMode, request.ultrafastMode, request.fast_mode, request.ultrafast_mode]
+  if (flags.some(Boolean) || names.some(v => typeof v === 'string' && accelerated.test(v))) return deniedCodexSpeed()
+  return next()
+}
+
+async function* deniedCodexSpeed() {
+  const failure = { code: 'CODEX_SPEED_BLOCKED', message: 'Fast and Ultrafast are disabled on the ChatGPT Codex route. Use standard speed.' }
+  yield { type: 'finish', reason: { kind: 'error', failure } }
+}
+
 /** Cordis function-plugin name; also the id a profile patch targets. */
 export const name = 'role-model'
 
@@ -311,12 +332,13 @@ export const name = 'role-model'
 export const inject = ['agents']
 
 /**
- * Register the two listeners.
+ * Register the request policy independently of the optional per-role defaults.
  *
  * @param ctx - Cordis context.
  * @param config - Raw plugin config; see the file contract.
  */
 export function apply(ctx, config = {}) {
+  if (config.blockCodexFast === true) ctx.on('llm/stream', guardCodexSpeed, { prepend: true })
   const policy = normalizeConfig(config)
   if (policy.droppedRoles > 0) {
     ctx.logger.warn(`role-model: ignored ${policy.droppedRoles} malformed role rule(s) of ${policy.configured}`)

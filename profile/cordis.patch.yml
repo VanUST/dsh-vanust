@@ -1281,6 +1281,8 @@
     - id: role-model
       name: '@cc/dsh-role-model'
       config:
+        # Applies to all openai-codex requests, not only the role defaults below.
+        blockCodexFast: true
         roles:
           architect:
             provider: openai-codex

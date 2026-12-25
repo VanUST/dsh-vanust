@@ -347,6 +347,85 @@
       "detail": "0.10.1 перепроверена моим сценарием на /tmp: focus-a11y закрыт — axe на #runtimeFigures пуст в light/dark при 1189, 360 и 1280; метки Issue (.flag.error) в light/dark axe чист, контраст 6,75/6,18. Выравнивание .trackTitle/.track — 0px в Time и Steps на 0, 37 и внизу при обычных скроллбарах и zoom 85/100/115% на 1189, 360, 1280. Canvas 600px на 1189×859 (заявленные 610 не воспроизведены, как и в 0.10.0). Шапка и кнопки ≥24px, axe timeline/requirements/Overview/Rules/host пуст; навигация, подсветка связей только в Details, Rules читает и сохраняет только по Save, read-only/отказ, автономный просмотр без Rules, цвета моделей и метрики на месте. Ошибок и сети нет.",
       "build": "workspace-plan 0.10.1 / 3ddace12d11f2dab + project-rules 0.1.12",
       "evidence": "hash 3ddace12d11f2dab… совпадает в ship-0.10.1 и plugins/workspace-plan/client.js; стенд /tmp/plan-compact-indep-101, React 18.3.1 и CSS DSH, Chromium ignore_default_args=['--hide-scrollbars'], без сети. python3 axe10.py — exit 0; ui10.py — exit 0; rows10.py — exit 0; rules10.py — exit 0; issueaxe.py — exit 0; rulesaxe.py — exit 0."
+    },
+    {
+      "id": "codex-standard-only",
+      "work": "codex-standard-only",
+      "op": "start",
+      "at": "2026-12-25T15:59:36.099Z",
+      "requirement": "CODEX-STANDARD",
+      "version": "1",
+      "conditions": "18bb0e10399cd36e08e00a281b33a4e36460dab6d123b5fb5be4b2e4b54c5363",
+      "request": {
+        "id": "8130a0ea-fb53-4802-957a-a20c60e0b8e4",
+        "seq": 24848
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Не использовать ускорение для ChatGPT через Codex",
+      "status": "Начато",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Проверить реальное тело запроса, источник ускорения и закрепить запрет на маршруте Codex."
+    },
+    {
+      "id": "codex-speed-submit",
+      "work": "codex-standard-only",
+      "op": "submit",
+      "at": "2026-12-25T16:08:08.729Z",
+      "requirement": "CODEX-STANDARD",
+      "version": "1",
+      "conditions": "18bb0e10399cd36e08e00a281b33a4e36460dab6d123b5fb5be4b2e4b54c5363",
+      "parents": [
+        "codex-standard-only"
+      ],
+      "type": "task",
+      "title": "Не использовать ускорение для ChatGPT через Codex",
+      "status": "На проверке",
+      "session": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+      "agent": {
+        "id": "session-9b93443d-3cb3-4b97-a73b-fdfcca7ed5aa",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В профиле включён запрет Fast, Ultrafast и priority для маршрута openai-codex. На стенде сформированы 16 штатных тел без service_tier для 11 моделей. Ускоренные запросы остановлены до провайдера. Настоящие ключи и сеть не использованы.",
+      "next": "Проверить фильтр и контрпримеры на установленной копии. Обычные уровни reasoningEffort и другие маршруты не должны измениться.",
+      "build": "role-model 0.1.24 / b002eb8c8e9193e1"
+    },
+    {
+      "id": "codex-speed-check",
+      "work": "codex-standard-only",
+      "op": "checked",
+      "at": "2026-12-25T16:14:21.649Z",
+      "requirement": "CODEX-STANDARD",
+      "version": "1",
+      "conditions": "18bb0e10399cd36e08e00a281b33a4e36460dab6d123b5fb5be4b2e4b54c5363",
+      "parents": [
+        "codex-speed-submit"
+      ],
+      "type": "test",
+      "title": "Не использовать ускорение для ChatGPT через Codex",
+      "status": "Проверено",
+      "session": "3ea04b1f-6e15-40b8-9041-67cffe062342",
+      "agent": {
+        "id": "3ea04b1f-6e15-40b8-9041-67cffe062342",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Сборка role-model 0.1.24 / b002eb8c8e9193e1 проверена независимым стендом на своём /tmp. Включённый в профиле blockCodexFast:true отклоняет Fast/Ultrafast/priority до провайдера: serviceTier/service_tier, speed, mode, флаги fast*/ultrafast*, имена моделей с fast/ultrafast и reasoningEffort fast дают CODEX_SPEED_BLOCKED; 108 отказов, 0 вызовов провайдера, 0 сети. Обычное поведение не изменилось: 11 моделей и 69 уровней рассуждения (low/medium/high/xhigh/max, minimal/off) дают тела, совпадающие с контролем без запрета, service_tier отсутствует. Фоновые вызовы compaction/auto-review/title с обычной скоростью доходят, с ускорением отклоняются. Маршруты openai и qwen-plus (фиктивный адаптер) без изменений. Ограничения: реальные ключи, сеть, сессии и Codex CLI не использованы; pi-ai не переносит serviceTier в тело; без запрета serviceTier:priority доходит до dispatch, тело без service_tier; serviceTier:'auto' тоже отклоняется. Не приёмка владельца.",
+      "next": "Владельцу: принять или вернуть результат; отдельно решить, считать ли serviceTier:'auto' обычной скоростью. Вне проверки: настоящий HTTP к провайдеру и настройки Codex CLI.",
+      "build": "role-model 0.1.24 / b002eb8c8e9193e1",
+      "evidence": "sha256 b002eb8c8e9193e1… совпал в plugins/role-model/role-model.mjs и ship-0.10.1/.../role-model.mjs; profile/cordis.patch.yml:1285 blockCodexFast:true. node /tmp/kit-standard-codex.dMZvZ3It/route.cjs <installed>: exit 0, normal bodies 16, refused 55. node /tmp/codex-standard-check.AGckkJ/probe.cjs <installed> <profile>: exit 0, control serviceTier priority dispatched=1 wire service_tier=undefined; 11 default + 69 effort bodies equal control; refused 108; background 3; other providers 16; network 0."
     }
   ]
 }

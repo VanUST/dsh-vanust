@@ -82,6 +82,9 @@ request, which is why the budget stays bounded and the mode is `normal`, not `al
 
 In the profile patch, `@deepseek-ai/dsh-agent-preset-registry` selects `preset-architect` for new chats.
 Existing chats keep their preset. Model settings by role belong to `@cc/dsh-role-model`.
+
+The profile sets `blockCodexFast: true` on the `role-model` row: a guard on `llm/stream` refuses Fast, Ultrafast and `priority` on every `openai-codex` request with `CODEX_SPEED_BLOCKED`, while standard speed and the selected reasoning effort stay available. The guard leaves reasoning effort unchanged, does not affect other providers or the Codex CLI, and runs in this harness process rather than on the provider's server.
+
 The architect can design changes, edit code and run commands.
 `preset-orchestrator` remains a separate preset, even though the old `@cc/dsh-orchestrator` plugin is disabled.
 The root architect uses the harness tools `list_subagent_models` and `subagent` for one level of delegation
