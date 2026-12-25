@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "id": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+  "title": "H07: единая сортировка, правые подробности и общая палитра разделов",
+  "requirement": "R-H35 AC-1/AC-2, R-H36 AC-1/AC-2, R-H38 AC-1/AC-2: во всех пяти списках есть oldest/newest и отдельный фильтр статуса, применяемый вместе с сортировкой; подробности всех пяти разделов открываются справа; палитра разделов общая и цвета названных разделов различимы.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h07-panel/lists.mjs",
+  "runCommand": "node docs/cases/h07-panel/lists.mjs",
+  "human": {
+    "what": "Живая проверка сортировки, правых подробностей и палитры разделов",
+    "why": "Сортировка и подробности должны быть одинаковыми во всех разделах, цвета — различимыми",
+    "status": "кейс R-H35/R-H36/R-H38 измеряется на изолированном кандидате :3082",
+    "fromYou": "Хочу одинаково сортировать списки, открывать подробности справа и различать разделы по цвету."
+  },
+  "steps": [
+    "Открыть изолированный кандидат :3082 и проверить цвета пунктов меню разделов по общей палитре.",
+    "Для Plan, Requirements, Tasks, Cases и Documents проверить наличие сортировки Oldest first/Newest first и отдельного фильтра статуса; менять фильтр и сортировку и видеть изменение списка.",
+    "В каждом из пяти разделов открыть строку и проверить, что подробности открываются справа, а не снизу."
+  ],
+  "expected": "exit 0 и ok true, check h07-lists, sections 5: цвета Owner status #94A3B8, Plan #A78BFA, Requirements #FFB020, Tasks #38BDF8, Cases #A3E635, Documents #2DD4BF, Import Markdown #F97316 различны и общие; в каждом из пяти списков есть oldest/newest и отдельный фильтр статуса, оба меняют видимый список; подробности каждого раздела открываются справа.",
+  "tags": [
+    "H07",
+    "R-H35",
+    "R-H36",
+    "R-H38",
+    "lists",
+    "palette",
+    "live",
+    "panel"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+    }
+  ],
+  "linkedTaskId": "task-mxx4ph6x-9kdzf9",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H35",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+  "failsWhen": "Хотя бы в одном из пяти списков нет oldest/newest или отдельного фильтра статуса либо они не применяются вместе; подробности раздела открываются не справа; цвета названных разделов совпадают или не следуют общей палитре.",
+  "trigger": "node docs/cases/h07-panel/lists.mjs против изолированного кандидата :3082: меню разделов, затем Plan, Requirements, Tasks, Cases, Documents с сортировкой, фильтром статуса и открытием строки.",
+  "oracle": "R-H35 AC-1/AC-2, R-H36 AC-1/AC-2, R-H38 AC-1/AC-2 из docs/analysis/harness-evolution.json и критерии TASK-546 (task-mxx4ph6x-9kdzf9); общая палитра core.mjs, живые элементы управления и правая панель панели.",
+  "realism": "Задача TASK-546 (task-mxx4ph6x-9kdzf9) и R-H35/R-H36/R-H38; живой кандидат панели 0.1.156 с отдельным профилем и реальными списками/документами; production state не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T16:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 11,
+  "createdAt": "2026-12-22T16:24:26.901Z",
+  "updatedAt": "2026-12-23T12:17:28.210Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T16:26:07.456Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T16:28:30.742Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T16:28:52.477Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyx0dqu-b6jpb-1 на git-копии 24b1d004: падение на details-right-Requirements, подробности не открываются справа. Green mxyx2zjl-gq4vm-1 на кандидате :3082 с панелью 0.1.156. R-H38 не записан: Map использует тот же #94A3B8, что Owner status."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T16:44:16.739Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T16:44:33.381Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green mxyxn9gd-4fw5k-1 после пересборки client.js (TASK-677); red wrong-product mxyx0dqu-b6jpb-1 сохранён. Map теперь #F472B6 (проверено живым наблюдением, отличен от Owner status #94A3B8)."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T11:54:06.766Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T12:00:44.420Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T12:01:15.932Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с workspace client.js d576f1fe; не :3080."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T12:16:54.748Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T12:17:28.210Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Свежий зелёный прогон на текущем дереве."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h07-panel/lists.mjs",
+      "output": "{\"ok\":true,\"check\":\"h07-lists\",\"sections\":[\"Plan\",\"Requirements\",\"Tasks\",\"Cases\",\"Documents\"]}",
+      "exitCode": 0,
+      "at": "2026-12-23T12:17:28.202Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyx0dqu-b6jpb-1",
+      "at": "2026-12-22T16:26:07.432Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 45068,
+      "commandSha256": "082c666b70ce9d8550458cea6d6b39ff4db499cb249f068db268844afc2444b9",
+      "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h07-a2b-red-tree",
+      "cwdRelative": "../../../tmp/h07-a2b-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyx0dqu-b6jpb-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyx0dqu-b6jpb-1/stderr.log",
+      "summary": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyx0dqu-b6jpb-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyx2zjl-gq4vm-1",
+      "at": "2026-12-22T16:28:30.729Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 66789,
+      "commandSha256": "082c666b70ce9d8550458cea6d6b39ff4db499cb249f068db268844afc2444b9",
+      "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyx2zjl-gq4vm-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyx2zjl-gq4vm-1/stderr.log",
+      "summary": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyx2zjl-gq4vm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyxn9gd-4fw5k-1",
+      "at": "2026-12-22T16:44:16.728Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 66837,
+      "commandSha256": "082c666b70ce9d8550458cea6d6b39ff4db499cb249f068db268844afc2444b9",
+      "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "170364febf17603316f4d84abd96990cd6c2eb2f7062ad5d44dfa53e626307e8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyxn9gd-4fw5k-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyxn9gd-4fw5k-1/stderr.log",
+      "summary": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/mxyxn9gd-4fw5k-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my02pv4o-g6zk0-1",
+      "at": "2026-12-23T11:54:06.758Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 71206,
+      "commandSha256": "082c666b70ce9d8550458cea6d6b39ff4db499cb249f068db268844afc2444b9",
+      "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my02pv4o-g6zk0-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my02pv4o-g6zk0-1/stderr.log",
+      "summary": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my02pv4o-g6zk0-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my02yh69-13vd5-1",
+      "at": "2026-12-23T12:00:44.406Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 67033,
+      "commandSha256": "082c666b70ce9d8550458cea6d6b39ff4db499cb249f068db268844afc2444b9",
+      "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my02yh69-13vd5-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my02yh69-13vd5-1/stderr.log",
+      "summary": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my02yh69-13vd5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my03j8hb-kp919-1",
+      "at": "2026-12-23T12:16:54.739Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 68867,
+      "commandSha256": "082c666b70ce9d8550458cea6d6b39ff4db499cb249f068db268844afc2444b9",
+      "testHash": "a43cf048fc505adb8a8752169c00d4129b47f8e5146a03583bb48116de8d8afe",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my03j8hb-kp919-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my03j8hb-kp919-1/stderr.log",
+      "summary": "docs/cases/runs/h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr/my03j8hb-kp919-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "2bbca939267dc0d94f95a0474d7a8c6035f15e89309a113dd32d3b33ab1e0dda",
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T16:26:07.456Z",
+    "runId": "mxyx0dqu-b6jpb-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h07-panel/lists.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h07-a2b-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "2a5e902137aeafdcb498c5cbef1f113dd5901c4d19dc91bca0eab8b0fc6f3438",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4ph6x-9kdzf9"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T12:16:54.748Z",
+    "command": "node docs/cases/h07-panel/lists.mjs",
+    "exitCode": 0,
+    "runId": "my03j8hb-kp919-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4ph6x-9kdzf9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H35",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "mxyx2zjl-gq4vm-1",
+      "passed": true,
+      "checked": "AC-1: в Plan, Requirements, Tasks, Cases и Documents есть выбор Oldest first/Newest first (в Tasks — кнопки в режиме List) и переключение меняет видимый порядок. AC-2: в каждом из пяти списков есть отдельный фильтр статуса; выбор статуса меняет видимый список и применяется вместе с сортировкой.",
+      "untested": "Сортировка проверена на данных кандидата; порядок исполнения плана не проверялся отдельно от видимого списка.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:28:52.470Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H36",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "mxyx2zjl-gq4vm-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: в Plan, Requirements, Tasks, Cases и Documents открытие строки даёт правую панель (x > половины ширины окна), а не нижнюю; правило одинаково для всех пяти разделов.",
+      "untested": "Узкий экран и возврат фокуса проверялись в отдельном кейсе h07-live, не в этом прогоне.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:28:52.470Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H35",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "mxyxn9gd-4fw5k-1",
+      "passed": true,
+      "checked": "AC-1: в Plan, Requirements, Tasks, Cases и Documents есть выбор Oldest first/Newest first (в Tasks — кнопки в режиме List), переключение меняет видимый порядок. AC-2: в каждом из пяти списков есть отдельный фильтр статуса; выбор статуса меняет видимый список и применяется вместе с сортировкой.",
+      "untested": "Порядок исполнения плана отдельно от видимого списка не проверялся; данные кандидата.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:44:33.372Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H36",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "mxyxn9gd-4fw5k-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: в Plan, Requirements, Tasks, Cases и Documents открытие строки даёт правую панель (x > половины ширины окна), а не нижнюю; правило одинаково для всех пяти разделов.",
+      "untested": "Узкий экран и возврат фокуса проверялись в отдельном кейсе h07-live, не в этом прогоне.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:44:33.372Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H38",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "mxyxn9gd-4fw5k-1",
+      "passed": true,
+      "checked": "AC-1: цвета Owner status #94A3B8, Plan #A78BFA, Requirements #FFB020, Tasks #38BDF8, Cases #A3E635, Documents #2DD4BF, Import Markdown #F97316 различны; отдельным живым наблюдением после TASK-677 подтверждено Map #F472B6, он отличен от Owner status. AC-2: все пункты меню используют общую палитру --ps-type, чип требования — тот же #FFB020.",
+      "untested": "Map не входит в утверждённый список цветов драйвера lists.mjs; его цвет проверен отдельным наблюдением, не этим assert.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:44:33.372Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H35",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "my02yh69-13vd5-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: единая сортировка, правые подробности и общая палитра в пяти разделах на кандидате 3183.",
+      "untested": "Живой :3080 не проверялся; проверка на временном кандидате.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:01:15.924Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H36",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "my02yh69-13vd5-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: общая палитра и правые подробности в пяти разделах на кандидате 3183.",
+      "untested": "Живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:01:15.924Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H38",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "my02yh69-13vd5-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: единая сортировка и правые подробности в пяти разделах на кандидате 3183.",
+      "untested": "Живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:01:15.924Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H35",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "my03j8hb-kp919-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: сортировка, правые подробности, палитра.",
+      "untested": "Ручной UI вне драйвера не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:17:28.202Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H36",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "my03j8hb-kp919-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: общая палитра и правые подробности.",
+      "untested": "Ручной UI вне драйвера не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:17:28.202Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H38",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-edinaya-sortirovka-pravye-podrobnosti-i-obshchaya-palitr",
+      "runId": "my03j8hb-kp919-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: сортировка и правые подробности.",
+      "untested": "Ручной UI вне драйвера не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:17:28.202Z",
+      "source": "case_verify"
+    }
+  ]
+}

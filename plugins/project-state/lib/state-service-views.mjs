@@ -126,6 +126,7 @@ export function createStateViews(fields) {
         const files = renderViews(model, {
           lastSeq, staleIds, plan, cases, generatedAt, debt, drift, coverage, docsRoot: cwd, history, review: reviewView.summary, reviews: reviewView.document,
           planInputs: coverage.inputs,
+          events,
           planComplete: coverage.complete === true && invalid.length === 0,
           planProblems: [
             ...collected.problems,

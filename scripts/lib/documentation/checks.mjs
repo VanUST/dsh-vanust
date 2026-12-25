@@ -11,7 +11,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { EPHEMERAL_NAME, REGISTRY_PATH, parseRegistry } from '../../../plugins/project-state/lib/docs-registry.mjs'
+import { EPHEMERAL_NAME, REGISTRY_PATH, parseRegistry } from '../../../plugins/host-kit/lib/docs-registry.mjs'
 
 /*
  * ONE REGISTRY, ONE STALE CALCULATION.

@@ -1,0 +1,716 @@
+{
+  "schemaVersion": 1,
+  "id": "h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi",
+  "title": "H08: живая проверка копирования документов, Overview и регистрации на кандидате :3081",
+  "requirement": "H08: на живом GUI панели Documents копирует разрешённые и выбранные документы в буфер обмена с объёмом, пропусками и скрытыми строками; секреты и выход за пределы проекта исключены; Overview открывается из панели в изолированном iframe с текстовой заменой при html=null; старые карты остаются данными; регистрация через панель не ломает /docs ядра (R-H39, R-H40).",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h08/handoff-live.mjs",
+  "runCommand": "node docs/cases/h08/handoff-live.mjs",
+  "human": {
+    "what": "Живой кейс H08: копирование документов и Overview из панели",
+    "why": "Нужно доказать на работающем GUI, что буфер, изоляция Overview и регистрация не ломают /docs",
+    "status": "кейс H08 измеряется на кандидате :3081",
+    "fromYou": "Документы должны копироваться в буфер, а Overview открываться из панели."
+  },
+  "steps": [
+    "Открыть кандидата :3081 по токену из /tmp/h08-candidate/home/web-url.txt (или target-url.txt рядом с драйвером), выбрать сессию с кнопкой State и открыть Documents.",
+    "Скопировать все документы: проверить в панели «Документы скопированы в буфер обмена.», объём, пропуски и скрытые строки; прочитать буфер и убедиться, что там возвращённый текст.",
+    "Временно добавить в docs/INDEX.md временного workspace кандидата строки с docs/analysis, docs/cases, бинарником, secret path, symlink наружу и отсутствующим документом, а также файл с secret-строкой; скопировать все и проверить, что панель назвала каждый пропуск с причиной, а в буфере нет секрета, содержимого вне проекта и разделов запрещённых файлов.",
+    "Снять выбор: выбрать docs/ARCHITECTURE.md, скопировать выбранные и проверить, что в буфере только он; снять выбор и убедиться, что кнопка «Скопировать выбранные (0)» disabled и буфер не меняется.",
+    "Подменить navigator.clipboard.writeText на отказ: проверить, что панель сообщает «Буфер обмена отказал…», не пишет «Документы скопированы…» и показывает текст для ручного копирования.",
+    "Зарегистрировать docs/OWNER-STATEMENTS.md через форму Register document, проверить строку в docs/INDEX.md и что /docs ядра после регистрации всё ещё копирует все документы; вернуть docs/INDEX.md к исходному тексту.",
+    "Открыть Overview: проверить iframe с sandbox=\"\", пустой src, непустой srcDoc без скриптов, обработчиков, форм, внешних URL и с CSP default-src 'none'; проверить источники и неизменность старой excalidraw-карты.",
+    "Подменить ответ /docs overview на html=null с текстом и missing; проверить видимый текст и строку «Нет данных: …», затем проверить реальный missing при временном реестре только из отсутствующего документа.",
+    "В finally восстановить docs/INDEX.md и удалить все временные фикстуры."
+  ],
+  "expected": "exit 0 и строка ok true, check h08-live: копирование всех/выбранных даёт возвращённый текст в буфере, показывает объём/пропуски/скрытые строки, пустой выбор disabled и не копирует всё, отказ буфера показан как ручное копирование; в тексте нет секретов и разделов docs/analysis, docs/cases, бинарника, secret path и symlink наружу; Overview в iframe sandbox=\"\" без скриптов, сети, хранилища и команд, srcDoc непустой; при html=null виден текст и missing; старая карта не изменена; регистрация docs/OWNER-STATEMENTS.md через панель проходит и /docs ядра после неё работает.",
+  "tags": [
+    "H08",
+    "R-H39",
+    "R-H40",
+    "live",
+    "documents",
+    "overview",
+    "clipboard",
+    "candidate"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+    }
+  ],
+  "linkedTaskId": "task-mxx5jvrr-gqd2m1",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H39",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+  "failsWhen": "Панель копирует в буфер не возвращённый текст или выдаёт отказ буфера за успех; пустой выбор копирует все документы; в текст попадают секреты, docs/analysis, docs/cases, бинарник, secret path или symlink наружу; копирование не показывает объём/пропуски/скрытые строки; Overview не открывается или iframe не изолирован (sandbox не пуст, есть скрипты, сеть, формы или команды), при html=null нет текста или missing; старая карта удалена; регистрация через панель не работает или ломает /docs ядра.",
+  "trigger": "node docs/cases/h08/handoff-live.mjs: Chromium через .tools playwright-core открывает кандидата :3081 по токену, выбирает сессию с кнопкой State, открывает Documents, копирует все/выбранные, проверяет пустой выбор и отказ записи в буфер, временно добавляет в реестр документа строки docs/analysis, docs/cases, бинарника, secret path, symlink наружу и отсутствующего документа, регистрирует docs/OWNER-STATEMENTS.md через панель, открывает Overview и проверяет sandbox, srcDoc, html=null, missing и старую карту; восстанавливает docs/INDEX.md и удаляет фикстуры.",
+  "oracle": "R-H39 AC-1/AC-2/AC-3 и R-H40 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json; контракт /docs и docs-handoff (объём, скрытые строки, пропуски, redaction, CSP default-src 'none', текстовая замена, missing); живой GUI кандидата :3081 и его рабочая область /tmp/h08-candidate/workspace.",
+  "realism": "H08 task-mxykwbki-a8vgw9 (R-H39, R-H40) на временном кандидате :3081 с панелью 0.1.155 и рабочей сессией session-cac0db07-...; реальные документы и реестр docs/INDEX.md; временные фикстуры только во временном workspace кандидата для исключений и отказа буфера; прошлая версия 24b1d004 для wrong-product red.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T10:53:04.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-22T10:53:21.837Z",
+  "updatedAt": "2026-12-22T15:25:17.638Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T10:54:54.499Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T10:54:54.499Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H08: живая проверка копирования документов, Overview и регистрации на кандидате :3081",
+        "requirement": "H08: на живом GUI панели Documents копирует разрешённые и выбранные документы в буфер обмена с объёмом, пропусками и скрытыми строками; секреты и выход за пределы проекта исключены; Overview открывается из панели в изолированном iframe с текстовой заменой при html=null; старые карты остаются данными; регистрация через панель не ломает /docs ядра (R-H39, R-H40).",
+        "expected": "exit 0 и строка ok true, check h08-live: копирование всех/выбранных даёт возвращённый текст в буфере, показывает объём/пропуски/скрытые строки, пустой выбор disabled и не копирует всё, отказ буфера показан как ручное копирование; в тексте нет секретов и разделов docs/analysis, docs/cases, бинарника, secret path и symlink наружу; Overview в iframe sandbox=\"\" без скриптов, сети, хранилища и команд, srcDoc непустой; при html=null виден текст и missing; старая карта не изменена; регистрация docs/OWNER-STATEMENTS.md через панель проходит и /docs ядра после неё работает.",
+        "steps": [
+          "Открыть кандидата :3081 по токену из /tmp/h08-candidate/home/web-url.txt (или target-url.txt рядом с драйвером), выбрать сессию с кнопкой State и открыть Documents.",
+          "Скопировать все документы: проверить в панели «Документы скопированы в буфер обмена.», объём, пропуски и скрытые строки; прочитать буфер и убедиться, что там возвращённый текст.",
+          "Временно добавить в docs/INDEX.md временного workspace кандидата строки с docs/analysis, docs/cases, бинарником, secret path, symlink наружу и отсутствующим документом, а также файл с secret-строкой; скопировать все и проверить, что панель назвала каждый пропуск с причиной, а в буфере нет секрета, содержимого вне проекта и разделов запрещённых файлов.",
+          "Снять выбор: выбрать docs/ARCHITECTURE.md, скопировать выбранные и проверить, что в буфере только он; снять выбор и убедиться, что кнопка «Скопировать выбранные (0)» disabled и буфер не меняется.",
+          "Подменить navigator.clipboard.writeText на отказ: проверить, что панель сообщает «Буфер обмена отказал…», не пишет «Документы скопированы…» и показывает текст для ручного копирования.",
+          "Зарегистрировать docs/OWNER-STATEMENTS.md через форму Register document, проверить строку в docs/INDEX.md и что /docs ядра после регистрации всё ещё копирует все документы; вернуть docs/INDEX.md к исходному тексту.",
+          "Открыть Overview: проверить iframe с sandbox=\"\", пустой src, непустой srcDoc без скриптов, обработчиков, форм, внешних URL и с CSP default-src 'none'; проверить источники и неизменность старой excalidraw-карты.",
+          "Подменить ответ /docs overview на html=null с текстом и missing; проверить видимый текст и строку «Нет данных: …», затем проверить реальный missing при временном реестре только из отсутствующего документа.",
+          "В finally восстановить docs/INDEX.md и удалить все временные фикстуры."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h08/handoff-live.mjs",
+        "runCommand": "node docs/cases/h08/handoff-live.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxx5jvrr-gqd2m1"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T10:59:16.335Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T11:00:00.523Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T11:00:07.622Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-22T11:37:42.992Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T15:09:41.592Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T15:11:03.242Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T15:11:25.090Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Переизмерение на текущем дереве: case_run mxyuc06n-8dmi8-1, exit 0, metrics ok 1/covers 6. Кандидат поднят на изолированном порту :3082 из /tmp/h08-candidate-current (DSH_HOME в /tmp, профиль с текущими tarballs panel 0.1.156, project-state 0.1.78, analysis 0.1.97, orchestrator 0.1.159; client.js совпал с текущим деревом); :3080 не трогался. Первый прогон mxyuaznm-2bh0c-1 упал в open-panel из-за ещё не прогретого только что поднятого GUI, повторный прогон прошёл."
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T15:21:54.194Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-22T15:25:03.291Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-22T15:25:17.638Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "R-H20 переизмерен на кандидате текущего дерева :3082: case_run green mxyuu048-1878c-1, exit 0, metrics ok 1/covers 6, revision 12, status verified. Вердикт записан с taskId task-mxx5jvrr-gqd2m1 (добавлена в trace R-H20 по TASK-669), совпадающим с linkedTaskId кейса."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h08/handoff-live.mjs",
+      "output": "{\"ok\":true,\"check\":\"h08-live\",\"coveredCriterionIds\":[\"AC-1\",\"AC-2\",\"AC-3\"],\"copyAll\":{\"meta\":\"Документов: 12 · объём: 533917 байт · скрытых строк: 2\",\"fixtureRows\":true,\"skipped\":6,\"redacted\":true,\"emptyDisabled\":true,\"refusalManual\":true},\"overview\":{\"sandbox\":\"\",\"srcdoc\":450454,\"csp\":true,\"fallback\":true,\"missing\":true,\"oldMapUnchanged\":true},\"registration\":{\"path\":\"docs/OWNER-STATEMENTS.md\",\"coreDocsAfter\":true}}",
+      "exitCode": 0,
+      "at": "2026-12-22T15:25:17.630Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyl6g7r-4yonu-1",
+      "at": "2026-12-22T10:54:54.490Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 44378,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "12635411d15b6da52411fd13018e6d62e302071b4edd6998a235379d7db201f8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "b238f930960f487f93f886767077a48b630191f9df552aee1f67b1e72cbbebf6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyl6g7r-4yonu-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyl6g7r-4yonu-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyl6g7r-4yonu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "covers": 6
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxylc2jp-g2gsq-1",
+      "at": "2026-12-22T10:59:16.317Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 43983,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h08-old-tree",
+      "cwdRelative": "../../../tmp/h08-old-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxylc2jp-g2gsq-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxylc2jp-g2gsq-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxylc2jp-g2gsq-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyld5kw-4mo4a-1",
+      "at": "2026-12-22T11:00:00.511Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 37590,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "b238f930960f487f93f886767077a48b630191f9df552aee1f67b1e72cbbebf6"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyld5kw-4mo4a-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyld5kw-4mo4a-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyld5kw-4mo4a-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "covers": 6
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyuaznm-2bh0c-1",
+      "at": "2026-12-22T15:09:41.582Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3108,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuaznm-2bh0c-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuaznm-2bh0c-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuaznm-2bh0c-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyuc06n-8dmi8-1",
+      "at": "2026-12-22T15:11:03.232Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 37412,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuc06n-8dmi8-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuc06n-8dmi8-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuc06n-8dmi8-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "covers": 6
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyuqdn5-s4v66-1",
+      "at": "2026-12-22T15:21:54.186Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 17741,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuqdn5-s4v66-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuqdn5-s4v66-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuqdn5-s4v66-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyuu048-1878c-1",
+      "at": "2026-12-22T15:25:03.279Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx5jvrr-gqd2m1"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 37731,
+      "commandSha256": "0ebdecd3e45389d3ba210eb2943db6898080b17c8c764984b5ee765b2fc24544",
+      "testHash": "5f6047987e7040b6e992ae059f5b1bdcb6eca11a8e0ffe559e317db2238a1e22",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuu048-1878c-1/stdout.log",
+      "stderr": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuu048-1878c-1/stderr.log",
+      "summary": "docs/cases/runs/h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi/mxyuu048-1878c-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "covers": 6
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-22T15:25:03.291Z",
+    "command": "node docs/cases/h08/handoff-live.mjs",
+    "exitCode": 0,
+    "runId": "mxyuu048-1878c-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx5jvrr-gqd2m1"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-22T10:59:16.335Z",
+    "runId": "mxylc2jp-g2gsq-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h08/handoff-live.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h08-old-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "d0e9bb039da3df4ce16c5f2ba4d833ab67918b17c96f819f2c67ed9177d3010d",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxx5jvrr-gqd2m1"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H39",
+      "taskId": "task-mxx5jvrr-gqd2m1",
+      "caseId": "h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi",
+      "runId": "mxyld5kw-4mo4a-1",
+      "passed": true,
+      "checked": "Живой кейс на кандидате :3081: копирование всех документов даёт в буфере возвращённый текст, панель показывает «Документов: 12 · объём: 533917 байт · скрытых строк: 2»; временные строки реестра с docs/analysis, docs/cases, бинарником, secret path, symlink наружу и отсутствующим документом названы в пропусках с причинами, в буфере нет секретного значения, содержимого вне проекта и разделов запрещённых файлов, secret-строка заменена на «[строка скрыта: возможный секрет]»; выбранный docs/ARCHITECTURE.md копируется один, пустой выбор disabled и буфер не меняется; отказ navigator.clipboard.writeText показан как «Буфер обмена отказал…» с текстом для ручного копирования, не как успех.",
+      "untested": "Проверено на временных фикстурах в workspace кандидата; поведение при других видах секретов вне заданных правил не проверялось.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:00:07.615Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H40",
+      "taskId": "task-mxx5jvrr-gqd2m1",
+      "caseId": "h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi",
+      "runId": "mxyld5kw-4mo4a-1",
+      "passed": true,
+      "checked": "Живой кейс на кандидате :3081: Overview открывается из панели в iframe с sandbox=\"\", пустым src и непустым srcDoc; в srcdoc нет скриптов, inline-обработчиков, форм, фреймов и внешних URL, CSP содержит default-src 'none', base-uri 'none', form-action 'none'; при подмене ответа с html=null виден текст «OVERVIEW TEXT FALLBACK H08» и «Нет данных: docs/h08-live-missing.md (missing)», при реальном реестре только из отсутствующего документа iframe нет и missing назван; старая excalidraw-карта после проверок не изменена; регистрация docs/OWNER-STATEMENTS.md через панель проходит, после неё /docs ядра копирует документы.",
+      "untested": "Подмена html=null выполнена временным перехватом ответа /api/commands/execute; реальный сервер при пустом наборе документов отдаёт пустой текст, поэтому непустая текстовая замена проверена через подмену.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:00:07.615Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H20",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi",
+      "runId": "mxyld5kw-4mo4a-1",
+      "passed": true,
+      "checked": "AC-1: при отсутствии страницы доступно текстовое описание, старые карты не изменены и остаются данными. AC-2: Overview в sandbox=\"\" с CSP default-src 'none', без скриптов, сети, хранилища и команд. AC-3: Overview открывается из интерфейса владельца, при html=null показана текстовая замена и список missing.",
+      "untested": "Вердикт записан по существующему зелёному прогону mxyld5kw-4mo4a-1 на кандидате :3081; новых прогонов и изменений продукта не было. Непустая текстовая замена при html=null проверена временным перехватом ответа /api/commands/execute; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:37:42.985Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H20",
+      "taskId": "task-mxuamsln-nkowqq",
+      "caseId": "h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi",
+      "runId": "mxyuc06n-8dmi8-1",
+      "passed": true,
+      "checked": "AC-1: без страницы доступно текстовое описание, старые карты остаются данными и не изменены. AC-2: Overview в iframe sandbox=\"\" с CSP default-src 'none', без скриптов, сети, хранилища и команд. AC-3: Overview открывается из интерфейса владельца; при html=null виден текст и список missing; регистрация через панель не ломает /docs ядра.",
+      "untested": "Живой :3080 не проверялся; проверка шла на изолированном кандидате :3082 с текущим tarball панели в /tmp/h08-candidate-current. Подмена html=null выполнена перехватом ответа /api/commands/execute.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:11:25.081Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H20",
+      "taskId": "task-mxx5jvrr-gqd2m1",
+      "caseId": "h08-zhivaya-proverka-kopirovaniya-dokumentov-overview-i-regi",
+      "runId": "mxyuu048-1878c-1",
+      "passed": true,
+      "checked": "AC-1: без страницы доступно текстовое описание, старые карты остаются данными и не изменены. AC-2: Overview в iframe sandbox=\"\" с CSP, без скриптов, сети, хранилища и команд. AC-3: Overview открывается из интерфейса владельца; при отсутствии страницы показана текстовая замена и missing; регистрация через панель не ломает /docs ядра.",
+      "untested": "Живой :3080 не проверялся; проверка шла на изолированном кандидате :3082 с текущими tarball панели 0.1.156 и связанных плагинов в /tmp/h08-candidate-current. Подмена html=null выполнена перехватом ответа /api/commands/execute.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:25:17.630Z",
+      "source": "case_verify"
+    }
+  ]
+}

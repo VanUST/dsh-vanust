@@ -1,15 +1,17 @@
 /*
 PURPOSE
-  H02 AC-2 acceptance: plan sections are a derived union of items by section; order is separate
-  from dependsOn; 5 and 50 requirements do not duplicate linked rows; a dependency cycle is shown
-  in full; an empty plan is not replaced by the initiative rows.
+  H02 AC-2 and R-H07 AC-1/AC-2/AC-3 acceptance: plan sections are a derived union of items by
+  section; order is separate from dependsOn; 5 and 50 requirements do not duplicate linked rows;
+  a dependency cycle is shown in full; the owner sees the path from the initiative (замысел) to
+  semantic sections and execution items; an empty plan is not replaced by the initiative rows.
 INPUTS
   plugins/project-state/lib/views-plan-rows.mjs (planProjection) and synthetic project records.
 OUTPUTS
   exit 0 with ok lines when the behaviour holds, exit 1 with the first failed expectation.
-KEYWORDS  H02, section, dependsOn, order, cycle, empty plan, 5 and 50 requirements, AC-2
+KEYWORDS  H02, section, dependsOn, order, cycle, empty plan, 5 and 50 requirements, AC-1, AC-2, AC-3, R-H07
 */
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
 import { planProjection } from '../../../plugins/project-state/lib/views-plan-rows.mjs'
 
 const options = { complete: true, generatedAt: '2026-12-16T00:00:00.000Z', inputs: { analysis: 'a'.repeat(64), cases: 'b'.repeat(64), mirrors: 'c'.repeat(64) }, problems: [] }
@@ -58,6 +60,35 @@ for (const count of [5, 50]) {
   assert.equal(second.length, Math.floor(count / 2), 'the second section contains its items')
   assert.equal(new Set([...first, ...second]).size, count, 'a section lists every item once')
   assert.equal([...first, ...second].map((id) => plan.items.find((item) => item.id === id).order).length, count, 'section item ids resolve to plan items')
+
+  // 1b. R-H07 AC-3: the owner sees the path from the initiative (замысел) to the semantic
+  // sections and execution items, and the path does not duplicate linked records at 5 or 50.
+  assert.ok(Array.isArray(plan.initiatives), 'the plan shows the initiatives (the idea)')
+  assert.equal(plan.initiatives.length, 1, 'the plan shows one initiative')
+  const shown = plan.initiatives[0]
+  assert.equal(shown.id, 'rec', 'the initiative keeps its recordId')
+  assert.equal(shown.title, 'Record', 'the initiative keeps its title')
+  const ideaRequirements = shown.groups.flatMap((group) => group.requirements ?? [])
+  const ideaReqIds = ideaRequirements.map((row) => row.reqId ?? row.id)
+  assert.equal(new Set(ideaReqIds).size, count, `the initiative shows every requirement once at ${count}`)
+  const expectedReqIds = Array.from({ length: count }, (_, i) => `REQ-${String(i + 1).padStart(3, '0')}`).sort()
+  assert.deepEqual([...ideaReqIds].sort(), expectedReqIds, `the initiative shows the model requirements at ${count}`)
+  for (const section of sections) {
+    assert.equal(section.recordId, 'rec', `section ${section.section} belongs to the initiative`)
+    for (const id of section.items) {
+      const item = plan.items.find((row) => row.id === id)
+      assert.equal(item.recordId, 'rec', `execution item ${id} belongs to the initiative`)
+      assert.equal(item.section, section.section, `execution item ${id} sits in its semantic section`)
+      assert.equal(typeof item.itemId, 'string', `execution item ${id} keeps its itemId`)
+      for (const linked of item.requirements) {
+        assert.equal(linked.recordId, 'rec', `requirement ${linked.id} belongs to the initiative`)
+        assert.ok(ideaReqIds.includes(linked.reqId ?? linked.id), `requirement ${linked.id} is visible under the initiative`)
+      }
+    }
+  }
+  const sectionItems = sections.flatMap((section) => section.items)
+  assert.equal(new Set(sectionItems).size, count, `every execution item appears under one section at ${count}`)
+  assert.equal(new Set(plan.items.map((item) => item.id)).size, count, `the idea reaches every execution item once at ${count}`)
 }
 
 // 2. order is separate from dependsOn; a cycle is shown in full; unknown and self references are shown.
@@ -100,4 +131,5 @@ for (const count of [5, 50]) {
   assert.ok(!plan.items.some((item) => item.source === 'initiative'), 'no fallback initiative item is drawn')
 }
 
-console.log(JSON.stringify({ ok: true, check: 'h02-model', counts: [5, 50], sections: 'derived by section', cycles: 'shown with participants', emptyPlan: 'items: []' }))
+console.log(JSON.stringify({ ok: true, check: 'h02-model', counts: [5, 50], sections: 'derived by section', cycles: 'shown with participants', path: 'initiative -> requirements -> sections -> items', emptyPlan: 'items: []' }))
+if (process.env.CASE_SUMMARY) writeFileSync(process.env.CASE_SUMMARY, JSON.stringify({ metrics: { ok: 1 }, coveredCriterionIds: ['AC-1', 'AC-2', 'AC-3'] }))

@@ -1,21 +1,16 @@
 # GUIDE — working in dsh-kit
 
-One page, one owner. This is the guide a new session (human or agent) reads before touching the
-repository: what the kit is, where things live, which tools exist, how deployment and acceptance
-work, and the traps that already cost a retry. Everything here is a claim about the tree — when the
-tree disagrees, the tree wins and this page is the bug.
+Дата проверки: 2026-12-25
 
-Дата проверки: 2026-12-16
+## Сейчас
 
-Read next, in this order: `README.md` (what the kit is, per-plugin catalog), `docs/archive/PLAN.md`
-(the completed plan: every item's status and the artifact that proves it),
-`rules/DEPLOYMENT.md`
-(the normative operating procedure: fresh machine, update, rollback, checks, rules),
-`docs/ARCHITECTURE.md` (boundaries, contracts and the decisions that constrain work),
-`docs/TERMINOLOGY.md` (the words a report must use). `docs/` holds this GUIDE, ARCHITECTURE and
-TERMINOLOGY, the owner's brief `docs/OWNER-BRIEF.md`, plus `docs/INDEX.md`, the registry that
-lists every live document with its type, owner and review date; registered domain documents are
-allowed and listed there (see §2.3).
+[Общий план](../state/workspace/plan.json) и [архитектура](ARCHITECTURE.md) согласованы с двумя уточнениями: дерево по темам и «Обзор» как авторская HTML-страница. Реализация идёт поэтапно; готовность и приёмку продукта пока не объявляем. Плагин `@cc/dsh-workspace-plan` включён в `profile/cordis.patch.yml` и `plugins/inventory.json`; рабочий профиль применяет и DSH перезапускает владелец. [Термины](TERMINOLOGY.md) поясняют роли, [реестр](INDEX.md) указывает, где искать документы.
+
+В профиле отключены девять прежних компонентов. В [архиве](archive/project-plugins-v1.tar.gz) — девять каталогов без `node_modules` и девять пакетов. Исходные каталоги и пакеты остались на месте.
+
+## Архив прежней версии
+
+Всё ниже описывает прежнюю версию. Её план, панели и инструменты плагинов не описывают работу после перезапуска DSH.
 
 Where the work stands: the panel's **Plan** tab draws the core's machine plan `state/views/plan.json` —
 the owner's groups (needs a decision, deferred, proven, withdrawn or replaced, backlog), the
@@ -33,16 +28,30 @@ reads these files and writes none of them directly.
 
 ## 1. What dsh-kit is
 
-`dsh-kit` installs a pinned **DeepSeek Harness** (`dsh`) and the 29 `@cc/dsh-*` / upstream plugins
-this deployment needs, then composes them into a **web profile** whose sessions run as one of the
-**agent presets**. It is a portable harness + workbench, not an application: there is no server of
-the kit's own, no database, and no build step. The artefacts are:
+`dsh-kit` installs a pinned **DeepSeek Harness** (`dsh`) and the 30 `@cc/dsh-*` / upstream plugins
+in the kit, then composes them into a **web profile** whose sessions run as one of the
+**agent presets**. Not every plugin is mounted in that profile. It is a portable harness +
+workbench, not an application: there is no server of the kit's own, no database, and no build
+step. The artefacts are:
 
 - `profile/cordis.patch.yml` — the profile patch: host rows, one `preset-*` declaration per role, the
   tool-family allow lists and budgets, the model routes.
-- `plugins/inventory.json` — the single source of truth for which plugins ship: 29 plugins; the
-  mounted profile rows are 36 (some kit rows mount two plugins, some are host rows).
-- `plugins/cc-dsh-*.tgz` — the packed tarballs the profile installs. One per package, latest version.
+- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins. The
+  profile defines which rows are mounted; the workspace plan (`@cc/dsh-workspace-plan`) is
+  enabled in the kit profile and in `plugins/inventory.json`, while the nine previous project
+  plugins stay disabled. The panel opens from the session header button «Plan»; it also
+  contains the Rules editor (**Plan → Rules → Save**, currently open live session only; the
+  standalone report has no editor). The server `@cc/dsh-project-rules` stays in the profile;
+  its client source is included in the Plan client. The client rebuild is in
+  [README](../README.md). [Что читает панель](ARCHITECTURE.md#что-читает-панель) names what
+  the panel reads.
+- `plugins/cc-dsh-*.tgz` and `dist/plugins/*.tgz` — the packed tarballs. `scripts/lib/plugin-archives.mjs`
+  reads both: old archives stay at their `localPin` paths, the packer writes each new version to
+  `dist/plugins/`. A `localPin` is one path or an array of old paths: a bare filename under
+  `plugins/` or a `dist/plugins/...` path. The installer excludes every listed path; old pins stay
+  there for an existing profile's `file:` links, and the packer does not delete them. A missing
+  current replacement, any other duplicate name or any other second version of one package is
+  refused; there is no automatic fallback.
 - `rules/DEPLOYMENT.md` — the procedure the operator follows; `make verify` reads it.
 - `state/` — the project ledger (REQ / TASK / TEST / DECISION rows + `events.jsonl` + `views/`) shared
   across machines; `docs/analysis/` is the design record per initiative.
@@ -65,9 +74,7 @@ seam that can take them away from a role.
 The system prompt is assembled from sections each plugin registers (persona, project instructions
 from `AGENTS.md`, and the root or child policy). The project state feed is not a system-prompt
 section; it appends messages to the root session's history. See
-[section 2 of the architecture](ARCHITECTURE.md#2-запрос-к-модели-и-кэш) for where the other request
-inputs are assembled and what is visible in the provider's usage counters; the measured numbers
-stay in the analysis record that section cites. The root policy is rendered per
+[the archived architecture](ARCHITECTURE.md) for the request path. The root policy is rendered per
 session and frozen for a turn — a prompt change needs a new session or a restart to be observed.
 
 
@@ -101,7 +108,7 @@ make test ONLY=taskboard     # one plugin's tests
 make cases                   # run the case library (TAG=..., ARGS=...)
 node scripts/kit-update.mjs --check [--json]   # what the installed machine is missing
 node scripts/kit-update.mjs --apply --keep-model-config   # converge a machine (stop dsh web first)
-node scripts/pack-plugin.mjs --dir plugins/<name>         # bump + repack + remove the old tarball
+node scripts/pack-plugin.mjs --dir plugins/<name>         # bump + repack + remove the package's old archives
 make pull                    # git pull + merge the ledger (state-merge.mjs); never pick a side
 make provision               # check the pinned external binaries; make provision-apply installs them
 ```
@@ -165,7 +172,7 @@ the current state of the work lives in `state/views/`, not in the page.
 
 **Кто ещё пишет состояние.** Запись анализа `docs/analysis/<initiative>.json` владеет требованиями, решениями, согласиями владельца (`approvals[]`, `productAcceptances[]`) и принятым доказательством; таскборд `plugins/taskboard/` — исполнением в журнале `.dsh/taskboard.events.ndjson` (`.dsh/taskboard.json` — производный экспорт); библиотека кейсов `plugins/test-cases/` — измерениями в `docs/cases/` (прогоны — `docs/cases/runs/`); реестр `docs/INDEX.md` — живыми документами, а его проекция — `state/views/docs.json`.
 
-**Проекции и для чего они.** `index.json` — машинный контракт панели и её первого экрана: счётчики, строки REQ/TASK/TEST со стабильными полями, `debt` и `drift`. `counters.json` — бейдж в заголовке сессии. `plan.json` — машинный план экрана Plan; `plan.md` и `state/plan.yaml` — его человеческая копия и копия для первого сообщения сессии. `coverage.json` — покрытие требования: состояние, кейс, причина, последний прогон. `cases.json` — индекс кейсов, `docs.json` — реестр документов. `board.md`, `digest.md`, `snapshot.md`, `traceability.md` и `map/REQ-*.mmd` — человеческие проекции доски, сводки и трассировки.
+**Проекции и для чего они.** `index.json` — машинный контракт панели и её первого экрана: счётчики, строки REQ/TASK/TEST со стабильными полями, `debt` и `drift`. `counters.json` — бейдж в заголовке сессии. `plan.json` — машинный план экрана Plan; в каждом пункте есть `estimate`, `timeLimit`, `estimateHistory`, `timeLimitHistory` и `fact` — календарный размах работы, неизвестное значение `null`, не ноль; `plan.md` и `state/plan.yaml` — его человеческая копия и копия для первого сообщения сессии. Оценка, предел времени и факт затрат пункта плана — в `plan.json` и `plan.md`; прогноз и условие опровержения требования или решения — в `docs/analysis/<initiative>.json`, прежние значения — в `history[]` той же записи. `coverage.json` — покрытие требования: состояние, кейс, причина, последний прогон. `cases.json` — индекс кейсов, `docs.json` — реестр документов. `board.md`, `digest.md`, `snapshot.md`, `traceability.md` и `map/REQ-*.mmd` — человеческие проекции доски, сводки и трассировки.
 
 **Что читает панель и что пишут службы.** Панель `project-state-panel` читает `state/views/index.json` (требования, доска, тесты), `plan.json` (Plan), `coverage.json` и `docs.json`, сущности `state/task|test/*.md` при открытии карточки и записи `docs/analysis/*.json`. Пишет она только через команды: статус задачи — `/taskboard owner-status` (строкой владеет таскборд), требование — `/analysis upsert` с ревизией записи, поля TASK/TEST — `/state` с проверкой ревизии. `state-feed` вставляет в корневую сессию компактное сообщение первого уровня: digest, открытые задачи, snapshot и указатели на `digest.md`, `plan.md`, `coverage.json`, `snapshot.md` и `ARCHITECTURE.md` (26 650 → 1 685 байт); текст страницы архитектуры не копируется — только её путь при изменении, а хеш по-прежнему считается по исходному файлу `ARCHITECTURE.md`.
 
@@ -211,26 +218,28 @@ refused with the sizes it would have cost.
 ## 4. Roles and presets
 
 A **preset** is a tool list plus a persona; a **role** is a name the orchestrator resolves to a
-preset (`ROLE_PRESETS`). Eleven declarations exist: `orchestrator` plus ten working roles.
+preset (`ROLE_PRESETS`). Ten declarations exist: `orchestrator` plus nine working roles.
+PTC is the tool executor for every preset by default — `standard`, `ptc` and every role preset
+below: the host profile disables `tool-executor-native` and enables `tool-executor-ptc`.
 
 | preset | role names | what it is for | shell | notable tools |
 |---|---|---|---|---|
 | `orchestrator` | Orchestrator | root: shapes work, delegates, accepts | no | write/edit, taskboard, analysis, delegation, design map (read), cases (intake) |
-| `architect` | ARCHITECT, SYSTEM-DESIGNER | one design decision on the expensive route (`gpt-6.3-astra`) | no | read/grep, web, design map (read), delegation (as root) |
-| `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present, PTC |
-| `presenter` | PRESENTER, SLIDES | decks and boards for a non-specialist | yes | presentation, dashboard, Playwright, PTC |
-| `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner, PTC |
+| `architect` | ARCHITECT, SYSTEM-DESIGNER | design decisions and review of changes on the expensive route (`gpt-6.3-astra`) | yes | read/grep, web, shell, PTC, design map (read), delegation (as root) |
+| `ux` | UX/UI, DESIGNER | designs and proves an interface in a browser | yes | Playwright, present |
+| `presenter` | PRESENTER, SLIDES | decks and boards for a non-specialist | yes | presentation, dashboard, Playwright |
+| `backend` | BACKEND, API | implements the change, proves with the product | yes | shell, case runner |
 | `devops` | DEVOPS, DEPLOYMENT, OPS, SRE | owns the running deployment; one live task per chat | yes | jobs, web, case runner, no browser |
 | `research` | RESEARCH | finds what exists outside the repo, cites it | no | papers, web, write |
 | `gatherer` | CONTEXT, GATHERER | reads the current system, returns a `file:line` report | yes | read/grep/glob, no write/edit |
-| `reviewer` | REVIEWER | judges a diff, runs it | yes | case gate, no write/edit tools |
 | `tester` | TESTER, QA, CRITIC | the one acceptance seat: authors and measures the acceptance case, and attacks a running behaviour on a disposable copy | yes | full case surface, scoped write, `present` for the artefact it measured; the Playwright MCP browser for reconnaissance, and the driver script runs `<kit>/.tools` (`playwright-core`, `axe-core`, `pixelmatch`) as the acceptance evidence |
 | `docs` | DOCS | keeps documentation true | yes | write/edit, web, case library (read only) |
 
 Rules of the roster: a role label keeps ONE preset (`preset_conflict` otherwise); one role reuses
 ONE live child session, so close a task (or attach with `taskId`) before the next brief; a role
-outside the table needs an explicit `preset`; `AUDIT` is refused as a name (choose REVIEWER or
-TESTER). Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
+outside the table needs an explicit `preset`; `AUDIT` is refused as a name (choose ARCHITECT for
+review or TESTER for acceptance), and `REVIEWER` is refused because review is the architect's job.
+Tool families are enforced by `@cc/dsh-tool-families` allow lists in the profile, so a role
 cannot use a family it was not granted — the brief cannot talk around it.
 
 ## 5. Deployment principles
@@ -243,7 +252,9 @@ needs a restart. Never edit the installed profile while `dsh web` runs — a re-
 the host and kill the session that is editing it.
 
 `./start.sh` is the sanctioned boot: it runs `scripts/kit-update.mjs --check --fetch` and, with an
-interactive stdin, applies the pending kit change before booting. `--apply` writes the profile files,
+interactive stdin, applies the pending kit change before booting. It then starts the installed
+`dsh` wrapper, which applies drift when the profile port is free and refuses while a server runs.
+`--apply` writes the profile files,
 installs the packed tarballs and writes `rules/DEPLOYMENT.md` into `$DSH_HOME`. It also installs the
 pinned harness when the machine carries another version — refused while a `dsh web` server runs
 anywhere on the machine — and re-applies the kit's harness patches after the install (the harness
@@ -256,10 +267,15 @@ values (`deepseek-official/deepseek-flash` at `high`; owner, 2026-12-14).
 ### 5.2 Tarballs, versions, and the old one
 
 `node scripts/pack-plugin.mjs --dir plugins/<name>` bumps the patch version, packs
-`plugins/cc-dsh-<name>-<version>.tgz`, **deletes the previous tarball** and updates the source
-`package.json`. The installed profile's `package.json` keeps a `file:` reference to the version it
-was installed with, so after a repack a machine must be converged (`kit-update --apply`) before its
-next restart; the running server uses its installed `node_modules` until then.
+`dist/plugins/cc-dsh-<name>-<version>.tgz`, **deletes that package's older archives** in both
+`plugins/` and `dist/plugins/` except every path its `localPin` names (one path or an array), and
+updates the source `package.json`. Installers read both directories through `scripts/lib/plugin-archives.mjs` and
+refuse a missing current replacement or any other second version of one package; there is no
+automatic fallback. For a profile that already has the full set, new archives and replacements
+with changed filenames are installed with one `pnpm add`; the external versions stay as installed.
+The installed profile's `package.json` keeps a `file:` reference to the version it was installed
+with, so after a repack a machine must be converged (`kit-update --apply`) before its next
+restart; the running server uses its installed `node_modules` until then.
 
 `make verify` checks `tarball:matches-source` for every shipped package: a packed file that differs
 from its source fails the gate. Test files are packed only if the plugin's `package.json` `files`

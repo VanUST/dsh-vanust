@@ -104,9 +104,93 @@ export function buildModel({ reqs = [], tasks = [], tests = [], decisions = [], 
   return { reqs: reqRows.sort(byId), tasks: [...tasks].sort(byId), tests: testRows.sort(byId), decisions: [...decisions].sort(byId), plans: [...plans].sort(byId) }
 }
 
+const planScalar = (value) => value === null || ['string', 'number', 'boolean'].includes(typeof value) ? value : undefined
+const planObjectOf = (value) => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  const out = {}
+  for (const [key, raw] of Object.entries(value)) {
+    const scalar = planScalar(raw)
+    if (scalar !== undefined) out[key] = scalar
+  }
+  return Object.keys(out).length === 0 ? null : out
+}
+const planHistoryOf = (value) => (Array.isArray(value) ? value : []).map(planObjectOf).filter((entry) => entry !== null)
+
+/**
+ * THE FACT OF ONE PLAN ITEM from timestamps already recorded: child sessions and task records,
+ * case runs and journal events. The calendar span is the max-minus-min of the observed moments,
+ * so parallel work is not summed; timed runs are kept separately. No observation is null, never 0.
+ */
+export function planFactOf({ tasks = [], cases = [], events = [], taskIds = new Set() } = {}) {
+  const stamp = (value) => {
+    if (typeof value !== 'string' || value.trim() === '') return null
+    const ms = Date.parse(value)
+    return Number.isFinite(ms) ? ms : null
+  }
+  const times = []
+  let sessionCount = 0
+  let taskCount = 0
+  for (const task of Array.isArray(tasks) ? tasks : []) {
+    if (task === null || typeof task !== 'object') continue
+    for (const session of Array.isArray(task.sessions) ? task.sessions : []) {
+      if (session === null || typeof session !== 'object') continue
+      const ms = stamp(session.createdAt)
+      if (ms !== null) { times.push(ms); sessionCount += 1 }
+    }
+    let hasTaskTime = false
+    for (const key of ['createdAt', 'updatedAt']) {
+      const ms = stamp(task[key])
+      if (ms !== null) { times.push(ms); hasTaskTime = true }
+    }
+    if (hasTaskTime) taskCount += 1
+  }
+  let runCount = 0
+  let runTimed = false
+  let runMs = 0
+  for (const entry of Array.isArray(cases) ? cases : []) {
+    if (entry === null || typeof entry !== 'object') continue
+    for (const run of Array.isArray(entry.runs) ? entry.runs : []) {
+      if (run === null || typeof run !== 'object') continue
+      const at = stamp(run.at)
+      const duration = Number.isFinite(run.durationMs) && run.durationMs >= 0 ? run.durationMs : null
+      if (at === null && duration === null) continue
+      runCount += 1
+      if (at !== null) times.push(at)
+      if (duration !== null) {
+        runTimed = true
+        runMs += duration
+        if (at !== null) times.push(at + duration)
+      }
+    }
+  }
+  let eventCount = 0
+  for (const event of Array.isArray(events) ? events : []) {
+    if (event === null || typeof event !== 'object' || event.kind !== 'task' || !taskIds.has(String(event.id))) continue
+    const at = stamp(event.at)
+    if (at !== null) { times.push(at); eventCount += 1 }
+  }
+  times.sort((left, right) => left - right)
+  const first = times.length > 0 ? times[0] : null
+  const last = times.length > 0 ? times[times.length - 1] : null
+  // One observed moment names the time, not a duration: the calendar span is not measured yet.
+  const calendarMs = first !== null && last !== null && last > first ? last - first : null
+  const runValue = runTimed ? runMs : null
+  const value = calendarMs !== null ? calendarMs : runValue
+  return {
+    measured: value !== null,
+    unit: 'ms',
+    value,
+    calendarMs,
+    runMs: runValue,
+    firstAt: first === null ? null : new Date(first).toISOString(),
+    lastAt: last === null ? null : new Date(last).toISOString(),
+    sources: { sessions: sessionCount, tasks: taskCount, runs: runCount, events: eventCount },
+  }
+}
+
 /** THE PLAN ITEMS joined to what executes them (ARCH-PLANVIEW-1): approved and proposed rows; a
  * req link joins a requirement and the mirror recordId#itemId is a fallback only with no req link. */
-export function planItemRows(plans = [], model = {}, cases = [], initiatives = []) {
+export function planItemRows(plans = [], model = {}, cases = [], initiatives = [], options = {}) {
   const reqs = Array.isArray(model.reqs) ? model.reqs : []
   const tasks = Array.isArray(model.tasks) ? model.tasks : []
   const tests = Array.isArray(model.tests) ? model.tests : []
@@ -192,6 +276,10 @@ export function planItemRows(plans = [], model = {}, cases = [], initiatives = [
       .filter((link) => link !== null && typeof link === 'object' && typeof link.kind === 'string' && typeof link.id === 'string' && link.id !== '')
       .filter((link) => !(targets.get(link.kind)?.has(link.id) ?? false))
       .map((link) => ({ kind: link.kind, id: link.id }))
+    const caseIds = new Set(caseRows.map((entry) => entry.id))
+    const linkedCases = (Array.isArray(cases) ? cases : []).filter((entry) => entry !== null && typeof entry === 'object' && caseIds.has(String(entry.id)))
+    const linkedTasks = tasks.filter((task) => taskIds.has(String(task.id)))
+    const fact = planFactOf({ tasks: linkedTasks, cases: linkedCases, events: options.events, taskIds })
     return {
       id: String(plan.id), title: String(plan.title ?? ''), body: String(plan.body ?? ''), order: Number.isSafeInteger(plan.order) ? plan.order : index,
       status: String(plan.status ?? 'unknown'), source: 'plan', planned: plan.status === 'proposed', batchId: String(plan.batchId ?? ''), unresolvedLinks,
@@ -200,6 +288,8 @@ export function planItemRows(plans = [], model = {}, cases = [], initiatives = [
       createdAt: typeof plan.createdAt === 'string' && plan.createdAt !== '' ? plan.createdAt : null,
       updatedAt: typeof plan.updatedAt === 'string' && plan.updatedAt !== '' ? plan.updatedAt : null,
       recordId, itemId, section: String(plan.section ?? ''), dependsOn: (Array.isArray(plan.dependsOn) ? plan.dependsOn : []).map(String), counts: { requirements: requirements.length, cases: caseRows.length, tasks: taskRows.length },
+      estimate: planObjectOf(plan.estimate), estimateHistory: planHistoryOf(plan.estimateHistory),
+      timeLimit: planObjectOf(plan.timeLimit), timeLimitHistory: planHistoryOf(plan.timeLimitHistory), fact,
       requirements, cases: caseRows, tasks: taskRows,
     }
   })

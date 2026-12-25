@@ -3,12 +3,9 @@
  *   Pack any in-repo plugin directory into the shipping tarball the profile
  *   installs, bumping the version so the new bytes actually land.
  *
- *   Two facts make this a script rather than a manual sequence. pnpm resolves a
- *   `file:` dependency by path string, so repacking an UNCHANGED version serves the
- *   old bytes from the profile lockfile and the change silently ships nowhere. And a
- *   tarball whose version was not bumped, or whose
- *   superseded sibling was left in `plugins/`, installs correctly only by accident of
- *   glob order. Both mistakes are mechanical, so both belong in a command.
+ *   pnpm caches a file: dependency by path. Never repack an existing version.
+ *   Only the current archive is installable. Older localPin paths are still
+ *   needed by existing profiles, so packing leaves them untouched.
  *
  * INPUTS
  *   --dir <path>     plugin directory relative to the kit root (required), e.g.
@@ -22,8 +19,8 @@
  *   is located from the running interpreter. Nothing else.
  *
  * OUTPUTS
- *   Writes `plugins/<tarball-prefix>-<version>.tgz` in the kit root, removing every
- *   other tarball for the same package so the profile's `plugins/*.tgz` glob resolves
+ *   Writes a new version into dist/plugins/ and retires only that package’s
+ *   older archives (including any in the legacy plugins/ directory) so the installer resolves
  *   one file; updates the version in the source `package.json`; prints the new
  *   tarball's sha256 with the path. Exit 0 on success, 1 on refusal or a failed pack,
  *   2 on a usage error. Nothing is installed and no profile is touched.
@@ -47,7 +44,8 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { isVersionOf, outputDir, pluginArchives } from './lib/plugin-archives.mjs'
 import { createHash } from 'node:crypto'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -185,6 +183,10 @@ if (typeof manifest.name !== 'string' || manifest.name.length === 0) {
   process.exit(1)
 }
 
+if (manifest.name === '@cc/dsh-workspace-plan') {
+  execFileSync(process.execPath, [join(sourceDir, 'build-client.mjs'), '--check'], { stdio: 'inherit' })
+}
+
 // THE SHARED FINGERPRINT has one source and two byte-equal copies. Packing a drifted copy
 // would ship a package whose matrix disagrees with the case library, so the comparison runs
 // before the version bump and before any tarball is written.
@@ -200,8 +202,11 @@ if (copyProblems.length > 0) {
 const prefix = tarballPrefix(manifest.name)
 const current = String(manifest.version ?? '')
 const target = options.version ?? (options.bump ? bumpPatch(current) : current)
-const targetTarball = join(KIT, 'plugins', `${prefix}-${target}.tgz`)
-if (existsSync(targetTarball) && options.dryRun !== true) {
+const destination = outputDir(KIT)
+const previous = pluginArchives(KIT) // excludes old paths pinned by existing profiles
+const archiveName = prefix + '-' + target + '.tgz'
+const targetTarball = join(destination, archiveName)
+if ((previous.has(archiveName) || existsSync(targetTarball) || existsSync(join(KIT, 'plugins', archiveName))) && options.dryRun !== true) {
   process.stderr.write(
     `pack-plugin: ${targetTarball} already exists. pnpm serves an unchanged FILENAME from the ` +
       'profile lockfile, so overwriting it means the new bytes never install. Choose a new version.\n',
@@ -242,7 +247,8 @@ if (target !== current) {
 let packOutput
 try {
   const npm = resolveNpm()
-  packOutput = execFileSync(npm.command, [...npm.prefixArgs, 'pack', '--pack-destination', join(KIT, 'plugins')], {
+  mkdirSync(destination, { recursive: true })
+  packOutput = execFileSync(npm.command, [...npm.prefixArgs, 'pack', '--pack-destination', destination], {
     cwd: sourceDir,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -260,24 +266,17 @@ try {
 }
 
 const packedName = packOutput.trim().split('\n').pop()?.trim() ?? ''
-const packedPath = join(KIT, 'plugins', packedName)
+const packedPath = join(destination, packedName)
 if (!existsSync(packedPath)) {
   process.stderr.write(`pack-plugin: npm reported ${JSON.stringify(packedName)} but it is not there\n`)
   process.exit(1)
 }
 
-// Remove every OTHER tarball for this package. The profile installs `plugins/*.tgz`,
-// so two versions present at once means the install depends on glob order — a
-// difference nobody would think to look for. The prefix is taken from the packed
-// filename so it always matches the name npm actually produced. A bare prefix match
-// is not enough: `cc-dsh-project-state` is a prefix of `cc-dsh-project-state-panel`,
-// so packing the core deleted the panel's tarball. Require a version digit after it.
-const packedPrefix = packedName.slice(0, -`-${target}.tgz`.length)
-const ownTarball = new RegExp(`^${packedPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d[^/]*\\.tgz$`)
+// Only after a successful pack retire the exact package, not its siblings.
 const removed = []
-for (const entry of readdirSync(join(KIT, 'plugins'))) {
-  if (entry === packedName || !ownTarball.test(entry)) continue
-  unlinkSync(join(KIT, 'plugins', entry))
+for (const [entry, file] of previous) {
+  if (entry === packedName || !isVersionOf(entry, prefix)) continue
+  unlinkSync(file)
   removed.push(entry)
 }
 

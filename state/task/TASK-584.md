@@ -3,9 +3,9 @@ id: TASK-584
 kind: task
 title: "H13/R-H55 — правка области сохраняет описание и объясняет отказ"
 status: done
-revision: 6
+revision: 7
 createdAt: 2026-12-21T13:24:16.144Z
-updatedAt: 2026-12-21T13:49:19.164Z
+updatedAt: 2026-12-21T15:07:18.844Z
 acceptance:
   - text: "Правка только scope сохраняет существующий человеческий слой; отказ human_identifier_unglossed называет идентификатор и способ исправления; содержательная правка по-прежнему требует человеческий слой."
     done: false

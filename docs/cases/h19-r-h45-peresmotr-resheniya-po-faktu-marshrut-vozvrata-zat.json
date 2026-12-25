@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "id": "h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat",
+  "title": "H19/R-H45: пересмотр решения по факту, маршрут возврата, затронутое и пакет владельцу",
+  "requirement": "R-H45: архитектор сопоставляет прогноз с фактом и пересматривает решение, когда формально пройденные проверки не мешают специалисту скопировать правило; одна причина возврата адресует работу исполнителю, тестировщику, тому же архитектору или владельцу с пакетом; пересмотр несёт затронутый набор и повторяет проверку только его; изменение требования идёт владельцу пакетом, ответ к прошлой версии отклоняется, зависимая работа возобновляется с новыми критериями, независимая не останавливается.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h19-r45/r45.mjs",
+  "runCommand": "node docs/cases/h19-r45/r45.mjs",
+  "human": {
+    "what": "Независимый кейс пересмотра решения по факту R-H45.",
+    "why": "Формально пройденные проверки не должны скрывать скопированное правило.",
+    "status": "Поручаю тестировщику написать кейс R-H45.",
+    "fromYou": "продолжай работу автономно без моего участия"
+  },
+  "steps": [
+    "Запустить node docs/cases/h19-r45/r45.mjs в корне дерева под проверкой.",
+    "AC-1: через публичный upsert записи анализа агентом записать в решение наблюдение/факт вместе с пересмотренными forecast и falsification и причиной; проверить, что история решения хранит before/after, старый прогноз и условие опровержения, а критерий-порог требования не изменился.",
+    "AC-2: через единую точку маршрута возврата на доске проверить маршруты для обычной ошибки (исполнитель), слабого доказательства (тестировщик), ошибочной архитектуры и систематического пропуска (тот же архитектор), изменения замысла/полномочий/контракта/ослабления проверки/превышения предела/необратимости (владелец); для владельца проверить пакет с наблюдением, вариантами, рекомендацией и ценой.",
+    "AC-3: пересмотреть прогноз решения, связанного только с требованием R-A и задачей TASK-A; проверить, что затронутый набор содержит R-A и TASK-A и не содержит независимые R-B и TASK-B, что TASK-A удерживается до повторной проверки, а TASK-B нет; старые утверждения и история сохранены.",
+    "AC-4: изменить критерии требования через analysis.change и проверить пакет владельцу (наблюдение, варианты, цена, рекомендация), новую версию требования, отклонение ответа к прошлой версии (architect_answer_stale), возобновление зависимой задачи с новыми критериями после ответа к текущей версии и сохранение активной независимой задачи.",
+    "Драйвер собирает все четыре результата независимо, пишет CASE_SUMMARY с metrics ok/ac1..ac4 и coveredCriterionIds AC-1..AC-4 и выходит с кодом 1, если хотя бы один критерий не выполнен."
+  ],
+  "expected": "exit 0 и строка ok true, check h19-r45, metrics ok/ac1/ac2/ac3/ac4 = 1; CASE_SUMMARY с coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"].",
+  "tags": [
+    "h19",
+    "r-h45",
+    "analysis",
+    "taskboard",
+    "orchestrator",
+    "revision",
+    "return-route"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "cff865315b47d3f626a64b12413d06fed6f87498742ada404e6acda44c26c045"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "0aef3a28c714be8de3a2edb0c62ba1ce6c80c5b1202afb59892876c69fefc6b7"
+    }
+  ],
+  "linkedTaskId": "task-mxyt02e7-10k4ld",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ],
+  "reqId": "R-H45",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "cd3c817c3f0d9b46426a5c019716fa04a87ad780c98b8246b365966442baab25",
+  "failsWhen": "При формально пройденных проверках специалист копирует правило, а наблюдение не записывается в решение и не пересматривает forecast/falsification с сохранением старого порога; или причина возврата не адресует работу; или пересмотр задевает всю запись вместо затронутого набора; или изменение требования не даёт владельцу пакет и не возобновляет зависимую работу с новыми критериями.",
+  "trigger": "Публичные вызовы сервисов записи анализа и доски: agent upsert решения с наблюдением/фактом и причиной; вызов единого возврата задачи с причиной; пересмотр решения с трассировкой на R-A/TASK-A при независимых R-B/TASK-B; analysis.change критериев требования с ответом архитектора по снимку прошлой и текущей версии.",
+  "oracle": "Требование R-H45 AC-1..AC-4 в docs/analysis/harness-evolution.json и решение архитектора ARCH-H-24: прогноз сопоставляется с фактом, порог не снижается, маршруты возврата не смешиваются, пересмотр ограничен затронутым набором, пакет владельцу и отклонение ответа к прошлой версии. Ожидание не выводится из кода реализации.",
+  "realism": "Требование владельца R-H45 из harness-evolution и разбор архитектора ARCH-H-24 по реальному H11: успешные формальные проверки и копирование правила специалистом, возвраты после ревью, пересмотр прогноза и изменение требования в рабочем цикле задач.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T14:40:00.000Z",
+  "checks": [
+    {
+      "name": "ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "AC-1",
+      "metric": "ac1",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "AC-2",
+      "metric": "ac2",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "AC-3",
+      "metric": "ac3",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "name": "AC-4",
+      "metric": "ac4",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "CASE_NEGATIVE_CONTROL",
+  "revision": 4,
+  "createdAt": "2026-12-22T14:40:41.732Z",
+  "updatedAt": "2026-12-22T14:48:29.343Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T14:41:06.796Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"CASE_NEGATIVE_CONTROL\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T14:48:23.259Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T14:48:29.343Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон после реализации BACKEND измерен case_run: runId mxytjngg-unnih-1, exit 0, metrics ok/ac1..ac4 = 1. Красный на текущем дереве до реализации: mxytaapo-pn8mk-1, exit 1, все четыре причины. Проверены публичные сервисы на временных каталогах /tmp; живой :3080, реальные сессии и панель не проверялись."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h19-r45/r45.mjs",
+      "output": "ok ac1\\nok ac2\\nok ac3\\nok ac4\\n{\"ok\":true,\"check\":\"h19-r45\",\"metrics\":{\"ok\":1,\"ac1\":1,\"ac2\":1,\"ac3\":1,\"ac4\":1},\"failures\":[]}",
+      "exitCode": 0,
+      "at": "2026-12-22T14:48:29.319Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxytaapo-pn8mk-1",
+      "at": "2026-12-22T14:41:06.766Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyt02e7-10k4ld"
+      },
+      "control": "CASE_NEGATIVE_CONTROL",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 235,
+      "commandSha256": "e0e6e1f6ccbcd298465f400753797f4fc158bc6e98c08de3c3fdcebf67782427",
+      "testHash": "cd3c817c3f0d9b46426a5c019716fa04a87ad780c98b8246b365966442baab25",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "d0e1107e296093b2df18efbf3180a7a4998d23c3ef9b42c8742bf9f7b9dedd7f"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "2aad32753f874ddb57e96b400932f4522f2e0a9f5cdce5ae971531d5fa758396"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0aef3a28c714be8de3a2edb0c62ba1ce6c80c5b1202afb59892876c69fefc6b7"
+        }
+      ],
+      "cwd": "/tmp/h19-r45-red-tree",
+      "cwdRelative": "../../../tmp/h19-r45-red-tree",
+      "head": "20a30e4d1e4c67e303debd841fdd7ad911c555eb",
+      "dirty": false,
+      "stdout": "docs/cases/runs/h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat/mxytaapo-pn8mk-1/stdout.log",
+      "stderr": "docs/cases/runs/h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat/mxytaapo-pn8mk-1/stderr.log",
+      "summary": "docs/cases/runs/h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat/mxytaapo-pn8mk-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 0,
+        "ac1": 0,
+        "ac2": 0,
+        "ac3": 0,
+        "ac4": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "AC-1",
+          "metric": "ac1",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "AC-2",
+          "metric": "ac2",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "AC-3",
+          "metric": "ac3",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        },
+        {
+          "name": "AC-4",
+          "metric": "ac4",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxytjngg-unnih-1",
+      "at": "2026-12-22T14:48:23.241Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyt02e7-10k4ld"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 272,
+      "commandSha256": "e0e6e1f6ccbcd298465f400753797f4fc158bc6e98c08de3c3fdcebf67782427",
+      "testHash": "cd3c817c3f0d9b46426a5c019716fa04a87ad780c98b8246b365966442baab25",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cff865315b47d3f626a64b12413d06fed6f87498742ada404e6acda44c26c045"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "0aef3a28c714be8de3a2edb0c62ba1ce6c80c5b1202afb59892876c69fefc6b7"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat/mxytjngg-unnih-1/stdout.log",
+      "stderr": "docs/cases/runs/h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat/mxytjngg-unnih-1/stderr.log",
+      "summary": "docs/cases/runs/h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat/mxytjngg-unnih-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "ac1": 1,
+        "ac2": 1,
+        "ac3": 1,
+        "ac4": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "AC-1",
+          "metric": "ac1",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "AC-2",
+          "metric": "ac2",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "AC-3",
+          "metric": "ac3",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "AC-4",
+          "metric": "ac4",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T14:41:06.796Z",
+    "runId": "mxytaapo-pn8mk-1",
+    "exitCode": 1,
+    "control": "CASE_NEGATIVE_CONTROL",
+    "command": "node docs/cases/h19-r45/r45.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h19-r45-red-tree",
+    "head": "20a30e4d1e4c67e303debd841fdd7ad911c555eb",
+    "dirty": false,
+    "fingerprint": "fbb605e3efd826221a5ec577c41b3793a441a3f260164dfaeae245e6263e26bf",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyt02e7-10k4ld"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T14:48:23.259Z",
+    "command": "node docs/cases/h19-r45/r45.mjs",
+    "exitCode": 0,
+    "runId": "mxytjngg-unnih-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyt02e7-10k4ld"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H45",
+      "taskId": "task-mxyt02e7-10k4ld",
+      "caseId": "h19-r-h45-peresmotr-resheniya-po-faktu-marshrut-vozvrata-zat",
+      "runId": "mxytjngg-unnih-1",
+      "passed": true,
+      "checked": "AC-1..AC-4: наблюдение/факт решения пересматривает forecast/falsification с сохранением старого порога; единая причина возврата адресует исполнителю/тестировщику/архитектору/владельцу с пакетом; пересмотр ограничен затронутым набором и удерживает только его; изменение требования даёт пакет владельцу, отклоняет старый ответ, возобновляет зависимую задачу с новыми критериями и не останавливает независимую.",
+      "untested": "Живой :3080, реальные сессии архитектора/владельца, панель состояния и перезапуск не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T14:48:29.320Z",
+      "source": "case_verify"
+    }
+  ]
+}

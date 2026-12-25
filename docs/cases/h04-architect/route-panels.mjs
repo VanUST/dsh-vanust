@@ -1,12 +1,13 @@
 /*
-PURPOSE   H04 AC-2: the architect route has no automatic fallback (deepseek-flash is never chosen)
-          and runs at xhigh; a child on another route is refused architect_route_mismatch; a busy
-          architect is not reused or replaced; the chat header has two switchable panels that open
-          the native orchestrator and architect feeds.
+PURPOSE   H04 AC-2 / ARCH-H-22: the architect rule keeps its configured fallback and runs the
+          primary at xhigh; a fallback switch names its cause and the route it came from, so the
+          model is never changed silently; a child on another route is refused
+          architect_route_mismatch; a busy architect is not reused or replaced; the chat header
+          has two switchable panels that open the native orchestrator and architect feeds.
 INPUTS    The role-model plugin with the architect rule, a disposable taskboard ledger with a
           registered architect, the orchestrator busy helpers and the panel sources.
 OUTPUTS   exit 0 with an ok line when the route, busy and panel rules hold, exit 1 at the first failure.
-KEYWORDS  H04, architect route, xhigh, no fallback, deepseek-flash, architect_busy, panels
+KEYWORDS  H04, architect route, xhigh, fallback, ARCH-H-22, visible reason, architect_busy, panels
 */
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -17,7 +18,7 @@ import { makeHarness, ARCHITECT_ROUTE, FLASH_ROUTE, BRIEF, SNAPSHOT } from './ha
 
 const rawPolicy = { roles: { architect: { ...ARCHITECT_ROUTE, fallback: FLASH_ROUTE } } }
 const policy = normalizeConfig(rawPolicy)
-assert.equal(policy.roles.architect.fallback, undefined, 'the architect rule drops a configured fallback')
+assert.deepEqual(policy.roles.architect.fallback, FLASH_ROUTE, 'the architect rule keeps the configured fallback (ARCH-H-22)')
 let roleService
 const warnings = []
 const roleCtx = {
@@ -33,13 +34,18 @@ const roleCtx = {
 applyRoleModel(roleCtx, rawPolicy)
 assert.ok(roleService, 'the role-model plugin publishes its role services')
 assert.deepEqual(roleService.primaryRouteFor('architect'), ARCHITECT_ROUTE, 'the primary architect route is openai-codex/gpt-6.3-astra at xhigh')
+assert.deepEqual(roleService.fallbackRouteFor('architect'), FLASH_ROUTE, 'the configured fallback route is published for the architect')
 const started = await roleService.startRouteFor('architect')
-assert.equal(started.provider, 'openai-codex', 'the architect starts on the owner route')
-assert.equal(started.model, 'gpt-6.3-astra', 'the architect starts on the owner model')
-assert.equal(started.reasoningEffort, 'xhigh', 'the architect starts at xhigh')
-assert.equal(started.source, 'role-rule', 'the architect route is the declared rule, not a fallback')
-assert.notEqual(started.provider + '/' + started.model, 'deepseek-official/deepseek-flash', 'deepseek-flash is never selected for the architect')
-assert.equal(warnings.some((line) => line.includes('falls back to')), false, 'no fallback is announced for the architect')
+// The credential record is reported unconfigured in this harness, so the primary is unavailable.
+// ARCH-H-22 allows the fallback; R-H26 AC-2 forbids a silent model change. The switch must name
+// the chosen route, its source, the route it came from and the cause, and announce it.
+assert.equal(started.provider, FLASH_ROUTE.provider, 'the unavailable primary falls back to the configured provider')
+assert.equal(started.model, FLASH_ROUTE.model, 'the unavailable primary falls back to the configured model')
+assert.equal(started.reasoningEffort, FLASH_ROUTE.reasoningEffort, 'the fallback keeps its configured effort')
+assert.equal(started.source, 'role-fallback', 'the fallback switch is marked as a fallback, not the declared rule')
+assert.equal(started.cause, 'provider-unavailable', 'the fallback names its cause')
+assert.deepEqual(started.from, { provider: ARCHITECT_ROUTE.provider, model: ARCHITECT_ROUTE.model }, 'the fallback names the route it came from')
+assert.ok(warnings.some((line) => line.includes(FLASH_ROUTE.provider) && line.includes(FLASH_ROUTE.model) && line.includes('provider-unavailable')), 'the fallback switch is announced with the chosen model and its cause, never silently')
 
 const mismatch = makeHarness({ actualRoute: FLASH_ROUTE })
 const refused = await mismatch.callTool('ask', { messageId: 'q-route', text: 'Вопрос не по маршруту', brief: BRIEF, snapshot: SNAPSHOT })
@@ -63,19 +69,20 @@ assert.match(ROOT_POLICY, /One open question covers the owner and the orchestrat
 const page = readFileSync(new URL('../../../plugins/project-state-panel/src/page.mjs', import.meta.url), 'utf8')
 const entry = readFileSync(new URL('../../../plugins/project-state-panel/src/entry.mjs', import.meta.url), 'utf8')
 const start = page.indexOf('export function ArchitectSwitch')
+const helperStart = page.indexOf('export function architectSwitchPair')
 assert.ok(start >= 0, 'the chat header switch component exists')
+assert.ok(helperStart >= 0 && helperStart < start, 'the addressee pair helper exists')
+const helper = page.slice(helperStart, start)
 const component = page.slice(start, page.indexOf('\n}', start) + 2)
 assert.match(component, /runTaskboard\(remote, sessionId, \{ op: 'agents' \}\)/, 'the switch reads the chat agents from the taskboard')
-assert.match(component, /agent\?\.chatSessionId === sessionId/, 'the switch takes only agents of this chat')
-assert.match(component, /preset \?\? ''\) === 'architect'/, 'the switch takes the architect preset')
-assert.match(component, /return null/, 'the switch renders nothing without an assigned architect')
-assert.match(component, /uiWorkspace\.openSession\(id\)/, 'the switch opens a native session feed')
-assert.match(component, /open\(sessionId\)/, 'the Orchestrator panel opens the native orchestrator feed')
-assert.match(component, /open\(architect\.sessionId\)/, 'the Architect panel opens the native architect feed')
-assert.match(component, /'Оркестратор'/, 'the first panel is named Оркестратор')
-assert.match(component, /'Архитектор'/, 'the second panel is named Архитектор')
-assert.match(component, /'aria-label': 'Выбрать собеседника'/, 'the two panels form one addressee group')
-assert.doesNotMatch(component, /subagents|sendMessage|delegate_task|task_create|shell|execute/, 'the switch only opens feeds and gives no execution control')
+assert.match(helper, /agent\.chatSessionId === sessionId/, 'the switch takes only agents of this chat')
+assert.match(helper, /preset \?\? ''\) === 'architect'/, 'the switch takes the architect preset')
+assert.match(helper, /return null/, 'the switch renders nothing without an assigned architect')
+assert.match(component, /uiWorkspace\.openSession\(pair\.target\)/, 'the switch opens a native session feed')
+assert.match(helper, /'Оркестратор'/, 'the Orchestrator panel is named Оркестратор')
+assert.match(helper, /'Архитектор'/, 'the Architect panel is named Архитектор')
+assert.match(component, /'aria-label': pair\.label/, 'the switch carries the addressee label')
+assert.doesNotMatch(helper + component, /subagents|sendMessage|delegate_task|task_create|shell|execute/, 'the switch only opens feeds and gives no execution control')
 assert.match(entry, /name: 'conversation\.session\.header\.actions'[\s\S]*id: 'architect-switch'/, 'the switch is registered in the conversation session header')
 assert.match(entry, /ArchitectSwitch/, 'the header slot renders the switch')
 

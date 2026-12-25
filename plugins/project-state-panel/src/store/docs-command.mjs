@@ -1,6 +1,6 @@
 import { errorText } from './projection.mjs'
 
-/** One /docs reply: {kind:'success'|'error'}, errors as 'docs: CODE; message'. */
+/** One docs reply: {kind:'success'|'error'}, errors as 'docs: CODE; message'. Register goes to the panel /docs-register; clipboard and overview go to the state core /docs. */
 export function parseDocsReply(result) {
   if (result === null || result === undefined) return { ok: false, code: 'command_failed', message: 'the docs command returned no result' }
   if (result.ok !== true) return { ok: false, code: result?.error?.code ?? 'command_failed', message: errorText(result?.error) }
@@ -30,7 +30,8 @@ export async function runDocsCommand(remote, sessionId, op) {
   }
   let result
   try {
-    result = await remote.commands.execute(sessionId, '/docs ' + JSON.stringify(op), [])
+    const command = op?.op === 'register' ? '/docs-register ' : '/docs '
+    result = await remote.commands.execute(sessionId, command + JSON.stringify(op), [])
   } catch (error) {
     return { ok: false, code: 'command_failed', message: errorText(error) }
   }

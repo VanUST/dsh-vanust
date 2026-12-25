@@ -1,6 +1,6 @@
 {
   "name": "@cc/dsh-orchestrator",
-  "version": "0.1.158",
+  "version": "0.1.164",
   "description": "Turns the root agent into an orchestrator without replacing the standard preset: a root-only policy section, a child-only specialist section, and a root-only delegate_task tool that creates a taskboard task, renders a scoped brief, starts a flash child and links it. Scoped registrations only.",
   "type": "module",
   "main": "orchestrator.mjs",
@@ -20,6 +20,6 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.2",
     "@cc/dsh-delegation-brief": "^0.1.13",
-    "@cc/dsh-host-kit": "^0.1.2"
+    "@cc/dsh-host-kit": "^0.1.10"
   }
 }

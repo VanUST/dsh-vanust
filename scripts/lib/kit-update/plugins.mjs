@@ -13,81 +13,10 @@ import { basename, join, resolve } from 'node:path'
 import { log, runToolVisible, warn } from './core.mjs'
 import { readJson } from './inventory.mjs'
 
-// ── drift detection ────────────────────────────────────────────────────────
+import { checkPluginAddition, expectedBundles, externalPluginSpecs, installedPluginNames } from './plugin-plan.mjs'
 
-/**
- * Compare the kit inventory with the machine's recorded state and return the
- * concrete work needed, or null when the machine already matches the kit.
- *
- * The comparison is content-hash based on purpose: a plugin can be repacked
- * without a version bump, and a hash catches that where a version number does
- * not. `unrecorded` covers the first run, where nothing is known to be applied.
- */
-function computeDrift({ items, state, profile, home, kit }) {
-  // The recorded rules hash was a single string in the version that shipped one rules
-  // file; a state written by that version cannot vouch for `DEPLOYMENT.md` (indexing a
-  // string yields nothing), so it counts as drift and the next apply rewrites it.
-  const recordedRule = (id) => state?.rules?.[id] ?? null
-  if (!state) {
-    return {
-      reason: 'no-state-record',
-      profileFiles: items.profile.filter((i) => i.hash).map((i) => i.id),
-      rules: items.rules.every((i) => i.hash),
-      plugins: items.plugins.map((p) => p.id),
-    }
-  }
-  const profileFiles = items.profile
-    .filter((item) => item.hash && item.hash !== state.profile?.[item.id])
-    .map((item) => item.id)
-  const plugins = items.plugins
-    .filter((item) => item.hash !== state.plugins?.[item.id])
-    .map((item) => item.id)
-  const rules = items.rules.some((item) => Boolean(item.hash) && item.hash !== recordedRule(item.id))
-
-  const profileJson = readJson(join(home, 'profiles', profile, 'package.json'))
-  const installedPlugins = Object.keys(profileJson?.dependencies ?? {})
-  // External npm plugins are part of the composition too: a missing one is drift, or an
-  // apply with nothing else to do would leave the machine quietly short of a plugin.
-  const externalMissing = externalPluginSpecs(kit)
-    .map(externalName)
-    .filter((name) => name && !installedPlugins.includes(name))
-
-  const bundlesNow = profileJson?.dsh?.profile?.bundles ?? []
-  const bundlesDiffer = JSON.stringify(bundlesNow) !== JSON.stringify(expectedBundles(kit, join(home, 'profiles', profile)))
-  if (profileFiles.length === 0 && plugins.length === 0 && !rules && externalMissing.length === 0 && !bundlesDiffer) return null
-  const onlyComposition = profileFiles.length === 0 && plugins.length === 0 && !rules
-  return { reason: onlyComposition ? 'external-plugins' : 'kit-changed', profileFiles, plugins, rules, installedPlugins, externalMissing, bundles: bundlesDiffer }
-}
-
-/** Plugin package names currently recorded as dependencies of the profile. */
-function installedPluginNames(profileJson) {
-  return Object.keys(profileJson?.dependencies ?? {})
-}
-
-/** External npm plugins kept beside the kit tarballs; see profile/external-plugins.json. */
-function externalPluginSpecs(kit) {
-  if (!kit) return []
-  const file = join(kit, 'profile', 'external-plugins.json')
-  if (!existsSync(file)) return []
-  const specs = readJson(file)
-  if (!Array.isArray(specs)) throw new Error(file + ' must be a JSON array of package specs')
-  return specs.filter((s) => typeof s === 'string' && s.trim() !== '')
-}
-
-/** Package name of an npm spec: pkg@1.2.3 or @scope/pkg@1.2.3. */
-function externalName(spec) {
-  const at = spec.lastIndexOf('@')
-  return at > 0 ? spec.slice(0, at) : spec
-}
-
-/** Bundle entries the profile must carry: the kit's own list plus external plugins that declare one. */
-function expectedBundles(kit, profileDir) {
-  const base = readJson(join(kit, 'profile', 'package.json'))?.dsh?.profile?.bundles ?? []
-  const external = externalPluginSpecs(kit)
-    .map(externalName)
-    .filter((name) => Boolean(readJson(join(profileDir, 'node_modules', name, 'package.json'))?.dsh?.bundle?.patch))
-  return [...new Set([...base, ...external])]
-}
+export * from './plugin-plan.mjs'
+export { reconcileBundles }
 
 /** Write the expected bundle list into the profile manifest; true when it changed. */
 function reconcileBundles(kit, profileDir) {
@@ -142,7 +71,7 @@ const PNPM_EXEC = {
  * Replace or drop profile `file:` pins that point at tarball files that no longer exist.
  * Returns true when the profile manifest was rewritten.
  */
-function repairTarballPins(profileDir, items) {
+function repairTarballPins(profileDir, items, pins) {
   const file = join(profileDir, 'package.json')
   const pkg = readJson(file)
   if (!pkg?.dependencies) return false
@@ -150,8 +79,11 @@ function repairTarballPins(profileDir, items) {
   let changed = false
   for (const [name, spec] of Object.entries(pkg.dependencies)) {
     if (typeof spec !== 'string' || !spec.startsWith('file:')) continue
-    if (existsSync(spec.slice('file:'.length))) continue
+    if (existsSync(resolve(profileDir, spec.slice('file:'.length)))) continue
     const next = srcOf.get(name)
+    if (pins && (pins[name] !== spec || !next || !existsSync(next))) {
+      throw new Error('plugin update blocked: local dependency changed for ' + name)
+    }
     if (next && existsSync(next)) pkg.dependencies[name] = `file:${next}`
     else delete pkg.dependencies[name]
     changed = true
@@ -159,6 +91,8 @@ function repairTarballPins(profileDir, items) {
   if (changed) writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
   return changed
 }
+
+
 
 /**
  * PURPOSE
@@ -170,10 +104,27 @@ function repairTarballPins(profileDir, items) {
  * KEYWORDS
  *   plugin install, pnpm, tarball, lockfile, fallback
  */
-export function installPlugins({ items, home, profile, kit, runner = runToolVisible }) {
+export function installPlugins({ items, home, profile, kit, addOnly = false, pins, runner = runToolVisible }) {
   if (items.length === 0) return { installed: [], skipped: true }
   const profileDir = join(home, 'profiles', profile)
   mkdirSync(profileDir, { recursive: true })
+  const pnpm = ['pnpm@11.7.0']
+  const lockfile = join(profileDir, 'pnpm-lock.yaml')
+  if (addOnly || pins) {
+    // pnpm resolves even stale local pins before it examines the new archives.
+    // Change only known replacements; never remove a dependency or prune on failure.
+    checkPluginAddition(profileDir, items, pins)
+    const file = join(profileDir, 'package.json')
+    const prior = pins && readFileSync(file, 'utf8')
+    const updated = pins && repairTarballPins(profileDir, items, pins) && readFileSync(file, 'utf8')
+    let ok = false
+    try {
+      ok = runner('corepack', [...pnpm, 'add', ...items.map(p => p.src)], { cwd: profileDir, exec: PNPM_EXEC })
+      return { installed: ok ? items.map(p => p.id) : [], ok }
+    } finally {
+      if (!ok && updated && readFileSync(file, 'utf8') === updated) writeFileSync(file, prior)
+    }
+  }
   // pnpm resolves EVERY pinned dependency before it runs remove or add: a pin whose
   // tarball file was replaced by a repack (or dropped from the kit) fails the whole
   // install with ENOENT and leaves the profile with no plugins at all (measured
@@ -181,8 +132,6 @@ export function installPlugins({ items, home, profile, kit, runner = runToolVisi
   // drop the ones the kit no longer ships.
   const repaired = repairTarballPins(profileDir, items)
   if (repaired) log('plugins.manifest-repaired', { path: join(profileDir, 'package.json'), reason: 'a pinned tarball file no longer exists' })
-  const pnpm = ['pnpm@11.7.0']
-  const lockfile = join(profileDir, 'pnpm-lock.yaml')
   // THE INSTALL IS PROPORTIONAL TO THE DRIFT. Removing every installed plugin and re-adding the
   // whole kit made a one-plugin change pay for all of them (10-40 minutes of pnpm per repack).
   // Only the packages being installed are removed first; the others stay untouched.
@@ -248,11 +197,3 @@ export function installPlugins({ items, home, profile, kit, runner = runToolVisi
   }
   return { installed: items.map((p) => p.id), ok }
 }
-
-/**
- * Directory holding globally installed packages, asked of npm itself so a
- * custom prefix stays supported. Falls back to the conventional Windows global
- * directory when npm cannot answer. Returns null when neither is available.
- */
-
-export { computeDrift, installedPluginNames, externalPluginSpecs, externalName, expectedBundles, reconcileBundles }

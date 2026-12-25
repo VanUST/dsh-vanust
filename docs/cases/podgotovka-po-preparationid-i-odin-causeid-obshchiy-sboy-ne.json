@@ -37,7 +37,7 @@
     },
     {
       "path": "plugins/taskboard",
-      "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+      "sha256": "96fe3ea29003eff4faa17e4909dbfacda649b80bcdf77957fb6b7260094bbbd9"
     }
   ],
   "linkedTaskId": "task-mxt5k62c-di7hbl",
@@ -65,9 +65,9 @@
       "threshold": 1
     }
   ],
-  "revision": 8,
+  "revision": 9,
   "createdAt": "2026-12-19T08:32:28.775Z",
-  "updatedAt": "2026-12-19T08:46:04.646Z",
+  "updatedAt": "2026-12-22T10:08:09.830Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -121,6 +121,13 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "H05 после исправления повтора: green case_run mxu694wj-53hbb-1; red mxu68ri9-luhsz-1 на /tmp/h05-red-verification (коммит 13afd2a)."
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T10:08:09.830Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {
@@ -435,6 +442,66 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxyjja7n-u18o2-1",
+      "at": "2026-12-22T10:08:09.811Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 193,
+      "commandSha256": "e48ed027a7f0236f954982a91b7e496672a40672ed6ed5c156c346d37fffd2d7",
+      "testHash": "ab3c06ed26acd8c7bb403378e48e94ea49c7cad16a83196b0dbe1ebb0184e7cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "96fe3ea29003eff4faa17e4909dbfacda649b80bcdf77957fb6b7260094bbbd9"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxyjja7n-u18o2-1/stdout.log",
+      "stderr": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxyjja7n-u18o2-1/stderr.log",
+      "summary": "docs/cases/runs/podgotovka-po-preparationid-i-odin-causeid-obshchiy-sboy-ne/mxyjja7n-u18o2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -456,15 +523,15 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-19T08:45:16.742Z",
+    "at": "2026-12-22T10:08:09.830Z",
     "command": "node docs/cases/h05-verification/preparation.mjs",
     "exitCode": 0,
-    "runId": "mxu694wj-53hbb-1",
+    "runId": "mxyjja7n-u18o2-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
       "taskId": "task-mxt5k62c-di7hbl"
     },
     "cwd": "/home/iustimov/dsh-kit",

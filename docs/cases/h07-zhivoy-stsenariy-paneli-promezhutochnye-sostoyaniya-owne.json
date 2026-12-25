@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
   "title": "H07: живой сценарий панели — промежуточные состояния, Owner status, план/события, документы и доступность",
-  "requirement": "H07 AC-1: на работающем :3080 непрерывный сценарий проверяет содержимое промежуточных состояний панели: открытие, Plan order и отдельные Actual events, девять ответов Owner status с явными «Not measured/No forecast/Not recorded» и доказательствами по запросу, Requirements с фильтрами/сортировкой/действиями и счётчиками, Documents с живым реестром и упрощённой регистрацией, возврат; axe по панели, порядок фокуса и узкий экран без переполнения (R-H27, R-H30, H07).",
+  "requirement": "H07: на работающем интерфейсе непрерывный сценарий проверяет содержимое промежуточных состояний панели и критерии R-H19, R-H23, R-H27, R-H30: навигация сохраняет выбранную строку, фильтр и место в списке, удаление не теряет историю, клавиатура и узкий экран поддержаны; доля просмотра считается по версиям файлов без дублей, не блокирует работу и не означает качество кода, показана вместе с версией ревью; непрерывный сценарий ловит неверное промежуточное состояние и включает копирование документов и Overview; Owner status даёт девять ответов из существующих проекций, явно показывает отсутствие данных и не добавляет обязательных ежедневных действий.",
   "kind": "scenario",
   "status": "verified",
   "source": "agent",
@@ -12,21 +12,23 @@
   "human": {
     "what": "Живая проверка панели состояния по шагам и содержимому",
     "why": "Снимок не доказывает, что промежуточные состояния показывают верные данные",
-    "status": "кейс H07 измеряется на живом :3080",
+    "status": "кейс H07 измеряется на изолированном кандидате :3082 с временными данными ревью и истории",
     "fromYou": "Хочу видеть в панели верные ответы и раздельные план и факты."
   },
   "steps": [
-    "Открыть живой GUI по токену из $DSH_HOME/web-url.txt, выбрать сессию «Обсуждение требований к харнессу и решений», нажать State в заголовке.",
-    "Проверить разделы панели, явную отметку «Cases checked against a fault: not measured», Plan order и отдельный блок Actual events (содержимое из проекции, реальные PLAN-*).",
-    "Перейти в Owner status: проверить все девять вопросов, явные Not measured / No forecast recorded / Not recorded и доступные Evidence.",
-    "Перейти в Requirements: проверить SEARCH/STATUS/ORDER, счётчики Proven/Drafts/Showing, наличие Edit/Change status/Delete и смену порядка oldest/newest с изменением видимого списка.",
-    "Перейти в Documents: проверить Live documents, источник state/views/docs.json, число документов, действия копирования, Overview, Register document и форму выбора документа.",
-    "Вернуться в Owner status и убедиться, что ответы на месте; выполнить axe по поддереву панели, пройти Tab по контролам, сузить экран до 390 px и проверить отсутствие горизонтального переполнения.",
-    "В CASE_NEGATIVE_CONTROL драйвер намеренно падает на неверном промежуточном состоянии Owner status, доказывая, что сценарий ловит неверное промежуточное состояние."
+    "Поднять изолированный кандидат панели 0.1.156 на отдельном порту с DSH_HOME/профилем в /tmp; рабочую копию workspace подготовить с временными state/views/index.json и reviews.json для review-v2 и записью истории об удалении R-PL01; :3080 не трогать.",
+    "Открыть живой GUI по токену кандидата, выбрать сессию с действием State, нажать State; проверить разделы панели, Plan order и отдельный Actual events.",
+    "Owner status: проверить девять вопросов, явные Not measured/No forecast/Not recorded, Evidence, Review coverage 50% of 2 changed files, текст «This does not block work», отсутствие заявлений о качестве кода и ежедневных обязательных действий; сверить счётчики с state/views/index.json; открыть Evidence.",
+    "Requirements: проверить SEARCH/STATUS/ORDER, счётчики, быстрые действия, отмену удаления; отфильтровать R-PL01 (Draft, Newest first), открыть Edit и проверить историю с удалённой записью и ревью review-v2/50%, затем вернуться из Plan и убедиться, что фильтр, порядок и выбранная строка сохранились.",
+    "Tasks и Cases: открыть строки и сменить выбранную, проверить содержимое правой панели; в Documents проверить реестр, регистрацию, копирование всех документов в буфер и открытие Overview.",
+    "Вернуться в Owner status, выполнить axe по поддереву панели, пройти Tab, сузить экран до 390 px и проверить отсутствие горизонтального переполнения.",
+    "В CASE_NEGATIVE_CONTROL драйвер намеренно падает на неверном промежуточном состоянии Owner status; wrong-product red измеряется на git-копии 24b1d004 с прежней панелью."
   ],
-  "expected": "exit 0 и строка ok true, check h07-panel: intermediate [panel-open, plan-order-and-events, owner-status-nine, requirements-content, documents-register, return, axe-keyboard-narrow], axe violations 0 (serious 0), focus на реальных контролах, narrow scroll 390 = width 390, panel true. Под CASE_NEGATIVE_CONTROL — exit 1 на неверном промежуточном состоянии.",
+  "expected": "exit 0 и ok true, check h07-panel; пройдены промежуточные состояния panel-open, plan-order-and-events, owner-status-nine, requirements-content, requirements-navigation-history-review, tasks-right-switch, documents-register, cases-right, return, axe-keyboard-narrow; R-H19 AC-1: после возврата в Requirements сохранены поиск R-PL01, статус Draft, порядок Newest first и выбранная строка; AC-2: история показывает удалённую запись с прежним содержанием и причиной, клавиатура и экран 390 px проходят; R-H23 AC-1/2/3: Owner status показывает 50% of 2 changed files, не удваивает повторные строки, пишет «This does not block work», не заявляет качество кода, а карточка требования показывает долю 50% вместе с review-v2; R-H27 AC-1/2/3: сценарий непрерывен, ловит неверное промежуточное состояние, копирует документы в буфер и открывает Overview; R-H30 AC-1..AC-5: девять ответов совпадают с index.json, отсутствие данных названо явно, ежедневных обязательных действий нет. Под CASE_NEGATIVE_CONTROL — exit 1 на неверном промежуточном состоянии.",
   "tags": [
     "H07",
+    "R-H19",
+    "R-H23",
     "R-H27",
     "R-H30",
     "live",
@@ -37,24 +39,28 @@
   "surfaceFiles": [
     {
       "path": "plugins/project-state-panel",
-      "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+      "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
     }
   ],
   "linkedTaskId": "task-mxq9u54e-8ycncz",
   "criterionId": "AC-1",
   "coveredCriterionIds": [
-    "AC-1"
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5"
   ],
   "reqId": "R-H27",
   "authorRole": "tester",
   "authorPreset": "tester",
   "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
   "purpose": "acceptance",
-  "testHash": "07bdc6f2e5398ca1d7ba85882e9adbe6b1b617b7639064b4ce91f8be7188722e",
-  "failsWhen": "Панель не открывается или теряет раздел; Owner status не показывает девять ответов или скрывает отсутствие данных; Plan order и Actual events смешаны; Requirements не имеют фильтров/сортировки/действий или порядок не меняется; Documents не показывает реестр/регистрацию; axe даёт серьёзные нарушения в панели; Tab не двигает фокус; на 390 px есть переполнение; либо содержимое промежуточного состояния неверно при верном конечном.",
-  "trigger": "node docs/cases/h07-panel/live.mjs: Chromium через .tools playwright-core открывает :3080 по токену, кликает сессию и State, проходит Owner status -> Plan -> Requirements -> Documents -> возврат, снимает axe, Tab и 390 px.",
-  "oracle": "R-H27, R-H30, H07 AC-1; живые тексты панели из state/views: девять вопросов Owner status и явные Not measured/No forecast/Not recorded, Plan order и отдельный Actual events, счётчики Requirements, живой реестр документов; axe по поддереву панели, порядок фокуса и отсутствие горизонтального переполнения на 390 px.",
-  "realism": "Задача H07 (task-mxq9u54e-8ycncz), R-H27/R-H30: живой :3080 с установленной панелью 0.1.154, реальная сессия и проекции state/views; непрерывный сценарий владельца с проверкой содержимого каждого промежуточного состояния.",
+  "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+  "failsWhen": "Панель теряет выбранную строку, фильтр или порядок при возврате; история удаления исчезает; доля просмотра удваивает повторные строки или путает версии файлов, блокирует работу или заявляет качество кода, не показывает версию ревью; Owner status не даёт девять ответов из проекций или скрывает отсутствие данных; непрерывный сценарий не ловит неверное промежуточное состояние, не копирует документы или не открывает Overview; клавиатура или экран 390 px ломаются.",
+  "trigger": "node docs/cases/h07-panel/live.mjs против изолированного кандидата панели 0.1.156 на :3082 (target-url.txt) с рабочей копией workspace из /tmp и seed-данными reviews/index/history (target-workspace.txt): Chromium проходит State, Owner status, Requirements с фильтром R-PL01 и историей/ревью, Plan, Tasks, Documents с копированием и Overview, Cases, возврат, axe, Tab и 390 px.",
+  "oracle": "Критерии R-H19 AC-1/AC-2, R-H23 AC-1/AC-2/AC-3, R-H27 AC-1/AC-2/AC-3, R-H30 AC-1..AC-5 из docs/analysis/harness-evolution.json; живые тексты панели и проекций state/views (index.json, reviews.json, history.json), состояние фильтра/сортировки/выбранной строки после навигации, содержимое буфера обмена и srcDoc Overview, axe, Tab, ширина 390 px.",
+  "realism": "Живой кандидат панели 0.1.156 с текущим деревом плагинов, отдельный DSH_HOME/профиль и рабочая копия workspace в /tmp; временные reviews.json, index.review и history.json лежат только в копии workspace кандидата, production state не меняется; сценарий повторяет путь владельца и проверяет содержимое каждого промежуточного состояния.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-21T12:45:00.000Z",
   "checks": [
@@ -63,12 +69,18 @@
       "metric": "ok",
       "op": "==",
       "threshold": 1
+    },
+    {
+      "name": "intermediate states",
+      "metric": "intermediate",
+      "op": ">=",
+      "threshold": 10
     }
   ],
   "negativeControl": "H07_WRONG_INTERMEDIATE",
-  "revision": 4,
+  "revision": 30,
   "createdAt": "2026-12-21T12:45:08.802Z",
-  "updatedAt": "2026-12-21T12:45:50.182Z",
+  "updatedAt": "2026-12-23T12:20:59.614Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -93,14 +105,281 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "H07 live green case_run mxx9prkq-n2cnr-1; red mxx9piry-ysam0-1 — негативный контроль неверного промежуточного состояния (CASE_NEGATIVE_CONTROL=H07_WRONG_INTERMEDIATE), не wrong-product: :3080 перезапускать запрещено. Axe ограничен поддеревом панели; глобальные нарушения оболочки (aria-prohibited-attr, aria-required-children, label-content-name-mismatch) не входят в кейс."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T12:45:50.182Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H07: живой сценарий панели — промежуточные состояния, Owner status, план/события, документы и доступность",
+        "requirement": "H07 AC-1: на работающем :3080 непрерывный сценарий проверяет содержимое промежуточных состояний панели: открытие, Plan order и отдельные Actual events, девять ответов Owner status с явными «Not measured/No forecast/Not recorded» и доказательствами по запросу, Requirements с фильтрами/сортировкой/действиями и счётчиками, Documents с живым реестром и упрощённой регистрацией, возврат; axe по панели, порядок фокуса и узкий экран без переполнения (R-H27, R-H30, H07).",
+        "expected": "exit 0 и строка ok true, check h07-panel: intermediate [panel-open, plan-order-and-events, owner-status-nine, requirements-content, documents-register, return, axe-keyboard-narrow], axe violations 0 (serious 0), focus на реальных контролах, narrow scroll 390 = width 390, panel true. Под CASE_NEGATIVE_CONTROL — exit 1 на неверном промежуточном состоянии.",
+        "steps": [
+          "Открыть живой GUI по токену из $DSH_HOME/web-url.txt, выбрать сессию «Обсуждение требований к харнессу и решений», нажать State в заголовке.",
+          "Проверить разделы панели, явную отметку «Cases checked against a fault: not measured», Plan order и отдельный блок Actual events (содержимое из проекции, реальные PLAN-*).",
+          "Перейти в Owner status: проверить все девять вопросов, явные Not measured / No forecast recorded / Not recorded и доступные Evidence.",
+          "Перейти в Requirements: проверить SEARCH/STATUS/ORDER, счётчики Proven/Drafts/Showing, наличие Edit/Change status/Delete и смену порядка oldest/newest с изменением видимого списка.",
+          "Перейти в Documents: проверить Live documents, источник state/views/docs.json, число документов, действия копирования, Overview, Register document и форму выбора документа.",
+          "Вернуться в Owner status и убедиться, что ответы на месте; выполнить axe по поддереву панели, пройти Tab по контролам, сузить экран до 390 px и проверить отсутствие горизонтального переполнения.",
+          "В CASE_NEGATIVE_CONTROL драйвер намеренно падает на неверном промежуточном состоянии Owner status, доказывая, что сценарий ловит неверное промежуточное состояние."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h07-panel/live.mjs",
+        "runCommand": "node docs/cases/h07-panel/live.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "H07_WRONG_INTERMEDIATE",
+        "linkedTaskId": "task-mxq9u54e-8ycncz"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T17:11:20.457Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T17:34:16.393Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T17:40:21.295Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-21T17:41:45.266Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H07_WRONG_INTERMEDIATE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-21T17:42:19.729Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-21T17:43:25.253Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-21T17:44:50.494Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-21T17:44:50.494Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H07: живой сценарий панели — промежуточные состояния, Owner status, план/события, документы и доступность",
+        "requirement": "H07 AC-1: на работающем :3080 непрерывный сценарий проверяет содержимое промежуточных состояний панели: открытие, Plan order и отдельные Actual events, девять ответов Owner status с явными «Not measured/No forecast/Not recorded» и доказательствами по запросу, Requirements с фильтрами/сортировкой/действиями и счётчиками, Documents с живым реестром и упрощённой регистрацией, возврат; axe по панели, порядок фокуса и узкий экран без переполнения (R-H27, R-H30, H07).",
+        "expected": "exit 0 и строка ok true, check h07-panel: intermediate [panel-open, plan-order-and-events, owner-status-nine, requirements-content, documents-register, return, axe-keyboard-narrow], axe violations 0 (serious 0), focus на реальных контролах, narrow scroll 390 = width 390, panel true. Под CASE_NEGATIVE_CONTROL — exit 1 на неверном промежуточном состоянии.",
+        "steps": [
+          "Открыть живой GUI по токену из $DSH_HOME/web-url.txt, выбрать сессию «Обсуждение требований к харнессу и решений», нажать State в заголовке.",
+          "Проверить разделы панели, явную отметку «Cases checked against a fault: not measured», Plan order и отдельный блок Actual events (содержимое из проекции, реальные PLAN-*).",
+          "Перейти в Owner status: проверить все девять вопросов, явные Not measured / No forecast recorded / Not recorded и доступные Evidence.",
+          "Перейти в Requirements: проверить SEARCH/STATUS/ORDER, счётчики Proven/Drafts/Showing, наличие Edit/Change status/Delete и смену порядка oldest/newest с изменением видимого списка.",
+          "Перейти в Documents: проверить Live documents, источник state/views/docs.json, число документов, действия копирования, Overview, Register document и форму выбора документа.",
+          "Вернуться в Owner status и убедиться, что ответы на месте; выполнить axe по поддереву панели, пройти Tab по контролам, сузить экран до 390 px и проверить отсутствие горизонтального переполнения.",
+          "В CASE_NEGATIVE_CONTROL драйвер намеренно падает на неверном промежуточном состоянии Owner status, доказывая, что сценарий ловит неверное промежуточное состояние."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h07-panel/live.mjs",
+        "runCommand": "node docs/cases/h07-panel/live.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "H07_WRONG_INTERMEDIATE",
+        "linkedTaskId": "task-mxq9u54e-8ycncz"
+      }
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-21T17:47:52.172Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H07_WRONG_INTERMEDIATE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-21T17:48:52.800Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-21T17:51:31.486Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Verdicts R-H27 и R-H30 привязаны к финальному зелёному прогону mxxkjff6-7kxs1-1 (rev 15, status verified). Красный wrong-product mxxkiese-axrf8-1 на прошлой версии 24b1d004 в /tmp/h07-old-tree, exit 1."
+    },
+    {
+      "revision": 16,
+      "at": "2026-12-22T15:54:25.906Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 17,
+      "at": "2026-12-22T15:57:24.847Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 18,
+      "at": "2026-12-22T15:57:24.847Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H07: живой сценарий панели — промежуточные состояния, Owner status, план/события, документы и доступность",
+        "requirement": "H07 AC-1: на работающем :3080 непрерывный сценарий проверяет содержимое промежуточных состояний панели: открытие, Plan order и отдельные Actual events, девять ответов Owner status с явными «Not measured/No forecast/Not recorded» и доказательствами по запросу, Requirements с фильтрами/сортировкой/действиями и счётчиками, Documents с живым реестром и упрощённой регистрацией, возврат; axe по панели, порядок фокуса и узкий экран без переполнения (R-H27, R-H30, H07).",
+        "expected": "exit 0 и строка ok true, check h07-panel: intermediate [panel-open, plan-order-and-events, owner-status-nine, requirements-content, documents-register, return, axe-keyboard-narrow], axe violations 0 (serious 0), focus на реальных контролах, narrow scroll 390 = width 390, panel true. Под CASE_NEGATIVE_CONTROL — exit 1 на неверном промежуточном состоянии.",
+        "steps": [
+          "Открыть живой GUI по токену из $DSH_HOME/web-url.txt, выбрать сессию «Обсуждение требований к харнессу и решений», нажать State в заголовке.",
+          "Проверить разделы панели, явную отметку «Cases checked against a fault: not measured», Plan order и отдельный блок Actual events (содержимое из проекции, реальные PLAN-*).",
+          "Перейти в Owner status: проверить все девять вопросов, явные Not measured / No forecast recorded / Not recorded и доступные Evidence.",
+          "Перейти в Requirements: проверить SEARCH/STATUS/ORDER, счётчики Proven/Drafts/Showing, наличие Edit/Change status/Delete и смену порядка oldest/newest с изменением видимого списка.",
+          "Перейти в Documents: проверить Live documents, источник state/views/docs.json, число документов, действия копирования, Overview, Register document и форму выбора документа.",
+          "Вернуться в Owner status и убедиться, что ответы на месте; выполнить axe по поддереву панели, пройти Tab по контролам, сузить экран до 390 px и проверить отсутствие горизонтального переполнения.",
+          "В CASE_NEGATIVE_CONTROL драйвер намеренно падает на неверном промежуточном состоянии Owner status, доказывая, что сценарий ловит неверное промежуточное состояние."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h07-panel/live.mjs",
+        "runCommand": "node docs/cases/h07-panel/live.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "H07_WRONG_INTERMEDIATE",
+        "linkedTaskId": "task-mxq9u54e-8ycncz"
+      }
+    },
+    {
+      "revision": 19,
+      "at": "2026-12-22T16:08:48.434Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"H07_WRONG_INTERMEDIATE\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 20,
+      "at": "2026-12-22T16:09:23.914Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 21,
+      "at": "2026-12-22T16:09:36.804Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Wrong-product red mxyweuo9-egbu2-1 на git-копии 24b1d004 (/tmp/h07-old-red-tree) с прежней панелью 0.1.154: падение на requirements-content «the panel stays open after the Requirements quick action». Green mxywf7ji-8f4wv-1 на изолированном кандидате :3082 с панелью 0.1.156; :3080 не тронут. Временные reviews/index.review/history лежат только в /tmp/h08-candidate/workspace."
+    },
+    {
+      "revision": 22,
+      "at": "2026-12-23T11:52:27.400Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 23,
+      "at": "2026-12-23T12:01:09.234Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 24,
+      "at": "2026-12-23T12:06:30.380Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 25,
+      "at": "2026-12-23T12:06:58.238Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с workspace panel; :3080 не тронут."
+    },
+    {
+      "revision": 26,
+      "at": "2026-12-23T12:15:25.860Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 27,
+      "at": "2026-12-23T12:18:58.308Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-23T12:20:53.119Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-23T12:20:59.614Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с восстановленной фикстурой; :3080 не перезапускался."
     }
   ],
   "evidence": {
     "observation": {
       "command": "node docs/cases/h07-panel/live.mjs",
-      "output": "{\"ok\":true,\"check\":\"h07-panel\",\"intermediate\":[\"panel-open\",\"plan-order-and-events\",\"owner-status-nine\",\"requirements-content\",\"documents-register\",\"return\",\"axe-keyboard-narrow\"],\"axe\":{\"violations\":0,\"serious\":0},\"focus\":[\"New session\",\"Collapse sidebar\",\"New session\",\"Plugins\",\"Plugin Market\",\"Unpin Plugin Market from sidebar\"],\"narrow\":{\"scroll\":390,\"width\":390,\"panel\":true},\"selectedSession\":\"Обсуждение требований к харнессу и решений\"}",
+      "output": "{\"ok\":true}",
       "exitCode": 0,
-      "at": "2026-12-21T12:45:50.161Z",
+      "at": "2026-12-23T12:20:59.606Z",
       "cwd": "/home/iustimov/dsh-kit",
       "cwdRelative": ".",
       "passed": true,
@@ -110,61 +389,6 @@
     "source": "manual"
   },
   "runs": [
-    {
-      "runId": "mxx9piry-ysam0-1",
-      "at": "2026-12-21T12:45:25.745Z",
-      "mode": "red",
-      "runBy": {
-        "preset": "tester",
-        "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
-        "taskId": "task-mxq9u54e-8ycncz"
-      },
-      "control": "H07_WRONG_INTERMEDIATE",
-      "redSource": "negative-control",
-      "exitCode": 1,
-      "signal": null,
-      "timedOut": false,
-      "durationMs": 7392,
-      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
-      "testHash": "07bdc6f2e5398ca1d7ba85882e9adbe6b1b617b7639064b4ce91f8be7188722e",
-      "surfaceFiles": [
-        {
-          "path": "plugins/project-state-panel",
-          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
-        }
-      ],
-      "cwd": "/home/iustimov/dsh-kit",
-      "cwdRelative": ".",
-      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
-      "dirty": true,
-      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxx9piry-ysam0-1/stdout.log",
-      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxx9piry-ysam0-1/stderr.log",
-      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxx9piry-ysam0-1/summary.json",
-      "summaryError": "no summary written (CASE_SUMMARY was not used)",
-      "metrics": {},
-      "checks": [
-        {
-          "name": "exit code",
-          "metric": "exitCode",
-          "op": "==",
-          "threshold": 0,
-          "measured": 1,
-          "pass": false,
-          "reason": "the command exited non-zero"
-        },
-        {
-          "name": "driver ok",
-          "metric": "ok",
-          "op": "==",
-          "measured": null,
-          "threshold": 1,
-          "pass": false,
-          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
-        }
-      ],
-      "passed": false,
-      "artifacts": []
-    },
     {
       "runId": "mxx9prkq-n2cnr-1",
       "at": "2026-12-21T12:45:42.995Z",
@@ -221,36 +445,1157 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxxj7e0o-5qohx-1",
+      "at": "2026-12-21T17:11:20.443Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11889,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxj7e0o-5qohx-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxj7e0o-5qohx-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxj7e0o-5qohx-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxk0j5g-704a1-1",
+      "at": "2026-12-21T17:34:16.380Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 28183,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "ed16ddbbfc8cc9a63555232177f0b4986bde597f47defc49a7aba59cc48792a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxk0j5g-704a1-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxk0j5g-704a1-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxk0j5g-704a1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxk8cpl-zhlym-1",
+      "at": "2026-12-21T17:40:21.284Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "reviewer",
+        "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 28200,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "ed16ddbbfc8cc9a63555232177f0b4986bde597f47defc49a7aba59cc48792a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxk8cpl-zhlym-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxk8cpl-zhlym-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxk8cpl-zhlym-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxkahec-prme8-1",
+      "at": "2026-12-21T17:41:45.255Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "control": "H07_WRONG_INTERMEDIATE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12780,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h07-old-tree",
+      "cwdRelative": "../../../tmp/h07-old-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkahec-prme8-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkahec-prme8-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkahec-prme8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxkau72-f7aab-1",
+      "at": "2026-12-21T17:42:19.713Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 30647,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "ed16ddbbfc8cc9a63555232177f0b4986bde597f47defc49a7aba59cc48792a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkau72-f7aab-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkau72-f7aab-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkau72-f7aab-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxkcban-fivvh-1",
+      "at": "2026-12-21T17:43:25.244Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "reviewer",
+        "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 27363,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "ed16ddbbfc8cc9a63555232177f0b4986bde597f47defc49a7aba59cc48792a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkcban-fivvh-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkcban-fivvh-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkcban-fivvh-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxke2op-6v1oy-1",
+      "at": "2026-12-21T17:44:50.483Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "7bfecc59-a909-44a1-a57d-efcdb4f9a670",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 30355,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "afdc384d496c30e86038a17a5bc3b84cf362c9746c3a80528d904e55a33c6d4a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "ed16ddbbfc8cc9a63555232177f0b4986bde597f47defc49a7aba59cc48792a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxke2op-6v1oy-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxke2op-6v1oy-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxke2op-6v1oy-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxkiese-axrf8-1",
+      "at": "2026-12-21T17:47:52.163Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "control": "H07_WRONG_INTERMEDIATE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 9744,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "b0dbd434c1160dc36fb2724794883df18be89bf782677bb99e2113bbf74e47d8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h07-old-tree",
+      "cwdRelative": "../../../tmp/h07-old-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkiese-axrf8-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkiese-axrf8-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkiese-axrf8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxkjff6-7kxs1-1",
+      "at": "2026-12-21T17:48:52.788Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 22934,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "b0dbd434c1160dc36fb2724794883df18be89bf782677bb99e2113bbf74e47d8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "ed16ddbbfc8cc9a63555232177f0b4986bde597f47defc49a7aba59cc48792a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkjff6-7kxs1-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkjff6-7kxs1-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxxkjff6-7kxs1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvw05r-lpwss-1",
+      "at": "2026-12-22T15:54:25.896Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 27375,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "b0dbd434c1160dc36fb2724794883df18be89bf782677bb99e2113bbf74e47d8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyvw05r-lpwss-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyvw05r-lpwss-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyvw05r-lpwss-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyvzx5m-xzro5-1",
+      "at": "2026-12-22T15:57:24.833Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 23574,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "b0dbd434c1160dc36fb2724794883df18be89bf782677bb99e2113bbf74e47d8",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyvzx5m-xzro5-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyvzx5m-xzro5-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyvzx5m-xzro5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 9
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyweuo9-egbu2-1",
+      "at": "2026-12-22T16:08:48.424Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "control": "H07_WRONG_INTERMEDIATE",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10549,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h07-old-red-tree",
+      "cwdRelative": "../../../tmp/h07-old-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyweuo9-egbu2-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyweuo9-egbu2-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxyweuo9-egbu2-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"intermediate\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxywf7ji-8f4wv-1",
+      "at": "2026-12-22T16:09:23.905Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 29349,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxywf7ji-8f4wv-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxywf7ji-8f4wv-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/mxywf7ji-8f4wv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 10
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my02p5g0-r0bic-1",
+      "at": "2026-12-23T11:52:27.393Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 5126,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my02p5g0-r0bic-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my02p5g0-r0bic-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my02p5g0-r0bic-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"intermediate\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my030acn-okzsa-1",
+      "at": "2026-12-23T12:01:09.226Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7382,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my030acn-okzsa-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my030acn-okzsa-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my030acn-okzsa-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"intermediate\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my036pg3-i1ocv-1",
+      "at": "2026-12-23T12:06:30.370Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 29002,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my036pg3-i1ocv-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my036pg3-i1ocv-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my036pg3-i1ocv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "intermediate": 10
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my03iqqc-5n04v-1",
+      "at": "2026-12-23T12:15:25.851Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2977,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03iqqc-5n04v-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03iqqc-5n04v-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03iqqc-5n04v-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "f5a92d70f79d9f54c2f3f3f2e1aff1c7b5ff8bd6d6848246425464311ba3e787",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"intermediate\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my03n9wl-taf1d-1",
+      "at": "2026-12-23T12:18:58.300Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3941,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03n9wl-taf1d-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03n9wl-taf1d-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03n9wl-taf1d-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "f5a92d70f79d9f54c2f3f3f2e1aff1c7b5ff8bd6d6848246425464311ba3e787",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": null,
+          "threshold": 10,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"intermediate\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my03p5zz-fu1rx-1",
+      "at": "2026-12-23T12:20:53.111Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq9u54e-8ycncz"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 30509,
+      "commandSha256": "1e9d226db5cd4ddcd5a052ba4e6f394d958ff2da1d99e97b43652423fdd22d03",
+      "testHash": "508ad89823a948daf98b13fbd91836df5e680c88cc75c3eca36c090e061b2866",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03p5zz-fu1rx-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03p5zz-fu1rx-1/stderr.log",
+      "summary": "docs/cases/runs/h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne/my03p5zz-fu1rx-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "f5a92d70f79d9f54c2f3f3f2e1aff1c7b5ff8bd6d6848246425464311ba3e787",
+      "metrics": {
+        "ok": 1,
+        "intermediate": 10
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        },
+        {
+          "name": "intermediate states",
+          "metric": "intermediate",
+          "op": ">=",
+          "measured": 10,
+          "threshold": 10,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
-  "redFirst": {
-    "at": "2026-12-21T12:45:25.760Z",
-    "runId": "mxx9piry-ysam0-1",
-    "exitCode": 1,
-    "control": "H07_WRONG_INTERMEDIATE",
-    "command": "node docs/cases/h07-panel/live.mjs",
-    "source": "negative-control",
-    "redSource": "runner",
-    "cwd": "/home/iustimov/dsh-kit",
-    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
-    "dirty": true,
-    "fingerprint": "126f7f7cc7c8acf211e47fc0f2bd086e5a224c1238db0a066cbb8ff3f51811a3",
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
-      "taskId": "task-mxq9u54e-8ycncz"
-    }
-  },
   "lastVerified": {
-    "at": "2026-12-21T12:45:43.009Z",
+    "at": "2026-12-23T12:20:53.119Z",
     "command": "node docs/cases/h07-panel/live.mjs",
     "exitCode": 0,
-    "runId": "mxx9prkq-n2cnr-1",
+    "runId": "my03p5zz-fu1rx-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
       "taskId": "task-mxq9u54e-8ycncz"
     },
     "cwd": "/home/iustimov/dsh-kit",
@@ -282,6 +1627,137 @@
       "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
       "at": "2026-12-21T12:45:50.162Z",
       "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H27",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "mxxkjff6-7kxs1-1",
+      "passed": true,
+      "checked": "Живой сценарий на :3080 проверяет содержание промежуточных состояний панели: открытие и разделы; правые панели Plan (PLAN-007 с историей), Requirements (Edit/Change status без падения), Tasks (переключение TASK-593→TASK-531), Documents (документ docs/ARCHITECTURE.md) и Cases (Case details в #ps-rail); Plan order и отдельный Actual events; Requirements — поиск, фильтр Proven, сортировка oldest/newest меняет порядок, подтверждение удаления с причиной и Cancel; Documents — живой реестр и упрощённая регистрация; возврат в Owner status сохраняет ответы; axe violations 0, serious 0; узкий экран 390=390 без переполнения. Красный wrong-product mxxkiese-axrf8-1 на прошлой версии 24b1d004 (порт 3199) падает на requirements-content по реальному дефекту.",
+      "untested": "Focus в автоматическом прогоне идёт по глобальным контролам оболочки (New session, Collapse sidebar, Plugins), а не только по контролам панели; глобальные нарушения axe вне поддерева панели не покрываются.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-21T17:51:31.471Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H30",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "mxxkjff6-7kxs1-1",
+      "passed": true,
+      "checked": "Owner status на :3080 показывает все девять ответов (What works, What is happening now, What is left, What has been spent, When will it finish, Why did the date change, What is blocking, What happens if work stops, When is the owner needed); отсутствие данных показано явно: Not measured (время/работа/стоимость), No forecast recorded (срок), Not recorded (причина изменения срока), Review coverage: Not measured (No review record is present в state/views/index.json); Evidence (N) доступны по запросу.",
+      "untested": "Числовая доля просмотра не проверена: в живом состоянии нет записи ревью, панель честно показывает Not measured.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-21T17:51:31.471Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H19",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "mxywf7ji-8f4wv-1",
+      "passed": true,
+      "checked": "AC-1: Requirements с поиском R-PL01, статусом Draft и порядком Newest first сохраняет после перехода в Plan и обратно поиск, статус, порядок, выбранную строку и открытую карточку. AC-2: в карточке требования показана история с удалённой записью, прежним содержанием и причиной; отмена удаления сохраняет требование; Escape возвращает фокус; Tab двигает фокус; экран 390 px без горизонтального переполнения.",
+      "untested": "Реальное удаление через форму в этом прогоне не выполнялось: история удалённой записи и её прежнее содержание взяты из временной записи history.json в workspace кандидата; production state не менялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:09:36.789Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H23",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "mxywf7ji-8f4wv-1",
+      "passed": true,
+      "checked": "AC-1: Review coverage показывает 50% of 2 changed files при трёх строках changed с повтором a.mjs и трёх reviewed с повтором; версия b.mjs@v2 помечена Changed after review (reviewed v1). AC-2: текст «This does not block work» и отсутствие заявлений о качестве кода; панель продолжает работать. AC-3: в карточке R-PL01 показаны «Ревью · версия review-v2» и «Доля просмотренного: 50%» вместе.",
+      "untested": "Реальные ревью-события из журнала не создавались: reviews.json и index.review подготовлены только в копии workspace кандидата; production state и analysis не менялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:09:36.789Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H27",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "mxywf7ji-8f4wv-1",
+      "passed": true,
+      "checked": "AC-1: непрерывный сценарий прошёл 10 промежуточных состояний с проверкой содержимого каждого; подставных чисел нет, данные читаются из state/views кандидата. AC-2: подтверждено поведенческим wrong-product red mxyweuo9-egbu2-1 на прежней панели 0.1.154 (падение на конкретном нарушении, не импорт); CASE_NEGATIVE_CONTROL также падает на неверном промежуточном состоянии. AC-3: в том же сценарии «Скопировать все документы» наполняет буфер и показывает успех, Overview открывает непустой srcDoc в iframe.",
+      "untested": "Живой :3080 не проверялся; сценарий выполнен на изолированном кандидате :3082 с панелью 0.1.156 и копией workspace в /tmp.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:09:36.789Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H30",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "mxywf7ji-8f4wv-1",
+      "passed": true,
+      "checked": "AC-1: все девять вопросов Owner status присутствуют. AC-2: счётчики What works и What is left совпадают с state/views/index.json кандидата; ответы ссылаются на проекции состояния. AC-3: Not measured / No forecast recorded / Not recorded показаны явно. AC-4: в Owner status нет daily/ежедневных обязательных действий. AC-5: ответы и Evidence показаны на реальных данных кандидата.",
+      "untested": "Отсутствие второго журнала отдельно не проверялось (сверка идёт с существующей проекцией index.json); production state не менялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:09:36.789Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H30",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "my036pg3-i1ocv-1",
+      "passed": true,
+      "checked": "AC-1..AC-5: непрерывный сценарий панели с промежуточными состояниями, Owner status, Plan order/Actual events, Requirements, Tasks, Cases, Documents, return, axe/keyboard/narrow на кандидате 3183.",
+      "untested": "Проверка на временном кандидате 3183; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:06:58.222Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H30",
+      "taskId": "task-mxq9u54e-8ycncz",
+      "caseId": "h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne",
+      "runId": "my03p5zz-fu1rx-1",
+      "passed": true,
+      "checked": "AC-1..AC-5: непрерывный сценарий панели с промежуточными состояниями, Owner status, Plan order/Actual events, Requirements, Tasks, Cases, Documents, return, axe/keyboard/narrow на кандидате 3183.",
+      "untested": "Проверка на временном кандидате 3183; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:20:59.606Z",
+      "source": "case_verify"
     }
-  ]
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-22T16:08:48.434Z",
+    "runId": "mxyweuo9-egbu2-1",
+    "exitCode": 1,
+    "control": "H07_WRONG_INTERMEDIATE",
+    "command": "node docs/cases/h07-panel/live.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h07-old-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "d789d4f1cc6dd0df9064e5a83ca1481a28cc35dcbaa7b5161acbbb78d87d0193",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxq9u54e-8ycncz"
+    }
+  }
 }

@@ -15,6 +15,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createCommandHandler } from '../../../plugins/designmap/src/command.mjs'
+import { docsProjection } from '../../../plugins/project-state/lib/docs-registry.mjs'
+import { registerDocsCommand } from '../../../plugins/project-state-panel/src/docs-command-host.mjs'
 
 const ws = mkdtempSync(join(tmpdir(), 'h08-docs-'))
 mkdirSync(join(ws, 'docs'), { recursive: true })
@@ -23,7 +25,15 @@ const doc = (name, text) => writeFileSync(join(ws, 'docs', name), text)
 doc('GUIDE.md', '# Руководство\nКак устроен кит <тег> & "кавычки".\n')
 doc('ARCHITECTURE.md', '# Архитектура\nГраницы и контракты.\n')
 doc('TERMINOLOGY.md', '# Словарь\nОдин термин — одно значение.\n')
-doc('INDEX.md', '# Реестр\nДокумент и владелец.\n')
+const today = new Date().toISOString().slice(0, 10)
+const nextReview = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+const registry = (rows) => '# Реестр\n\n| Путь | Тип | Владелец | Назначение | Срок | Дата проверки | Ссылки |\n|---|---|---|---|---|---|---|\n' + rows.join('\n') + '\n'
+doc('INDEX.md', registry([
+  '| docs/GUIDE.md | справочник | orchestrator | руководство | ' + nextReview + ' | ' + today + ' | |',
+  '| docs/ARCHITECTURE.md | справочник | architect | архитектура | ' + nextReview + ' | ' + today + ' | docs/GUIDE.md |',
+  '| docs/TERMINOLOGY.md | справочник | docs | словарь | ' + nextReview + ' | ' + today + ' | docs/GUIDE.md |',
+  '| docs/INDEX.md | реестр | docs | реестр | ' + nextReview + ' | ' + today + ' | docs/GUIDE.md |',
+]))
 doc('plan.md', '# Правило передачи\nВладелец правила: Оркестратор (доска задач).\nСвязи: R-H17, docs/ARCHITECTURE.md, docs/cases/h08-docs/overview-copy.mjs.\nПроверка: node docs/cases/h08-docs/overview-copy.mjs.\n')
 doc('notes.md', '# Заметки\napi_key: secret-value-123\nобычная строка\npassword: hunter2\n')
 doc('secret.env', 'API_KEY=hidden\n')
@@ -83,13 +93,13 @@ assert.equal(skippedBy.get('docs/cases/case.md'), 'record_not_document', 'docs/c
 assert.equal(skippedBy.get('docs/secret.env'), 'secret_path', 'a secret path is excluded with a reason')
 assert.equal(skippedBy.get('docs/missing.md'), 'missing', 'a missing file is skipped with a reason')
 assert.equal(skippedBy.get('../outside.md'), 'outside_workspace', 'a path outside the workspace is refused')
-assert.equal(skippedBy.get('.env'), 'outside_allowed', 'a path outside the allowed prefixes is skipped with a reason')
+assert.equal(skippedBy.get('.env'), 'secret_path', 'a secret root path is excluded with a reason')
 assert.equal(existsSync(join(ws, 'designmap', 'out', 'handoff', 'docs', 'secret.env')), false, 'the secret path is not written to the handoff')
 assert.equal(existsSync(join(ws, 'designmap', 'out', 'handoff', 'docs', 'analysis', 'record.md')), false, 'docs/analysis is not written to the handoff')
 const notes = readFileSync(join(ws, 'designmap', 'out', 'handoff', 'docs', 'notes.md'), 'utf8')
 assert.equal(notes.includes('secret-value-123'), false, 'the secret line value is masked')
 assert.equal(notes.includes('hunter2'), false, 'the password line value is masked')
-assert.ok(notes.includes('api_key: [redacted]') && notes.includes('password: [redacted]'), 'the masked lines name the redaction')
+assert.equal((notes.match(/\[строка скрыта: возможный секрет\]/g) ?? []).length, 2, 'the masked lines carry the redaction marker')
 assert.ok(notes.includes('обычная строка'), 'the ordinary line survives the handoff')
 const planCopied = readFileSync(join(ws, 'designmap', 'out', 'handoff', 'docs', 'plan.md'), 'utf8')
 assert.ok(planCopied.includes('Владелец правила: Оркестратор'), 'the copied set names the rule owner')
@@ -102,13 +112,63 @@ const explicit = await call({ op: 'copy-docs', selected: ['README.md', 'docs/pla
 const ex = JSON.parse(explicit.text)
 assert.equal(ex.ok, true, 'copy-docs honours an explicit selected/allowed list')
 assert.deepEqual(ex.copied.map((entry) => entry.path).sort(), ['README.md', 'docs/plan.md'], 'the explicit allowed list copies the named documents')
-const denied = await call({ op: 'copy-docs', selected: ['README.md'], destination: 'designmap/out/denied' })
+const denied = await call({ op: 'copy-docs', destination: 'designmap/out/denied' })
 const dn = JSON.parse(denied.text)
-assert.equal(dn.copied.length, 0, 'the default allowed list does not copy README.md')
-assert.equal(dn.skipped.find((entry) => entry.path === 'README.md')?.reason, 'outside_allowed', 'the default allowed list names the refusal')
+assert.equal(dn.copied.some((entry) => entry.path === 'README.md'), false, 'the default allowed list does not walk outside docs/')
+assert.ok(dn.copied.every((entry) => entry.path.startsWith('docs/')), 'the default allowed copy stays inside docs/')
 const escape = await call({ op: 'copy-docs', destination: '../handoff-escape' })
 assert.equal(escape.kind, 'error', 'a destination outside the workspace is refused')
-assert.match(escape.text, /outside_workspace/, 'the refusal names outside_workspace')
+assert.match(escape.text, /outside_workspace|leaves the workspace/, 'the refusal names the escape from the workspace')
 
-console.log(JSON.stringify({ ok: true, check: 'h08-docs', workspace: ws, sources: ov.sources.length, copied: copiedPaths, skipped: cp.skipped.length, redacted: notes.includes('[redacted]'), oldPageUnchanged: readFileSync(oldPage, 'utf8') === oldBytes, explicit: ex.copied.map((entry) => entry.path).sort() }))
-if (process.env.CASE_SUMMARY) writeFileSync(process.env.CASE_SUMMARY, JSON.stringify({ metrics: { ok: 1 }, coveredCriterionIds: ['AC-1'] }))
+// R-H17 AC-2: a stale description is marked stale, not presented as current architecture.
+const staleWs = mkdtempSync(join(tmpdir(), 'h08-stale-'))
+mkdirSync(join(staleWs, 'docs'), { recursive: true })
+writeFileSync(join(staleWs, 'docs', 'GUIDE.md'), '# Guide\n')
+writeFileSync(join(staleWs, 'docs', 'ARCHITECTURE.md'), '# Architecture\n')
+writeFileSync(join(staleWs, 'docs', 'INDEX.md'), registry([
+  '| docs/ARCHITECTURE.md | справочник | architect | архитектура | 2999-01-01 | 2020-01-01 | docs/GUIDE.md |',
+]))
+const staleProjection = docsProjection(staleWs, new Date().toISOString(), new Date('2026-12-22T12:00:00.000Z'))
+assert.equal(staleProjection.complete, true, 'the stale registry is structurally valid')
+assert.ok(staleProjection.stale.some((entry) => entry.path === 'docs/ARCHITECTURE.md' && entry.reason === 'document_stale'), 'a changed dependency marks the description stale: ' + JSON.stringify(staleProjection.stale))
+
+// R-H17 AC-3 / R-H18 AC-3: the owner interface routes register and copy through the panel command host.
+let registeredHandler = null
+registerDocsCommand({ commands: { register: (entry) => { registeredHandler = entry.handler } } })
+assert.equal(typeof registeredHandler, 'function', 'the panel registers the docs-register command')
+const humanRegister = await registeredHandler({ rawInput: JSON.stringify({ op: 'register', path: 'docs/plan.md', type: 'справочник', owner: 'orchestrator', purpose: 'handoff rule', reviewed: today, nextReview, links: 'docs/GUIDE.md' }), origin: 'human', agent: { session: { header: { cwd: ws } } } })
+assert.equal(humanRegister.kind, 'success', 'a human-origin registration succeeds through the owner interface: ' + humanRegister.text)
+assert.match(readFileSync(join(ws, 'docs', 'INDEX.md'), 'utf8'), /\| docs\/plan\.md \| справочник \| orchestrator \| handoff rule \|/, 'registration writes path, owner, purpose and dates')
+const duplicateRegister = await registeredHandler({ rawInput: JSON.stringify({ op: 'register', path: 'docs/plan.md', type: 'справочник', owner: 'orchestrator', purpose: 'handoff rule', reviewed: today, nextReview, links: 'docs/GUIDE.md' }), origin: 'human', agent: { session: { header: { cwd: ws } } } })
+assert.match(duplicateRegister.text, /^docs: document_exists/, 'a duplicate registration is refused')
+const agentRegister = await registeredHandler({ rawInput: JSON.stringify({ op: 'register', path: 'docs/notes.md', type: 'справочник', owner: 'orchestrator', purpose: 'agent try', reviewed: today, nextReview, links: '' }), origin: 'agent', agent: { session: { header: { cwd: ws } } } })
+assert.match(agentRegister.text, /^docs: human_origin_required/, 'an agent-origin registration is refused')
+globalThis.require = (name) => (name === 'react' ? { createElement: () => null, Fragment: Symbol.for('react.fragment'), useState: (i) => [i, () => {}], useEffect: () => {}, useCallback: (fn) => fn, useMemo: (fn) => fn(), useRef: () => ({ current: null }), Component: class {} } : null)
+const { runDocsCommand } = await import('../../../plugins/project-state-panel/src/store/docs-command.mjs')
+const calls = []
+const fakeRemote = { commands: { execute: async (_sessionId, command) => { calls.push(command); return { ok: true, value: { result: { kind: 'success', text: JSON.stringify({ ok: true }) } } } } } }
+await runDocsCommand(fakeRemote, 's-1', { op: 'register', path: 'docs/plan.md', type: 'справочник', owner: 'orchestrator', purpose: 'p', reviewed: today, nextReview, links: '' })
+await runDocsCommand(fakeRemote, 's-1', { op: 'clipboard', scope: 'all' })
+await runDocsCommand(fakeRemote, 's-1', { op: 'overview' })
+assert.match(calls[0] ?? '', /^\/docs-register \{/, 'register goes through the panel owner command')
+assert.match(calls[1] ?? '', /^\/docs \{/, 'clipboard goes through the state core owner command')
+assert.match(calls[2] ?? '', /^\/docs \{/, 'overview goes through the state core owner command')
+
+// R-H18 AC-1: the registration form substitutes path, dates and owner, all editable.
+const panelSource = readFileSync(new URL('../../../plugins/project-state-panel/client.js', import.meta.url), 'utf8')
+const react = { createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }), Component: class { constructor(props) { this.props = props } }, Fragment: Symbol.for('react.fragment'), useState: (i) => [typeof i === 'function' ? i() : i, () => {}], useEffect: () => {}, useCallback: (fn) => fn, useMemo: (fn) => fn(), useRef: () => ({ current: null }) }
+let exported = null
+new Function('window', 'document', 'sessionStorage', panelSource)({ __ModuleLoader__: { load: ({ factory }) => { exported = factory((name) => (name === 'react' ? react : null)) } } }, { addEventListener: () => {}, removeEventListener: () => {}, getElementById: () => null, activeElement: null }, { getItem: () => null, setItem: () => {} })
+const api = exported.__test
+const tree = api.DocumentRegister({ remote: {}, sessionId: 's' })
+const allOfType = (node, type, out = []) => { if (node === null || node === undefined || typeof node !== 'object') return out; if (Array.isArray(node)) { for (const child of node) allOfType(child, type, out); return out } if (node.type === type) out.push(node); allOfType(node.props?.children, type, out); return out }
+const inputs = allOfType(tree, 'input')
+assert.ok(inputs.some((input) => input.props.value === 'orchestrator'), 'the owner is prefilled')
+assert.ok(inputs.some((input) => input.props.placeholder === 'docs/NEW.md'), 'the manual path fallback is present')
+const dates = inputs.filter((input) => input.props.type === 'date').map((input) => input.props.value)
+assert.equal(dates.length, 2, 'the review dates are prefilled')
+assert.ok(dates.every((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)), 'the prefilled dates have a checkable shape')
+
+if (process.env.CASE_NEGATIVE_CONTROL) assert.fail('CASE_NEGATIVE_CONTROL: the driver must break its own assertion')
+console.log(JSON.stringify({ ok: true, check: 'h08-docs', workspace: ws, sources: ov.sources.length, copied: copiedPaths, skipped: cp.skipped.length, redacted: notes.includes('[строка скрыта: возможный секрет]'), oldPageUnchanged: readFileSync(oldPage, 'utf8') === oldBytes, explicit: ex.copied.map((entry) => entry.path).sort(), stale: staleProjection.stale.map((entry) => entry.path + ':' + entry.reason), interfaceCalls: calls.map((entry) => entry.split(' ')[0]), prefilledOwner: 'orchestrator' }))
+if (process.env.CASE_SUMMARY) writeFileSync(process.env.CASE_SUMMARY, JSON.stringify({ metrics: { ok: 1 }, coveredCriterionIds: ['AC-1', 'AC-2', 'AC-3'] }))

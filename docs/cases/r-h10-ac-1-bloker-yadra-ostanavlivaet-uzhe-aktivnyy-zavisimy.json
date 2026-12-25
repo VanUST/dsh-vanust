@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy",
+  "title": "R-H10 AC-1: блокер ядра останавливает уже активный зависимый пункт, независимый остаётся активным",
+  "requirement": "R-H10 AC-1: При блокере останавливаются только зависимые пункты. Проверяется через taskboard service: task-core blocked, task-dependent (dependsOn task-core) не active, task-independent active.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h24-h10-gaps/r10.mjs",
+  "runCommand": "node docs/cases/h24-h10-gaps/r10.mjs",
+  "human": {
+    "what": "При блокере зависимые пункты останавливаются, независимые идут",
+    "why": "Живая проверка TASK-693 показала dependent active",
+    "status": "ожидает исправления BACKEND",
+    "fromYou": "Исправить, чтобы блокер ядра останавливал уже активный зависимый пункт."
+  },
+  "steps": [
+    "Собрать временную доску task-core, task-dependent (dependsOn task-core), task-independent, все active.",
+    "Заблокировать task-core через service.update со status blocked и reason.",
+    "Проверить статусы: dependent не active, independent active."
+  ],
+  "expected": "exit 0 и ok true, check h24-r10: dependent остановлен, independent active; на текущем дереве dependent active — отказ.",
+  "tags": [
+    "H24",
+    "R-H10",
+    "blocker",
+    "dependent",
+    "taskboard"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+    },
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    }
+  ],
+  "linkedTaskId": "task-my004pr2-bvksmk",
+  "reqId": "R-H10",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "b1c1390fd6bff58e8c649dd78e3bb677e8e97b8dbdef67b3d35f7ffc6432e271",
+  "failsWhen": "При блокировке ядра уже активный зависимый пункт остаётся active; независимый пункт ошибочно останавливается.",
+  "trigger": "node docs/cases/h24-h10-gaps/r10.mjs: временная доска taskboard с task-core, task-dependent dependsOn task-core и task-independent; блокировка core через сервис.",
+  "oracle": "R-H10 AC-1 и наблюдение TASK-693: dependent не active, independent active.",
+  "realism": "Задача task-my004pr2-bvksmk и TASK-693; реальный сервис taskboard на временной доске в /tmp, production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T10:45:00.000Z",
+  "revision": 6,
+  "createdAt": "2026-12-23T10:42:18.451Z",
+  "updatedAt": "2026-12-23T10:48:57.964Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T10:43:14.529Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T10:43:23.876Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T10:43:23.876Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H10 AC-1: блокер ядра останавливает уже активный зависимый пункт, независимый остаётся активным",
+        "requirement": "R-H10 AC-1: При блокере останавливаются только зависимые пункты. Проверяется через taskboard service: task-core blocked, task-dependent (dependsOn task-core) не active, task-independent active.",
+        "expected": "exit 0 и ok true, check h24-r10: dependent остановлен, independent active; на текущем дереве dependent active — отказ.",
+        "steps": [
+          "Собрать временную доску task-core, task-dependent (dependsOn task-core), task-independent, все active.",
+          "Заблокировать task-core через service.update со status blocked и reason.",
+          "Проверить статусы: dependent не active, independent active."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h24-h10-gaps/r10.mjs",
+        "runCommand": "node docs/cases/h24-h10-gaps/r10.mjs",
+        "status": "failing",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-my004pr2-bvksmk"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T10:48:43.500Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T10:48:57.964Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон после BACKEND TASK-694; red wrong-product сохранён."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h24-h10-gaps/r10.mjs",
+      "output": "{\"ok\":true,\"check\":\"h24-r10\",\"core\":\"blocked\",\"dependent\":\"blocked\",\"independent\":\"active\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:48:57.956Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "my0088ut-v79ne-1",
+      "at": "2026-12-23T10:43:14.519Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 216,
+      "commandSha256": "2aa79f304b90d3c690e2a25f2a016c956661bde04a8c95a8da179cde945e54ba",
+      "testHash": "b1c1390fd6bff58e8c649dd78e3bb677e8e97b8dbdef67b3d35f7ffc6432e271",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98f9358319b72ef3eaa23b7eee0c579065391718ec702565dd84914005d8169f"
+        }
+      ],
+      "cwd": "/tmp/h24-red-tree",
+      "cwdRelative": "../../../tmp/h24-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my0088ut-v79ne-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my0088ut-v79ne-1/stderr.log",
+      "summary": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my0088ut-v79ne-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my008fzy-y52vo-1",
+      "at": "2026-12-23T10:43:23.867Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 290,
+      "commandSha256": "2aa79f304b90d3c690e2a25f2a016c956661bde04a8c95a8da179cde945e54ba",
+      "testHash": "b1c1390fd6bff58e8c649dd78e3bb677e8e97b8dbdef67b3d35f7ffc6432e271",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cff865315b47d3f626a64b12413d06fed6f87498742ada404e6acda44c26c045"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "52d10c8798fed3c8c23c4ef78e4e6b62b7145b69253d86134dfd8fea117b5e13"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my008fzy-y52vo-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my008fzy-y52vo-1/stderr.log",
+      "summary": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my008fzy-y52vo-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my00fao5-irpd4-1",
+      "at": "2026-12-23T10:48:43.492Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 226,
+      "commandSha256": "2aa79f304b90d3c690e2a25f2a016c956661bde04a8c95a8da179cde945e54ba",
+      "testHash": "b1c1390fd6bff58e8c649dd78e3bb677e8e97b8dbdef67b3d35f7ffc6432e271",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my00fao5-irpd4-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my00fao5-irpd4-1/stderr.log",
+      "summary": "docs/cases/runs/r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy/my00fao5-irpd4-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "tasks": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T10:43:14.529Z",
+    "runId": "my0088ut-v79ne-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h24-h10-gaps/r10.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h24-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "a74bf69e3b5861b4e5c209b4fee9ffaf4672e1b31539a96ae04eea339788b9bf",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my004pr2-bvksmk"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T10:48:43.500Z",
+    "command": "node docs/cases/h24-h10-gaps/r10.mjs",
+    "exitCode": 0,
+    "runId": "my00fao5-irpd4-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my004pr2-bvksmk"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-1"
+  ],
+  "criterionId": "AC-1",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H10",
+      "taskId": "task-my004pr2-bvksmk",
+      "caseId": "r-h10-ac-1-bloker-yadra-ostanavlivaet-uzhe-aktivnyy-zavisimy",
+      "runId": "my00fao5-irpd4-1",
+      "passed": true,
+      "checked": "AC-1: при блокировке task-core активный task-dependent (dependsOn task-core) переведён в blocked, task-independent остался active.",
+      "untested": "Полный путь delegate_task с моделью не запускался; проверен реальный сервис taskboard на временной доске. production state и :3080 не менялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:48:57.956Z",
+      "source": "case_verify"
+    }
+  ]
+}

@@ -62,7 +62,7 @@ export function executionOf(row, task) {
   return { state, detail: [task && ('Task ' + task.id), last, reason].filter(Boolean).join(' · ') }
 }
 
-export function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction }) {
+export function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction, notice }) {
   const covered = new Set(row.covered)
   const { state, detail } = executionOf(row, task ?? row.workingTask)
   const criteriaCount = Array.isArray(row.criteria) ? row.criteria.length : Number(row.criteria ?? 0)
@@ -96,6 +96,9 @@ export function RequirementRow({ row, selected, onToggle, editor, task, onQuickA
       quick('change-status', 'Change status'),
       quick('delete', 'Delete'),
     ),
+    // A refusal of this row's own action stays at the row; a card that is open already
+    // renders the same notice inside itself, so only the closed row needs this copy.
+    selected ? null : h(RequirementNotice, { notice, cardOpen: false }),
     selected ? h('div', { id: 'ps-reqeditor-' + row.key, className: 'ps-reqeditor-slot' }, editor) : null,
   )
 }
@@ -120,7 +123,7 @@ export const REQUIREMENT_TIER_FILTERS = [
   { id: 'backlog', label: 'Later' },
 ]
 
-export function RequirementsMode({ rows, data, analysisState, selection, onReload, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, cases, onConfirmDraft, onStartWork, onOpenRequirement, onOpenDocument, onOpenMode, onOpenEntity, remote, sessionId, onRetire, onAcceptRun, onCloseByDecision, listState, onListState }) {
+export function RequirementsMode({ rows, data, analysisState, selection, onReload, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, cases, onConfirmDraft, onStartWork, onOpenRequirement, onOpenDocument, onOpenMode, onOpenEntity, onFilter, remote, sessionId, onRetire, onAcceptRun, onCloseByDecision, listState, onListState }) {
 
   const [query, setQuery] = useState(listState?.query ?? '')
   const [status, setStatus] = useState(listState?.status ?? 'all')
@@ -170,7 +173,9 @@ export function RequirementsMode({ rows, data, analysisState, selection, onReloa
       return
     }
     if (action === 'edit' && typeof onOpenEntity === 'function') {
-      onOpenEntity(row.reqId ?? row.id)
+      const reqId = row.reqId ?? null
+      // A row with no REQ mirror has no state file: hand the analysis row to the drawer.
+      onOpenEntity(reqId ?? row.id, reqId === null ? row : null)
       return
     }
     setCardSection(action === 'change-status' ? 'Change status' : 'Edit')
@@ -217,7 +222,7 @@ export function RequirementsMode({ rows, data, analysisState, selection, onReloa
       h('button', { type: 'button', className: 'ps-btn small', onClick: reset }, 'Reset'),
       h('p', { className: 'ps-summary', role: 'status', 'aria-live': 'polite' }, summary),
     ),
-    h(RequirementNotice, { notice, cardOpen: expandedKey !== null }),
+    h(RequirementNotice, { notice: notice?.rowKey === undefined ? notice : null, cardOpen: expandedKey !== null }),
     h('details', { className: 'ps-legend' },
       h('summary', null, 'Status and debt'),
       h('ul', null, REQUIREMENT_LEGEND.map((entry) => h('li', { key: entry.status }, h('b', null, requirementStatusLabel(entry.status)), ': ' + entry.meaning))),
@@ -234,6 +239,7 @@ export function RequirementsMode({ rows, data, analysisState, selection, onReloa
             selected: expandedKey === row.key,
             onToggle: toggleRow,
             onQuickAction: (action) => quick(row, action),
+            notice: notice?.rowKey === row.key ? notice : null,
             editor: expandedKey !== row.key ? null : deleteKey === row.key ? h(RequirementDelete, {
               row,
               onRetire: retireAndFocus,
@@ -242,7 +248,7 @@ export function RequirementsMode({ rows, data, analysisState, selection, onReloa
               row,
               coverage,
               busy,
-              notice,
+              notice: notice?.rowKey === undefined || notice.rowKey === row.key ? notice : null,
               remote,
               sessionId,
               onOpenMode,

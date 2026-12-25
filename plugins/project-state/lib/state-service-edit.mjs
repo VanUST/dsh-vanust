@@ -28,7 +28,11 @@ export function createStateEdit(fields) {
       if (kind === 'plan') {
         const actor = planActorOf(patch)
         if (actor !== 'owner') {
-          return fail('plan_owner_required', `only the owner confirms or edits a plan item; this write names "${actor || 'no role'}"`)
+          const fields = Object.keys(patch).filter((key) => !PATCH_KEYS.includes(key) && key !== 'role')
+          const estimateOnly = fields.length > 0 && fields.every((key) => key === 'estimate')
+          if (!estimateOnly || actor.startsWith('conflict:')) {
+            return fail('plan_owner_required', `only the owner confirms or edits a plan item; this write names "${actor || 'no role'}"`)
+          }
         }
       }
       // A HAND EDIT IS VALIDATED BEFORE THE LOCK, so a refused field never leaves a partly
@@ -98,7 +102,7 @@ export function createStateEdit(fields) {
           if (Array.isArray(patch.resultEvidence)) assignList('resultEvidence', stringList(patch.resultEvidence))
           if (Array.isArray(patch.resultArtifacts)) assignList('resultArtifacts', stringList(patch.resultArtifacts))
           if (patch.role !== undefined && kind !== 'plan') assignText('role', patch.role)
-          const refusedPlan = kind === 'plan' ? await planApplyUpdate(next, current, patch, { readEntity, entityPath }) : null
+          const refusedPlan = kind === 'plan' ? await planApplyUpdate(next, current, patch, { readEntity, entityPath, now: now() }) : null
           if (refusedPlan !== null) return refusedPlan
           if (patch.preset !== undefined) assignText('preset', patch.preset)
           if (patch.resultSummary !== undefined) assignText('resultSummary', patch.resultSummary)

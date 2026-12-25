@@ -101,7 +101,7 @@ export function acceptance(value, existing = []) {
 }
 
 /**
- * The run references a close carries: `{caseId, runId, coveredCriterionIds}` each.
+ * The run references a close carries: `{caseId, runId, requirementId?, coveredCriterionIds}` each.
  *
  * These are REFERENCES TO MEASUREMENTS, not a text claim: the analysis record writes evidence
  * only from a run the case library holds. A malformed reference is dropped here and therefore
@@ -118,11 +118,12 @@ export function runsOf(value) {
     const coveredCriterionIds = Array.isArray(entry.coveredCriterionIds)
       ? entry.coveredCriterionIds.filter((id) => typeof id === 'string' && id.trim() !== '').map((id) => id.trim())
       : []
+    const requirementId = typeof entry.requirementId === 'string' ? entry.requirementId.trim() : ''
     if (caseId === '' || runId === '' || coveredCriterionIds.length === 0) continue
     const key = `${caseId}|${runId}`
     if (seen.has(key)) continue
     seen.add(key)
-    out.push({ caseId, runId, coveredCriterionIds })
+    out.push({ caseId, runId, ...(requirementId === '' ? {} : { requirementId }), coveredCriterionIds })
     if (out.length >= 20) break
   }
   return out
@@ -331,6 +332,29 @@ export function fillResult(existing, incoming) {
   // like every other field: a recorded result is never rewritten by a later close.
   if (!Array.isArray(base.runs) && Array.isArray(provided.runs) && provided.runs.length > 0) base.runs = provided.runs
   return base
+}
+
+/**
+ * R-H45: one return reason, one addressee.
+ *
+ * A return names WHY the work goes back; the reason decides WHO receives it. Ordinary execution
+ * errors go to the executor, weak evidence to the tester, a wrong architecture or a systematic
+ * miss to the same architect, and a change of intent, authority or contract, a weakened check, an
+ * exceeded limit or an irreversible step to the owner. The mapping lives here and nowhere else.
+ */
+const RETURN_ROUTES = [
+  ['executor', ['ordinary-error', 'execution-error', 'executor-error', 'implementation-error', 'mistake']],
+  ['tester', ['weak-evidence', 'weak-proof', 'insufficient-evidence']],
+  ['architect', ['wrong-architecture', 'architecture-error', 'systematic-miss', 'systematic-gap']],
+  ['owner', ['intent-change', 'authority-change', 'contract-change', 'weakened-check', 'weak-check', 'limit-exceeded', 'irreversible', 'irreversibility']],
+]
+
+/** The addressee of one return reason, or null when the reason names none. */
+export function returnRouteOf(value) {
+  const reason = String(value ?? '').trim().toLowerCase()
+  if (reason === '') return null
+  for (const [route, keys] of RETURN_ROUTES) if (keys.includes(reason)) return route
+  return null
 }
 
 /** Append one timeline event and trim the oldest entries. */

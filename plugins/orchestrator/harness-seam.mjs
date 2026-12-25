@@ -60,6 +60,10 @@ export function activationSpec(input) {
       prompt: [{ type: 'text', text: input.prompt }],
       parent: input.parent,
       agentPreset: input.preset,
+      // H12: root architect (0) → child orchestrator (1) → specialists (2). The installed
+      // subagent request carries maxDepth directly; the caller passes the ceiling for this
+      // delegation. Old callers that omit it keep the harness default.
+      ...(input.maxDepth === undefined ? {} : { maxDepth: input.maxDepth }),
       ...(input.cwd === undefined ? {} : { cwd: input.cwd }),
       ...(input.agentOptions === undefined ? {} : { agentOptions: input.agentOptions }),
     }

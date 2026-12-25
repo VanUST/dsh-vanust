@@ -2,10 +2,10 @@
 id: TASK-566
 kind: task
 title: "Поднять Qwen-мост 18081 и проверить доступность для архитектора"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T11:32:10.710Z
-updatedAt: 2026-12-21T11:54:26.940Z
+updatedAt: 2026-12-24T10:24:33.295Z
 acceptance:
   - text: "Мост на 127.0.0.1:18081 запущен и переживает перезапуск DSH; /health и /v1/models отвечают 200."
     done: false
@@ -19,6 +19,8 @@ owner:
   kind: agent
   label: DEVOPS
 preset: devops
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: DEVOPS
 scope: [tools/qwen-subscription-proxy/]
 ---

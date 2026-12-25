@@ -65,5 +65,5 @@ test('a caller cannot widen a one-criterion case to a proof of four criteria', a
   assert.deepEqual(out.proven, [], JSON.stringify(out))
   const after = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', 'f3.json'), 'utf8'))
   assert.equal(after.requirements[0].status, 'unverified')
-  assert.equal(after.trace[0].tasks[0].evidence[0].coveredCriterionIds.join(','), 'AC-1')
+  assert.equal(after.trace[0].tasks[0].evidence[0].coveredCriterionIds.join(','), 'FR1#AC-1')
 })

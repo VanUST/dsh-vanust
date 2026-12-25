@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne",
+  "title": "R-H25: подтверждение черновика не блокирует панель, повтор не дублирует запись, отказ показан у требования",
+  "requirement": "R-H25 AC-1: при задержке ответа на подтверждение 3 секунды владелец открывает другое требование и меняет фильтр без перезагрузки, после ответа выбор сохраняется. AC-2: повторное нажатие по той же строке не дублирует запись; при отказе причина показана у исходного требования, оно не отмечено подтверждённым.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h25-panel/r25.mjs",
+  "runCommand": "node docs/cases/h25-panel/r25.mjs",
+  "human": {
+    "what": "R-H25: подтверждение черновика не блокирует панель, повтор не дублирует запись, отказ показан у требования",
+    "why": "Обновлён отпечаток поверхности после исправления панели",
+    "status": "кейс усилен и успешен после исправления",
+    "fromYou": "Проверить R-H25 строго на текущей панели."
+  },
+  "steps": [
+    "Открыть панель на временном кандидате, включить задержку 3 с на подтверждении черновика.",
+    "Во время задержки открыть другое требование и сменить фильтр; после ответа проверить отсутствие перезагрузки и сохранение выбора.",
+    "Повторно нажать ту же строку — убедиться, что отправлена одна запись.",
+    "Сымитировать отказ — проверить показ причины у исходного требования и что оно осталось черновиком."
+  ],
+  "expected": "exit 0, ok true, все шесть промежуточных наблюдений; при нарушении — точное failedAt.",
+  "tags": [
+    "H25",
+    "R-H25",
+    "panel",
+    "confirm",
+    "non-blocking"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "d90b183c916b4c7ba9e10afd90a0a311a48342498d45776c8a035d0529baa9a2"
+    }
+  ],
+  "linkedTaskId": "task-my04fkqs-hc2qh5",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H25",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "1390eea0fabb85f0cc6982b1c6dbab4f1401d3e2bdd22ebd6965d7e339e09cf5",
+  "failsWhen": "Во время подтверждения панель блокирует переход к другому требованию/фильтру; после ответа выбор сбрасывается; повторное нажатие создаёт вторую запись; отказ не показывает причину или отмечает требование подтверждённым.",
+  "trigger": "node docs/cases/h25-panel/r25.mjs на временном кандидате с задержкой/отказом /api/commands/execute.",
+  "oracle": "R-H25 AC-1/AC-2 и наблюдаемое поведение панели: другой выбор и фильтр во время задержки, отсутствие перезагрузки, один запрос при повторе, причина отказа у исходного требования.",
+  "realism": "Задача task-task-my04fkqs-hc2qh5; кандидат на отдельном DSH_HOME/порту с текущим client.js; :3080 не тронут.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T12:50:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 12,
+  "createdAt": "2026-12-23T12:49:21.330Z",
+  "updatedAt": "2026-12-23T15:38:23.779Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T12:50:10.952Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T12:50:10.952Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H25: подтверждение черновика не блокирует панель, повтор не дублирует запись, отказ показан у требования",
+        "requirement": "R-H25 AC-1: при задержке ответа на подтверждение 3 секунды владелец открывает другое требование и меняет фильтр без перезагрузки, после ответа выбор сохраняется. AC-2: повторное нажатие по той же строке не дублирует запись; при отказе причина показана у исходного требования, оно не отмечено подтверждённым.",
+        "expected": "exit 0, ok true, все шесть промежуточных наблюдений; при нарушении — точное failedAt.",
+        "steps": [
+          "Открыть панель на временном кандидате, включить задержку 3 с на подтверждении черновика.",
+          "Во время задержки открыть другое требование и сменить фильтр; после ответа проверить отсутствие перезагрузки и сохранение выбора.",
+          "Повторно нажать ту же строку — убедиться, что отправлена одна запись.",
+          "Сымитировать отказ — проверить показ причины у исходного требования и что оно осталось черновиком."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h25-panel/r25.mjs",
+        "runCommand": "node docs/cases/h25-panel/r25.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-task-my04fkqs-hc2qh5"
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T15:27:34.690Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T15:27:34.690Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H25: подтверждение черновика не блокирует панель, повтор не дублирует запись, отказ показан у требования",
+        "requirement": "R-H25 AC-1: при задержке ответа на подтверждение 3 секунды владелец открывает другое требование и меняет фильтр без перезагрузки, после ответа выбор сохраняется. AC-2: повторное нажатие по той же строке не дублирует запись; при отказе причина показана у исходного требования, оно не отмечено подтверждённым.",
+        "expected": "exit 0, ok true, все шесть промежуточных наблюдений; при нарушении — точное failedAt.",
+        "steps": [
+          "Открыть панель на временном кандидате, включить задержку 3 с на подтверждении черновика.",
+          "Во время задержки открыть другое требование и сменить фильтр; после ответа проверить отсутствие перезагрузки и сохранение выбора.",
+          "Повторно нажать ту же строку — убедиться, что отправлена одна запись.",
+          "Сымитировать отказ — проверить показ причины у исходного требования и что оно осталось черновиком."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h25-panel/r25.mjs",
+        "runCommand": "node docs/cases/h25-panel/r25.mjs",
+        "status": "failing",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my04fkqs-hc2qh5"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T15:34:23.098Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T15:34:23.098Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H25: подтверждение черновика не блокирует панель, повтор не дублирует запись, отказ показан у требования",
+        "requirement": "R-H25 AC-1: при задержке ответа на подтверждение 3 секунды владелец открывает другое требование и меняет фильтр без перезагрузки, после ответа выбор сохраняется. AC-2: повторное нажатие по той же строке не дублирует запись; при отказе причина показана у исходного требования, оно не отмечено подтверждённым.",
+        "expected": "exit 0, ok true, все шесть промежуточных наблюдений; при нарушении — точное failedAt.",
+        "steps": [
+          "Открыть панель на временном кандидате, включить задержку 3 с на подтверждении черновика.",
+          "Во время задержки открыть другое требование и сменить фильтр; после ответа проверить отсутствие перезагрузки и сохранение выбора.",
+          "Повторно нажать ту же строку — убедиться, что отправлена одна запись.",
+          "Сымитировать отказ — проверить показ причины у исходного требования и что оно осталось черновиком."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h25-panel/r25.mjs",
+        "runCommand": "node docs/cases/h25-panel/r25.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my04fkqs-hc2qh5"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T15:34:55.684Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T15:35:24.215Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; a manual pass does not verify an automated case - run it with case_run",
+      "notes": "Строгий кейс на текущей панели: отказ показан внутри строки исходного требования; AC-1 выбор/фильтр и повтор проверены."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T15:37:49.211Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T15:38:17.986Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-23T15:38:23.779Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Строгий кейс на текущей панели после фикса: причина отказа внутри строки исходного требования; wrong-product red на старой панели измерен."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h25-panel/r25.mjs",
+      "output": "{\"ok\":true,\"check\":\"h25-r25\",\"row\":\"R-PL03\",\"intermediate\":[\"confirm-pending\",\"other-requirement\",\"filter-changed\",\"kept-selection\",\"repeat-once\",\"refusal-in-row\"]}",
+      "exitCode": 0,
+      "at": "2026-12-23T15:38:23.770Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "1687e44f19c840cd4a5f86400ce2daee3c1762ca60bff1654a7ff9bd87c0b585",
+  "runs": [
+    {
+      "runId": "my04qgp5-oixw4-1",
+      "at": "2026-12-23T12:50:10.942Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-task-my04fkqs-hc2qh5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 48200,
+      "commandSha256": "cd3501e5cc1ce3280bd263438950319ea7502e586a4a5e3095f45fd7a1c60209",
+      "testHash": "48baadfa9e2b979cec00f61f0f653c0d723494e192ff5df3d3185a550260556e",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my04qgp5-oixw4-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my04qgp5-oixw4-1/stderr.log",
+      "summary": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my04qgp5-oixw4-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "cd56557ef29824f30ea6f8a21cdf639e2f5b53c42853bd69013cae5104f69345",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0adic2-cgg22-1",
+      "at": "2026-12-23T15:27:34.672Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my04fkqs-hc2qh5"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 18645,
+      "commandSha256": "cd3501e5cc1ce3280bd263438950319ea7502e586a4a5e3095f45fd7a1c60209",
+      "testHash": "7402324bac0f7b93a2652580eb39945e58022a56d1a6ac3181c9b88ac4f3a5b0",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0adic2-cgg22-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0adic2-cgg22-1/stderr.log",
+      "summary": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0adic2-cgg22-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "d5fb5e23130c2c7a6b8cfb68e4374ae79a4ec5bea79e56a84de3eda3785ab29c",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my0am9j1-s3rg5-1",
+      "at": "2026-12-23T15:34:23.087Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my04fkqs-hc2qh5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 18566,
+      "commandSha256": "cd3501e5cc1ce3280bd263438950319ea7502e586a4a5e3095f45fd7a1c60209",
+      "testHash": "1390eea0fabb85f0cc6982b1c6dbab4f1401d3e2bdd22ebd6965d7e339e09cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "d90b183c916b4c7ba9e10afd90a0a311a48342498d45776c8a035d0529baa9a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0am9j1-s3rg5-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0am9j1-s3rg5-1/stderr.log",
+      "summary": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0am9j1-s3rg5-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "1687e44f19c840cd4a5f86400ce2daee3c1762ca60bff1654a7ff9bd87c0b585",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0amypd-wjcb5-1",
+      "at": "2026-12-23T15:34:55.674Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my04fkqs-hc2qh5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 18524,
+      "commandSha256": "cd3501e5cc1ce3280bd263438950319ea7502e586a4a5e3095f45fd7a1c60209",
+      "testHash": "1390eea0fabb85f0cc6982b1c6dbab4f1401d3e2bdd22ebd6965d7e339e09cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "d90b183c916b4c7ba9e10afd90a0a311a48342498d45776c8a035d0529baa9a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0amypd-wjcb5-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0amypd-wjcb5-1/stderr.log",
+      "summary": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0amypd-wjcb5-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "1687e44f19c840cd4a5f86400ce2daee3c1762ca60bff1654a7ff9bd87c0b585",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0aqojo-ttioi-1",
+      "at": "2026-12-23T15:37:49.200Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my04fkqs-hc2qh5"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 18600,
+      "commandSha256": "cd3501e5cc1ce3280bd263438950319ea7502e586a4a5e3095f45fd7a1c60209",
+      "testHash": "1390eea0fabb85f0cc6982b1c6dbab4f1401d3e2bdd22ebd6965d7e339e09cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0aqojo-ttioi-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0aqojo-ttioi-1/stderr.log",
+      "summary": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0aqojo-ttioi-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "1687e44f19c840cd4a5f86400ce2daee3c1762ca60bff1654a7ff9bd87c0b585",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my0ara9c-lbnyl-1",
+      "at": "2026-12-23T15:38:17.978Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my04fkqs-hc2qh5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 19224,
+      "commandSha256": "cd3501e5cc1ce3280bd263438950319ea7502e586a4a5e3095f45fd7a1c60209",
+      "testHash": "1390eea0fabb85f0cc6982b1c6dbab4f1401d3e2bdd22ebd6965d7e339e09cf5",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "d90b183c916b4c7ba9e10afd90a0a311a48342498d45776c8a035d0529baa9a2"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0ara9c-lbnyl-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0ara9c-lbnyl-1/stderr.log",
+      "summary": "docs/cases/runs/r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne/my0ara9c-lbnyl-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "1687e44f19c840cd4a5f86400ce2daee3c1762ca60bff1654a7ff9bd87c0b585",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-23T15:38:17.986Z",
+    "command": "node docs/cases/h25-panel/r25.mjs",
+    "exitCode": 0,
+    "runId": "my0ara9c-lbnyl-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my04fkqs-hc2qh5"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H25",
+      "taskId": "task-my04fkqs-hc2qh5",
+      "caseId": "r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne",
+      "runId": "my0am9j1-s3rg5-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: при задержке 3 с другое требование открыто, фильтр Drafts сменён и сохранён после ответа без перезагрузки; повторная строка отправила один запрос; отказ expected revision is stale показан внутри строки исходного требования и строка осталась Draft с Confirm draft.",
+      "untested": "Не проверялся отказ при открытой карточке требования и отказ после скрытия строки фильтром; :3080 не тронут.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T15:35:24.214Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H25",
+      "taskId": "task-my04fkqs-hc2qh5",
+      "caseId": "r-h25-podtverzhdenie-chernovika-ne-blokiruet-panel-povtor-ne",
+      "runId": "my0ara9c-lbnyl-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: при задержке 3 с другое требование открыто, фильтр Drafts сменён и сохранён после ответа без перезагрузки; повторная строка отправила один запрос; отказ expected revision is stale показан внутри строки исходного требования и строка осталась Draft с Confirm draft.",
+      "untested": "Не проверялся отказ при открытой карточке требования и отказ после скрытия строки фильтром; :3080 не тронут.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T15:38:23.771Z",
+      "source": "case_verify"
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T15:37:49.211Z",
+    "runId": "my0aqojo-ttioi-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h25-panel/r25.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "2778a0d9db57293a06ee672c7ad57041224a0760d222408f62a6ff2884248105",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my04fkqs-hc2qh5"
+    }
+  }
+}

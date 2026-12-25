@@ -2,10 +2,10 @@
 id: TASK-570
 kind: task
 title: "Собрать orchestrator 0.1.157 с Qwen-probe 60 секунд"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T11:54:02.684Z
-updatedAt: 2026-12-21T12:04:58.075Z
+updatedAt: 2026-12-24T10:30:24.789Z
 acceptance:
   - text: "orchestrator 0.1.157 упакован, sha256 назван; тесты orchestrator проходят."
     done: false
@@ -19,6 +19,8 @@ owner:
   kind: agent
   label: DEVOPS
 preset: devops
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: DEVOPS
 scope: [plugins/orchestrator/package.json, "plugins/cc-dsh-orchestrator-*.tgz"]
 ---

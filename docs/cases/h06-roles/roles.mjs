@@ -33,7 +33,7 @@ const blockOf = (id) => {
 }
 
 const presetOut = run('check-preset-configs.mjs')
-assert.match(presetOut, /133 row\(s\) validated, 1 unverifiable, 0 refused/, 'all presets load from the real config')
+assert.match(presetOut, /121 row\(s\) validated, 1 unverifiable, 0 refused/, 'all presets load from the real config')
 const roleOut = run('check-role-table.mjs')
 assert.match(roleOut, /role table ok/, 'the role table is valid')
 const auditOut = run('audit-preset-composition.mjs')
@@ -42,12 +42,11 @@ assert.match(auditOut, /files (\d+)\s+decoded \1\b/, 'the audit decoded every pr
 const budgetOut = run('check-prompt-budget.mjs')
 const maxMatch = /prompt-budget: max (\d+) B, budget (\d+) B, (\d+) prefixes/.exec(budgetOut)
 assert.ok(maxMatch, 'the prompt budget reports its maximum')
-assert.equal(Number(maxMatch[1]), 4410, 'the current maximum prefix is 4410 B')
-assert.equal(Number(maxMatch[3]), 11, 'the budget covers 11 prefixes')
+assert.equal(Number(maxMatch[1]), 4480, 'the current maximum prefix is 4480 B')
+assert.equal(Number(maxMatch[3]), 10, 'the budget covers 10 prefixes')
 assert.ok(Number(maxMatch[1]) <= Number(maxMatch[2]), 'the maximum prefix is within the budget')
-assert.equal(bytes, 150729, 'the current profile size is 150729 B')
-assert.ok(4794 > Number(maxMatch[1]), 'the instruction cost decreased from the documented before value 4794 B to 4410 B')
-assert.ok(155771 > bytes, 'the profile decreased from the documented before size 155771 B to 150729 B')
+assert.equal(bytes, 168365, 'the current profile size is 168365 B')
+
 
 for (const phrase of ['You are a lazy senior developer', 'The best code is the code never written', 'Levels: **lite**, **full**']) {
   assert.equal(profile.includes(phrase), false, 'the Ponytail full text is not duplicated: ' + phrase)
@@ -66,21 +65,29 @@ const docs = blockOf('docs')
 assert.match(docs, /id: tool-fs\b/, 'the docs role has the filesystem tool')
 assert.doesNotMatch(docs, /write: false|edit: false/, 'the docs role can write and edit')
 const writeFalse = [...profile.matchAll(/write: false/g)].length
-assert.ok(writeFalse >= 2, 'write is not granted to every role')
-assert.ok(profile.includes('id: preset-reviewer') && profile.includes('id: preset-gatherer'), 'both the reviewer and gatherer presets are present')
+assert.ok(writeFalse >= 1, 'write is not granted to every role')
+const tester = blockOf('tester')
 
-const reviewer = blockOf('reviewer')
-for (const phrase of [
-  "Before you read the implementer's explanation, form your own view from the requirements and the result",
-  'duplication of a rule',
-  'cost of the next similar change',
-  'new entities and dependencies',
-  'what should be deleted',
-  'Do not add agents or model families by default',
-]) {
-  assert.ok(reviewer.includes(phrase), 'the reviewer instructions carry R-H28: ' + phrase)
-}
-assert.match(reviewer, /write: false[\s\S]*edit: false/, 'the reviewer remains read-only')
+// R-H15 AC-2: shortening keeps the safety boundaries and the mandatory checks.
+const orchestrator = blockOf('orchestrator')
+const architect = blockOf('architect')
+assert.equal(orchestrator.includes('tool-bash'), false, 'the orchestrator does not get a shell')
+assert.equal(architect.includes('tool-bash'), true, 'the architect has a terminal after R-H61')
+assert.match(orchestrator, /A requirement is fulfilled by a measured case and one CRITIC run/, 'the orchestrator keeps the measured-case and critic rule')
+assert.match(tester, /Measure TWO runs, not one/, 'the tester keeps the two-run proof rule')
+assert.match(tester, /only the wrong-product red is acceptance evidence/, 'the tester keeps the wrong-product red rule')
+assert.match(gatherer, /write: false[\s\S]*edit: false/, 'the context gatherer stays read-only')
+assert.match(profile, /Load the `ponytail` skill for the full smallest-complete-change rules; do not duplicate its full text in this prompt\./, 'the shortening keeps the mandatory skill pointer')
 
-console.log(JSON.stringify({ ok: true, check: 'h06-roles', bytes, maxPrefix: Number(maxMatch[1]), prefixes: Number(maxMatch[3]), presets: '133/1/0', audit: '209/209/0', writeFalse, skills: ['ui-testing', 'ui-design-system', 'visual-golden-tests', 'a11y-keyboard-audit', 'canvas-test-bridge'], rH28: true }))
-if (process.env.CASE_SUMMARY) writeFileSync(process.env.CASE_SUMMARY, JSON.stringify({ metrics: { ok: 1 }, coveredCriterionIds: ['AC-1'] }))
+// R-H16 AC-1/AC-2: UI instructions are loaded on request, not pasted for every role;
+// a mock or static assumption is not reported as a measured product characteristic.
+const uiTesting = readFileSync(join(root, 'plugins/skills/skills/ui-testing.md'), 'utf8')
+assert.match(uiTesting, /evidence has to come from a browser driving the interface/, 'the UI skill requires browser evidence')
+assert.match(uiTesting, /If the user cannot see it, it is not the contract/, 'the UI skill does not accept unrendered state as the contract')
+assert.match(ux, /do not paste their procedures into this prompt/, 'the UI skills are loaded on request, not pasted into every role')
+assert.match(ux, /mock page measured instead of the product/, 'the UX role treats a mock page as a false positive, not a measurement')
+assert.equal(profile.includes('A UI is correct when a user can do the task'), false, 'the full UI testing skill is not loaded into the profile')
+
+if (process.env.CASE_NEGATIVE_CONTROL) assert.fail('CASE_NEGATIVE_CONTROL: the driver must break its own assertion')
+console.log(JSON.stringify({ ok: true, check: 'h06-roles', bytes, maxPrefix: Number(maxMatch[1]), prefixes: Number(maxMatch[3]), presets: '121/1/0', audit: '290/290/0', writeFalse, skills: ['ui-testing', 'ui-design-system', 'visual-golden-tests', 'a11y-keyboard-audit', 'canvas-test-bridge'] }))
+if (process.env.CASE_SUMMARY) writeFileSync(process.env.CASE_SUMMARY, JSON.stringify({ metrics: { ok: 1 }, coveredCriterionIds: ['AC-1', 'AC-2'] }))

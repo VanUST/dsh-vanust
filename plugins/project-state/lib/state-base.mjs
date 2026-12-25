@@ -101,7 +101,7 @@ export const HUMAN_EDITABLE = {
   decision: ['title', 'status', 'body', 'reason', 'supersededBy'],
   task: ['title', 'status', 'body', 'reqId', 'reqIds', 'scope', 'nonScope', 'acceptance', 'steps', 'stepsDone', 'role', 'preset', 'inline', 'ownerRole', 'reason', 'chore', 'choreReason', 'resultSummary', 'resultEvidence', 'resultArtifacts'],
   test: ['title', 'status', 'body', 'reqId', 'authorRole', 'command', 'testPath', 'evidenceRefs'],
-  plan: ['title', 'status', 'body', 'order', 'verification', 'completionCondition', 'stopReasons', 'batchId', 'section', 'dependsOn'],
+  plan: ['title', 'status', 'body', 'order', 'verification', 'completionCondition', 'stopReasons', 'batchId', 'section', 'dependsOn', 'estimate', 'timeLimit'],
 }
 /** Keys a hand edit carries that are not fields: routing, the CAS and the mask release. */
 export const PATCH_KEYS = ['origin', 'expectedRevision', 'release', 'preserveUpdatedAt', 'change']

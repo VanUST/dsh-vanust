@@ -6,7 +6,7 @@ import { noteRefusal } from './orch-route.mjs'
 import { activationSpec } from '../harness-seam.mjs'
 
 export async function delegatePhaseC(fields) {
-  const { args, exec, ctx, provider, childProvider, childModel, maxBriefChars, analysisGate, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, parent, preset, role, task, taskCwd, taskboard } = fields
+  const { args, exec, ctx, provider, childProvider, childModel, maxBriefChars, analysisGate, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, parent, preset, premiseReview, role, task, taskCwd, taskboard } = fields
 
       const subagentProvider = ctx.subagents.getProvider(provider)
       if (subagentProvider === undefined) {
@@ -162,6 +162,7 @@ export async function delegatePhaseC(fields) {
           // THE FACTS OF THE DELEGATION, NOT THE SPEC SHAPE: harness-seam.mjs builds the
           // activation object both pinned harness contracts read (see that module).
           const activation = await ctx.subagents.startActivation(activationSpec({
+            maxDepth: 2,
             role,
             preset,
             prompt: `${roleBrief}\n\n${childBrief}`,
@@ -176,7 +177,7 @@ export async function delegatePhaseC(fields) {
           // recorded, and a child started against a row it refused is the orphan this path
           // exists to prevent. forceRole is passed through because the refusal above already
           // decided the switch was deliberate.
-          const registered = taskboard.registerAgent(taskCwd, { role, label: role, sessionId: childId, taskId: task.id, chatSessionId: parent.id, preset, route: childRoute, force: args.forceRole === true })
+          const registered = taskboard.registerAgent(taskCwd, { role, label: role, sessionId: childId, taskId: task.id, chatSessionId: chatId, preset, route: childRoute, force: args.forceRole === true })
           if (registered?.ok === false) {
             try { ctx.subagents.interrupt?.(childId, { kind: 'ancestor', agent: parent }) } catch { /* reported, not hidden */ }
             taskboard.update(taskCwd, {
@@ -223,6 +224,7 @@ export async function delegatePhaseC(fields) {
           // writes the route, and this read is an optimisation of the first one.
         }
         return {
+          ok: true,
           taskId: task.id,
           childId,
           role,
@@ -248,6 +250,7 @@ export async function delegatePhaseC(fields) {
               }
             : {}),
           ...(reuseNote === undefined ? {} : { roleRecreated: true, roleNote: reuseNote, carriedResults: knownAgent !== undefined }),
+          ...(premiseReview === null || premiseReview === undefined ? {} : { premiseReview }),
         }
       } catch (error) {
         // The task must not be left saying only "Created". The local revision was taken

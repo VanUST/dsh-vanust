@@ -233,9 +233,11 @@ export function requirementChanges(before, after) {
   const previous = requirementMap(before)
   const next = requirementMap(after)
   const changes = []
+  const forecastOf = (requirement) => JSON.stringify(canonical({ forecast: asString(requirement?.forecast), falsification: asString(requirement?.falsification) }))
   for (const requirement of after) {
     if (!previous.has(requirement.id)) changes.push({ id: requirement.id, kind: 'added' })
-    else if (requirementSpecHash(previous.get(requirement.id)) !== requirementSpecHash(requirement)) changes.push({ id: requirement.id, kind: 'changed' })
+    else if (requirementSpecHash(previous.get(requirement.id)) !== requirementSpecHash(requirement)
+      || forecastOf(previous.get(requirement.id)) !== forecastOf(requirement)) changes.push({ id: requirement.id, kind: 'changed' })
   }
   for (const requirement of before) {
     if (!next.has(requirement.id)) changes.push({ id: requirement.id, kind: 'removed' })

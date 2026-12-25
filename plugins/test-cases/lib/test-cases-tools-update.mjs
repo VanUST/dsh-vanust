@@ -1,7 +1,7 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { assertKnownCriteria, humanFieldProblem, surfaceEntries, workingDir } from './test-cases-helpers.mjs'
+import { assertKnownCriteria, humanFieldProblem, surfaceEntries, workingDir, workspaceRoot } from './test-cases-helpers.mjs'
 import { OUTPUT, callerIdentity, checkPinned, checkRevision, guarded, requireStrings, summary } from './test-cases-rules.mjs'
-import { Refusal, readCase, writeCase } from './store.mjs'
+import { CLOSED, Refusal, readCase, readCases, writeCase } from './store.mjs'
 import { join, relative } from 'node:path'
 import { canonicalSurfaces } from './surface.mjs'
 import { normalizeChecks } from './checks.mjs'
@@ -73,7 +73,7 @@ export function createToolsUpdate(fields) {
         throw new Refusal('CASE_FIELD_UNKNOWN', 'case_update does not write ' + unknownFields.join(', ') + '; the fields it may change are ' + [...CASE_UPDATE_FIELDS].join(', ') + '.' + status)
       }
       const dir = dirFor(exec.agent)
-      const workspace = workingDir(exec.agent)
+      const workspace = workspaceRoot(exec.agent, fields.config)
       const { record: existing, path: existingPath } = readCase(dir, args.id)
       checkRevision(existing, args.expectedRevision)
       // THE ORACLE IS THE AUTHOR'S, OR A HUMAN'S. A case is a claim about a behaviour; whoever
@@ -248,7 +248,11 @@ export function createToolsUpdate(fields) {
         || ['failsWhen', 'trigger', 'oracle', 'realism'].some((field) => (next[field] ?? '') !== (existing[field] ?? ''))
       // Re-pointing the case at another task is a change of the claim's subject: the recorded run
       // names the old task, so the verification (and its red) cannot be counted for the new one.
-      const taskRelinked = (next.linkedTaskId ?? '') !== (existing.linkedTaskId ?? '')
+      // B2: a relink to the task the measured run already names needs no re-measurement; the
+      // run artifact and provenance are checked against the new task id. A run of another task
+      // still invalidates the verification as before.
+      const runTaskId = existing.lastVerified?.runBy?.taskId ?? existing.runs?.at?.(-1)?.runBy?.taskId ?? ''
+      const taskRelinked = (next.linkedTaskId ?? '') !== (existing.linkedTaskId ?? '') && (next.linkedTaskId ?? '') !== runTaskId
       if (next.requirement !== existing.requirement || oracleChanged || bindingChanged || surfaceDrifted || taskRelinked) {
         next.status = next.status === 'verified' || next.status === 'failing' || next.status === 'flaky' ? 'stale' : next.status
         next.lastVerified = null
@@ -281,5 +285,63 @@ export function createToolsUpdate(fields) {
     }),
   })
 
-  return { CASE_UPDATE_FIELDS, CASE_UPDATE_PARAMS, CASE_UPDATE_WRITTEN_FIELDS, update }
+  /**
+   * B4: re-pin the recorded test bytes for every case that uses one changed shared driver or test
+   * file in ONE operation. The measured bytes changed, so the old verification and red are
+   * dropped and the case goes stale; the record stays readable and the history keeps the reason.
+   */
+  const repin = defineTool({
+    name: 'case_repin',
+    description: 'Re-pin several cases after a shared driver or test file changed (TEST_CHANGED) in ONE operation. Selects automated cases whose testPath equals testPath, or the explicit ids. Changed bytes drop the verification and the wrong-product red (the measured bytes changed) and mark the case stale; history names the reason. Refuses a missing test file or a closed case; nothing is written for unchanged bytes.',
+    parameters: {
+      testPath: { type: 'string', description: 'The changed testPath shared by the cases to re-pin. Required unless ids is given.' },
+      ids: { type: 'array', items: { type: 'string' }, description: 'Optional explicit case ids to re-pin.' },
+      runCommand: { type: 'string', description: 'Optional new command for the same cases; a changed command also drops the red.' },
+      reason: { type: 'string', required: true, description: 'Why the shared bytes changed and why re-pinning is safe.' },
+    },
+    output: OUTPUT,
+    execute: (args, exec) => guarded(async () => {
+      requireStrings(args, ['reason'])
+      const dir = dirFor(exec.agent)
+      const workspace = workspaceRoot(exec.agent, fields.config)
+      const ids = Array.isArray(args.ids) ? args.ids.filter((id) => typeof id === 'string' && id.trim() !== '') : null
+      const testPath = typeof args.testPath === 'string' ? args.testPath.trim() : ''
+      if (ids === null && testPath === '') throw new Refusal('REPIN_SELECTOR_REQUIRED', 'case_repin needs testPath (all automated cases using it) or ids (explicit case ids)')
+      const rows = readCases(dir).filter((entry) => entry.record !== undefined)
+      const candidates = rows.filter(({ record }) => ids !== null ? ids.includes(record.id) : record.automated === true && record.testPath === testPath)
+      if (candidates.length === 0) throw new Refusal('NO_CASES', 'case_repin matched no case; nothing was written')
+      const at = new Date().toISOString()
+      const rowsOut = []
+      for (const { record } of candidates) {
+        if (CLOSED.has(record.status)) { rowsOut.push({ id: record.id, ok: false, code: 'CASE_CLOSED' }); continue }
+        const next = { ...record }
+        if (typeof args.runCommand === 'string' && args.runCommand.trim() !== '') next.runCommand = args.runCommand.trim()
+        if (next.automated === true) checkPinned(next.runCommand, 'runCommand')
+        const hash = next.automated === true ? testHashOf(next, workspace) : null
+        if (next.automated === true && hash === null) { rowsOut.push({ id: record.id, ok: false, code: 'TEST_HASH_MISSING', message: `${record.testPath} is not readable in ${workspace}` }); continue }
+        const hashChanged = (hash ?? null) !== (record.testHash ?? null)
+        const commandChanged = next.runCommand !== record.runCommand
+        if (!hashChanged && !commandChanged) { rowsOut.push({ id: record.id, ok: true, changed: false, revision: record.revision }); continue }
+        if (next.automated === true) next.testHash = hash
+        if (next.status === 'verified' || next.status === 'failing' || next.status === 'flaky') next.status = 'stale'
+        next.lastVerified = null
+        next.evidence = {}
+        if (hashChanged || commandChanged) {
+          delete next.redFirst
+          next.degraded = next.automated === true ? false : record.degraded === true
+        }
+        next.caseVersion = caseVersionOf(next, workspace)
+        next.revision = (Number.isInteger(record.revision) ? record.revision : 0) + 1
+        next.updatedAt = at
+        next.history = [...(Array.isArray(record.history) ? record.history : []), { revision: record.revision, at, editedBy: 'agent', action: 'repin', reason: args.reason, testPath: next.testPath }]
+        const path = writeCase(dir, next)
+        await mirror(exec.agent, next)
+        rowsOut.push({ id: next.id, ok: true, changed: true, revision: next.revision, status: next.status, path: relative(workspace, path) })
+      }
+      const failed = rowsOut.filter((row) => row.ok === false).length
+      return { ok: failed === 0, changed: rowsOut.filter((row) => row.changed === true).length, failed, results: rowsOut }
+    }),
+  })
+
+  return { CASE_UPDATE_FIELDS, CASE_UPDATE_PARAMS, CASE_UPDATE_WRITTEN_FIELDS, repin, update }
 }

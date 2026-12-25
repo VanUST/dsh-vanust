@@ -46,8 +46,7 @@
  *   - A non-test path, or a call with no file path, passes through untouched for an unscoped role.
  */
 
-import { statSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { existsSync, statSync } from 'node:fs'
 import {
   normalizePath,
   resolveWithin,
@@ -92,21 +91,10 @@ export {
 } from './lib/policy.mjs'
 export { conformanceFor, finalBytes, hasChainHeader, parseChainHeader } from './lib/chain.mjs'
 
-// The plugin runs in two layouts: the installed profile resolves @cc/dsh-host-kit as a package,
-// a checkout resolves the sibling directory. createRequire returns the ESM namespace
-// synchronously, so the call sites and the four frozen functions are unchanged.
-const hostKit = (() => {
-  const load = createRequire(import.meta.url)
-  for (const specifier of ['@cc/dsh-host-kit', '../host-kit/index.mjs']) {
-    try {
-      return load(specifier)
-    } catch (error) {
-      if (error?.code !== 'MODULE_NOT_FOUND' && error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
-    }
-  }
-  throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
-})()
-const { presetOf } = hostKit
+// Loading ESM through import() also works during concurrent plugin activation.
+const localAdapter = new URL('../host-kit/index.mjs', import.meta.url)
+const { presetOf } = await import(existsSync(localAdapter)
+  ? localAdapter : import.meta.resolve('@cc/dsh-host-kit'))
 
 export function apply(ctx, config = {}) {
   const policy = normalizeConfig(config)

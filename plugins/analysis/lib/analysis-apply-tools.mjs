@@ -1,5 +1,5 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { humanFieldProblem, name, refused, workingDir } from './analysis-core.mjs'
+import { humanFieldProblem, name, presetOf, refused, workingDir } from './analysis-core.mjs'
 import { authorPlanVerdictFor } from './analysis-completion-rules.mjs'
 import { analysisSchema } from './analysis-schema.mjs'
 import { mirror, precheck, precheckEvidence } from '../mirror.mjs'
@@ -94,7 +94,7 @@ export function createApplyTools(fields) {
 
   const upsertTool = defineTool({
     name: 'analysis_upsert',
-    description: 'Create or edit one Analysis Record with compare-and-set. The patch may carry title, requestedSolution, businessOutcome, process, requirements [{id,kind,text,acceptance,status,capability,newRequirementWhy,reason}], architecture, data, decisions, contracts, trace and links. A new or rewritten requirement needs capability; a new one on an existing record also needs newRequirementWhy. An agent patch may name only requirements[].status, trace, the human layer and proofRuns: any other field is refused owner_only_field. Prove a requirement only with proofRuns [{requirementId, taskId, caseId, runId}] - an independent measured run over a basis the record can act on (independent_evidence_required). An unknown key is invalid_record; a hand-edited record needs acceptHandEdit. Requirements mirror into REQ.',
+    description: 'Create or edit one Analysis Record with compare-and-set. The patch may carry title, requestedSolution, businessOutcome, process, requirements [{id,kind,text,acceptance,status,capability,newRequirementWhy,reason}], architecture, data, decisions, contracts, trace and links. A new or rewritten requirement needs capability; a new one on an existing record also needs newRequirementWhy. An agent patch may name only requirements[].status, trace, the human layer and proofRuns; the architect role may additionally write the plan fields title, requestedSolution, businessOutcome, process, architecture, sizing and decisions. Any other field is refused owner_only_field. Prove a requirement only with proofRuns [{requirementId, taskId, caseId, runId}] - an independent measured run over a basis the record can act on (independent_evidence_required). An unknown key is invalid_record; a hand-edited record needs acceptHandEdit. Requirements mirror into REQ.',
     parameters: {
       initiative: { type: 'string', required: true, description: 'Initiative id; also the file name in docs/analysis/.' },
       expectedRev: { type: 'integer', description: 'The revision you read. Required for an existing record; omit or 0 for a new one.' },
@@ -172,6 +172,7 @@ export function createApplyTools(fields) {
           resolveImpacts: args.resolveImpacts,
           acceptHandEdit: args.acceptHandEdit === true,
           by: 'agent',
+          role: presetOf(exec.agent, ctx),
         })
         if (result?.ok === false || core === undefined || core === null) return withRevision(result, { cwd, initiative: args.initiative })
         // Mirror AFTER the record is safely on disk: the record is the justification, the REQ
@@ -397,6 +398,10 @@ export function createApplyTools(fields) {
       criteria: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { id: { type: 'string' }, text: { type: 'string' } } }, description: 'The new criteria with ids; a changed set returns the requirement to unverified.' },
       status: { type: 'string', description: 'New status other than proven/violated; a criteria change forces unverified.' },
       reason: { type: 'string', description: 'Optional why, recorded in the change.' },
+      observation: { type: 'string', description: 'The observed fact behind the change, for the owner package.' },
+      options: { type: 'array', items: { type: 'string' }, description: 'The variants put to the owner.' },
+      recommendation: { type: 'string', description: 'The architect recommendation to the owner.' },
+      price: { type: 'string', description: 'What the change costs.' },
     },
     output: out(),
     execute(args, exec) {
@@ -410,6 +415,10 @@ export function createApplyTools(fields) {
           criteria: args.criteria,
           status: args.status,
           reason: args.reason,
+          observation: args.observation,
+          options: args.options,
+          recommendation: args.recommendation,
+          price: args.price,
           mode: args.mode,
           taskId: args.taskId,
           afterRuns: args.afterRuns,

@@ -1,8 +1,8 @@
 # GENERATED — DO NOT EDIT. The plan summary the state feed delivers in L1,
 # written by regenerateViews() from docs/analysis/*.json. The full view is state/views/plan.md.
 schemaVersion: 1
-initiativesWithOpenWork: 2
-initiativesListed: 2
+initiativesWithOpenWork: 3
+initiativesListed: 3
 provenWithoutCapability: 1
 provenWithoutCapabilityListed: 1
 planItems: 13
@@ -11,12 +11,18 @@ planApproved: 11
 planProposed: 2
 planRejected: 0
 work:
+  - id: "harness-bugfix-design"
+    title: "Исправления багов харнесса: проектирование"
+    stage: "ready"
+    confirmed: 5
+    requirements: 5
+    openTasks: ["TASK-720"]
   - id: "harness-evolution"
     title: "Разработка и приёмка продукта в dsh-kit"
     stage: "ready"
-    confirmed: 6
-    requirements: 53
-    openTasks: ["TASK-447", "TASK-459", "TASK-506", "TASK-515", "TASK-522", "TASK-532", "TASK-545", "TASK-546", "TASK-548", "TASK-549", "TASK-551", "TASK-552", "TASK-553", "TASK-554", "TASK-563", "TASK-568", "TASK-571", "TASK-573"]
+    confirmed: 62
+    requirements: 64
+    openTasks: ["TASK-671", "TASK-672", "TASK-673", "TASK-674", "TASK-675", "TASK-676", "TASK-677", "TASK-678", "TASK-682", "TASK-683", "TASK-684", "TASK-686", "TASK-689", "TASK-693", "TASK-695", "TASK-698", "TASK-699", "TASK-702", "TASK-704", "TASK-726", "TASK-728", "TASK-742", "TASK-743", "TASK-744", "TASK-745"]
   - id: "harness-workflow"
     title: "Harness refactor, dedupe, cleanup and workflow change"
     stage: "ready"

@@ -2,10 +2,10 @@
 id: TASK-549
 kind: task
 title: "H07 — ревью конкретной версии: журнал, проекции и доля просмотра"
-status: review
-revision: 9
+status: done
+revision: 10
 createdAt: 2026-12-21T10:30:21.788Z
-updatedAt: 2026-12-21T10:41:02.442Z
+updatedAt: 2026-12-24T10:23:34.036Z
 acceptance:
   - text: "После проверки ответа архитектора в журнал пишется одно событие review с basis/requirements/changed/reviewed/remarks/replies; повтор с тем же messageId идемпотентен; версии файлов — SHA-256."
     done: false
@@ -20,6 +20,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H11, R-H23]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [plugins/taskboard/, plugins/project-state/lib/]
 ---

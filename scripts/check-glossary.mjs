@@ -29,7 +29,7 @@
  *   node scripts/check-glossary.mjs --emit-language-rules
  */
 import { readFile } from 'node:fs/promises'
-import { ROOT_POLICY } from '../plugins/orchestrator/lib/orch-policy.mjs'
+import { ROOT_POLICY } from '../plugins/host-kit/lib/legacy-policy.mjs'
 import { join } from 'node:path'
 
 const KIT = process.cwd()

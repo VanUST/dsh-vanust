@@ -7,7 +7,7 @@ export const name = 'test-cases'
 export const inject = ['tools', 'systemPrompt', 'commands']
 
 /** Tools every tester role gets: the full library, including execution and evidence. */
-export const ALL_TOOLS = ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_remove', 'case_drift', 'case_mutate']
+export const ALL_TOOLS = ['case_record', 'case_update', 'case_repin', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_remove', 'case_drift', 'case_mutate']
 /** The root set: read the library, check the gate, and repair the orchestrator's own records. */
 export const INTAKE_TOOLS = ['case_update', 'case_list', 'case_get', 'case_drift', 'case_gate']
 
@@ -21,7 +21,7 @@ export const DEFAULT_ROLE_TOOLS = {
   // The independent acceptance tester: it authors and runs cases and never edits the case it
   // judged against its own implementation. The full set minus removal: a case is superseded, not
   // deleted, and the tester is not the one who forgets evidence.
-  tester: ['case_record', 'case_update', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_mutate'],
+  tester: ['case_record', 'case_update', 'case_repin', 'case_verify', 'case_run', 'case_suite', 'case_gate', 'case_list', 'case_get', 'case_supersede', 'case_deprecate', 'case_mutate'],
   ux: ['case_record', 'case_list'],
   research: ['case_get', 'case_list'],
   // The docs role reads the library and records no case: a case belongs to the role that

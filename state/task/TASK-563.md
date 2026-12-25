@@ -2,10 +2,10 @@
 id: TASK-563
 kind: task
 title: "Qwen-мост: исправить обновление токена и подтвердить reasoning high"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T11:16:14.567Z
-updatedAt: 2026-12-21T11:38:05.502Z
+updatedAt: 2026-12-24T10:24:22.277Z
 acceptance:
   - text: "Причина TLS-сбоя refresh найдена и исправлена в мосте."
     done: false
@@ -18,6 +18,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H49]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [tools/qwen-subscription-proxy/server.mjs]
 ---

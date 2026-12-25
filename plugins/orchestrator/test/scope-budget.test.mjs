@@ -69,6 +69,15 @@ function harness(rows) {
 
 const exec = { agent: { session: { header: { cwd: process.cwd() } } } }
 
+test('a normal batch review also asks for the architect', async () => {
+  const { reviewTool, calls } = harness([{ id: 'task-1', status: 'review' }, { id: 'task-2', status: 'review' }])
+  const result = await reviewTool.execute({ taskIds: ['task-1', 'task-2'] }, exec)
+  assert.equal(result.ok, true)
+  assert.equal(calls[0].role, 'ARCHITECT')
+  assert.equal(calls[0].preset, 'architect')
+  assert.equal(calls[0].changeClass, 'L0')
+})
+
 test('economy review accepts a closed task only with excess', async () => {
   const withExcess = { id: 'task-1', status: 'done', result: { scopeUsage: { excess: true } } }
   const withoutExcess = { id: 'task-2', status: 'done', result: { scopeUsage: { excess: false } } }
@@ -77,6 +86,9 @@ test('economy review accepts a closed task only with excess', async () => {
   const result = await reviewTool.execute({ taskIds: ['task-1'], economy: true }, exec)
   assert.equal(result.ok, true)
   assert.equal(calls.length, 1)
+  assert.equal(calls[0].role, 'ARCHITECT')
+  assert.equal(calls[0].preset, 'architect')
+  assert.equal(calls[0].changeClass, 'L0')
   await assert.rejects(() => reviewTool.execute({ taskIds: ['task-2'], economy: true }, exec), /not ready: task-2 \(done\)/)
   await assert.rejects(() => reviewTool.execute({ taskIds: ['task-1', 'task-3'] }, exec), /not ready: task-1 \(done\)/)
   await assert.rejects(() => reviewTool.execute({ taskIds: ['task-3'] }, exec), /pass 2-8 task ids/)

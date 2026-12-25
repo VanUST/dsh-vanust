@@ -158,6 +158,10 @@ export async function waitForTask({ get, list, taskId, timeoutMs = 120000, pollM
   const started = now()
   let polls = 0
   let snapshot = null
+  // B3: the last state the wait itself saved is the fallback when the row later loses its result
+  // (a vanished child is reconciled to blocked with no result). The answer must not turn work
+  // that was already seen into "unknown".
+  let lastSaved = null
   for (;;) {
     polls += 1
     const task = get(taskId)
@@ -166,10 +170,14 @@ export async function waitForTask({ get, list, taskId, timeoutMs = 120000, pollM
     const board = typeof list === 'function' ? (list() ?? []) : []
     if (snapshot === null) snapshot = boardSnapshot(board)
     const changed = boardChanges(snapshot, board)
-    const base = { taskId, status: outcome.status, task: task ?? null, evidence: outcome.evidence, children: outcome.children, waitedMs, polls, ...(outcome.result === undefined ? {} : { result: outcome.result }), ...(changed.length > 0 ? { changed } : {}) }
+    const result = outcome.result === undefined ? lastSaved?.result : outcome.result
+    const evidence = outcome.evidence.length > 0 ? outcome.evidence : (lastSaved?.evidence ?? [])
+    const base = { taskId, status: outcome.status, task: task ?? null, evidence, children: outcome.children, waitedMs, polls, ...(result === undefined ? {} : { result }), ...(changed.length > 0 ? { changed } : {}) }
     if (typeof save === 'function') {
+      const snapshotValue = { taskId, status: outcome.status, state: outcome.state, task: task ?? null, evidence, children: outcome.children, ...(result === undefined ? {} : { result }), waitedMs, polls }
+      lastSaved = { ...snapshotValue }
       try {
-        await save({ taskId, status: outcome.status, state: outcome.state, task: task ?? null, evidence: outcome.evidence, children: outcome.children, ...(outcome.result === undefined ? {} : { result: outcome.result }), waitedMs, polls })
+        await save(snapshotValue)
       } catch {
         // Saving the last state is best effort; the wait answer still carries it.
       }

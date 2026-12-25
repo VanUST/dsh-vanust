@@ -192,6 +192,20 @@ export function createWrites(fields) {
         if (Array.isArray(patch.nonScope)) task.nonScope = strings(patch.nonScope)
         if (Array.isArray(patch.acceptance)) task.acceptance = acceptance(patch.acceptance, task.acceptance)
         if (target !== undefined && target !== current) task.status = target
+        // R-H10 AC-1: a local blocker stops only the tasks that depend on it, never independent work.
+        if (target === 'blocked' && current !== 'blocked') {
+          for (const other of Array.isArray(board.tasks) ? board.tasks : []) {
+            if (other === null || typeof other !== 'object' || other.id === task.id) continue
+            if (!Array.isArray(other.dependsOn) || !other.dependsOn.includes(task.id)) continue
+            const status = displayStatus(other.status)
+            if (!['open', 'active', 'review'].includes(status)) continue
+            other.status = 'blocked'
+            other.reason = `dependency "${task.id}" is blocked`
+            other.revision = (Number.isSafeInteger(other.revision) ? other.revision : 1) + 1
+            other.updatedAt = now()
+            timeline(other, 'blocked', 'orchestrator', `Blocked because dependency "${task.id}" is blocked`, { dependency: task.id }, timelineLimit)
+          }
+        }
         if (patch.priority !== undefined) task.priority = priorityOf(patch.priority)
         // THE INCIDENT LANE IS THE OWNER'S (ARCH-INCIDENT-1). Only the owner, or an agent
         // carrying the owner's verbatim words, may set class incident or severity; the lane

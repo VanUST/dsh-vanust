@@ -27,7 +27,7 @@ export function repoRoot() {
 export function kitCopy(t) {
   const root = repoRoot()
   const kit = mkdtempSync(join(tmpdir(), 'b4-kit-'))
-  for (const dir of ['plugins/taskboard', 'plugins/test-cases', 'plugins/project-state', 'reports/c1']) {
+  for (const dir of ['plugins/taskboard', 'plugins/test-cases', 'plugins/project-state', 'plugins/host-kit', 'reports/c1']) {
     cpSync(join(root, dir), join(kit, dir), { recursive: true })
   }
   symlinkSync(realpathSync(join(root, 'node_modules')), join(kit, 'node_modules'), 'dir')

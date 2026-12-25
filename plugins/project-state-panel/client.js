@@ -2541,7 +2541,7 @@ function RequirementDelete({ row, onRetire, onCancel }) {
     )
   );
 }
-function RequirementCard({ row, cases, requirements, coverage, busy, notice, remote, sessionId, onReload, onClose, onSave, onConfirmDraft, onStartWork, onOpenRequirement, onFilter: onFilter2, onOpenMode, onOpenDocument, onRetire, onAcceptRun, onCloseByDecision, initialSection }) {
+function RequirementCard({ row, cases, requirements, coverage, busy, notice, remote, sessionId, onReload, onClose, onSave, onConfirmDraft, onStartWork, onOpenRequirement, onFilter, onOpenMode, onOpenDocument, onRetire, onAcceptRun, onCloseByDecision, initialSection }) {
   const [section, setSection] = useState(initialSection ?? 'Edit');
   useEffect(() => {
     if (typeof initialSection === 'string' && initialSection !== '') setSection(initialSection);
@@ -2673,7 +2673,7 @@ function RequirementCard({ row, cases, requirements, coverage, busy, notice, rem
       row.draft ? h('span', { className: 'ps-draftchip' }, 'Draft') : null,
       row.debt ? h('span', { className: 'ps-debtchip' }, 'Debt') : null,
       row.draft && typeof onConfirmDraft === 'function' ? h('button', { type: 'button', className: 'ps-btn small', disabled: busy || draft.text !== row.text || draft.tier !== row.tier || draft.capability !== (row.capability ?? '') || criteriaChanged(), onClick: () => onConfirmDraft(row) }, 'Confirm draft') : null,
-      row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter2(row.reqId), title: 'Show linked tasks and checks' }, 'Filter by ' + row.reqId),
+      row.reqId === null ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onFilter(row.reqId), title: 'Show linked tasks and checks' }, 'Filter by ' + row.reqId),
       row.replacedBy === '' ? null : h('button', { type: 'button', className: 'ps-btn small', onClick: () => onOpenRequirement(row.replacedBy), title: 'Open the replacement requirement' }, 'Replaced by ' + row.replacedBy)
     ),
     localNotice !== null ? h(Alert, { code: localNotice.code ?? void 0 }, localNotice.text) : null,
@@ -3096,7 +3096,7 @@ function executionOf(row, task) {
   if (row.draft) return { state, detail: 'Awaiting owner confirmation' + (run ? ' · Last check ' + (run.exitCode === 0 ? 'passed' : 'failed') : '') };
   return { state, detail: [task && 'Task ' + task.id, last, reason].filter(Boolean).join(' · ') };
 }
-function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction }) {
+function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction, notice }) {
   const covered = new Set(row.covered);
   const { state, detail } = executionOf(row, task ?? row.workingTask);
   const criteriaCount = Array.isArray(row.criteria) ? row.criteria.length : Number(row.criteria ?? 0);
@@ -3143,6 +3143,9 @@ function RequirementRow({ row, selected, onToggle, editor, task, onQuickAction }
       quick('change-status', 'Change status'),
       quick('delete', 'Delete')
     ),
+    // A refusal of this row's own action stays at the row; a card that is open already
+    // renders the same notice inside itself, so only the closed row needs this copy.
+    selected ? null : h(RequirementNotice, { notice, cardOpen: false }),
     selected ? h('div', { id: 'ps-reqeditor-' + row.key, className: 'ps-reqeditor-slot' }, editor) : null
   );
 }
@@ -3163,7 +3166,7 @@ var REQUIREMENT_TIER_FILTERS = [
   { id: 'normal', label: 'Normal' },
   { id: 'backlog', label: 'Later' }
 ];
-function RequirementsMode({ rows, data, analysisState, selection, onReload, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, cases, onConfirmDraft, onStartWork, onOpenRequirement, onOpenDocument, onOpenMode, onOpenEntity, remote, sessionId, onRetire, onAcceptRun, onCloseByDecision, listState, onListState }) {
+function RequirementsMode({ rows, data, analysisState, selection, onReload, selectedReqId, expandedKey, coverage, busy, notice, onToggle, onClose, onSave, cases, onConfirmDraft, onStartWork, onOpenRequirement, onOpenDocument, onOpenMode, onOpenEntity, onFilter, remote, sessionId, onRetire, onAcceptRun, onCloseByDecision, listState, onListState }) {
   const [query, setQuery] = useState(listState?.query ?? '');
   const [status, setStatus] = useState(listState?.status ?? 'all');
   const [sort, setSort] = useState(listState?.direction === 'new' ? 'new' : 'old');
@@ -3219,7 +3222,8 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
       return;
     }
     if (action === 'edit' && typeof onOpenEntity === 'function') {
-      onOpenEntity(row.reqId ?? row.id);
+      const reqId = row.reqId ?? null;
+      onOpenEntity(reqId ?? row.id, reqId === null ? row : null);
       return;
     }
     setCardSection(action === 'change-status' ? 'Change status' : 'Edit');
@@ -3298,7 +3302,7 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
       h('button', { type: 'button', className: 'ps-btn small', onClick: reset }, 'Reset'),
       h('p', { className: 'ps-summary', role: 'status', 'aria-live': 'polite' }, summary)
     ),
-    h(RequirementNotice, { notice, cardOpen: expandedKey !== null }),
+    h(RequirementNotice, { notice: notice?.rowKey === void 0 ? notice : null, cardOpen: expandedKey !== null }),
     h(
       'details',
       { className: 'ps-legend' },
@@ -3317,6 +3321,7 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
         selected: expandedKey === row.key,
         onToggle: toggleRow,
         onQuickAction: (action) => quick(row, action),
+        notice: notice?.rowKey === row.key ? notice : null,
         editor: expandedKey !== row.key ? null : deleteKey === row.key ? h(RequirementDelete, {
           row,
           onRetire: retireAndFocus,
@@ -3328,7 +3333,7 @@ function RequirementsMode({ rows, data, analysisState, selection, onReload, sele
           row,
           coverage,
           busy,
-          notice,
+          notice: notice?.rowKey === void 0 || notice.rowKey === row.key ? notice : null,
           remote,
           sessionId,
           onOpenMode,
@@ -5170,7 +5175,8 @@ async function runDocsCommand(remote, sessionId, op) {
   }
   let result;
   try {
-    result = await remote.commands.execute(sessionId, '/docs ' + JSON.stringify(op), []);
+    const command = op?.op === 'register' ? '/docs-register ' : '/docs ';
+    result = await remote.commands.execute(sessionId, command + JSON.stringify(op), []);
   } catch (error) {
     return { ok: false, code: 'command_failed', message: errorText(error) };
   }
@@ -5706,6 +5712,10 @@ function usePageState({ props }) {
   const sessionsById = props.useSessions === void 0 ? {} : props.useSessions((snapshot) => snapshot.byId);
   const workspaces = props.useWorkspaces === void 0 ? [] : props.useWorkspaces((snapshot) => snapshot.items);
   const sessionId = useMemo(() => pickSession(workspaces, sessionsById), [workspaces, sessionsById]);
+  const workspaceName = useMemo(() => {
+    const row = (Array.isArray(workspaces) ? workspaces : []).find((item) => Array.isArray(item?.sessionIds) && item.sessionIds.includes(sessionId));
+    return typeof row?.title === 'string' ? row.title : '';
+  }, [workspaces, sessionId]);
   const [mode, setModeState] = useState('plan');
   const [filter, setFilter] = useState(null);
   const [coverage, setCoverage] = useState({ phase: 'idle' });
@@ -5935,7 +5945,7 @@ function usePageState({ props }) {
     };
   }, [sessionId, remote, reloadToken]);
   const selection = useMemo(() => selectionOf({ data, plan, cases }), [data, plan, cases]);
-  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, history, listState, mode, plan, reviews, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setHistory, setListState, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setReviews, setSheet, setSheetBusy, setSheetNotice, setSide, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, taskSort, taskView, workspaces };
+  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, history, listState, mode, plan, reviews, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, workspaceName, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setHistory, setListState, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setReviews, setSheet, setSheetBusy, setSheetNotice, setSide, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, taskSort, taskView, workspaces };
 }
 
 // src/page/page-actions.mjs
@@ -6067,7 +6077,8 @@ function usePageActions(fields2) {
       setReloadToken((value) => value + 1);
       setReqNotice({ code: null, message: 'You confirmed ' + row.id + '.' });
     } else {
-      setReqNotice({ code: result.code ?? null, message: result.message ?? 'confirmation refused' });
+      const rowKey = typeof row?.key === 'string' && row.key !== '' ? row.key : null;
+      setReqNotice({ code: result.code ?? null, message: result.message ?? 'confirmation refused', ...rowKey === null ? {} : { rowKey } });
     }
     return result;
   }, [remote, sessionId, reqBusy]);
@@ -6092,12 +6103,13 @@ function usePageActions(fields2) {
     if (typeof reqId === 'string' && reqId !== '') setFilter(reqId);
     setModeState(nextMode);
   }, []);
-  const openEntity = useCallback((id) => {
-    const kind = kindOfId(id);
+  const openEntity = useCallback((id, requirement = null) => {
+    const kind = requirement === null ? kindOfId(id) : 'req';
     returnFocus.current = document.activeElement;
-    setDrawer({ kind, id });
+    setDrawer(requirement === null ? { kind, id } : { kind, id, requirement });
     setDrawerTab('overview');
     setRailOpen(true);
+    if (requirement !== null) return;
     if (typeof sessionId !== 'string' || sessionId === '') return;
     const snapshot = dataRef.current;
     if (kind === 'task' && snapshot.sessionId === sessionId && snapshot.entities.get(id)?.body !== void 0) return;
@@ -7033,6 +7045,7 @@ var layout = `
 .ps-root .ps-casehead h2 { font-size:16px; line-height:22px; margin:0; }
 .ps-root .ps-caselist .ps-defs { margin-top:12px; font-size:13px; }
 .ps-root .ps-caselist h3 { margin:16px 0 8px; }
+.ps-root .ps-drawer .ps-casedetail h3 { text-transform:none; letter-spacing:0; font-size:13px; color:var(--ps-ink); }
 .ps-root .ps-sortbar input { width:min(440px,100%); }
 .ps-root .ps-preview { line-height:1.55; overflow-wrap:anywhere; }
 .ps-root .ps-model { white-space:normal; overflow-wrap:anywhere; font-size:12px; }
@@ -7421,7 +7434,7 @@ function usePageStatusActions(fields2) {
   const analysisRecords = ready && Array.isArray(data.analysis) ? data.analysis.filter((record) => typeof record?.id === 'string' && record.id !== '') : [];
   const filteredTasks = index === null || filter === null ? null : index.tasks.filter((task) => requirementIdsOf(task, data.entities?.get?.(task.id)?.frontmatter).includes(filter)).length;
   const filteredTests = index === null || filter === null ? null : index.tests.filter((test) => test.reqId === filter).length;
-  const MODE_COLOR = { status: SECTION_COLOR.status, req: SECTION_COLOR.req, plan: SECTION_COLOR.plan, board: SECTION_COLOR.board, map: SECTION_COLOR.status, trace: SECTION_COLOR.test, docs: SECTION_COLOR.docs, intake: SECTION_COLOR.intake };
+  const MODE_COLOR = { status: SECTION_COLOR.status, req: SECTION_COLOR.req, plan: SECTION_COLOR.plan, board: SECTION_COLOR.board, map: SECTION_COLOR.overview, trace: SECTION_COLOR.test, docs: SECTION_COLOR.docs, intake: SECTION_COLOR.intake };
   const modeButton = (id, label) => h('button', {
     id: `ps-tab-${id}`,
     type: 'button',
@@ -7469,8 +7482,7 @@ function MapMode({ remote, sessionId }) {
 }
 
 // src/cases-mode.mjs
-function CaseLibrarySection({ requirements, selection, onReload, remote, sessionId }) {
-  const [opened, setOpened] = useState(null);
+function CaseLibrarySection({ requirements, selection, onReload, remote, sessionId, onOpenCase, openCaseId = null }) {
   if (selection === null || selection === void 0) return null;
   const reload = typeof onReload === 'function' ? h('button', { type: 'button', className: 'ps-btn small', onClick: onReload }, 'Refresh') : null;
   if (selection.phase === 'loading' || selection.phase === 'idle') return h('p', { role: 'status' }, 'Loading cases…');
@@ -7497,7 +7509,16 @@ function CaseLibrarySection({ requirements, selection, onReload, remote, session
           { className: 'ps-casehead' },
           h(Status, { status: String(row.status ?? '') }),
           h('h2', null, String(row.title || row.id)),
-          h('button', { type: 'button', className: 'ps-btn small', 'aria-expanded': opened === row.id, 'aria-label': (opened === row.id ? 'Collapse ' : 'Open case ') + row.id, onClick: () => setOpened(opened === row.id ? null : row.id) }, opened === row.id ? 'Collapse' : 'Open case')
+          h('button', {
+            type: 'button',
+            className: 'ps-btn small',
+            'aria-expanded': openCaseId === row.id,
+            'aria-controls': 'ps-rail',
+            'aria-label': (openCaseId === row.id ? 'Collapse case ' : 'Open case ') + row.id,
+            onClick: () => {
+              if (typeof onOpenCase === 'function') onOpenCase(row);
+            }
+          }, openCaseId === row.id ? 'Collapse' : 'Open case')
         ),
         h(
           'div',
@@ -7505,8 +7526,7 @@ function CaseLibrarySection({ requirements, selection, onReload, remote, session
           row.kind ? h('span', { className: 'ps-chip static' }, String(row.kind)) : null,
           h('span', { className: 'ps-chip static' }, String(row.runs ?? 0) + ' runs'),
           h('span', { className: 'ps-chip static' }, row.lastVerified?.at ? dateTimeLabel(row.lastVerified.at) : 'never verified')
-        ),
-        opened === row.id ? h(CaseLimit, { requirements, remote, sessionId, caseId: row.id, onReload }) : null
+        )
       )))
     )),
     history.length === 0 ? null : h(
@@ -7515,6 +7535,31 @@ function CaseLibrarySection({ requirements, selection, onReload, remote, session
       h('summary', null, 'History: superseded and stale (' + history.length + ')'),
       h('ul', { className: 'ps-planlist' }, history.map((row) => h('li', { key: row.id }, h('code', null, row.id), ' ', h('span', null, String(row.title ?? '')), ' ', h(Status, { status: String(row.status ?? '') }))))
     )
+  );
+}
+function CaseDetail({ caseId, requirements, remote, sessionId, onReload, onClose }) {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    if (closeRef.current !== null) closeRef.current.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+  return h(
+    'aside',
+    { className: 'ps-drawer', 'aria-label': 'Case ' + String(caseId ?? '') },
+    h(
+      'div',
+      { className: 'ps-drawerhead' },
+      h('div', { className: 'grow' }, h('p', { className: 'ps-kicker' }, 'Case'), h('h2', { id: 'ps-drawer-title' }, String(caseId ?? ''))),
+      h('button', { ref: closeRef, type: 'button', className: 'ps-btn close icon', onClick: onClose, title: 'Close details (Escape)', 'aria-label': 'Close details' }, '✕')
+    ),
+    h('div', { className: 'ps-casedetail' }, h(CaseLimit, { requirements, remote, sessionId, caseId, onReload }))
   );
 }
 
@@ -7537,7 +7582,7 @@ function testRowsOf(data, filter) {
     };
   });
 }
-function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload, listState, onListState }) {
+function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onOpenCase, openCaseId, onSelectReq, onEditTest, onReload, listState, onListState }) {
   const [sort, setSort] = useState({ id: 'updated', dir: 'desc' });
   const [direction, setDirection] = useState(listState?.direction ?? 'new');
   const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all');
@@ -7545,7 +7590,7 @@ function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpe
   const rememberList = (patch) => {
     if (typeof onListState === 'function') onListState(patch);
   };
-  const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId });
+  const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId, onOpenCase, openCaseId });
   if (data.index.tests.length === 0) return h('div', null, library, h(Empty, { title: 'No old test record' }, h('p', null, 'The TEST registry is empty. Old test records are kept as their own rows; the case library above is read from docs/cases.')));
   const all = testRowsOf(data, filter);
   const rows = selectRows(all, { direction, status: statusFilter, query }, { timeOf: (row) => row.updatedAt, statusOf: (row) => row.status, keyOf: (row) => row.id });
@@ -8078,11 +8123,16 @@ function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filt
   const closeRef = useRef(null);
   const isNode = drawer.kind === 'node';
   const entity = isNode ? null : data.entities.get(drawer.id);
-  const fm = entity?.frontmatter ?? {};
+  const requirement = drawer.requirement ?? null;
+  const fm = entity?.frontmatter ?? (requirement === null ? {} : {
+    title: requirement.title,
+    criteria: (Array.isArray(requirement.criteria) ? requirement.criteria : []).map((criterion) => typeof criterion === 'string' ? criterion : String(criterion?.text ?? '')),
+    analysisRef: { initiative: requirement.initiative, requirementId: requirement.id }
+  });
   const editable = drawer.kind === 'test' || drawer.kind === 'task' && !!fm.boardId;
   const node = drawer.node ?? null;
-  const title = isNode ? node?.label || node?.id || drawer.id : titleOf(entity, drawer.id);
-  const status = isNode ? null : drawer.kind === 'req' ? analysisStatusOf(data, fm.analysisRef ?? fm) : fm.status ?? null;
+  const title = isNode ? node?.label || node?.id || drawer.id : requirement === null ? titleOf(entity, drawer.id) : String(requirement.title ?? requirement.id);
+  const status = isNode ? null : drawer.kind === 'req' ? requirement === null ? analysisStatusOf(data, fm.analysisRef ?? fm) : requirement.status : fm.status ?? null;
   const kindLabel = KIND_NAME[drawer.kind] ?? drawer.kind;
   useEffect(() => {
     if (closeRef.current !== null) closeRef.current.focus();
@@ -8099,7 +8149,7 @@ function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filt
   }, [onClose]);
   const revision = fm.revision === void 0 ? null : String(fm.revision);
   const updatedAt = typeof fm.updatedAt === 'string' ? fm.updatedAt : null;
-  const indexRow = isNode ? null : drawer.kind === 'task' ? data.index.tasks.find((row) => row.id === drawer.id) : drawer.kind === 'test' ? data.index.tests.find((row) => row.id === drawer.id) : drawer.kind === 'req' ? data.index.reqs.find((row) => row.id === drawer.id) : null;
+  const indexRow = (isNode ? null : drawer.kind === 'task' ? data.index.tasks.find((row) => row.id === drawer.id) : drawer.kind === 'test' ? data.index.tests.find((row) => row.id === drawer.id) : drawer.kind === 'req' ? data.index.reqs.find((row) => row.id === drawer.id) : null) ?? null;
   const requirementIds = isNode ? [] : requirementIdsOf(indexRow, fm);
   const evidenceRefs = indexRow !== null && Array.isArray(indexRow.evidenceRefs) ? indexRow.evidenceRefs : [];
   const extraEvidence = Array.isArray(fm.evidenceRefs) ? fm.evidenceRefs : [];
@@ -8221,11 +8271,16 @@ function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filt
           fm.analysisRef !== void 0 && fm.analysisRef !== null ? h('p', { className: 'muted', style: { marginTop: 6 } }, `Analysis: ${String(fm.analysisRef.requirementId ?? "")}`) : null,
           entity?.error !== void 0 ? h('p', { className: 'muted' }, `The entity file could not be read (${entity.error}); the index row is shown.`) : null
         ),
-        entity !== null && typeof entity.body === 'string' && entity.body !== '' ? h(
+        entity?.body !== void 0 && typeof entity.body === 'string' && entity.body !== '' ? h(
           'div',
           { className: 'ps-sec' },
           h('h3', null, drawer.kind === 'test' ? 'Recorded evidence' : drawer.kind === 'task' ? 'Objective' : 'Body'),
           drawer.kind === 'test' ? h(EvidenceBlock, { text: entity.body }) : h('pre', { className: 'ps-pre', tabIndex: 0 }, entity.body)
+        ) : requirement !== null && String(requirement.text ?? '') !== '' ? h(
+          'div',
+          { className: 'ps-sec' },
+          h('h3', null, 'Body'),
+          h('pre', { className: 'ps-pre', tabIndex: 0 }, String(requirement.text))
         ) : drawer.kind === 'test' ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.')) : null,
         drawer.kind === 'req' || drawer.kind === 'test' || drawer.kind === 'task' ? h(HistoryReview, { entityId: drawer.id, entityKind: drawer.kind, currentVersion: fm.version ?? fm.revision, history, reviews, reviewSummary }) : null,
         updatedAt !== null ? h('p', { className: 'ps-meta', title: `updated ${updatedAt}${fm.createdAt === void 0 ? "" : ` · created ${String(fm.createdAt)}`}` }, `Updated ${relativeLabel(updatedAt)}${fm.createdAt === void 0 ? "" : ` · created ${relativeLabel(fm.createdAt)}`}`) : null
@@ -8233,6 +8288,14 @@ function Drawer({ drawer, remote, sessionId, onReload, data, analysisLinks, filt
     )
   );
 }
+
+// ../host-kit/lib/limit-options.mjs
+var LIMIT_OPTIONS = Object.freeze([
+  'Продолжить с пересмотренной оценкой',
+  'Сократить до минимального полезного результата',
+  'Остановить с сохранением доступного результата',
+  'Вернуться к предыдущему состоянию, если возможно'
+]);
 
 // src/owner-status.mjs
 var provenStatus = /* @__PURE__ */ new Set(['proven']);
@@ -8246,6 +8309,68 @@ function shortList(rows, limit = 5) {
   const names = rows.slice(0, limit).map((row) => String(row.id ?? '') + ' ' + String(row.title ?? '').slice(0, 70));
   return names.join('; ') + (rows.length > limit ? ' +' + (rows.length - limit) : '');
 }
+function planProjectionOf(plan) {
+  if (plan === null || plan === void 0 || typeof plan !== 'object') return null;
+  if (plan.value !== void 0 && plan.value !== null && typeof plan.value === 'object' && !Array.isArray(plan.value)) return plan.value;
+  return Array.isArray(plan.items) ? plan : null;
+}
+function finiteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+function durationOfMs(value) {
+  const ms = finiteNumber(value);
+  if (ms === null) return null;
+  if (ms < 1e3) return ms + ' ms';
+  if (ms < 6e4) return Math.round(ms / 1e3) + ' s';
+  if (ms < 36e5) return Math.round(ms / 6e4) + ' min';
+  if (ms < 864e5) return Math.round(ms / 36e5) + ' h';
+  return Math.round(ms / 864e5) + ' d';
+}
+function estimateText(estimate) {
+  if (estimate === null || typeof estimate !== 'object') return 'Not recorded';
+  const value = finiteNumber(estimate.value);
+  if (value === null) return 'Not recorded';
+  const unit = String(estimate.unit ?? '').trim();
+  return unit === '' ? String(value) : value + ' ' + unit;
+}
+function factText(fact) {
+  if (fact === null || typeof fact !== 'object' || fact.measured !== true) return null;
+  const value = finiteNumber(fact.value);
+  if (value === null) return null;
+  const unit = String(fact.unit ?? '').trim();
+  const raw = unit === '' ? String(value) : value + ' ' + unit;
+  const human = unit === 'ms' ? durationOfMs(value) : null;
+  return human === null || human === raw ? raw : human + ' (' + raw + ')';
+}
+function limitParts(limit) {
+  if (limit === null || typeof limit !== 'object') return [];
+  const parts = [];
+  if (limit.limit !== void 0 && String(limit.limit).trim() !== '') parts.push('limit ' + String(limit.limit));
+  if (limit.minimumUsefulResult !== void 0 && String(limit.minimumUsefulResult).trim() !== '') parts.push('minimum useful result: ' + String(limit.minimumUsefulResult));
+  if (limit.demoDate !== void 0 && String(limit.demoDate).trim() !== '') parts.push('demo date ' + String(limit.demoDate));
+  if (limit.returnConditions !== void 0 && String(limit.returnConditions).trim() !== '') parts.push('return conditions: ' + String(limit.returnConditions));
+  return parts;
+}
+function historyChanges(items) {
+  const changes2 = [];
+  for (const item of items) {
+    const id = String(item.id ?? '');
+    for (const entry of Array.isArray(item.estimateHistory) ? item.estimateHistory : []) {
+      if (entry === null || typeof entry !== 'object') continue;
+      const reason = String(entry.reason ?? '').trim();
+      if (reason !== '') changes2.push(id + ': estimate ' + estimateText(entry) + ' — ' + reason);
+    }
+    for (const entry of Array.isArray(item.timeLimitHistory) ? item.timeLimitHistory : []) {
+      if (entry === null || typeof entry !== 'object') continue;
+      const reason = String(entry.reason ?? '').trim();
+      if (reason !== '') {
+        const parts = limitParts(entry);
+        changes2.push(id + ': ' + (parts.length === 0 ? 'time limit not recorded' : parts.join('; ')) + ' — ' + reason);
+      }
+    }
+  }
+  return changes2;
+}
 function ownerAnswers({ index, plan }) {
   if (index === null || index === void 0) {
     return { answers: [], missing: 'The state projection was not read; no answer can be computed.' };
@@ -8258,18 +8383,85 @@ function ownerAnswers({ index, plan }) {
   const active = tasks.filter((task) => task.status === 'active' || task.status === 'review');
   const blocked = tasks.filter((task) => task.status === 'blocked');
   const violated = reqs.filter((row) => String(row.status) === 'violated');
-  const drafts = Number(plan?.counts?.drafts ?? 0);
-  const decisions = Array.isArray(plan?.decisions) ? plan.decisions : [];
+  const projection = planProjectionOf(plan);
+  const planRead = projection !== null;
+  const planItems = planRead && Array.isArray(projection.items) ? projection.items.filter((item) => item !== null && typeof item === 'object') : [];
+  const planDecisions = planRead && Array.isArray(projection.decisions) ? projection.decisions : null;
+  const drafts = planRead && typeof projection.counts?.drafts === 'number' && Number.isFinite(projection.counts.drafts) ? projection.counts.drafts : null;
+  const decisions = planDecisions ?? [];
+  const measuredFacts = planItems.map((item) => ({ id: String(item.id ?? ''), text: factText(item.fact) })).filter((entry) => entry.text !== null);
+  const estimates = planItems.filter((item) => item.estimate !== null && typeof item.estimate === 'object').map((item) => ({ id: String(item.id ?? ''), text: estimateText(item.estimate), by: String(item.estimate.by ?? ''), at: String(item.estimate.at ?? '') }));
+  const measuredEstimates = estimates.filter((entry) => entry.text !== 'Not recorded');
+  const limits = planItems.map((item) => ({ id: String(item.id ?? ''), parts: limitParts(item.timeLimit) })).filter((entry) => entry.parts.length > 0);
+  const nowMs = Date.now();
+  const reachedLimits = planItems.filter((item) => {
+    const limit = item?.timeLimit;
+    if (limit === null || typeof limit !== 'object') return false;
+    if (limit.reached === true) return true;
+    const demo = Date.parse(String(limit.demoDate ?? ''));
+    return Number.isFinite(demo) && demo <= nowMs;
+  }).map((item) => String(item.id ?? ''));
+  const history = historyChanges(planItems);
+  const historyCount = planItems.reduce((total, item) => total + (Array.isArray(item.estimateHistory) ? item.estimateHistory.length : 0) + (Array.isArray(item.timeLimitHistory) ? item.timeLimitHistory.length : 0), 0);
+  const ownerKnown = planRead && drafts !== null && planDecisions !== null;
+  const ownerPending = ownerKnown && (drafts > 0 || planDecisions.length > 0 || violated.length > 0);
+  const staleAfterMs = 60 * 60 * 1e3;
+  const activeChildOf = (task) => (Array.isArray(task.children) ? task.children : []).find((child) => child !== null && typeof child === 'object' && ['active', 'running'].includes(String(child.status)));
+  const stalled = active.filter((task) => task.status === 'active' && activeChildOf(task) !== void 0 && Number.isFinite(Date.parse(String(task.updatedAt ?? ''))) && nowMs - Date.parse(String(task.updatedAt)) >= staleAfterMs);
+  const earlyResults = openTasks.filter((task) => {
+    const summary = typeof task.result?.summary === 'string' && task.result.summary.trim() !== '' ? task.result.summary.trim() : typeof task.resultSummary === 'string' ? task.resultSummary.trim() : '';
+    const evidence = Array.isArray(task.result?.evidence) ? task.result.evidence : Array.isArray(task.resultEvidence) ? task.resultEvidence : [];
+    return summary !== '' || evidence.length > 0;
+  });
+  const savedResultOf = (task) => {
+    const summary = typeof task.result?.summary === 'string' && task.result.summary.trim() !== '' ? task.result.summary.trim() : typeof task.resultSummary === 'string' ? task.resultSummary.trim() : '';
+    const evidence = (Array.isArray(task.result?.evidence) ? task.result.evidence : Array.isArray(task.resultEvidence) ? task.resultEvidence : []).filter((entry) => typeof entry === 'string' && entry.trim() !== '');
+    return (summary === '' ? 'summary not recorded' : summary) + (evidence.length === 0 ? '' : '; evidence: ' + evidence.slice(0, 3).join('; '));
+  };
+  const defectAfter = violated.length === 0 ? 'No defect after acceptance is recorded.' : 'Defect after acceptance or missed defect: ' + shortList(violated) + '.';
+  const resourcesRecorded = measuredFacts.length > 0 || measuredEstimates.length > 0 || limits.length > 0;
+  const decisionOptions = 'Options for the owner: continue, stop, reduce, return.';
   const answers = [
-    { id: 'works', question: 'What works', answer: proven.length === 0 ? 'No requirement is proven in the projection.' : proven.length + ' requirements are proven with accepted evidence.', details: proven.map((row) => String(row.id) + ' ' + String(row.title ?? '')) },
-    { id: 'now', question: 'What is happening now', unknown: active.length === 0, answer: active.length === 0 ? 'No active task is recorded in the tasks projection.' : active.length + ' active or reviewed tasks: ' + shortList(active, 3), details: active.map((row) => String(row.id) + ' ' + String(row.title ?? '') + ' · ' + String(row.status ?? '')) },
+    { id: 'works', question: 'What works', answer: (proven.length === 0 ? 'No requirement is proven in the projection.' : proven.length + ' requirements are proven with accepted evidence.') + ' ' + defectAfter, details: proven.map((row) => String(row.id) + ' ' + String(row.title ?? '')) },
+    { id: 'now', question: 'What is happening now', unknown: active.length === 0, answer: (active.length === 0 ? 'No active task is recorded in the tasks projection.' : active.length + ' active or reviewed tasks: ' + shortList(active, 3)) + (stalled.length === 0 ? '' : ' No progress: ' + stalled.map((task) => 'TASK ' + String(task.id) + ' has not been updated for ' + durationOfMs(nowMs - Date.parse(String(task.updatedAt))) + ' while its executor is active').join('; ') + '.') + (earlyResults.length === 0 ? '' : ' Early completion: ' + earlyResults.map((task) => 'TASK ' + String(task.id) + ' saved a useful partial result: ' + savedResultOf(task)).join('; ') + '.'), details: [...active.map((row) => String(row.id) + ' ' + String(row.title ?? '') + ' · ' + String(row.status ?? '')), ...stalled.map((task) => 'TASK ' + String(task.id) + ' no progress; last update ' + String(task.updatedAt ?? 'not recorded')), ...earlyResults.map((task) => 'TASK ' + String(task.id) + ' useful partial result: ' + savedResultOf(task))] },
     { id: 'left', question: 'What is left', answer: openReqs.length + ' requirements are not proven; ' + openTasks.length + ' tasks are not closed' + (index.debt?.count !== void 0 ? '; evidence debt: ' + String(index.debt.count) : '') + '.', details: openReqs.map((row) => String(row.id) + ' ' + String(row.title ?? '')) },
-    { id: 'spent', question: 'What has been spent', unknown: true, answer: 'Not measured: the state projections carry no time, agent work or cost record.', details: [] },
-    { id: 'finish', question: 'When will it finish', unknown: true, answer: 'No forecast recorded: the state projections carry no expected finish date.', details: [] },
-    { id: 'changed', question: 'Why did the date change', unknown: true, answer: 'Not recorded: the plan projection carries no forecast history or reason for a date change.', details: [] },
+    {
+      id: 'spent',
+      question: 'What has been spent',
+      unknown: measuredFacts.length === 0,
+      answer: !planRead ? 'Not measured: the plan projection is not read; actual time and cost cannot be shown.' : measuredFacts.length === 0 ? 'Not recorded: the state projections carry no time, agent work or cost record.' : measuredFacts.length + ' plan item' + (measuredFacts.length === 1 ? ' carries' : 's carry') + ' a measured fact: ' + measuredFacts.slice(0, 3).map((entry) => entry.id + ' ' + entry.text).join('; ') + (measuredFacts.length > 3 ? ' +' + (measuredFacts.length - 3) : '') + '.',
+      details: measuredFacts.map((entry) => entry.id + ' actual ' + entry.text)
+    },
+    {
+      id: 'finish',
+      question: 'When will it finish',
+      unknown: measuredEstimates.length === 0 && limits.length === 0,
+      answer: !planRead ? 'Not measured: the plan projection is not read; no forecast can be shown.' : estimates.length === 0 && limits.length === 0 ? 'Not recorded: the state projections carry no expected finish date.' : [
+        estimates.length === 0 ? null : (measuredEstimates.length === 0 ? 'Not recorded: the plan projection carries estimates without a value: ' : 'Forecast from the plan projection: ') + estimates.slice(0, 3).map((entry) => entry.id + ' ' + entry.text).join('; ') + (estimates.length > 3 ? ' +' + (estimates.length - 3) : '') + '.',
+        limits.length === 0 ? null : 'Time limit from the plan projection: ' + limits.slice(0, 3).map((entry) => entry.id + ' ' + entry.parts.join('; ')).join(' | ') + (limits.length > 3 ? ' +' + (limits.length - 3) : '') + '.'
+      ].filter(Boolean).join(' '),
+      details: [
+        ...estimates.map((entry) => entry.id + ' estimate ' + entry.text + (entry.by === '' ? '' : ' by ' + entry.by) + (entry.at === '' ? '' : ' at ' + entry.at)),
+        ...limits.map((entry) => entry.id + ' time limit ' + entry.parts.join('; ')),
+        ...reachedLimits.map((id) => id + ' предел достигнут; варианты владельцу: ' + LIMIT_OPTIONS.join('; '))
+      ]
+    },
+    {
+      id: 'changed',
+      question: 'Why did the date change',
+      unknown: history.length === 0,
+      answer: !planRead ? 'Not measured: the plan projection is not read; no forecast history can be shown.' : historyCount === 0 ? 'Not recorded: the plan projection carries no forecast history or reason for a date change.' : history.length === 0 ? 'Forecast history has ' + historyCount + ' recorded revision' + (historyCount === 1 ? '' : 's') + ', but none carries a reason.' : history.length + ' forecast or time-limit change' + (history.length === 1 ? ' carries' : 's carry') + ' a recorded reason: ' + history.slice(-2).join('; ') + (history.length > 2 ? ' +' + (history.length - 2) : '') + '.',
+      details: history
+    },
     { id: 'blocked', question: 'What is blocking', unknown: blocked.length === 0 && violated.length === 0, answer: blocked.length === 0 && violated.length === 0 ? 'No blocked task or violated requirement is recorded.' : blocked.length + ' blocked tasks and ' + violated.length + ' violated requirements.', details: [...blocked.map((row) => 'TASK ' + String(row.id) + ' ' + String(row.title ?? '')), ...violated.map((row) => 'REQ ' + String(row.id) + ' ' + String(row.title ?? ''))] },
     { id: 'stop', question: 'What happens if work stops', answer: 'Proven requirements stay proven: ' + proven.length + '. Unproven requirements: ' + openReqs.length + '; open tasks: ' + openTasks.length + '.', details: [] },
-    { id: 'owner', question: 'When is the owner needed', unknown: drafts === 0 && decisions.length === 0 && violated.length === 0, answer: drafts === 0 && decisions.length === 0 && violated.length === 0 ? 'No owner decision is pending in the projections.' : 'Owner input is pending: drafts ' + drafts + ', decisions ' + decisions.length + ', violated requirements ' + violated.length + '.', details: [...decisions.map((row) => String(row.id ?? '') + ' ' + String(row.title ?? row.decision ?? '')), ...violated.map((row) => 'REQ ' + String(row.id) + ' ' + String(row.title ?? ''))] }
+    {
+      id: 'owner',
+      question: 'When is the owner needed',
+      unknown: !ownerPending,
+      answer: (!ownerKnown ? 'Not measured: the plan projection does not carry the draft and decision counts; violated requirements ' + violated.length + '.' : ownerPending ? 'Owner input is pending: drafts ' + drafts + ', decisions ' + planDecisions.length + ', violated requirements ' + violated.length + '.' : 'No owner decision is pending in the projections.') + (ownerPending || !resourcesRecorded ? ' ' + decisionOptions : ''),
+      details: [...decisions.map((row) => String(row.id ?? '') + ' ' + String(row.title ?? row.decision ?? '')), ...violated.map((row) => 'REQ ' + String(row.id) + ' ' + String(row.title ?? ''))]
+    }
   ];
   return { answers, missing: null };
 }
@@ -8328,14 +8520,15 @@ function OwnerStatusMode({ index, plan }) {
 
 // src/page/page-view.mjs
 function renderPage(fields2) {
-  const { acceptRunFromCard, analysisLinks, changeStatus, closeSide, docTarget, history, listState, reviews, setListState, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, openSide, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote } = fields2;
+  const { acceptRunFromCard, analysisLinks, changeStatus, closeSide, docTarget, history, listState, reviews, setListState, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, openSide, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote, workspaceName } = fields2;
   const requirementSelection = selection?.requirements ?? null;
   const caseSelection = selection?.cases ?? null;
   const requirementCounts = requirementSelection?.counts ?? null;
   const caseCounts = caseSelection?.counts ?? null;
   const unavailableReason = (source) => source !== null && source !== void 0 && (source.phase === 'unavailable' || source.phase === 'diverged') ? String(source.reason ?? 'the source is incomplete') : null;
   const reload = () => setReloadToken((value) => value + 1);
-  const sectionColor = mode === 'trace' ? SECTION_COLOR.test : mode === 'map' ? SECTION_COLOR.status : SECTION_COLOR[mode] ?? SECTION_COLOR.status;
+  const sectionColor = mode === 'trace' ? SECTION_COLOR.test : mode === 'map' ? SECTION_COLOR.overview : SECTION_COLOR[mode] ?? SECTION_COLOR.status;
+  const workspaceLabel = workspaceName ?? props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '';
   const remember = (key, patch) => setListState((previous) => ({ ...previous, [key]: { ...previous?.[key] ?? {}, ...patch } }));
   const mainRef = useRef(null);
   useEffect(() => {
@@ -8366,7 +8559,7 @@ function renderPage(fields2) {
     onConfirmDraft: confirmDraft,
     listState: listState?.req ?? {},
     onListState: (patch) => remember('req', patch),
-    onOpenEntity: (id) => openEntity(id),
+    onOpenEntity: (id, requirement = null) => openEntity(id, requirement),
     onOpenPlanItem: (id) => openSide({ kind: 'plan', id }),
     onOpenRequirement: (id) => {
       const next = requirementRows.find((row) => row.id === id);
@@ -8460,11 +8653,6 @@ function renderPage(fields2) {
       // tasks waiting for a new brief and the projection's version whether or not any of them
       // changed; the owner read that as decoration. The build line appears only when the
       // running server differs from what is installed, and the board shows its own needs.
-      driftNeedsAttention(index?.drift) ? h('span', {
-        className: 'ps-count attention',
-        title: buildLineOf(index.drift),
-        'aria-label': buildLineOf(index.drift)
-      }, h('span', { className: 'ps-dot', 'aria-hidden': 'true' }), buildLineOf(index.drift)) : null,
       // THE RAIL BUTTON EXISTS ONLY WHILE A RAIL EXISTS: a control that toggles nothing is a
       // dead end, and the drawer already has its own close button.
       drawer === null ? null : h('button', {
@@ -8546,7 +8734,7 @@ function renderPage(fields2) {
             'div',
             null,
             h('strong', null, 'Project state'),
-            h('small', null, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named')
+            h('small', null, [workspaceLabel, sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named')
           )
         ),
         h('p', { className: 'ps-kicker ps-navlabel' }, 'Sections'),
@@ -8616,7 +8804,7 @@ function renderPage(fields2) {
           h(
             'div',
             null,
-            h('p', { className: 'ps-meta' }, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named'),
+            h('p', { className: 'ps-meta' }, [workspaceLabel, sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named'),
             h('h1', { id: 'ps-view-title', ref: heroTitle, tabIndex: -1 }, HERO[mode][0])
           ),
           h(
@@ -8652,6 +8840,11 @@ function renderPage(fields2) {
           onReload: reload,
           coverage,
           onOpenTest: openEntity,
+          openCaseId: railOpen && drawer !== null && drawer.kind === 'case' ? drawer.id : null,
+          onOpenCase: (row) => {
+            if (drawer !== null && drawer.kind === 'case' && drawer.id === row.id) closeSide();
+            else openSide({ kind: 'case', id: row.id });
+          },
           onSelectReq: setFilter,
           onEditTest: (id) => {
             openEntity(id);
@@ -8666,7 +8859,7 @@ function renderPage(fields2) {
       h(
         'div',
         { className: 'ps-rail', id: 'ps-rail', hidden: !(railOpen && drawer !== null) },
-        railOpen && drawer !== null && drawer.kind === 'doc' ? h(DocDetail, { path: drawer.path ?? drawer.id, docs, section: '', remote, sessionId, onClose: closeSide }) : railOpen && drawer !== null && drawer.kind === 'plan' ? h(PlanDetail, { item: (Array.isArray(plan?.value?.items) ? plan.value.items : []).find((entry) => String(entry?.id ?? '') === String(drawer.id ?? '')) ?? null, onClose: closeSide, history, reviews, reviewSummary: index?.review }) : railOpen && drawer !== null ? h(Drawer, {
+        railOpen && drawer !== null && drawer.kind === 'doc' ? h(DocDetail, { path: drawer.path ?? drawer.id, docs, section: '', remote, sessionId, onClose: closeSide }) : railOpen && drawer !== null && drawer.kind === 'plan' ? h(PlanDetail, { item: (Array.isArray(plan?.value?.items) ? plan.value.items : []).find((entry) => String(entry?.id ?? '') === String(drawer.id ?? '')) ?? null, onClose: closeSide, history, reviews, reviewSummary: index?.review }) : railOpen && drawer !== null && drawer.kind === 'case' ? h(CaseDetail, { caseId: drawer.id, requirements: requirementRows, remote, sessionId, onReload: reload, onClose: closeSide }) : railOpen && drawer !== null ? h(Drawer, {
           drawer,
           remote,
           sessionId,
@@ -8684,7 +8877,7 @@ function renderPage(fields2) {
             setModeState('req');
           },
           onOpenRequirementCard: (reqId) => {
-            const row = requirementRows.find((entry) => entry.reqId === reqId);
+            const row = requirementRows.find((entry) => entry.reqId === reqId || entry.id === reqId);
             if (row !== void 0) {
               setReqNotice(null);
               setReqCardKey(row.key);
@@ -8751,7 +8944,7 @@ function ProjectStatePage(props) {
   const part1 = usePageState({ props });
   const part2 = usePageActions({ data: part1.data, dataRef: part1.dataRef, props, remote: part1.remote, reqBusy: part1.reqBusy, returnFocus: part1.returnFocus, sessionId: part1.sessionId, setData: part1.setData, setDrawer: part1.setDrawer, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqBusy: part1.setReqBusy, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setSheet: part1.setSheet, setSheetBusy: part1.setSheetBusy, setSheetNotice: part1.setSheetNotice, sheet: part1.sheet, sheetBusy: part1.sheetBusy, selection: part1.selection, side: part1.side, setSide: part1.setSide });
   const part3 = usePageStatusActions({ data: part1.data, dataRef: part1.dataRef, docs: part1.docs, drawer: part1.drawer, filter: part1.filter, mode: part1.mode, plan: part1.plan, props, remote: part1.remote, sessionId: part1.sessionId, setData: part1.setData, setMode: part2.setMode, setReloadToken: part1.setReloadToken, sheet: part1.sheet, selection: part1.selection });
-  return renderPage({ history: part1.history, reviews: part1.reviews, listState: part1.listState, setListState: part1.setListState, setData: part1.setData, acceptRunFromCard: part2.acceptRunFromCard, analysisLinks: part2.analysisLinks, analysisRecords: part3.analysisRecords, changeStatus: part3.changeStatus, clearFilter: part2.clearFilter, closeDrawer: part2.closeDrawer, closeSide: part2.closeSide, openSide: part2.openSide, side: part1.side, closeSheet: part2.closeSheet, confirmDraft: part2.confirmDraft, coverage: part1.coverage, docTarget: part1.docTarget, emptyFailure: part3.emptyFailure, data: part1.data, decideRequirementFromCard: part2.decideRequirementFromCard, docs: part1.docs, drawer: part1.drawer, drawerTab: part1.drawerTab, entityBusy: part3.entityBusy, entityNotice: part3.entityNotice, filter: part1.filter, filterTitle: part3.filterTitle, filteredTasks: part3.filteredTasks, filteredTests: part3.filteredTests, generatedAtLabel: part3.generatedAtLabel, heroTitle: part1.heroTitle, hideChores: part1.hideChores, index: part3.index, intakeRequirement: part2.intakeRequirement, mode: part1.mode, modeButton: part3.modeButton, openEntity: part2.openEntity, openIntake: part2.openIntake, openMode: part2.openMode, openSession: part2.openSession, plan: part1.plan, props, provenRequirements: part3.provenRequirements, railOpen: part1.railOpen, ready: part3.ready, refreshViews: part3.refreshViews, releaseEntityField: part3.releaseEntityField, remote: part1.remote, removeRequirementFromCard: part2.removeRequirementFromCard, reqBusy: part1.reqBusy, reqCardKey: part1.reqCardKey, reqNotice: part1.reqNotice, requirementRows: part2.requirementRows, saveEntityFields: part3.saveEntityFields, saveRequirement: part2.saveRequirement, sessionId: part1.sessionId, selection: part1.selection, sessionsById: part1.sessionsById, setDocTarget: part1.setDocTarget, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setHideChores: part1.setHideChores, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setTaskSort: part1.setTaskSort, setTaskView: part1.setTaskView, sheet: part1.sheet, sheetBusy: part1.sheetBusy, sheetNotice: part1.sheetNotice, startWork: part2.startWork, statusBusy: part3.statusBusy, statusNotice: part3.statusNotice, statusPinned: part3.statusPinned, submitIntake: part2.submitIntake, taskSort: part1.taskSort, taskView: part1.taskView, unfinishedTasks: part3.unfinishedTasks, unpinRows: part3.unpinRows, verifiedTests: part3.verifiedTests, viewsBusy: part3.viewsBusy, viewsNote: part3.viewsNote });
+  return renderPage({ history: part1.history, reviews: part1.reviews, listState: part1.listState, setListState: part1.setListState, setData: part1.setData, acceptRunFromCard: part2.acceptRunFromCard, analysisLinks: part2.analysisLinks, analysisRecords: part3.analysisRecords, changeStatus: part3.changeStatus, clearFilter: part2.clearFilter, closeDrawer: part2.closeDrawer, closeSide: part2.closeSide, openSide: part2.openSide, side: part1.side, closeSheet: part2.closeSheet, confirmDraft: part2.confirmDraft, coverage: part1.coverage, docTarget: part1.docTarget, emptyFailure: part3.emptyFailure, data: part1.data, decideRequirementFromCard: part2.decideRequirementFromCard, docs: part1.docs, drawer: part1.drawer, drawerTab: part1.drawerTab, entityBusy: part3.entityBusy, entityNotice: part3.entityNotice, filter: part1.filter, filterTitle: part3.filterTitle, filteredTasks: part3.filteredTasks, filteredTests: part3.filteredTests, generatedAtLabel: part3.generatedAtLabel, heroTitle: part1.heroTitle, hideChores: part1.hideChores, index: part3.index, intakeRequirement: part2.intakeRequirement, mode: part1.mode, modeButton: part3.modeButton, openEntity: part2.openEntity, openIntake: part2.openIntake, openMode: part2.openMode, openSession: part2.openSession, plan: part1.plan, props, provenRequirements: part3.provenRequirements, railOpen: part1.railOpen, ready: part3.ready, refreshViews: part3.refreshViews, releaseEntityField: part3.releaseEntityField, remote: part1.remote, removeRequirementFromCard: part2.removeRequirementFromCard, reqBusy: part1.reqBusy, reqCardKey: part1.reqCardKey, reqNotice: part1.reqNotice, requirementRows: part2.requirementRows, saveEntityFields: part3.saveEntityFields, saveRequirement: part2.saveRequirement, sessionId: part1.sessionId, workspaceName: part1.workspaceName, selection: part1.selection, sessionsById: part1.sessionsById, setDocTarget: part1.setDocTarget, setDrawerTab: part1.setDrawerTab, setFilter: part1.setFilter, setHideChores: part1.setHideChores, setModeState: part1.setModeState, setRailOpen: part1.setRailOpen, setReloadToken: part1.setReloadToken, setReqCardKey: part1.setReqCardKey, setReqNotice: part1.setReqNotice, setTaskSort: part1.setTaskSort, setTaskView: part1.setTaskView, sheet: part1.sheet, sheetBusy: part1.sheetBusy, sheetNotice: part1.sheetNotice, startWork: part2.startWork, statusBusy: part3.statusBusy, statusNotice: part3.statusNotice, statusPinned: part3.statusPinned, submitIntake: part2.submitIntake, taskSort: part1.taskSort, taskView: part1.taskView, unfinishedTasks: part3.unfinishedTasks, unpinRows: part3.unpinRows, verifiedTests: part3.verifiedTests, viewsBusy: part3.viewsBusy, viewsNote: part3.viewsNote });
 }
 function PanelTrigger({ layout: layout2, sessionId, remote, useSessions }) {
   const sessionsRaw = useSessions === void 0 ? {} : useSessions((snapshot) => snapshot.byId);

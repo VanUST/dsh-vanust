@@ -112,8 +112,18 @@ export function createCloseOps(fields) {
     // Analysis Record admits. The refusal comes before any write, so the row and the trace are
     // left exactly as they were.
     const runs = Array.isArray(next.runs) ? next.runs : []
-    const requirements = (Array.isArray(task.reqIds) ? task.reqIds : [])
+    let requirements = (Array.isArray(task.reqIds) ? task.reqIds : [])
       .filter((id) => typeof id === 'string' && id.trim() !== '')
+    // B2: a deferred or otherwise closed requirement owes no run; the gate is about the work
+    // that still has to be proven, not about every id the task once named.
+    if (requirements.length > 0 && typeof hooks.requirementStatuses === 'function') {
+      let statuses
+      try { statuses = hooks.requirementStatuses(cwd, requirements) } catch { statuses = undefined }
+      if (statuses !== undefined && statuses !== null && typeof statuses === 'object') {
+        const settled = new Set(['proven', 'deferred', 'withdrawn', 'superseded', 'rejected'])
+        requirements = requirements.filter((id) => !settled.has(statuses[id]))
+      }
+    }
     if (requirements.length > 0 && runs.length === 0) {
       findings.push(closeFinding('needs_run', 'task "' + task.id + '" covers ' + requirements.join(', ') + ': a close needs the accepted run that proves it - pass resultRuns [{caseId, runId, coveredCriterionIds}] from the case library; a result summary and evidence text are not a run', 'pass resultRuns with the measured run of each criterion with this close', { requirements }))
     }

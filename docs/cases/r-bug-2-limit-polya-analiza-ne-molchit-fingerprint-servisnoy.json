@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "id": "r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy",
+  "title": "R-BUG-2: лимит поля анализа не молчит, fingerprint сервисной записи стабилен",
+  "requirement": "R-BUG-2",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h26-b1/rbug2.mjs",
+  "runCommand": "node docs/cases/h26-b1/rbug2.mjs",
+  "human": {
+    "what": "R-BUG-2: лимит поля анализа не молчит, fingerprint сервисной записи стабилен",
+    "why": "Добавлена проверка открытого исполнения planned→unverified сохраняет семантический fingerprint",
+    "status": "кейс расширен после исправления семантической маски",
+    "fromYou": "Перемерить после исправления fingerprint."
+  },
+  "steps": [
+    "Создать временный каталог /tmp и фикстуру.",
+    "Вызвать реальные функции реестра/proof-guard или сервис анализа.",
+    "Проверить поведение и вернуть exit 0/1."
+  ],
+  "expected": "exit 0 и ok true.",
+  "tags": [
+    "H26",
+    "R-BUG-2",
+    "B1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "6f95a7f683371ca6f35a609ef9ccccf546b7131c07a8a47445123cf43f96bb20"
+    }
+  ],
+  "linkedTaskId": "task-my06r7lf-gtmyec",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-BUG-2",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "30862f9747b34f493175328d6443a327c9f11f7c8dc66d6eb23c63266f23249c",
+  "failsWhen": "Превышение лимита поля анализа принимается молча или сервисная запись меняет семантический fingerprint.",
+  "trigger": "node docs/cases/h26-b1/rbug2.mjs: createService в /tmp, upsert с title сверх LIMITS.title, затем повторная запись без семантического изменения.",
+  "oracle": "R-BUG-2 AC-1/AC-2: сверхлимитное поле отклонено с причиной; fingerprint равен fingerprintOf(normalizeRecord(record)); повторная сервисная запись без семантического изменения сохраняет fingerprint.",
+  "realism": "Задача task-my06r7lf-gtmyec; реальный сервис анализа на временном каталоге /tmp.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T13:55:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 10,
+  "createdAt": "2026-12-23T13:52:21.232Z",
+  "updatedAt": "2026-12-23T15:17:39.899Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T13:52:21.232Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-BUG-2: лимит поля анализа не молчит, fingerprint сервисной записи стабилен",
+        "requirement": "R-BUG-2",
+        "expected": "exit 0 и ok true.",
+        "steps": [
+          "Создать временный каталог /tmp и фикстуру.",
+          "Вызвать реальные функции реестра/proof-guard или сервис анализа.",
+          "Проверить поведение и вернуть exit 0/1."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h26-b1/rbug2.mjs",
+        "runCommand": "node docs/cases/h26-b1/rbug2.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my06r7lf-gtmyec"
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T13:53:19.277Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T13:53:19.277Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-BUG-2: лимит поля анализа не молчит, fingerprint сервисной записи стабилен",
+        "requirement": "R-BUG-2",
+        "expected": "exit 0 и ok true.",
+        "steps": [
+          "Создать временный каталог /tmp и фикстуру.",
+          "Вызвать реальные функции реестра/proof-guard или сервис анализа.",
+          "Проверить поведение и вернуть exit 0/1."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h26-b1/rbug2.mjs",
+        "runCommand": "node docs/cases/h26-b1/rbug2.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my06r7lf-gtmyec"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T14:01:56.870Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T14:51:14.822Z",
+      "editedBy": "agent",
+      "action": "ran-needs-red",
+      "reason": "1 run(s), 1 passed; no red run recorded, so the case is not verified"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T14:51:14.822Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-BUG-2: лимит поля анализа не молчит, fingerprint сервисной записи стабилен",
+        "requirement": "R-BUG-2",
+        "expected": "exit 0 и ok true.",
+        "steps": [
+          "Создать временный каталог /tmp и фикстуру.",
+          "Вызвать реальные функции реестра/proof-guard или сервис анализа.",
+          "Проверить поведение и вернуть exit 0/1."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h26-b1/rbug2.mjs",
+        "runCommand": "node docs/cases/h26-b1/rbug2.mjs",
+        "status": "unverified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my06r7lf-gtmyec"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T15:17:26.220Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T15:17:29.213Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T15:17:39.899Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red на прошлой копии падает на смене открытого исполнения planned→unverified, green на текущем дереве; semantic text change меняет fingerprint."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h26-b1/rbug2.mjs",
+      "output": "{\"ok\":true,\"check\":\"h26-rbug2\",\"limit\":\"refused\",\"fingerprint\":\"stable\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T15:17:39.894Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "5a6c01c51778fcc64a78c46b788644307b04bec31490863c2ed87d37f3972def",
+  "lastVerified": {
+    "at": "2026-12-23T15:17:29.213Z",
+    "command": "node docs/cases/h26-b1/rbug2.mjs",
+    "exitCode": 0,
+    "runId": "my0a0xf9-h0r1q-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my06r7lf-gtmyec"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "degraded": false,
+  "runs": [
+    {
+      "runId": "my070ovr-44vdc-1",
+      "at": "2026-12-23T13:53:19.267Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 136,
+      "commandSha256": "6c9ae218a6f8955a3395e049c842bb6230bd4d8dc0f092183e3b1385a02d108d",
+      "testHash": "519746d1974fde0c7bf1ec5d785e82467abad3747f7774775e1c577eaf92fe95",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "dc90f87d432327ed00eb22fee480d6fc967287888c5b1f216016575bb601079e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my070ovr-44vdc-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my070ovr-44vdc-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my070ovr-44vdc-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "3a8499e8a754bc4cf612f4e027dd1959fdbad7070eef17820f416c36218d1227",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my07bs8q-cnhud-1",
+      "at": "2026-12-23T14:01:56.857Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 152,
+      "commandSha256": "6c9ae218a6f8955a3395e049c842bb6230bd4d8dc0f092183e3b1385a02d108d",
+      "testHash": "a8eac8f0ce5857ce8d70bf2393fa97981492ea1ff1a82c960dfd8e3244cd20ed",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "dc90f87d432327ed00eb22fee480d6fc967287888c5b1f216016575bb601079e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my07bs8q-cnhud-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my07bs8q-cnhud-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my07bs8q-cnhud-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "707383ae4fa228431870379b4814382276805d1efaa4faebdb3fc34057295ab7",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0936m6-t1oac-1",
+      "at": "2026-12-23T14:51:14.812Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 151,
+      "commandSha256": "6c9ae218a6f8955a3395e049c842bb6230bd4d8dc0f092183e3b1385a02d108d",
+      "testHash": "a8eac8f0ce5857ce8d70bf2393fa97981492ea1ff1a82c960dfd8e3244cd20ed",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "75a260f482c2846d7286ff797b45d13411a1531dc23857d0401563cd9573617c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0936m6-t1oac-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0936m6-t1oac-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0936m6-t1oac-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "707383ae4fa228431870379b4814382276805d1efaa4faebdb3fc34057295ab7",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0a0v4a-lz3nf-1",
+      "at": "2026-12-23T15:17:26.205Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 141,
+      "commandSha256": "6c9ae218a6f8955a3395e049c842bb6230bd4d8dc0f092183e3b1385a02d108d",
+      "testHash": "30862f9747b34f493175328d6443a327c9f11f7c8dc66d6eb23c63266f23249c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0a0v4a-lz3nf-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0a0v4a-lz3nf-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0a0v4a-lz3nf-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "5a6c01c51778fcc64a78c46b788644307b04bec31490863c2ed87d37f3972def",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my0a0xf9-h0r1q-1",
+      "at": "2026-12-23T15:17:29.203Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 146,
+      "commandSha256": "6c9ae218a6f8955a3395e049c842bb6230bd4d8dc0f092183e3b1385a02d108d",
+      "testHash": "30862f9747b34f493175328d6443a327c9f11f7c8dc66d6eb23c63266f23249c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "6f95a7f683371ca6f35a609ef9ccccf546b7131c07a8a47445123cf43f96bb20"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0a0xf9-h0r1q-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0a0xf9-h0r1q-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy/my0a0xf9-h0r1q-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "5a6c01c51778fcc64a78c46b788644307b04bec31490863c2ed87d37f3972def",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T15:17:26.220Z",
+    "runId": "my0a0v4a-lz3nf-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h26-b1/rbug2.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "4512bb0896685b3c699223913c9948035579020906f6d3dc70b1209f57e48da6",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my06r7lf-gtmyec"
+    }
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-2",
+      "taskId": "task-my06r7lf-gtmyec",
+      "caseId": "r-bug-2-limit-polya-analiza-ne-molchit-fingerprint-servisnoy",
+      "runId": "my0a0xf9-h0r1q-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: сверхлимитный title отклонён с причиной; planned→unverified (открытое исполнение) сохраняет семантический fingerprint; семантическое изменение текста меняет fingerprint; запись хранит тот же fingerprint, что вычисляет читатель.",
+      "untested": "Живой вызов analysis_upsert через сессию :3080 и делегирование с проверкой analysis_stale не выполнялись; проверена запись сервиса на временных данных.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T15:17:39.894Z",
+      "source": "case_verify"
+    }
+  ]
+}

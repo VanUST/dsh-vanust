@@ -17,7 +17,11 @@ export function createServiceEvidence(fields, scope) {
   const treeBuildOf = (...args) => scope.treeBuildOf(...args)
   const write = (...args) => scope.write(...args)
   const admitCloseRuns = (cwd, { requirement, initiative = '', taskId, runs, requireIndependent = false, implementerPreset = '', siblingCriteria = new Set() }) => {
-    const current = new Set(criteriaOf(requirement).map((criterion) => criterion.id))
+    // CT-EVIDENCE (B2): a criterion inside a requirement has the identity requirementId#AC-n.
+    // Bare positional AC-n ids from old cases are qualified only for the requirement the case
+    // itself names (case.reqId), so R-1#AC-1 can never cover R-2#AC-1.
+    const currentBare = new Set(criteriaOf(requirement).map((criterion) => criterion.id))
+    const current = new Set([...currentBare].map((id) => requirement.id + '#' + id))
     const entries = []
     const seen = new Set()
     const verdicts = new Map()
@@ -62,13 +66,23 @@ export function createServiceEvidence(fields, scope) {
         continue
       }
       const criterionId = asString(caseRecord.criterionId)
+      // A run that names its requirement is admitted only to that requirement.
+      const runRequirement = asString(run.requirementId)
+      if (runRequirement !== '' && runRequirement !== requirement.id) {
+        refused.push(`run "${runId}" of case "${caseId}" names requirement "${runRequirement}", not "${requirement.id}"`)
+        continue
+      }
       // THE CASE MEASURED THE CRITERIA, NOT THE CALLER. coveredCriterionIds is what the case
       // record declares; a caller-supplied set cannot widen a one-criterion case to a proof.
       const measured = Array.isArray(caseRecord.coveredCriterionIds)
         ? asStringArray(caseRecord.coveredCriterionIds)
         : criterionId === '' ? [] : [criterionId]
-      const covered = measured.length > 0 ? measured : criterionId === '' ? [] : [criterionId]
-      const namesThisRequirement = current.has(criterionId) || covered.some((id) => current.has(id))
+      const rawCovered = measured.length > 0 ? measured : criterionId === '' ? [] : [criterionId]
+      const caseRequirement = asString(caseRecord.reqId ?? caseRecord.requirementId ?? '')
+      const qualify = (id) => id.includes('#') ? id : (caseRequirement === '' || caseRequirement === requirement.id ? requirement.id + '#' + id : id)
+      const covered = rawCovered.map(qualify)
+      const qualifiedCriterion = qualify(criterionId)
+      const namesThisRequirement = current.has(qualifiedCriterion) || covered.some((id) => current.has(id))
       const linkedTask = asString(caseRecord.linkedTaskId)
       // THE CASE MAY NAME THE REQUIREMENT'S CRITERION IN coveredCriterionIds while its primary
       // criterionId belongs to another requirement. criterionId stays the first for old readers;
@@ -82,7 +96,7 @@ export function createServiceEvidence(fields, scope) {
           refused.push(`case "${caseId}" names no criterion of "${requirement.id}" and is linked to task "${linkedTask || 'none'}", not "${taskId}"`)
           continue
         }
-        if (siblingCriteria.has(criterionId) || covered.some((id) => siblingCriteria.has(id))) {
+        if (siblingCriteria.has(qualifiedCriterion) || siblingCriteria.has(criterionId) || covered.some((id) => siblingCriteria.has(id))) {
           refused.push(`case "${caseId}" measures a sibling requirement, not "${requirement.id}"`)
           continue
         }
@@ -413,7 +427,7 @@ export function createServiceEvidence(fields, scope) {
         // A PARTIAL run keeps the old contract: it is evidence the case measured, and only the
         // taskboard's coverage gate decides whether the task may close on it.
         if (admitted.provenEntry === null && admitted.violatedEntry === null && OPEN_REQUIREMENT_STATUSES.has(requirement.status)) {
-          const current = new Set(criteriaOf(requirement).map((criterion) => criterion.id))
+          const current = new Set(criteriaOf(requirement).map((criterion) => requirement.id + '#' + criterion.id))
           const green = admitted.entries.find((entry) => entry.evidence.exitCode === 0
             && [...current].every((id) => new Set(entry.evidence.coveredCriterionIds).has(id)))
           if (green !== undefined) {

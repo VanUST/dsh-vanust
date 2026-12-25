@@ -2,10 +2,10 @@
 id: TASK-551
 kind: task
 title: "H08 — служба документов: копирование и безопасный Overview"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T10:40:37.468Z
-updatedAt: 2026-12-21T11:03:45.236Z
+updatedAt: 2026-12-24T10:23:51.551Z
 acceptance:
   - text: "clipboard собирает разрешённые документы с объёмом и пропусками, исключает analysis/cases/бинарные/секреты/внешние symlink, не пишет текст на диск; пустой выбор не означает все."
     done: false
@@ -20,6 +20,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H39, R-H40]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [plugins/project-state/lib/, plugins/project-state/index.mjs, plugins/designmap/src/pages.mjs, plugins/designmap/src/command.mjs]
 ---

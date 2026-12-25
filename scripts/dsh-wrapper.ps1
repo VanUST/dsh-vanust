@@ -368,7 +368,16 @@ if ($isWeb -and $env:DSH_KIT_BOOT -ne '0' -and (Test-Path $update)) {
   }
 }
 
-if ($isWeb -and $env:DSH_KIT_BOOT -ne '0') { Sync-HarnessPin }
+if ($isWeb -and $env:DSH_KIT_BOOT -ne '0') {
+  Sync-HarnessPin
+  $webUi = Join-Path $Kit 'scripts\harness-web-ui.mjs'
+  if (Test-Path $webUi) {
+    try {
+      & node $webUi --apply --port $port *>> $log
+      if ($LASTEXITCODE -ne 0) { Write-Warning "Web UI optimization not applied; see $log" }
+    } catch { Write-Warning "Web UI optimization not applied; see $log" }
+  }
+}
 
 # Session-store safety net and deletion guard, before the harness opens anything.
 #

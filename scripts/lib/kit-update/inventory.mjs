@@ -10,6 +10,7 @@
  */
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { installationArchives } from '../plugin-archives.mjs'
 import { hashFile, log, run, warn } from './core.mjs'
 
 /**
@@ -163,10 +164,9 @@ function inventoryKit(kit, profile) {
       dst: id,
       hash: hashFile(join(kit, 'rules', id)),
     })),
-    plugins: listFiles(join(kit, 'plugins'), '.tgz').map((name) => {
-      const src = join(kit, 'plugins', name)
-      return { id: name, src, hash: hashFile(src), package: tarballPackageName(src) }
-    }),
+    plugins: [...installationArchives(kit)].map(([id, src]) => ({
+      id, src, hash: hashFile(src), package: tarballPackageName(src),
+    })),
   }
   return items
 }

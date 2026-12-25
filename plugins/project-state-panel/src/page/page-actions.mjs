@@ -130,7 +130,8 @@ export function usePageActions(fields) {
       setReloadToken((value) => value + 1)
       setReqNotice({ code: null, message: 'You confirmed ' + row.id + '.' })
     } else {
-      setReqNotice({ code: result.code ?? null, message: result.message ?? 'confirmation refused' })
+      const rowKey = typeof row?.key === 'string' && row.key !== '' ? row.key : null
+      setReqNotice({ code: result.code ?? null, message: result.message ?? 'confirmation refused', ...(rowKey === null ? {} : { rowKey }) })
     }
     return result
   }, [remote, sessionId, reqBusy])
@@ -159,12 +160,14 @@ export function usePageActions(fields) {
     setModeState(nextMode)
   }, [])
 
-  const openEntity = useCallback((id) => {
-    const kind = kindOfId(id)
+  const openEntity = useCallback((id, requirement = null) => {
+    const kind = requirement === null ? kindOfId(id) : 'req'
     returnFocus.current = document.activeElement
-    setDrawer({ kind, id })
+    setDrawer(requirement === null ? { kind, id } : { kind, id, requirement })
     setDrawerTab('overview')
     setRailOpen(true)
+    // An analysis-only requirement is not a state file: the row itself is the detail model.
+    if (requirement !== null) return
     if (typeof sessionId !== 'string' || sessionId === '') return
     const snapshot = dataRef.current
     if (kind === 'task' && snapshot.sessionId === sessionId && snapshot.entities.get(id)?.body !== undefined) return

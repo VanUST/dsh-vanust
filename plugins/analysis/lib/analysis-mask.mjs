@@ -35,7 +35,7 @@ export const PATCHABLE = new Set([
  * the requirement's status; everything else - text, criteria, the basis, the plan edges - is the
  * owner's words and the agent never authors it.
  */
-export const AGENT_REQUIREMENT_KEYS = ['id', 'status']
+export const AGENT_REQUIREMENT_KEYS = ['id', 'status', 'forecast', 'falsification']
 
 /**
  * M2: a NEW requirement row may be proposed by the agent as a draft with a proposal basis; the
@@ -43,7 +43,16 @@ export const AGENT_REQUIREMENT_KEYS = ['id', 'status']
  * only - an existing row keeps the execution-state mask above and every owner-only field (reason,
  * ownerQuote, expiresAt, by, build, provenAt, archivedAt, tier) stays refused.
  */
-export const AGENT_PROPOSAL_KEYS = ['id', 'kind', 'text', 'acceptance', 'capability', 'status', 'draft', 'source', 'newRequirementWhy', 'expectedRev']
+export const AGENT_PROPOSAL_KEYS = ['id', 'kind', 'text', 'acceptance', 'capability', 'status', 'draft', 'source', 'newRequirementWhy', 'expectedRev', 'forecast', 'falsification']
+/** The decision fields an agent may add or revise; the rest of a decision is the owner's. */
+export const AGENT_DECISION_KEYS = ['id', 'forecast', 'falsification', 'observation']
+
+/**
+ * The seven plan fields and the decisions an architect may record. They are proposals the owner
+ * still approves as a new snapshot; every other agent role stays on the execution-state mask.
+ * Requirement text, criteria, basis, approvals and consent remain owner-only for every role.
+ */
+export const ARCHITECT_PLAN_FIELDS = ['title', 'requestedSolution', 'businessOutcome', 'process', 'architecture', 'sizing', 'decisions']
 
 /**
  * The first field of a patch the owner alone may write, as a JSON path, or null.
@@ -52,12 +61,39 @@ export const AGENT_PROPOSAL_KEYS = ['id', 'kind', 'text', 'acceptance', 'capabil
  * requirement link, the process and component mapping and the measured runs. Proof runs are an
  * INPUT to the write, not a patch field, so they never reach this check.
  */
-export function ownerFieldIn(patch, { reReady = false, current = undefined } = {}) {
+export function ownerFieldIn(patch, { reReady = false, current = undefined, role = '' } = {}) {
   const existing = new Set((Array.isArray(current?.requirements) ? current.requirements : []).map((row) => asString(row?.id)))
+  const architect = String(role ?? '').trim().toLowerCase() === 'architect'
   for (const key of Object.keys(patch)) {
     if (key === 'trace' || key === 'architectVerdict') continue
     if (key === 'status' && reReady) continue
-    if (key !== 'requirements') return key
+    if (key === 'decisions') {
+      if (architect) continue
+      const rows = Array.isArray(patch.decisions) ? patch.decisions : []
+      const existing = Array.isArray(current?.decisions) ? current.decisions : []
+      if (rows.length !== existing.length) return 'decisions'
+      for (let at = 0; at < rows.length; at += 1) {
+        const row = rows[at]
+        const original = existing[at]
+        if (!plainObject(row) || !plainObject(original) || asString(row.id) !== asString(original.id)) return `decisions[${at}]`
+        for (const field of Object.keys(row)) {
+          if (AGENT_DECISION_KEYS.includes(field) && field !== 'id') continue
+          if (!Object.prototype.hasOwnProperty.call(original, field) || JSON.stringify(row[field]) !== JSON.stringify(original[field])) return `decisions[${at}].${field}`
+        }
+        for (const field of Object.keys(original)) {
+          if (AGENT_DECISION_KEYS.includes(field) && field !== 'id') {
+            if (!Object.prototype.hasOwnProperty.call(row, field)) return `decisions[${at}].${field}`
+            continue
+          }
+          if (!Object.prototype.hasOwnProperty.call(row, field) || JSON.stringify(row[field]) !== JSON.stringify(original[field])) return `decisions[${at}].${field}`
+        }
+      }
+      continue
+    }
+    if (key !== 'requirements') {
+      if (architect && ARCHITECT_PLAN_FIELDS.includes(key)) continue
+      return key
+    }
     const rows = Array.isArray(patch.requirements) ? patch.requirements : []
     for (let at = 0; at < rows.length; at += 1) {
       if (!plainObject(rows[at])) continue
@@ -132,6 +168,18 @@ export function ownerAuthorshipMoved(before, after) {
   const stable = (value) => JSON.stringify(canonical(value))
   for (const key of SEMANTIC_FIELDS) {
     if (key === 'requirements' || key === 'status') continue
+    if (key === 'decisions') {
+      // A decision's forecast/falsification is the agent's revision; the rest of the decision
+      // (id, text, rationale, alternatives, links) remains owner-authored. Compare the short
+      // list, not the whole object, so readiness does not become a second authorship door.
+      const withoutForecast = (rows) => (Array.isArray(rows) ? rows : []).map((row) => {
+        if (!plainObject(row)) return row
+        const { forecast, falsification, observation, ...rest } = row
+        return rest
+      })
+      if (stable(withoutForecast(before.decisions)) !== stable(withoutForecast(after.decisions))) return 'decisions is owner-authored and changed'
+      continue
+    }
     if (stable(before[key]) !== stable(after[key])) return `${key} is owner-authored and changed`
   }
   const previous = requirementMap(before.requirements ?? [])
@@ -210,16 +258,52 @@ export function traceMappingOf(record) {
   }))
 }
 
+// B1 / R-BUG-2 AC-2: a service write of EXECUTION state must not move the semantic fingerprint.
+// An open requirement's status (planned/unverified/proven/violated) and its proof build are
+// execution state; only a closed status (deferred/withdrawn/superseded/rejected) is the owner's
+// semantic decision, exactly as requirementSpecHash in analysis-normalize.mjs already treats it.
+// Owner-authored content (text, acceptance, capability, source, tier, forecast, ...) stays in
+// the slice, so a hand edit to it is still caught by the fingerprint.
+const REQUIREMENT_EXECUTION_FIELDS = ['build', 'provenAt', 'criteriaHash', 'updatedAt']
+function requirementSemanticShape(requirement) {
+  if (requirement === null || typeof requirement !== 'object' || Array.isArray(requirement)) return requirement
+  const parked = CLOSED_REQUIREMENT_STATUSES.has(requirement.status)
+  const out = {}
+  for (const [key, value] of Object.entries(requirement)) {
+    if (REQUIREMENT_EXECUTION_FIELDS.includes(key) || key === 'status' || key === 'reason') continue
+    out[key] = value
+  }
+  out.status = parked ? requirement.status : 'active'
+  out.reason = parked ? (requirement.reason ?? '') : ''
+  return out
+}
+
 export function semanticSlice(record) {
+  const out = {}
+  for (const field of SEMANTIC_FIELDS) {
+    out[field] = field === 'requirements' && Array.isArray(record[field])
+      ? record[field].map(requirementSemanticShape)
+      : record[field]
+  }
+  out.traceMap = traceMappingOf(record)
+  return out
+}
+
+/** The pre-B1 slice, kept only to recognise fingerprints written by earlier versions. */
+function legacySemanticSlice(record) {
   const out = {}
   for (const field of SEMANTIC_FIELDS) out[field] = record[field]
   out.traceMap = traceMappingOf(record)
   return out
 }
 
-/** The semantic fingerprint: trace-only edits must not move it. */
+function hashOfSlice(slice) {
+  return createHash('sha256').update(JSON.stringify(canonical(slice))).digest('hex')
+}
+
+/** The semantic fingerprint: trace-only and execution-only edits must not move it. */
 export function fingerprintOf(record) {
-  return createHash('sha256').update(JSON.stringify(canonical(semanticSlice(record)))).digest('hex')
+  return hashOfSlice(semanticSlice(record))
 }
 
 /**
@@ -231,7 +315,7 @@ export function fingerprintOf(record) {
  * hand edit. Recognition is deterministic and version-labelled; the next successful write
  * seals the current fingerprint and records a `migrate` history entry.
  */
-export const LEGACY_FINGERPRINT_VERSIONS = ['0.1.29', '0.1.4']
+export const LEGACY_FINGERPRINT_VERSIONS = ['0.1.29', '0.1.4', '0.1.99']
 
 export function legacySemanticView(record, version) {
   const copy = JSON.parse(JSON.stringify(record))
@@ -243,6 +327,11 @@ export function legacySemanticView(record, version) {
   return copy
 }
 
+/** The fingerprint an earlier version wrote: the slice before execution-state normalization. */
+function legacyFingerprintOf(record, version) {
+  return hashOfSlice(legacySemanticSlice(legacySemanticView(record, version)))
+}
+
 /**
  * Which fingerprint the stored document actually carries.
  * `{matches, legacy, version}`: `matches` means "written by a known version, not a hand edit".
@@ -252,7 +341,12 @@ export function fingerprintStatusOf(record) {
   if (stored === '') return { matches: false, legacy: false, version: '' }
   if (stored === fingerprintOf(record)) return { matches: true, legacy: false, version: '' }
   for (const version of LEGACY_FINGERPRINT_VERSIONS) {
-    if (stored === fingerprintOf(legacySemanticView(record, version))) return { matches: true, legacy: true, version }
+    const view = legacySemanticView(record, version)
+    // Both shapes are accepted: the current normalized one (a record whose test re-sealed its
+    // view) and the shape earlier versions actually wrote (open requirement status in the hash).
+    if (stored === fingerprintOf(view) || stored === legacyFingerprintOf(view, version)) {
+      return { matches: true, legacy: true, version }
+    }
   }
   return { matches: false, legacy: false, version: '' }
 }

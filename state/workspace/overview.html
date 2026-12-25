@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Как устроен DSH kit</title>
+<style>
+:root{color-scheme:light dark;--ink:#172e3c;--soft:#516370;--accent:#14634f;--line:#c7d7d4;--bg:#fcfbf6;--diagram:#eef5f1}
+@media(prefers-color-scheme:dark){:root{--ink:#e6eeef;--soft:#b3c5cd;--accent:#8ad6be;--line:#485f68;--bg:#152229;--diagram:#1e3036}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(22px,5vw,62px)}h1,h2,p{margin:0}h1{font:500 clamp(31px,5vw,58px)/1.07 Georgia,serif;letter-spacing:-.03em}h2{font-size:21px;margin:27px 0 10px;letter-spacing:-.025em}
+.intro{max-width:66ch;margin:15px 0 26px;color:var(--soft);font-size:17px}.map{background:var(--diagram);padding:18px 22px 23px;border:1px solid var(--line);border-radius:12px}svg{display:block;width:100%;height:auto;color:var(--accent)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;text-align:center}.flow b{display:block;color:var(--accent);font-size:16px}.flow p{font-size:14px;color:var(--soft);margin-top:5px}.hub{text-align:center;font-size:17px;font-weight:650}summary{cursor:pointer;font-weight:620;padding:13px 0}details{border-top:1px solid var(--line)}details p{max-width:72ch;padding:0 0 15px;color:var(--soft)}code{font-size:14px;overflow-wrap:anywhere}footer{margin-top:17px;color:var(--soft);font-size:13px}strong{color:var(--accent)}
+@media(max-width:600px){main{padding:24px 18px}.flow{display:block;text-align:left}.flow section{padding-top:13px}.hub{text-align:left}.map svg{display:none}.intro{font-size:15px}.map{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Как устроен DSH kit</h1>
+<p class="intro">DSH ведёт чат и запускает агентов. Kit добавляет рабочие роли, инструменты и просмотр проекта. Открыв другой чат в той же папке, вы должны увидеть тот же план.</p>
+<div class="map">
+<div class="hub">Рабочая область DSH</div>
+<svg role="img" aria-label="В одной рабочей области связаны чат, история работы и материалы проекта" viewBox="0 0 840 66"><g stroke="currentColor" fill="none" stroke-width="2"><path d="M420 5V55M140 55V31Q140 24 147 24H693Q700 24 700 31V55"/></g><g fill="currentColor"><circle cx="140" cy="55" r="4"/><circle cx="420" cy="55" r="4"/><circle cx="700" cy="55" r="4"/></g></svg>
+<div class="flow">
+<section><b>Чат и агенты</b><p>Архитектор ведёт разговор. Когда агент поручает работу специалисту, он сам выбирает модель и effort.</p></section>
+<section><b>План и требования</b><p>Требование задаёт результат. События показывают, откуда взялось решение и как его проверяли.</p></section>
+<section><b>Устройство проекта</b><p>Эту страницу пишет архитектор. В другом проекте здесь может быть схема сервисов, карта уровней или график.</p></section>
+</div></div>
+<h2>Где искать ответ</h2>
+<details open><summary>Как увидеть, что изменилось?</summary><p>Выберите событие на графе. Стрелка показывает его причину. Из требования можно перейти к связанным событиям. Отсутствие проверки означает, что подтверждения пока нет.</p></details>
+<details><summary>Кто принимает решения?</summary><p>Владелец задаёт результат и границы. Для готового сценария, замера или повторной проверки агент выбирает Flash с низким effort. Если нужно разобраться в неоднозначной причине ошибки или принять решение с большим риском, он выбирает Qwen Max или Astra и повышает effort.</p><p>Только крупные решения требуют второго мнения другой модели. Независимая проверка результата — отдельная задача.</p></details>
+<details><summary>Как увидеть затраты?</summary><p>Откройте «Сводку». Параллельные ходы учитываются один раз, рядом видна сумма их длительностей. Расход токенов на ответы и сводки указан отдельно. Если данных о сессиях нет, затраты остаются неизвестными.</p></details>
+<details><summary>Как продолжить в другом чате?</summary><p>Если в журнале есть незавершённая работа, нажмите «Продолжить». Вы увидите последнее наблюдение, требование и следующий шаг. Остановка чата не означает, что задача выполнена.</p></details>
+<details><summary>Что можно менять в проекте?</summary><p>В <code>state/workspace/plan.json</code> находятся требования и события, внесённые вручную. В <code>state/workspace/overview.html</code> — эта страница. Новые шаги агент сохраняет отдельно, в <code>state/workspace/events.json</code>. При изменении смысла требования повысьте его версию: прежнюю проверку нужно будет повторить.</p></details>
+<footer>Страница проекта · DSH kit. Автор — архитектор. Откройте разделы, чтобы прочитать пояснения.</footer>
+</main>
+</body>
+</html>

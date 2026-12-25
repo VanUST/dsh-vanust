@@ -3,7 +3,13 @@
 The one host adapter the kit plugins share. It is an UNMOUNTED library: no loader row, no
 service, no tool. The caller passes its context (services) in. It also owns the human-layer
 check `humanFieldProblem(human, cwd)` and its `HUMAN_*` / `humanExplained` helpers, using
-The bundled `language-rules.json`.
+the bundled `language-rules.json`.
+
+The library also exports standalone modules at `@cc/dsh-host-kit/lib/*.mjs`.
+`docs-registry` reads the document registry, `docs-handoff` prepares the overview and document
+exports, and `format` and `merge` handle the original ledger format. `legacy-policy` holds static
+prompt text. The panel imports only the four labels in `limit-options`. Importing these modules does
+not activate a DSH service. The old project-state entry points forward to these same functions.
 
 ```js
 import { presetOf, installPresetGate, surfaceAllows, workingDir, humanFieldProblem } from '@cc/dsh-host-kit'

@@ -34,17 +34,18 @@
   "surfaceFiles": [
     {
       "path": "plugins/project-state",
-      "sha256": "6c9f8988591134517a7c88ad58086d453b96f1e9d99d63619fdbbf6e678240c8"
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
     },
     {
       "path": "scripts",
-      "sha256": "18b74290fa1fd8d10fff6c73538d7c3fc1e11f1cd24bf9d60f644ac269ffe1b9"
+      "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
     }
   ],
   "linkedTaskId": "task-mxq90v1n-a7psr2",
   "criterionId": "AC-1",
   "coveredCriterionIds": [
-    "AC-1"
+    "AC-1",
+    "AC-2"
   ],
   "reqId": "R-H02",
   "authorRole": "tester",
@@ -58,9 +59,9 @@
   "realism": "Одноразовая копия реального state/ и docs/analysis/ этого проекта (старый формат без section/dependsOn); запись идёт через штатные stateFor/planPreviewItems/commitPlanItems.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-16T14:57:00.000Z",
-  "revision": 6,
+  "revision": 11,
   "createdAt": "2026-12-16T14:55:39.862Z",
-  "updatedAt": "2026-12-16T15:12:55.708Z",
+  "updatedAt": "2026-12-22T15:11:25.038Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -100,14 +101,71 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "Повторный green после изменения поверхности scripts: case_run mxq9rdj2-5cqfw-1; кейсы и продукт не менялись."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-16T15:12:55.708Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H02: перенос старого проекта сохраняет идентификаторы, ссылки и историю",
+        "requirement": "R-H02 AC-1: перенос старого проекта на копии сохраняет идентификаторы, ссылки и историю; повтор не дублирует записи, события и ревизии; возврат восстанавливает файлы и историю. R-H02 AC-2: повтор и возврат проверены на копии. Покрывает критерий задачи H02 AC-1.",
+        "expected": "exit 0 и строка ok true, check h02-transition; на текущей версии до H02 драйвер падает на «section is stored on the plan item» (exit 1).",
+        "steps": [
+          "node docs/cases/h02-model/transition.mjs в корне дерева под проверкой.",
+          "Драйвер копирует state/ и docs/analysis/ в отдельный временный каталог (старый проект) и считает хеши исходных файлов без производных state/views/.",
+          "Читает план через stateFor/state.list/state.get: хеши не меняются.",
+          "Делает предпросмотр нового пункта с section и dependsOn через planPreviewItems: до подтверждения владельца хеши не меняются.",
+          "Выполняет перенос через commitPlanItems: PLAN-nnn сохранён, recordId/itemId/order/section/dependsOn/ссылка REQ-047 на месте, старые пункты не потеряны.",
+          "Повторяет предпросмотр и перенос: новых записей/событий/ревизий нет, пункт один.",
+          "Восстанавливает исходный state из снимка и повторно читает: файлы и идентификаторы совпадают с исходными, перенесённого пункта нет."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h02-model/transition.mjs",
+        "runCommand": "node docs/cases/h02-model/transition.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxq90v1n-a7psr2"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-22T11:25:43.632Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T11:26:53.918Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T15:08:48.064Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T15:11:25.038Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Переизмерение на текущем дереве: case_run mxyu9sy2-mvtyi-1, exit 0, surface plugins/project-state + scripts совпала без drift. Вердикт R-H24 записан по задаче task-mxytvzq5-v4ctl6; текст самого кейса называет R-H02 AC-1/AC-2, и это расхождение отмечено в untested."
     }
   ],
   "evidence": {
     "observation": {
       "command": "node docs/cases/h02-model/transition.mjs",
-      "output": "{\"ok\":true,\"check\":\"h02-transition\",\"copied\":\"/tmp/h02-transition-PW0NAF\",\"oldPlanItems\":10,\"transferred\":\"PLAN-011\",\"newFields\":[\"section\",\"dependsOn\"],\"repeatWritten\":0,\"rollback\":\"original files and history restored\"}",
+      "output": "{\"ok\":true,\"check\":\"h02-transition\",\"copied\":\"/tmp/h02-transition-VkO2Qe\",\"oldPlanItems\":13,\"transferred\":\"PLAN-014\",\"newFields\":[\"section\",\"dependsOn\"],\"repeatWritten\":0,\"rollback\":\"original files and history restored\"}",
       "exitCode": 0,
-      "at": "2026-12-16T15:12:55.677Z",
+      "at": "2026-12-22T15:11:25.008Z",
       "cwd": "/home/iustimov/dsh-kit",
       "cwdRelative": ".",
       "passed": true,
@@ -260,6 +318,100 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxymaxqv-fi8dw-1",
+      "at": "2026-12-22T11:25:43.600Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4497,
+      "commandSha256": "50d633c0928f4b385841de64a876da6bba4dab155bcf83990a5ab0969ce05152",
+      "testHash": "1e0bb7e011e4b31d9039b3c34a8bff092d0a062ba24132f1d6a00defc502385c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxymaxqv-fi8dw-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxymaxqv-fi8dw-1/stderr.log",
+      "summary": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxymaxqv-fi8dw-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyu9sy2-mvtyi-1",
+      "at": "2026-12-22T15:08:48.044Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq90v1n-a7psr2"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4918,
+      "commandSha256": "50d633c0928f4b385841de64a876da6bba4dab155bcf83990a5ab0969ce05152",
+      "testHash": "1e0bb7e011e4b31d9039b3c34a8bff092d0a062ba24132f1d6a00defc502385c",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "scripts",
+          "sha256": "79bc20887dc1363ea3d6727d7aefbfa842fcb8903aa1714689a7584abe1b6521"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxyu9sy2-mvtyi-1/stdout.log",
+      "stderr": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxyu9sy2-mvtyi-1/stderr.log",
+      "summary": "docs/cases/runs/h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk/mxyu9sy2-mvtyi-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -281,15 +433,15 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-16T15:12:26.591Z",
+    "at": "2026-12-22T15:08:48.064Z",
     "command": "node docs/cases/h02-model/transition.mjs",
     "exitCode": 0,
-    "runId": "mxq9rdj2-5cqfw-1",
+    "runId": "mxyu9sy2-mvtyi-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
       "taskId": "task-mxq90v1n-a7psr2"
     },
     "cwd": "/home/iustimov/dsh-kit",
@@ -320,6 +472,34 @@
       "role": "tester",
       "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
       "at": "2026-12-16T15:12:55.678Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H02",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk",
+      "runId": "mxymaxqv-fi8dw-1",
+      "passed": true,
+      "checked": "AC-1: на копии старого проекта чтение и предпросмотр не меняют файлы; перенос сохраняет PLAN-nnn, recordId, itemId, order, section, dependsOn, ссылку REQ-047 и все старые пункты плана. AC-2: повторный предпросмотр и перенос не добавляют записей, событий и ревизий (repeatWritten 0, пункт один); возврат на копии восстанавливает исходные файлы, идентификаторы и историю, чтение после возврата не пишет.",
+      "untested": "Драйвер не пишет CASE_SUMMARY, поэтому покрытие AC-1/AC-2 зафиксировано в записи кейса; проверка идёт на одноразовой копии state/ и docs/analysis/.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:26:53.905Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxq90v1n-a7psr2",
+      "caseId": "h02-perenos-starogo-proekta-sokhranyaet-identifikatory-ssylk",
+      "runId": "mxyu9sy2-mvtyi-1",
+      "passed": true,
+      "checked": "AC-1/AC-2 по задаче: перенос старого проекта на копии сохраняет PLAN-nnn, recordId, itemId, order, section, dependsOn и ссылку REQ-047; предпросмотр не пишет; повтор не добавляет записей/событий/ревизий (repeatWritten 0); возврат восстанавливает исходные файлы и историю.",
+      "untested": "Кейс проверяет переход модели H02 и в своей записи назван R-H02, а не R-H24; согласование изменения архитектуры владельцем (формулировка R-H24) этим драйвером напрямую не проверяется. Живой интерфейс не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:11:25.009Z",
       "source": "case_verify"
     }
   ]

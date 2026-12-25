@@ -40,7 +40,7 @@
  * ACCEPTS: R-INTAKE R-PLANEXEC
  * PROOF: node --test plugins/analysis/test/document-intake.test.mjs
  */
-import { SEMANTIC_FIELDS, OBJECT_PATCHES, PATCHABLE, AGENT_REQUIREMENT_KEYS, ownerFieldIn, agentReReadyRefusal, OWNER_REQUIREMENT_FIELDS, ownerAuthorshipMoved, AnalysisError, invalid, canonical, traceMappingOf, semanticSlice, fingerprintOf, LEGACY_FINGERPRINT_VERSIONS, legacySemanticView, fingerprintStatusOf } from './lib/analysis-mask.mjs'
+import { SEMANTIC_FIELDS, OBJECT_PATCHES, PATCHABLE, AGENT_REQUIREMENT_KEYS, AGENT_DECISION_KEYS, ARCHITECT_PLAN_FIELDS, ownerFieldIn, agentReReadyRefusal, OWNER_REQUIREMENT_FIELDS, ownerAuthorshipMoved, AnalysisError, invalid, canonical, traceMappingOf, semanticSlice, fingerprintOf, LEGACY_FINGERPRINT_VERSIONS, legacySemanticView, fingerprintStatusOf } from './lib/analysis-mask.mjs'
 import { AUTHORITY_KINDS, AUTHORITY_SOURCE_KEYS, AUTHORITY_MESSAGE_KEYS, AUTHORITY_DOCUMENT_KEYS, AUTHORITY_APPROVAL_KEYS, AUTHORITY_OWNER_KEYS, AUTHORITY_OWNER_FOREIGN_KEYS, quoteHashOf, requirementBasisHash, authorityOf, basisShapeOf, bindAuthority, mintOwnerBasis, ownerProposalOf, normalizeCriteria, normalizeBasisObject } from './lib/analysis-basis.mjs'
 import { validateStrict } from './lib/analysis-validate.mjs'
 import { createServiceBase } from './lib/analysis-service-base.mjs'
@@ -114,6 +114,9 @@ export const LIMITS = Object.freeze({
   processActors: 20,
   processSteps: 50,
   requirementText: 4000,
+  forecast: 2000,
+  falsification: 2000,
+  observation: 2000,
   acceptance: 30,
   capability: 400,
   newRequirementWhy: 1000,
@@ -142,7 +145,8 @@ export function createService(config = {}, logger = undefined) {
   const dirName = asString(config.dir) || 'docs/analysis'
   const historyLimit = Number.isSafeInteger(config.historyLimit) && config.historyLimit > 0 ? config.historyLimit : 50
   const scope = {}
-  const part0 = createServiceBase({ dirName, config }, scope)
+  const revisions = new Map()
+  const part0 = createServiceBase({ dirName, config, revisions }, scope)
   const part1 = createServiceWrite({ historyLimit, config }, scope)
   const part2 = createServiceActions({ historyLimit }, scope)
   const part3 = createServiceReads({ historyLimit }, scope)
@@ -151,14 +155,14 @@ export function createService(config = {}, logger = undefined) {
   const part6 = createServiceChange({ historyLimit }, scope)
   const part7 = createDocumentIntake({}, scope)
   Object.assign(scope, part0, part1, part2, part3, part4, part5, part6, part7)
-  const { activeRequirements, admitCloseRuns, documentIntake, applyProofRuns, archiveRequirement, archiveStale, attachEvidence, carriesEvidence, caseRecordOf, change, check, claritySignal, confirmRequirement, createInitiative, debt, decideRequirement, deleteRequirement, describe, draftRequirement, fileHashOf, gate, goalRefusal, impact, independentSemanticFindings, invariant, linkTask, list, load, loadAll, migrateDeferrals, read, recordEvidence, recordPath, removeInitiative, removedRequirements, resolveAuthorityMessage, staleOf, storeDir, taskCloseRefusal, timestamp, treeBuildOf, upsert, write } = scope
-  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, deleteRequirement, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, createInitiative, archiveRequirement, decideRequirement, removeInitiative, removedRequirements, documentIntake, 'document-intake': documentIntake, dir: storeDir }
+  const { activeRequirements, admitCloseRuns, documentIntake, applyProofRuns, archiveRequirement, archiveStale, attachEvidence, carriesEvidence, caseRecordOf, change, check, claritySignal, confirmRequirement, createInitiative, debt, decideRequirement, deleteRequirement, describe, draftRequirement, fileHashOf, gate, goalRefusal, impact, independentSemanticFindings, invariant, latestRevision, linkTask, list, load, loadAll, migrateDeferrals, read, recordEvidence, recordPath, removeInitiative, removedRequirements, resolveAuthorityMessage, staleOf, storeDir, taskCloseRefusal, timestamp, treeBuildOf, upsert, write } = scope
+  return { read, list, upsert, check, impact, change, invariant, linkTask, gate, debt, taskCloseRefusal, goalRefusal, deleteRequirement, recordEvidence, migrateDeferrals, criteriaOf, draftRequirement, confirmRequirement, archiveStale, activeRequirements, claritySignal, createInitiative, archiveRequirement, decideRequirement, removeInitiative, removedRequirements, documentIntake, 'document-intake': documentIntake, latestRevision, dir: storeDir }
 }
 
 
 export const service = { createService, fingerprints: { fingerprintOf, requirementSpecHash } }
 
-export { SEMANTIC_FIELDS, OBJECT_PATCHES, PATCHABLE, AGENT_REQUIREMENT_KEYS, ownerFieldIn, agentReReadyRefusal, OWNER_REQUIREMENT_FIELDS, ownerAuthorshipMoved, AnalysisError, invalid, canonical, traceMappingOf, semanticSlice, fingerprintOf, LEGACY_FINGERPRINT_VERSIONS, legacySemanticView, fingerprintStatusOf, AUTHORITY_KINDS, AUTHORITY_SOURCE_KEYS, AUTHORITY_MESSAGE_KEYS, AUTHORITY_DOCUMENT_KEYS, AUTHORITY_APPROVAL_KEYS, AUTHORITY_OWNER_KEYS, AUTHORITY_OWNER_FOREIGN_KEYS, quoteHashOf, requirementBasisHash, authorityOf, basisShapeOf, bindAuthority, mintOwnerBasis, ownerProposalOf, normalizeCriteria, normalizeBasisObject, validateStrict }
+export { SEMANTIC_FIELDS, OBJECT_PATCHES, PATCHABLE, AGENT_REQUIREMENT_KEYS, AGENT_DECISION_KEYS, ARCHITECT_PLAN_FIELDS, ownerFieldIn, agentReReadyRefusal, OWNER_REQUIREMENT_FIELDS, ownerAuthorshipMoved, AnalysisError, invalid, canonical, traceMappingOf, semanticSlice, fingerprintOf, LEGACY_FINGERPRINT_VERSIONS, legacySemanticView, fingerprintStatusOf, AUTHORITY_KINDS, AUTHORITY_SOURCE_KEYS, AUTHORITY_MESSAGE_KEYS, AUTHORITY_DOCUMENT_KEYS, AUTHORITY_APPROVAL_KEYS, AUTHORITY_OWNER_KEYS, AUTHORITY_OWNER_FOREIGN_KEYS, quoteHashOf, requirementBasisHash, authorityOf, basisShapeOf, bindAuthority, mintOwnerBasis, ownerProposalOf, normalizeCriteria, normalizeBasisObject, validateStrict }
 
 export { humanFieldProblem } from './lib/analysis-core.mjs'
 export { surfaceHashOf } from './lib/analysis-record.mjs'

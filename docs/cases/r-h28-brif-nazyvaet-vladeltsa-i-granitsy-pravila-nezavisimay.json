@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay",
+  "title": "R-H28: бриф называет владельца и границы правила, независимая проверка ловит вторую копию, а ревью — цену и удаление",
+  "requirement": "R-H28 AC-1..AC-5: бриф рискованной задачи называет владельца правила, границы свободного решения, запрет дублирования и формально работающий неприемлемый пример; однозначное ограничение проверяется автоматически и падает при второй копии правила, независимо от самоотчёта исполнителя; ревью называет стоимость следующего похожего изменения, новые сущности и зависимости и что удалить; работа делится на небольшие независимо проверяемые обратимые изменения, проверяющий формирует мнение до объяснения исполнителя; дефект после приёмки получает разбор причины пропуска и воспроизводимый кейс.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h21-r28/check.mjs",
+  "runCommand": "node docs/cases/h21-r28/check.mjs",
+  "human": {
+    "what": "Правило не дублируется при следующем изменении",
+    "why": "Вторая копия должна ловиться независимо от самоотчёта исполнителя",
+    "status": "кейс R-H28 написан до реализации BACKEND",
+    "fromYou": "Хочу, чтобы бриф и ревью называли владельца и цену, а копия правила ловилась автоматически."
+  },
+  "steps": [
+    "Собрать рискованную задачу с ruleOwner, freeDecisionBounds, doNotDuplicate и negativeExample; проверить renderBrief.",
+    "Создать в /tmp владельца правила, файл-переиспользование и независимую копию; вызвать независимый аудит копий и проверить, что отклонена только копия с точным файлом и строкой, а следующее изменение не требует второй правки.",
+    "Проверить reviewTargetBlock: стоимость следующего похожего изменения, новые сущности/зависимости, что удалить.",
+    "Проверить в ревью требование малых независимо проверяемых обратимых изменений и порядок: мнение по требованиям/результату до объяснения исполнителя.",
+    "Проверить postAcceptanceDefect: причина пропуска и воспроизводимый кейс."
+  ],
+  "expected": "exit 0 и ok true, check h21-r28, rules 5: бриф содержит все четыре поля риска; auditRuleCopies читает файлы, принимает reuse, отклоняет copy с файлом copy/dup.mjs:2 и nextChangeFiles=[owner/rule.mjs]; review содержит цену, новые сущности, зависимости, что удалить, малые обратимые шаги и мнение до объяснения; postAcceptanceDefect возвращает причину и case-h28-1.",
+  "tags": [
+    "H21",
+    "R-H28",
+    "brief",
+    "duplicate-rule",
+    "review",
+    "defect"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "be49ad2c22202d5aff663030ff1f22cf70ec49605715f07d4046891893073be8"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "b2486c44fa59cc29a818550a8dfdf097bca7ccce796684cb1f05d5d4e39225da"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "16b52a45d9079ad0d2aaef3dca0bfa9539bb5d1be3eeadd9c29f5cd79749d97e"
+    }
+  ],
+  "linkedTaskId": "task-mxzz1ki9-rum86b",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5"
+  ],
+  "reqId": "R-H28",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "3a15891e3e595f4358c804821a6605a0189b784b943442428f2bbb6aa0872979",
+  "failsWhen": "Бриф не называет владельца правила, границы свободного решения, запрет дублирования или неприемлемый пример; автоматическая проверка не ловит вторую копию по файлам или доверяет самоотчёту; ревью не называет цену, новые сущности/зависимости и что удалить; проверяющий читает объяснение исполнителя до мнения по требованиям; дефект после приёмки не получает причину и воспроизводимый кейс.",
+  "trigger": "node docs/cases/h21-r28/check.mjs: renderBrief/reviewTargetBlock с полями риска; временные файлы owner/rule.mjs, reuse/use.mjs и copy/dup.mjs в /tmp; auditRuleCopies и postAcceptanceDefect из proof-rule.mjs.",
+  "oracle": "R-H28 AC-1..AC-5 и замечание архитектора; поля ruleOwner/freeDecisionBounds/doNotDuplicate/negativeExample в брифе; независимый разбор файлов с двумя размеченными копиями; ревью с ценой/сущностями/зависимостями/удалением и порядком мнения; разбор дефекта с причиной и кейсом. Fixture — проверка механизма, не продуктовое доказательство.",
+  "realism": "Задача task-mxzz1ki9-rum86b и R-H28; рискованная задача и две заранее размеченные копии правила (переиспользование и независимая копия) в /tmp; проверка механизма независимого анализа, production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T10:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 9,
+  "createdAt": "2026-12-23T10:14:31.930Z",
+  "updatedAt": "2026-12-23T12:17:28.159Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T10:14:50.828Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T10:14:55.330Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T10:23:38.598Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T10:23:54.284Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxzz7q6m-udtp6-1 (0b06be32); green mxzztsq? старый падал на AC-1; после BACKEND TASK-688 новый green mxzzj1in-jygqm-1, exit 0, rules 5. Две заранее размеченные копии — проверка механизма, не продуктовое доказательство."
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T11:52:20.677Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T11:54:30.165Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Свежий зелёный прогон после изменений продукта."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T12:15:21.144Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T12:17:28.159Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Свежий зелёный прогон на текущем дереве после обновления панели 0.1.157."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h21-r28/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h21-r28\",\"rules\":5}",
+      "exitCode": 0,
+      "at": "2026-12-23T12:17:28.140Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxzz7q6m-udtp6-1",
+      "at": "2026-12-23T10:14:50.815Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz1ki9-rum86b"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 306,
+      "commandSha256": "1d8fafb653a1cc404fb93ceb914a74a6aba3d110559daa84eb8958d807adf0b8",
+      "testHash": "3a15891e3e595f4358c804821a6605a0189b784b943442428f2bbb6aa0872979",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c87ff9e25967493b67f20f8e8d5a12023dd7fa96efb9a782aaebd32141119e2e"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        }
+      ],
+      "cwd": "/tmp/h21-r28-tree",
+      "cwdRelative": "../../../tmp/h21-r28-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzz7q6m-udtp6-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzz7q6m-udtp6-1/stderr.log",
+      "summary": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzz7q6m-udtp6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxzz7tsq-sx3l8-1",
+      "at": "2026-12-23T10:14:55.317Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz1ki9-rum86b"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 135,
+      "commandSha256": "1d8fafb653a1cc404fb93ceb914a74a6aba3d110559daa84eb8958d807adf0b8",
+      "testHash": "3a15891e3e595f4358c804821a6605a0189b784b943442428f2bbb6aa0872979",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "ebfd277d0597b8d3b0bac05d0edde207f09aff3588dfc75d0a6855902eb28410"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "8c7434dcbe470b2f401e917d90792a061f184c8cd59f926f834b68e6dda587ad"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzz7tsq-sx3l8-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzz7tsq-sx3l8-1/stderr.log",
+      "summary": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzz7tsq-sx3l8-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxzzj1in-jygqm-1",
+      "at": "2026-12-23T10:23:38.588Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz1ki9-rum86b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 162,
+      "commandSha256": "1d8fafb653a1cc404fb93ceb914a74a6aba3d110559daa84eb8958d807adf0b8",
+      "testHash": "3a15891e3e595f4358c804821a6605a0189b784b943442428f2bbb6aa0872979",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "52d10c8798fed3c8c23c4ef78e4e6b62b7145b69253d86134dfd8fea117b5e13"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzzj1in-jygqm-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzzj1in-jygqm-1/stderr.log",
+      "summary": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/mxzzj1in-jygqm-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "rules": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my02p439-k4pem-1",
+      "at": "2026-12-23T11:52:20.664Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz1ki9-rum86b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 144,
+      "commandSha256": "1d8fafb653a1cc404fb93ceb914a74a6aba3d110559daa84eb8958d807adf0b8",
+      "testHash": "3a15891e3e595f4358c804821a6605a0189b784b943442428f2bbb6aa0872979",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/my02p439-k4pem-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/my02p439-k4pem-1/stderr.log",
+      "summary": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/my02p439-k4pem-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "rules": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my03ipa9-93v8z-1",
+      "at": "2026-12-23T12:15:21.127Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz1ki9-rum86b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 128,
+      "commandSha256": "1d8fafb653a1cc404fb93ceb914a74a6aba3d110559daa84eb8958d807adf0b8",
+      "testHash": "3a15891e3e595f4358c804821a6605a0189b784b943442428f2bbb6aa0872979",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "be49ad2c22202d5aff663030ff1f22cf70ec49605715f07d4046891893073be8"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "b2486c44fa59cc29a818550a8dfdf097bca7ccce796684cb1f05d5d4e39225da"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "16b52a45d9079ad0d2aaef3dca0bfa9539bb5d1be3eeadd9c29f5cd79749d97e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/my03ipa9-93v8z-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/my03ipa9-93v8z-1/stderr.log",
+      "summary": "docs/cases/runs/r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay/my03ipa9-93v8z-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "81e711b2581738f3ec7513971505cdafe13622d19c1c8d15f13aa95085fda37d",
+      "metrics": {
+        "ok": 1,
+        "rules": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T10:14:50.828Z",
+    "runId": "mxzz7q6m-udtp6-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h21-r28/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h21-r28-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "0ecb592224042be3dcfe295bac9e53e3838590723c2501d86e71c7a8dd5ea668",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxzz1ki9-rum86b"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T12:15:21.144Z",
+    "command": "node docs/cases/h21-r28/check.mjs",
+    "exitCode": 0,
+    "runId": "my03ipa9-93v8z-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxzz1ki9-rum86b"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H28",
+      "taskId": "task-mxzz1ki9-rum86b",
+      "caseId": "r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay",
+      "runId": "mxzzj1in-jygqm-1",
+      "passed": true,
+      "checked": "AC-1: renderBrief называет ruleOwner, freeDecisionBounds, doNotDuplicate и negativeExample. AC-2: auditRuleCopies читает файлы в /tmp, принимает переиспользование, отклоняет независимую копию с copy/dup.mjs:2 и nextChangeFiles=[owner/rule.mjs]; самоотчёт исполнителя не используется. AC-3: reviewTargetBlock называет стоимость следующего похожего изменения, новые сущности, зависимости и что удалить. AC-4: ревью требует малых независимо проверяемых обратимых изменений и мнения по требованиям/результату до объяснения исполнителя. AC-5: postAcceptanceDefect возвращает причину пропуска и воспроизводимый case-h28-1.",
+      "untested": "Проверены публичные функции брифа/ревью и proof-rule на временных файлах механизма; реальный ревьюер-модель, production state, analysis, profile и :3080 не проверялись; fixture явно обозначен как механизм.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:23:54.275Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H28",
+      "taskId": "task-mxzz1ki9-rum86b",
+      "caseId": "r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay",
+      "runId": "my02p439-k4pem-1",
+      "passed": true,
+      "checked": "AC-1..AC-5: бриф называет владельца/границы/запрет/пример; независимый аудит ловит вторую копию; ревью называет цену, сущности, зависимости и удаление; малые шаги и мнение до объяснения; разбор дефекта.",
+      "untested": "Реальный ревьюер-модель и production :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T11:54:30.144Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H28",
+      "taskId": "task-mxzz1ki9-rum86b",
+      "caseId": "r-h28-brif-nazyvaet-vladeltsa-i-granitsy-pravila-nezavisimay",
+      "runId": "my03ipa9-93v8z-1",
+      "passed": true,
+      "checked": "AC-1..AC-5: бриф, независимый аудит копий, ревью-поля, разбор дефекта.",
+      "untested": "Живой ревьюер-модель и production :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:17:28.140Z",
+      "source": "case_verify"
+    }
+  ]
+}

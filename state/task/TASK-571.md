@@ -2,10 +2,10 @@
 id: TASK-571
 kind: task
 title: "Qwen — не уводить архитектора в fallback из-за отсутствия credential record"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T12:03:22.971Z
-updatedAt: 2026-12-21T12:10:30.794Z
+updatedAt: 2026-12-24T10:24:56.439Z
 acceptance:
   - text: "role-model больше не выбирает fallback Astra для qwen-plus из-за отсутствия credential record; при реальной ошибке Qwen fallback Astra сохраняется."
     done: false
@@ -18,6 +18,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H50]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [plugins/role-model/role-model.mjs, plugins/role-model/test/]
 ---

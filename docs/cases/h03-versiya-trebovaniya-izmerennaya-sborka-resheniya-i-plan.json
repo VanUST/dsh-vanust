@@ -38,11 +38,11 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis",
-      "sha256": "583e8623a1c53acb785632af679b694a5ef872a90c89ba4a79211afef472fcaf"
+      "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
     },
     {
       "path": "plugins/project-state",
-      "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
     }
   ],
   "linkedTaskId": "task-mxqa10f6-3rod5q",
@@ -71,9 +71,9 @@
       "threshold": 1
     }
   ],
-  "revision": 28,
+  "revision": 30,
   "createdAt": "2026-12-18T13:23:58.845Z",
-  "updatedAt": "2026-12-18T15:03:34.950Z",
+  "updatedAt": "2026-12-22T15:25:17.610Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -411,14 +411,29 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "После седьмого исправления H03: green case_run mxt4bio6-95fq4-1; red mxt4bdmn-xjd2j-1 на /tmp/h03-red-2-mxqat0 (коммит b9c4e98). Другой документ с тем же id R-OWN3 не подменяет черновик и не занимает operationId; повтор исходного подтверждает без operation_id_conflict."
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-22T15:21:32.945Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-22T15:25:17.610Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "R-H24 подтверждён настоящим драйвером rules.mjs по решению TASK-669: case_run green mxyuqaf8-3sx0u-1, exit 0, metrics ok 1, revision 29, status verified, поверхность plugins/analysis + plugins/project-state совпала. Прежние ошибочные вердикты R-H24 на h02-кейсах остались в истории кейсов."
     }
   ],
   "evidence": {
     "observation": {
       "command": "node docs/cases/h03-consent/rules.mjs",
-      "output": "{\"ok\":true,\"check\":\"h03-rules\",\"copied\":\"/tmp/h03-consent-v2epmW\",\"buildHash\":\"sha256:be02ec57a19ab9331a75ea702871bf9dd8e7e7c7d29be4df4c421b5fe42fc562\",\"requirementVersion\":3,\"decisionHash\":\"sha256:55071205605\",\"planRevision\":1,\"gateBefore\":\"analysis_decision_required\",\"gateAfter\":true,\"requirementVersionNow\":3,\"livePlanRevision\":2,\"noMeasurement\":\"build_measurement_unknown\",\"documentHashRequired\":\"document_hash_required\",\"oldAcceptance\":\"PA-V2@2\",\"acceptance\":\"PA-V3\",\"noStateDir\":\"build_measurement_unknown\",\"missedPlan\":\"acceptance_plan_revision_mismatch\",\"intakeCaseRefused\":1,\"intakeRepeat\":true,\"changedRetry\":true,\"sectionChanged\":true,\"brokenRefused\":\"R-BROKEN\",\"sectionPending\":1,\"dataFailed\":true,\"otherDraftKept\":true,\"originalRepeat\":true}",
+      "output": "{\"ok\":true,\"check\":\"h03-rules\",\"copied\":\"/tmp/h03-consent-5yabkK\",\"buildHash\":\"sha256:be02ec57a19ab9331a75ea702871bf9dd8e7e7c7d29be4df4c421b5fe42fc562\",\"requirementVersion\":3,\"decisionHash\":\"sha256:55071205605\",\"planRevision\":1,\"gateBefore\":\"analysis_decision_required\",\"gateAfter\":true,\"requirementVersionNow\":3,\"livePlanRevision\":2,\"noMeasurement\":\"build_measurement_unknown\",\"documentHashRequired\":\"document_hash_required\",\"oldAcceptance\":\"PA-V2@2\",\"acceptance\":\"PA-V3\",\"noStateDir\":\"build_measurement_unknown\",\"missedPlan\":\"acceptance_plan_revision_mismatch\",\"intakeCaseRefused\":1,\"intakeRepeat\":true,\"changedRetry\":true,\"sectionChanged\":true,\"brokenRefused\":\"R-BROKEN\",\"sectionPending\":1,\"dataFailed\":true,\"otherDraftKept\":true,\"originalRepeat\":true}",
       "exitCode": 0,
-      "at": "2026-12-18T15:03:34.937Z",
+      "at": "2026-12-22T15:25:17.600Z",
       "cwd": "/home/iustimov/dsh-kit",
       "cwdRelative": ".",
       "passed": true,
@@ -1269,18 +1284,79 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxyuqaf8-3sx0u-1",
+      "at": "2026-12-22T15:21:32.928Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 662,
+      "commandSha256": "2fc5d29e40a9ac295a55517fbc35f903e8b16ed51e15c843b10d2e9d62b3a41c",
+      "testHash": "8aa92babdab69cbf079b8e7dfbaed8fbdb3c401c8763de90d7b38ebd04e72a97",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxyuqaf8-3sx0u-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxyuqaf8-3sx0u-1/stderr.log",
+      "summary": "docs/cases/runs/h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan/mxyuqaf8-3sx0u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "lastVerified": {
-    "at": "2026-12-18T15:03:22.990Z",
+    "at": "2026-12-22T15:21:32.945Z",
     "command": "node docs/cases/h03-consent/rules.mjs",
     "exitCode": 0,
-    "runId": "mxt4bio6-95fq4-1",
+    "runId": "mxyuqaf8-3sx0u-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
       "taskId": "task-mxqa10f6-3rod5q"
     },
     "cwd": "/home/iustimov/dsh-kit",
@@ -1597,6 +1673,20 @@
       "role": "tester",
       "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
       "at": "2026-12-18T15:03:34.937Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H24",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-versiya-trebovaniya-izmerennaya-sborka-resheniya-i-plan",
+      "runId": "mxyuqaf8-3sx0u-1",
+      "passed": true,
+      "checked": "AC-1: версия требования с 1 растёт при изменении, скоуп и buildHash (sha256 канонических {profileHash, plugins} из drift.running, in-sync) сверяются; при отсутствии измерения или чужом плане/решении отказ; допуск зависимой работы только после approvals[] kind architecture approved by owner с совпадающим decisionId/хешем, до согласования gate возвращает analysis_decision_required. AC-2: согласованная сборка и решение отличимы от реализованного через decisionVersions/planRevisions и хеши; устаревшее согласие и чужая версия не пишут, история сохраняется; expectedRev, documentHash и operationId проверены.",
+      "untested": "Живой интерфейс и панель владельца не проверялись; проверка идёт на одноразовой записи анализа и state-каталоге в /tmp.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T15:25:17.600Z",
       "source": "case_verify"
     }
   ],

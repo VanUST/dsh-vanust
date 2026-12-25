@@ -14,7 +14,7 @@ Production path: plugins/orchestrator/orchestrator.mjs (renderBrief) and
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { renderBrief as orchestratorBrief } from '../orchestrator.mjs'
+import { PRESET_IDS, renderBrief as orchestratorBrief } from '../orchestrator.mjs'
 import { renderBrief as delegationBrief } from '../../delegation-brief/lib/brief.mjs'
 import { REQUIRED_OUTPUT, requiredOutputSection } from '../../delegation-brief/lib/required-output.mjs'
 
@@ -53,8 +53,9 @@ test('the map carries all eleven compositions, and only the root row has no sect
   assert.equal(REQUIRED_OUTPUT.orchestrator.sections.length, 0, 'the root is the reader of ROOT_POLICY, not a brief')
 })
 
-test('both renderers emit exactly the map row for every preset', () => {
-  for (const preset of Object.keys(REQUIRED_OUTPUT).filter((name) => name !== 'orchestrator')) {
+test('both renderers emit the same map row for every preset the orchestrator offers', () => {
+  // REVIEWER stays in the shared map as history, but it is no longer an orchestrator preset.
+  for (const preset of Object.keys(REQUIRED_OUTPUT).filter((name) => PRESET_IDS.includes(name))) {
     const expected = requiredOutputSection(preset)
     const fromTask = blockOf(orchestratorBrief(task(preset.toUpperCase()), { role: preset.toUpperCase() }))
     const fromRegister = blockOf(delegationBrief({ ...register(), preset }).text)

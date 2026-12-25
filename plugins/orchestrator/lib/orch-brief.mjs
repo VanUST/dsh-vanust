@@ -1,14 +1,16 @@
 import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
+import { isAbsolute, join } from 'node:path'
 import { presetForRole } from './orch-roles.mjs'
 import { scopeBudgetLines } from './orch-scope-budget.mjs'
 /** The task contract block a brief carries (P2); a pre-P2 row with no level and no criteria renders none. */
   /**
    * One task's block in a batch-review brief (P2.1).
    *
-   * The reviewer judges an OUTCOME against the task's own contract: title, objective, scope,
+   * The architect judges an OUTCOME against the task's own contract: title, objective, scope,
    * non-scope, acceptance, the result the implementer reported, its evidence, and the P2 level and
    * criteria. Rendering it from the row - not from the orchestrator's memory - is what lets one
-   * reviewer cover several tasks without seeing a merged story.
+   * architect cover several tasks without seeing a merged story.
    */
 export function reviewTargetBlock(task) {
     const listOf = (values) => (Array.isArray(values) ? values.filter((value) => typeof value === 'string' && value.trim() !== '') : [])
@@ -16,7 +18,7 @@ export function reviewTargetBlock(task) {
     const criteria = Array.isArray(task?.criteria) ? task.criteria : []
     const lines = []
     lines.push(`### ${task.id}: ${task.title ?? ''}`)
-    // THE CHANGE, NOT ONLY THE CLAIM. A reviewer that reads the implementer's summary and the
+    // THE CHANGE, NOT ONLY THE CLAIM. An architect that reads the implementer's summary and the
     // contract can miss a handler nothing calls: the row records the commit the work started from,
     // so the block names it and the command that opens the changed paths.
     const base = typeof task.baseCommit === 'string' ? task.baseCommit.trim() : ''
@@ -33,6 +35,13 @@ export function reviewTargetBlock(task) {
     if (typeof task.verification === 'string' && task.verification !== '') lines.push(`Verification level: ${task.verification}`)
     if (typeof task.causeId === 'string' && task.causeId !== '') lines.push(`Confirmed environment cause: ${task.causeId}. This is one investigation shared with the affected case measurements; do not start a second one or treat it as a routine incident.`)
     if (criteria.length > 0) lines.push(`Criteria:\n${criteria.map((entry) => `  - ${entry.id}: ${entry.text ?? ''}`).join('\n')}`)
+    // R-H09: the reviewer must see the task's critical constraints, not only its acceptance.
+    const constraints = [...listOf(task?.constraints), ...listOf(task?.stopReasons)]
+    if (constraints.length > 0) lines.push(`Critical constraints (the task's own mandatory limits):\n${constraints.map((value) => `  - ${value}`).join('\n')}`)
+    lines.push('If a rule is duplicated, name the file and line of the duplicate rule (файл и строку дубликата) so the owner can remove it.')
+    lines.push('Назови стоимость следующего похожего изменения: какие новые сущности и зависимости появятся и что удалить.')
+    lines.push('Дели работу на небольшие независимо проверяемые обратимые изменения.')
+    lines.push('Сначала сформируй мнение по требованиям и результату, затем читай объяснение исполнителя.')
     if (typeof result.summary === 'string' && result.summary !== '') lines.push(`Result (the implementer's claim): ${result.summary}`)
     const evidence = listOf(result.evidence)
     if (evidence.length > 0) lines.push(`Evidence (the implementer's):\n${evidence.map((value) => `  - ${value}`).join('\n')}`)
@@ -83,6 +92,31 @@ function delegationBriefModule(path) {
     }
   }
   return null
+}
+
+function testCasesModule(path) {
+  for (const specifier of ['@cc/dsh-test-cases/lib/' + path, '../../test-cases/lib/' + path]) {
+    try {
+      return requireFromHere(specifier)
+    } catch (error) {
+      const code = error === null || error === undefined ? '' : error.code
+      if (code !== 'MODULE_NOT_FOUND' && code !== 'ERR_MODULE_NOT_FOUND' && code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error
+    }
+  }
+  return null
+}
+
+/**
+ * R-H43 / AC-2: the orchestrator's pre-work promise check. The rule itself lives in the test-cases
+ * library (plugins/test-cases/lib/promise-audit.mjs); this is the one call a delegation or
+ * acceptance gate uses before dependent work starts.
+ */
+export function promiseReviewOf(input = {}) {
+  const owner = testCasesModule('promise-audit.mjs')
+  if (owner === null || typeof owner.auditPromise !== 'function') {
+    return { ok: false, code: 'promise_audit_unavailable', missing: [], beforeImplementation: true, message: 'the promise audit library is not available' }
+  }
+  return owner.auditPromise(input)
 }
 
 export function requiredOutputSection(preset) {
@@ -146,6 +180,16 @@ export function briefParts(task, input, extra = {}) {
     return entries.length === 0 ? `${label}: (none stated)\n` : `${label}:\n${entries.map((entry) => `- ${entry}`).join('\n')}\n`
   }
   const preset = typeof input.preset === 'string' && input.preset !== '' ? input.preset : presetForRole(input.role ?? task.role)
+  const promiseCheck = preset === 'tester'
+    ? '\n## Promise before explanation\nBefore the executor explains anything, recover the promised sections from the agreed primary sources and compare them with the requirement list, the plan and this brief through `plugins/test-cases/lib/promise-audit.mjs` (`auditPromise`, `readinessOf`). A new idea in a note is not consent; a section missing from the brief blocks readiness even when the listed checks passed.\n'
+    : ''
+  const risky = [
+    ['Rule owner', task.ruleOwner],
+    ['Free decision bounds', task.freeDecisionBounds],
+    ['Do not duplicate', task.doNotDuplicate],
+    ['Formally working unacceptable example', task.negativeExample],
+  ].filter(([, value]) => typeof value === 'string' && value.trim() !== '')
+  const riskyCheck = risky.length === 0 ? '' : '\n## Risky change\n' + risky.map(([label, value]) => `- ${label}: ${value.trim()}`).join('\n') + '\n'
   const contract = `You are a delegated specialist in DeepSeek Harness. Task ${task.id}: ${task.title}
 
 Role: ${input.role ?? task.role ?? 'specialist'}
@@ -155,7 +199,7 @@ ${list('Non-scope (do not touch)', task.nonScope)}
 ${list('Inputs (given to read; changing them is outside scope)', input.inputs)}
 ${list('Acceptance (the orchestrator decides)', task.acceptance.map((entry) => entry.text))}
 ${oracleSection(task, input)}
-${contractBlock(task)}`
+${contractBlock(task)}${riskyCheck}${promiseCheck}`
   const excerpt = ruleExcerptSection(task?.scope)
   const tail = `${typeof extra.carryForward === 'string' && extra.carryForward.trim() !== '' ? `\n${extra.carryForward}\n` : ''}
 ${requiredOutputSection(preset)}
@@ -294,5 +338,54 @@ export function scopeConflict(scope, holders, cwd = '') {
     }
   }
   return undefined
+}
+
+/**
+ * R-H42 / ARCH-H-18: the orchestrator's own check of the plan's premises before a task is issued.
+ *
+ * This is NOT the tester's reconstruction of the promise (R-H43): here the orchestrator confirms
+ * the six facts a premise rests on and refuses a premise whose named location cannot be found.
+ * An unrelated defect is recorded in its own list and is never touched here.
+ */
+export function premiseReviewOf(premises, cwd = '') {
+  if (!Array.isArray(premises)) return null
+  const rows = premises.filter((entry) => entry !== null && typeof entry === 'object' && !Array.isArray(entry))
+  if (rows.length === 0) return null
+  const listOf = (value) => {
+    if (Array.isArray(value)) return value.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim())
+    return typeof value === 'string' && value.trim() !== '' ? [value.trim()] : []
+  }
+  const joined = (key) => [...new Set(rows.flatMap((row) => listOf(row[key])))].join('; ')
+  const defects = rows.flatMap((row) => listOf(row.defects))
+  const location = joined('location')
+  const owner = joined('owner')
+  const code = joined('code')
+  const conflict = joined('conflict')
+  const cost = joined('cost')
+  const review = {
+    claim: joined('claim'),
+    location, owner, code,
+    defects: defects.length === 0 ? 'none recorded' : defects.join('; '),
+    conflict, cost,
+    unrelatedDefects: defects,
+  }
+  const missing = [['location', location], ['owner', owner], ['code', code], ['conflict', conflict], ['cost', cost]]
+    .filter(([, value]) => value === '').map(([key]) => key)
+  if (missing.length > 0) {
+    return { ok: false, code: 'premise_refuted', returnTo: 'ARCHITECT', premiseReview: review, message: `delegate_task: the premise omits ${missing.join(', ')}; return the premise to the architect before dependent work` }
+  }
+  for (const row of rows) {
+    for (const named of listOf(row.location)) {
+      const colon = named.lastIndexOf(':')
+      const suffix = colon > 0 ? named.slice(colon + 1) : ''
+      const path = /^\d+(?::\d+)?$/.test(suffix) ? named.slice(0, colon) : named
+      if (path === '') continue
+      const resolved = isAbsolute(path) ? path : join(cwd, path)
+      if (!existsSync(resolved)) {
+        return { ok: false, code: 'premise_refuted', returnTo: 'ARCHITECT', premiseReview: review, location: named, message: `delegate_task: the premise names location "${named}" that does not exist; return the premise to the architect before dependent work` }
+      }
+    }
+  }
+  return { ok: true, premiseReview: review }
 }
 

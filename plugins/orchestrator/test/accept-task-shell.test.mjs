@@ -75,7 +75,7 @@ test('the BACKEND role derives task_close and the profile allow list grants it',
   const profile = readFileSync(join(ROOT, 'profile', 'cordis.patch.yml'), 'utf8')
   const start = profile.indexOf('          backend:\n            allow:')
   assert.ok(start >= 0, 'the profile has no backend allow block')
-  const block = profile.slice(start, profile.indexOf('          reviewer:', start))
+  const block = profile.slice(start, profile.indexOf('          tester:', start))
   assert.match(block, /- task_close/, 'the BACKEND preset does not allow task_close')
 })
 

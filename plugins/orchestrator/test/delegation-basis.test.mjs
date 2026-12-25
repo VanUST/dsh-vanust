@@ -44,13 +44,16 @@ function harness(boardReply) {
     agents: () => [],
     list: () => [],
     // The attach path reads the row and claims it before a child exists.
-    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'REVIEWER', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
-    update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'REVIEWER', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
+    get: (cwd, id) => ({ id, revision: 1, title: 'attached row', role: 'BACKEND', status: 'open', scope: [], nonScope: [], acceptance: ['the result is measured'] }),
+    update: (cwd, input) => ({ ok: true, task: { id: input.id, revision: 2, title: 'attached row', role: 'BACKEND', status: 'active', scope: [], nonScope: [], acceptance: [] } }),
     note: () => ({ ok: true }),
     registerAgent: () => ({ ok: true }),
     linkChild: (cwd, input) => ({ ok: true, task: { id: input.id } }),
   }
-  const services = new Map([['taskboard', taskboard]])
+  const services = new Map([
+    ['taskboard', taskboard],
+    ['roleModel', { primaryRouteFor: (role) => (role === 'architect' ? { provider: 'codex', model: 'architect-route' } : undefined) }],
+  ])
   const created = []
   const ctx = {
     logger: { warn() {}, info() {} },
@@ -94,7 +97,21 @@ function harness(boardReply) {
   return { calls, delegate, tools }
 }
 
-const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'proof task', role: 'REVIEWER', objective: 'prove the basis reaches the board', ...overrides })
+const base = (overrides = {}) => ({ acceptance: ['the result is measured by a command'], title: 'proof task', role: 'BACKEND', objective: 'prove the basis reaches the board', ...overrides })
+
+test('ARCHITECT resolves to preset architect for a review task', async () => {
+  const { calls, delegate } = harness()
+  const result = await delegate(base({ role: 'ARCHITECT' }))
+  assert.notEqual(result?.ok, false, JSON.stringify(result))
+  assert.equal(calls.create[0].role, 'ARCHITECT')
+  assert.equal(calls.create[0].preset, 'architect')
+})
+
+test('the REVIEWER role is refused and points at ARCHITECT', async () => {
+  const { calls, delegate } = harness()
+  await assert.rejects(() => delegate(base({ role: 'REVIEWER' })), /review is the architect's job - use ARCHITECT/)
+  assert.equal(calls.create.length, 0, 'a refused role creates no task row')
+})
 
 test('delegate_task declares reqIds, reqId, chore and choreReason', () => {
   const { tools } = harness()

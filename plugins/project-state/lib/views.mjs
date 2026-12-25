@@ -42,7 +42,7 @@ export function renderViews(model, options = {}) {
     'board.md': renderBoard(model),
     'traceability.md': renderTraceability(model, options.staleIds ?? new Set()),
     'snapshot.md': renderSnapshot(model, { lastSeq, debt: options.debt, drift: options.drift }),
-    'plan.md': renderPlan(options.plan ?? [], model, options.cases ?? []),
+    'plan.md': renderPlan(options.plan ?? [], model, options.cases ?? [], { events: options.events }),
     // THE MACHINE PLAN BESIDE THE HUMAN ONE. Same derivation (planSections), same pass, same
     // manifest; `complete`/`inputs`/`problems` come from the caller, which is the only place that
     // knows whether every read succeeded.
@@ -52,6 +52,7 @@ export function renderViews(model, options = {}) {
       inputs: options.planInputs,
       problems: options.planProblems,
       debt: options.debt,
+      events: options.events,
     }),
     ...renderMaps(model),
   }

@@ -63,6 +63,32 @@ test('analysis_upsert takes the plan verdict author from the session and refuses
   assert.equal(stored.sessionId, 'sess-architect')
 })
 
+test('analysis_upsert lets the architect role write plan fields and decisions, and refuses other presets', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'architect-plan-write-'))
+  const { service, tools, agent } = harness(cwd)
+  const rev = await record(service, cwd)
+  const draft = await service.upsert(cwd, { initiative: 'init', expectedRev: rev, human: HUMAN, by: 'human', patch: { status: 'draft' } })
+  assert.equal(draft.ok, true, JSON.stringify(draft))
+  const refused = await tools.get('analysis_upsert').execute({ initiative: 'init', expectedRev: draft.rev, human: HUMAN, patch: { title: 'Not the architect' } }, { agent: agent('backend'), signal: new AbortController().signal })
+  assert.equal(refused.ok, false, JSON.stringify(refused))
+  assert.equal(refused.code, 'owner_only_field', JSON.stringify(refused))
+  const plan = {
+    title: 'Plan recorded by the architect',
+    requestedSolution: 'record the prepared plan',
+    businessOutcome: { problem: 'p', outcome: 'o', successMetrics: [] },
+    process: { target: [{ id: 'P-2', name: 'record the plan', actors: ['architect'], steps: ['write the plan'] }] },
+    architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 's', responsibility: 'r', owner: 'BACKEND', owns: [], dependsOn: [] }, { id: 'C-2', name: 'plan', responsibility: 'record the plan', owner: 'BACKEND', owns: [], dependsOn: [] }] },
+    sizing: { class: 'L2', reasons: ['the plan changes'] },
+    decisions: [{ id: 'ARCH-PLAN-1', decision: 'The architect records the plan; the owner approves it.', rationale: 'The prepared plan must be written.', alternatives: ['owner-only stays - blocks the prepared plan'], requirementIds: ['R-1'], forecast: 'the plan is recorded', falsification: 'the architect write is refused' }],
+  }
+  const accepted = await tools.get('analysis_upsert').execute({ initiative: 'init', expectedRev: draft.rev, human: HUMAN, patch: plan }, { agent: agent('architect'), signal: new AbortController().signal })
+  assert.equal(accepted.ok, true, JSON.stringify(accepted))
+  const after = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', 'init.json'), 'utf8'))
+  assert.equal(after.title, plan.title)
+  assert.ok(after.architecture.components.some((component) => component.id === 'C-2'))
+  assert.equal(after.decisions[0].id, 'ARCH-PLAN-1')
+})
+
 test('the panel apply path derives the plan verdict author from the session too', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'verdict-authority-panel-'))
   const { service, commands, agent } = harness(cwd)

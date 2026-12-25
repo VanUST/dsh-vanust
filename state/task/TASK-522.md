@@ -2,10 +2,10 @@
 id: TASK-522
 kind: task
 title: "H04 — архитектор Astra при пробуждении постоянной сессии"
-status: review
-revision: 6
+status: cancelled
+revision: 7
 createdAt: 2026-12-19T10:20:43.466Z
-updatedAt: 2026-12-19T10:33:06.615Z
+updatedAt: 2026-12-21T15:11:15.611Z
 acceptance:
   - text: "Спящая сессия архитектора при делегировании выбирает Astra xhigh до запроса; повторное делегирование не уходит на deepseek; при невозможности выбора — architect_unavailable без брифа; тесты role-model+orchestrator проходят; названо непроверенное."
     done: false

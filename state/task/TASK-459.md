@@ -2,10 +2,10 @@
 id: TASK-459
 kind: task
 title: "H07 — Панель, регистрация и видимые задержки"
-status: review
-revision: 11
+status: done
+revision: 12
 createdAt: 2026-12-16T15:14:34.243Z
-updatedAt: 2026-12-21T12:45:12.642Z
+updatedAt: 2026-12-21T17:50:37.482Z
 acceptance:
   - text: "Экраны осмотрены до правок; правки панели H07 выполнены; порядок плана и события разделены; 5 и 50 требований читаются; регистрация упрощена; метрика просмотра показывает версии и не блокирует; причина задержки подтверждена и замер повторён; DSH не тронут; R-H27 проверен на работающем интерфейсе с промежуточными состояниями или названо что не проверено; девять ответов R-H30 вычисляются из существующих проекций, отсутствие данных явно."
     done: false
@@ -16,6 +16,8 @@ owner:
   label: UX/UI
 preset: ux
 reqIds: [R-H07, R-H11, R-H18, R-H19, R-H21, R-H23, R-H27, R-H30]
+resultEvidence: ["case_get h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne: status verified, rev 15, lastVerified mxxkjff6-7kxs1-1, redFirst mxxkiese-axrf8-1", "case_gate task-mxq9u54e-8ycncz: ok true, blockers [], implementerPreset ux, testHashOk true, redSource wrong-product", "node docs/cases/h07-panel/live.mjs -> exit 0; intermediate [panel-open, plan-order-and-events, owner-status-nine, requirements-content, tasks-right-switch, documents-register, cases-right, return, axe-keyboard-narrow]; axe violations 0 serious 0; narrow scroll 390 width 390", "node --test plugins/project-state-panel/test/*.test.mjs -> tests 104 pass 104 fail 0; build-client.mjs -> client.js 520.0 KiB", "DEVOPS: installed client.js sha256 0c3b561e17b08ec369cc91194736274a2d835b13847acdcd262031d92c44af9f совпадает с plugins/project-state-panel/client.js; :3080 отдаёт новый бандл rev ebc23f143a1a; PID 7025 не перезапускался"]
+resultSummary: "H07 принят на живом :3080: панель исправлена (Requirements Edit/Change status без падения, Case details в правой колонке #ps-rail), client.js пересобран и доставлен в работающий сервер; живой кейс h07-zhivoy-stsenariy-paneli-promezhutochnye-sostoyaniya-owne подтверждён: status verified rev 15, lastVerified mxxkjff6-7kxs1-1 (exit 0, 9 промежуточных состояний, axe 0, narrow 390=390), redFirst mxxkiese-axrf8-1 (wrong-product на изолированной Git-копии 24b1d004, exit 1 по реальному дефекту Requirements quick action); case_gate по task-mxq9u54e-8ycncz ok true, blockers []."
 role: UX/UI
 scope: [plugins/project-state-panel/, plugins/project-state/, docs/cases/]
 ---

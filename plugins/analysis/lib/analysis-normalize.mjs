@@ -109,6 +109,8 @@ export function normalizeRequirements(value) {
       status,
       ...(asString(raw.capability) === '' ? {} : { capability: asString(raw.capability) }),
       ...(asString(raw.newRequirementWhy) === '' ? {} : { newRequirementWhy: asString(raw.newRequirementWhy) }),
+      ...(asString(raw.forecast) === '' ? {} : { forecast: asString(raw.forecast) }),
+      ...(asString(raw.falsification) === '' ? {} : { falsification: asString(raw.falsification) }),
       ...(asString(raw.reason) === '' ? {} : { reason: asString(raw.reason) }),
       // Fields written by this version are PRESERVED only when the stored record carries
       // them. Adding a default here would move every existing record's semantic fingerprint
@@ -334,6 +336,11 @@ export function normalizeDecisions(value) {
       // CT-DECISION (ARCH-LINKS-1): the requirement ids a decision settles, inside this record.
       // Optional: a record written before the field existed reads as "names no requirement".
       requirementIds: asStringArray(raw.requirementIds),
+      // H11/R-H41: the forecast recorded before work and the condition that would refute it.
+      ...(asString(raw.forecast) === '' ? {} : { forecast: asString(raw.forecast) }),
+      ...(asString(raw.falsification) === '' ? {} : { falsification: asString(raw.falsification) }),
+      // R-H45: the observed fact that the forecast was measured against.
+      ...(asString(raw.observation) === '' ? {} : { observation: asString(raw.observation) }),
     }
   })
   uniqueIds(rows, 'decisions')

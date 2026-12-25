@@ -111,10 +111,16 @@ export function createStorage(fields) {
       } finally {
         openFrame = null
       }
+      // B3: EVERY ROW THE VIEW TOUCHED IS A WRITE, even when the operation returns a refusal or
+      // omits `changed`. A refused update could still have assigned a field before the refusal;
+      // that row was then cached but never recorded, and its next close answered
+      // TASK_JOURNAL_MISMATCH. The tracker sees every assignment through the proxy, so its
+      // delta, not only the callback's word, decides whether the journal gets a record.
+      const delta = tracker.delta(board)
       const changed = frame.changed || board.revision !== before || result?.changed === true
+        || delta.rows.length > 0 || delta.removed.length > 0 || delta.agents !== undefined || delta.order !== undefined
       if (changed) {
         board.revision = before + 1
-        const delta = tracker.delta(board)
         // THE FIRST CHANGE OF A FRESH BOARD IS ITS GENESIS. Without it the journal alone cannot
         // rebuild the board: a genesis is what replayAll folds from, and a fresh board has no
         // export to migrate from. An OLD journal without a genesis is not a fresh board: it is
@@ -151,6 +157,11 @@ export function createStorage(fields) {
         } catch (error) {
           logger?.warn?.(`taskboard: could not write the panel projection beside ${path}: ${error instanceof Error ? error.message : String(error)}`)
         }
+      } else {
+        // A read-only mutate (the trigger reconcile that found nothing to change) must not drop
+        // the warm board cache: without this every following read re-parses the snapshot and
+        // journal tail from disk just because a read happened to take the lock.
+        store.adopt(board)
       }
       return result?.value ?? result
     }, { waitMs: lockWaitMs, staleMs: lockStaleMs })

@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen",
+  "title": "H09: бриф и ревью рискованной задачи сохраняют ограничения, владельца правила и пример дублирования",
+  "requirement": "R-H09 AC-1/AC-2/AC-3: бриф сохраняет обязательные ограничения пункта и условия возврата; бриф рискованной задачи называет владельца правила, что нельзя дублировать и формально работающий неприемлемый пример; ревью обнаруживает вариант с дублированием правила даже при работающем примере и называет файл и строку.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h09-brief/check.mjs",
+  "runCommand": "node docs/cases/h09-brief/check.mjs",
+  "human": {
+    "what": "Ограничения замысла доходят до исполнителя и проверяющего",
+    "why": "Ошибочное дублирование правила не должно проходить как работающий пример",
+    "status": "кейс R-H09 измеряется на текущем дереве и прошлой копии",
+    "fromYou": "Хочу, чтобы ограничения и владелец правила были в брифе и ревью, а дубль ловился до приёмки."
+  },
+  "steps": [
+    "Собрать рискованную задачу с обязательным ограничением, условием возврата, владельцем правила, запретом дублирования и формально работающим неприемлемым примером.",
+    "Отрисовать бриф через renderBrief и проверить сохранение ограничений и условий возврата.",
+    "Проверить, что бриф называет владельца правила, запрет дублирования и неприемлемый пример.",
+    "Отрисовать reviewTargetBlock и проверить, что ревью получает эти критические ограничения и требует назвать файл и строку дублированного правила."
+  ],
+  "expected": "exit 0 и ok true, check h09-brief: бриф содержит обязательное ограничение, условие возврата, владельца правила, запрет дублирования и работающий неприемлемый пример; reviewTargetBlock содержит те же критические ограничения и требование назвать файл и строку дублированного правила.",
+  "tags": [
+    "H09",
+    "R-H09",
+    "brief",
+    "review",
+    "risk"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "ebfd277d0597b8d3b0bac05d0edde207f09aff3588dfc75d0a6855902eb28410"
+    }
+  ],
+  "linkedTaskId": "task-mxt4gsg2-3nin3y",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H09",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "37b638b5bbad93c1d754c4dfb1c9e019ba9e81c87a648f5c11e80d9bfe9e6d6b",
+  "failsWhen": "Бриф теряет обязательное ограничение или условие возврата; бриф рискованной задачи не называет владельца правила, запрет дублирования или неприемлемый пример; reviewTargetBlock не передаёт критические ограничения и не требует назвать файл и строку дублированного правила.",
+  "trigger": "node docs/cases/h09-brief/check.mjs: renderBrief и reviewTargetBlock с рискованной задачей, ограничениями, условием возврата, владельцем правила, запретом дублирования, работающим неприемлемым примером и результатом, где правило продублировано.",
+  "oracle": "R-H09 AC-1/AC-2/AC-3; живой бриф и reviewTargetBlock из plugins/orchestrator/lib/orch-brief.mjs; критическое ограничение, условие возврата, владелец правила, запрет дублирования, неприемлемый пример и требование файла/строки.",
+  "realism": "Задача task-mxt4gsg2-3nin3y и R-H09; бриф и ревью рискованной задачи, где копия правила формально работает в новом модуле; проверяется путь оркестратора на реальных функциях брифа, production state не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T17:15:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 5,
+  "createdAt": "2026-12-22T17:08:47.407Z",
+  "updatedAt": "2026-12-22T17:11:45.335Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T17:09:04.445Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T17:09:10.454Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T17:11:40.705Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T17:11:45.335Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyykkv0-ggcxe-1 на /tmp/h09-red-tree (0b06be32), прежний green mxyykphy-n1lzd-1 падал на AC-2. После BACKEND TASK-684 reviewTargetBlock выводит критические ограничения и требует файл/строку дубликата; новый green mxyynxek-btdcq-1, exit 0."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h09-brief/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h09-brief\",\"constraints\":5}",
+      "exitCode": 0,
+      "at": "2026-12-22T17:11:45.329Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyykkv0-ggcxe-1",
+      "at": "2026-12-22T17:09:04.442Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 125,
+      "commandSha256": "3f879de1b8e98d8c44ec9c6273a6d231aa127456611f12a1c6ed2df9aab633cc",
+      "testHash": "37b638b5bbad93c1d754c4dfb1c9e019ba9e81c87a648f5c11e80d9bfe9e6d6b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyykkv0-ggcxe-1/stdout.log",
+      "stderr": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyykkv0-ggcxe-1/stderr.log",
+      "summary": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyykkv0-ggcxe-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyykphy-n1lzd-1",
+      "at": "2026-12-22T17:09:10.450Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 119,
+      "commandSha256": "3f879de1b8e98d8c44ec9c6273a6d231aa127456611f12a1c6ed2df9aab633cc",
+      "testHash": "37b638b5bbad93c1d754c4dfb1c9e019ba9e81c87a648f5c11e80d9bfe9e6d6b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d71dc5e05390371664a8b16ff35ba082d38b28243001c186dd5106db31a18613"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyykphy-n1lzd-1/stdout.log",
+      "stderr": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyykphy-n1lzd-1/stderr.log",
+      "summary": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyykphy-n1lzd-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyynxek-btdcq-1",
+      "at": "2026-12-22T17:11:40.700Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxt4gsg2-3nin3y"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 144,
+      "commandSha256": "3f879de1b8e98d8c44ec9c6273a6d231aa127456611f12a1c6ed2df9aab633cc",
+      "testHash": "37b638b5bbad93c1d754c4dfb1c9e019ba9e81c87a648f5c11e80d9bfe9e6d6b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "ebfd277d0597b8d3b0bac05d0edde207f09aff3588dfc75d0a6855902eb28410"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyynxek-btdcq-1/stdout.log",
+      "stderr": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyynxek-btdcq-1/stderr.log",
+      "summary": "docs/cases/runs/h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen/mxyynxek-btdcq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "constraints": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T17:09:04.445Z",
+    "runId": "mxyykkv0-ggcxe-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h09-brief/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "f7ebb734d948289b4c4734f4cc8f99b9dd21a12ca958293603ffaae5c876660f",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T17:11:40.705Z",
+    "command": "node docs/cases/h09-brief/check.mjs",
+    "exitCode": 0,
+    "runId": "mxyynxek-btdcq-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxt4gsg2-3nin3y"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H09",
+      "taskId": "task-mxt4gsg2-3nin3y",
+      "caseId": "h09-brif-i-revyu-riskovannoy-zadachi-sokhranyayut-ogranichen",
+      "runId": "mxyynxek-btdcq-1",
+      "passed": true,
+      "checked": "AC-1: бриф сохраняет обязательное ограничение и условие возврата. AC-2: reviewTargetBlock теперь выводит критические ограничения (владелец правила, запрет дублирования, формально работающий неприемлемый пример) и требует назвать файл и строку дублированного правила. AC-3: бриф рискованной задачи называет владельца правила, что нельзя дублировать и неприемлемый пример.",
+      "untested": "Проверены бриф и reviewTargetBlock как публичные функции оркестратора; реальное ревью моделью и живой :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T17:11:45.330Z",
+      "source": "case_verify"
+    }
+  ]
+}

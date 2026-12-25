@@ -6,7 +6,7 @@ Behavior: the designmap and project-state-panel test sets run green - including 
   version name.
 Fails when: a plugin test file fails or the new test files are missing, a verify check fails, a
   tarball is stale against its tree, or a tarball/version no longer matches its source.
-Production path: plugins/designmap, plugins/project-state-panel, plugins/*.tgz, Makefile verify.
+Production path: plugins/designmap, plugins/project-state-panel, the shipped plugin archives, Makefile verify.
 */
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -14,6 +14,7 @@ import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ROOT, runCase } from './lib.mjs'
+import { isVersionOf, pluginArchives } from '../../scripts/lib/plugin-archives.mjs'
 
 const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 
@@ -75,12 +76,13 @@ runCase('AC-8', async ({ check, equal, log }) => {
     const manifest = JSON.parse(readFileSync(join(ROOT, dir, 'package.json'), 'utf8'))
     const expected = tarballNameFor(manifest)
     const base = expected.slice(0, expected.lastIndexOf('-'))
-    const shipped = readdirSync(join(ROOT, 'plugins')).filter((name) => name.startsWith(`${base}-`) && name.endsWith('.tgz'))
+    const files = pluginArchives(ROOT)
+    const shipped = [...files.keys()].filter(name => isVersionOf(name, base))
     log('tarball for', manifest.name, 'version', manifest.version, 'shipped', JSON.stringify(shipped))
     equal(shipped.length, 1, `exactly one shipped tarball for ${manifest.name} (${shipped.join(', ') || 'none'})`)
     if (shipped.length !== 1) continue
     equal(shipped[0], expected, `the shipped tarball for ${manifest.name} matches package.json version ${manifest.version}`)
-    const shippedPath = join(ROOT, 'plugins', shipped[0])
+    const shippedPath = files.get(shipped[0])
     const result = run('npm', ['pack', '--pack-destination', packed, '--silent'], { cwd: join(ROOT, dir) })
     let built = ''
     try { built = sha256(join(packed, expected)) } catch { built = '' }

@@ -1,12 +1,15 @@
 // Part 2: the plugin inventory and each tarball's agreement with its source.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { pluginArchives } from '../plugin-archives.mjs'
 import { tmpdir } from 'node:os'
-import { dirname, join, posix, relative, resolve } from 'node:path'
+import { dirname, join, posix, relative, resolve, sep as pathSeparator } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { KIT, comparableManifest, inventoryCoverageProblems, isVersionOf, mountedInPatch, readTarball, withoutComments } from './common.mjs'
 
 export async function runPackageChecks(check) {
+  const archives = pluginArchives(KIT)
+  const filenames = [...archives.keys()]
 // ── the plugin inventory: one row per shipped plugin, checked against disk ──
 // The count is the point. Three documents once described this kit as shipping one
 // plugin and another as shipping three, while four tarballs were installed and four
@@ -27,7 +30,6 @@ export async function runPackageChecks(check) {
     const problems = []
     const claimed = new Set()
     const PROVENANCE = new Set(['in-repo', 'reconstruction', 'snapshot'])
-    const pluginDir = join(KIT, 'plugins')
     const patch = withoutComments(readFileSync(join(KIT, 'profile', 'cordis.patch.yml'), 'utf8'))
     const readme = readFileSync(join(KIT, 'README.md'), 'utf8')
     problems.push(...inventoryCoverageProblems(rows))
@@ -68,10 +70,10 @@ export async function runPackageChecks(check) {
       if (typeof row.pack !== 'string' || !existsSync(join(KIT, row.pack))) {
         problems.push(`${id}: packing entry point ${JSON.stringify(row.pack)} does not exist`)
       }
-      const versions = readdirSync(pluginDir).filter((name) => isVersionOf(name, row.tarballPrefix))
+      const versions = filenames.filter((name) => isVersionOf(name, row.tarballPrefix))
       if (versions.length !== 1) {
         problems.push(
-          `${id}: expected exactly one plugins/${row.tarballPrefix}-*.tgz, found ${versions.length}` +
+          `${id}: expected exactly one archive ${row.tarballPrefix}-*.tgz, found ${versions.length}` +
             (versions.length > 0 ? ` (${versions.join(', ')})` : ''),
         )
       }
@@ -83,7 +85,7 @@ export async function runPackageChecks(check) {
         problems.push(`${id}: ${row.package} is not named in README.md`)
       }
     }
-    const unclaimed = readdirSync(pluginDir)
+    const unclaimed = filenames
       .filter((name) => name.endsWith('.tgz'))
       .filter((name) => !claimed.has(name))
     if (unclaimed.length > 0) problems.push(`tarball(s) no inventory row claims: ${unclaimed.join(', ')}`)
@@ -193,16 +195,15 @@ export async function runPackageChecks(check) {
   } catch {
     // The inventory check above already reports the unreadable manifest.
   }
-  const pluginDir = join(KIT, 'plugins')
   let compared = 0
   for (const row of inventory?.plugins ?? []) {
     if (typeof row.source !== 'string' || typeof row.tarballPrefix !== 'string') continue
-    const versions = readdirSync(pluginDir).filter(
+    const versions = filenames.filter(
       (name) => isVersionOf(name, row.tarballPrefix),
     )
     // Anything other than exactly one tarball is the inventory check's finding.
     if (versions.length !== 1) continue
-    const entries = readTarball(join(pluginDir, versions[0]))
+    const entries = readTarball(archives.get(versions[0]))
     if (entries === null) {
       problems.push(`${row.id}: ${versions[0]} is unreadable or not a parseable tar`)
       continue
@@ -266,9 +267,9 @@ export async function runPackageChecks(check) {
   let importsCompared = 0
   for (const row of inventory?.plugins ?? []) {
     if (typeof row.tarballPrefix !== 'string') continue
-    const versions = readdirSync(pluginDir).filter((name) => isVersionOf(name, row.tarballPrefix))
+    const versions = filenames.filter((name) => isVersionOf(name, row.tarballPrefix))
     if (versions.length !== 1) continue
-    const entries = readTarball(join(pluginDir, versions[0]))
+    const entries = readTarball(archives.get(versions[0]))
     if (entries === null) continue
     const packed = new Set(entries.keys())
     for (const [name, bytes] of entries) {
@@ -317,18 +318,20 @@ export async function runPackageChecks(check) {
   }
   for (const row of inventory?.plugins ?? []) {
     if (typeof row.source !== 'string' || typeof row.tarballPrefix !== 'string') continue
-    const versions = readdirSync(pluginDir).filter(
+    const versions = filenames.filter(
       (name) => isVersionOf(name, row.tarballPrefix),
     )
     if (versions.length !== 1) continue
-    const currentPath = join(pluginDir, versions[0])
+    const currentPath = archives.get(versions[0])
     const currentEntries = readTarball(currentPath)
     if (currentEntries === null) continue
     const currentVersion = packedVersion(currentEntries)
     if (currentVersion === null) continue
     let headBytes = null
     try {
-      headBytes = execFileSync('git', ['-C', KIT, 'show', `HEAD:plugins/${versions[0]}`], {
+      const key = relative(KIT, currentPath).split(pathSeparator).join('/')
+      headBytes = execFileSync('git', ['-C', KIT, 'show', 'HEAD:' + key], {
+        stdio: ['ignore', 'pipe', 'pipe'],
         encoding: 'buffer',
         maxBuffer: 64 * 1024 * 1024,
       })

@@ -1,0 +1,979 @@
+{
+  "schemaVersion": 1,
+  "id": "folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim",
+  "title": "Фолбэк Qwen↔Astra сохраняет сессию, переключение и видимую причину",
+  "requirement": "R-H50 (H04, ARCH-H-22): при недоступности Astra архитектор идёт на qwen4-max high, при недоступности Qwen — на Astra xhigh; смена модели архитектора сохраняет ту же сессию и меняет модель сессии и архитектора; переключение оркестратор/архитектор продолжает работать; недоступность модели не выдаётся за успех, выбранная модель и причина смены видны владельцу.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h04-qwen/r50-qwen-astra.mjs",
+  "runCommand": "node docs/cases/h04-qwen/r50-qwen-astra.mjs",
+  "human": {
+    "what": "Архитектор меняет модель между Qwen и Astra в той же сессии, а переключение и причина смены остаются у владельца",
+    "why": "Владелец продолжает работу при недоступной модели и видит, какая модель выбрана и почему",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "при недоступной модели нужен фолбэк между Qwen и Astra без новой сессии"
+  },
+  "steps": [
+    "Изолированный драйвер mounts публичный плагин role-model с правилом architect qwen-plus/qwen4-max high + fallback openai-codex/gpt-6.3-astra xhigh и поддельным llm (маршрутная фикстура, живой :3080 не используется).",
+    "AC-1: без credential record у qwen-plus startRouteFor('architect') возвращает qwen-plus/qwen4-max/high; probe qwen падает — delegationRoute возвращает Astra xhigh role-fallback; симметричное правило с недоступной Astra возвращает qwen4-max high.",
+    "AC-2: agent/created спящей сессии arch-288 со старым requestHeader выбирает qwen4-max high в той же сессии; delegate_task прикрепляется к существующей сессии arch-288, вызывает model.select qwen4-max high, не запускает новый child.",
+    "AC-3: page.architectSwitchPair даёт переход root-proof↔arch-288; после смены модели ask через taskboard доставляет вопрос тому же архитектору arch-288.",
+    "AC-4: при недоступности обеих моделей delegationRoute бросает architect_unavailable без подмены; результат fallback содержит source role-fallback, cause provider-unavailable, from; предупреждения role-model/orchestrator называют выбранную модель и причину; request-error не выдаёт проваленный ход за успех."
+  ],
+  "expected": "Драйвер завершается кодом 0, печатает {\"ok\":true,\"case\":\"R-H50\",\"covered\":[\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"]}; красный на 0b06be32 завершается кодом 1 по реальной причине (Qwen ошибочно считается недоступным и выбирается Astra).",
+  "tags": [
+    "H04",
+    "R-H50",
+    "qwen",
+    "astra",
+    "fallback",
+    "architect"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+    }
+  ],
+  "linkedTaskId": "task-mxxetstr-86q658",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4"
+  ],
+  "reqId": "R-H50",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+  "purpose": "acceptance",
+  "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+  "failsWhen": "При недоступности Qwen или Astra архитектор остаётся на мёртвом маршруте или уходит на deepseek-flash вместо второго из пары, спящая существующая сессия не переключает модель, переключатель оркестратор/архитектор отсутствует, или недоступность модели выдаётся за успешный ответ без видимой модели и причины смены.",
+  "trigger": "Вызов публичных role-model (startRouteFor/apply), orchestrator (delegationRoute/delegate_task) и taskboard/panel на изолированном маршруте: probe Qwen или Astra отвечает отказом (401/403), просыпается существующая сессия архитектора arch-288, оба маршрута недоступны, затем ask и panel.architectSwitchPair.",
+  "oracle": "Критерии R-H50 AC-1..AC-4 в docs/analysis/harness-evolution.json (REQ-106), ARCH-H-22 и решение владельца от 2026-12-21: пара qwen-plus/qwen4-max high ↔ openai-codex/gpt-6.3-astra xhigh, одна сессия, работающее переключение, видимая модель и причина, недоступность не успех.",
+  "realism": "Живой дефект TASK-573/571/568: Qwen-архитектор после перезапуска падал, потому что без credential record выбирался Astra, а probe qwen не проверялся; владелец видел уход на Astra при доступном Qwen. Драйвер воспроизводит этот путь через публичные модули с маршрутной фикстурой отказа, не трогая :3080.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:15:00.000Z",
+  "checks": [
+    {
+      "name": "драйвер прошёл критерии R-H50",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 16,
+  "createdAt": "2026-12-21T15:20:27.377Z",
+  "updatedAt": "2026-12-21T15:57:24.483Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:20:39.564Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:20:45.268Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:20:49.465Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:21:16.277Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Измерено: red negative-control mxxf9avp-b0zzu-1 (exit 1), red wrong-product на 0b06be32 в /tmp/h04-qwen-old mxxf9fa5-gmr2x-1 (exit 1), green на текущих исходниках mxxf9if3-4fvxo-1 (exit 0). Живая смена модели архитектора на :3080 без перезапуска не выполнялась."
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T15:21:40.839Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T15:21:46.919Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T15:21:55.922Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Итог: red wrong-product mxxfam5y-9o2um-1 (exit 1) на 0b06be32 в /tmp/h04-qwen-old; green mxxfaq5c-6z8qz-1 (exit 0) на текущих исходниках. case_gate task-mxx8g4b5-mr5r9b с implementerPreset=backend: ok true, blockers []. Живая смена модели на :3080 без перезапуска/разрешения не выполнялась."
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-21T15:38:36.997Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-21T15:42:26.418Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-21T15:42:31.724Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-21T15:42:41.827Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторное измерение в сессии ba5c61a4: red wrong-product mxxg1b8e-j34y6-1 на 0b06be32 в /tmp/h04-qwen-old (exit 1, AC-1: Qwen ошибочно считался недоступным, выбран Astra); green mxxg1esg-6pl09-1 на текущих исходниках (exit 0). Дополнительно проверены мутации на одноразовой копии: 7 мутаций по AC-1..AC-4 все роняют драйвер. Живая смена модели на :3080 без перезапуска/разрешения не выполнялась."
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-21T15:42:41.827Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Фолбэк Qwen↔Astra сохраняет сессию, переключение и видимую причину",
+        "requirement": "R-H50 (H04, ARCH-H-22): при недоступности Astra архитектор идёт на qwen4-max high, при недоступности Qwen — на Astra xhigh; смена модели архитектора сохраняет ту же сессию и меняет модель сессии и архитектора; переключение оркестратор/архитектор продолжает работать; недоступность модели не выдаётся за успех, выбранная модель и причина смены видны владельцу.",
+        "expected": "Драйвер завершается кодом 0, печатает {\"ok\":true,\"case\":\"R-H50\",\"covered\":[\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"]}; красный на 0b06be32 завершается кодом 1 по реальной причине (Qwen ошибочно считается недоступным и выбирается Astra).",
+        "steps": [
+          "Изолированный драйвер mounts публичный плагин role-model с правилом architect qwen-plus/qwen4-max high + fallback openai-codex/gpt-6.3-astra xhigh и поддельным llm (маршрутная фикстура, живой :3080 не используется).",
+          "AC-1: без credential record у qwen-plus startRouteFor('architect') возвращает qwen-plus/qwen4-max/high; probe qwen падает — delegationRoute возвращает Astra xhigh role-fallback; симметричное правило с недоступной Astra возвращает qwen4-max high.",
+          "AC-2: agent/created спящей сессии arch-288 со старым requestHeader выбирает qwen4-max high в той же сессии; delegate_task прикрепляется к существующей сессии arch-288, вызывает model.select qwen4-max high, не запускает новый child.",
+          "AC-3: page.architectSwitchPair даёт переход root-proof↔arch-288; после смены модели ask через taskboard доставляет вопрос тому же архитектору arch-288.",
+          "AC-4: при недоступности обеих моделей delegationRoute бросает architect_unavailable без подмены; результат fallback содержит source role-fallback, cause provider-unavailable, from; предупреждения role-model/orchestrator называют выбранную модель и причину; request-error не выдаёт проваленный ход за успех."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h04-qwen/r50-qwen-astra.mjs",
+        "runCommand": "node docs/cases/h04-qwen/r50-qwen-astra.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "драйвер прошёл критерии R-H50",
+            "metric": "passed",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": "self-break",
+        "linkedTaskId": "task-mxx8g4b5-mr5r9b"
+      }
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-21T15:51:00.245Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 14,
+      "at": "2026-12-21T15:51:22.922Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Связь кейса перенесена на задачу приёмки task-mxxetstr-86q658 (revision 13, redFirst сохранён: mxxg1b8e-j34y6-1 на 0b06be32 /tmp/h04-qwen-old exit 1). Свежий зелёный на текущих исходниках: mxxgcbmc-lrghp-1 exit 0, case_verify на него. Живая смена модели на :3080 без перезапуска не выполнялась."
+    },
+    {
+      "revision": 15,
+      "at": "2026-12-21T15:57:24.483Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h04-qwen/r50-qwen-astra.mjs",
+      "output": "{\"ok\":true,\"case\":\"R-H50\",\"covered\":[\"AC-1\",\"AC-2\",\"AC-3\",\"AC-4\"],\"qwen\":{\"provider\":\"qwen-plus\",\"model\":\"qwen4-max\",\"reasoningEffort\":\"high\"},\"astra\":{\"provider\":\"openai-codex\",\"model\":\"gpt-6.3-astra\",\"reasoningEffort\":\"xhigh\"}} — зелёный case_run runId mxxgcbmc-lrghp-1 exit 0",
+      "exitCode": 0,
+      "at": "2026-12-21T15:51:22.897Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxxf9avp-b0zzu-1",
+      "at": "2026-12-21T15:20:39.541Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "control": "self-break",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 203,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9avp-b0zzu-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9avp-b0zzu-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9avp-b0zzu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxf9fa5-gmr2x-1",
+      "at": "2026-12-21T15:20:45.248Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 209,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        }
+      ],
+      "cwd": "/tmp/h04-qwen-old",
+      "cwdRelative": "../../../tmp/h04-qwen-old",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9fa5-gmr2x-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9fa5-gmr2x-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9fa5-gmr2x-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxf9if3-4fvxo-1",
+      "at": "2026-12-21T15:20:49.439Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 321,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9if3-4fvxo-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9if3-4fvxo-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxf9if3-4fvxo-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxfam5y-9o2um-1",
+      "at": "2026-12-21T15:21:40.820Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 195,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        }
+      ],
+      "cwd": "/tmp/h04-qwen-old",
+      "cwdRelative": "../../../tmp/h04-qwen-old",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfam5y-9o2um-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfam5y-9o2um-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfam5y-9o2um-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxfaq5c-6z8qz-1",
+      "at": "2026-12-21T15:21:46.894Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 327,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfaq5c-6z8qz-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfaq5c-6z8qz-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfaq5c-6z8qz-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxfwcxb-qv3g1-1",
+      "at": "2026-12-21T15:38:36.975Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "reviewer",
+        "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1904,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfwcxb-qv3g1-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfwcxb-qv3g1-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxfwcxb-qv3g1-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxg1b8e-j34y6-1",
+      "at": "2026-12-21T15:42:26.395Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 238,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "22ebd62a6bb80d16997386a536424cad2102654136566dd7024b7163573315fa"
+        }
+      ],
+      "cwd": "/tmp/h04-qwen-old",
+      "cwdRelative": "../../../tmp/h04-qwen-old",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxg1b8e-j34y6-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxg1b8e-j34y6-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxg1b8e-j34y6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxg1esg-6pl09-1",
+      "at": "2026-12-21T15:42:31.701Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxx8g4b5-mr5r9b"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 934,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxg1esg-6pl09-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxg1esg-6pl09-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxg1esg-6pl09-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxgcbmc-lrghp-1",
+      "at": "2026-12-21T15:51:00.198Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxxetstr-86q658"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 313,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxgcbmc-lrghp-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxgcbmc-lrghp-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxgcbmc-lrghp-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxgkk3r-lvr4u-1",
+      "at": "2026-12-21T15:57:24.455Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "reviewer",
+        "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+        "taskId": "task-mxxetstr-86q658"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 318,
+      "commandSha256": "4bebeb1b02df24e937f94dad2588520671faa5e6a5fcc8e32296671245a8d1fd",
+      "testHash": "586fbcb547cffd28011df795d9b42be3d39cc18c80694664de2c2759ad0e9894",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxgkk3r-lvr4u-1/stdout.log",
+      "stderr": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxgkk3r-lvr4u-1/stderr.log",
+      "summary": "docs/cases/runs/folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim/mxxgkk3r-lvr4u-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H50",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:42:26.418Z",
+    "runId": "mxxg1b8e-j34y6-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h04-qwen/r50-qwen-astra.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h04-qwen-old",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "693d45be6192972a51162de21b91b05b31f95f2d047d53fd17798a3d8eb682b1",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxx8g4b5-mr5r9b"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:57:24.483Z",
+    "command": "node docs/cases/h04-qwen/r50-qwen-astra.mjs",
+    "exitCode": 0,
+    "runId": "mxxgkk3r-lvr4u-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "reviewer",
+      "sessionId": "8f49ef26-76bf-4a0d-a6f3-41fb16719845",
+      "taskId": "task-mxxetstr-86q658"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H50",
+      "taskId": "task-mxx8g4b5-mr5r9b",
+      "caseId": "folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim",
+      "runId": "mxxf9if3-4fvxo-1",
+      "passed": true,
+      "checked": "AC-1: qwen-plus/qwen4-max high при недоступности Astra, Astra xhigh при недоступности Qwen, отсутствие ложного fallback по credential record; AC-2: та же сессия arch-288, смена модели на qwen4-max high, без нового child; AC-3: panel.architectSwitchPair и ask работают после смены модели; AC-4: обе недоступные модели дают architect_unavailable, модель и причина видны в результате и логе, request-error не выдаёт успех.",
+      "untested": "Живая смена модели на :3080 без перезапуска и живой вызов Qwen-моста не выполнялись; драйвер использует изолированную маршрутную фикстуру llm.",
+      "role": "tester",
+      "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+      "at": "2026-12-21T15:21:16.255Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H50",
+      "taskId": "task-mxx8g4b5-mr5r9b",
+      "caseId": "folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim",
+      "runId": "mxxfaq5c-6z8qz-1",
+      "passed": true,
+      "checked": "AC-1: qwen-plus/qwen4-max high при недоступности Astra, Astra xhigh при недоступности Qwen, отсутствие ложного fallback по credential record; AC-2: та же сессия arch-288, смена модели на qwen4-max high, без нового child; AC-3: panel.architectSwitchPair и ask работают после смены модели; AC-4: обе недоступные модели дают architect_unavailable, модель и причина видны в результате и логе, request-error не выдаёт успех.",
+      "untested": "Живая смена модели на :3080 без перезапуска и живой вызов Qwen-моста не выполнялись; драйвер использует изолированную маршрутную фикстуру llm.",
+      "role": "tester",
+      "sessionId": "127797c2-e7e1-4372-81c6-da6d01da75d5",
+      "at": "2026-12-21T15:21:55.899Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H50",
+      "taskId": "task-mxx8g4b5-mr5r9b",
+      "caseId": "folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim",
+      "runId": "mxxg1esg-6pl09-1",
+      "passed": true,
+      "checked": "AC-1: при недоступности Qwen delegationRoute выбирает Astra xhigh (role-fallback, cause provider-unavailable), при недоступности Astra — qwen4-max high; без credential record qwen-plus остаётся маршрутом архитектора. AC-2: agent/created спящей arch-288 выбирает qwen4-max high в той же сессии; delegate_task переиспользует arch-288, вызывает model.select qwen4-max high, не создаёт новый child; результат называет модель qwen4-max. AC-3: panel.architectSwitchPair даёт переход root-proof↔arch-288, ask доставляет вопрос тому же архитектору после смены модели. AC-4: обе недоступные модели дают architect_unavailable без подмены; модель, source/cause/from и причина смены видны в результате и предупреждениях; request-error не выдаёт проваленный ход за успех.",
+      "untested": "Живая смена модели архитектора на :3080 без перезапуска и живой вызов Qwen-моста не выполнялись; драйвер использует изолированную маршрутную фикстуру llm.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-21T15:42:41.792Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H50",
+      "taskId": "task-mxxetstr-86q658",
+      "caseId": "folbek-qwen-astra-sokhranyaet-sessiyu-pereklyuchenie-i-vidim",
+      "runId": "mxxgcbmc-lrghp-1",
+      "passed": true,
+      "checked": "AC-1: без credential record qwen-plus остаётся маршрутом архитектора; при недоступности Qwen delegationRoute выбирает Astra xhigh, при недоступности Astra — qwen4-max high (role-fallback, cause provider-unavailable). AC-2: agent/created спящей arch-288 выбирает qwen4-max high в той же сессии; delegate_task переиспользует arch-288, вызывает model.select qwen4-max high, не создаёт новый child; результат называет qwen4-max. AC-3: panel.architectSwitchPair даёт переход root-proof↔arch-288, ask доставляет вопрос тому же архитектору после смены модели. AC-4: обе недоступные модели дают architect_unavailable без подмены; модель, source/cause/from и причина смены видны в результате и предупреждениях; request-error не выдаёт проваленный ход за успех.",
+      "untested": "Живая смена модели архитектора на :3080 без перезапуска и живой вызов Qwen-моста не выполнялись; драйвер использует изолированную маршрутную фикстуру llm.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-21T15:51:22.897Z",
+      "source": "case_verify"
+    }
+  ]
+}

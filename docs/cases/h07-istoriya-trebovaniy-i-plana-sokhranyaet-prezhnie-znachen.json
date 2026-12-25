@@ -1,0 +1,752 @@
+{
+  "schemaVersion": 1,
+  "id": "h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen",
+  "title": "H07: история требований и плана сохраняет прежние значения, дату и причину",
+  "requirement": "R-H33 AC-1 и AC-2: история изменений плана и требований показывает прежнее содержание, дату и причину каждого изменения; старые значения доступны рядом с текущими, история не удаляется.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h07-panel/history.mjs",
+  "runCommand": "node docs/cases/h07-panel/history.mjs",
+  "human": {
+    "what": "Живая проверка истории плана и требований",
+    "why": "Старые значения и причина должны оставаться рядом с текущими",
+    "status": "кейс R-H33 измеряется на изолированном кандидате :3082",
+    "fromYou": "Хочу видеть, что изменилось и почему, и чтобы история не пропадала."
+  },
+  "steps": [
+    "Поднять изолированный кандидат панели 0.1.156 с DSH_HOME/профилем в /tmp и рабочей копией workspace с временными history.json; :3080 не трогать.",
+    "Открыть Requirements, отфильтровать R-PL01, открыть Edit и проверить в правой панели дату, причину, прежнее и текущее значение, удалённую запись и сохранённый старый текст.",
+    "Открыть Plan, выбрать PLAN-007 и проверить дату, причину, прежний и текущий заголовок.",
+    "Нажать «Обновить», снова открыть PLAN-007 и убедиться, что история и причина не исчезли."
+  ],
+  "expected": "exit 0 и ok true, check h07-history, histories 2: в карточке R-PL01 видны «История изменений», дата 2026-12-22T10:30:00.000Z, причина duplicate requirement removed, «Прежнее»/«Текущее», старый текст и «Удалённая запись»; в карточке PLAN-007 видны дата 2026-12-22T10:20:00.000Z, причина owner changed the order and the title, старый и текущий заголовок; после «Обновить» история сохраняется.",
+  "tags": [
+    "H07",
+    "R-H33",
+    "history",
+    "live",
+    "panel"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+    }
+  ],
+  "linkedTaskId": "task-mxx4r8iy-v153mt",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H33",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+  "failsWhen": "История требования или плана не показывает дату, причину, прежнее или текущее содержание; старые значения теряются; после обновления проекций история исчезает.",
+  "trigger": "node docs/cases/h07-panel/history.mjs против изолированного кандидата :3082 с временными history.json и views в workspace /tmp: Requirements → R-PL01 → Edit, Plan → PLAN-007, затем «Обновить» и повторное открытие PLAN-007.",
+  "oracle": "R-H33 AC-1/AC-2 из docs/analysis/harness-evolution.json; содержимое state/views/history.json (byRequirement и byPlanItem) и живые тексты правой панели HistoryReview: дата, причина, «Прежнее»/«Текущее», сохранённый старый текст; история после обновления проекций.",
+  "realism": "Задача TASK-548 (task-mxx4r8iy-v153mt) и R-H33; реальный кандидат панели 0.1.156 с отдельным профилем и копией workspace в /tmp; история содержит реальную запись удаления требования и запись изменения плана; production state и analysis не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T16:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 13,
+  "createdAt": "2026-12-22T16:24:03.988Z",
+  "updatedAt": "2026-12-23T12:20:59.638Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T16:25:02.290Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T16:26:48.354Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T16:28:52.299Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxywzrli-8yu15-1 на git-копии 24b1d004 (/tmp/h07-a2b-red-tree, панель 0.1.154): падение на requirement-history, в карточке требования нет истории. Green mxyx1y7l-nat4w-1 на изолированном кандидате :3082 с панелью 0.1.156."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T16:42:47.763Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T16:44:33.331Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green mxyxmh8y-pkh8r-1 после пересборки client.js (TASK-677); red wrong-product mxywzrli-8yu15-1 сохранён."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T11:52:35.027Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T12:00:53.618Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T12:06:44.721Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T12:06:58.274Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с workspace panel; :3080 не тронут."
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T12:15:33.774Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-23T12:19:27.443Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-23T12:20:59.638Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с восстановленной фикстурой; :3080 не перезапускался."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h07-panel/history.mjs",
+      "output": "{\"ok\":true}",
+      "exitCode": 0,
+      "at": "2026-12-23T12:20:59.627Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxywzrli-8yu15-1",
+      "at": "2026-12-22T16:25:02.277Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 8617,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        }
+      ],
+      "cwd": "/tmp/h07-a2b-red-tree",
+      "cwdRelative": "../../../tmp/h07-a2b-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxywzrli-8yu15-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxywzrli-8yu15-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxywzrli-8yu15-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyx1y7l-nat4w-1",
+      "at": "2026-12-22T16:26:48.344Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12799,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxyx1y7l-nat4w-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxyx1y7l-nat4w-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxyx1y7l-nat4w-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "histories": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyxmh8y-pkh8r-1",
+      "at": "2026-12-22T16:42:47.687Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 14348,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "170364febf17603316f4d84abd96990cd6c2eb2f7062ad5d44dfa53e626307e8"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxyxmh8y-pkh8r-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxyxmh8y-pkh8r-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/mxyxmh8y-pkh8r-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "histories": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my02pd1d-zjh5l-1",
+      "at": "2026-12-23T11:52:35.018Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 2917,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my02pd1d-zjh5l-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my02pd1d-zjh5l-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my02pd1d-zjh5l-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my02zy4i-f1m73-1",
+      "at": "2026-12-23T12:00:53.607Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 7612,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my02zy4i-f1m73-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my02zy4i-f1m73-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my02zy4i-f1m73-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my037dk9-wsepn-1",
+      "at": "2026-12-23T12:06:44.702Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12093,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my037dk9-wsepn-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my037dk9-wsepn-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my037dk9-wsepn-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "histories": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my03iudz-hs8kz-1",
+      "at": "2026-12-23T12:15:33.753Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 6143,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my03iudz-hs8kz-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my03iudz-hs8kz-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my03iudz-hs8kz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "860abe739d7fe98ee3dad67de91f69612243eca4c0290bf1119badd812deecaf",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my03nqip-ayfsu-1",
+      "at": "2026-12-23T12:19:27.430Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4r8iy-v153mt"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11533,
+      "commandSha256": "7c31381b0539f95e16dab98a09b412cf5d47286cc828d1e9afd764217130d9ef",
+      "testHash": "5d334cd6a2cf64d26455cfcd04a8e76b9103da4d03570efed659aeebb7e9ecd9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my03nqip-ayfsu-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my03nqip-ayfsu-1/stderr.log",
+      "summary": "docs/cases/runs/h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen/my03nqip-ayfsu-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "860abe739d7fe98ee3dad67de91f69612243eca4c0290bf1119badd812deecaf",
+      "metrics": {
+        "ok": 1,
+        "histories": 2
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T16:25:02.290Z",
+    "runId": "mxywzrli-8yu15-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h07-panel/history.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h07-a2b-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "ffc3c0590b1785578d1d5cbd4b19a6ce5b56aaaa6771bd98d718cfec965263c4",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4r8iy-v153mt"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T12:19:27.443Z",
+    "command": "node docs/cases/h07-panel/history.mjs",
+    "exitCode": 0,
+    "runId": "my03nqip-ayfsu-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4r8iy-v153mt"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H33",
+      "taskId": "task-mxx4r8iy-v153mt",
+      "caseId": "h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen",
+      "runId": "mxyx1y7l-nat4w-1",
+      "passed": true,
+      "checked": "AC-1: в карточке R-PL01 видны «История изменений», дата 2026-12-22T10:30:00.000Z, причина duplicate requirement removed и «Удалённая запись»; в карточке PLAN-007 видны дата 2026-12-22T10:20:00.000Z и причина owner changed the order and the title. AC-2: рядом показаны «Прежнее» и «Текущее» с сохранёнными старыми и текущими значениями; после «Обновить» история PLAN-007 и причина остаются.",
+      "untested": "Реальное изменение через форму и запись нового события в production state не выполнялись; история взята из временного history.json в копии workspace кандидата.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:28:52.290Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H33",
+      "taskId": "task-mxx4r8iy-v153mt",
+      "caseId": "h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen",
+      "runId": "mxyxmh8y-pkh8r-1",
+      "passed": true,
+      "checked": "AC-1: в карточке R-PL01 видны «История изменений», дата 2026-12-22T10:30:00.000Z, причина duplicate requirement removed и «Удалённая запись»; в карточке PLAN-007 видны дата 2026-12-22T10:20:00.000Z и причина owner changed the order and the title. AC-2: рядом показаны «Прежнее» и «Текущее» с сохранёнными старыми и текущими значениями; после «Обновить» история PLAN-007 и причина остаются.",
+      "untested": "Реальное изменение через форму не выполнялось: история взята из временного history.json в копии workspace кандидата; production state не менялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:44:33.319Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H33",
+      "taskId": "task-mxx4r8iy-v153mt",
+      "caseId": "h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen",
+      "runId": "my037dk9-wsepn-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: история требований и плана показывает дату, причину, прежнее/текущее и переживает обновление.",
+      "untested": "Проверка на временном кандидате 3183; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:06:58.257Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H33",
+      "taskId": "task-mxx4r8iy-v153mt",
+      "caseId": "h07-istoriya-trebovaniy-i-plana-sokhranyaet-prezhnie-znachen",
+      "runId": "my03nqip-ayfsu-1",
+      "passed": true,
+      "checked": "AC-1..AC-2: история требований и плана показывает дату, причину, прежнее/текущее и переживает обновление.",
+      "untested": "Проверка на временном кандидате 3183; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:20:59.627Z",
+      "source": "case_verify"
+    }
+  ]
+}

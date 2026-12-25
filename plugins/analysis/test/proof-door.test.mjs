@@ -158,7 +158,7 @@ test('an admitted run proves the requirement and writes its evidence in one revi
   assert.equal(evidence.length, 1, JSON.stringify(evidence))
   assert.equal(evidence[0].caseId, 'CASE-1')
   assert.equal(evidence[0].runId, 'RUN-1')
-  assert.deepEqual(evidence[0].coveredCriterionIds.sort(), ['AC-1', 'AC-2'])
+  assert.deepEqual(evidence[0].coveredCriterionIds.sort(), ['R-1#AC-1', 'R-1#AC-2'])
 })
 
 test('a run the case library does not accept is refused with its reason and writes nothing', async () => {

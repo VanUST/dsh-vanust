@@ -2,10 +2,10 @@
 id: TASK-533
 kind: task
 title: "DEVOPS — собрать и установить исправление кнопки оркестратор/архитектор"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-19T11:14:02.365Z
-updatedAt: 2026-12-21T11:00:20.218Z
+updatedAt: 2026-12-24T10:30:10.733Z
 acceptance:
   - text: "project-state-panel перепакован с кнопкой в обеих лентах; установка запланирована отсоединённым процессом; команда, PID, лог /tmp/switch-install.log названы; сервер не запускается."
     done: false
@@ -17,6 +17,8 @@ owner:
   kind: agent
   label: DEVOPS
 preset: devops
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: DEVOPS
 scope: [plugins/project-state-panel/, profile/cordis.patch.yml, scripts/kit-update.mjs]
 ---

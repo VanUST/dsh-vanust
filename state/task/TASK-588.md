@@ -2,10 +2,10 @@
 id: TASK-588
 kind: task
 title: "Собрать H13-пакеты и запушить изменения"
-status: active
-revision: 4
+status: done
+revision: 6
 createdAt: 2026-12-21T13:46:11.834Z
-updatedAt: 2026-12-21T13:46:38.161Z
+updatedAt: 2026-12-24T10:30:27.092Z
 acceptance:
   - text: "Новые tarball taskboard/orchestrator собраны с новыми версиями; тесты проходят; коммит и push выполнены, hash/remote/ветка названы; TMP_ARCH_OUTPUT.md не закоммичен; :3080 не перезапускался."
     done: false
@@ -20,13 +20,15 @@ owner:
   label: DEVOPS
   sessionId: 73106256-ec54-4241-ba79-77001953bdee
 preset: devops
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: DEVOPS
 scope: [plugins/taskboard/package.json, plugins/orchestrator/package.json, "plugins/cc-dsh-taskboard-*.tgz", "plugins/cc-dsh-orchestrator-*.tgz", docs/ARCHITECTURE.md, docs/GUIDE.md, docs/TERMINOLOGY.md, docs/INDEX.md, HARNESS-PLAN.md, state/, profile/, rules/DEPLOYMENT.md, tools/, notes/]
 sessions:
   - sessionId: 73106256-ec54-4241-ba79-77001953bdee
     label: DEVOPS
     role: DEVOPS
-    status: active
+    status: sleeping
     createdAt: 2026-12-19T09:10:33.677Z
 ---
 

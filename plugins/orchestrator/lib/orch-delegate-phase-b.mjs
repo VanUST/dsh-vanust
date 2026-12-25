@@ -4,10 +4,14 @@ import { briefLimitRefusal, invariantScopeRefusal, oracleRefusal } from './orch-
 import { roleMatches } from './orch-roles.mjs'
 import { noteRefusal } from './orch-route.mjs'
 export async function delegatePhaseB(fields) {
-  const { args, ctx, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, legacyAttach, maxBriefChars, parent, preset, refuseScopeCollision, role, taskCwd, taskboard } = fields
+  const { args, ctx, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, legacyAttach, maxBriefChars, parent, preset, premiseReview, refuseScopeCollision, role, taskCwd, taskboard } = fields
   let analysisGate = fields.analysisGate
       const attached = attachId === '' ? undefined : taskboard.get(taskCwd, attachId)
       if (attachId !== '' && attached === undefined) throw new Error(`delegate_task: no task "${attachId}" in this workspace`)
+      // B4: an attach by taskId keeps the row's title; a new task still needs one.
+      if (attachId === '' && (typeof args.title !== 'string' || args.title.trim() === '')) {
+        return { ok: false, code: 'title_required', message: 'delegate_task: title is required when creating a new task; pass taskId to attach to an existing task without a title' }
+      }
       const attachedClass = typeof attached?.changeClass === 'string' ? attached.changeClass : ''
       const attachedReqIds = Array.isArray(attached?.reqIds) ? attached.reqIds : []
       if (legacyAttach && attached !== undefined && ((attachedClass !== '' && attachedClass !== 'L0' && attachedClass !== 'ops') || attachedReqIds.length > 0)) {
@@ -66,7 +70,7 @@ export async function delegatePhaseB(fields) {
       // for the debt. A waiver is the owner's explicit decision and leaves a journal entry.
       if (analysisService !== undefined && typeof analysisService.debt === 'function') {
         const debtAttach = typeof args.taskId === 'string' && args.taskId.trim() !== ''
-        const debtExemptPresets = new Set(['tester', 'research', 'reviewer', 'gatherer'])
+        const debtExemptPresets = new Set(['tester', 'research', 'gatherer'])
         const debtExempt = debtAttach || debtExemptPresets.has(preset) || gateClass === 'L0' || gateClass === 'ops'
         if (!debtExempt) {
           let closedTaskIds = []
@@ -292,5 +296,5 @@ export async function delegatePhaseB(fields) {
           return { ok: false, code, message: `delegate_task: the taskboard refused to create the task (${code}); no child was started.${reason}${advice}` }
         }
       }
-  return { __seam: true, analysisGate, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, parent, preset, role, task, taskCwd, taskboard }
+  return { __seam: true, analysisGate, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, parent, preset, premiseReview, role, task, taskCwd, taskboard }
 }

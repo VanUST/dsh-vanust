@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet",
+  "title": "R-H31 AC-4: предел срабатывает в работе автоматически и даёт владельцу четыре варианта в Owner status",
+  "requirement": "R-H31 AC-4: При достижении предела затронутая работа не продолжается автоматически; владелец получает четыре варианта: продолжить с пересмотренной оценкой, сократить до минимального полезного результата, остановить с сохранением доступного результата, вернуться к предыдущему состоянию, если возможно; независимая работа не блокируется.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h24-h10-gaps/r31.mjs",
+  "runCommand": "node docs/cases/h24-h10-gaps/r31.mjs",
+  "human": {
+    "what": "При достижении предела работа не продолжается автоматически, владелец получает четыре варианта",
+    "why": "Живая проверка TASK-693 показала отсутствие автоматического срабатывания и вариантов в Owner status",
+    "status": "ожидает исправления BACKEND",
+    "fromYou": "Ввести автоматическое срабатывание предела и четыре варианта владельцу."
+  },
+  "steps": [
+    "Собрать временную доску task-core (REQ-1), task-dependent (dependsOn core), task-independent (все active).",
+    "PLAN-011 с timeLimit.demoDate в прошлом и links на REQ-1.",
+    "Вызвать автоматический проверщик предела из orch-limit.mjs; проверить, что core/dependent не active, independent active, options — четыре варианта.",
+    "Проверить, что Owner status (client.js) при прошлом demoDate содержит четыре варианта."
+  ],
+  "expected": "exit 0 и ok true, check h24-r31: автоматический предел останавливает core/dependent, independent active, options 4; Owner status содержит четыре варианта.",
+  "tags": [
+    "H24",
+    "R-H31",
+    "limit",
+    "owner-status",
+    "automatic"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    },
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+    }
+  ],
+  "linkedTaskId": "task-my004pr2-bvksmk",
+  "reqId": "R-H31",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "a4fcd1f6b284edf1424e057cf2e09a10f6a8a3662e054468250997c1eeae828b",
+  "failsWhen": "Предел срабатывает только вручную; затронутая работа продолжается; независимая останавливается; Owner status не содержит четыре варианта.",
+  "trigger": "node docs/cases/h24-h10-gaps/r31.mjs: временный taskboard, PLAN-011 с timeLimit.demoDate в прошлом, вызов автоматического проверщика предела и ownerAnswers из собранного client.js.",
+  "oracle": "R-H31 AC-4 и TASK-693; автоостановка core/dependent, independent active, четыре точных варианта в options и Owner status.",
+  "realism": "Задача task-my004pr2-bvksmk и TASK-693; временная доска/план и собранный клиент панели; production state и :3080 не меняются. Owner status-часть — проверка механизма на фикстуре.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T10:45:00.000Z",
+  "revision": 6,
+  "createdAt": "2026-12-23T10:42:29.676Z",
+  "updatedAt": "2026-12-23T10:48:57.986Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T10:43:16.604Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T10:43:25.823Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T10:43:25.823Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H31 AC-4: предел срабатывает в работе автоматически и даёт владельцу четыре варианта в Owner status",
+        "requirement": "R-H31 AC-4: При достижении предела затронутая работа не продолжается автоматически; владелец получает четыре варианта: продолжить с пересмотренной оценкой, сократить до минимального полезного результата, остановить с сохранением доступного результата, вернуться к предыдущему состоянию, если возможно; независимая работа не блокируется.",
+        "expected": "exit 0 и ok true, check h24-r31: автоматический предел останавливает core/dependent, independent active, options 4; Owner status содержит четыре варианта.",
+        "steps": [
+          "Собрать временную доску task-core (REQ-1), task-dependent (dependsOn core), task-independent (все active).",
+          "PLAN-011 с timeLimit.demoDate в прошлом и links на REQ-1.",
+          "Вызвать автоматический проверщик предела из orch-limit.mjs; проверить, что core/dependent не active, independent active, options — четыре варианта.",
+          "Проверить, что Owner status (client.js) при прошлом demoDate содержит четыре варианта."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h24-h10-gaps/r31.mjs",
+        "runCommand": "node docs/cases/h24-h10-gaps/r31.mjs",
+        "status": "failing",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-my004pr2-bvksmk"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T10:48:46.569Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T10:48:57.986Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон после BACKEND TASK-694; red wrong-product сохранён."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h24-h10-gaps/r31.mjs",
+      "output": "{\"ok\":true,\"check\":\"h24-r31\",\"automatic\":\"enforcePlanLimits\",\"core\":\"paused\",\"dependent\":\"paused\",\"independent\":\"active\",\"options\":4}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:48:57.972Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "my008agm-254d6-1",
+      "at": "2026-12-23T10:43:16.572Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 193,
+      "commandSha256": "351c06ddf2f71084764802d05c72f69e9eae209f518b1b6f64d6c8fdbcc19f65",
+      "testHash": "a4fcd1f6b284edf1424e057cf2e09a10f6a8a3662e054468250997c1eeae828b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98f9358319b72ef3eaa23b7eee0c579065391718ec702565dd84914005d8169f"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/tmp/h24-red-tree",
+      "cwdRelative": "../../../tmp/h24-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my008agm-254d6-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my008agm-254d6-1/stderr.log",
+      "summary": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my008agm-254d6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my008hjy-9yhkw-1",
+      "at": "2026-12-23T10:43:25.791Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 208,
+      "commandSha256": "351c06ddf2f71084764802d05c72f69e9eae209f518b1b6f64d6c8fdbcc19f65",
+      "testHash": "a4fcd1f6b284edf1424e057cf2e09a10f6a8a3662e054468250997c1eeae828b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "52d10c8798fed3c8c23c4ef78e4e6b62b7145b69253d86134dfd8fea117b5e13"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "170364febf17603316f4d84abd96990cd6c2eb2f7062ad5d44dfa53e626307e8"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "cff865315b47d3f626a64b12413d06fed6f87498742ada404e6acda44c26c045"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my008hjy-9yhkw-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my008hjy-9yhkw-1/stderr.log",
+      "summary": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my008hjy-9yhkw-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my00fd0d-vs4d7-1",
+      "at": "2026-12-23T10:48:46.536Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 254,
+      "commandSha256": "351c06ddf2f71084764802d05c72f69e9eae209f518b1b6f64d6c8fdbcc19f65",
+      "testHash": "a4fcd1f6b284edf1424e057cf2e09a10f6a8a3662e054468250997c1eeae828b",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "1ce6813c139cf04cc4e36b87c90d17122710a06bc40636718068ac83138a966d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my00fd0d-vs4d7-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my00fd0d-vs4d7-1/stderr.log",
+      "summary": "docs/cases/runs/r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet/my00fd0d-vs4d7-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "options": 4
+      },
+      "coveredCriterionIds": [
+        "AC-4"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T10:43:16.604Z",
+    "runId": "my008agm-254d6-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h24-h10-gaps/r31.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h24-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "9c15813fff89529c9fabe705c64c20877229ddd91a3815b7d9ca0e0efbddff61",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my004pr2-bvksmk"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T10:48:46.569Z",
+    "command": "node docs/cases/h24-h10-gaps/r31.mjs",
+    "exitCode": 0,
+    "runId": "my00fd0d-vs4d7-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my004pr2-bvksmk"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-4"
+  ],
+  "criterionId": "AC-4",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H31",
+      "taskId": "task-my004pr2-bvksmk",
+      "caseId": "r-h31-ac-4-predel-srabatyvaet-v-rabote-avtomaticheski-i-daet",
+      "runId": "my00fd0d-vs4d7-1",
+      "passed": true,
+      "checked": "AC-4: автоматический enforcePlanLimits при прошлом timeLimit.demoDate остановил core/dependent (paused), независимый остался active, вернул четыре варианта; Owner status (собранный client.js) показывает те же четыре варианта на фикстуре предела.",
+      "untested": "Реальное течение времени/расходов в живом UI и production state не проверялись; Owner status-часть — фикстура механизма; :3080 не тронут.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:48:57.973Z",
+      "source": "case_verify"
+    }
+  ]
+}

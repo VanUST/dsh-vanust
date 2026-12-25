@@ -2,10 +2,10 @@
 id: TASK-572
 kind: task
 title: "Собрать role-model 0.1.22 с исправлением маршрута Qwen-архитектора"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T12:04:27.903Z
-updatedAt: 2026-12-21T12:13:25.540Z
+updatedAt: 2026-12-24T10:30:25.907Z
 acceptance:
   - text: "role-model 0.1.22 упакован, sha256 назван; тесты проходят; :3080 не перезапускался; названы drift и шаг владельца."
     done: false
@@ -17,6 +17,8 @@ owner:
   kind: agent
   label: DEVOPS
 preset: devops
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: DEVOPS
 scope: [plugins/role-model/package.json, "plugins/cc-dsh-role-model-*.tgz"]
 ---

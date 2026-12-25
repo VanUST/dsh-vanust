@@ -1,23 +1,33 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { name, workingDir } from './orch-policy.mjs'
+import { name, presetOf, workingDir } from './orch-policy.mjs'
+import { isAssignedChildOrchestrator } from './orch-roles.mjs'
+import { isRootAgent } from './orch-route.mjs'
 
 export function createReviewTool({ ctx, definition, blockOf }) {
   const reviewTool = defineTool({
     name: 'delegate_review',
-    description: 'Review SEVERAL tasks with ONE reviewer. Pass 2-8 task ids of tasks waiting in review; this creates ONE review task, starts ONE REVIEWER child and renders every reviewed task (title, objective, scope, non-scope, acceptance, verification level, criteria, the result and the evidence the implementer reported) into its brief. The child answers with a verdict per task - pass or fail, findings and evidence - and closes NONE of them: the reviewed tasks stay in review and you close each one yourself with task_close when its verdict and your own reading agree, so a failed task goes back to active while its neighbours are unaffected. Use delegate_task with REVIEWER for a single task. This is not a merge of TESTER and REVIEWER: the acceptance case still belongs to the tester, and the reviewer judges the change. With economy:true the batch may hold 1-8 ids and a task already closed as done is accepted only when its result.scopeUsage.excess is true; a closed task without excess stays refused, and a normal review still requires every task in review.',
+    description: 'Review SEVERAL tasks with ONE architect. Pass 2-8 task ids of tasks waiting in review; this creates ONE review task, starts ONE ARCHITECT child (role ARCHITECT, preset architect) and renders every reviewed task (title, objective, scope, non-scope, acceptance, verification level, criteria, the result and the evidence the implementer reported) into its brief. The child answers with a verdict per task - pass or fail, findings and evidence - and closes NONE of them: the reviewed tasks stay in review and you close each one yourself with task_close when its verdict and your own reading agree, so a failed task goes back to active while its neighbours are unaffected. Use delegate_task with ARCHITECT for a single task. This is not a merge of TESTER and ARCHITECT: the acceptance case still belongs to the tester, and the architect judges the change. With economy:true the batch may hold 1-8 ids and a task already closed as done is accepted only when its result.scopeUsage.excess is true; a closed task without excess stays refused, and a normal review still requires every task in review.',
     parameters: {
-      taskIds: { type: 'array', items: { type: 'string' }, required: true, description: 'The 1-8 task ids one reviewer covers (2-8 without economy:true). Every task must exist and be in review, or closed as done with result.scopeUsage.excess === true under economy:true.' },
+      taskIds: { type: 'array', items: { type: 'string' }, required: true, description: 'The 1-8 task ids one architect covers (2-8 without economy:true). Every task must exist and be in review, or closed as done with result.scopeUsage.excess === true under economy:true.' },
       focus: { type: 'string', description: 'Optional shared focus for the batch (for example "the CLI contract only"); per-task scope stays its own.' },
       title: { type: 'string', description: 'Optional title for the review task.' },
-      timebox: { type: 'string', description: 'Optional timebox or stopping condition for the reviewer.' },
+      timebox: { type: 'string', description: 'Optional timebox or stopping condition for the architect.' },
       economy: { type: 'boolean', description: 'True when the economy gate flags the batch (excess net lines, a new file, a new dependency, a duplicate variant): the review runs on the architect route the role-model declares, with one question - what here should not exist? - and the local Review mode "What to cut" charter. A closed task is accepted in this mode only when scopeUsage.excess === true, and one id is enough.' },
     },
     output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
     async execute(args, exec) {
+      // H12: the child orchestrator does not start another architect, and the root architect
+      // does not run batch review itself. The old root orchestrator keeps its review path.
+      const caller = exec?.agent
+      const callerIsChildOrchestrator = isAssignedChildOrchestrator(caller, ctx)
+      const callerIsRootArchitect = isRootAgent(caller) && presetOf(caller, ctx) === 'architect'
+      if (callerIsChildOrchestrator || callerIsRootArchitect) {
+        return { ok: false, code: 'architect_review_forbidden', message: 'delegate_review: this seat does not start another architect; the child orchestrator returns the review request to its parent architect, and the root architect judges it itself' }
+      }
       const raw = Array.isArray(args?.taskIds) ? args.taskIds : []
       const ids = [...new Set(raw.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim()))]
       const economy = args?.economy === true
-      if (ids.length < (economy ? 1 : 2) || ids.length > 8) throw new Error(`delegate_review: pass ${economy ? '1-8' : '2-8'} task ids, got ${ids.length}. One task is a normal review - use delegate_task with REVIEWER`)
+      if (ids.length < (economy ? 1 : 2) || ids.length > 8) throw new Error(`delegate_review: pass ${economy ? '1-8' : '2-8'} task ids, got ${ids.length}. One task is a normal review - use delegate_task with ARCHITECT`)
       let taskboard
       try { taskboard = ctx.get('taskboard') } catch { taskboard = undefined }
       if (taskboard === undefined || taskboard === null) throw new Error('delegate_review: the taskboard service is not mounted, so the reviewed tasks cannot be read')
@@ -47,7 +57,8 @@ export function createReviewTool({ ctx, definition, blockOf }) {
       }
       const result = await definition.execute({
         title: typeof args?.title === 'string' && args.title.trim() !== '' ? args.title.trim() : `Batch review: ${ids.length} tasks`,
-        role: 'REVIEWER',
+        role: 'ARCHITECT',
+        preset: 'architect',
         objective: economy
           ? `Economy review of ${ids.length} tasks: answer one question - what here should not exist? - against their own contracts in one pass: ${ids.join(', ')}. Report a verdict per task and close none of them.`
           : `Judge ${ids.length} tasks against their own contracts in one pass: ${ids.join(', ')}. Report a verdict per task and close none of them.`,
@@ -64,7 +75,9 @@ export function createReviewTool({ ctx, definition, blockOf }) {
           ...(economy ? ['Economy pass: use the local `## Review mode` -> "What to cut" group in `plugins/skills/skills/ponytail.md` as the charter; do not restate or copy that section.'] : []),
         ],
         chore: true,
-        choreReason: `batch review of ${ids.length} tasks by one reviewer`,
+        choreReason: `batch review of ${ids.length} tasks by one architect`,
+        // A review reads and reports: it changes no product bytes and needs no Analysis Record.
+        changeClass: 'L0',
         ...(typeof args?.timebox === 'string' && args.timebox !== '' ? { timebox: args.timebox } : {}),
         ...(economyRoute === undefined ? {} : { provider: economyRoute.provider, model: economyRoute.model }),
       }, exec)

@@ -9,20 +9,22 @@ import { BoardMode } from '../board.mjs'
 import { MapMode } from '../map.mjs'
 import { DocDetail, DocsMode } from '../docs-view.mjs'
 import { TestsMode } from '../tests.mjs'
+import { CaseDetail } from '../cases-mode.mjs'
 import { Drawer } from '../dialogs.mjs'
 import { PlanDetail } from '../plan-graph.mjs'
 import { kindOfId } from '../store/requirement-rows.mjs'
 import { OwnerStatusMode } from '../owner-status.mjs'
 
 export function renderPage(fields) {
-  const { acceptRunFromCard, analysisLinks, changeStatus, closeSide, docTarget, history, listState, reviews, setListState, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, openSide, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote } = fields
+  const { acceptRunFromCard, analysisLinks, changeStatus, closeSide, docTarget, history, listState, reviews, setListState, emptyFailure, clearFilter, closeDrawer, closeSheet, confirmDraft, coverage, data, decideRequirementFromCard, docs, drawer, drawerTab, entityBusy, entityNotice, filter, filterTitle, filteredTasks, filteredTests, generatedAtLabel, heroTitle, hideChores, index, mode, modeButton, openEntity, openIntake, openMode, openSession, openSide, plan, props, provenRequirements, railOpen, ready, refreshViews, releaseEntityField, remote, removeRequirementFromCard, reqBusy, reqCardKey, reqNotice, requirementRows, saveEntityFields, saveRequirement, selection, sessionId, sessionsById, setDocTarget, setDrawerTab, setFilter, setHideChores, setModeState, setRailOpen, setReloadToken, setReqCardKey, setReqNotice, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, startWork, statusBusy, statusNotice, statusPinned, submitIntake, taskSort, taskView, unfinishedTasks, unpinRows, verifiedTests, viewsBusy, viewsNote, workspaceName } = fields
   const requirementSelection = selection?.requirements ?? null
   const caseSelection = selection?.cases ?? null
   const requirementCounts = requirementSelection?.counts ?? null
   const caseCounts = caseSelection?.counts ?? null
   const unavailableReason = (source) => (source !== null && source !== undefined && (source.phase === 'unavailable' || source.phase === 'diverged') ? String(source.reason ?? 'the source is incomplete') : null)
   const reload = () => setReloadToken((value) => value + 1)
-  const sectionColor = mode === 'trace' ? SECTION_COLOR.test : mode === 'map' ? SECTION_COLOR.status : SECTION_COLOR[mode] ?? SECTION_COLOR.status
+  const sectionColor = mode === 'trace' ? SECTION_COLOR.test : mode === 'map' ? SECTION_COLOR.overview : SECTION_COLOR[mode] ?? SECTION_COLOR.status
+  const workspaceLabel = workspaceName ?? props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? ''
   const remember = (key, patch) => setListState((previous) => ({ ...previous, [key]: { ...(previous?.[key] ?? {}), ...patch } }))
   const mainRef = useRef(null)
   useEffect(() => {
@@ -51,7 +53,7 @@ export function renderPage(fields) {
     onConfirmDraft: confirmDraft,
     listState: listState?.req ?? {},
     onListState: (patch) => remember('req', patch),
-    onOpenEntity: (id) => openEntity(id),
+    onOpenEntity: (id, requirement = null) => openEntity(id, requirement),
     onOpenPlanItem: (id) => openSide({ kind: 'plan', id }),
     onOpenRequirement: (id) => {
       const next = requirementRows.find((row) => row.id === id)
@@ -112,11 +114,6 @@ export function renderPage(fields) {
       // tasks waiting for a new brief and the projection's version whether or not any of them
       // changed; the owner read that as decoration. The build line appears only when the
       // running server differs from what is installed, and the board shows its own needs.
-      driftNeedsAttention(index?.drift) ? h('span', {
-        className: 'ps-count attention',
-        title: buildLineOf(index.drift),
-        'aria-label': buildLineOf(index.drift),
-      }, h('span', { className: 'ps-dot', 'aria-hidden': 'true' }), buildLineOf(index.drift)) : null,
       // THE RAIL BUTTON EXISTS ONLY WHILE A RAIL EXISTS: a control that toggles nothing is a
       // dead end, and the drawer already has its own close button.
       drawer === null
@@ -184,7 +181,7 @@ export function renderPage(fields) {
         h('div', { className: 'ps-brand' },
           h('div', null,
             h('strong', null, 'Project state'),
-            h('small', null, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named')),
+            h('small', null, [workspaceLabel, sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named')),
         ),
         h('p', { className: 'ps-kicker ps-navlabel' }, 'Sections'),
         h('div', { className: 'ps-modes', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Project sections' },
@@ -249,7 +246,7 @@ export function renderPage(fields) {
         // not a simulated run. The hero title is the focus target on a view change.
         h('div', { className: 'ps-hero' },
           h('div', null,
-            h('p', { className: 'ps-meta' }, [props.uiWorkspace?.workspaceName ?? props.uiWorkspace?.workspace?.name ?? '', sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named'),
+            h('p', { className: 'ps-meta' }, [workspaceLabel, sessionsById?.[sessionId]?.title ?? ''].filter((word) => word !== '').join(' · ') || 'Workspace and chat not named'),
             h('h1', { id: 'ps-view-title', ref: heroTitle, tabIndex: -1 }, HERO[mode][0]),
           ),
           h('div', { className: 'ps-hero-actions' },
@@ -296,6 +293,11 @@ export function renderPage(fields) {
                     onReload: reload,
                     coverage,
                     onOpenTest: openEntity,
+                    openCaseId: railOpen && drawer !== null && drawer.kind === 'case' ? drawer.id : null,
+                    onOpenCase: (row) => {
+                      if (drawer !== null && drawer.kind === 'case' && drawer.id === row.id) closeSide()
+                      else openSide({ kind: 'case', id: row.id })
+                    },
                     onSelectReq: setFilter,
                     onEditTest: (id) => { openEntity(id); setDrawerTab('edit') },
                   }),
@@ -309,6 +311,8 @@ export function renderPage(fields) {
           ? h(DocDetail, { path: drawer.path ?? drawer.id, docs, section: '', remote, sessionId, onClose: closeSide })
           : railOpen && drawer !== null && drawer.kind === 'plan'
             ? h(PlanDetail, { item: (Array.isArray(plan?.value?.items) ? plan.value.items : []).find((entry) => String(entry?.id ?? '') === String(drawer.id ?? '')) ?? null, onClose: closeSide, history, reviews, reviewSummary: index?.review })
+            : railOpen && drawer !== null && drawer.kind === 'case'
+              ? h(CaseDetail, { caseId: drawer.id, requirements: requirementRows, remote, sessionId, onReload: reload, onClose: closeSide })
             : railOpen && drawer !== null ? h(Drawer, {
               drawer, remote, sessionId, onReload: reload,
               data,
@@ -318,7 +322,7 @@ export function renderPage(fields) {
               onOpenEntity: (id) => { openEntity(id); if (kindOfId(id) !== 'req') setDrawerTab('links') },
               onOpenRequirement: (id) => { openEntity(id); setModeState('req') },
               onOpenRequirementCard: (reqId) => {
-                const row = requirementRows.find((entry) => entry.reqId === reqId)
+                const row = requirementRows.find((entry) => entry.reqId === reqId || entry.id === reqId)
                 if (row !== undefined) { setReqNotice(null); setReqCardKey(row.key) }
               },
               onOpenMode: openMode,

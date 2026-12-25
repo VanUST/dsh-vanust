@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CHILD_POLICY, ROOT_COMMON_POLICY, ROOT_POLICY } from '../plugins/orchestrator/lib/orch-policy.mjs'
+import { CHILD_POLICY, ROOT_COMMON_POLICY, ROOT_POLICY } from '../plugins/host-kit/lib/legacy-policy.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** ONE NUMBER: the maximum UTF-8 bytes of one always-on prompt prefix. */
@@ -67,7 +67,7 @@ export function promptPrefixes(root = KIT) {
  * exports the text; this reader only measures it.
  */
 export function policyBlocks() {
-  const owner = 'plugins/orchestrator/lib/orch-policy.mjs'
+  const owner = 'plugins/host-kit/lib/legacy-policy.mjs'
   return [
     { key: `ROOT_COMMON_POLICY (${owner})`, value: ROOT_COMMON_POLICY },
     { key: `ROOT_POLICY (${owner})`, value: ROOT_POLICY },

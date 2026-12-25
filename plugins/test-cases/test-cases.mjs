@@ -93,6 +93,8 @@ export { createTools } from './lib/test-cases-tools.mjs'
 export { apply } from './lib/test-cases-apply.mjs'
 export { gateForTask, validWaiver, verificationPlan } from './lib/test-cases-gate.mjs'
 export { driftFor, slugify } from './lib/schema.mjs'
+export { auditPromise, readinessOf } from './lib/promise-audit.mjs'
+export { redFailureKind, criterionGaps, continuousUiEvidence, returnToPlanned, evidenceScope, auditRuleCopies, postAcceptanceDefect } from './lib/proof-rule.mjs'
 export { readCase, safeCaseId, writeCase } from './lib/store.mjs'
 
 /** The full prompt section: the surface of a role that records, runs, edits and verifies. */

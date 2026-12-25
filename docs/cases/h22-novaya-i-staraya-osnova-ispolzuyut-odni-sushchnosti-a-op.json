@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "id": "h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op",
+  "title": "H22: новая и старая основа используют одни сущности, а опровержение и оценка человеком не выдаются за автотест",
+  "requirement": "R-H22 AC-1/AC-2: с нуля и в существующем проекте работают те же сущности и проверки по риску; опровергнутую гипотезу и оценку человеком не называют успешным автотестом.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h09-shared-base/check.mjs",
+  "runCommand": "node docs/cases/h09-shared-base/check.mjs",
+  "human": {
+    "what": "Общая основа процесса на новом и старом проекте",
+    "why": "Исследование и оценка человеком не должны становиться зелёным автотестом",
+    "status": "кейс R-H22 измеряется на временных проектах в /tmp",
+    "fromYou": "Хочу одну общую основу и чтобы опровержение и оценка человека не выдавались за автотест."
+  },
+  "steps": [
+    "В новом временном проекте через общую службу анализа создать требование с прогнозом и условием опровержения и проверить сущности и проверку по риску.",
+    "В копии существующего проекта прочитать те же сущности и проверку по риску.",
+    "Пересмотреть требование после опровержения гипотезы с причиной и проверить, что причина и старый прогноз лежат в истории, а не в успешном автотесте.",
+    "Проверить productAcceptances: вердикт владельца допустим как отдельный вердикт, вердикт агента отклонён, это не результат кейса."
+  ],
+  "expected": "exit 0 и ok true, check h22-shared-base, cases: new, old, refuted-hypothesis, owner-evaluation: новая и старая основа читают requirements/findings; опровергнутая гипотеза видна как revision истории с причиной и не имеет architectVerdict как зелёного теста; вердикт владельца проходит consentValidate, вердикт агента — invalid_acceptance.",
+  "tags": [
+    "H22",
+    "R-H22",
+    "shared-base",
+    "forecast",
+    "productAcceptances"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/analysis",
+      "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+    },
+    {
+      "path": "plugins/project-state",
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "77352f387ab03a333afc00f7f4b77a7d9178ca89fa0fb66c69ede35214efd538"
+    }
+  ],
+  "linkedTaskId": "task-mxyuwm4q-xbmr1r",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-H22",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "59bc6fa9c870f9842ac4401b1a05e6714a3089c229a6c10d721e8a2997c85501",
+  "failsWhen": "Новый или существующий проект не использует те же сущности или проверки по риску; опровергнутая гипотеза не сохраняется как история/пересмотр с причиной или выдаётся за успешный автотест; оценка человеком проходит как автотест, а не отдельный вердикт владельца, либо агент может её записать.",
+  "trigger": "node docs/cases/h09-shared-base/check.mjs: анализ в новом временном проекте, копия существующего проекта через H02-fixture, пересмотр требования после опровержения гипотезы и consentValidate с fixture-вердиктом владельца в /tmp.",
+  "oracle": "R-H22 AC-1/AC-2; общая служба анализа, требования и проверки по риску в новом и старом проекте, история пересмотра с причиной, отдельный productAcceptances владельца; fixture-вердикт в /tmp — проверка механизма, не настоящая оценка владельца.",
+  "realism": "Задача task-mxyuwm4q-xbmr1r и R-H22; новый проект и копия существующего (перенос H02), исследование с опровергнутой гипотезой (история/пересмотр) и игра/контент с fixture-вердиктом владельца в /tmp; production state не меняется, оценка человеком не настоящая.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T17:15:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-22T17:08:54.509Z",
+  "updatedAt": "2026-12-22T17:09:17.361Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T17:09:06.333Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T17:09:12.390Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T17:09:17.361Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyykmay-bmybp-1 на /tmp/h09-red-tree (0b06be32): новый проект не принимает forecast; green mxyykqoq-9jt23-1 на текущем дереве. Вердикт R-H22 записан; fixture-вердикт владельца — только проверка механизма."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h09-shared-base/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h22-shared-base\",\"cases\":[\"new\",\"old\",\"refuted-hypothesis\",\"owner-evaluation\"]}",
+      "exitCode": 0,
+      "at": "2026-12-22T17:09:17.337Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyykmay-bmybp-1",
+      "at": "2026-12-22T17:09:06.311Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyuwm4q-xbmr1r"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 119,
+      "commandSha256": "753e3a4fd0a82b276bd5e119ed2d6b7c5b240a632647969aab53257bc83e810f",
+      "testHash": "59bc6fa9c870f9842ac4401b1a05e6714a3089c229a6c10d721e8a2997c85501",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c87ff9e25967493b67f20f8e8d5a12023dd7fa96efb9a782aaebd32141119e2e"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op/mxyykmay-bmybp-1/stdout.log",
+      "stderr": "docs/cases/runs/h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op/mxyykmay-bmybp-1/stderr.log",
+      "summary": "docs/cases/runs/h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op/mxyykmay-bmybp-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyykqoq-9jt23-1",
+      "at": "2026-12-22T17:09:12.376Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyuwm4q-xbmr1r"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 504,
+      "commandSha256": "753e3a4fd0a82b276bd5e119ed2d6b7c5b240a632647969aab53257bc83e810f",
+      "testHash": "59bc6fa9c870f9842ac4401b1a05e6714a3089c229a6c10d721e8a2997c85501",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "77352f387ab03a333afc00f7f4b77a7d9178ca89fa0fb66c69ede35214efd538"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op/mxyykqoq-9jt23-1/stdout.log",
+      "stderr": "docs/cases/runs/h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op/mxyykqoq-9jt23-1/stderr.log",
+      "summary": "docs/cases/runs/h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op/mxyykqoq-9jt23-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "cases": 4
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T17:09:06.333Z",
+    "runId": "mxyykmay-bmybp-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h09-shared-base/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "5a48bcc64b57c76c7595dc63472cc97e7802444995655260918f282949fb2c13",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyuwm4q-xbmr1r"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T17:09:12.390Z",
+    "command": "node docs/cases/h09-shared-base/check.mjs",
+    "exitCode": 0,
+    "runId": "mxyykqoq-9jt23-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyuwm4q-xbmr1r"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H22",
+      "taskId": "task-mxyuwm4q-xbmr1r",
+      "caseId": "h22-novaya-i-staraya-osnova-ispolzuyut-odni-sushchnosti-a-op",
+      "runId": "mxyykqoq-9jt23-1",
+      "passed": true,
+      "checked": "AC-1: новый временный проект создаёт требование с прогнозом/опровержением через общую службу и получает findings проверки; копия существующего проекта читает те же requirements и findings. AC-2: опровергнутая гипотеза сохраняется как пересмотр требования с причиной в history и не становится architectVerdict/зелёным автотестом; productAcceptances владельца проходит consentValidate, агентский вердикт отклонён invalid_acceptance; оценка человеком — отдельный вердикт, не результат кейса.",
+      "untested": "Fixture-вердикт владельца в /tmp — проверка механизма, не настоящая оценка владельца; production state, analysis и :3080 не менялись; реальный пользовательский проект не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T17:09:17.338Z",
+      "source": "case_verify"
+    }
+  ]
+}

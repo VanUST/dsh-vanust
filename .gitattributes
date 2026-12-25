@@ -25,3 +25,7 @@ LICENSE text eol=lf
 NOTICE  text eol=lf
 *.ps1   text eol=crlf
 *.tgz   binary
+
+# A line merge can silently include two different events with the same id.
+# Retain the three Git stages for scripts/state-merge.mjs; keep textual diffs.
+/state/workspace/events.json -merge

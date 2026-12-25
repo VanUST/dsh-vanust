@@ -2,10 +2,10 @@
 id: TASK-559
 kind: task
 title: "Записать требования владельца по Qwen-моделям, усилию и фолбэку Astra↔Qwen"
-status: review
-revision: 8
+status: done
+revision: 9
 createdAt: 2026-12-21T11:02:53.661Z
-updatedAt: 2026-12-21T11:05:18.729Z
+updatedAt: 2026-12-24T10:30:20.455Z
 acceptance:
   - text: "R-H48–R-H50 записаны с owner-цитатами, capability и acceptance; запись ready/check ok; история сохранена; названо что не проверено."
     done: false
@@ -17,6 +17,8 @@ owner:
   kind: agent
   label: BACKEND
 preset: backend
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [docs/analysis/harness-evolution.json]
 ---

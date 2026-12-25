@@ -340,6 +340,12 @@ if [ "$HARNESS_PENDING" = "harness" ] && [ "$STATE" = "clean" ]; then
   fi
 fi
 
+# Repair Web assets after a same-version npm reinstall too. Never restart a server here.
+if [ -f "$KIT/scripts/harness-web-ui.mjs" ]; then
+  "$NODE" "$KIT/scripts/harness-web-ui.mjs" --apply --port "${PORT:-3080}" >>"$LOG" 2>&1 ||
+    echo "dsh: Web UI optimization not applied; see $LOG" >&2
+fi
+
 # EGRESS HOOK: a machine can need the harness's model traffic to leave by a specific path -
 # here a selective proxy whose OpenAI/ChatGPT destinations go through a VPN the rest of the
 # machine does not use. The kit stays portable, so the variables live in a machine-owned file,

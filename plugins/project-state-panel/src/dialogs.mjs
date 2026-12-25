@@ -307,13 +307,20 @@ export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLink
   // by the analysis record; the drawer opens the requirement card, which writes through the
   // Only the board can edit a task. A mirror without a board row stays read-only.
   const entity = isNode ? null : data.entities.get(drawer.id)
-  const fm = entity?.frontmatter ?? {}
+  // An analysis-only requirement (a draft with no REQ mirror) has no state file; the row
+  // handed over by the Requirements quick action is its detail model.
+  const requirement = drawer.requirement ?? null
+  const fm = entity?.frontmatter ?? (requirement === null ? {} : {
+    title: requirement.title,
+    criteria: (Array.isArray(requirement.criteria) ? requirement.criteria : []).map((criterion) => typeof criterion === 'string' ? criterion : String(criterion?.text ?? '')),
+    analysisRef: { initiative: requirement.initiative, requirementId: requirement.id },
+  })
   const editable = drawer.kind === 'test' || (drawer.kind === 'task' && !!fm.boardId)
   const node = drawer.node ?? null
-  const title = isNode ? (node?.label || node?.id || drawer.id) : titleOf(entity, drawer.id)
+  const title = isNode ? (node?.label || node?.id || drawer.id) : requirement === null ? titleOf(entity, drawer.id) : String(requirement.title ?? requirement.id)
   // A REQ's status comes from the analysis record (via analysisRef); `fm.status` is the
   // register's proposed/done and must not be shown as the requirement's status.
-  const status = isNode ? null : drawer.kind === 'req' ? analysisStatusOf(data, fm.analysisRef ?? fm) : (fm.status ?? null)
+  const status = isNode ? null : drawer.kind === 'req' ? (requirement === null ? analysisStatusOf(data, fm.analysisRef ?? fm) : requirement.status) : (fm.status ?? null)
   const kindLabel = KIND_NAME[drawer.kind] ?? drawer.kind
 
   useEffect(() => {
@@ -333,13 +340,13 @@ export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLink
 
   const revision = fm.revision === undefined ? null : String(fm.revision)
   const updatedAt = typeof fm.updatedAt === 'string' ? fm.updatedAt : null
-  const indexRow = isNode ? null : drawer.kind === 'task'
+  const indexRow = (isNode ? null : drawer.kind === 'task'
     ? data.index.tasks.find((row) => row.id === drawer.id)
     : drawer.kind === 'test'
       ? data.index.tests.find((row) => row.id === drawer.id)
       : drawer.kind === 'req'
         ? data.index.reqs.find((row) => row.id === drawer.id)
-        : null
+        : null) ?? null
   const requirementIds = isNode ? [] : requirementIdsOf(indexRow, fm)
   const evidenceRefs = indexRow !== null && Array.isArray(indexRow.evidenceRefs) ? indexRow.evidenceRefs : []
   const extraEvidence = Array.isArray(fm.evidenceRefs) ? fm.evidenceRefs : []
@@ -466,16 +473,21 @@ export function Drawer({ drawer, remote, sessionId, onReload, data, analysisLink
                   : null,
                 entity?.error !== undefined ? h('p', { className: 'muted' }, `The entity file could not be read (${entity.error}); the index row is shown.`) : null,
               ),
-              entity !== null && typeof entity.body === 'string' && entity.body !== ''
+              entity?.body !== undefined && typeof entity.body === 'string' && entity.body !== ''
                 ? h('div', { className: 'ps-sec' },
                     h('h3', null, drawer.kind === 'test' ? 'Recorded evidence' : (drawer.kind === 'task' ? 'Objective' : 'Body')),
                     drawer.kind === 'test'
                       ? h(EvidenceBlock, { text: entity.body })
                       : h('pre', { className: 'ps-pre', tabIndex: 0 }, entity.body),
                   )
-                : drawer.kind === 'test'
-                  ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.'))
-                  : null,
+                : requirement !== null && String(requirement.text ?? '') !== ''
+                  ? h('div', { className: 'ps-sec' },
+                      h('h3', null, 'Body'),
+                      h('pre', { className: 'ps-pre', tabIndex: 0 }, String(requirement.text)),
+                    )
+                  : drawer.kind === 'test'
+                    ? h('div', { className: 'ps-sec' }, h('h3', null, 'Recorded evidence'), h('p', { className: 'muted' }, h(Gap, { static: true }, 'no red→green pair recorded'), ' A green result without a red run is not evidence; the state core refuses closure with `evidence_required`.'))
+                    : null,
               drawer.kind === 'req' || drawer.kind === 'test' || drawer.kind === 'task'
                 ? h(HistoryReview, { entityId: drawer.id, entityKind: drawer.kind, currentVersion: fm.version ?? fm.revision, history, reviews, reviewSummary })
                 : null,

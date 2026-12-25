@@ -10,6 +10,11 @@ export function usePageState({ props }) {
   const sessionsById = props.useSessions === undefined ? {} : props.useSessions((snapshot) => snapshot.byId)
   const workspaces = props.useWorkspaces === undefined ? [] : props.useWorkspaces((snapshot) => snapshot.items)
   const sessionId = useMemo(() => pickSession(workspaces, sessionsById), [workspaces, sessionsById])
+  // The header names the working area beside the chat: the workspace title the owner sees.
+  const workspaceName = useMemo(() => {
+    const row = (Array.isArray(workspaces) ? workspaces : []).find((item) => Array.isArray(item?.sessionIds) && item.sessionIds.includes(sessionId))
+    return typeof row?.title === 'string' ? row.title : ''
+  }, [workspaces, sessionId])
   const [mode, setModeState] = useState('plan')
   const [filter, setFilter] = useState(null)
   // The derived matrix: idle/loading before the first read, ready (or refreshing with the
@@ -306,5 +311,5 @@ export function usePageState({ props }) {
   }, [sessionId, remote, reloadToken])
 
   const selection = useMemo(() => selectionOf({ data, plan, cases }), [data, plan, cases])
-  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, history, listState, mode, plan, reviews, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setHistory, setListState, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setReviews, setSheet, setSheetBusy, setSheetNotice, setSide, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, taskSort, taskView, workspaces }
+  return { cases, coverage, data, dataRef, docTarget, docs, drawer, drawerTab, filter, heroTitle, hideChores, history, listState, mode, plan, reviews, railOpen, reloadToken, selection, remote, reqBusy, reqCardKey, reqNotice, returnFocus, sawMode, sessionId, sessionsById, workspaceName, setCoverage, setData, setDocTarget, setDocs, setDrawer, setDrawerTab, setFilter, setHideChores, setHistory, setListState, setModeState, setPlan, setRailOpen, setReloadToken, setReqBusy, setReqCardKey, setReqNotice, setReviews, setSheet, setSheetBusy, setSheetNotice, setSide, setTaskSort, setTaskView, sheet, sheetBusy, sheetNotice, side, taskSort, taskView, workspaces }
 }

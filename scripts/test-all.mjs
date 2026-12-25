@@ -20,7 +20,7 @@
  *
  * WHAT IT RUNS
  *   every .test.mjs file in a plugin's test directory, through `node --test`, one file per process
- *   every .test.mjs file in scripts/test, the same way
+ *   every .test.mjs file in scripts/test and test/, the same way
  *   every .test.mjs file under tests/, recursively, the same way: the acceptance tests written by
  *   the seat that did not implement the change, kept in their own group so the summary names them
  *   apart from the plugin tests
@@ -77,22 +77,17 @@ export function testFiles() {
   return files
 }
 
-/**
- * Test files under scripts/test, kit-relative, in path order.
- *
- * They are included although the reviewer's brief named only the plugin tests and the proofs: a
- * test file that no target runs is the gap this target exists to close, and `scripts/test` holds a
- * committed node:test file the plugin glob never reaches.
- */
+/** Include the root regression cases separately; they cannot replace tests/. */
 export function scriptTestFiles() {
-  try {
-    return readdirSync(join(KIT, 'scripts', 'test'))
-      .filter((name) => name.endsWith('.test.mjs'))
-      .sort()
-      .map((name) => join('scripts', 'test', name))
-  } catch {
-    return []
-  }
+  return [join('scripts', 'test'), 'test'].flatMap(dir => {
+    try {
+      return readdirSync(join(KIT, dir)).filter(name => name.endsWith('.test.mjs'))
+        .sort().map(name => join(dir, name))
+    } catch (error) {
+      if (error.code === 'ENOENT') return []
+      throw error
+    }
+  })
 }
 
 /**

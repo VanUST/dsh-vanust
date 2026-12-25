@@ -109,11 +109,13 @@ verbatim, so the core keeps owning the grouping.
 
 ## Build drift (CT-DRIFT)
 
-ONE LINE IN THE HEADER, AND ONLY WHEN IT HAS NEWS: **Build: behind (30)** appears when the running
-server differs from what is installed; **Build: in sync** and **Build: not measured** stay out of
-the header (the sentence is still what `buildLineOf` returns, and the panel names "not measured"
-rather than claiming a sync it did not see). The left-column drift panel and the always-on corner
-badges were removed on 2026-12-07: the owner read a badge that never changed as decoration.
+ONE COMPACT LINE AT THE BOTTOM LEFT, AND ONLY WHEN IT HAS NEWS: **Сборки различаются** appears
+when the running server differs from what is installed and **Сборка не проверена** when drift was
+not measured; the header badge was removed so the line appears once. `buildLineOf` still returns
+the sentence for its tooltip (Build: behind (30), Build: not measured), and the panel names "not
+measured" rather than claiming a sync it did not see. The left-column drift panel and the
+always-on corner badges were removed on 2026-12-07: the owner read a badge that never changed as
+decoration.
 index.json.drift carries {status, count, changes, unmeasured,
 running:{profileHash, plugins, pluginsSource, startedAt}, installed:{profileHash, plugins,
 appliedAt}}: the panel reads it and never recomputes. in-sync means both sides were measured and

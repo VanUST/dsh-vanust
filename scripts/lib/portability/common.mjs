@@ -6,18 +6,7 @@ import { gunzipSync } from 'node:zlib'
 
 export const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
-/**
- * Is `name` a versioned tarball of the package whose tarball prefix is `prefix`?
- *
- * The character after the prefix separator must be a version digit. A plain
- * `startsWith(prefix + '-')` also claims a SIBLING package whose name happens to extend the
- * prefix — `cc-dsh-project-state-panel-0.1.1.tgz` under `cc-dsh-project-state` — and then the
- * inventory reports two versions of the shorter package and cannot find one version of the
- * longer one. The tarball name has carried the version directly after the prefix since the
- * first pack, so the digit is the discriminator, not a guess.
- */
-export const isVersionOf = (name, prefix) =>
-  name.endsWith('.tgz') && name.startsWith(`${prefix}-`) && /^\d/.test(name.slice(prefix.length + 1))
+export { isVersionOf } from '../plugin-archives.mjs'
 
 /**
  * The patch with its whole-line comments removed.

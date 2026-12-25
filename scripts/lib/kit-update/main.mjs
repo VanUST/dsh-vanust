@@ -13,10 +13,11 @@ import { join, resolve } from 'node:path'
 import { JSON_MODE, log, profileFingerprint, run, setJsonMode, tool, warn } from './core.mjs'
 import { describeRepository, installFiles, installLauncher, installedPluginVersions, inventoryKit, readJson, readModelConfigRow, readPatchRowText } from './inventory.mjs'
 import { convergeTailnetRow, keepModelConfigRow } from './tailnet.mjs'
-import { computeDrift, externalName, externalPluginSpecs, installPlugins, installedPluginNames, reconcileBundles } from './plugins.mjs'
+import { checkPluginAddition, computeDrift, installPlugins, pluginInstallPlan, reconcileBundles } from './plugins.mjs'
 import { convergeHarness, installedHarnessVersion, profileServer, serverView, verifyInstalledBytes } from './harness.mjs'
 import { buildState, createBackup, inspectCompactionFlash, inspectHindsightTools, inspectIdentityGuard, inspectWebToken, restoreBackup, statePath } from './state.mjs'
 import { ensureHomeAlias, homeAliasState } from '../../home-alias.mjs'
+import { installedWebUi } from '../../harness-web-ui.mjs'
 
 export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness }) {
   const opts = parseArgs(argv)
@@ -172,10 +173,17 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
     rules: items.rules.map((i) => `${i.id}:${i.hash ? 'present' : 'missing'}`),
   })
 
+  // Preview and apply the same package set, before any profile files are copied.
+  const profileDir = join(home, 'profiles', opts.profile)
+  const manifest = readJson(join(profileDir, 'package.json'))
+  const { items: toInstall, addOnly, pins } = drift
+    ? pluginInstallPlan(items.plugins, drift.plugins, manifest, kit)
+    : { items: [], addOnly: false }
+  if (addOnly || pins) checkPluginAddition(profileDir, toInstall, pins)
   const plan = []
   if (drift) {
     if (drift.profileFiles.length) plan.push({ action: 'write-profile-files', items: drift.profileFiles })
-    if (drift.plugins.length) plan.push({ action: 'install-plugins', items: drift.plugins })
+    if (toInstall.length) plan.push({ action: 'install-plugins', items: toInstall.map(p => p.id), addOnly, ...(pins && { updateOnly: true }) })
     if (drift.rules) plan.push({ action: 'write-rules', items: items.rules.map((i) => i.id) })
     if (drift.externalMissing?.length) plan.push({ action: 'install-external-plugins', items: drift.externalMissing })
     if (drift.bundles) plan.push({ action: 'reconcile-bundles' })
@@ -217,6 +225,13 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   if (!['patched', 'unpatched', 'absent', 'script-missing'].includes(compactionFlash.state)) {
     warn(`Deepseek-flash compaction patch could not be inspected (state: ${compactionFlash.state ?? 'unknown'}; ${compactionFlash.detail ?? 'no detail'}); the harness presets keep thresholdRatio 0.8 — run the script by hand to see why`)
   }
+
+  // No global asset changes on a profile-only convergence. The Web launchers
+  // also check at boot, including after a same-version npm reinstall.
+  const webUi = opts.harness ? await installedWebUi() : null
+  if (webUi?.state === 'unpatched') plan.push({ action: 'patch-harness-web-ui' })
+  if (webUi?.state === 'unsupported') warn('Web UI build not recognized; no edits: ' + webUi.detail)
+  if (webUi) log('harness.web-ui', { state: webUi.state })
 
   if (!drift && plan.length === 0) {
     log('kit.current', { state: statePath(home) })
@@ -274,12 +289,6 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   // The machine's own connection row, read before the kit copy overwrites the file: the kit
   // profile carries no tailnet name, so this row is the only record of the machine's settings.
   const machineConnectionRow = readPatchRowText(patchPath, 'connection')
-  // THE INSTALLED PLUGIN SET IS READ BEFORE THE KIT COPY OVERWRITES IT. `installFiles` writes the
-  // kit's profile `package.json` (which declares no dependencies) over the profile's own file, and
-  // the drift decision below then compared against that empty copy: `setMismatch` was true on
-  // every apply, so every apply removed and re-added all 29 plugins and dropped the lockfile.
-  // Measured 2026-12-11: a two-plugin repack removed 42 files and 106 MB from the store.
-  const installedBeforeKitCopy = readJson(join(home, 'profiles', opts.profile, 'package.json'))
   const writtenFiles = installFiles({ items, home, profile: opts.profile })
   const launcherCopy = installLauncher(home, kit)
   if (launcherCopy !== null) {
@@ -318,38 +327,18 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   }
 
 
-  const stalePkgs = new Set()
-  for (const id of drift?.plugins ?? []) {
-    const item = items.plugins.find((p) => p.id === id)
-    if (item?.package) stalePkgs.add(item.package)
-  }
-  // A plugin renamed inside a tarball leaves its old package behind; install
-  // every kit tarball whenever the installed set does not match the kit set.
-  const externalSpecs = externalPluginSpecs(opts.kit ?? KIT_DEFAULT)
-  const externalNames = new Set(externalSpecs.map(externalName).filter(Boolean))
-  const installedAll = new Set(installedPluginNames(installedBeforeKitCopy))
-  const installedNames = new Set([...installedAll].filter((n) => !externalNames.has(n)))
-  const kitNames = new Set(items.plugins.map((p) => p.package).filter(Boolean))
-  const externalMissing = externalSpecs.some((s) => !installedAll.has(externalName(s)))
-  const setMismatch = externalMissing || [...kitNames].some((n) => !installedNames.has(n)) || [...installedNames].some((n) => !kitNames.has(n))
-  // THE SET OF PACKAGES TO INSTALL IS THE DRIFT, NOT THE KIT. `installPlugins` already removes
-  // and re-adds only what it is given, but handing it every tarball threw that away: a one-plugin
-  // repack removed and re-added all 29, and the measured 12 s was the lockfile's, not the drift's.
-  // A renamed or removed package still needs the whole set (the old package has to go), which is
-  // what `setMismatch` covers; otherwise only the drifted tarballs are installed.
-  const drifted = items.plugins.filter((p) => p.package && stalePkgs.has(p.package))
-  const toInstall = setMismatch ? items.plugins : drifted
-
   if (toInstall.length) {
-    const result = installPlugins({ items: toInstall, home, profile: opts.profile, kit: opts.kit ?? KIT_DEFAULT })
+    const result = installPlugins({ items: toInstall, addOnly, pins, home, profile: opts.profile, kit })
     applied.push('install-plugins')
     log('plugins.installed', { items: result.installed, ok: result.ok })
     if (!result.ok) throw new Error('plugin install failed; see pnpm output above')
     if (reconcileBundles(opts.kit ?? KIT_DEFAULT, join(home, 'profiles', opts.profile))) applied.push('reconcile-bundles')
     const findings = verifyInstalledBytes({ items: toInstall, home, profile: opts.profile })
     if (findings.length) {
+      if (addOnly) throw new Error('added plugin bytes differ from the archive: ' + findings.join('; '))
       for (const finding of findings) warn(`installed bytes differ from the kit tarball — ${finding}`)
       warn('bump the plugin version in its package manifest, repack with scripts/pack-plugin.mjs --dir plugins/<name>, then re-run this update')
+      throw new Error('installed plugin bytes differ from the archive: ' + findings.join('; '))
     } else {
       log('plugins.verified', { items: toInstall.map((p) => p.id) })
     }
@@ -360,6 +349,16 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   const harnessResult = await convergeHarness({ want: harnessPin, enabled: opts.harness, server, machine: probe.machine })
   if (harnessResult.action === 'installed') applied.push('install-harness')
   log('harness.state', harnessResult)
+  if (opts.harness && (harnessResult.action === 'installed' || webUi?.state === 'unpatched')) {
+    try {
+      const ui = await installedWebUi('apply', opts.port)
+      if (ui.state === 'patched') {
+        if (ui.changed) applied.push('patch-harness-web-ui')
+      } else warn('Web UI left unchanged: ' + (ui.detail ?? ui.state))
+    } catch (error) {
+      warn('Web UI update failed; verify before launch: ' + error.message)
+    }
+  }
 
   // THESE THREE PATCH THE INSTALLED HARNESS, so they run AFTER a pin install: applied before
   // it, an upgraded package overwrote them (measured 2026-12-07 - the web-token patch was

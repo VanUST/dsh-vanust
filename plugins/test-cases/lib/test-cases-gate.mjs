@@ -146,6 +146,9 @@ export function gateForTask(cwd, taskId, context = {}) {
   //   it (`criterionId`), because "a case exists" and "the claim was checked" are different facts.
   //   A row with no level (written before P2) keeps the pre-P2 answer exactly.
   if (verification !== 'independent') return base
+  // B2: a CASE-AUTHOR task's whole product is the case library; its own measured run closes it,
+  // not a case covering its own acceptance criteria (CRITERIA_UNCOVERED was the extra gate).
+  if (context?.caseAuthorOnly === true) return base
   const criteria = (Array.isArray(context?.criteria) ? context.criteria : [])
     .filter((criterion) => criterion !== null && typeof criterion === 'object' && typeof criterion.id === 'string' && criterion.id.trim() !== '')
     .map((criterion) => ({ id: criterion.id.trim(), text: typeof criterion.text === 'string' ? criterion.text : '' }))

@@ -2,7 +2,7 @@
 /**
  * PURPOSE
  *   Own the shared documentation block that every preset persona copies. Its ONE owner text is
- *   SHARED_DOC_BLOCK in plugins/orchestrator/lib/orch-policy.mjs. The profile cannot interpolate
+ *   SHARED_DOC_BLOCK in plugins/host-kit/lib/legacy-policy.mjs. The profile cannot interpolate
  *   a constant, so this script emits the preset copies in profile/cordis.patch.yml from it, and
  *   --check refuses a copy that is missing or differs byte-for-byte. `make verify` runs --check.
  * INPUTS
@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SHARED_DOC_BLOCK } from '../plugins/orchestrator/lib/orch-policy.mjs'
+import { SHARED_DOC_BLOCK } from '../plugins/host-kit/lib/legacy-policy.mjs'
 import { promptPrefixes } from './check-prompt-budget.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -31,7 +31,7 @@ export function sharedDocBlockProblems(root = KIT) {
     if (copies.length !== 1) {
       problems.push(prefix.key + ': expected one shared documentation block, found ' + copies.length)
     } else if (copies[0] !== SHARED_DOC_BLOCK) {
-      problems.push(prefix.key + ': the shared documentation block differs from SHARED_DOC_BLOCK in plugins/orchestrator/lib/orch-policy.mjs; run node scripts/emit-shared-doc-block.mjs')
+      problems.push(prefix.key + ': the shared documentation block differs from SHARED_DOC_BLOCK in plugins/host-kit/lib/legacy-policy.mjs; run node scripts/emit-shared-doc-block.mjs')
     }
   }
   return problems

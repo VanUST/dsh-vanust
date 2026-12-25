@@ -1,7 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+
+// The same parser serves the documentation check, protection and projection.
+// Local modules and installed peers are both ESM. Resolve to a URL on Windows too.
+const localRegistry = new URL('../../host-kit/lib/docs-registry.mjs', import.meta.url)
+const { REGISTRY_PATH, parseRegistry } = await import(existsSync(localRegistry)
+  ? localRegistry : import.meta.resolve('@cc/dsh-host-kit/lib/docs-registry.mjs'))
 
 /** What a test path looks like across the ecosystems this deployment touches. */
 export const DEFAULT_TEST_PATTERN = String.raw`(^|/)(__tests__|tests?|specs?)(/|$)|\.(test|spec)\.[cm]?[jt]sx?$|(^|/)test_[^/]+\.py$|_test\.go$`
@@ -119,8 +124,8 @@ export function matchesScope(path, pattern) {
 /**
  * WHO WRITES REGISTERED DOCUMENTS.
  *
- * The project has one registry of live documents (docs/INDEX.md, or docs/docs.json when it
- * exists) and one role whose job is to write them. A preset that is not `docs` cannot change a
+ * The project has one registry of live documents (docs/INDEX.md) and one role whose job is to
+ * write them. A preset that is not `docs` cannot change a
  * registered document through write/edit: the guard refuses the call before the tool runs, so a
  * backend or orchestrator agent cannot rewrite the architecture between runs. `notes/` is the
  * owner's working area and stays open to every preset, including the docs role itself.
@@ -133,6 +138,8 @@ export const NOTES_ROOT = 'notes/'
 export const DESIGN_MAP_PAGES = 'designmap/pages/'
 /** The one registered document whose owner is a preset other than docs. */
 const ARCHITECTURE_DOCUMENT = 'docs/ARCHITECTURE.md'
+/** The Analysis Record is written by the analysis service, never by write/edit. */
+const ANALYSIS_RECORD_ROOT = 'docs/analysis/'
 
 /** Is `normalized` the root itself or under it? */
 export function inRoot(normalized, root) {
@@ -150,41 +157,26 @@ const registryCache = new Map()
 /**
  * The registered document paths, from the documents' own index.
  *
- * docs/docs.json wins when it exists (an array of paths or of {path} rows); otherwise docs/INDEX.md
- * is parsed: the first cell of every table row that names a document path. A missing or unreadable
- * index means no path is registered - the rule fails open on the registry and closed on the role,
+ * docs/INDEX.md is the single source: it is parsed by the one parser in
+ * plugins/host-kit/lib/docs-registry.mjs (parseRegistry). A missing or unreadable index
+ * means no path is registered - the rule fails open on the registry and closed on the role,
  * because guessing a document list is the one thing this rule exists to prevent.
  *
  * @param cwd - Workspace root.
  * @returns Set of normalized document paths.
  */
 export function registeredDocuments(cwd) {
-  const json = join(cwd, 'docs', 'docs.json')
-  const markdown = join(cwd, 'docs', 'INDEX.md')
-  const file = existsSync(json) ? json : existsSync(markdown) ? markdown : null
-  if (file === null) return new Set()
+  const file = join(cwd, REGISTRY_PATH)
+  if (!existsSync(file)) return new Set()
   let stamp
   try { stamp = statSync(file).mtimeMs } catch { return new Set() }
   const cached = registryCache.get(file)
   if (cached !== undefined && cached.stamp === stamp) return cached.documents
   const documents = new Set()
   try {
-    const text = readFileSync(file, 'utf8')
-    if (file === json) {
-      const parsed = JSON.parse(text)
-      const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.documents) ? parsed.documents : [])
-      for (const row of rows) {
-        const path = typeof row === 'string' ? row : (row !== null && typeof row === 'object' ? row.path : null)
-        if (typeof path === 'string' && path.trim() !== '') documents.add(normalizePath(path.trim()))
-      }
-    } else {
-      for (const line of text.split('\n')) {
-        const match = line.match(/^\|\s*([^|]+?)\s*\|/)
-        if (match === null) continue
-        const cell = match[1].trim()
-        if (cell === 'Путь' || cell === 'Path') continue
-        if (/^(?:[\w.-]+\/)*[\w.-]+\.(?:md|json|ya?ml|txt)$/i.test(cell)) documents.add(normalizePath(cell))
-      }
+    const parsed = parseRegistry(readFileSync(file, 'utf8'))
+    for (const row of parsed.rows) {
+      if (typeof row.path === 'string' && row.path.trim() !== '') documents.add(normalizePath(row.path.trim()))
     }
   } catch {
     // An unreadable index registers nothing; the role rule below still governs the docs preset.
@@ -201,6 +193,12 @@ export function registeredDocuments(cwd) {
  */
 export function documentationRefusal(cwd, normalized, preset) {
   if (inRoot(normalized, NOTES_ROOT)) return null
+  // B1 / ARCH-BUG-2: the Analysis Record is written by the analysis service. A write/edit to
+  // docs/analysis/*.json bypasses its validation and fingerprint, so the guard refuses it and
+  // names the tool that owns the write.
+  if (inRoot(normalized, ANALYSIS_RECORD_ROOT) && normalized.endsWith('.json')) {
+    return 'ANALYSIS_OWNER: "' + normalized + '" is an Analysis Record; it is written by the analysis service. Use analysis_upsert (with expectedRev) instead of write/edit, so validation and the fingerprint stay on the record.'
+  }
   if (inRoot(normalized, DESIGN_MAP_PAGES)) {
     return 'DOCS_OWNER: "' + normalized + '" is a design map page; the owner writes design maps, not a preset. Put working text under notes/ and report the map change to the owner.'
   }
@@ -347,21 +345,54 @@ export function isRuntimePath(path) {
 export function productManifest(cwd) {
   let listed
   try {
-    listed = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+    // THE INDEX BLOB IS THE CONTENT ID OF A CLEAN FILE. Git already hashed it; Node reads no bytes.
+    listed = execFileSync('git', ['ls-files', '-s', '-z'], { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
   } catch {
     return null
   }
-  const files = listed
-    .split('\0')
-    .filter((path) => path !== '')
-    .filter((path) => !isRuntimePath(path))
-    .filter((path) => !OWNED_ROOTS.some((root) => path.replaceAll('\\', '/').startsWith(root)))
+  const entries = []
+  for (const record of listed.split('\0')) {
+    if (record === '') continue
+    const tab = record.indexOf('\t')
+    if (tab < 0) continue
+    const fields = record.slice(0, tab).split(' ')
+    const path = record.slice(tab + 1)
+    if (fields.length < 3 || path === '') continue
+    if (isRuntimePath(path)) continue
+    if (OWNED_ROOTS.some((root) => path.replaceAll('\\', '/').startsWith(root))) continue
+    entries.push({ path, hash: fields[1] })
+    if (entries.length >= 4000) break
+  }
   const manifest = {}
-  for (const path of files.slice(0, 4000)) {
+  for (const entry of entries) manifest[entry.path] = entry.hash
+  let modified
+  try {
+    // Worktree-dirty files carry no blob id in the index; only these are hashed, by Git itself
+    // (hash-object streams the file), so an already-dirty file that the shell edits still moves.
+    modified = execFileSync('git', ['ls-files', '-m', '-z'], { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+  } catch {
+    return null
+  }
+  const selected = new Set(entries.map((entry) => entry.path))
+  const dirty = [...new Set(modified.split('\0').filter((path) => path !== '' && selected.has(path)))]
+  const present = []
+  for (const path of dirty) {
+    if (existsSync(join(cwd, path))) present.push(path)
+    else manifest[path] = 'unreadable'
+  }
+  if (present.length > 0) {
     try {
-      manifest[path] = createHash('sha256').update(readFileSync(join(cwd, path))).digest('hex')
+      const output = execFileSync('git', ['hash-object', '--stdin-paths'], {
+        cwd,
+        input: `${present.join('\n')}\n`,
+        encoding: 'utf8',
+        maxBuffer: 32 * 1024 * 1024,
+      })
+      const hashes = output.split('\n').filter((line) => line !== '')
+      if (hashes.length !== present.length) throw new Error('git hash-object returned a different number of hashes')
+      for (let index = 0; index < present.length; index += 1) manifest[present[index]] = hashes[index]
     } catch {
-      manifest[path] = 'unreadable'
+      for (const path of present) manifest[path] = 'unreadable'
     }
   }
   return manifest

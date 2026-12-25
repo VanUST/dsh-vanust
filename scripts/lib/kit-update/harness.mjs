@@ -322,4 +322,4 @@ function listFiles(root, prefix = '') {
   return out
 }
 
-export { convergeHarness, installedHarnessVersion, linuxWebServers, profileServer, serverView, verifyInstalledBytes }
+export { convergeHarness, globalRoot, installedHarnessVersion, linuxWebServers, profileServer, serverView, verifyInstalledBytes }

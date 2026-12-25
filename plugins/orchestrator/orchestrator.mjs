@@ -85,15 +85,18 @@ import { createApplyPolicy } from './lib/orch-apply-policy.mjs'
 import { createReviewTool } from './lib/orch-apply-review.mjs'
 import { installApplyHandlers } from './lib/orch-apply-handlers.mjs'
 import { createDelegateTask } from './lib/orch-delegate-schema.mjs'
+import { enforcePlanLimits, limitReached } from './lib/orch-limit.mjs'
 
 export { activationSpec } from './harness-seam.mjs'
 export { WAIT_TOOL_NAME } from './lib/orch-apply-handlers.mjs'
-export { BOARD_WIP_LIMIT, CHILD_POLICY, POLICY_PRESET, ROOT_COMMON_POLICY, ROOT_POLICY, computeChangeClass, inject, name, preemptActiveWork, presetOf, workingDir } from './lib/orch-policy.mjs'
-export { PRESET_IDS, ROLE_PRESETS, freezePerTurn, normalizeRole, presetForRole, renderBoardDebt, renderCarryForward, renderRoleCatalog, roleMatches } from './lib/orch-roles.mjs'
-export { briefLimitRefusal, claimsOverlap, contractBlock, invariantScopeRefusal, oracleRefusal, oracleSection, renderBrief, reviewTargetBlock, scopeClaim, scopeConflict } from './lib/orch-brief.mjs'
+export { affectedTaskIds, enforcePlanLimits, LIMIT_OPTIONS, limitReached } from './lib/orch-limit.mjs'
+export { ARCHITECT_ROOT_POLICY, BOARD_WIP_LIMIT, CHILD_ORCHESTRATOR_POLICY, CHILD_POLICY, POLICY_PRESET, ROOT_COMMON_POLICY, ROOT_POLICY, computeChangeClass, inject, name, preemptActiveWork, presetOf, workingDir } from './lib/orch-policy.mjs'
+export { CHILD_ORCHESTRATOR_PRESET, PRESET_IDS, ROLE_PRESETS, freezePerTurn, isAssignedChildOrchestrator, normalizeRole, presetForRole, renderBoardDebt, renderCarryForward, renderRoleCatalog, roleMatches, rootChatIdOf } from './lib/orch-roles.mjs'
+export { briefLimitRefusal, claimsOverlap, contractBlock, invariantScopeRefusal, oracleRefusal, oracleSection, premiseReviewOf, promiseReviewOf, renderBrief, reviewTargetBlock, scopeClaim, scopeConflict } from './lib/orch-brief.mjs'
 export { architectConsultation, canReuseAgent, childRouteFor, delegationRoute, isOpenAiRoute, isRootAgent, measuredRouteOf, probeModelRoute, reuseNoteFor, routeOfSelection } from './lib/orch-route.mjs'
 
 export function apply(ctx, config = {}) {
+  if (typeof ctx.provide === 'function') ctx.provide('orchestratorLimit', { limitReached })
   const { provider, childProvider, childModel, maxBriefChars, promptSections } = createApplyConfig(ctx, config)
   const { toolSetClaim, policySessions, policyFor, blockOf } = createApplyPolicy({ ctx })
   const definition = createDelegateTask({ ctx, provider, childProvider, childModel, maxBriefChars })

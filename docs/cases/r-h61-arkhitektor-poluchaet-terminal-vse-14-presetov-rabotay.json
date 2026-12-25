@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay",
+  "title": "R-H61: архитектор получает терминал, все 14 пресетов работают через PTC, живой :3080 не перезапускается",
+  "requirement": "R-H61 AC-1: пресет архитектора содержит инструмент терминала и его системная инструкция не запрещает выполнять команды. AC-2: все пресеты, включая standard, по умолчанию работают в режиме PTC; каждый скоуп получает один исполнитель. AC-3: откат возвращает прежний выбор исполнителя и убирает терминал у архитектора; живой :3080 без отдельной задачи DEVOPS не перезапускается.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h23-r61/check.mjs",
+  "runCommand": "node docs/cases/h23-r61/check.mjs",
+  "human": {
+    "what": "Дать терминал пресету архитектора и режим PTC всем пресетам по умолчанию",
+    "why": "Владелец попросил единый PTC-режим и терминал архитектору",
+    "status": "кейс R-H61 написан до/после DEVOPS TASK-690",
+    "fromYou": "Микро-дополнение: дать терминал пресету архитектора и убедиться, что все пресеты имеют по умолчанию режим PTC."
+  },
+  "steps": [
+    "Скопировать profile/cordis.patch.yml проверяемого дерева и метаданные установленного web-профиля во временный DSH_HOME; загрузить профиль web установленным загрузчиком.",
+    "Проверить, что у архитектора есть tool-bash или tool-pwsh, а persona не запрещает команды.",
+    "Проверить, что профиль содержит все 14 пресетов, host native executor отключён, host PTC включён; у каждого пресета либо свой PTC-исполнитель, либо наследование host PTC; ни один пресет не получает два активных исполнителя.",
+    "Сравнить pid и время запуска живого :3080 до и после загрузки профиля во временном home."
+  ],
+  "expected": "exit 0 и ok true, check h23-r61, presets 14, architectTerminal true; livePid тот же; у архитектора tool-bash/tool-pwsh и persona без запрета команд; все 14 пресетов PTC; native отключён; ни один скоуп не имеет двух исполнителей.",
+  "tags": [
+    "H23",
+    "R-H61",
+    "profile",
+    "presets",
+    "PTC",
+    "architect",
+    "terminal"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile",
+      "sha256": "34c1536ffdf18dbfe13c16724cf9fc42c410b2e8c4c9421de537b073fc1bd4fa"
+    }
+  ],
+  "linkedTaskId": "task-mxzz54pp-o2e521",
+  "reqId": "R-H61",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "e2e6136b04ce29ae04008aa3517b2500e8c7cbf28ba4dde311906e16d8df226b",
+  "failsWhen": "У архитектора нет инструмента терминала или системная инструкция запрещает команды; хотя бы один из 14 пресетов, включая standard, не получает PTC-исполнитель по умолчанию или получает два активных исполнителя; загрузка профиля во временном DSH_HOME перезапускает живой :3080.",
+  "trigger": "node docs/cases/h23-r61/check.mjs: profile/cordis.patch.yml копируется во временный DSH_HOME/profiles/web, загружается установленным profile-boot prepareProfile('web'); проверяются 14 пресетов, архитектор и pid/время запуска :3080.",
+  "oracle": "R-H61 AC-1..AC-3 и цитата владельца; загруженная композиция профиля web: 14 пресетов, один PTC-исполнитель на скоуп, терминал и разрешающая persona у архитектора, живой :3080 с тем же pid и временем запуска.",
+  "realism": "Задача task-mxzz54pp-o2e521, цитата владельца и результат DEVOPS TASK-690; проверяется реальная композиция профиля на временном DSH_HOME, production profile/state и :3080 не изменяются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T10:35:00.000Z",
+  "revision": 4,
+  "createdAt": "2026-12-23T10:29:14.756Z",
+  "updatedAt": "2026-12-23T10:29:53.307Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T10:29:40.769Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T10:29:44.760Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T10:29:53.307Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxzzqsw4-4slz4-1 на /tmp/r61-red-tree (24b1d004, старый профиль до изменения); green mxzzqvwz-6ddar-1 на текущем дереве, exit 0, 14 пресетов, терминал архитектора, живой :3080 с тем же pid."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h23-r61/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h23-r61\",\"presets\":14,\"architectTerminal\":true,\"livePid\":\"3453345\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:29:53.304Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxzzqsw4-4slz4-1",
+      "at": "2026-12-23T10:29:40.767Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz54pp-o2e521"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 295,
+      "commandSha256": "ea5aa3355a1b83de12aabce1890a349d4a2ba2a00231a5e54bbc75cea82bfb28",
+      "testHash": "e2e6136b04ce29ae04008aa3517b2500e8c7cbf28ba4dde311906e16d8df226b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "e9e05151026890196b6266d6c37a3170753a5b91e0639224f3dfbdd5e39c5c34"
+        }
+      ],
+      "cwd": "/tmp/r61-red-tree",
+      "cwdRelative": "../../../tmp/r61-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay/mxzzqsw4-4slz4-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay/mxzzqsw4-4slz4-1/stderr.log",
+      "summary": "docs/cases/runs/r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay/mxzzqsw4-4slz4-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxzzqvwz-6ddar-1",
+      "at": "2026-12-23T10:29:44.759Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzz54pp-o2e521"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 364,
+      "commandSha256": "ea5aa3355a1b83de12aabce1890a349d4a2ba2a00231a5e54bbc75cea82bfb28",
+      "testHash": "e2e6136b04ce29ae04008aa3517b2500e8c7cbf28ba4dde311906e16d8df226b",
+      "surfaceFiles": [
+        {
+          "path": "profile",
+          "sha256": "34c1536ffdf18dbfe13c16724cf9fc42c410b2e8c4c9421de537b073fc1bd4fa"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay/mxzzqvwz-6ddar-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay/mxzzqvwz-6ddar-1/stderr.log",
+      "summary": "docs/cases/runs/r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay/mxzzqvwz-6ddar-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "presets": 14
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T10:29:40.769Z",
+    "runId": "mxzzqsw4-4slz4-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h23-r61/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/r61-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "b8d5030f6e7945eb0a3780ddb790f7a7009f5110d54282bb042441fad959ca26",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxzz54pp-o2e521"
+    }
+  },
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "criterionId": "AC-1",
+  "lastVerified": {
+    "at": "2026-12-23T10:29:44.760Z",
+    "command": "node docs/cases/h23-r61/check.mjs",
+    "exitCode": 0,
+    "runId": "mxzzqvwz-6ddar-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxzz54pp-o2e521"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H61",
+      "taskId": "task-mxzz54pp-o2e521",
+      "caseId": "r-h61-arkhitektor-poluchaet-terminal-vse-14-presetov-rabotay",
+      "runId": "mxzzqvwz-6ddar-1",
+      "passed": true,
+      "checked": "AC-1: загруженный профиль web содержит preset-architect с tool-bash и tool-pwsh; persona не запрещает команды. AC-2: загружены все 14 пресетов; host native executor отключён, host PTC включён; каждый пресет либо имеет свой активный PTC, либо наследует host PTC; ни один скоуп не получает два активных исполнителя. AC-3: загрузка профиля во временном DSH_HOME не изменила pid/время запуска живого :3080.",
+      "untested": "Откат профиля руками (возврат прежнего исполнителя и удаление терминала у архитектора) не выполнялся; проверена только неизменность живого :3080 и отсутствие перезапуска. Живая сессия каждого пресета в UI не запускалась; проверена загруженная композиция профиля.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:29:53.305Z",
+      "source": "case_verify"
+    }
+  ]
+}

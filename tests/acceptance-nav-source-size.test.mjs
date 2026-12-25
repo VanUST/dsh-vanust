@@ -1,9 +1,7 @@
 /*
 PROOF: every tracked source file the kit ships is at or under 500 lines (R-NAV AC-1; R-NAV3 AC-1).
-Behavior: run against the repository root (cwd): lists tracked files under plugins/, scripts/ and
-  tests/ through git, keeps authored sources (.mjs/.js/.cjs/.jsx) except the named generated bundles
-  (the same exclusions scripts/check-file-size.mjs declares), counts their lines and asserts none
-  exceeds 500.
+Behavior: independently count tracked authored .mjs/.js/.cjs/.jsx files in plugins/, scripts/
+  and tests/, excluding named generated bundles. No source may exceed 500 lines.
 Fails when: any authored source file is over 500 lines; measured on the previous tree (HEAD 0d7efad)
   where taskboard.mjs, analysis store.mjs and orchestrator.mjs were monoliths.
 Production path: the tracked source tree under plugins/, scripts/, tests/.
@@ -17,6 +15,7 @@ import { extname, join } from 'node:path'
 const root = process.cwd()
 const EXT = new Set(['.mjs', '.js', '.cjs', '.jsx'])
 const GENERATED = new Set([
+  'plugins/workspace-plan/client.js', // rebuilt from six measured sources by build-client.mjs
   'plugins/project-state-panel/client.js',
   'plugins/taskboard/client.js',
   'plugins/test-cases/client.js',

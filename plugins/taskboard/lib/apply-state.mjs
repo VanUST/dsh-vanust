@@ -146,10 +146,9 @@ export function createApplyState(fields) {
         // - while files that were already dirty stay out of the measure.
         const scoped = changed.filter((path) => own.some((entry) => pathInScope(path, entry)))
         const outside = changed.filter((path) => !own.some((entry) => pathInScope(path, entry)))
-        const scopedClass = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
-        const outsideClass = outside.length > 0 ? provider.classify({ files: outside }) : 'L0'
-        const rank = (value) => CHANGE_CLASSES.indexOf(value)
-        const actual = rank(outsideClass) > rank(scopedClass) ? outsideClass : scopedClass
+        // B2: the class is measured by changed ∩ the task's scope. A file outside the scope is not
+        // this task's change; the scope still gates it elsewhere and the count is reported.
+        const actual = scoped.length > 0 ? provider.classify({ files: scoped }) : 'L0'
         return { class: actual, source: 'git-baseline', baseCommit: base, files: changed, ignored: paths.length - changed.length, outside: outside.length }
       } catch {
         return undefined
@@ -341,6 +340,37 @@ export function createApplyState(fields) {
         blockers: gate.blockers,
         evidence: Array.isArray(gate.evidence) ? gate.evidence : [],
       }
+    },
+    /**
+     * B2: the requirement statuses a close needs to know whether needs_run applies (a deferred
+     * or otherwise closed requirement owes no run). Read through the analysis service, the owner
+     * of the record; a composition without it returns undefined and keeps the old gate.
+     */
+    requirementStatuses(cwd, ids) {
+      let analysis
+      try {
+        analysis = ctx.get('analysis')
+      } catch {
+        analysis = undefined
+      }
+      if (analysis === undefined || analysis === null || typeof analysis.list !== 'function' || typeof analysis.read !== 'function') return undefined
+      const wanted = new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id !== ''))
+      if (wanted.size === 0) return {}
+      const statuses = {}
+      try {
+        const listed = analysis.list(cwd)
+        for (const row of Array.isArray(listed?.records) ? listed.records : []) {
+          if (row?.ok === false || typeof row?.id !== 'string') continue
+          const read = analysis.read(cwd, { initiative: row.id })
+          if (read?.ok !== true || read.record === null || typeof read.record !== 'object') continue
+          for (const requirement of Array.isArray(read.record.requirements) ? read.record.requirements : []) {
+            if (wanted.has(requirement?.id)) statuses[requirement.id] = requirement.status
+          }
+        }
+      } catch {
+        return undefined
+      }
+      return statuses
     },
     /**
      * The accepted run references travel to the Analysis Record, the ONE writer of

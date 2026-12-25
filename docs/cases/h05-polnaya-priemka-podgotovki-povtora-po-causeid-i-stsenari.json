@@ -39,11 +39,11 @@
     },
     {
       "path": "plugins/taskboard",
-      "sha256": "03d9eb9590059725de6dd7e174975df5045c0ba75551c55f96a9a7da8e3b4001"
+      "sha256": "96fe3ea29003eff4faa17e4909dbfacda649b80bcdf77957fb6b7260094bbbd9"
     },
     {
       "path": "plugins/orchestrator",
-      "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
     }
   ],
   "linkedTaskId": "task-mxt5k62c-di7hbl",
@@ -72,9 +72,9 @@
       "threshold": 1
     }
   ],
-  "revision": 9,
+  "revision": 11,
   "createdAt": "2026-12-19T08:36:13.690Z",
-  "updatedAt": "2026-12-19T08:46:04.613Z",
+  "updatedAt": "2026-12-22T11:13:33.343Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -136,6 +136,20 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "H05 после исправления повтора: green case_run mxu6926y-033dh-1; red mxu68nfy-gbiey-1 на /tmp/h05-red-verification (коммит 13afd2a). Все три сценария exit 0 с ok true."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T10:08:06.241Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T11:13:33.343Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
   "evidence": {
@@ -473,6 +487,136 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxyjj6yb-3037n-1",
+      "at": "2026-12-22T10:08:06.212Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 809,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "96fe3ea29003eff4faa17e4909dbfacda649b80bcdf77957fb6b7260094bbbd9"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxyjj6yb-3037n-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxyjj6yb-3037n-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxyjj6yb-3037n-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxylvcj6-1l22l-1",
+      "at": "2026-12-22T11:13:33.331Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1592,
+      "commandSha256": "6d1d1d046cc607b2877f27948390fb1a33e54d1a5b28d30754824170d9994a8d",
+      "testHash": "43a6af17d337027cfc12a517ca6f16612ce0284b709ce919b0b2ff58f0f54afc",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "96fe3ea29003eff4faa17e4909dbfacda649b80bcdf77957fb6b7260094bbbd9"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxylvcj6-1l22l-1/stdout.log",
+      "stderr": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxylvcj6-1l22l-1/stderr.log",
+      "summary": "docs/cases/runs/h05-polnaya-priemka-podgotovki-povtora-po-causeid-i-stsenari/mxylvcj6-1l22l-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "redFirst": {
@@ -494,15 +638,15 @@
     }
   },
   "lastVerified": {
-    "at": "2026-12-19T08:45:14.002Z",
+    "at": "2026-12-22T11:13:33.343Z",
     "command": "node docs/cases/h05-verification/acceptance.mjs",
     "exitCode": 0,
-    "runId": "mxu6926y-033dh-1",
+    "runId": "mxylvcj6-1l22l-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
       "taskId": "task-mxt5k62c-di7hbl"
     },
     "cwd": "/home/iustimov/dsh-kit",

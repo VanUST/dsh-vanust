@@ -2,10 +2,10 @@
 id: TASK-568
 kind: task
 title: "Qwen-архитектор: probe не должен обрывать Qwen4-Max high за 5 секунд"
-status: review
-revision: 6
+status: done
+revision: 7
 createdAt: 2026-12-21T11:40:28.863Z
-updatedAt: 2026-12-21T11:51:17.157Z
+updatedAt: 2026-12-24T10:24:46.339Z
 acceptance:
   - text: "Probe qwen-plus/qwen4-max на живом мосте не даёт ложный probe-timeout и возвращает ok; бюджет openai-codex не ухудшен."
     done: false
@@ -18,6 +18,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H50]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [plugins/orchestrator/lib/orch-route.mjs, plugins/orchestrator/test/]
 ---

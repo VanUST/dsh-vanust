@@ -2,9 +2,10 @@
 PURPOSE
   H03 AC-2 acceptance: a stale view writes no consent and shows the divergence while the previous
   record stays; a safe repeat after a mid-write failure writes no false consent and no duplicates;
-  a changed build or agreed scope cannot transfer an owner acceptance and the old record stays in
-  history; the owner outcome is its own immutable record with version, scope, runs/verdict,
-  limitations and the way back. Covers R-H05, R-H06 AC-2, R-H24.
+  proof runs and an approved architect verdict do not create an owner acceptance; a changed build
+  or agreed scope cannot transfer an owner acceptance and the old record stays in history; the
+  owner outcome is its own immutable record with version, scope, runs/verdict, limitations and
+  the way back. Covers R-H05, R-H06 AC-1/AC-2, R-H24.
 INPUTS
   a disposable Analysis Record and the public createService().upsert.
 OUTPUTS
@@ -20,6 +21,11 @@ import { makeFixture, HUMAN, acceptance, readRecord, BUILD_A, BUILD_B, RUNNING_B
 const { cwd, initiative, service, record } = await makeFixture()
 const current = () => readRecord(cwd, initiative)
 const owner = (patch, expectedRev, operationId) => service.upsert(cwd, { initiative, expectedRev, patch, by: 'human', human: HUMAN, operationId })
+
+// 0. R-H06 AC-1: proof runs and an architect verdict are not an owner acceptance.
+assert.ok(record.trace.some((row) => (row.tasks ?? []).some((task) => task.taskId === 'TASK-001')), 'the fixture carries a run task linked in trace')
+assert.equal(record.architectVerdict?.verdict, 'approved', 'the fixture carries an approved architect verdict')
+assert.equal((record.productAcceptances ?? []).length, 0, 'a completed run and the architect verdict did not create an owner acceptance')
 
 // 1. The owner outcome is a separate record with the named version, scope, evidence and limits.
 const a = acceptance('PA-1', 'R-OWN', BUILD_A)

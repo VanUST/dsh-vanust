@@ -44,11 +44,11 @@
  *     reader requires the package name immediately before the `@`.
  */
 import { execFileSync } from 'node:child_process'
-import { ROOT_POLICY } from '../plugins/orchestrator/lib/orch-policy.mjs'
+import { ROOT_POLICY } from '../plugins/host-kit/lib/legacy-policy.mjs'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { EPHEMERAL_NAME, REGISTRY_PATH, parseRegistry, projectRow } from '../plugins/project-state/lib/docs-registry.mjs'
+import { EPHEMERAL_NAME, REGISTRY_PATH, parseRegistry, projectRow } from '../plugins/host-kit/lib/docs-registry.mjs'
 import { DOCUMENT_EXEMPT_DIRS, DOCUMENT_LEGACY_AUDIT, checkDocuments, ephemeralFinding, pinClaims } from './lib/documentation/checks.mjs'
 
 export { DOCUMENT_DATE, DOCUMENT_EXEMPT_DIRS, DOCUMENT_MAX_AGE_DAYS, checkDocuments, pinClaims } from './lib/documentation/checks.mjs'
@@ -376,7 +376,7 @@ if (inventory.missing === true) {
 //    the defect the first rule names - two texts that drift, and the copy nobody reads wins -
 //    measured 2026-11-27, when the guide and the policy each claimed to be the rules' home. The
 //    policy is checked for all five openings; the guide for none of them.
-const RULE_OWNER = 'plugins/orchestrator/lib/orch-policy.mjs'
+const RULE_OWNER = 'plugins/host-kit/lib/legacy-policy.mjs'
 const RULE_OPENINGS = [
   'A rule lives in ONE place',
   'A tool that exists is not a behaviour that changed',

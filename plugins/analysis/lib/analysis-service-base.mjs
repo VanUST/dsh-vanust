@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { ambiguousOwnershipOf, checkRecord, completionOf, fingerprintStatusOf, normalizeRecord, normalizedInitiative, validateStrict } from '../store.mjs'
 import { completionContextFor } from './analysis-completion-context.mjs'
 export function createServiceBase(fields, scope) {
-    const { config, dirName } = fields
+    const { config, dirName, revisions } = fields
   const archiveStale = (...args) => scope.archiveStale(...args)
   const change = (...args) => scope.change(...args)
   const check = (...args) => scope.check(...args)
@@ -71,6 +71,13 @@ export function createServiceBase(fields, scope) {
     const temp = `${path}.${process.pid}.${Date.now()}.tmp`
     writeFileSync(temp, `${JSON.stringify(record, null, 2)}\n`, 'utf8')
     renameSync(temp, path)
+    // The service instance remembers the revision it last wrote per initiative, so a reader
+    // that asks with another workspace root can still tell that a question snapshot is stale.
+    if (revisions !== undefined && typeof record?.id === 'string' && Number.isSafeInteger(record?.rev)) revisions.set(record.id, record.rev)
+  }
+  const latestRevision = (initiative) => {
+    const id = typeof initiative === 'string' ? initiative.trim() : ''
+    return revisions !== undefined && revisions.has(id) ? revisions.get(id) : null
   }
 
   const staleOf = (record, fingerprintState) => {
@@ -182,5 +189,5 @@ export function createServiceBase(fields, scope) {
     return extra
   }
 
-  return { describe, independentSemanticFindings, list, load, read, recordPath, resolveAuthorityMessage, staleOf, storeDir, timestamp, write }
+  return { describe, independentSemanticFindings, latestRevision, list, load, read, recordPath, resolveAuthorityMessage, staleOf, storeDir, timestamp, write }
 }

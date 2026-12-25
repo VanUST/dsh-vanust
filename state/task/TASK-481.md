@@ -2,10 +2,10 @@
 id: TASK-481
 kind: task
 title: "Сверить выводы ретроспективы с харнессом без изменения плана"
-status: review
-revision: 9
+status: done
+revision: 10
 createdAt: 2026-12-18T14:14:57.901Z
-updatedAt: 2026-12-19T09:29:22.650Z
+updatedAt: 2026-12-24T10:22:05.318Z
 acceptance:
   - text: "Коротко с file:line на факты, различить доказанное и отсутствие данных. Не путать архитектурные документы, фактический код и уже работающий харнесс. Отметить самое малое место для изменения без передачи полномочий."
     done: false
@@ -18,6 +18,8 @@ owner:
   label: CONTEXT
   sessionId: 1ca6f947-060e-4ee5-a3ea-a92f420ff366
 preset: gatherer
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: CONTEXT
 scope: ["plugins/orchestrator/ только границы брифа", "plugins/role-model/ только выбор модели", "profile/cordis.patch.yml только правила маршрута", "plugins/test-cases/ только независимость", "plugins/analysis/ только допуск доказательства и приёмки", "state/plan/ только H04 H05 H07 H10", "TMP_ARCH_OUTPUT.md только названия источников"]
 sessions:

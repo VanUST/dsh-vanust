@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr",
+  "title": "R-H47: корневой архитектор ведёт человека, дочерний оркестратор внутренний, новый режим для новых чатов и откат",
+  "requirement": "R-H47 AC-1/AC-3/AC-6: корневой архитектор — единственный голос к человеку и не подменяется; дочерний оркестратор не задаёт вопрос человеку и не запускает архитектора/оркестратора; политики root/child/specialist разделены; новый режим по умолчанию architect в новых чатах, старые чаты сохраняют пресет, откат default:orchestrator.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h30-h12/check.mjs",
+  "runCommand": "H12_CASE_REQ=R-H47 node docs/cases/h30-h12/check.mjs",
+  "human": {
+    "what": "Корневой архитектор ведёт человека, дочерний оркестратор внутренний",
+    "why": "Драйвер обновлён и перепривязан",
+    "status": "кейс перепривязан к текущему драйверу",
+    "fromYou": "Проверить новый режим и живой цикл."
+  },
+  "steps": [
+    "Применить orchestrator к изолированным агентам root/child/specialist/oldRoot/stranger.",
+    "Проверить root/child/specialist политики, ask-guard, root chat, назначенного child и запреты делегирования.",
+    "Загрузить эффективный рабочий профиль через prepareProfile; проверить default: architect и откат на orchestrator во временной копии."
+  ],
+  "expected": "exit 0 и ok true: root архитектор не ограничен в человеческом канале, child не спрашивает человека и не запускает архитектора, политики разделены, default architect, rollback orchestrator.",
+  "tags": [
+    "H30",
+    "R-H47",
+    "H12"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+    }
+  ],
+  "linkedTaskId": "task-my0atumu-km74k5",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5",
+    "AC-6"
+  ],
+  "reqId": "R-H47",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "4a645a60eb2fca7bfcc4eedef87ab9b54c6563742e29a73a408911a18b31b023",
+  "failsWhen": "Корневой архитектор не единственный человеческий голос, дочерний оркестратор спрашивает человека или запускает архитектора, политики смешаны, старый режим не сохраняется.",
+  "trigger": "node docs/cases/h30-h12/check.mjs: реальный apply() оркестратора, activationSpec, prepareProfile на временном DSH_HOME (без модели и браузера).",
+  "oracle": "R-H47 AC-1/AC-3/AC-6; политики, ask-guard, default architect и rollback orchestrator.",
+  "realism": "Задача task-my0atumu-km74k5; реальные функции оркестратора и эффективный профиль; production profile/state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-24T16:25:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 10,
+  "createdAt": "2026-12-24T10:22:25.179Z",
+  "updatedAt": "2026-12-24T10:36:42.943Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-24T10:23:12.581Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-24T10:23:48.997Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-24T10:24:55.140Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Изолированная проверка R-H47 AC-1/AC-3/AC-6; живой цикл наблюдался отдельно с независимым TESTER и не входит в этот прогон."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-24T10:24:55.140Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H47: корневой архитектор ведёт человека, дочерний оркестратор внутренний, новый режим для новых чатов и откат",
+        "requirement": "R-H47 AC-1/AC-3/AC-6: корневой архитектор — единственный голос к человеку и не подменяется; дочерний оркестратор не задаёт вопрос человеку и не запускает архитектора/оркестратора; политики root/child/specialist разделены; новый режим по умолчанию architect в новых чатах, старые чаты сохраняют пресет, откат default:orchestrator.",
+        "expected": "exit 0 и ok true: root архитектор не ограничен в человеческом канале, child не спрашивает человека и не запускает архитектора, политики разделены, default architect, rollback orchestrator.",
+        "steps": [
+          "Применить orchestrator к изолированным агентам root/child/specialist/oldRoot/stranger.",
+          "Проверить root/child/specialist политики, ask-guard, root chat, назначенного child и запреты делегирования.",
+          "Загрузить эффективный рабочий профиль через prepareProfile; проверить default: architect и откат на orchestrator во временной копии."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h30-h12/check.mjs",
+        "runCommand": "node docs/cases/h30-h12/check.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my0atumu-km74k5"
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-24T10:30:26.526Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H47: корневой архитектор ведёт человека, дочерний оркестратор внутренний, новый режим для новых чатов и откат",
+        "requirement": "R-H47 AC-1/AC-3/AC-6: корневой архитектор — единственный голос к человеку и не подменяется; дочерний оркестратор не задаёт вопрос человеку и не запускает архитектора/оркестратора; политики root/child/specialist разделены; новый режим по умолчанию architect в новых чатах, старые чаты сохраняют пресет, откат default:orchestrator.",
+        "expected": "exit 0 и ok true: root архитектор не ограничен в человеческом канале, child не спрашивает человека и не запускает архитектора, политики разделены, default architect, rollback orchestrator.",
+        "steps": [
+          "Применить orchestrator к изолированным агентам root/child/specialist/oldRoot/stranger.",
+          "Проверить root/child/specialist политики, ask-guard, root chat, назначенного child и запреты делегирования.",
+          "Загрузить эффективный рабочий профиль через prepareProfile; проверить default: architect и откат на orchestrator во временной копии."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h30-h12/check.mjs",
+        "runCommand": "node docs/cases/h30-h12/check.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my0atumu-km74k5"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-24T10:35:21.642Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H47: корневой архитектор ведёт человека, дочерний оркестратор внутренний, новый режим для новых чатов и откат",
+        "requirement": "R-H47 AC-1/AC-3/AC-6: корневой архитектор — единственный голос к человеку и не подменяется; дочерний оркестратор не задаёт вопрос человеку и не запускает архитектора/оркестратора; политики root/child/specialist разделены; новый режим по умолчанию architect в новых чатах, старые чаты сохраняют пресет, откат default:orchestrator.",
+        "expected": "exit 0 и ok true: root архитектор не ограничен в человеческом канале, child не спрашивает человека и не запускает архитектора, политики разделены, default architect, rollback orchestrator.",
+        "steps": [
+          "Применить orchestrator к изолированным агентам root/child/specialist/oldRoot/stranger.",
+          "Проверить root/child/specialist политики, ask-guard, root chat, назначенного child и запреты делегирования.",
+          "Загрузить эффективный рабочий профиль через prepareProfile; проверить default: architect и откат на orchestrator во временной копии."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h30-h12/check.mjs",
+        "runCommand": "H12_CASE_REQ=R-H47 node docs/cases/h30-h12/check.mjs",
+        "status": "stale",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-my0atumu-km74k5"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-24T10:36:32.817Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-24T10:36:35.639Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-24T10:36:42.943Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Текущий драйвер проверяет человеческие инструменты/навыки, старые чаты, default/rollback и записанное живое наблюдение; всех шести критериев R-H47."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "H12_CASE_REQ=R-H47 node docs/cases/h30-h12/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h30-h12\",\"childTools\":[\"delegate_task\",\"delegate_review\",\"task_wait\"],\"guards\":[\"orchestrator_assignment_required\",\"architect_assigns_orchestrator_only\",\"child_architect_forbidden\"],\"maxDepth\":2,\"default\":\"architect\",\"rollback\":\"orchestrator\",\"humanTools\":true,\"oldChats\":true,\"live\":\"recorded-manual-observation\"}",
+      "exitCode": 0,
+      "at": "2026-12-24T10:36:42.937Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "5684d643ef5973d0ae1e20f42f37d8712dd5781d19b63d4e421c3a444aeb38b5",
+  "runs": [
+    {
+      "runId": "my1eyc3f-1urkt-1",
+      "at": "2026-12-24T10:23:12.575Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 191,
+      "commandSha256": "806ab7757150ca6f874a10d11921e176d6391efcd49c082794f85decb1a9b856",
+      "testHash": "a06652e70f56f84017788d7069f96b7dfad91722cb47285f6794a0580352fdcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1eyc3f-1urkt-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1eyc3f-1urkt-1/stderr.log",
+      "summary": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1eyc3f-1urkt-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "792f676bf75717f681983386ca0089a041c0e60e630c61207d923b808c820dbc",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1ez3on-jgs57-1",
+      "at": "2026-12-24T10:23:48.990Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 851,
+      "commandSha256": "806ab7757150ca6f874a10d11921e176d6391efcd49c082794f85decb1a9b856",
+      "testHash": "a06652e70f56f84017788d7069f96b7dfad91722cb47285f6794a0580352fdcb",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ez3on-jgs57-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ez3on-jgs57-1/stderr.log",
+      "summary": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ez3on-jgs57-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "792f676bf75717f681983386ca0089a041c0e60e630c61207d923b808c820dbc",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my1ffhlv-kr272-1",
+      "at": "2026-12-24T10:36:32.814Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 150,
+      "commandSha256": "e1b23ff6e1e6e7e67aa50ebb055740523ac055a0608bd3ff40493f06be13f661",
+      "testHash": "4a645a60eb2fca7bfcc4eedef87ab9b54c6563742e29a73a408911a18b31b023",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ffhlv-kr272-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ffhlv-kr272-1/stderr.log",
+      "summary": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ffhlv-kr272-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "5684d643ef5973d0ae1e20f42f37d8712dd5781d19b63d4e421c3a444aeb38b5",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1ffjms-bzrs8-1",
+      "at": "2026-12-24T10:36:35.635Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my0atumu-km74k5"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 335,
+      "commandSha256": "e1b23ff6e1e6e7e67aa50ebb055740523ac055a0608bd3ff40493f06be13f661",
+      "testHash": "4a645a60eb2fca7bfcc4eedef87ab9b54c6563742e29a73a408911a18b31b023",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "a7a262532c99c236b7d717cb3193c5f5a70b5b958ccbb68403749e7abcfd4b9f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ffjms-bzrs8-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ffjms-bzrs8-1/stderr.log",
+      "summary": "docs/cases/runs/r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr/my1ffjms-bzrs8-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "5684d643ef5973d0ae1e20f42f37d8712dd5781d19b63d4e421c3a444aeb38b5",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "lastVerified": {
+    "at": "2026-12-24T10:36:35.639Z",
+    "command": "H12_CASE_REQ=R-H47 node docs/cases/h30-h12/check.mjs",
+    "exitCode": 0,
+    "runId": "my1ffjms-bzrs8-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my0atumu-km74k5"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H47",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr",
+      "runId": "my1ez3on-jgs57-1",
+      "passed": true,
+      "checked": "R-H47 AC-1/AC-3/AC-6: корневой архитектор — единственный человеческий голос в проверенной политике, child orchestrator не спрашивает человека и не запускает архитектора, root/child/specialist политики разделены, новый режим default architect и откат orchestrator в временной копии профиля. Живой цикл с независимым TESTER наблюдался отдельно.",
+      "untested": "AC-2 полный перенос человеческих навыков, AC-4 передача версии плана, AC-5 старый ask/reply и живые старые чаты не входят в этот прогон.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T10:24:55.137Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H47",
+      "taskId": "task-my0atumu-km74k5",
+      "caseId": "r-h47-kornevoy-arkhitektor-vedet-cheloveka-docherniy-orkestr",
+      "runId": "my1ffjms-bzrs8-1",
+      "passed": true,
+      "checked": "R-H47 AC-1..AC-6: корневой архитектор — единственный человеческий голос, человеческие инструменты/навыки перенесены, дочерний оркестратор не спрашивает человека и не запускает архитектора, старые чаты сохраняют прежний пресет, новый режим только для новых чатов, откат default:orchestrator; записанное живое наблюдение с независимым TESTER.",
+      "untested": "Живой путь остаётся ручным наблюдением; production :3080 не перезапускался.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-24T10:36:42.937Z",
+      "source": "case_verify"
+    }
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-24T10:36:32.817Z",
+    "runId": "my1ffhlv-kr272-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "H12_CASE_REQ=R-H47 node docs/cases/h30-h12/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "fee0cb3959678cda2b508fc153c8010fc8ffd74213aa7a71af2b9e311e953fd5",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my0atumu-km74k5"
+    }
+  }
+}

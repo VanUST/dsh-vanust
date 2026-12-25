@@ -17,16 +17,10 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { generatedClients as GENERATED } from './lib/client-bundles.mjs'
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_ROOTS = ['plugins', 'scripts', 'tests']
 const SOURCE_EXTENSIONS = new Set(['.mjs', '.js', '.cjs', '.jsx'])
-const GENERATED = new Set([
-  'plugins/project-state-panel/client.js',
-  'plugins/taskboard/client.js',
-  'plugins/test-cases/client.js',
-  'plugins/designmap/dist/index.mjs',
-  'plugins/designmap/client.js',
-])
 const SEAMS = ['presetOf', 'surfaceAllows', 'workingDir']
 const SHORTCUT_MARKER = ['short', 'cut:'].join('')
 const DEP_ROOTS = ['plugins', 'scripts', 'profile']

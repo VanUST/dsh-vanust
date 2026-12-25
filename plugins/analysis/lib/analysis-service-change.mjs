@@ -1,5 +1,5 @@
 import { criteriaHashOf } from '../mirror.mjs'
-import { DEFERRAL_DAYS, affectedOf, asString, criteriaOf, decidedByOf, fingerprintOf, normalizeCriteria, normalizedInitiative, ownerQuoteOf, plainObject, requirementCriteriaHash, tierOf } from '../store.mjs'
+import { DEFERRAL_DAYS, affectedOf, asString, asStringArray, criteriaOf, decidedByOf, fingerprintOf, normalizeCriteria, normalizedInitiative, ownerQuoteOf, plainObject, requirementCriteriaHash, tierOf } from '../store.mjs'
 
 export function createServiceChange(fields, scope) {
   const { historyLimit } = fields
@@ -202,12 +202,20 @@ export function createServiceChange(fields, scope) {
       by: 'human',
     })
     if (written?.ok === false) return written
+    const ownerPackage = {
+      observation: asString(input.observation),
+      options: asStringArray(input.options).map((option) => option.trim()).filter((option) => option !== ''),
+      price: asString(input.price),
+      recommendation: asString(input.recommendation),
+    }
+    const hasOwnerPackage = ownerPackage.observation !== '' || ownerPackage.options.length > 0 || ownerPackage.price !== '' || ownerPackage.recommendation !== ''
     return {
       ok: true,
       rev: written.rev,
       requirementId,
       status: nextStatus,
       mode,
+      ...(hasOwnerPackage ? { ownerPackage } : {}),
       ...(refactorReport === null ? {} : { greenBefore: refactorReport.greenBefore, greenAfter: refactorReport.greenAfter }),
       ...(invariantReport === null ? {} : { invariant: invariantReport }),
       impact: {

@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se",
+  "title": "H16: кеш корпуса сессий и прямой stat при загрузке одной сессии",
+  "requirement": "R-H58: load одной сессии читает заголовок через persistence.stat без полного persistence.list; список сессий кешируется и инвалидируется на session/created и session/event, новая сессия видна сразу; времена загрузки и листинга снижены, подтверждено замером.",
+  "kind": "scenario",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h16-session-corpus/load.mjs",
+  "runCommand": "node docs/cases/h16-session-corpus/load.mjs",
+  "human": {
+    "what": "Загрузка чата и список сессий без полного перебора корпуса",
+    "why": "Долгая загрузка длинных и коротких чатов мешает владельцу; одна сессия читается по stat, листинг кешируется",
+    "status": "кейс H16 измеряется на текущем установленном пакете и прошлой версии",
+    "fromYou": "Загрузка чата должна стать быстрее; архитектор предложит решение, и его надо выполнить."
+  },
+  "steps": [
+    "Запустить node docs/cases/h16-session-corpus/load.mjs в корне дерева под проверкой; драйвер читает установленный пакет dsh-session-query или путь из target-package.txt рядом с драйвером.",
+    "Собрать SessionQueryEngine на временном корпусе с поддельным persistence, где list медленный и считает вызовы; прочитать одну сессию через readSession и проверить stat=1, list=0, open=1 и время загрузки.",
+    "Вызвать listSessions дважды: первый вызов идёт в persistence.list, второй берёт кеш и быстрее.",
+    "Добавить новую сессию, испустить session/created и проверить, что листинг инвалидирован, новая сессия видна сразу и следующий листинг снова кешируется.",
+    "Добавить ещё одну сессию, испустить session/event и проверить инвалидацию и немедленную видимость записи.",
+    "Вернуть exit 0 и CASE_SUMMARY с metrics ok 1, call counts, временами и coveredCriterionIds AC-1..AC-3."
+  ],
+  "expected": "exit 0 и строка ok true, check h16-session-corpus: load.stat 1, load.list 0, load.open 1, listing.calls 3, firstListMs около 100 мс, cachedListMs меньше firstListMs; afterCreated [\"sess-2\",\"sess-1\"], afterEvent [\"sess-3\",\"sess-2\",\"sess-1\"]; CASE_SUMMARY содержит metrics ok 1 и coveredCriterionIds [\"AC-1\",\"AC-2\",\"AC-3\"].",
+  "tags": [
+    "H16",
+    "R-H58",
+    "session-query",
+    "corpus",
+    "cache",
+    "stat",
+    "independent"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "profile/cordis.patch.yml",
+      "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+    }
+  ],
+  "linkedTaskId": "task-mxyowoxz-1h6rws",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H58",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+  "purpose": "acceptance",
+  "testHash": "213eb400bec797ae1aae50900e31870daeef7d6eb97391d9cdbf44f4c94f435f",
+  "failsWhen": "load одной сессии вызывает полный persistence.list вместо stat или не находит сессию по stat; listSessions не кеширует листинг или не инвалидирует кеш на session/created/session/event, новая сессия не видна сразу, либо загрузка/кеш не дают замера времени.",
+  "trigger": "node docs/cases/h16-session-corpus/load.mjs: SessionQueryEngine на временном корпусе с persistence.list с задержкой 100 мс; readSession('sess-1'), listSessions дважды, session/created с sess-2, session/event с sess-3.",
+  "oracle": "R-H58 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json; контракт dsh-session-query SessionCorpus.load (persistence.stat), listSessions и _listPersisted, инвалидация по session/created/session/event; времена и число вызовов измеряются драйвером.",
+  "realism": "R-H58 task-mxyowoxz-1h6rws, шаг 1 TASK-641; установленный пакет @deepseek-ai/dsh-session-query 0.2.2-rc.5 и реальная прошлая версия того же пакета из npm-кеша для red; временный in-memory корпус и поддельный persistence с задержкой list.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T13:24:29.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-22T13:24:38.889Z",
+  "updatedAt": "2026-12-22T13:26:13.141Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T13:25:32.451Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T13:26:02.892Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T13:26:13.141Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h16-session-corpus/load.mjs",
+      "output": "{\"ok\":true,\"check\":\"h16-session-corpus\",\"packageDir\":\"/home/iustimov/.npm/node/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-session-query\",\"load\":{\"stat\":1,\"list\":0,\"open\":1,\"loadMs\":3.57},\"listing\":{\"calls\":3,\"firstListMs\":100.82,\"cachedListMs\":0.09,\"afterCreated\":[\"sess-2\",\"sess-1\"],\"afterEvent\":[\"sess-3\",\"sess-2\",\"sess-1\"]}}",
+      "exitCode": 0,
+      "at": "2026-12-22T13:26:13.139Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyqkwap-rp6vt-1",
+      "at": "2026-12-22T13:25:32.448Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyowoxz-1h6rws"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 10242,
+      "commandSha256": "66abb0065a4e7d403bdfd02209750217bcea6377d96f6377bdb6e7a75c7b9d0f",
+      "testHash": "213eb400bec797ae1aae50900e31870daeef7d6eb97391d9cdbf44f4c94f435f",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "396e066f680cea6763a039b175dd91f7c00682bf972c5921d2fea5fcfd3d609e"
+        }
+      ],
+      "cwd": "/tmp/h16-red-tree",
+      "cwdRelative": "../../../tmp/h16-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se/mxyqkwap-rp6vt-1/stdout.log",
+      "stderr": "docs/cases/runs/h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se/mxyqkwap-rp6vt-1/stderr.log",
+      "summary": "docs/cases/runs/h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se/mxyqkwap-rp6vt-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyqlr87-2n69g-1",
+      "at": "2026-12-22T13:26:02.889Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxyowoxz-1h6rws"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 587,
+      "commandSha256": "66abb0065a4e7d403bdfd02209750217bcea6377d96f6377bdb6e7a75c7b9d0f",
+      "testHash": "213eb400bec797ae1aae50900e31870daeef7d6eb97391d9cdbf44f4c94f435f",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "bd98fcc380338cd3deb38d048fd94adb60051357d49001ba8bcb6e064bfbff2d"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se/mxyqlr87-2n69g-1/stdout.log",
+      "stderr": "docs/cases/runs/h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se/mxyqlr87-2n69g-1/stderr.log",
+      "summary": "docs/cases/runs/h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se/mxyqlr87-2n69g-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "loadStat": 1,
+        "loadList": 0,
+        "loadMs": 3.57,
+        "listFirstMs": 100.82,
+        "listCachedMs": 0.09,
+        "listCalls": 3
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T13:25:32.451Z",
+    "runId": "mxyqkwap-rp6vt-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h16-session-corpus/load.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h16-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "38b648e7a591fe884fb8b180abc4c5760e6fdb84a9caad15ad6052208a156e99",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyowoxz-1h6rws"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T13:26:02.892Z",
+    "command": "node docs/cases/h16-session-corpus/load.mjs",
+    "exitCode": 0,
+    "runId": "mxyqlr87-2n69g-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxyowoxz-1h6rws"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H58",
+      "taskId": "task-mxyowoxz-1h6rws",
+      "caseId": "h16-kesh-korpusa-sessiy-i-pryamoy-stat-pri-zagruzke-odnoy-se",
+      "runId": "mxyqlr87-2n69g-1",
+      "passed": true,
+      "checked": "AC-1: загрузка одной сессии через readSession/SessionCorpus.load вызвала persistence.stat 1 раз, persistence.list 0 раз, открыла только sess-1 и заняла 3.57 мс при задержке list 100 мс; listSessions вызвал persistence.list один раз, второй вызов взял кеш (0.09 мс против 100.82 мс), session/created инвалидировал кеш и новая sess-2 сразу видна, session/event инвалидировал кеш и записанная sess-3 сразу видна. AC-2: шаг 1 TASK-641 выполнен в установленном dsh-session-query 0.2.2-rc.5 и подтверждён реальным поведением SessionQueryEngine/SessionCorpus с замером числа вызовов и времени. AC-3: временный корпус и поддельный persistence с задержкой list; инвалидация проверена обоими событиями session/created и session/event, повторный листинг снова кешируется.",
+      "untested": "Живой :3080 не останавливался и не перезапускался; реальная загрузка чата в UI и полный регресс на отдельном инстансе этим кейсом не измерялись. Red измерен на реальной прошлой версии пакета 0.2.2-rc.5 из npm-кеша (load через list), а не на живой сессии.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T13:26:13.140Z",
+      "source": "case_verify"
+    }
+  ]
+}

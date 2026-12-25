@@ -1,4 +1,4 @@
-/* The host-side /docs command: registration writes docs/INDEX.md; clipboard and overview delegate to the state service. */
+/* The host-side /docs-register command: registration writes one row to docs/INDEX.md. Clipboard and overview belong to the state core /docs command. */
 import { statSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, normalize } from 'node:path'
 
@@ -21,8 +21,8 @@ const refuse = (code, message) => ({ kind: 'error', text: 'docs: ' + code + '; '
 export function registerDocsCommand(ctx) {
   if (typeof ctx.commands?.register !== 'function') return
   ctx.commands.register({
-    name: 'docs',
-    description: 'The Project state panel document registry write. {"op":"register","path":"docs/…","type":"справочник","owner":"orchestrator","purpose":"…","reviewed":"YYYY-MM-DD","nextReview":"YYYY-MM-DD","links":["docs/GUIDE.md"]} appends one row to docs/INDEX.md after checking the document exists. The owner-origin panel path only.',
+    name: 'docs-register',
+    description: 'The Project state panel document registry write. {"op":"register","path":"docs/…","type":"справочник","owner":"orchestrator","purpose":"…","reviewed":"YYYY-MM-DD","nextReview":"YYYY-MM-DD","links":["docs/GUIDE.md"]} appends one row to docs/INDEX.md after checking the document exists. The owner-origin panel path only. Clipboard and overview stay on the state core /docs command.',
     recordInput: false,
     handler: async (invocation) => {
       let op
@@ -32,17 +32,7 @@ export function registerDocsCommand(ctx) {
         return refuse('bad_input', 'expected a JSON operation')
       }
       const cwd = typeof invocation?.agent?.session?.header?.cwd === 'string' && invocation.agent.session.header.cwd !== '' ? invocation.agent.session.header.cwd : process.cwd()
-      if (op?.op === 'clipboard' || op?.op === 'overview') {
-        const state = ctx.ccProjectState ?? null
-        if (state === null) return refuse('docs_service_unavailable', 'the project state service is not mounted')
-        if (op.op === 'overview') {
-          if (typeof state.docsOverview !== 'function') return refuse('docs_service_unavailable', 'the project state service has no overview')
-          return { kind: 'success', text: JSON.stringify(state.docsOverview(cwd)) }
-        }
-        if (typeof state.docsClipboard !== 'function') return refuse('docs_service_unavailable', 'the project state service has no clipboard')
-        return { kind: 'success', text: JSON.stringify(state.docsClipboard(cwd, { scope: op.scope, selected: op.selected })) }
-      }
-      if (String(op?.op ?? '') !== 'register') return refuse('unknown_op', 'the panel sends "register", "clipboard" or "overview"')
+      if (String(op?.op ?? '') !== 'register') return refuse('unknown_op', 'docs-register accepts only "register"; clipboard and overview belong to the state core /docs command')
       if (!isHuman(invocation)) return refuse('human_origin_required', 'the document registry is the owner\'s; an agent-origin call writes nothing')
       const relative = String(op.path ?? '').trim()
       if (relative === '' || relative.includes('\0') || isAbsolute(relative) || relative.includes('\\')) return refuse('path_invalid', 'path must be workspace-relative')

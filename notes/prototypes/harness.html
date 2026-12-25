@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Разметка видео · Два варианта харнесса</title>
+<style>
+:root{--paper:#f6f7f8;--surface:#fff;--ink:#17263a;--sub:#506075;--line:#dce1e8;--rail:#9da9b7;--brand:#344bba;--pick:#edf1ff;--green:#006959;--mint:#e1f4ec;--orange:#944100;--sand:#fff0dd;--red:#af3542;--rose:#fff0ee;--shadow:0 12px 38px #1c344217;--font:Inter,'Segoe UI',system-ui,sans-serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+@media(prefers-color-scheme:dark){
+:root{--paper:#121922;--surface:#1a2330;--ink:#eef3fc;--sub:#b1bfd0;--line:#344153;--rail:#78889f;--brand:#abbaff;--pick:#253357;--green:#75dfbe;--mint:#183a35;--orange:#ffc37c;--sand:#422f20;--red:#ff9f9e;--rose:#492932;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;text-align:left;padding:0;line-height:1.35}
+button:hover{color:var(--brand)}
+button:disabled{opacity:.52;cursor:default}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+::selection{background:var(--brand);color:var(--surface)}
+svg{vertical-align:middle;flex:none}
+p,h1,h2,h3,ul,figure,dl{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(23px,2.4vw,36px);font-weight:680}
+h2{font-size:22px}
+h3{font-size:16px}
+small,.small{font-size:13px;color:var(--sub)}
+.wrap{width:min(1360px,94%);margin:auto}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap,.row,.inline,.seg,.btn,.link,.badge,.ident,.tab,.meta,.right,.filters{display:flex;align-items:center;gap:10px}
+.ident{font-size:16px;font-weight:690;letter-spacing:-.015em}
+.mark{width:29px;height:29px;display:grid;place-items:center;background:var(--brand);color:var(--surface);border-radius:8px}
+.right{margin-left:auto}
+.btn,.link,.tab,.seg button,.filters button{font-size:14px;font-weight:570;justify-content:center;min-height:37px}
+.btn,.seg button,.filters button{border-radius:8px;padding:8px 13px}
+.btn{border:1px solid var(--line);background:var(--surface);gap:8px}
+.btn:hover:not(:disabled){background:var(--pick);border-color:var(--brand)}
+.btn.primary{background:var(--brand);color:var(--surface);border-color:var(--brand)}
+.btn.primary:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.link{color:var(--brand);gap:6px;min-height:30px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px}
+.link:hover{text-decoration-color:inherit}
+.icon{width:36px;height:36px;display:grid;place-items:center;border-radius:6px;color:var(--sub)}
+.icon:hover{background:var(--pick)}
+.demo{font-size:12px;color:var(--sub);font-weight:500;letter-spacing:0;border-left:1px solid var(--line);padding-left:12px}
+header .wrap{min-height:62px;gap:16px}
+.heading{padding:27px 0 23px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.subtitle{margin-top:7px;color:var(--sub);font-size:14px}
+.seg{background:var(--line);border:1px solid var(--line);padding:3px;gap:2px;border-radius:10px}
+.seg button{border-radius:7px;min-height:34px;padding:7px 14px;color:var(--sub)}
+.seg button[aria-pressed=true]{color:var(--brand);background:var(--surface);box-shadow:0 1px 3px #16213715}
+.seg button:hover{color:var(--ink)}
+.frame{border:1px solid var(--line);border-radius:15px;background:var(--surface);overflow:clip;box-shadow:0 3px 8px #12253f04}
+.bar{display:flex;align-items:center;padding:0 22px;gap:24px;border-bottom:1px solid var(--line)}
+.tab{position:relative;min-height:55px;gap:8px;color:var(--sub)}
+.tab[aria-pressed=true]{color:var(--brand)}
+.tab[aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;background:currentColor;border-radius:3px}
+.counter{font-size:12px;font-weight:650;min-width:20px;text-align:center;padding:2px 6px;border-radius:6px;background:var(--paper);color:var(--sub)}
+.cols{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(338px,1fr);align-items:stretch}
+.board{min-width:0;padding:17px 19px 24px}
+.inspector{min-width:0;border-left:1px solid var(--line);padding:25px 26px;background:color-mix(in srgb,var(--paper) 48%,var(--surface));overflow-wrap:anywhere;scroll-margin-top:12px}
+.inspector>section{position:sticky;top:15px}
+.filters{justify-content:space-between;gap:8px;margin:0 4px 12px;flex-wrap:wrap}
+.filters button{font-size:13px;color:var(--sub);padding:5px 9px;min-height:31px}
+.filters button[aria-pressed=true]{color:var(--brand);background:var(--pick)}
+.filters .inline{gap:4px;flex-wrap:wrap}
+.mono,time{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.notice{font-size:13px;font-weight:610;color:var(--orange);display:flex;gap:7px;align-items:center;padding:8px}
+.notice:hover{text-decoration:underline}
+.event{width:100%;display:grid;grid-template-columns:58px 60px minmax(0,1fr) max-content;gap:5px;align-items:center;min-height:62px;padding:0 12px;border-radius:8px;position:relative}
+.event:hover,.req:hover,.trace:hover,.part:hover{background:var(--paper)}
+.event[aria-current=true],.req[aria-current=true],.trace[aria-current=true],.part[aria-current=true]{background:var(--pick);box-shadow:0 0 0 1px color-mix(in srgb,var(--brand) 35%,transparent) inset;color:var(--brand)}
+.event time{font-size:13px;color:var(--sub)}
+.event strong,.req strong{font-size:15px;line-height:1.32;font-weight:630;display:block}
+.event small,.req small,.part small{display:block;font-size:12px;margin-top:3px}
+.event .label{padding:9px 5px 9px 0}
+.event .branch{align-self:stretch;width:60px;height:100%;position:relative}
+.branch svg{position:absolute;width:60px;height:100%;top:0;left:0;overflow:visible}
+.branch .pin{position:absolute;left:3px;top:50%;transform:translateY(-50%);background:var(--surface);color:var(--sub);width:26px;height:26px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%}
+.branch .pin.fork{left:31px}
+.pin.now{background:var(--brand);color:var(--surface)}
+.pin.past{color:var(--green)}
+.pin.risk{color:var(--red)}
+.pin.ask{color:var(--orange)}
+.pin.next{color:var(--sub);border-style:dashed}
+.pin svg{position:static;width:15px;height:15px}
+.badge{display:inline-flex;font-size:12px;font-weight:610;gap:5px;line-height:1.4;padding:4px 8px;border-radius:6px;white-space:nowrap;justify-self:end}
+.past{color:var(--green);background:var(--mint)}
+.risk{color:var(--red);background:var(--rose)}
+.ask{color:var(--orange);background:var(--sand)}
+.now{color:var(--brand);background:var(--pick)}
+.next{color:var(--sub);background:color-mix(in srgb,var(--line) 54%,var(--surface))}
+.inspector .meta{flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.inspector h2{font-size:clamp(21px,1.8vw,27px);text-wrap:pretty}
+.desc{margin:12px 0 17px;line-height:1.58;color:var(--sub);max-width:65ch}
+.detailrow{margin-top:15px;border-top:1px solid var(--line);padding-top:15px}
+.detailrow p{font-size:14px;margin-top:6px;line-height:1.5}
+.detailrow .link{justify-content:flex-start}
+.detailrow .inline{flex-wrap:wrap}
+.detailrow h3{font-size:14px;letter-spacing:-.01em}
+.inspector .btn{width:100%;margin-top:9px}
+.reply{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:17px}
+.reply p{font-size:14px;margin:5px 0 11px}
+.scope{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
+.scope label{display:flex;gap:9px;font-size:14px}
+.scope input{width:16px;accent-color:var(--brand)}
+.metrics{display:flex;gap:17px;align-items:baseline;color:var(--sub);font-size:13px;flex-wrap:wrap}
+.metrics b{color:var(--ink);font-size:14px;font-weight:620}
+.strip{padding:13px 22px;display:flex;align-items:center;gap:15px;border-top:1px solid var(--line);flex-wrap:wrap}
+.strip button{font-size:13px}
+.strip .link{margin-left:auto}
+.foot{display:flex;gap:14px;align-items:center;padding:14px 2px 24px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+.foot span{flex:1}
+.foot .link{color:var(--sub);font-size:13px}
+.group{padding:5px 3px 19px}
+.group+.group{border-top:1px solid var(--line);padding-top:15px}
+.group:last-child{padding-bottom:0}
+.group h3{display:flex;align-items:center;gap:10px;font-weight:650;line-height:1.4;font-size:16px}
+.group .desc{font-size:13px;margin:6px 0 9px}
+.group h3 button{flex:1}
+.group h3 button:hover{text-decoration:underline}
+.trace{position:relative;width:100%;display:grid;grid-template-columns:20px 51px minmax(0,1fr) max-content;align-items:center;gap:9px;border-radius:7px;padding:8px 10px 8px 14px;font-size:14px}
+.trace time{font-size:12px;color:var(--sub)}
+.trace .badge{font-size:11px}
+.trace:not(:last-child):after{position:absolute;left:22px;top:calc(50% + 10px);bottom:-50%;width:1px;background:var(--line);content:''}
+.req,.part{display:flex;width:100%;align-items:center;gap:13px;padding:16px 14px;border-radius:9px;overflow-wrap:anywhere}
+.req>span:nth-child(2){flex:1}
+.req .mono{font-size:13px;color:var(--sub)}
+.req .label{flex:1}
+.reqlist h3{margin:13px 12px 5px;color:var(--sub);font-size:13px;letter-spacing:0;font-weight:600}
+.reqlist h3:first-child{margin-top:0}
+.search{display:flex;align-items:center;gap:9px;flex:1;color:var(--sub);border:1px solid var(--line);border-radius:7px;padding:7px 11px}
+.search input{padding:0;border:none;background:transparent;min-width:0;width:100%;font-size:14px}
+.search:focus-within{border-color:var(--brand)}
+.search input:focus{outline:none}
+.back{display:none}
+.arch{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);align-items:center;min-height:306px;padding:23px 15px;position:relative}
+.part{border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:620;box-shadow:0 3px 7px #1223410c;display:block;padding:18px 9px;text-align:center}
+.part svg{display:block;color:var(--brand);margin:0 auto 12px}
+.part small{font-weight:420}
+.arch .connector{color:var(--sub);margin:auto}
+.altarch{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:11px}
+.altarch .part{display:flex;text-align:left;gap:15px;align-items:center;padding:13px}
+.altarch .part svg{margin:0}
+.altarch .part>span{flex:1}
+.altarch p{font-size:14px;color:var(--sub)}
+.source{margin:14px 3px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.source .link{font-size:13px}
+.source span{flex:1;font-size:13px;color:var(--sub)}
+.empty{text-align:center;padding:45px 8px;color:var(--sub)}
+.attach{width:100%;max-height:350px;object-fit:contain;display:block;margin:auto}
+.field{display:block;font-size:14px;font-weight:600;margin:18px 0 7px}
+input[type=file]{font-size:14px;max-width:100%}
+textarea{width:100%;border:1px solid var(--rail);background:var(--paper);resize:vertical;border-radius:8px;padding:12px;min-height:104px;font:14px/1.55 var(--mono)}
+dialog{width:min(660px,94%);max-height:90dvh;padding:0;border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);overflow:auto}
+dialog::backdrop{background:#121c32a8}
+.dialog-head{background:var(--surface);padding:20px 25px 16px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.dialog-head .icon{margin-left:auto;flex-shrink:0}
+.dialog-body{padding:21px 25px 25px}
+.dialog-body p{margin:0 0 13px}
+.dialog-body ol{padding-left:22px}
+.dialog-body ul{padding-left:19px}
+.dialog-body li{margin:6px 0}
+.dialog-body details{border-top:1px solid var(--line);padding:12px 0}
+.dialog-body summary{cursor:pointer;font-weight:600}
+.dialog-body details p{margin:9px 0 0;font-size:14px;color:var(--sub)}
+.dialog-body .inline{justify-content:flex-end;flex-wrap:wrap}
+.error{color:var(--red);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+.compact{white-space:nowrap}
+.icoOnly{padding:7px}
+.tagline{font-size:14px;margin:0 0 12px;color:var(--sub)}
+.tagline strong{color:var(--ink)}
+.inline .link{font-weight:560}
+@media(max-width:1020px){
+.cols{grid-template-columns:minmax(0,1.45fr) minmax(296px,1fr)}
+.inspector{padding:20px}
+.event{grid-template-columns:47px 52px 1fr max-content;padding:0 7px;gap:3px}
+.board{padding:14px 11px}
+.event .badge,.req .badge{font-size:11px;padding:4px 6px}
+.arch{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);padding:15px 9px}
+.connector{width:19px}
+.bar{gap:20px}
+.heading{padding-top:21px}
+.trace{padding-left:6px;gap:6px}
+.trace:not(:last-child):after{left:14px}}
+@media(max-width:860px){
+.cols{display:block}
+.inspector{border-left:none;border-top:1px solid var(--line)}
+.inspector>section{position:static}
+.inspector:empty{display:none}
+.back{display:flex;margin-top:16px}
+.tab{font-size:14px}
+.strip{padding:13px}
+.board{padding:14px}
+.demo{display:none}
+.heading{align-items:flex-start}
+.tab svg{display:none}
+.heading .seg{flex-shrink:0}
+.event{min-height:60px}
+.notice{margin-left:auto}
+.metrics{gap:12px}
+.bar{padding:0 15px;gap:18px}
+header .wrap{gap:8px}
+.ident{font-size:15px}
+.subtitle{font-size:13px}
+.foot{align-items:flex-start}
+.foot span{min-width:220px}}
+@media(max-width:600px){
+.wrap{width:94%}
+header .wrap{min-height:55px}
+.heading{padding:18px 0 16px;gap:13px}
+.heading .seg{display:flex;width:100%}
+.seg button{flex:1;padding:7px 9px;font-size:13px}
+.right{gap:4px}
+.bar{gap:0;justify-content:space-between;padding:0 11px}
+.tab{min-height:47px;font-size:13px;gap:4px}
+.bar .counter{display:none}
+.bar .notice{display:none}
+#quick:not([hidden]){display:inline-flex;vertical-align:baseline;line-height:1.4;margin-left:4px;padding:3px 4px;color:var(--orange);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.board{padding:12px 7px}
+.filters{gap:7px;margin:0 3px 10px}
+.filters button{font-size:12px;padding:6px 8px}
+.filters .inline{gap:0}
+.event{grid-template-columns:40px 52px minmax(0,1fr);padding:0 6px;column-gap:0;row-gap:0;min-height:61px}
+.event strong,.req strong{font-size:14px}
+.event time{font-size:11px}
+.event .badge{display:none}
+.trace .badge{display:inline-flex;grid-column:3;justify-self:start;white-space:normal}
+.trace:not(:last-child):after{top:calc(50% + 6px);bottom:-12px}
+.event small,.req small{font-size:12px}
+.event .branch{width:49px}
+.event .branch>svg{width:60px;left:-4px}
+.branch .pin{width:22px;height:22px;left:1px}
+.branch .pin.fork{left:29px}
+.event .label{padding-left:6px}
+.inspector{padding:19px 15px}
+.req{padding:13px 7px;gap:8px}
+.req .badge{white-space:normal;text-align:center;max-width:84px}
+.req .mono{font-size:11px}
+.group{padding:6px 7px 13px}
+.trace{grid-template-columns:18px 43px 1fr;font-size:13px}
+.metrics{font-size:12px;gap:7px 13px}
+.strip .link{margin-left:0}
+.arch{display:flex;flex-direction:column;padding:17px;gap:7px}
+.arch .connector{transform:rotate(90deg);height:22px}
+.part{padding:11px}
+.part svg{margin-bottom:5px}
+.hide-xs{display:none}
+.dialog-head,.dialog-body{padding:16px}
+.ident{gap:7px}
+.ident .mark{width:25px;height:25px}
+.btn,.link{font-size:13px}
+.foot{gap:6px}
+.foot span{flex-basis:100%}
+.dialog-body{font-size:14px}
+.notice{font-size:12px;padding:5px}
+.frame{border-radius:11px}}
+@media(max-width:600px){
+.event small{display:flex;flex-wrap:wrap;gap:2px 6px}
+.event small:after{content:attr(data-status);font-weight:550;color:var(--ink)}}
+@media(max-width:374px){
+.bar .tab{font-size:12px}
+.ident{font-size:13px}
+.ident .mark{display:none}
+header .wrap{gap:4px}
+.right{gap:1px}
+.right .btn{padding:7px}
+.filters button{padding:4px}
+.bar{padding:0 6px}
+.event{grid-template-columns:37px 52px 1fr}
+.group h3{flex-wrap:wrap}
+.seg{flex-wrap:wrap}
+.req .badge{max-width:70px;overflow-wrap:anywhere}}
+@media(min-width:601px){#quick{display:none}}
+</style></head>
+<body><header><div class="wrap"><div class="ident"><span id="logo" class="mark"></span>Разметка видео <span class="demo">Демонстрационные данные</span></div><div class="right"><button class="icon" id="reset" aria-label="Начать заново" title="Начать заново" data-act="reset"></button><button class="link" data-act="brief">Суть<span class="hide-xs"> за минуту</span></button><button class="btn" data-act="import" id="import"></button></div></div></header>
+<main class="wrap"><div class="heading row"><div><h1>Проверка разметки</h1><p class="subtitle"><span id="subtitle"></span><button id="quick" data-act="need">Ваш выбор</button></p></div><div class="seg" aria-label="Способ просмотра работы" role="group" id="switch"></div></div>
+<div class="frame"><nav class="bar" id="bar" aria-label="Проект"></nav><div class="cols"><section class="board" id="board" aria-label="Обзор работы" tabindex="-1"></section><aside class="inspector" id="detail" tabindex="-1" aria-label="Подробности"></aside></div><div class="strip" id="metrics"></div></div>
+<div class="foot"><span>Пример, не рабочий проект. Изменения живут только в этой вкладке.</span><button class="link" data-act="compare">Что сравнить?</button></div></main>
+<dialog id="modal" aria-labelledby="dlgTitle"><div class="dialog-head"><h2 id="dlgTitle"></h2><button class="icon" aria-label="Закрыть" data-act="close" id="close"></button></div><div id="content" class="dialog-body"></div></dialog><div class="sr" role="status" id="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const paths={logo:'M5 5v9a5 5 0 0 0 5 5h9M5 10c0-3 3-5 6-5h7M14 1l4 4-4 4m1 6 4 4-4 4',close:'M6 6l12 12M6 18 18 6',reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',imp:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',list:'M9 6h12M9 12h12M9 18h12M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2',map:'M8 3h8v6H8zM2 15h7v6H2zM15 15h7v6h-7zM12 9v3M5.5 15v-3h13v3',check:'M4 13l5 5L20 6',branch:'M6 4v16M6 13c6 0 12-1 12-9m-4 3 4-4 3 4',bug:'M12 4v10M12 19v1',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',diamond:'M12 2l10 10-10 10L2 12z',code:'M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16',right:'M4 12h16M14 6l6 6-6 6',search:'M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 15l5 6',db:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',screen:'M3 4h18v13H3zM12 17v4M8 21h8',link:'M9 15l6-6M7 10l-2 2a5 5 0 0 0 7 7l2-2M10 7l2-2a5 5 0 0 1 7 7l-2 2',back:'M20 12H4m6-6-6 6 6 6'};
+const icon=(name,size=17)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+$('logo').innerHTML=icon('logo',20);$('close').innerHTML=icon('close',21);$('reset').innerHTML=icon('reset');$('import').innerHTML=icon('imp')+'<span>Импорт<span class="hide-xs"> Markdown</span></span>';
+const seed=[['Исправить метку объекта','После правки видна новая метка, а не старая подсказка модели.','Подтверждено','past',0],['Не потерять правку без сети','Если пропала сеть, правка должна сохраниться до повторной отправки.','Есть ошибка','risk',1],['Выгрузить проверенные кадры','В выгрузке присутствуют только подтверждённые кадры с последними правками.','В работе','now',2]];
+const base=[
+ ['09:00','Запрошена правка метки','Владелец','Поручение','next','user',0,'Ревьюер меняет метку, предложенную моделью. Она должна остаться после повторного открытия кадра.','Граница поручения','Можно изменить редактор и протестировать его на копии. Публикация и хранение на устройстве требуют отдельного решения.'],
+ ['09:04','Выбран способ сохранения','Архитектор · Astra','Сверка','now','diamond',0,'Сохранять на сервере, а не только менять надпись на экране. Без подтверждения не показывать успех.','Второе мнение · другая модель','Проверить повторный запрос и отключение сети. Координация проверок поручена Flash.'],
+ ['09:12','Правка видна после открытия','Тестировщик · Flash','Проверено','past','check',0,'Проверено в браузере на сборке 17: заменить «Машина» на «Автобус», открыть кадр заново и сравнить с сохранённой записью.','Наблюдение','На кадре 42 и в хранилище — «Автобус». Повторили 3 раза с сетью. Это не доказывает работу без связи.'],
+ ['09:16','При обрыве сети правка пропала','Тестировщик · Flash','Вне плана','risk','bug',1,'Редактор показал «Сохранено», хотя до сервера запрос не дошёл. После открытия вернулась прежняя метка.','Как повторить','Кадр 42 → отключить сеть → исправить метку → закрыть и открыть вкладку. На сборке 17 потерялась одна правка из одной.'],
+ ['09:19','Запланирована защита черновика','Координация · Flash','Новый шаг','next','branch',1,'Из-за найденной ошибки в план добавлена отдельная работа. Это пока предложение, код не меняли.','Влияние на срок','Повторная проверка отложена. Независимая подготовка выгрузки продолжается.'],
+ ['09:24','Где хранить черновик?','Архитектор · Astra','Ваш выбор','ask','diamond',1,'При обрыве связи можно сохранить метку на этом устройстве. После закрытия вкладки правка не исчезнет, но останется на компьютере до отправки.','Почему нужен ответ','Вы разрешили изменить редактор, но не хранить данные на устройстве. Вторая модель предложила альтернативу для общих компьютеров: явно предупреждать перед выходом.'],
+ ['09:28','Собирается выгрузка кадров','Разработчик · Flash','В работе','now','code',2,'Для обычной выгрузки используем существующий формат. Фильтруем только проверенные кадры. Работа не зависит от решения о черновике.','Как проверим','Открыть файл и сравнить список кадров и значения меток с сохранённой выборкой. Результата пока нет.'],
+ ['Далее','Повторить проверку без сети','Тестировщик · Flash','В плане','next','clock',1,'После решения и исправления повторить сценарий с отключением сети. Сверить отображение, предупреждение и результат повторного открытия.','Что пока неизвестно','Пока нет новой сборки и наблюдения. Пункт не считается выполненным.']
+];
+const parts=[['Редактор','Браузер','screen','Ревьюер видит кадр и исправляет метки. Экран должен отличать черновик от сохранённой правки.','Передаёт метку и номер версии. Не объявляет успех до ответа.',0],['Сохранение','Сервис','code','Принимает правку и возвращает подтверждённую версию. Если ответ потерян, нужно сверить состояние, а не отправлять изменение вслепую.','Здесь обнаружено расхождение между состоянием экрана и записью. Локальный черновик пока не реализован.',1],['Архив кадров','Данные','db','Хранит подтверждённую версию кадра и историю меток. Экспорт читает отсюда, не из открытого редактора.','Выгрузка не включает неподтверждённые метки.',2]];
+const initial=()=>({mode:'time',view:'work',event:5,req:1,part:1,filter:'all',query:'',answer:'',extra:[],picture:null,arch:'scheme'});let s=initial(),opener;const reqs=()=>seed.map((r,i)=>i===1&&s.answer?[r[0],r[1],'Ждёт исправления','ask',r[4]]:r).concat(s.extra);
+function events(){let e=base.map(row=>row.slice());if(s.answer){e[5][3]='Ответ получен';e[5][4]='past';e[5][8]='Ответ владельца · 09:31';e[5][9]=s.answer==='local'?'Хранить на этом устройстве до отправки разрешено. Полной проверки ещё не было.':'Не оставлять данные на устройстве. Показать предупреждение перед выходом. Повторная проверка впереди.';e.splice(7,0,['09:31',s.answer==='local'?'Разрешён локальный черновик':'Выбрано предупреждение','Владелец','Решено','past','user',1,s.answer==='local'?'Разрешено хранение черновика на этом устройстве до подтверждения сервера. Публикация не разрешена.':'Запись на устройство не разрешена. Предупреждать при выходе и дать дождаться отправки. После закрытия без сети полное восстановление не обещано.','Следующий шаг','Архитектор поручит изменение разработчику. Это согласие на способ, а не доказательство результата.']);e.at(-1)[1]=s.answer==='local'?'Проверить возврат черновика':'Проверить выход без отправки';e.at(-1)[7]=s.answer==='local'?'При отключённой сети закрыть вкладку, открыть, проверить черновик. Вернуть сеть и проверить однократное сохранение.':'Отключить сеть, проверить предупреждение. При отмене выхода правка должна остаться. Восстановление после закрытия не подтверждено.'}return e}
+const badge=(label,k)=>'<span class="badge '+k+'">'+esc(label)+'</span>';
+const btn=(a,t,k='link',v='',attr='')=>'<button class="'+k+'" data-act="'+a+'" data-val="'+esc(v)+'" '+attr+'>'+t+'</button>';
+const pressed=(a,t,v,sel,k='')=>btn(a,t,k,v,'aria-pressed="'+(v===sel)+'"');
+const isNarrow=()=>matchMedia('(max-width:860px)').matches;
+const tag=(i)=>'<span class="mono">'+String(i+1).padStart(2,'0')+'</span>';
+function partRow(i){return btn('part',icon(parts[i][2],27)+'<span>'+parts[i][0]+'<small>'+parts[i][1]+'</small></span>','part',i,'aria-current="'+(s.part===i)+'"')}
+function rail(i,e,plain){let y=i>=7&&s.answer?i-1:i,fork=(!plain&&y>=3&&y<=5)||(!plain&&s.answer&&i===7),dash=e[0]==='Далее';const line=(path,c,broken=false)=>'<path d="'+path+'" stroke="var(--'+c+')" stroke-width="1.8" fill="none" '+(broken?'stroke-dasharray="4 5"':'')+'/>';let l=line('M16 '+(i===0?50:0)+'V'+(dash?50:100),'rail',dash);if(!plain){if(y===2)l+=line('M16 50C16 82 44 69 44 100','red');if(y>=3&&y<=5)l+=line('M44 0V100','red');if(i===6)l+=line('M44 0V100','red');if(s.answer&&i===7)l+=line('M44 0V100','red');if(dash)l+=line('M44 0 Q44 30 16 50','red',true)}return '<span class="branch"><svg viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">'+l+'</svg><span class="pin '+(fork?'fork ':'')+e[4]+'">'+icon(e[5],15)+'</span></span>'}
+function eRow(i,compact=false){let e=events()[i];return btn('event',(compact?icon(e[5],16):'')+'<time>'+e[0]+'</time>'+(compact?'':rail(i,e,s.filter!=='all'))+(compact?'<span>'+e[1]+'</span>':'<span class="label"><strong>'+e[1]+'</strong><small data-status="'+e[3]+'">'+e[2]+'</small></span>')+badge(e[3],e[4]),compact?'trace':'event',i,'aria-current="'+(i===s.event)+'"')}
+function filters(){return '<div class="filters"><div class="inline">'+[['all','Всё'],['change','Вне плана'],['check','Проверки'],['decide','Решения']].map(([v,t])=>pressed('filter',t,v,s.filter)).join('')+'</div><small>'+(s.mode==='time'?'Сегодня':'Сначала открытые')+'</small></div>'}
+function work(){let v=events().map((e,i)=>i).filter(i=>s.filter==='all'||(s.filter==='change'?[3,4]:s.filter==='check'?[2,3,events().length-1]:s.answer?[1,5,7]:[1,5]).includes(i));let h=filters();if(s.mode==='time')h+=v.map(i=>eRow(i)).join('');else for(const i of [1,2,0]){const r=reqs()[i],items=v.filter(j=>events()[j][6]===i);if(!items.length)continue;h+='<div class="group"><h3>'+tag(i)+btn('req',esc(r[0]),'',i)+badge(r[2],r[3])+'</h3><p class="desc">'+esc(r[1])+'</p>'+items.map(x=>eRow(x,true)).join('')+'</div>'}if(s.mode==='goals'&&s.extra.length&&s.filter==='all')h+='<div class="group">'+btn('req','Без событий · '+s.extra.length+' из Markdown '+icon('right'),'link',3)+'</div>';return h}
+function reqList(){const groups=[['Проверка кадра',[0,1]],['Передача данных',[2]],['Добавлено из Markdown',s.extra.map((_,i)=>i+3)]];const q=s.query.trim().toLowerCase();return groups.map(([title,list])=>{let rows=list.filter(i=>reqs()[i].slice(0,2).join(' ').toLowerCase().includes(q)).map(i=>{let r=reqs()[i];return btn('req',tag(i)+'<span class="label"><strong>'+esc(r[0])+'</strong><small>'+esc(r[1])+'</small></span>'+badge(r[2],r[3]),'req',i,'aria-current="'+(s.req===i)+'"')}).join('');return rows?'<h3>'+title+'</h3>'+rows:''}).join('')||'<p class="empty">Ничего не найдено. '+btn('clear','Очистить поиск')+'</p>'}
+function architecture(){const pic=s.picture?'<figure><img class="attach" alt="Схема, которую вы выбрали" src="'+s.picture+'"><figcaption class="small">Локальная иллюстрация к описанию. Содержимое не анализируется.</figcaption></figure>':'';return '<div class="filters"><div class="inline">'+[['scheme','Схема'],['guide','Описание'],...(s.picture?[['pic','Иллюстрация']]:[])].map(([v,t])=>pressed('arch',t,v,s.arch)).join('')+'</div>'+btn('picture','Своя картинка','link')+'</div><p class="tagline"><strong>Как проходит правка</strong> · '+(s.arch==='pic'?'ваш файл':'выберите часть проекта')+'</p>'+(s.arch==='scheme'?'<div class="arch">'+[0,1,2].map(partRow).join('<span class="connector">'+icon('right',22)+'</span>')+'</div>':s.arch==='guide'?'<div class="altarch">'+parts.map((p,i)=>partRow(i)+'<p>'+esc(p[3])+'</p>').join('')+'</div>':pic)+'<div class="source">'+icon('link')+'<span>Источник примера: описание проекта · версия 3</span></div>'}
+const block=(title,body)=>'<div class="detailrow"><h3>'+title+'</h3>'+body+'</div>';
+function detail(){let h='',e=events()[s.event],r=reqs()[s.req],p=parts[s.part];const head=(stat,title,text)=>'<div class="meta">'+stat+'</div><h2>'+esc(title)+'</h2><p class="desc">'+esc(text)+'</p>';if(s.view==='work'){
+ h=head(badge(e[3],e[4])+'<small>'+e[0]+' · '+e[2]+'</small>',e[1],e[7]);h+=block(e[8],'<p>'+esc(e[9])+'</p>');
+ if(s.event===5&&!s.answer)h+='<div class="reply"><h3>Разрешить хранение?</h3><p>Только для этой задачи. Это не приёмка результата.</p>'+btn('answer','Разрешить черновик','btn primary','local')+btn('answer','Только предупреждать','btn','warn')+'</div>';
+ if(s.event===3)h+=block('Что изменилось',btn('event','Открыть новый шаг '+icon('right'),'link',4));
+ if(s.event===4||s.event===events().length-1)h+=block('Зависит от решения',btn('event',(s.answer?'Открыть выбор':'Решить сейчас')+' '+icon('right'),'link',s.answer?7:5));
+ if(s.event===5&&s.answer)h+=block('Решение принято',btn('event','Показать выбор '+icon('right'),'link',7));
+ h+=block('Связи',btn('req',icon('list')+esc(reqs()[e[6]][0]),'link',e[6])+btn('part',icon('map')+parts[e[6]][0],'link',e[6]));
+ }else if(s.view==='reqs'){
+ h=head(badge(r[2],r[3])+'<small>Требование '+tag(s.req)+'</small>',r[0],r[1]);let linked=events().map((e,i)=>e[6]===s.req?i:null).filter(i=>i!==null);
+ h+=block('Что служит доказательством','<p>'+['После повторного открытия метка совпадает с записью на сервере. Проверено на кадре 42.','Отключить сеть и открыть кадр заново. Исходная проверка не пройдена. Решение о способе не устраняет дефект.','Сверить файл выгрузки с сохранёнными данными. Пока не проверено.'][s.req]+'</p>');if(s.req>=3)h=head(badge('Новое','next')+'<small>Из Markdown</small>',r[0],r[1])+block('Что дальше','<p>Агент уточнит проверяемое условие. Сам импорт не доказывает выполнение.</p>');
+ h+=block('В хронологии',linked.map(i=>btn('event',events()[i][0]+' · '+events()[i][1],'link',i)).join('')||'<p>Работа ещё не началась.</p>');if(s.req<3)h+=block('Устройство проекта',btn('part',icon('map')+parts[r[4]][0],'link',r[4]));else h+=block('Устройство проекта','<p>Связь с компонентом пока не установлена.</p>'+btn('view','Посмотреть архитектуру','link','arch'));
+ }else{h=head(badge('Архитектура','now')+'<small>Описание проекта</small>',p[0],p[3])+block('Граница ответственности','<p>'+p[4]+'</p>')+block('Зачем это нужно',btn('req',icon('list')+reqs()[p[5]][0],'link',p[5]))+block('Связанные события',events().map((e,i)=>e[6]===p[5]?btn('event',e[0]+' · '+e[1],'link',i):'').join(''))}
+ $('detail').innerHTML='<section>'+h+btn('back',icon('back')+'К обзору','link back')+'</section>';if(s.view==='reqs'&&!$('found').querySelector('.req'))$('detail').innerHTML=''}
+function render(){const active=document.activeElement,wasButton=active?.dataset?.act;const list=reqs();$('quick').hidden=!!s.answer;$('subtitle').textContent=s.answer?'Выбор записан в примере. Повторная проверка впереди.':'При обрыве сети потеряна одна правка.';$('switch').innerHTML=pressed('mode','А · Хронология','time',s.mode)+pressed('mode','Б · По целям','goals',s.mode);$('bar').innerHTML=[['work','Работа','clock'],['reqs','Требования','list'],['arch','Архитектура','map']].map(([v,t,i])=>pressed('view',icon(i)+t+(v==='reqs'?'<span class="counter">'+list.length+'</span>':''),v,s.view,'tab')).join('')+(s.answer?'':btn('need',icon('diamond',15)+'Ваш выбор','notice'));
+ $('board').innerHTML=s.view==='work'?work():s.view==='reqs'?'<div class="filters"><label class="search">'+icon('search')+'<input id="q" type="search" placeholder="Поиск по требованиям" aria-label="Поиск по требованиям" value="'+esc(s.query)+'"></label></div><div class="reqlist" id="found">'+reqList()+'</div>':architecture();detail();
+ $('metrics').innerHTML='<div class="metrics"><span>Прошло <b>'+(s.answer?'31':'28')+' мин</b></span><span>Подтверждено <b>1 из '+list.length+'</b></span><span>Вне плана <b>2 события</b></span><span>Прогноз <b>'+(s.answer?s.answer==='local'?'10:10–10:30':'10:00–10:15':'ждём выбор')+'</b></span></div>'+btn('metrics','Как считали?');
+ if(wasButton){const other=[...document.querySelectorAll('button[data-act]')].find(x=>x.dataset.act===wasButton&&x.dataset.val===active.dataset.val);if(other)other.focus({preventScroll:true})}}
+function dlg(title,body){opener=document.activeElement;$('dlgTitle').textContent=title;$('content').innerHTML=body;$('modal').showModal();$('modal').scrollTop=0}
+const example='# Передача данных\n- Показать кадры с незавершённой проверкой\n- Выгрузить проверенные кадры';
+function importDialog(){dlg('Добавить из Markdown','<p>Вставьте список или откройте файл. В примере каждый пункт списка — одно требование. Для вложенных списков сначала уточните структуру.</p><input type="file" id="mdfile" aria-label="Выбрать Markdown" accept=".md,.markdown,.txt"><label class="field" for="markdown">Текст документа</label><textarea id="markdown" maxlength="100000"></textarea><p class="error" role="alert" id="issue"></p><div id="preview"></div><div class="inline">'+btn('close','Отмена','btn')+btn('add','Добавить в пример','btn primary')+'</div>');$('markdown').value=example;preview()}
+function preview(){const items=$('markdown').value.split(/\r?\n/).map(x=>x.match(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[xX ]\]\s+)?(.+)$/)?.[1]?.trim()).filter(Boolean);const all=new Set(reqs().map(r=>r[0]));const add=Array.from(new Set(items)).filter(x=>!all.has(x));const nested=/^[ \t]+(?:[-*+]|\d+[.)])\s+/m.test($('markdown').value);const bad=nested||add.length>50||add.some(i=>i.length>240);$('issue').textContent=nested?'Есть отступы. Для примера поместите каждый самостоятельный пункт в начало строки.':bad?'Для примера: до 50 пунктов по 240 знаков.':'';$('preview').innerHTML=nested?'':'<strong>Новых: '+add.length+' · Повторов: '+(items.length-add.length)+'</strong>'+(add.length?'<ol style="overflow-wrap:anywhere">'+add.slice(0,7).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(add.length>7?'<p>И ещё '+(add.length-7)+'</p>':''):'<p>Добавьте хотя бы один новый пункт списка.</p>');$('content').querySelector('[data-act=add]').disabled=bad||!add.length;return bad?[]:add}
+function brief(){
+ const pairs=[
+ ['Как устроен харнесс','DSH ведёт чат и запускает агентов. Один плагин связывает слова владельца, историю работы и источники архитектуры. План и отчёт строятся из этих фактов. Отдельная доска не нужна.'],
+ ['Кто решает и выполняет','Ведущая большая модель говорит с вами, выбирает исполнителя и проверяет, не потеряли ли цель. Flash берёт координационную рутину и простые действия. Новое, сложное или рискованное получает сильная модель.'],
+ ['Границы согласия','Например: «Исправь и проверь, но не публикуй». Архитектор сам ведёт работу и документы. На границе поручения показывает выбор и последствия. Важное решение независимо разбирает другая модель по исходному запросу.'],
+ ['Требования и импорт','Слова владельца и выбранный Markdown задают цель. Повторный импорт показывает отличия. Предложение модели не становится требованием без основания.'],
+ ['Проверка результата','Тестировщик ищет контрпример, затем показывает реальный результат на нужной версии. Найденный дефект завершает проверку, но не исправление. По просьбе можно исследовать продукт без списка кейсов.'],
+ ['Где узнать о проекте','Хронология связывает события, причины задержек, прогноз и доказательства. Список требований показывает, что обещано. Архитектуру проект задаёт сам: от текста с картинкой до схемы сервисов или графика.'],
+ ['Когда работа меняется','Зависимый шаг возвращается к архитектору, остальные продолжаются. После сбоя видны последнее подтверждённое состояние и следующий шаг. Изменение, которого нет после повторного входа, не считается сохранённым.'],
+ ['Цена и масштаб','Сравниваем время до полезного результата, затраты владельца и переделки. Справку не превращаем в проект. Для исследования нужен вывод, для игры — прохождение, для модели — независимые метрики.']
+ ];
+ dlg('Как работает харнесс','<p>Вы описываете результат. Архитектор отвечает за путь от вашего запроса до независимой проверки.</p>'+pairs.map(([k,t],i)=>'<details '+(i===0?'open':'')+'><summary>'+k+'</summary><p>'+t+'</p></details>').join('')+'<p class="small">Перед вами два варианта одного интерфейса. Это локальная демонстрация, модели и сервер не вызываются.</p>')
+}
+function move(detailed=false){render();if(detailed){$('detail').focus({preventScroll:true});if(isNarrow())$('detail').scrollIntoView({block:'start'});$('status').textContent=$('detail').querySelector('h2').textContent}else if(isNarrow())$('switch').scrollIntoView({block:'nearest'})}
+const labels={local:'Хранение разрешено',warn:'Выбрано предупреждение'};
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-act]');if(!el)return;const act=el.dataset.act,v=el.dataset.val;
+ if(act==='close'){$('modal').close();return}
+ if(act==='reset'){if(s.picture)URL.revokeObjectURL(s.picture);s=initial();move();$('status').textContent='Пример восстановлен';return}
+ if(act==='brief')return brief();if(act==='import')return importDialog();
+ if(act==='compare')return dlg('Что сравнить?','<p>Сначала попробуйте сделать это через хронологию, затем переключитесь на цели. События в обоих вариантах одни и те же.</p><ol><li>Где обнаружили потерю метки? Что видел тестировщик?</li><li>Почему понадобилось решение владельца? Что продолжалось независимо?</li><li>Перейдите из события в устройство проекта и обратно к требованию.</li><li>Выберите способ хранения. Что изменилось в плане и что всё ещё не проверено?</li></ol><p>Сброс в верхней строке возвращает исходный пример.</p>');
+ if(act==='metrics')return dlg('Откуда взялись цифры','<p>Пример начался в 09:00. Отсчёт идёт до последнего события. Параллельное время не складывается.</p><p>Проверена только правка метки при наличии сети. Успешный выбор способа хранения не означает успешной проверки.</p><p>Вне плана появились дефект и отдельный шаг для защиты черновика. До этого рассчитывали закончить к 09:45.</p><p>'+(s.answer?'Новый диапазон зависит от выбранного способа. Это оценка до демонстрации, не обещание выпуска.':'Новой оценки пока нет: она зависит от того, можно ли сохранять данные на устройстве.')+'</p><p class="small">Стоимость вычислений в этом примере не измеряли.</p>');
+ if(act==='picture')return dlg('Показать свою схему','<p>Выберите PNG, JPEG или WebP до 5 МБ. Картинка появится рядом с описанием. Данные не отправляются на сервер.</p><input type="file" id="imgfile" aria-label="Выбрать картинку" accept="image/png,image/jpeg,image/webp"><p id="issue" class="error" role="alert"></p>');
+ if(act==='add'){let a=preview();if(!a.length)return;const first=reqs().length;for(let title of a)s.extra.push([title,'Локальный импорт · '+($('mdfile').files[0]?.name||'из текста'),'Новое','next',null]);s.req=first;s.query='';s.view='reqs';$('modal').close();move();$('status').textContent='Добавлено: '+a.length;return}
+ if(act==='view'){s.view=v;move();return}if(act==='mode'){s.mode=v;s.view='work';move();return}
+ if(act==='filter'){s.filter=v;render();const vis=[...$('board').querySelectorAll('[data-act=event]')];if(!vis.some(x=>Number(x.dataset.val)===s.event)&&vis.length){s.event=+vis[0].dataset.val;render()}return}
+ if(act==='back'){$('board').focus();$('board').scrollIntoView({block:'start'});return}
+ if(act==='answer'){s.answer=v;s.event=7;s.req=1;s.part=1;s.filter='all';move(true);$('status').textContent=labels[v];return}
+ if(act==='event'||act==='need'){s.event=act==='need'?5:+v;if(s.view!=='work'||act==='need'||el.closest('#detail'))s.filter='all';s.view='work';s.req=events()[s.event][6];s.part=reqs()[s.req][4];move(true);return}
+ if(act==='req'){if(s.view!=='reqs')s.query='';s.req=+v;s.view='reqs';move(true);return}
+ if(act==='clear'){s.query='';render();$('q').focus();return}
+ if(act==='arch'){s.arch=v;render();return}
+ if(act==='part'){if(s.view!=='arch')s.arch='scheme';s.part=+v;s.view='arch';move(true);return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='markdown')preview();if(e.target.id==='q'){s.query=e.target.value;$('found').innerHTML=reqList();if(!$('found').querySelector('.req'))$('detail').innerHTML='';else if(!$('found').querySelector('[aria-current=true]')){const el=$('found').querySelector('.req');s.req=+el.dataset.val;el.setAttribute('aria-current','true');detail()}else detail()}});
+document.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;const box=$('issue');const wasImage=e.target.id==='imgfile';if(wasImage){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5242880){box.textContent='Выберите PNG, JPEG или WebP до 5 МБ.';return}const url=URL.createObjectURL(file);let img=new Image();img.src=url;try{await img.decode()}catch{URL.revokeObjectURL(url);box.textContent='Не удалось прочитать изображение.';return}if(!box.isConnected||!$('modal').open){URL.revokeObjectURL(url);return}if(s.picture)URL.revokeObjectURL(s.picture);s.picture=url;s.arch='pic';$('modal').close();move()}else if(e.target.id==='mdfile'){const area=$('markdown');area.value='';preview();if(file.size>100000||!/[.](md|markdown|txt)$/i.test(file.name)){box.textContent='Выберите текстовый файл Markdown до 100 КБ.';return}try{const str=await file.text();if(!area.isConnected)return;area.value=str;preview()}catch{box.textContent='Не удалось открыть файл.'}}});
+window.addEventListener('hashchange',()=>{if($('modal').open)$('modal').close();if(location.hash==='#brief')brief();else{s.mode=location.hash==='#goals'?'goals':'time';s.view='work';render()}});$('modal').addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true})});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open&&isNarrow())$('board').focus()});render();if(location.hash==='#brief')brief();if(location.hash==='#goals'){s.mode='goals';render()}
+</script></body></html>

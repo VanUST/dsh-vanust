@@ -1,8 +1,8 @@
 # @cc/dsh-project-rules — one cached rules section, edited from the client
 
 `.dsh/rules.md` (gitignored) becomes ONE system-prompt section, `project:rules`, on every
-agent and subagent in the workspace. The **Rules** sidebar panel edits that file through the
-`/project-rules` host command.
+agent and subagent in the workspace. In the current chat, open **Plan → Rules → Save**.
+The editor uses the host's `/project-rules` command for this session only. It is not part of offline exports.
 
 ## Who may change it: the human, nobody else
 
@@ -57,10 +57,8 @@ good text stays in force until the bytes change.
   line-based `workspaceFiles.read` cannot carry the final newline of a newline-terminated file
   (it splits on `\n` and rejoins), so an earlier panel showed **103 bytes for a 104-byte file
   and wrote 103 back** on an untouched save. `read` still answers line text for compatibility;
-  an older host without `raw` is detected and the panel says so in the console instead of
-  pretending the read is exact.
-- The byte counter shows the HOST's count for the loaded file, and `${live} bytes · file
-  ${loaded}` when they differ, so a one-byte drift is visible before a save.
+  when the raw read fails the editor reports an error and does not allow saving a partial draft.
+- The editor shows the UTF-8 byte count, including the loaded file size when it differs.
 - Typing is local React state; nothing reaches the host until **Save**.
 - Save writes the file atomically and returns `{ok, bytes}`. It does **not** touch the
   in-memory section. The draft is written verbatim: no trim, no newline normalization, no
@@ -93,5 +91,5 @@ after a saved edit, never per step and never on a mid-turn save.
 - `index.js` — section registration (`agent/created`, both root and child), per-agent
   freeze (fail-closed first read), atomic read/write, the `rules_human_only` guard with real
   path resolution, command.
-- `client.js` — the panel (`main` page + `sidebar.panellist` entry), `workspaceFiles` read,
-  command save, dirty/byte state.
+- `client.js` — React editor included when building the workspace-plan client. This host package
+  does not ship a client or add a separate action in the chat header.

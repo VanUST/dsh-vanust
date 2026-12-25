@@ -3,7 +3,7 @@
 #   1. checks Node >= 24.9.0 (the pinned harness declares engines node >= 24.9.0),
 #   2. installs the pinned harness version globally (npm i -g),
 #   3. creates $env:DSH_HOME\profiles\web from the kit's canonical profile files,
-#   4. installs every plugin tarball in plugins\ into the profile (see
+#   4. installs the shipped plugin archives into the profile (see
 #      plugins\inventory.json for the set),
 #   5. installs the DEPLOYMENT.md procedure to $env:DSH_HOME,
 #   6. installs optional external binaries (best effort), and
@@ -134,6 +134,10 @@ if ($LASTEXITCODE -ne 0) {
   Write-Host '   WARN: the web token patch was not applied; the wrapper still captures the URL on a dsh web launch.'
 }
 
+# Use the same guarded asset transformation as the POSIX installer.
+& node (Join-Path $KIT_DIR 'scripts\harness-web-ui.mjs') --apply --json
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Web UI optimization not applied; check the DSH build and running servers.' }
+
 # The four agent presets compact deepseek-flash at the plugin default (0.8) until this patch
 # writes 0.5; a harness upgrade restores the presets, so reapply it after every install.
 if (Test-Path (Join-Path $KIT_DIR 'scripts\harness-compaction-flash.mjs')) {
@@ -177,7 +181,9 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host '   installing the kit plugins (see plugins\inventory.json)...'
 Push-Location $profileDir
 try {
-  $pkgs = @(Get-ChildItem (Join-Path $KIT_DIR 'plugins\*.tgz') | ForEach-Object { $_.FullName })
+  $paths = @(& node (Join-Path $KIT_DIR 'scripts\lib\plugin-archives.mjs'))
+  Assert-Step 'list plugin archives'
+  $pkgs = @($paths | ForEach-Object { Join-Path $KIT_DIR $_ })
   $extFile = Join-Path $KIT_DIR 'profile\external-plugins.json'
   if (Test-Path $extFile) { $pkgs += @(Get-Content $extFile -Raw | ConvertFrom-Json) }
   corepack pnpm@$PNPM_VERSION add @pkgs

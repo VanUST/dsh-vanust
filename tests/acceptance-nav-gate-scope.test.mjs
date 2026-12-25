@@ -1,10 +1,8 @@
 /*
 PROOF: the file-size gate in make verify covers plugins, scripts and tests, not only product sources
 (R-NAV3 AC-1/AC-2).
-Behavior: run against the repository root (cwd): runs node scripts/check-file-size.mjs, reads the
-  measured file count from its "file ceiling ok" line, independently counts the tracked authored
-  sources under plugins/, scripts/ and tests/ with the same generated-bundle exclusions, and asserts
-  the two counts agree while the gate exits 0.
+Behavior: independently count authored files in plugins/, scripts/ and tests/ with the same
+  generated-bundle exclusions. Require scripts/check-file-size.mjs to report that count and exit 0.
 Fails when: the gate is missing, fails, or measures fewer files than the tracked sources of the
   three roots (a group it silently skips).
 Production path: scripts/check-file-size.mjs and the tracked sources under plugins/, scripts/, tests/.
@@ -18,6 +16,7 @@ import { extname, join } from 'node:path'
 const root = process.cwd()
 const EXT = new Set(['.mjs', '.js', '.cjs', '.jsx'])
 const GENERATED = new Set([
+  'plugins/workspace-plan/client.js', // rebuilt from six measured sources by build-client.mjs
   'plugins/project-state-panel/client.js',
   'plugins/taskboard/client.js',
   'plugins/test-cases/client.js',

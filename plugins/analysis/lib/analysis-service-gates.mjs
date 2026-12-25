@@ -44,7 +44,19 @@ export function createServiceGates(fields, scope) {
         return { ok: false, code: 'analysis_stale', message: `task "${id}" is traced to "${initiative}", whose legacy data ownership is ambiguous; resolve data[].ownerComponentId before closing the task` }
       }
       if (record.pendingImpacts.length > 0) {
-        return { ok: false, code: 'analysis_stale', message: `task "${id}" is traced to "${initiative}", which has ${record.pendingImpacts.length} unresolved impact(s); resolve them before closing the task` }
+        // R-H45: an impact blocks only the tasks in its affected set. An unchanged task waits for
+        // nothing while a revision of a decision that does not name its requirement is resolved.
+        const blocking = record.pendingImpacts.filter((impact) => {
+          const affected = impact?.affected
+          if (affected === null || typeof affected !== 'object') return true
+          if (affected.global === true) return true
+          const requirementIds = Array.isArray(affected.requirementIds) ? affected.requirementIds : []
+          const taskIds = Array.isArray(affected.taskIds) ? affected.taskIds : []
+          return taskIds.includes(id) || requirementIds.includes(row.requirementId)
+        })
+        if (blocking.length > 0) {
+          return { ok: false, code: 'analysis_stale', message: `task "${id}" is traced to "${initiative}", which has ${blocking.length} unresolved impact(s) on it; resolve them before closing the task` }
+        }
       }
       if (record.status !== 'ready') {
         return { ok: false, code: 'analysis_required', message: `task "${id}" is traced to "${initiative}", whose record is ${record.status}, not ready` }
@@ -58,7 +70,7 @@ export function createServiceGates(fields, scope) {
       for (const entry of record.trace) {
         if (!Array.isArray(entry.tasks) || !entry.tasks.some((task) => task.taskId === id)) continue
         const sibling = record.requirements.find((candidate) => candidate.id === entry.requirementId)
-        if (sibling !== undefined) for (const criterion of criteriaOf(sibling)) siblingCriteria.add(criterion.id)
+        if (sibling !== undefined) for (const criterion of criteriaOf(sibling)) siblingCriteria.add(sibling.id + '#' + criterion.id)
       }
       const admitted = admitCloseRuns(cwd, { requirement, initiative, taskId: id, runs, siblingCriteria })
       if (admitted.fatal !== undefined) return admitted.fatal

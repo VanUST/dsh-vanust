@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy",
+  "title": "R-H29: правило доказательства отличает поведенческий красный, связывает критерии с наблюдениями и возвращает planned",
+  "requirement": "R-H29 AC-1..AC-5: красный прогон падает на конкретном нарушении поведения, а не импорте/запуске/подготовке; каждый критерий приёмки связан с измеренным наблюдением на работающем продукте; видимое поведение интерфейса проверяется непрерывным сценарием с содержимым промежуточных состояний; недостаток доказательства возвращает требование в planned с сохранением истории и не объявляет реализацию ошибочной; проверка механизма на искусственных данных указывается отдельно от продуктового доказательства.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h21-r29/check.mjs",
+  "runCommand": "node docs/cases/h21-r29/check.mjs",
+  "human": {
+    "what": "Правило доказательства подтверждает поведение продукта",
+    "why": "Сбой импорта или подготовки не должен считаться красным доказательством",
+    "status": "кейс R-H29 написан до реализации BACKEND",
+    "fromYou": "Хочу, чтобы доказательство падало на поведении, а недостаток доказательства возвращал требование в planned."
+  },
+  "steps": [
+    "Проверить классификацию красного: AssertionError — behaviour, ERR_MODULE_NOT_FOUND — import, сбой подготовки — preparation, таймаут — timeout.",
+    "Проверить criterionGaps: критерий без criterionObservations назван, даже если есть в coveredCriterionIds.",
+    "Проверить continuousUiEvidence: промежуточные состояния с проверкой содержимого проходят, снимки/финальное состояние — нет.",
+    "Проверить returnToPlanned: proven → planned, причина и прошлый статус в истории, реализация не помечена wrong.",
+    "Проверить evidenceScope: искусственный fixture помечается mechanism, живое наблюдение — product."
+  ],
+  "expected": "exit 0 и ok true, check h21-r29, rules 5: redFailureKind различает behaviour/import/preparation/timeout; criterionGaps возвращает [AC-2]; continuousUiEvidence принимает непрерывный сценарий с intermediate и contentChecked и отвергает finalOnly; returnToPlanned возвращает ok, planned, historyEntry с причиной и before.status proven без wrong; evidenceScope возвращает mechanism для fixture и product для живого пути.",
+  "tags": [
+    "H21",
+    "R-H29",
+    "proof",
+    "red",
+    "criteria",
+    "planned",
+    "realism"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/test-cases",
+      "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+    }
+  ],
+  "linkedTaskId": "task-mxzys1wd-jrhj2o",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5"
+  ],
+  "reqId": "R-H29",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "b228716de046a171d6df13509d5798229221376279280c34d162d4edb7260f7a",
+  "failsWhen": "Импортный, запускной или подготовительный сбой принимается за поведенческий красный; критерий считается подтверждённым без измеренного наблюдения; снимок или финальный результат заменяет непрерывный сценарий с промежуточным содержимым; недостаток доказательства делает реализацию ошибочной или теряет историю; искусственная проверка механизма выдана за продуктовое доказательство.",
+  "trigger": "node docs/cases/h21-r29/check.mjs: публичный контракт plugins/test-cases/lib/proof-rule.mjs (redFailureKind, criterionGaps, continuousUiEvidence, returnToPlanned, evidenceScope) на синтетических данных механизма и временном record без production state.",
+  "oracle": "R-H29 AC-1..AC-5; наблюдаемые типы отказов (AssertionError, ERR_MODULE_NOT_FOUND, preparation, timeout), criterionObservations, continuousUiEvidence, история возврата proven→planned, evidenceScope mechanism/product.",
+  "realism": "Задача task-mxzys1wd-jrhj2o и R-H29; публичный контракт правила доказательства; синтетические данные проверяют механизм и явно названы механизмом, а не продуктовым доказательством; production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T10:10:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-23T10:04:24.359Z",
+  "updatedAt": "2026-12-23T10:26:15.160Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T10:04:56.020Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T10:05:05.103Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T10:09:07.985Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T10:09:18.927Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxzyuzdl-b5jrl-1 на /tmp/h21-red-tree (0b06be32), прежний green mxzyv6dx-srx4o-1 падал из-за отсутствия proof-rule. После BACKEND TASK-687 proof-rule.mjs реализован; новый green mxzz0dqt-7rz9s-1, exit 0, rules 5."
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T10:25:57.648Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T10:26:15.160Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxzyuzdl-b5jrl-1 (0b06be32). После TASK-688 поверхность plugins/test-cases изменилась; green перемерен: mxzzm0tk-ripz5-1, exit 0, rules 5."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h21-r29/check.mjs",
+      "output": "{\"ok\":true,\"check\":\"h21-r29\",\"rules\":5}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:26:15.144Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxzyuzdl-b5jrl-1",
+      "at": "2026-12-23T10:04:56.003Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzys1wd-jrhj2o"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 111,
+      "commandSha256": "bd38ac7fe13065e0ed46f923a1b08139b03264160f60a00562fd0db1dd3c660e",
+      "testHash": "b228716de046a171d6df13509d5798229221376279280c34d162d4edb7260f7a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c87ff9e25967493b67f20f8e8d5a12023dd7fa96efb9a782aaebd32141119e2e"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        }
+      ],
+      "cwd": "/tmp/h21-red-tree",
+      "cwdRelative": "../../../tmp/h21-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzyuzdl-b5jrl-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzyuzdl-b5jrl-1/stderr.log",
+      "summary": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzyuzdl-b5jrl-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxzyv6dx-srx4o-1",
+      "at": "2026-12-23T10:05:05.095Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzys1wd-jrhj2o"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 119,
+      "commandSha256": "bd38ac7fe13065e0ed46f923a1b08139b03264160f60a00562fd0db1dd3c660e",
+      "testHash": "b228716de046a171d6df13509d5798229221376279280c34d162d4edb7260f7a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "77352f387ab03a333afc00f7f4b77a7d9178ca89fa0fb66c69ede35214efd538"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzyv6dx-srx4o-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzyv6dx-srx4o-1/stderr.log",
+      "summary": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzyv6dx-srx4o-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxzz0dqt-7rz9s-1",
+      "at": "2026-12-23T10:09:07.973Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzys1wd-jrhj2o"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 150,
+      "commandSha256": "bd38ac7fe13065e0ed46f923a1b08139b03264160f60a00562fd0db1dd3c660e",
+      "testHash": "b228716de046a171d6df13509d5798229221376279280c34d162d4edb7260f7a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "8c7434dcbe470b2f401e917d90792a061f184c8cd59f926f834b68e6dda587ad"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzz0dqt-7rz9s-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzz0dqt-7rz9s-1/stderr.log",
+      "summary": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzz0dqt-7rz9s-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "rules": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxzzm0tk-ripz5-1",
+      "at": "2026-12-23T10:25:57.631Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxzys1wd-jrhj2o"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 125,
+      "commandSha256": "bd38ac7fe13065e0ed46f923a1b08139b03264160f60a00562fd0db1dd3c660e",
+      "testHash": "b228716de046a171d6df13509d5798229221376279280c34d162d4edb7260f7a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "a09faf1bfcec69639c6428128c1855bb3730df37fdcb40b7dd3ad1c23475377e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzzm0tk-ripz5-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzzm0tk-ripz5-1/stderr.log",
+      "summary": "docs/cases/runs/r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy/mxzzm0tk-ripz5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "rules": 5
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T10:04:56.020Z",
+    "runId": "mxzyuzdl-b5jrl-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h21-r29/check.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h21-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "39e21b7deca11ed8d8f10f88f378003e21a20a3ccf821a9a43d282272940f251",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxzys1wd-jrhj2o"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T10:25:57.648Z",
+    "command": "node docs/cases/h21-r29/check.mjs",
+    "exitCode": 0,
+    "runId": "mxzzm0tk-ripz5-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxzys1wd-jrhj2o"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H29",
+      "taskId": "task-mxzys1wd-jrhj2o",
+      "caseId": "r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy",
+      "runId": "mxzz0dqt-7rz9s-1",
+      "passed": true,
+      "checked": "AC-1: redFailureKind различает AssertionError (behaviour), ERR_MODULE_NOT_FOUND (import), preparation и timeout; импорт/подготовка/таймаут не считаются поведенческим красным. AC-2: criterionGaps называет AC-2 без criterionObservations даже при наличии в coveredCriterionIds. AC-3: continuousUiEvidence принимает сценарий с intermediate и contentChecked и отвергает finalOnly/снимки. AC-4: returnToPlanned возвращает requirement.status planned, historyEntry с причиной и before.status proven, не помечает wrong. AC-5: evidenceScope возвращает mechanism для искусственного fixture и product для живого пути.",
+      "untested": "Проверены публичные функции proof-rule.mjs на синтетических данных механизма; реальный case_run/UI-сценарий и production state не проверялись; fixture-данные явно обозначены mechanism.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:09:18.918Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H29",
+      "taskId": "task-mxzys1wd-jrhj2o",
+      "caseId": "r-h29-pravilo-dokazatelstva-otlichaet-povedencheskiy-krasnyy",
+      "runId": "mxzzm0tk-ripz5-1",
+      "passed": true,
+      "checked": "AC-1: redFailureKind различает AssertionError (behaviour), ERR_MODULE_NOT_FOUND (import), preparation и timeout. AC-2: criterionGaps называет AC-2 без criterionObservations даже при наличии в coveredCriterionIds. AC-3: continuousUiEvidence принимает сценарий с intermediate и contentChecked и отвергает finalOnly. AC-4: returnToPlanned возвращает planned, historyEntry с причиной и before.status proven без wrong. AC-5: evidenceScope возвращает mechanism для искусственного fixture и product для живого пути.",
+      "untested": "Проверены публичные функции proof-rule.mjs на синтетических данных механизма; реальный case_run/UI-сценарий, production state, analysis, profile и :3080 не проверялись; fixture явно обозначен mechanism.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:26:15.144Z",
+      "source": "case_verify"
+    }
+  ]
+}

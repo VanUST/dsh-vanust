@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PURPOSE
- *   Every preset carries a two-direction playbook in its persona, and the shared specialist
+ *   Every kit preset carries a two-direction playbook in its persona, and the shared specialist
  *   policy carries the acceptance sentence and the case contract. A reader cannot recover those
  *   texts: an edit that shortens a persona, a renamed preset row or a repack from an older tree
  *   drops them without failing anything. This reader asserts their ANCHORS in the tree, so
@@ -9,11 +9,11 @@
  *
  *   IT ASSERTS ANCHORS, NOT WORDS. The block text has exactly one copy per role: the persona in
  *   `profile/cordis.patch.yml`, plus the shared paragraph in `CHILD_POLICY` of
- *   `plugins/orchestrator/lib/orch-policy.mjs`; this file must not become a second one, so it names
+ *   `plugins/host-kit/lib/legacy-policy.mjs`; this file must not become a second one, so it names
  *   the stable opening phrases and nothing that would have to be maintained twice.
  *
  * INPUTS
- *   None. Reads `profile/cordis.patch.yml` and `plugins/orchestrator/lib/orch-policy.mjs`, and
+ *   None. Reads `profile/cordis.patch.yml` and `plugins/host-kit/lib/legacy-policy.mjs`, and
  *   imports `DEFAULT_ROLE_TOOLS` from `plugins/test-cases/test-cases.mjs`, all relative to this
  *   script's own location.
  *
@@ -25,7 +25,7 @@
  * WHAT IT CANNOT SEE
  *   Presence is not meaning: a block can keep both anchors and say something else. Whether the
  *   two directions are the RIGHT ones for the role is a review item, judged against the
- *   playbook block in the role's persona and the two failure directions in §7 of
+ *   playbook block in the role's persona and the two failure directions in
  *   docs/ARCHITECTURE.md.
  *   It also cannot see the profile a server boots: it reads the kit's own
  *   `profile/cordis.patch.yml`, so a deployed copy that differs from it is outside this check.
@@ -35,11 +35,12 @@
  *   tree check
  */
 import { readFileSync } from 'node:fs'
-import { CHILD_POLICY } from '../plugins/orchestrator/lib/orch-policy.mjs'
+import { CHILD_POLICY } from '../plugins/host-kit/lib/legacy-policy.mjs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_ROLE_TOOLS } from '../plugins/test-cases/test-cases.mjs'
 import { profileCaseVerbs } from './check-role-table.mjs'
+import { personaPrefixes } from './lib/audit-preset-composition/profile.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const failures = []
@@ -50,62 +51,23 @@ function claim(name, ok, detail) {
   if (!ok) failures.push(`${name}: ${detail ?? 'no detail'}`)
 }
 
-/**
- * The anchor each preset must keep.
- *
- * Eleven presets name the two directions of a false result with the same words, because they are
- * the same idea seen from the oracle and from the probe. The orchestrator states them in its own
- * sentence - it closes tasks, so its false positive is a closure and its false negative is
- * ceremony - and is checked for its own phrasing rather than bent to the other eleven.
- *
- * `critic` is NOT one of them. It is a role spelling that resolves to the tester seat (R-SEAT;
- * the owner of the alias rule is `ROLE_PRESETS` in plugins/orchestrator/orchestrator.mjs), so it
- * has no persona of its own, and a row here demanded one that the tree correctly does not have.
- */
-const PLAYBOOK = {
-  orchestrator: ['Two ways it becomes false', 'The opposite failure'],
-  architect: ['False positive:', 'False negative:'],
-  ux: ['False positive:', 'False negative:'],
-  presenter: ['False positive:', 'False negative:'],
-  backend: ['False positive:', 'False negative:'],
-  devops: ['False positive:', 'False negative:'],
-  research: ['False positive:', 'False negative:'],
-  gatherer: ['False positive:', 'False negative:'],
-  reviewer: ['False positive:', 'False negative:'],
-  tester: ['False positive:', 'False negative:'],
-  docs: ['False positive:', 'False negative:'],
-}
-
-/**
- * The persona text of every `- id: preset-<name>` row in the profile.
- *
- * A persona is a `prefix: |-` literal block under the preset's persona plugin row; the block ends
- * at the first line that is neither blank nor indented to the block's own depth.
- *
- * @returns `Map<preset, text | null>`, `null` for a preset row with no persona block.
- */
-function personas(text) {
-  const lines = text.split('\n')
-  const found = new Map()
-  for (let index = 0; index < lines.length; index += 1) {
-    const row = /^    - id: preset-([a-z][a-z0-9-]*)$/.exec(lines[index])
-    if (row === null) continue
-    let start = -1
-    for (let scan = index + 1; scan < index + 25 && scan < lines.length; scan += 1) {
-      if (/^\s+prefix: \|-$/.test(lines[scan])) { start = scan; break }
-    }
-    if (start < 0) { found.set(row[1], null); continue }
-    let end = start + 1
-    while (end < lines.length && (lines[end].trim() === '' || /^\s{16}\S/.test(lines[end]))) end += 1
-    found.set(row[1], lines.slice(start + 1, end).join('\n'))
-  }
-  return found
-}
-
+// Keep the expected roster independent of the profile: dropping a preset must fail.
+// A second opinion is an assignment, not a separate reviewer preset.
+const known = [
+  'orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops',
+  'research', 'gatherer', 'tester', 'docs',
+].sort()
+const anchors = ['False positive:', 'False negative:']
 const profileText = readFileSync(join(KIT, 'profile', 'cordis.patch.yml'), 'utf8')
-const rows = personas(profileText)
+const lines = profileText.split(/\r?\n/)
+const prefixes = personaPrefixes(lines)
+const rows = new Map()
+for (const line of lines) {
+  const row = /^    - id: preset-([a-z][a-z0-9-]*)$/.exec(line)
+  if (row) rows.set(row[1], prefixes[row[1]]?.text)
+}
 
-for (const [preset, anchors] of Object.entries(PLAYBOOK)) {
+for (const preset of known) {
   const persona = rows.get(preset)
   if (persona === undefined || persona === null) {
     claim(`preset ${preset}`, false, 'the profile has no preset row with a persona prefix')
@@ -121,10 +83,9 @@ for (const [preset, anchors] of Object.entries(PLAYBOOK)) {
 
 // FAIL CLOSED IN BOTH DIRECTIONS. A dropped row must not read as "nothing to check", and a
 // renamed row must not shrink coverage while this file still lists the full roster.
-const known = Object.keys(PLAYBOOK).sort()
 const present = [...rows.keys()].sort()
 const absent = known.filter((preset) => !rows.has(preset))
-const unknown = present.filter((preset) => !(preset in PLAYBOOK))
+const unknown = present.filter((preset) => !known.includes(preset))
 claim(
   'preset coverage',
   present.length > 0 && absent.length === 0 && unknown.length === 0,
@@ -140,7 +101,7 @@ claim(
 try {
   const caseSeated = [...profileCaseVerbs(profileText).keys()]
     .filter((preset) => (DEFAULT_ROLE_TOOLS[preset] ?? []).length > 0)
-  const roleMissing = caseSeated.filter((preset) => !rows.has(preset))
+  const roleMissing = caseSeated.filter((preset) => !rows.get(preset))
   claim(
     'a persona for every preset with case tools',
     caseSeated.length > 0 && roleMissing.length === 0,
@@ -156,7 +117,7 @@ try {
 
 const policy = CHILD_POLICY
 if (policy === null) {
-  claim('CHILD_POLICY', false, 'plugins/orchestrator/lib/orch-policy.mjs exports no CHILD_POLICY')
+  claim('CHILD_POLICY', false, 'plugins/host-kit/lib/legacy-policy.mjs exports no CHILD_POLICY')
 } else {
   const required = ['**How your result is accepted.**', 'case_gate']
   const forbidden = ['documented-only with a reason']

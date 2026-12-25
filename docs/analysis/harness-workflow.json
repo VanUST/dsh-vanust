@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "harness-workflow",
-  "rev": 334,
+  "rev": 339,
   "status": "ready",
   "createdAt": "2026-12-10T14:44:58.094Z",
-  "updatedAt": "2026-12-16T13:51:11.612Z",
+  "updatedAt": "2026-12-24T10:59:40.582Z",
   "updatedBy": "agent",
   "title": "Harness refactor, dedupe, cleanup and workflow change",
   "human": {
-    "what": "Принять оставшиеся 15 требований батчем",
-    "why": "Владелец принял все 15 после отчёта о 31 доказанном требовании",
-    "status": "подтверждено",
-    "fromYou": "принять батчем все 15"
+    "what": "Окно Astra 6.3 — 1M, компакция на 0.4",
+    "why": "Профиль и доказательство обновлены по просьбе владельца",
+    "status": "требование доказано прогоном кейса",
+    "fromYou": "у астра6.3 заявлено контекстное окно 1M токенов, но у меня 276. сделай так что бы было реально 1м и граница компакции примерно на 0.4"
   },
   "requestedSolution": "Refactor the kit along its existing seams, remove dead weight and duplicate checks, make the owner the only author of truth (requirements, plan items, registered documents), and land the fifteen workflow changes wave by wave, each closed only on measured evidence.",
   "businessOutcome": {
@@ -1301,6 +1301,25 @@
       },
       "provenAt": "2026-12-16T09:38:05.454Z",
       "criteriaHash": "5ceb8d3e83f3b715b59d048cbfe444d33cb37819ebd8de23d3d11413ad665327"
+    },
+    {
+      "id": "R-COMPACT-ASTRA",
+      "kind": "FR",
+      "text": "Маршрут openai-codex/gpt-6.3-astra работает с контекстным окном 1 000 000 токенов и автоматически сжимает контекст около 40% окна.",
+      "acceptance": [
+        "В профиле и в работающем харнессе gpt-6.3-astra объявлено контекстное окно 1 000 000 токенов: интерфейс и расчёт бюджета видят 1M, а не 272K.",
+        "Автоматическая компакция для openai-codex/gpt-6.3-astra срабатывает при thresholdRatio 0.4 на всех пресетах: порог ≈400 000 токенов при окне 1 000 000."
+      ],
+      "status": "unverified",
+      "capability": "Маршрут openai-codex/gpt-6.3-astra работает с контекстным окном 1 000 000 токенов и автоматически сжимает контекст около 40% окна.",
+      "source": {
+        "by": "agent",
+        "quote": "у астра6.3 заявлено контекстное окно 1M токенов, но у меня 276. сделай так что бы было реально 1м и граница компакции примерно на 0.4",
+        "kind": "proposal"
+      },
+      "draft": true,
+      "updatedAt": "2026-12-24T10:33:12.486Z",
+      "version": 1
     }
   ],
   "architecture": {
@@ -4563,51 +4582,39 @@
           "evidence": []
         }
       ]
+    },
+    {
+      "requirementId": "R-COMPACT-ASTRA",
+      "processId": "P-AUTHOR",
+      "componentId": "C-ORCH",
+      "contractIds": [],
+      "dataIds": [],
+      "status": "planned",
+      "tasks": [
+        {
+          "taskId": "task-my1feaet-mrn3jh",
+          "role": "DEVOPS",
+          "at": "2026-12-24T10:35:41.051Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my1fwibl-ji7zoc",
+          "role": "TESTER",
+          "at": "2026-12-24T10:49:51.266Z",
+          "evidence": []
+        },
+        {
+          "taskId": "task-my1fbfqf-clb6na",
+          "role": "ORCHESTRATOR",
+          "at": "2026-12-24T10:59:40.042Z",
+          "evidence": []
+        }
+      ]
     }
   ],
   "pendingImpacts": [],
-  "fingerprint": "83e7e6bc3333c73e4fcc356defe71610ffb7af651ea269d3bd20993df2c43fc0",
+  "fingerprint": "73d6d9f2e3267e60e1166f29e637a7f37bf7f7078b3d55fba42323fa483da07f",
   "history": [
-    {
-      "revision": 285,
-      "at": "2026-12-15T15:45:07.217Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxovhle8-5vi7rv -> R-CHAIN"
-    },
-    {
-      "revision": 286,
-      "at": "2026-12-15T15:54:38.056Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxovtuah-3irls1 -> R-SCOPEBUDGET"
-    },
-    {
-      "revision": 287,
-      "at": "2026-12-15T15:55:15.777Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxovun6h-pocmwv -> R-SCOPEBUDGET"
-    },
-    {
-      "revision": 288,
-      "at": "2026-12-15T16:00:02.513Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxow0sir-ubkt3v -> R-SCOPEBUDGET"
-    },
-    {
-      "revision": 289,
-      "at": "2026-12-15T16:00:19.120Z",
-      "editedBy": "agent",
-      "action": "link_task",
-      "status": "ready",
-      "summary": "task-mxow15b5-guddj1 -> R-SCOPEBUDGET"
-    },
     {
       "revision": 290,
       "at": "2026-12-16T08:32:08.061Z",
@@ -4967,6 +4974,65 @@
       "action": "link_task",
       "status": "ready",
       "summary": "task-mxq6uy0u-m8ky5k -> R-ANSWER"
+    },
+    {
+      "revision": 335,
+      "at": "2026-12-24T10:33:12.508Z",
+      "editedBy": "agent",
+      "action": "migrate",
+      "status": "ready",
+      "summary": "migrated the 0.1.99 semantic fingerprint to the current schema",
+      "changes": [
+        {
+          "requirementId": "R-COMPACT-ASTRA",
+          "version": 1,
+          "analysisRev": 335,
+          "before": null,
+          "after": {
+            "kind": "FR",
+            "text": "Маршрут openai-codex/gpt-6.3-astra работает с контекстным окном 1 000 000 токенов и автоматически сжимает контекст около 40% окна.",
+            "capability": "Маршрут openai-codex/gpt-6.3-astra работает с контекстным окном 1 000 000 токенов и автоматически сжимает контекст около 40% окна.",
+            "acceptance": [
+              "В профиле и в работающем харнессе gpt-6.3-astra объявлено контекстное окно 1 000 000 токенов: интерфейс и расчёт бюджета видят 1M, а не 272K.",
+              "Автоматическая компакция для openai-codex/gpt-6.3-astra срабатывает при thresholdRatio 0.4 на всех пресетах: порог ≈400 000 токенов при окне 1 000 000."
+            ],
+            "status": "unverified"
+          },
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "revision": 336,
+      "at": "2026-12-24T10:35:41.051Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my1feaet-mrn3jh -> R-COMPACT-ASTRA"
+    },
+    {
+      "revision": 337,
+      "at": "2026-12-24T10:46:17.995Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my1feaet-mrn3jh -> R-COMPACT-ASTRA"
+    },
+    {
+      "revision": 338,
+      "at": "2026-12-24T10:49:51.266Z",
+      "editedBy": "agent",
+      "action": "link_task",
+      "status": "ready",
+      "summary": "task-my1fwibl-ji7zoc -> R-COMPACT-ASTRA"
+    },
+    {
+      "revision": 339,
+      "at": "2026-12-24T10:59:40.582Z",
+      "editedBy": "agent",
+      "action": "upsert",
+      "status": "ready",
+      "summary": ""
     }
   ],
   "architectVerdict": {
@@ -4977,5 +5043,75 @@
     "role": "architect",
     "sessionId": "4efa06b2-de06-4360-b2ef-095974ea945a",
     "findings": []
-  }
+  },
+  "decisionVersions": [
+    {
+      "decisionId": "ARCH-AUTH-2",
+      "hash": "sha256:8fcf1ca5a607b245fdef0a5a53cf8ab39b245cf0654c9c7bd0b90e60a6c7e38c"
+    },
+    {
+      "decisionId": "ARCH-WRITE-1",
+      "hash": "sha256:75775f26c9d255947d8f9f5ad526308c65dfaf8864620247803250a2617410fa"
+    },
+    {
+      "decisionId": "ARCH-PLAN-1",
+      "hash": "sha256:f1b191f213de2dcebd0c81c1077900682c21e9f9f8299d4a119b19587ee790a8"
+    },
+    {
+      "decisionId": "ARCH-INTAKE-1",
+      "hash": "sha256:16a59045c4194fbf0a14315e1ad9866eda8c6399567f354e5597b8636f5165f8"
+    },
+    {
+      "decisionId": "ARCH-DOC-1",
+      "hash": "sha256:aad2d64d22c5d30eea86a3bd13b1300b5a922a97d1d133d47150a24241f39ad0"
+    },
+    {
+      "decisionId": "ARCH-CLOSE-1",
+      "hash": "sha256:0ff0344426f6d7568aa7acfe4084075b35a693025ad23d9c68555d13ff6b2fc0"
+    },
+    {
+      "decisionId": "ARCH-HOST-1",
+      "hash": "sha256:d4e67b3f4121fce77bd899a8302d038e4e8d44df149d4ad979a1d74d9cd088a0"
+    },
+    {
+      "decisionId": "ARCH-PACK-1",
+      "hash": "sha256:381b1f7873a161495a27b048ce1526fe89d7b5bb0d8c93111da6cd8de0aeccad"
+    },
+    {
+      "decisionId": "ARCH-PROSE-1",
+      "hash": "sha256:daf574e6c30029757f82eb62ebd0fb6b2d925b5915edb021ce37b0079551608c"
+    },
+    {
+      "decisionId": "ARCH-LANG-1",
+      "hash": "sha256:d6fe3b4a8f786fae80ddf615e53bb8cfe4ca1cc3e43093696f44da308cd49856"
+    },
+    {
+      "decisionId": "ARCH-TEST-1",
+      "hash": "sha256:0064ed393b7440abbe4d5450e170c350ae47b5f15f95ca0b9c4a254d2c7fb52c"
+    },
+    {
+      "decisionId": "ARCH-SPLIT-1",
+      "hash": "sha256:01ddc09d6880aca9c23e96ecf6d75a09698cdb8fb44048c053a966808d734b94"
+    },
+    {
+      "decisionId": "ARCH-INLINE-1",
+      "hash": "sha256:ff4f38cb8486ef0575f029e68a1296ddc65113d3547eb2935dc2d362980da490"
+    },
+    {
+      "decisionId": "ARCH-PLANEXEC",
+      "hash": "sha256:94058404298cf6819f8e1dda93282522a21ae85b1439ac14e9b5647e2d1b73ad"
+    },
+    {
+      "decisionId": "ARCH-DOCTRUTH",
+      "hash": "sha256:8725e015af32db49150c79183ce7a990caf2cf7a3347808c5a6d4c7f53254cd2"
+    },
+    {
+      "decisionId": "ARCH-PLANVIEW-1",
+      "hash": "sha256:1a9acf7d1491e6f96aff098a5e0c02f0f72ac665cb71c11994289dae6d63feb8"
+    },
+    {
+      "decisionId": "ARCH-SCOPE-1",
+      "hash": "sha256:ce026ce11201a0967494201da86917db09fbe7062f58a9c903d23253a9196acb"
+    }
+  ]
 }

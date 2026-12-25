@@ -1,7 +1,7 @@
 import { isRootAgent, measuredRouteOf } from './orch-route.mjs'
 import { destructiveToolDenial } from '../destructive-guard.mjs'
-import { CHILD_POLICY, ROOT_COMMON_POLICY, ROOT_POLICY, name, workingDir } from './orch-policy.mjs'
-import { freezePerTurn } from './orch-roles.mjs'
+import { ARCHITECT_ROOT_POLICY, CHILD_ORCHESTRATOR_POLICY, CHILD_POLICY, ROOT_COMMON_POLICY, ROOT_POLICY, name, presetOf, workingDir } from './orch-policy.mjs'
+import { freezePerTurn, isAssignedChildOrchestrator, rootChatIdOf } from './orch-roles.mjs'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { deliverWaitMessage, waitForTask, waitValue } from './child-wait.mjs'
 
@@ -47,6 +47,7 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
     // Lineage, not depth alone: a subagent child can report depth 0 and still name its
     // parent (see isRootAgent).
     const isRoot = isRootAgent(agent)
+    const isChildOrchestrator = isAssignedChildOrchestrator(agent, ctx)
     // The catalog is read once per turn, not once per request: a role created a minute
     // ago appears on the next turn, and every step of one turn shares one system prompt,
     // so the board writes those steps make cannot invalidate the provider's prefix cache
@@ -63,7 +64,8 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
         // travels through state-feed (L1 digest/snapshot, L2 delta) instead of being rerendered
         // into the prompt on every turn. Only the preset claim may vary, and it is fixed per
         // session.
-        return [ROOT_COMMON_POLICY, policyFor(agent).described ? ROOT_POLICY : '', policyFor(agent).claim].filter((part) => part !== '').join('\n\n')
+        const preset = presetOf(agent, ctx)
+        return [ROOT_COMMON_POLICY, policyFor(agent).described ? ROOT_POLICY : (isRoot && preset === 'architect' ? ARCHITECT_ROOT_POLICY : ''), policyFor(agent).claim].filter((part) => part !== '').join('\n\n')
       } catch {
         return ROOT_COMMON_POLICY
       }
@@ -77,15 +79,21 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
     if (promptSections) {
       const base = ctx.systemPrompt.getSectionOrder('SUBAGENT_DELEGATION')
       agent.ctx.systemPrompt.section({
-        name: isRoot ? 'deployment:orchestrator-policy' : 'deployment:specialist-policy',
+        name: isChildOrchestrator ? 'deployment:child-orchestrator-policy' : (isRoot ? 'deployment:orchestrator-policy' : 'deployment:specialist-policy'),
         order: Number.isFinite(base) ? base + (isRoot ? 1 : 2) : (isRoot ? 121 : 122),
         // The common working policy goes to every root; the orchestration part is added when
         // the session runs POLICY_PRESET. The decision is taken when the prompt is assembled
         // (inside rootText), not when the section is registered; see POLICY_PRESET.
-        text: isRoot ? () => rootText.text() : CHILD_POLICY,
+        text: isRoot ? () => rootText.text() : (isChildOrchestrator ? CHILD_ORCHESTRATOR_POLICY : CHILD_POLICY),
       })
     }
-    if (isRoot) {
+    if (isChildOrchestrator) {
+      agent.ctx.tools.guard((exec) => {
+        if (exec?.name !== 'ask_user_question') return undefined
+        return 'Refused: the child orchestrator works internally and never asks the human. Send the question or objection to your parent root architect.'
+      })
+    }
+    if (isRoot || isChildOrchestrator) {
       // THE ROLE GAP, CLOSED AT THE WIRE. `delegate_task` starts a child through
       // `startActivation`, which carries the role's agent preset (persona + tool
       // composition) and refuses a provider without preset capability. The generic
@@ -105,14 +113,14 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
         if (exec?.name !== 'subagent' && exec?.name !== 'subagent_fork') return undefined
         return [
           `Refused: ${exec.name} is disabled for the root agent of this deployment.`,
-          'A child started here has no agent preset, no role persona and the root tool set, even if the task looks like a BACKEND/REVIEWER task.',
-          'Use delegate_task with a role (BACKEND, UX/UI, RESEARCH, REVIEWER, TESTER, DOCS, or your own catalog role) so the child starts on its role preset, gets its persona and restricted tools, and is linked to its task.',
+          'A child started here has no agent preset, no role persona and the root tool set, even if the task looks like a BACKEND/ARCHITECT task.',
+          'Use delegate_task with a role (BACKEND, UX/UI, RESEARCH, ARCHITECT, TESTER, DOCS, or your own catalog role) so the child starts on its role preset, gets its persona and restricted tools, and is linked to its task.',
           'For an existing task, pass taskId; for a one-shot answer, do the work inline.',
         ].join(' ')
       })
       const waitTool = defineTool({
         name: 'task_wait',
-        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; ALSO returns when any other task on this chat\'s board changes (a status transition or a result appearing), naming in `changed` which task changed and how, while the named task keeps its state and result. On timeout, or when this call is interrupted, it returns the current state without an error, and an interrupted wait does NOT stop the child (only task_stop and task_cancel do). Pass message to deliver one line of steering to the child that is working the task before the wait continues: an empty message is refused (message_required) and a task without a working child is refused (no_running_child), and a refusal sends nothing and starts nobody. Ending the turn is the other correct move: the child report also arrives as an event.',
+        description: 'Wait for a delegated task to finish in ONE bounded call, instead of reading the board again and again (every task_list poll is a full model step and does not make the child faster). Returns the task state and, when the work is done, the child result with its evidence; ALSO returns when any other task on this chat\'s board changes (a status transition or a result appearing), naming in `changed` which task changed and how, while the named task keeps its state and result. On timeout, or when this call is interrupted, it returns the current state without an error, and an interrupted wait does NOT stop the child (only task_stop and task_cancel do). Pass message to deliver one line of steering to the child that is working the task before the wait continues: an empty message is refused (message_required) and a task without a working child is refused (no_running_child), and a refusal sends nothing and starts nobody. Ending the turn is the other correct move: the child report also arrives as an event. From run_code, keep timeoutSeconds at most timeoutMs/1000 - 10 seconds (90 at 120000 ms, 540 at 600000 ms): the default 120000 aborts a longer wait.',
         parameters: {
           taskId: { type: 'string', required: true, description: 'The task the child works on - the id delegate_task returned.' },
           timeoutSeconds: { type: 'number', description: 'Hard ceiling for this call in seconds (default 120, maximum 600).' },
@@ -132,7 +140,7 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
           // `sendMessage` the delegation uses, so it steers that child instead of starting another;
           // the fact of the send is a taskboard `note` - the writer `task_note` uses - so the history
           // has ONE path and the message is a timeline event, never the task's result.
-          const chatId = typeof exec.agent?.id === 'string' ? exec.agent.id : ''
+          const chatId = rootChatIdOf(exec.agent, ctx)
           if (args?.message !== undefined && args?.message !== null) {
             const delivered = await deliverWaitMessage({
               task: taskboard.get(cwd, taskId),
@@ -165,13 +173,16 @@ export function installApplyHandlers({ ctx, definition, reviewTool, provider, po
           const boardRows = () => (taskboard.list(cwd, chatId === '' ? {} : { chatId }) ?? [])
             .map((row) => taskboard.get(cwd, row?.id))
             .filter((row) => row !== undefined && row !== null)
-          let lastSavedResult
+          let lastSaved = ''
           const save = async (value) => {
             if (typeof taskboard.saveOutcome !== 'function') return
             const result = typeof value?.result === 'string' ? value.result : ''
-            if (result === '' || result === lastSavedResult) return
-            const saved = await taskboard.saveOutcome(cwd, { id: value.taskId, resultSummary: result, status: value.status, children: value.children })
-            if (saved?.ok === true) lastSavedResult = result
+            // B3: the observed state is saved even before a result exists, so a later interrupted
+            // wait (and the panel) still has the last state of the running child.
+            const key = `${typeof value?.status === 'string' ? value.status : ''}|${result}`
+            if (key === lastSaved) return
+            const saved = await taskboard.saveOutcome(cwd, { id: value.taskId, ...(result === '' ? {} : { resultSummary: result }), status: value.status, children: value.children })
+            if (saved?.ok === true) lastSaved = key
           }
           const outcome = await waitForTask({ get: (id) => taskboard.get(cwd, id), list: boardRows, taskId, timeoutMs, signal: exec.signal, save })
           // THE HARNESS TAKES THIS VALUE AS LOSSLESS JSON. waitValue leaves out every field that has

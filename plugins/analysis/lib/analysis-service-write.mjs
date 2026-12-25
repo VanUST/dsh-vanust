@@ -57,14 +57,15 @@ export function createServiceWrite(fields, scope) {
       // record that was not reopened by an impact, stays the owner's.
       const statusRefusal = patch.status === undefined ? null : agentReReadyRefusal(current, patch.status, input.resolveImpacts)
       if (statusRefusal !== null) return statusRefusal
-      const field = ownerFieldIn(patch, { reReady: patch.status !== undefined, current })
+      const role = typeof input.role === 'string' ? input.role : ''
+      const field = ownerFieldIn(patch, { reReady: patch.status !== undefined, current, role })
       if (field !== null) {
         return {
           ok: false,
           code: 'owner_only_field',
           currentRev: current.rev,
           field,
-          message: `${field} is owner-authored: an agent writes execution state (requirements[].status, trace, proofRuns, evidence, the human layer) and may propose a NEW requirement as a draft with source.kind "proposal"; the owner writes the text, criteria, basis, plan and decisions of existing rows from the panel edit. Nothing was written.`,
+          message: `${field} is owner-authored: an agent writes execution state (requirements[].status, trace, proofRuns, evidence, the human layer) and the architect role may record the plan fields and decisions; the owner writes the requirement text, criteria, basis, approvals and consent from the panel edit. Nothing was written.`,
         }
       }
     }
@@ -311,7 +312,45 @@ export function createServiceWrite(fields, scope) {
       }
     }
     const semanticImpacts = []
+    // R-H45: a revised decision is re-verification of ITS affected set, not of the whole record.
+    const revisedDecisions = []
+    if (exists) {
+      const priorDecisions = new Map((current.decisions ?? []).map((decision) => [asString(decision.id), decision]))
+      const seenDecisionIds = new Set()
+      for (const decision of next.decisions ?? []) {
+        const id = asString(decision.id)
+        seenDecisionIds.add(id)
+        const before = priorDecisions.get(id)
+        if (before === undefined || JSON.stringify(canonical(before)) !== JSON.stringify(canonical(decision))) revisedDecisions.push({ id, before, after: decision })
+      }
+      for (const [id, before] of priorDecisions) if (!seenDecisionIds.has(id)) revisedDecisions.push({ id, before, after: undefined })
+    }
     if (exists && (current.status === 'ready' || current.status === 'completed')) {
+      for (const revised of revisedDecisions) {
+        const row = revised.after ?? revised.before
+        const linked = asStringArray(row?.requirementIds).filter((requirementId) => current.requirements.some((requirement) => requirement.id === requirementId))
+        let affected
+        if (linked.length === 0) {
+          affected = affectedOf(current, { kind: 'decision' })
+        } else {
+          const union = { requirementIds: new Set(), processIds: new Set(), componentIds: new Set(), contractIds: new Set(), dataIds: new Set(), taskIds: new Set(), global: false }
+          for (const requirementId of linked) {
+            const part = affectedOf(current, { kind: 'requirement', requirementId })
+            for (const key of ['requirementIds', 'processIds', 'componentIds', 'contractIds', 'dataIds', 'taskIds']) {
+              for (const value of part[key]) union[key].add(value)
+            }
+          }
+          affected = {
+            requirementIds: [...union.requirementIds].sort(), processIds: [...union.processIds].sort(), componentIds: [...union.componentIds].sort(),
+            contractIds: [...union.contractIds].sort(), dataIds: [...union.dataIds].sort(), taskIds: [...union.taskIds].sort(), global: false,
+          }
+        }
+        semanticImpacts.push({
+          kind: 'decision', requirementId: linked[0] ?? '', targetId: revised.id,
+          change: `decision "${revised.id}" revised in analysis_upsert after its forecast was compared with fact`,
+          affected,
+        })
+      }
       for (const change of changes) {
         // B1/F1: AN INTAKE DRAFT DOES NOT REOPEN THE RECORD. Appending a draft requirement (the
         // analysis_intake draft, complete with capability, acceptance and its trace row) with
@@ -329,7 +368,8 @@ export function createServiceWrite(fields, scope) {
       // A draft requirement's own trace row is part of the intake, not an architecture change:
       // compare the architecture shape without the draft rows so the intake does not reopen it.
       const draftIds = new Set(next.requirements.filter((row) => row.draft === true).map((row) => row.id))
-      const shapeOf = (record) => architectureHash({ ...record, trace: record.trace.filter((row) => !draftIds.has(row.requirementId)) })
+      // Decisions are handled above with their own affected set; keep them out of the global shape.
+      const shapeOf = (record) => architectureHash({ ...record, decisions: [], trace: record.trace.filter((row) => !draftIds.has(row.requirementId)) })
       if (shapeOf(current) !== shapeOf(next)) {
         semanticImpacts.push({
           kind: 'architecture',
@@ -348,7 +388,7 @@ export function createServiceWrite(fields, scope) {
           by: next.updatedBy,
           kind: impact.kind,
           requirementId: impact.requirementId,
-          targetId: '',
+          targetId: impact.targetId ?? '',
           change: impact.change,
           status: 'pending',
           affected: impact.affected,
@@ -384,6 +424,15 @@ export function createServiceWrite(fields, scope) {
         && current.pendingImpacts.every((impact) => impact.source === 'analysis_impact' || asString(impact.by) === 'agent')) {
       next.status = 'ready'
     }
+    // B1 / ARCH-BUG-2: SEAL THE SAME SHAPE THE READER SEES. The writer mutated the normalized
+    // record (status, impacts, proof evidence); normalizing once more before the fingerprint makes
+    // the stored hash equal to fingerprintOf(normalizeRecord(read)), so prove/close never reports
+    // a false fingerprint_mismatch / analysis_stale.
+    try {
+      next = normalizeRecord(next, initiative)
+    } catch (error) {
+      return { ok: false, code: error?.code ?? 'invalid_record', message: error?.message ?? String(error) }
+    }
     // the fingerprint covers the record as written, including the mechanical re-ready status
     next.fingerprint = fingerprintOf(next)
     const completion = completionOf(next, readiness, completionContextFor(config, cwd))
@@ -413,9 +462,29 @@ export function createServiceWrite(fields, scope) {
     const requirementHistory = (changes ?? []).map((change) => {
       const before = priorRequirements.get(change.id)
       const after = next.requirements.find((requirement) => requirement.id === change.id)
-      const pick = (requirement) => requirement === undefined ? null : { kind: requirement.kind, text: requirement.text, capability: requirement.capability, acceptance: requirement.acceptance, status: requirement.status }
+      const pick = (requirement) => requirement === undefined ? null : {
+        kind: requirement.kind, text: requirement.text, capability: requirement.capability, acceptance: requirement.acceptance, status: requirement.status,
+        ...(asString(requirement.forecast) === '' ? {} : { forecast: requirement.forecast }),
+        ...(asString(requirement.falsification) === '' ? {} : { falsification: requirement.falsification }),
+      }
       return { requirementId: change.id, version: after?.version, analysisRev: next.rev, before: pick(before), after: pick(after), reason: String(input.reason ?? '') }
     })
+    const decisionHistory = []
+    if (exists) {
+      const priorDecisions = new Map((current.decisions ?? []).map((decision) => [asString(decision.id), decision]))
+      const nextDecisionIds = new Set()
+      for (const decision of next.decisions ?? []) {
+        const id = asString(decision.id)
+        nextDecisionIds.add(id)
+        const before = priorDecisions.get(id)
+        if (before === undefined || JSON.stringify(canonical(before)) !== JSON.stringify(canonical(decision))) {
+          decisionHistory.push({ decisionId: id, before: before ?? null, after: decision, reason: String(input.reason ?? '') })
+        }
+      }
+      for (const [id, before] of priorDecisions) {
+        if (!nextDecisionIds.has(id)) decisionHistory.push({ decisionId: id, before, after: null, reason: String(input.reason ?? '') })
+      }
+    }
     next.history = [...next.history, {
       revision: next.rev,
       at: now,
@@ -424,6 +493,7 @@ export function createServiceWrite(fields, scope) {
       status: next.status,
       summary: notes.join('; '),
       ...(requirementHistory.length === 0 ? {} : { changes: requirementHistory }),
+      ...(decisionHistory.length === 0 ? {} : { decisionChanges: decisionHistory }),
     }].slice(-historyLimit)
     const consentOperation = consentOperationOf(input, patch, now, next.rev)
     if (consentOperation !== undefined) next.consentOperations = [...(Array.isArray(next.consentOperations) ? next.consentOperations : []), consentOperation]

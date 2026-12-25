@@ -21,10 +21,11 @@ const react = {
   useEffect: () => {}, useCallback: (fn) => fn, useMemo: (fn) => fn(), useRef: () => ({ current: null }),
 }
 globalThis.require = (name) => (name === 'react' ? react : null)
-const { RequirementsMode, RequirementRow } = await import('../src/requirements.mjs')
+const { RequirementsMode, RequirementRow, RequirementCard } = await import('../src/requirements.mjs')
 const { PlanMode: SrcPlanMode } = await import('../src/plan.mjs')
 const { PlanGraph } = await import('../src/plan-graph.mjs')
 const { TestsMode } = await import('../src/tests.mjs')
+const { CaseDetail, CaseLibrarySection } = await import('../src/cases-mode.mjs')
 const { Drawer } = await import('../src/dialogs.mjs')
 const { renderPage } = await import('../src/page/page-view.mjs')
 function loadPanel() {
@@ -189,4 +190,50 @@ test('the REQ drawer no longer offers a mirror edit; the requirements screen rea
   const row = api.analysisRequirementRows(data)[0]
   const reqTree = RequirementsMode({ rows: [row], data, analysisState: null, selection: null, onReload: noop, selectedReqId: null, expandedKey: null, coverage: null, busy: false, notice: null, onToggle: noop, onClose: noop, onSave: noop, onIntake: noop, onStartWork: noop, onOpenRequirement: noop, onFilter: noop, onOpenDocument: noop, onOpenMode: noop, remote: {}, sessionId: 's', onCreateRequirement: noop, onCreateInitiative: noop, onRetire: noop, onAcceptRun: noop, onCloseByDecision: noop })
   assert.equal(find(reqTree, (node) => node.type === RequirementRow).length, 1, 'the requirements screen draws no row from the analysis record')
+})
+test('requirement quick actions open a row without a REQ mirror and never crash', () => {
+  const row = { ...api.analysisRequirementRows(data)[3], reqId: null, draft: true }
+  const props = {
+    rows: [row], data: { ...data, entities: new Map() }, analysisState: null, selection: null, onReload: noop, selectedReqId: null,
+    expandedKey: null, coverage: null, busy: false, notice: null, onToggle: noop, onClose: noop, onSave: noop, onConfirmDraft: noop,
+    onStartWork: noop, onOpenRequirement: noop, onFilter: noop, onOpenDocument: noop, onOpenMode: noop, remote: {}, sessionId: 's',
+    onRetire: noop, onAcceptRun: noop, onCloseByDecision: noop,
+  }
+  const opened = []
+  const tree = RequirementsMode({ ...props, onOpenEntity: (id, requirement) => opened.push([id, requirement]) })
+  find(tree, (node) => node.type === RequirementRow)[0].props.onQuickAction('edit')
+  assert.equal(opened.length, 1, 'Edit did not open the requirement')
+  assert.equal(opened[0][0], row.id)
+  assert.equal(opened[0][1], row, 'Edit did not hand the analysis row to the drawer')
+  let expanded = null
+  const list = RequirementsMode({ ...props, onToggle: (key) => { expanded = key } })
+  find(list, (node) => node.type === RequirementRow)[0].props.onQuickAction('change-status')
+  assert.equal(expanded, row.key, 'Change status did not open the requirement card')
+  const cardTree = RequirementsMode({ ...props, expandedKey: expanded })
+  const editor = find(cardTree, (node) => node.type === RequirementRow)[0].props.editor
+  assert.equal(editor.type, RequirementCard)
+  assert.equal(editor.props.onFilter, props.onFilter, 'the card lost the requirement filter callback')
+})
+test('a requirement without a state file draws its analysis row in the drawer', () => {
+  const row = api.analysisRequirementRows(data)[3]
+  const drawer = Drawer({ drawer: { kind: 'req', id: row.id, requirement: row }, data: { ...data, entities: new Map() }, analysisLinks: [], filter: null, onClose: noop, onOpenEntity: noop, onOpenRequirement: noop, onOpenRequirementCard: noop, onOpenMode: noop, onClearFilter: noop, tab: 'overview', setTab: noop, sessionsById: {}, onChangeStatus: noop, statusBusy: null, onSaveEntity: noop, onReleaseField: noop, entityBusy: false, entityNotice: null })
+  const text = textOf(drawer)
+  assert.match(text, /An unproven requirement/, 'the drawer lost the requirement text')
+  assert.match(text, /P-4/, 'the drawer lost the requirement id')
+  assert.deepEqual(find(drawer, (node) => typeof node.type === 'function' && node.type.name === 'Status').map((node) => node.props?.status), ['unverified'])
+})
+test('Cases opens its details in the right column, not inside the list row', () => {
+  const selection = { phase: 'ready', counts: { verified: 1, active: 1, failing: 0, flaky: 0, stale: 0, history: 0 }, active: [{ id: 'case-1', title: 'A case', status: 'verified', kind: 'manual', runs: 1 }], history: [] }
+  const opened = []
+  const list = CaseLibrarySection({ requirements: [], selection, remote: {}, sessionId: 's', onOpenCase: (row) => opened.push(row), openCaseId: null })
+  find(list, (node) => node.type === 'button' && node.props?.['aria-label'] === 'Open case case-1')[0].props.onClick()
+  assert.equal(opened.length, 1, 'Open case did not open the case')
+  assert.equal(opened[0].id, 'case-1')
+  const openList = CaseLibrarySection({ requirements: [], selection, remote: {}, sessionId: 's', onOpenCase: noop, openCaseId: 'case-1' })
+  assert.equal(find(openList, (node) => node.props?.className === 'ps-drawer').length, 0, 'the case details rendered inside the list')
+  assert.equal(textOf(openList).includes('Case details'), false, 'the list row carries the case details')
+  const detail = CaseDetail({ caseId: 'case-1', requirements: [], remote: {}, sessionId: 's', onReload: noop, onClose: noop })
+  assert.equal(detail.type, 'aside')
+  assert.equal(detail.props.className, 'ps-drawer')
+  assert.equal(find(detail, (node) => typeof node.type === 'function' && node.type.name === 'CaseLimit').length, 1, 'the right column carries no case details')
 })

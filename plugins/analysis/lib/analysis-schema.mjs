@@ -1,4 +1,4 @@
-import { AGENT_REQUIREMENT_KEYS, AUTHORITY_APPROVAL_KEYS, AUTHORITY_DOCUMENT_KEYS, AUTHORITY_KINDS, AUTHORITY_MESSAGE_KEYS, AUTHORITY_OWNER_KEYS, AUTHORITY_SOURCE_KEYS, CONTRACT_CHANGES, LIMITS, PATCHABLE, RECORD_STATUSES, REQUIREMENT_KINDS, REQUIREMENT_STATUSES, REQUIREMENT_TIERS, SCHEMA_VERSION, SEMANTIC_FIELDS, TRACE_STATUSES, normalizeRecord, quoteHashOf, validateStrict } from '../store.mjs'
+import { AGENT_DECISION_KEYS, AGENT_REQUIREMENT_KEYS, ARCHITECT_PLAN_FIELDS, AUTHORITY_APPROVAL_KEYS, AUTHORITY_DOCUMENT_KEYS, AUTHORITY_KINDS, AUTHORITY_MESSAGE_KEYS, AUTHORITY_OWNER_KEYS, AUTHORITY_SOURCE_KEYS, CONTRACT_CHANGES, LIMITS, PATCHABLE, RECORD_STATUSES, REQUIREMENT_KINDS, REQUIREMENT_STATUSES, REQUIREMENT_TIERS, SCHEMA_VERSION, SEMANTIC_FIELDS, TRACE_STATUSES, normalizeRecord, quoteHashOf, validateStrict } from '../store.mjs'
 import { ANALYSIS_POLICY, surfaceAllows } from './analysis-core.mjs'
 
 /**
@@ -27,9 +27,11 @@ export const SCHEMA_EXAMPLE = {
     capability: 'The owner can write a record without guessing a field name.',
     status: 'unverified',
     source: { kind: 'owner', by: 'owner', quote: 'the owner stated this', quoteHash: quoteHashOf('the owner stated this'), capturedAt: '2026-01-01T00:00:00.000Z' },
+    forecast: 'the shape is readable before the work starts',
+    falsification: 'a field changes without a new schema call',
   }],
   trace: [{ requirementId: 'FR-1', processId: 'P-1', componentId: 'C-1', status: 'planned', tasks: [{ taskId: 'task-1', role: 'backend', at: '2026-01-01T00:00:00.000Z', evidence: [] }] }],
-  decisions: [{ id: 'DEC-1', decision: 'The schema is derived, not copied.', rationale: 'one owner of the shape', alternatives: ['a hardcoded list - rejected because it drifts'], requirementIds: ['FR-1'] }],
+  decisions: [{ id: 'DEC-1', decision: 'The schema is derived, not copied.', rationale: 'one owner of the shape', alternatives: ['a hardcoded list - rejected because it drifts'], requirementIds: ['FR-1'], forecast: 'one call names every field', falsification: 'a field is accepted by the write and missing from the answer' }],
 }
 /**
  * The agent's execution layer, IMPORTED FROM THE STORE'S OWN MASK, not restated: the record fields a
@@ -40,6 +42,7 @@ export const SCHEMA_EXAMPLE = {
 export const AGENT_WRITABLE = {
   record: [...PATCHABLE].filter((key) => !SEMANTIC_FIELDS.includes(key)).concat('human'),
   requirement: [...AGENT_REQUIREMENT_KEYS],
+  decision: [...AGENT_DECISION_KEYS],
   inputs: ['proofRuns', 'human'],
 }
 
@@ -84,7 +87,7 @@ export function analysisSchema() {
   const validation = validateStrict(normalized, { allowAmbiguousOwnership: true, requireContent: false, enforceLimits: false })
   // `requirements` is the container of rows the agent may edit by status; `id` is not a patch field
   // at all (mergePatch refuses it as unknown_field), so both are answered separately below.
-  const recordKeys = policedKeys(normalized, '').filter((key) => !AGENT_WRITABLE.record.includes(key) && key !== 'requirements')
+  const recordKeys = policedKeys(normalized, '').filter((key) => !AGENT_WRITABLE.record.includes(key) && key !== 'requirements' && key !== 'decisions')
   const requirementKeys = policedRequirementKeys(normalized).filter((key) => !AGENT_WRITABLE.requirement.includes(key))
   return {
     ok: true,
@@ -119,7 +122,8 @@ export function analysisSchema() {
       record: recordKeys.map((field) => ({ field, refusal: field === 'id' ? 'unknown_field' : 'owner_only_field', why: field === 'id' ? 'the record id is the file name; a patch cannot name it' : 'an agent writes execution state only; the owner writes this field through the panel' })),
       requirement: requirementKeys.map((field) => ({ field: 'requirements[].' + field, refusal: 'owner_only_field', why: 'the requirement text, criteria and basis are the words of the owner' })),
       agentWritable: AGENT_WRITABLE,
-      note: 'a record-level unknown key in a patch is refused as unknown_field; an unknown key inside a requirement row is refused as unknown_key by validateStrict; the owner-only fields above are refused to an agent with owner_only_field',
+      architectWritable: ARCHITECT_PLAN_FIELDS,
+      note: 'a record-level unknown key in a patch is refused as unknown_field; an unknown key inside a requirement row is refused as unknown_key by validateStrict; the owner-only fields above are refused to an agent with owner_only_field, except that the architect role may write the plan fields listed in architectWritable',
     },
     example: SCHEMA_EXAMPLE,
   }

@@ -1,7 +1,8 @@
-import { BOARD_WIP_LIMIT, computeChangeClass, workingDir } from './orch-policy.mjs'
-import { PRESET_IDS, changeClassPreview, normalizeRole, presetForRole, roleMatches } from './orch-roles.mjs'
-import { delegationRoute } from './orch-route.mjs'
-import { scopeConflict } from './orch-brief.mjs'
+import { BOARD_WIP_LIMIT, computeChangeClass, presetOf, workingDir } from './orch-policy.mjs'
+import { PRESET_IDS, changeClassPreview, isAssignedChildOrchestrator, normalizeRole, presetForRole, roleMatches, rootChatIdOf } from './orch-roles.mjs'
+import { delegationRoute, isRootAgent } from './orch-route.mjs'
+import { premiseReviewOf, promiseReviewOf, scopeConflict } from './orch-brief.mjs'
+import { enforcePlanLimits } from './orch-limit.mjs'
 
 export async function delegatePhaseA(fields) {
   const { args, exec, ctx, provider, childProvider, childModel } = fields
@@ -13,7 +14,7 @@ export async function delegatePhaseA(fields) {
       // the class. The class itself comes from computeChangeClass, the same source the gate uses.
       if (args.classPreview === true) return { ok: true, classPreview: changeClassPreview(args) }
       const role = typeof args.role === 'string' ? args.role.trim() : ''
-      if (role === '') throw new Error('delegate_task: role is required (for example BACKEND, UX/UI, RESEARCH, REVIEWER, DOCS; reuse one role across tasks)')
+      if (role === '') throw new Error('delegate_task: role is required (for example BACKEND, UX/UI, RESEARCH, ARCHITECT, DOCS; reuse one role across tasks)')
       // A role names the task, a preset names the tools. Resolve it before any
       // taskboard write: a child started on the wrong composition does work that has
       // to be thrown away, and an explicit preset is the escape hatch for a role
@@ -22,21 +23,48 @@ export async function delegatePhaseA(fields) {
       // `role: "AUDIT", preset: "reviewer"` through, which is exactly the ambiguity: one label
       // whose tool set depends on the call. The board keeps the rows it already has as
       // history; new work must name the job.
+      if (['reviewer', 'review'].includes(normalizeRole(role))) {
+        throw new Error(`delegate_task: role "${role}" was removed; review is the architect's job - use ARCHITECT (preset architect).`)
+      }
       if (normalizeRole(role) === 'audit') {
-        throw new Error(`delegate_task: "AUDIT" is two jobs, not one role. Use REVIEWER to judge a change (preset reviewer) or TESTER to measure and attack a running behaviour (preset tester); an AUDIT name already on the board stays there as history.`)
+        throw new Error(`delegate_task: "AUDIT" is two jobs, not one role. Use ARCHITECT to judge a change (preset architect) or TESTER to measure and attack a running behaviour (preset tester); an AUDIT name already on the board stays there as history.`)
+      }
+      if (typeof args.preset === 'string' && ['reviewer', 'review'].includes(normalizeRole(args.preset))) {
+        throw new Error(`delegate_task: preset "${args.preset}" was removed; review is the architect's job - use ARCHITECT (preset architect).`)
       }
       const preset = typeof args.preset === 'string' && args.preset !== '' ? args.preset : presetForRole(role)
       if (preset === undefined) {
-        throw new Error(`delegate_task: role "${role}" names none of the ten tool compositions (${PRESET_IDS.join(', ')}). Reuse one of those role names (QA/TESTER map to the acceptance seat, CONTEXT/GATHERER to reconnaissance), or pass preset explicitly when the role is a genuine specialty.`)
+        throw new Error(`delegate_task: role "${role}" names none of the nine tool compositions (${PRESET_IDS.join(', ')}). Reuse one of those role names (QA/TESTER map to the acceptance seat, CONTEXT/GATHERER to reconnaissance), or pass preset explicitly when the role is a genuine specialty.`)
       }
       if (!PRESET_IDS.includes(preset)) {
         throw new Error(`delegate_task: "${preset}" is not one of the role presets (${PRESET_IDS.join(', ')}).`)
+      }
+      // H12 / ARCH-H-20: the child orchestrator is started ONLY by the root architect, and that
+      // root architect delegates only the orchestrator (never a specialist itself). A child
+      // orchestrator may not start a second orchestrator or an architect; it delegates the
+      // specialists at depth 2. Existing root-orchestrator chats keep their old delegation path.
+      const callerRoot = isRootAgent(parent)
+      const callerPreset = presetOf(parent, ctx)
+      const callerIsChildOrchestrator = isAssignedChildOrchestrator(parent, ctx)
+      if (preset === 'orchestrator' && !(callerRoot && callerPreset === 'architect')) {
+        return { ok: false, code: 'orchestrator_assignment_required', message: 'delegate_task: only the root architect assigns the child orchestrator; a child orchestrator or another root cannot start one' }
+      }
+      if (callerRoot && callerPreset === 'architect' && preset !== 'orchestrator') {
+        return { ok: false, code: 'architect_assigns_orchestrator_only', message: 'delegate_task: the root architect transfers the approved plan to the child orchestrator; it does not assign specialists or review tasks itself' }
+      }
+      if (callerIsChildOrchestrator && preset === 'architect') {
+        return { ok: false, code: 'child_architect_forbidden', message: 'delegate_task: the child orchestrator does not start another architect; return the question to its parent architect' }
       }
       // Resolve the route before any taskboard write: an unavailable child route
       // must fail the call, not leave a task row that says a child is coming.
       const childRoute = await delegationRoute(ctx, args, { provider: childProvider, model: childModel }, preset)
       const childCwd = typeof args.cwd === 'string' && args.cwd !== '' ? args.cwd : workingDir(parent)
       const taskCwd = workingDir(parent)
+      // R-H42: the premises are checked before any task row or child exists. A false premise goes
+      // back to the same architect; independent work calls with no premises keep their path.
+      const premise = premiseReviewOf(args.premises, taskCwd)
+      if (premise !== null && premise.ok === false) return premise
+      const premiseReview = premise?.ok === true ? premise.premiseReview : null
       let taskboard
       try {
         taskboard = ctx.get('taskboard')
@@ -44,6 +72,18 @@ export async function delegatePhaseA(fields) {
         taskboard = undefined
       }
       if (taskboard === undefined) throw new Error('delegate_task: the taskboard is reloading; start a new conversation or retry')
+      // R-H43 AC-2: the pre-work promise check when the caller supplies the agreed sources.
+      if (args.promiseAudit !== null && typeof args.promiseAudit === 'object') {
+        const audit = promiseReviewOf(args.promiseAudit)
+        if (audit?.ok !== true) return { ...audit, ok: false, code: 'promise_refuted', returnTo: 'ARCHITECT' }
+      }
+      // R-H31 AC-4: a reached plan limit stops affected work when the next delegation starts.
+      try {
+        const projectState = ctx.get?.('ccProjectState')
+        if (projectState !== undefined && projectState !== null) await enforcePlanLimits({ cwd: taskCwd, projectState, taskboard, now: new Date().toISOString() })
+      } catch {
+        // A composition without the state service keeps the delegation path.
+      }
       // A ROLE BELONGS TO A CHAT, NOT TO THE WORKSPACE.
       // A specialist session is a direct child of the chat that started it: the subagent
       // runtime refuses delivery from any other chat, and the ledger row records its owner in
@@ -55,7 +95,9 @@ export async function delegatePhaseA(fields) {
       // Everything below (reuse, preset conflict, legacy refusal, similar-name check) reads
       // this chat's rows; the workspace history stays readable for the human and for
       // carry-forward, which is the one place it is wanted.
-      const chatId = parent.id
+      // The board belongs to the ROOT chat. A child orchestrator's parent.id is its own
+      // session; tasks and specialist rows must land on the root chat's board instead.
+      const chatId = rootChatIdOf(parent, ctx) || parent.id
       // WORK IN FLIGHT HAS A CEILING. A new executor on an already-overfull board does not
       // shorten the queue, it lengthens it; only the checkers can close work someone else
       // built. The count is this chat's board, read through the SAME taskboard.list({ chatId })
@@ -164,7 +206,7 @@ export async function delegatePhaseA(fields) {
       // Both are refused before a task row exists; forceRole is the explicit escape hatch.
       const knownPreset = typeof knownAgent?.preset === 'string' ? knownAgent.preset.trim() : ''
       if (knownAgent !== undefined && knownPreset === '' && args.forceRole !== true) {
-        throw new Error(`delegate_task: role "${knownAgent.role}" is a legacy row from before role presets - its child's tool set is unknown, so it cannot be reused. Name this work with one of the ten roles (${PRESET_IDS.join(', ')}), or pass forceRole: true with an explicit preset to re-compose it deliberately.`)
+        throw new Error(`delegate_task: role "${knownAgent.role}" is a legacy row from before role presets - its child's tool set is unknown, so it cannot be reused. Name this work with one of the nine roles (${PRESET_IDS.join(', ')}), or pass forceRole: true with an explicit preset to re-compose it deliberately.`)
       }
       if (knownAgent !== undefined && knownPreset !== '' && knownPreset !== preset && args.forceRole !== true) {
         throw new Error(`delegate_task: role "${knownAgent.role}" is already the [${knownPreset}] role in this workspace, and a role label keeps one tool set. Pass forceRole: true only to deliberately re-compose the role.`)
@@ -245,5 +287,5 @@ export async function delegatePhaseA(fields) {
       } catch {
         analysisService = undefined
       }
-  return { __seam: true, analysisGate, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, legacyAttach, parent, preset, refuseScopeCollision, role, taskCwd, taskboard }
+  return { __seam: true, analysisGate, analysisService, attachId, chatId, childCwd, childRoute, knownAgent, legacyAttach, parent, preset, premiseReview, refuseScopeCollision, role, taskCwd, taskboard }
 }

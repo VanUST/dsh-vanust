@@ -51,6 +51,7 @@ export const layout = `
 .ps-root .ps-casehead h2 { font-size:16px; line-height:22px; margin:0; }
 .ps-root .ps-caselist .ps-defs { margin-top:12px; font-size:13px; }
 .ps-root .ps-caselist h3 { margin:16px 0 8px; }
+.ps-root .ps-drawer .ps-casedetail h3 { text-transform:none; letter-spacing:0; font-size:13px; color:var(--ps-ink); }
 .ps-root .ps-sortbar input { width:min(440px,100%); }
 .ps-root .ps-preview { line-height:1.55; overflow-wrap:anywhere; }
 .ps-root .ps-model { white-space:normal; overflow-wrap:anywhere; font-size:12px; }

@@ -2,19 +2,18 @@
 
 GENERATED — DO NOT EDIT.
 
-- last journal event: 6796
-- REQ: 111
+- last journal event: 11496
+- REQ: 129
 - DECISION: 0
-- TASK: 588
-- TEST: 74
-- DEBT: 47 (oldest harness-evolution/R-H01 since 2026-12-16T12:56:39.292Z)
+- TASK: 745
+- TEST: 119 (1 retired)
+- DEBT: 0
 - DRIFT: in-sync (0 changes)
-- active agents: 1
+- active agents: 0
 
 ## Tasks by status
 
-- active: 2
-- cancelled: 284
-- done: 267
-- open: 2
-- review: 33
+- blocked: 3
+- cancelled: 302
+- done: 413
+- review: 27

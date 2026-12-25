@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "id": "rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae",
+  "title": "Результат ребёнка сохраняется до завершения и переживает прерванный wait",
+  "requirement": "R-H53 (REQ-109, ARCH-H-23): результат ребёнка сохраняется до завершения, а не только после него; прерванный task_wait возвращает последнее сохранённое состояние или результат; потеря wait не удаляет уже полученный результат. Связывает TASK task-mxxarswq-wxtrw8 и task-mxxaujpp-1c2rtp.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h13-reliability/r53-child-result-persisted.mjs",
+  "runCommand": "node docs/cases/h13-reliability/r53-child-result-persisted.mjs",
+  "human": {
+    "what": "Результат ребёнка сохраняется до завершения, прерванный wait его возвращает, потеря wait его не стирает",
+    "why": "Обрыв ожидания не должен терять уже полученную работу",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "task_wait теряет результат"
+  },
+  "steps": [
+    "node docs/cases/h13-reliability/r53-child-result-persisted.mjs: waitForTask с save-колбэком на активной задаче с resultSummary; прерывание по AbortSignal.",
+    "Проверяется, что save вызван до завершения (status active) и несёт результат, а прерванный wait помечен interrupted и возвращает результат.",
+    "Сервис taskboard: задача и linkChild, wait с save, связывающим с service.saveOutcome; промежуточный результат пишется во время ожидания, затем wait прерывается.",
+    "Проверяется сохранённый результат при active-задаче и сохранность результата после потери wait (свежий экземпляр сервиса на том же каталоге)."
+  ],
+  "expected": "save вызывается до завершения и сохраняет результат; прерванный wait возвращает последний результат; свежий читатель после потери wait видит сохранённый результат при неизменном статусе active. Метрика passed >= 1.",
+  "tags": [
+    "acceptance",
+    "R-H53",
+    "H13",
+    "orchestrator",
+    "taskboard"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+    },
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+    }
+  ],
+  "linkedTaskId": "task-mxxarswq-wxtrw8",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H53",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+  "purpose": "acceptance",
+  "testHash": "b2d11a6567d444af02f4d5885c4c590a0e962d0c8b1d5b6a0709c9f6aa4d92cf",
+  "failsWhen": "Wait игнорирует save и не сохраняет результат до завершения, прерванный wait не возвращает последний результат, или результат исчезает после потери ожидания.",
+  "trigger": "Связанная дочерняя задача в active получает промежуточный результат во время task_wait, ожидание прерывается сигналом, затем задачу читает свежий экземпляр сервиса.",
+  "oracle": "Критерии R-H53 AC-1..AC-3 в docs/analysis/harness-evolution.json (REQ-109) и ARCH-H-23: сохранение результата до завершения; прерванный wait возвращает сохранённое; потеря wait не удаляет результат.",
+  "realism": "Сценарий владельца: task_wait обрывается и результат ожидания не доставлен и не сохранён. Драйвер использует публичные waitForTask и taskboard service (saveOutcome) на временной доске, затем читает ту же доску новым сервисом.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:05:00.000Z",
+  "checks": [
+    {
+      "name": "драйвер прошёл критерии R-H53",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 8,
+  "createdAt": "2026-12-21T15:06:54.280Z",
+  "updatedAt": "2026-12-21T15:26:59.951Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:07:31.461Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:07:47.563Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:08:18.763Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный case_run runId mxxeserv-ldsf6-1 (exit 1) на /tmp/h13-red (0b06be32); зелёный runId mxxesr2l-pgrmw-1 exit 0. Связывает task-mxxarswq-wxtrw8 и task-mxxaujpp-1c2rtp."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:09:13.063Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T15:09:31.943Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T15:16:04.980Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторное наблюдение зелёного на текущих исходниках; кейс сохраняет измеренную проверку (red wrong-product mxxeukkx-t0hun-1 в /tmp/h13-red, green mxxeuzmg-ytsyv-1)."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T15:26:59.951Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h13-reliability/r53-child-result-persisted.mjs",
+      "output": "{\"ok\":true,\"case\":\"R-H53\",\"saved\":true,\"interrupted\":true,\"survivedFreshRead\":true}",
+      "exitCode": 0,
+      "at": "2026-12-21T15:26:59.940Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxxeserv-ldsf6-1",
+      "at": "2026-12-21T15:07:31.436Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxarswq-wxtrw8"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 236,
+      "commandSha256": "e136831fdb20d43171497bb2f144f9dea7d961e61bee2bb049989d6342b0b460",
+      "testHash": "b2d11a6567d444af02f4d5885c4c590a0e962d0c8b1d5b6a0709c9f6aa4d92cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeserv-ldsf6-1/stdout.log",
+      "stderr": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeserv-ldsf6-1/stderr.log",
+      "summary": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeserv-ldsf6-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H53",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxesr2l-pgrmw-1",
+      "at": "2026-12-21T15:07:47.540Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxarswq-wxtrw8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 383,
+      "commandSha256": "e136831fdb20d43171497bb2f144f9dea7d961e61bee2bb049989d6342b0b460",
+      "testHash": "b2d11a6567d444af02f4d5885c4c590a0e962d0c8b1d5b6a0709c9f6aa4d92cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxesr2l-pgrmw-1/stdout.log",
+      "stderr": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxesr2l-pgrmw-1/stderr.log",
+      "summary": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxesr2l-pgrmw-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H53",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxeukkx-t0hun-1",
+      "at": "2026-12-21T15:09:13.052Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxarswq-wxtrw8"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1007,
+      "commandSha256": "e136831fdb20d43171497bb2f144f9dea7d961e61bee2bb049989d6342b0b460",
+      "testHash": "b2d11a6567d444af02f4d5885c4c590a0e962d0c8b1d5b6a0709c9f6aa4d92cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeukkx-t0hun-1/stdout.log",
+      "stderr": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeukkx-t0hun-1/stderr.log",
+      "summary": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeukkx-t0hun-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H53",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxeuzmg-ytsyv-1",
+      "at": "2026-12-21T15:09:31.919Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxarswq-wxtrw8"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 368,
+      "commandSha256": "e136831fdb20d43171497bb2f144f9dea7d961e61bee2bb049989d6342b0b460",
+      "testHash": "b2d11a6567d444af02f4d5885c4c590a0e962d0c8b1d5b6a0709c9f6aa4d92cf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        },
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeuzmg-ytsyv-1/stdout.log",
+      "stderr": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeuzmg-ytsyv-1/stderr.log",
+      "summary": "docs/cases/runs/rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae/mxxeuzmg-ytsyv-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H53",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:09:13.063Z",
+    "runId": "mxxeukkx-t0hun-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h13-reliability/r53-child-result-persisted.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h13-red",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "2a78cd284504b318a610e1748e99351147849670596c0fe7486c12109d4b19e4",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxarswq-wxtrw8"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:09:31.943Z",
+    "command": "node docs/cases/h13-reliability/r53-child-result-persisted.mjs",
+    "exitCode": 0,
+    "runId": "mxxeuzmg-ytsyv-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxarswq-wxtrw8"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H53",
+      "taskId": "task-mxxarswq-wxtrw8",
+      "caseId": "rezultat-rebenka-sokhranyaetsya-do-zaversheniya-i-perezhivae",
+      "runId": "mxxeuzmg-ytsyv-1",
+      "passed": true,
+      "checked": "Драйвер r53-child-result-persisted.mjs измеряет AC-1..AC-3 R-H53: waitForTask вызывает save до завершения, прерванный wait возвращает сохранённый результат, свежий экземпляр taskboard сохраняет результат; зелёный run mxxeuzmg-ytsyv-1, красный wrong-product mxxeukkx-t0hun-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:26:59.940Z",
+      "source": "case_verify"
+    }
+  ]
+}

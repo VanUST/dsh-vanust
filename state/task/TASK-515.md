@@ -2,10 +2,10 @@
 id: TASK-515
 kind: task
 title: "H04 — архитектор только Astra: убрать fallback и вернуть постоянную сессию на Astra"
-status: review
-revision: 6
+status: cancelled
+revision: 7
 createdAt: 2026-12-19T09:06:56.672Z
-updatedAt: 2026-12-19T09:15:11.168Z
+updatedAt: 2026-12-21T15:11:14.032Z
 acceptance:
   - text: "У архитектора нет fallback в config и коде; probe fail даёт отказ без старта на deepseek-flash; повторное использование сессии архитектора фактически выбирает Astra xhigh или отказывает; тесты role-model+orchestrator проходят; названо непроверенное."
     done: false

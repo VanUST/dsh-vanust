@@ -2,7 +2,7 @@ import { DEFAULT_ROLE_TOOLS, KINDS, OUTPUT, SUMMARY_CONTRACT, callerIdentity, ch
 import { Refusal, libraryDir, writeCase } from './store.mjs'
 import { shellExec, spawnExec } from './runner.mjs'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { assertKnownCriteria, humanFieldProblem, surfaceEntries, workingDir } from './test-cases-helpers.mjs'
+import { assertKnownCriteria, humanFieldProblem, surfaceEntries, workingDir, workspaceRoot } from './test-cases-helpers.mjs'
 import { join, relative } from 'node:path'
 import { purposeOf } from './acceptance.mjs'
 import { validWaiver } from './test-cases-gate.mjs'
@@ -23,7 +23,7 @@ export function createToolsRecord(fields) {
       return null
     }
   }
-  const dirFor = (agent) => libraryDir(workingDir(agent), config)
+  const dirFor = (agent) => libraryDir(workspaceRoot(agent, config), config)
   const executor = env.shell !== undefined && env.shell !== null ? shellExec(env.shell) : spawnExec()
 
   const record = defineTool({

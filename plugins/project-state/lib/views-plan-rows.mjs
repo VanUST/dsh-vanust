@@ -441,7 +441,7 @@ export function planProjection(initiatives = [], model = { tasks: [] }, cases = 
   }))
   // THE ITEM JOIN: ledger entities approved or proposed are the items; an empty plan stays empty
   // and is never replaced by the initiative's requirements.
-  const planItems = planItemRows(model.plans ?? [], model, cases, initiatives)
+  const planItems = planItemRows(model.plans ?? [], model, cases, initiatives, { events: options.events })
   const sections = derivedSectionsOf(planItems)
   const { cycles, unresolvedDependencies } = dependencyReportOf(planItems)
   const groups = planItemGroupsOf(planItems)

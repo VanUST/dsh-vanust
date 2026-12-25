@@ -276,6 +276,38 @@ test('an agent patch of status, trace and the human layer is accepted', async ()
   }
 })
 
+test('the architect role may record the plan fields and decisions on a draft; other agents and requirement text stay restricted', async () => {
+  const cwd = await workspace()
+  try {
+    const before = await read(cwd)
+    const draft = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: before.rev, by: 'human', patch: { status: 'draft' } })
+    assert.equal(draft.ok, true, JSON.stringify(draft))
+    const current = await read(cwd)
+    const refused = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: current.rev, by: 'agent', patch: { title: 'Not the architect' } })
+    assert.equal(refused.code, 'owner_only_field', JSON.stringify(refused))
+    const plan = {
+      title: 'The owner plan recorded by the architect',
+      requestedSolution: 'record the plan in the analysis',
+      businessOutcome: { problem: 'the plan is hidden', outcome: 'the plan is recorded', successMetrics: [] },
+      process: { target: [{ id: 'P-2', name: 'architect records the plan', actors: ['architect'], steps: ['write the plan fields'] }] },
+      architecture: { contractImpact: 'none', components: [{ id: 'C-1', name: 'card', responsibility: 'show the proof', owner: 'BACKEND', owns: [], dependsOn: [] }, { id: 'C-2', name: 'analysis', responsibility: 'record the plan', owner: 'BACKEND', owns: [], dependsOn: [] }] },
+      sizing: { class: 'L2', reasons: ['the plan changes the record'] },
+      decisions: [{ id: 'ARCH-PLAN-1', decision: 'The architect records the plan; the owner approves the snapshot.', rationale: 'The role needs to record the prepared fields.', alternatives: ['owner-only stays - blocks the prepared plan'], requirementIds: ['FR1'], forecast: 'the plan is recorded', falsification: 'the architect write is refused' }],
+    }
+    const allowed = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: current.rev, by: 'agent', role: 'architect', patch: plan })
+    assert.equal(allowed.ok, true, JSON.stringify(allowed))
+    const after = await read(cwd)
+    assert.equal(after.title, plan.title)
+    assert.ok(after.architecture.components.some((component) => component.id === 'C-2'))
+    assert.equal(after.decisions[0].id, 'ARCH-PLAN-1')
+    assert.equal(after.status, 'draft', 'the owner still approves the new snapshot')
+    const text = await service().upsert(cwd, { human: HUMAN, initiative: INITIATIVE, expectedRev: after.rev, by: 'agent', role: 'architect', patch: { requirements: [{ id: 'FR1', text: 'The architect may not rewrite the owner requirement.' }] } })
+    assert.equal(text.code, 'owner_only_field', JSON.stringify(text))
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
+  }
+})
+
 test('a human-origin patch writes the fields an agent may not', async () => {
   const cwd = await workspace()
   try {

@@ -279,7 +279,7 @@ export function usePageStatusActions(fields) {
   const filteredTasks = index === null || filter === null ? null : index.tasks.filter((task) => requirementIdsOf(task, data.entities?.get?.(task.id)?.frontmatter).includes(filter)).length
   const filteredTests = index === null || filter === null ? null : index.tests.filter((test) => test.reqId === filter).length
 
-  const MODE_COLOR = { status: SECTION_COLOR.status, req: SECTION_COLOR.req, plan: SECTION_COLOR.plan, board: SECTION_COLOR.board, map: SECTION_COLOR.status, trace: SECTION_COLOR.test, docs: SECTION_COLOR.docs, intake: SECTION_COLOR.intake }
+  const MODE_COLOR = { status: SECTION_COLOR.status, req: SECTION_COLOR.req, plan: SECTION_COLOR.plan, board: SECTION_COLOR.board, map: SECTION_COLOR.overview, trace: SECTION_COLOR.test, docs: SECTION_COLOR.docs, intake: SECTION_COLOR.intake }
   const modeButton = (id, label) => h('button', {
     id: `ps-tab-${id}`,
     type: 'button',

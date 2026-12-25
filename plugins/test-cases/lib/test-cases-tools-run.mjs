@@ -1,5 +1,5 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { workingDir } from './test-cases-helpers.mjs'
+import { workingDir, workspaceRoot } from './test-cases-helpers.mjs'
 import { isAbsolute, join, relative } from 'node:path'
 import { KINDS, OUTPUT, STATUSES, SUMMARY_CONTRACT, callerIdentity, checkRevision, guarded, name, requireStrings, resolveCwd, summary } from './test-cases-rules.mjs'
 import { CLOSED, Refusal, readCase, readCases, writeCase } from './store.mjs'
@@ -7,9 +7,11 @@ import { acceptanceFor, verificationPlan } from './test-cases-gate.mjs'
 import { fileHash, testHashState, textHash } from './schema.mjs'
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { gitState, preparationRecords, recordRun, retryAffected, runAttempts, runPreparations } from './runner.mjs'
+import { redFailureKind } from './proof-rule.mjs'
 import { collectVerdicts } from './verdicts.mjs'
 export function createToolsRun(fields) {
-  const { dirFor, env, executor, knownPresets, mirror, record } = fields
+  const { config, dirFor, env, executor, knownPresets, mirror, record } = fields
+  const workspaceFor = (agent) => workspaceRoot(agent, config)
   const verify = defineTool({
     name: 'case_verify',
     description: 'Record a MANUAL observation of a case: what you ran and what you saw, stamped source "manual" so it is never presented as a measurement. On an AUTOMATED case a manual pass is an observation only: the case stays unverified and lastVerified stays null (a case already verified by the runner keeps that verification); a manual failure sets failing. On a documented-only case it records the observation command/output. Use case_run to execute the stored command and actually verify. Refuses to invent a pass.',
@@ -27,7 +29,7 @@ export function createToolsRun(fields) {
     execute: (args, exec) => guarded(() => {
       requireStrings(args, ['id'])
       const dir = dirFor(exec.agent)
-      const workspace = workingDir(exec.agent)
+      const workspace = workspaceFor(exec.agent)
       const { record } = readCase(dir, args.id)
       checkRevision(record, args.expectedRevision)
       const plan = verificationPlan(record, args, workspace)
@@ -36,7 +38,11 @@ export function createToolsRun(fields) {
       record.evidence = plan.evidence
       record.status = plan.status
       record.lastVerified = plan.lastVerified
-      if (plan.redFirst !== null && plan.redFirst !== undefined) record.redFirst = plan.redFirst
+      // B4: a measured wrong-product red is the evidence the acceptance rule asks for; a manual
+      // observation must not replace it with an unmeasured manual claim.
+      const measuredWrongProduct = record.redFirst !== null && typeof record.redFirst === 'object'
+        && record.redFirst.source === 'wrong-product' && record.redFirst.redSource === 'runner'
+      if (plan.redFirst !== null && plan.redFirst !== undefined && !measuredWrongProduct) record.redFirst = plan.redFirst
       if (plan.status === 'verified') {
         record.surfaceFiles = (record.surfaceFiles ?? []).map((entry) => ({ path: entry.path, sha256: fileHash(join(workspace, entry.path)) ?? entry.sha256 }))
       }
@@ -83,7 +89,7 @@ export function createToolsRun(fields) {
     execute: (args, exec) => guarded(async () => {
       requireStrings(args, ['id'])
       const dir = dirFor(exec.agent)
-      const workspace = workingDir(exec.agent)
+      const workspace = workspaceFor(exec.agent)
       const { record } = readCase(dir, args.id)
       checkRevision(record, args.expectedRevision)
       if (record.automated !== true) throw new Refusal('NOT_AUTOMATED', `case "${record.id}" is documented-only; it has no command to run`)
@@ -194,6 +200,13 @@ export function createToolsRun(fields) {
             : 'the negative control exited 0 (or timed out); a red run must FAIL for the control to prove the check can fail',
         )
       }
+      if (mode === 'red') {
+        // R-H29: a red that failed on an import, launch or preparation is not a behavioural red.
+        const nonBehaviour = (attempt.attempts ?? []).map((entry) => ({ kind: redFailureKind(entry.run), stderr: typeof entry.run?.stderr === 'string' ? entry.run.stderr : '' })).find((entry) => entry.kind !== 'behaviour')
+        if (nonBehaviour !== undefined) {
+          throw new Refusal('RED_NOT_BEHAVIOUR', `the red run failed as ${nonBehaviour.kind}, not on the behaviour being checked; fix the run so the failure is the checked behaviour: ${nonBehaviour.stderr.slice(0, 200)}`)
+        }
+      }
       const folded = recordRun(record, { workspace, attempt, mode, setBaseline: args.setBaseline === true, commit: typeof args.commit === 'string' ? args.commit : null, runBy })
       if (folded.record.lastVerified !== null && folded.record.lastVerified !== undefined) {
         folded.record.lastVerified = { ...folded.record.lastVerified, cwd: tree.cwd, cwdRelative: tree.cwdRelative }
@@ -220,7 +233,7 @@ export function createToolsRun(fields) {
     },
     output: OUTPUT,
     execute: (args, exec) => guarded(async () => {
-      const workspace = workingDir(exec.agent)
+      const workspace = workspaceFor(exec.agent)
       const dir = dirFor(exec.agent)
       const runBy = { preset: callerIdentity(exec, env, {}).authorPreset, sessionId: exec?.agent?.session?.id ?? null, taskId: null }
       return retryAffected({ workspace, dir, causeId: args.causeId, executor, timeoutMs: args.timeoutMs ?? 120000, runs: args.runs === undefined ? 1 : Number(args.runs), runBy, commit: typeof args.commit === 'string' ? args.commit : null })
@@ -237,7 +250,7 @@ export function createToolsRun(fields) {
     output: OUTPUT,
     execute: (args, exec) => guarded(async () => {
       const dir = dirFor(exec.agent)
-      const workspace = workingDir(exec.agent)
+      const workspace = workspaceFor(exec.agent)
       const rows = readCases(dir)
       const candidates = rows.filter((row) => row.record !== undefined
         && row.record.automated === true
@@ -306,7 +319,7 @@ export function createToolsRun(fields) {
     execute: (args, exec) => guarded(() => {
       if (typeof args.taskId !== 'string' && typeof args.id !== 'string') throw new Refusal('INVALID_CASE', 'pass taskId or id')
       const dir = dirFor(exec.agent)
-      const workspace = workingDir(exec.agent)
+      const workspace = workspaceFor(exec.agent)
       const rows = readCases(dir)
       const human = exec?.actor === 'human'
       const named = typeof args.implementerPreset === 'string' && args.implementerPreset.trim() !== '' ? args.implementerPreset.trim() : ''

@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "id": "pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i",
+  "title": "Правка только scope сохраняет human-слой, отказ объясняет идентификатор",
+  "requirement": "R-H55 (REQ-111, ARCH-H-23): правка только scope сохраняет существующие human-поля; если перенос невозможен, отказ называет идентификатор и способ исправления; task_create с human не отклоняет слова-идентификаторы без объяснения.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h13-reliability/r55-mechanical-scope-human.mjs",
+  "runCommand": "node docs/cases/h13-reliability/r55-mechanical-scope-human.mjs",
+  "human": {
+    "what": "Правка только scope сохраняет человеческий слой, отказ по идентификатору называет слово и способ исправления",
+    "why": "Механическая правка не требует заново писать человеческий слой и объясняет, как исправить отказ",
+    "status": "успешный на текущих исходниках, провальный на 0b06be32",
+    "fromYou": "task_update при правке scope требует заново человеческий слой"
+  },
+  "steps": [
+    "node docs/cases/h13-reliability/r55-mechanical-scope-human.mjs: taskboard apply на временной доске, задача с human создана.",
+    "task_update только со scope (без human): ожидается успех, human байт-в-байт сохранён, scope изменён.",
+    "humanFieldProblem с текстом 'запусти case_run для проверки' без объяснения: отказ human_identifier_unglossed называет case_run, 'what it does' и TERMINOLOGY.md.",
+    "task_create с тем же human: отказ с тем же объяснением; task_create с 'case_run (прогоняет кейс)': успех и сохранённый human."
+  ],
+  "expected": "Правка только scope без повторной передачи human проходит и сохраняет human-поля; отказ по идентификатору называет именно case_run и способ исправления (what it does / строка глоссария); объяснённый идентификатор принимается task_create. Метрика passed >= 1.",
+  "tags": [
+    "acceptance",
+    "R-H55",
+    "H13",
+    "taskboard"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/taskboard",
+      "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+    }
+  ],
+  "linkedTaskId": "task-mxxb3ix3-6gp6hs",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H55",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+  "purpose": "acceptance",
+  "testHash": "56c951f9b3a5083f7a139e5fe2645ee5740d0bd604c23d0f96df3fbe3f362f3a",
+  "failsWhen": "Правка только scope без human отклоняется или теряет human; отказ по идентификатору не называет найденный идентификатор либо способ исправления; объяснённый идентификатор всё равно отклоняется.",
+  "trigger": "task_update, меняющий только scope без human; task_create и проверка human с текстом 'запусти case_run' без объяснения и с объяснением '(прогоняет кейс)'.",
+  "oracle": "Критерии R-H55 AC-1..AC-3 в docs/analysis/harness-evolution.json (REQ-111) и ARCH-H-23: human-слой сохраняется при mechanical scope; отказ называет идентификатор и исправление; task_create с human объясняет отказ по словам-идентификаторам.",
+  "realism": "Сценарий владельца: task_update при изменении только scope требует заново передать human, а task_create с human отклоняет слова-идентификаторы. Драйвер вызывает настоящие инструменты task_create/task_update и общий humanFieldProblem host-kit.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-21T15:07:00.000Z",
+  "checks": [
+    {
+      "name": "драйвер прошёл критерии R-H55",
+      "metric": "passed",
+      "op": ">=",
+      "threshold": 1
+    }
+  ],
+  "negativeControl": "self-break",
+  "revision": 8,
+  "createdAt": "2026-12-21T15:07:14.408Z",
+  "updatedAt": "2026-12-21T15:26:59.996Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-21T15:07:35.820Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-21T15:08:02.816Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-21T15:08:18.805Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Красный case_run runId mxxesi48-r6drz-1 (exit 1) на /tmp/h13-red (0b06be32); зелёный runId mxxet2xw-pavrt-1 exit 0."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-21T15:09:21.335Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"self-break\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-21T15:09:40.907Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-21T15:16:06.096Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторное наблюдение зелёного на текущих исходниках; кейс сохраняет измеренную проверку (red wrong-product mxxeurjq-g7lut-1 в /tmp/h13-red, green mxxev6l6-krymf-1)."
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-21T15:26:59.996Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h13-reliability/r55-mechanical-scope-human.mjs",
+      "output": "{\"ok\":true,\"case\":\"R-H55\",\"scopeOnlyKeptHuman\":true,\"refusalNamesIdentifierAndFix\":true,\"explainedAccepted\":true}",
+      "exitCode": 0,
+      "at": "2026-12-21T15:26:59.989Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxxesi48-r6drz-1",
+      "at": "2026-12-21T15:07:35.812Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb3ix3-6gp6hs"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 264,
+      "commandSha256": "79f3fac0db4ef6b1c07876707580dd8810153569659b96c24f43ff1a1e68b26a",
+      "testHash": "56c951f9b3a5083f7a139e5fe2645ee5740d0bd604c23d0f96df3fbe3f362f3a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxesi48-r6drz-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxesi48-r6drz-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxesi48-r6drz-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H55",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxet2xw-pavrt-1",
+      "at": "2026-12-21T15:08:02.807Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb3ix3-6gp6hs"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 269,
+      "commandSha256": "79f3fac0db4ef6b1c07876707580dd8810153569659b96c24f43ff1a1e68b26a",
+      "testHash": "56c951f9b3a5083f7a139e5fe2645ee5740d0bd604c23d0f96df3fbe3f362f3a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxet2xw-pavrt-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxet2xw-pavrt-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxet2xw-pavrt-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H55",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxeurjq-g7lut-1",
+      "at": "2026-12-21T15:09:21.321Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb3ix3-6gp6hs"
+      },
+      "control": "self-break",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 240,
+      "commandSha256": "79f3fac0db4ef6b1c07876707580dd8810153569659b96c24f43ff1a1e68b26a",
+      "testHash": "56c951f9b3a5083f7a139e5fe2645ee5740d0bd604c23d0f96df3fbe3f362f3a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "eef7dfe5741925f1f028a5430552de9bcb2510abf45c20a87da465dd4c9b7bab"
+        }
+      ],
+      "cwd": "/tmp/h13-red",
+      "cwdRelative": "../../../tmp/h13-red",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxeurjq-g7lut-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxeurjq-g7lut-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxeurjq-g7lut-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "драйвер прошёл критерии R-H55",
+          "metric": "passed",
+          "op": ">=",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"passed\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxxev6l6-krymf-1",
+      "at": "2026-12-21T15:09:40.889Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+        "taskId": "task-mxxb3ix3-6gp6hs"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 301,
+      "commandSha256": "79f3fac0db4ef6b1c07876707580dd8810153569659b96c24f43ff1a1e68b26a",
+      "testHash": "56c951f9b3a5083f7a139e5fe2645ee5740d0bd604c23d0f96df3fbe3f362f3a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/taskboard",
+          "sha256": "5dd024ead811d65e117299659c5801b8f11a1818b65dd5da47bed20024d79c51"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxev6l6-krymf-1/stdout.log",
+      "stderr": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxev6l6-krymf-1/stderr.log",
+      "summary": "docs/cases/runs/pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i/mxxev6l6-krymf-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "passed": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "драйвер прошёл критерии R-H55",
+          "metric": "passed",
+          "op": ">=",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-21T15:09:21.335Z",
+    "runId": "mxxeurjq-g7lut-1",
+    "exitCode": 1,
+    "control": "self-break",
+    "command": "node docs/cases/h13-reliability/r55-mechanical-scope-human.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h13-red",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "a80fc22f89115f55dff8883ca4ea21873bf5cd433f64a253ac3d01483413a031",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxb3ix3-6gp6hs"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-21T15:09:40.907Z",
+    "command": "node docs/cases/h13-reliability/r55-mechanical-scope-human.mjs",
+    "exitCode": 0,
+    "runId": "mxxev6l6-krymf-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "a135d99c-68dd-40e0-a1a9-aa5c8a3e4e0b",
+      "taskId": "task-mxxb3ix3-6gp6hs"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H55",
+      "taskId": "task-mxxb3ix3-6gp6hs",
+      "caseId": "pravka-tolko-scope-sokhranyaet-human-sloy-otkaz-obyasnyaet-i",
+      "runId": "mxxev6l6-krymf-1",
+      "passed": true,
+      "checked": "Драйвер r55-mechanical-scope-human.mjs измеряет AC-1..AC-3 R-H55: правка только scope сохраняет human-слой, отказ human_identifier_unglossed называет case_run и способ исправления, объяснённый идентификатор принимается; зелёный run mxxev6l6-krymf-1, красный wrong-product mxxeurjq-g7lut-1.",
+      "role": "tester",
+      "sessionId": "134eae02-9945-458e-bce4-0be9b22dd699",
+      "at": "2026-12-21T15:26:59.989Z",
+      "source": "case_verify"
+    }
+  ]
+}

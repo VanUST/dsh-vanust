@@ -2,10 +2,10 @@
 id: TASK-540
 kind: task
 title: "Оформить дополнение для передачи оркестратору"
-status: review
-revision: 19
+status: cancelled
+revision: 22
 createdAt: 2026-12-21T09:17:23.802Z
-updatedAt: 2026-12-21T10:07:55.716Z
+updatedAt: 2026-12-23T11:05:05.380Z
 acceptance:
   - text: "Получатель понимает поручение по документу без истории чата: отчего возможен пропуск в H07, что включить в семь пунктов плана, когда и к кому вернуть работу."
     done: false
@@ -14,14 +14,14 @@ acceptance:
 boardId: task-mxx29st8-iswjyi
 chore: true
 choreReason: "По просьбе владельца оформить отдельный переносимый экземпляр ответа, без изменения проекта."
-nonScope: ["Никаких правок вне этой заметки."]
+nonScope: ["Никаких правок любых файлов, состояния, плана, записи анализа, кода; никаких запусков серверов и коммитов."]
 owner:
   kind: agent
   label: DOCS
   sessionId: 02c65ffd-8a19-4745-bdf6-8a8185b8e704
 preset: docs
 role: DOCS
-scope: [notes/harness-evolution-architect.md]
+scope: ["notes/harness-evolution-architect.md — только чтение для подтверждения", "notes/orchestrator-start.md — только чтение для подтверждения"]
 sessions:
   - sessionId: 02c65ffd-8a19-4745-bdf6-8a8185b8e704
     label: DOCS

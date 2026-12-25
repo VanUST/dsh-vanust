@@ -53,13 +53,13 @@ export function sortTestRows(rows, sort, dir) {
   })
 }
 
-export function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onSelectReq, onEditTest, onReload, listState, onListState }) {
+export function TestsMode({ data, filter, requirements, cases, remote, sessionId, onOpenTest, onOpenCase, openCaseId, onSelectReq, onEditTest, onReload, listState, onListState }) {
   const [sort, setSort] = useState({ id: 'updated', dir: 'desc' })
   const [direction, setDirection] = useState(listState?.direction ?? 'new')
   const [statusFilter, setStatusFilter] = useState(listState?.status ?? 'all')
   const [query, setQuery] = useState(listState?.query ?? '')
   const rememberList = (patch) => { if (typeof onListState === 'function') onListState(patch) }
-  const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId })
+  const library = h(CaseLibrarySection, { requirements, selection: cases, onReload, remote, sessionId, onOpenCase, openCaseId })
   if (data.index.tests.length === 0) return h('div', null, library, h(Empty, { title: 'No old test record' }, h('p', null, 'The TEST registry is empty. Old test records are kept as their own rows; the case library above is read from docs/cases.')))
   const all = testRowsOf(data, filter)
   const rows = selectRows(all, { direction, status: statusFilter, query }, { timeOf: (row) => row.updatedAt, statusOf: (row) => row.status, keyOf: (row) => row.id })

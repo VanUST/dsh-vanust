@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "id": "h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae",
+  "title": "H20: оркестратор записывает сверку предпосылок и возвращает несостоятельную архитектору",
+  "requirement": "R-H42 AC-1/AC-2/AC-3: до выдачи группы задач записана сверка предпосылки по шести пунктам (место вызова, владелец правила, код, дефекты, конфликт границ или дублирование, цена следующего изменения); намеренно неверная предпосылка ловится до зависимой работы, исправленная допускается; несостоятельная предпосылка возвращается тому же архитектору, независимая и срочная работа продолжается, посторонние дефекты не чинятся и фиксируются отдельно.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h20-r42-r43/r42.mjs",
+  "runCommand": "node docs/cases/h20-r42-r43/r42.mjs",
+  "human": {
+    "what": "Сверка предпосылок плана до выдачи задач",
+    "why": "Ошибочная предпосылка не должна оплачиваться зависимой работой",
+    "status": "кейс R-H42 написан до реализации; ожидает BACKEND",
+    "fromYou": "Хочу, чтобы оркестратор проверял предпосылки до делегирования и возвращал неверную архитектору."
+  },
+  "steps": [
+    "Собрать временный harness delegate_task с taskboard и analysis (без production state).",
+    "Вызвать delegate_task с premises: местом вызова, владельцем, кодом, дефектами, конфликтом и ценой; проверить premiseReview с шестью пунктами и создание задачи только после записи.",
+    "Вызвать delegate_task с заведомо ложной предпосылкой о несуществующем модуле: ожидать отказ premise_refuted без создания зависимой задачи; затем с исправленной предпосылкой — разрешение.",
+    "Проверить, что отказ возвращается тому же архитектору, независимая срочная задача проходит, а посторонний дефект записан отдельно и не чинится."
+  ],
+  "expected": "exit 0 и ok true, check r42: valid delegation возвращает premiseReview с location/owner/code/defects/conflict/cost; ложная предпосылка получает ok false, code premise_refuted, returnTo ARCHITECT и не создаёт задачу; исправленная допускается; независимая задача проходит; посторонний дефект лежит в premiseReview.unrelatedDefects и не чинится.",
+  "tags": [
+    "H20",
+    "R-H42",
+    "delegate_task",
+    "premises",
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "d71dc5e05390371664a8b16ff35ba082d38b28243001c186dd5106db31a18613"
+    }
+  ],
+  "linkedTaskId": "task-mxyxw58d-f2grwy",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H42",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "ab663cd6ddd876f29c0e397b408aef3bb7ac9f577fd2922c66bf5678106ed57a",
+  "failsWhen": "delegate_task выдаёт задачу без записанной сверки шести пунктов; ложная предпосылка не ловится до зависимой работы или создаёт задачу; исправленная предпосылка не допускается; отказ не возвращается архитектору; независимая работа блокируется; посторонний дефект чинится вместо отдельной фиксации.",
+  "trigger": "node docs/cases/h20-r42-r43/r42.mjs: harness delegate_task с premises для верной, заведомо ложной и исправленной предпосылки; отдельная независимая задача и предпосылка с посторонним дефектом.",
+  "oracle": "R-H42 AC-1/AC-2/AC-3 и ARCH-H-18; публичный delegate_task и его возврат premiseReview; шестипунктная сверка, отказ premise_refuted до создания задачи, возврат ARCHITECT, продолжение независимой работы и отдельная фиксация постороннего дефекта.",
+  "realism": "Задача TASK-679 (task-mxyxw58d-f2grwy), R-H42 и ARCH-H-18: путь delegate_task в plugins/orchestrator на временном harness; ложная предпосытка о несуществующем модуле и независимая срочная задача воспроизводят реальный порядок выдачи группы задач; production state не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T17:00:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 4,
+  "createdAt": "2026-12-22T16:53:26.861Z",
+  "updatedAt": "2026-12-22T16:59:44.946Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T16:54:00.524Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T16:59:33.970Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T16:59:44.946Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyy17cq-bz987-1 на /tmp/h20-red-tree (0b06be32), green mxyy8cfv-yqrt5-1 на текущем дереве; case_gate и case_get проверены после green."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h20-r42-r43/r42.mjs",
+      "output": "{\"ok\":true,\"check\":\"r42\",\"premiseReview\":{\"claim\":\"the rule exists in the current code\",\"location\":\"plugins/orchestrator/orchestrator.mjs:1\",\"owner\":\"orchestrator\",\"code\":\"delegate_task\",\"defects\":\"none recorded\",\"conflict\":\"no boundary conflict\",\"cost\":\"one local change\",\"unrelatedDefects\":[]},\"refused\":\"premise_refuted\"}",
+      "exitCode": 0,
+      "at": "2026-12-22T16:59:44.940Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyy17cq-bz987-1",
+      "at": "2026-12-22T16:54:00.520Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyxw58d-f2grwy"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 164,
+      "commandSha256": "d0f6a51730969a1eb949c5bb2891c33850735de2ddb0717fd9b11d7586ef7960",
+      "testHash": "ab663cd6ddd876f29c0e397b408aef3bb7ac9f577fd2922c66bf5678106ed57a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h20-red-tree",
+      "cwdRelative": "../../../tmp/h20-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae/mxyy17cq-bz987-1/stdout.log",
+      "stderr": "docs/cases/runs/h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae/mxyy17cq-bz987-1/stderr.log",
+      "summary": "docs/cases/runs/h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae/mxyy17cq-bz987-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyy8cfv-yqrt5-1",
+      "at": "2026-12-22T16:59:33.967Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxyxw58d-f2grwy"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 397,
+      "commandSha256": "d0f6a51730969a1eb949c5bb2891c33850735de2ddb0717fd9b11d7586ef7960",
+      "testHash": "ab663cd6ddd876f29c0e397b408aef3bb7ac9f577fd2922c66bf5678106ed57a",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "d71dc5e05390371664a8b16ff35ba082d38b28243001c186dd5106db31a18613"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae/mxyy8cfv-yqrt5-1/stdout.log",
+      "stderr": "docs/cases/runs/h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae/mxyy8cfv-yqrt5-1/stderr.log",
+      "summary": "docs/cases/runs/h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae/mxyy8cfv-yqrt5-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "premiseRecords": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T16:54:00.524Z",
+    "runId": "mxyy17cq-bz987-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h20-r42-r43/r42.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h20-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "d2c1c6672a69495f10174998d2aecb24a5b55ec7aef11f2a3da51694c072f4e5",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyxw58d-f2grwy"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-22T16:59:33.970Z",
+    "command": "node docs/cases/h20-r42-r43/r42.mjs",
+    "exitCode": 0,
+    "runId": "mxyy8cfv-yqrt5-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxyxw58d-f2grwy"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H42",
+      "taskId": "task-mxyxw58d-f2grwy",
+      "caseId": "h20-orkestrator-zapisyvaet-sverku-predposylok-i-vozvrashchae",
+      "runId": "mxyy8cfv-yqrt5-1",
+      "passed": true,
+      "checked": "AC-1: delegate_task с premises возвращает premiseReview с location/owner/code/defects/conflict/cost и создаёт задачу после записи. AC-2: ложная предпосылка о несуществующем модуле получает ok=false, code premise_refuted и не создаёт задачу; исправленная предпосылка допускается. AC-3: отказ возвращает ARCHITECT; независимая срочная задача проходит; посторонний дефект в premiseReview.unrelatedDefects не чинится.",
+      "untested": "Проверен публичный путь delegate_task на временном harness; реальный LLM-вызов, production state и :3080 не проверялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:59:44.941Z",
+      "source": "case_verify"
+    }
+  ]
+}

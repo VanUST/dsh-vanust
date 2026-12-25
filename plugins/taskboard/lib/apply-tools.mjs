@@ -51,7 +51,9 @@ export function registerApplyTools(fields) {
       const task = service.create(cwd, { ...args, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id) }, 'orchestrator')
       if (task !== undefined && task?.ok !== false) {
         const taskMirror = await service.flushMirror(cwd, { views: false })
-        return { ...task, ...(taskMirror === null ? {} : { taskMirror }) }
+        // B4: task_create returns acceptance in the one string form delegate_task accepts.
+        const acceptanceText = Array.isArray(task.acceptance) ? task.acceptance.map((entry) => (typeof entry === 'string' ? entry : String(entry?.text ?? ''))).filter((entry) => entry !== '') : task.acceptance
+        return { ...task, acceptance: acceptanceText, ...(taskMirror === null ? {} : { taskMirror }) }
       }
       return task
     },
@@ -232,6 +234,20 @@ export function registerApplyTools(fields) {
             dependsOn: { type: 'array', items: { type: 'string' }, description: 'For create: task ids whose output this work consumes.' },
             chore: { type: 'boolean', description: 'For create: justified housekeeping instead of a requirement.' },
             choreReason: { type: 'string', description: 'For create: why the chore is needed (required with chore:true).' },
+            human: { type: 'object', additionalProperties: false, description: 'For create: the human layer {what, why, status, fromYou}; same rule as task_create.', properties: { what: { type: 'string' }, why: { type: 'string' }, status: { type: 'string' }, fromYou: { type: 'string' } } },
+            class: { type: 'string', enum: TASK_CLASSES, description: 'For create: incident | committed | improvement | invariant, same rule as task_create.' },
+            causeId: { type: 'string', description: 'For create: the confirmed cause shared with affected case measurements.' },
+            severity: { type: 'string', enum: TASK_SEVERITIES, description: 'For create: blocker | major | minor, only with class incident.' },
+            classBy: { type: 'object', additionalProperties: false, description: 'For create: who set the class, same shape as task_create.', properties: { by: { type: 'string', enum: ['owner', 'agent'] }, quote: { type: 'string' } } },
+            waiver: { type: 'object', additionalProperties: false, description: 'For create: explicit waiver of a lifecycle gate, same shape as task_create.', properties: { reason: { type: 'string' }, by: { type: 'string' } } },
+            steps: { type: 'array', items: { type: 'string' }, description: 'For create: the steps of the work, in order.' },
+            stepsDone: { type: 'integer', description: 'For create: how many steps are done.' },
+            verification: { type: 'string', enum: ['proof', 'case', 'independent'], description: 'For create: P2 verification level, same rule as task_create.' },
+            changeClass: { type: 'string', enum: CHANGE_CLASSES, description: 'For create: the declared change class L0/ops/L1/L2, same rule as task_create.' },
+            criteria: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' } }, additionalProperties: false }, description: 'For create: acceptance criteria with stable ids.' },
+            constraints: { type: 'array', items: { type: 'string' }, description: 'For create: standing rules the work must obey.' },
+            reviewedTaskIds: { type: 'array', items: { type: 'string' }, description: 'For create: batch review task ids.' },
+            caseIds: { type: 'array', items: { type: 'string' }, description: 'For create: case ids this task owes.' },
             text: { type: 'string', description: 'For note: the note text.' },
             reason: { type: 'string', description: 'For cancel: why the task is abandoned.' },
             resultSummary: { type: 'string', description: 'For close: what was achieved.' },
@@ -246,6 +262,12 @@ export function registerApplyTools(fields) {
     output: out(),
     async execute(args, exec) {
       const cwd = workingDir(exec.agent)
+      // B4: a create operation carries the same human layer as task_create.
+      for (const op of Array.isArray(args.operations) ? args.operations : []) {
+        if (op?.op !== 'create' || op.human === undefined) continue
+        const human = humanFieldProblem(op.human, cwd)
+        if (!human.ok) return human
+      }
       const result = service.applyMany(cwd, args.operations, 'orchestrator', exec.agent?.id)
       // The state mirror runs ONCE for the whole batch, and only when something was written:
       // a batch that refused every row must not touch state/task/.
@@ -290,11 +312,14 @@ export function registerApplyTools(fields) {
 
   ctx.tools.register(defineTool({
     name: 'task_pause',
-    description: 'Pause a task and interrupt its linked child sessions. The task moves to paused; the return lists the interrupted children and any errors. A child that has already settled is an accepted no-op.',
-    parameters: { id: { type: 'string', required: true, description: 'Task id.' } },
+    description: 'Pause a task and interrupt its linked child sessions. The task moves to paused; the return lists the interrupted children and any errors. A child that has already settled is an accepted no-op. reason is recorded on the paused timeline entry.',
+    parameters: {
+      id: { type: 'string', required: true, description: 'Task id.' },
+      reason: { type: 'string', description: 'Why the task is paused; recorded on the paused timeline entry.' },
+    },
     output: out(),
     execute(args, exec) {
-      return Promise.resolve(service.pause(workingDir(exec.agent), { id: args.id, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' }))
+      return Promise.resolve(service.pause(workingDir(exec.agent), { ...args, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' }))
     },
   }))
 
@@ -348,7 +373,8 @@ export function registerApplyTools(fields) {
           properties: {
             caseId: { type: 'string', required: true, description: 'The case the run belongs to.' },
             runId: { type: 'string', required: true, description: 'The measured run in that case.' },
-            coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'The requirement criterion ids the run covered.' },
+            requirementId: { type: 'string', description: 'The requirement this run proves (REQ-001). With it the run is attributed only to that requirement, not to every reqId of the task.' },
+            coveredCriterionIds: { type: 'array', items: { type: 'string' }, description: 'The requirement criterion ids the run covered (legacy bare AC-n is qualified by the case reqId).' },
           },
         },
       },
@@ -377,6 +403,7 @@ export function registerApplyTools(fields) {
                 properties: {
                   caseId: { type: 'string', required: true },
                   runId: { type: 'string', required: true },
+                  requirementId: { type: 'string', description: 'The requirement this run proves for THIS row.' },
                   coveredCriterionIds: { type: 'array', items: { type: 'string' } },
                 },
               },
@@ -447,15 +474,34 @@ export function registerApplyTools(fields) {
 
   ctx.tools.register(defineTool({
     name: 'task_stop',
-    description: 'Force-stop a linked child session without changing the task status: pass id for every child linked to a task, or sessionId for one child. The child is interrupted through the subagent runtime (the same service the human panel uses); the reason goes on the timeline, and the task status is left to the runtime settle event. Use task_cancel/task_pause/task_close when the task itself should change state.',
+    description: 'Force-stop a linked child session without changing the task status: pass id for every child linked to a task, or sessionId for one child. The child is interrupted through the subagent runtime (the same service the human panel uses); the reason goes on the timeline, and the task status is left to the runtime settle event. Use task_cancel/task_pause/task_close when the task itself should change state. Pass planId and reason instead when a plan limit was reached: the tasks the plan item names and their dependents are paused (not independent ones), the reason and four owner choices go on each affected timeline, and the returned options are for the owner.',
     parameters: {
       id: { type: 'string', description: 'Task id whose linked children should stop.' },
       sessionId: { type: 'string', description: 'One child session id to stop.' },
-      reason: { type: 'string', description: 'Why the stop is requested; recorded on every task that links the child.' },
+      reason: { type: 'string', description: 'Why the stop is requested; recorded on every task that links the child, or with the limit reason.' },
+      planId: { type: 'string', description: 'Plan item id whose limit was reached; routes to the orchestrator limit flow instead of stopping one task.' },
     },
     output: out(),
-    execute(args, exec) {
-      return Promise.resolve(service.stop(workingDir(exec.agent), { ...args, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' }))
+    async execute(args, exec) {
+      if (typeof args?.planId === 'string' && args.planId.trim() !== '') {
+        let limit
+        let projectState
+        try { limit = ctx.get('orchestratorLimit') } catch { limit = undefined }
+        try { projectState = ctx.get('ccProjectState') } catch { projectState = undefined }
+        if (typeof limit?.limitReached !== 'function') {
+          return { ok: false, code: 'limit_unavailable', message: 'task_stop: the orchestrator limit flow is not mounted' }
+        }
+        return limit.limitReached({
+          cwd: workingDir(exec.agent),
+          chatId: rootOf(exec.agent?.id),
+          parentSessionId: exec.agent?.id,
+          planId: args.planId,
+          reason: args.reason,
+          projectState,
+          taskboard: service,
+        })
+      }
+      return service.stop(workingDir(exec.agent), { ...args, parentSessionId: exec.agent?.id, chatId: rootOf(exec.agent?.id), actor: 'orchestrator' })
     },
   }))
 
@@ -506,6 +552,20 @@ export function registerApplyTools(fields) {
       }
       const messageId = typeof args.messageId === 'string' ? args.messageId : ''
       if (messageId !== '' && messageId !== pending.messageId) return { ok: false, code: 'architect_no_question', message: 'reply names a question that is not open' }
+      // R-H45: an answer speaks to the requirement version the question named. A changed version
+      // makes the old answer stale and leaves the question open for the current version.
+      if (typeof pending.initiative === 'string' && pending.initiative !== '' && pending.analysisRev !== undefined) {
+        const analysis = typeof ctx.get === 'function' ? ctx.get('analysis') : undefined
+        if (analysis !== undefined && typeof analysis.read === 'function') {
+          const current = analysis.read(cwd, { initiative: pending.initiative })
+          const currentRev = current?.ok === true && current.exists === true
+            ? current.rev
+            : (typeof analysis.latestRevision === 'function' ? analysis.latestRevision(pending.initiative) : null)
+          if (Number.isSafeInteger(currentRev) && currentRev !== pending.analysisRev) {
+            return { ok: false, code: 'architect_answer_stale', message: 'the requirement version changed after the question; the question stays open' }
+          }
+        }
+      }
       const snapshot = args.snapshot !== null && typeof args.snapshot === 'object' ? args.snapshot : {}
       const optionalSnapshot = ['chatId', 'generation', 'questionId', 'taskId', 'baseCommit', 'scopeHash', 'diffHash', 'changed']
       for (const key of ['chatId', 'generation', 'questionId', 'questionRev', 'briefHash', 'initiative', 'analysisRev', 'planRevisions', 'workHash', 'taskId', 'baseCommit', 'scopeHash', 'diffHash', 'changed']) {

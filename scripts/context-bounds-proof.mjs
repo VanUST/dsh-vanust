@@ -4,7 +4,8 @@
  *   an oversized tool result from a tool the profile lists arrives as a banner plus a readable
  *   full-text file; the workspace board is paged instead of dumped; the orchestrator allow row
  *   decides what per-agent kit plugins may register; and compaction uses one limit per provider
- *   and model in every preset (R-COMPACT: default 0.8, flash/Kimi 0.5, Codex 0.8, no exception).
+ *   and model in every preset (R-COMPACT: default 0.8, flash/Kimi 0.5, gpt-6.3-astra 0.4
+ *   on its 1M window, the other Codex models 0.8, no exception).
  *
  * INPUTS
  *   profile/cordis.patch.yml (read-only): the real allow row, the run-code-projection tool
@@ -36,6 +37,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 import { apply as applyProjection, BANNER_PREFIX, parseBanner } from '../plugins/run-code-projection/run-code-projection.mjs'
 import { apply as applyTaskboard } from '../plugins/taskboard/taskboard.mjs'
 import { decodeSession, resolveHome } from './session/session-log.mjs'
@@ -154,52 +156,25 @@ function parseProjectionTools(lines) {
   return names
 }
 
-/**
- * Every compaction-basic block: its default ratio, its per-model policies and the preset it
- * belongs to. The preset is what separates the general budget from the one declared exception
- * (preset-architect), so ownership is read from the nearest preceding `- id: preset-*` row
- * rather than assumed from the block's position in the file.
- */
+// Use the runtime's YAML parser: policy overrides are nested inside each
+// preset and may be aliases. A flat search misreads an override as a default.
 function parseCompactionBlocks(lines) {
-  const blocks = []
-  let preset = null
-  for (let index = 0; index < lines.length; index += 1) {
-    const presetHead = /^\s*- id: (preset-[a-z0-9-]+)\s*$/.exec(lines[index])
-    if (presetHead !== null) preset = presetHead[1]
-    const head = /^(\s*)- id: compaction-basic\s*$/.exec(lines[index])
-    if (head === null) continue
-    const indent = head[1].length
-    const body = []
-    for (let cursor = index + 1; cursor < lines.length; cursor += 1) {
-      const line = lines[cursor]
-      if (line.trim() === '') continue
-      const lead = /^\s*/.exec(line)[0].length
-      if (lead < indent + 2) break
-      body.push(line)
-    }
-    const ratios = body.map((line) => /^(\s*)thresholdRatio:\s*([0-9.]+)\s*$/.exec(line)).filter((match) => match !== null)
-    if (ratios.length === 0) throw new Error('a compaction-basic block has no thresholdRatio')
-    const baseIndent = Math.min(...ratios.map((match) => match[1].length))
-    const defaults = ratios.filter((match) => match[1].length === baseIndent)
-    const retained = body.map((line) => /^(\s*)retainRatio:\s*([0-9.]+)\s*$/.exec(line)).filter((match) => match !== null && match[1].length === baseIndent)
-    if (retained.length === 0) throw new Error('a compaction-basic block has no default retainRatio')
-    const policies = []
-    let current = null
-    for (const line of body) {
-      const provider = /^\s*-\s+provider:\s*(\S+)\s*$/.exec(line)
-      if (provider !== null) {
-        current = { provider: provider[1], model: null, ratio: null }
-        policies.push(current)
-        continue
-      }
-      const model = /^\s*model:\s*(\S+)\s*$/.exec(line)
-      if (model !== null && current !== null) current.model = model[1]
-      const ratio = /^(\s*)thresholdRatio:\s*([0-9.]+)\s*$/.exec(line)
-      if (ratio !== null && current !== null && ratio[1].length > baseIndent) current.ratio = Number(ratio[2])
-    }
-    blocks.push({ preset, defaultRatio: Number(defaults[0][2]), retainRatio: Number(retained[0][2]), headroomTokens: body.some((line) => /^\s*headroomTokens:/.test(line)), policies })
+  const yaml = createRequire(join(HARNESS, 'package.json'))('yaml')
+  const patch = yaml.parse(lines.join('\n'), { logLevel: 'silent' })
+  const presets = patch.flatMap(row => row.insert ?? [row]).filter(row => row.id?.startsWith('preset-'))
+  function blocks(rows, preset) {
+    return rows.flatMap(({ id, config, disabled }) => {
+      if (disabled === true) return []
+      if (Array.isArray(config)) return blocks(config, preset)
+      if (id !== 'compaction-basic' || config?.auto === false) return []
+      const policies = (config?.modelPolicies ?? []).map(p => ({
+        provider: p.provider, model: p.model, ratio: p.thresholdRatio, headroom: p.headroomTokens ?? null,
+      }))
+      return [{ preset, policies, defaultRatio: config?.thresholdRatio, retainRatio: config?.retainRatio,
+        headroomTokens: policies.some(p => p.headroom !== null && p.headroom !== 0) }]
+    })
   }
-  return blocks
+  return presets.flatMap(row => blocks(row.config.plugins, row.id))
 }
 
 function codexCapacities(lines) {
@@ -425,17 +400,35 @@ try {
     ['kimi-coding', 'kimi-for-coding', 0.5],
     ['kimi-coding', 'k3.1-pro', 0.5],
     ['kimi-coding', 'k3', 0.5],
-    ['openai-codex', 'gpt-6.3-astra', 0.8],
+    ['qwen-plus', 'qwen4-max', 0.5],
+    ['qwen-plus', 'qwen3.8-max', 0.5],
+    ['qwen-plus', 'qwen3.8-flash', 0.5],
+    ['openai-codex', 'gpt-6.3-astra', 0.4],
     ['openai-codex', 'gpt-6.2-astra', 0.8],
     ['openai-codex', 'gpt-6.2-sol', 0.8],
+    ['openai-codex', 'gpt-6.1-sol', 0.8],
+    ['openai-codex', 'gpt-6.1-terra', 0.8],
+    ['openai-codex', 'gpt-6-astra', 0.8],
+    ['openai-codex', 'gpt-6-sol', 0.8],
+    ['openai-codex', 'gpt-6-luna', 0.8],
+    ['openai-codex', 'gpt-5.6-sol', 0.8],
+    ['openai-codex', 'gpt-5.6-terra', 0.8],
+    ['openai-codex', 'gpt-5.6-luna', 0.8],
   ]
   const policyKey = (entry) => entry.provider + '/' + entry.model + '=' + entry.ratio
   const policySet = (block) => block.policies.map(policyKey).sort().join(', ')
   const required = needed.map(([provider, model, ratio]) => policyKey({ provider, model, ratio })).sort().join(', ')
+  const builtins = new Set(['preset-standard', 'preset-ptc', 'preset-minimal', 'preset-cordis'])
+  const toolPresets = blocks.filter(block => !builtins.has(block.preset))
   const architect = blocks.filter((block) => block.preset === 'preset-architect')
-  check('every one of the 11 presets carries a compaction block', blocks.length === 11, blocks.length + ' blocks')
-  check('every preset compacts at 0.8, retains 0.08 and sets no headroomTokens', blocks.every((block) => block.defaultRatio === 0.8 && block.retainRatio === 0.08 && !block.headroomTokens), blocks.map((block) => block.defaultRatio + '/' + block.retainRatio + (block.headroomTokens ? '/headroom' : '')).join(', '))
-  check('every preset carries the same seven policies: flash and Kimi 0.5, Codex 0.8', blocks.every((block) => policySet(block) === required), blocks.map(policySet).join(' | '))
+  check('all 14 presets carry one compaction block, including all four builtins',
+    blocks.length === 14 && new Set(blocks.map(b => b.preset)).size === 14 &&
+    [...builtins].every(id => blocks.some(b => b.preset === id)), blocks.length + ' blocks')
+  check('Astra 6.3 compacts at 0.4 in every preset, including ptc', blocks.every(b =>
+    b.policies.some(p => p.provider === 'openai-codex' && p.model === 'gpt-6.3-astra' && p.ratio === 0.4)),
+    blocks.map(b => b.preset).join(', '))
+  check('the ten tool presets compact at 0.8, retain 0.08 and set zero headroomTokens', toolPresets.length === 10 && toolPresets.every((block) => block.defaultRatio === 0.8 && block.retainRatio === 0.08 && !block.headroomTokens), toolPresets.map((block) => block.defaultRatio + '/' + block.retainRatio + (block.headroomTokens ? '/headroom' : '')).join(', '))
+  check('the ten tool presets carry the same eighteen policies: flash, Kimi and Qwen 0.5, Astra 6.3 0.4, other Codex 0.8', toolPresets.every((block) => policySet(block) === required), toolPresets.map(policySet).join(' | '))
   check('preset-architect keeps no 0.5 exception and no 32K headroom', architect.length === 1 && architect[0].defaultRatio === 0.8 && !architect[0].headroomTokens && policySet(architect[0]) === required, architect.map((block) => block.defaultRatio + '/' + (block.headroomTokens ? 'headroom' : 'no-headroom')).join(', ') || 'none')
   const deepseekSource = readFileSync(join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh-llm-deepseek', 'lib', 'index.js'), 'utf8')
   const compactionSource = readFileSync(join(HARNESS, 'node_modules', '@deepseek-ai', 'dsh-compaction-basic', 'lib', 'index.js'), 'utf8')
@@ -444,12 +437,14 @@ try {
   const reserve1M = number(/DEFAULT_MAX_TOKENS = ([\d_.e+]+)/.exec(deepseekSource)[1])
   const headroom = number(/headroomTokens = config\.headroomTokens \?\? (\d+)/.exec(compactionSource)[1])
   const capacities = codexCapacities(lines)
-  const ratioOf = (block, provider, model) => block.policies.find((entry) => entry.provider === provider && entry.model === model)?.ratio ?? null
+  const policyOf = (block, provider, model) => block.policies.find((entry) => entry.provider === provider && entry.model === model) ?? null
   const route = (block, provider, model, cap) => {
-    const ratio = cap === null ? null : ratioOf(block, provider, model)
+    const policy = policyOf(block, provider, model)
+    const ratio = cap === null ? null : policy?.ratio ?? null
     if (ratio === null || cap.window === null || cap.reserve === null) return { threshold: null, retain: null }
+    const policyHeadroom = policy?.headroom ?? headroom
     return {
-      threshold: Math.floor(Math.min(cap.window * ratio, cap.window - cap.reserve - headroom)),
+      threshold: Math.floor(Math.min(cap.window * ratio, cap.window - cap.reserve - policyHeadroom)),
       retain: Math.floor((cap.window - cap.reserve) * block.retainRatio),
     }
   }
@@ -461,7 +456,7 @@ try {
   metrics.compactionCodexRetain = codex[0]?.retain ?? 0
   metrics.compactionFlashThreshold = flash.threshold ?? 0
   metrics.compactionFlashRetain = flash.retain ?? 0
-  check('Codex 272 000/128 000 compacts at 78 464 and retains 11 520', codex.every((entry) => entry.threshold === 78464 && entry.retain === 11520), codex.map((entry) => entry.model + ' ' + entry.threshold + '/' + entry.retain).join(', '))
+  check('Codex gpt-6.3-astra 1 000 000/32 768 compacts at 400 000 and retains 77 378; the 272K Codex models at 217 600 and retain 19 138', codex[0].threshold === 400000 && codex[0].retain === 77378 && codex.slice(1).every((entry) => entry.threshold === 217600 && entry.retain === 19138), codex.map((entry) => entry.model + ' ' + entry.threshold + '/' + entry.retain).join(', '))
   check('deepseek-flash 1 048 576/256 000 compacts at 524 288 and retains 63 406', flash.threshold === 524288 && flash.retain === 63406, flash.threshold + '/' + flash.retain)
 } catch (error) {
   check('the four settings parse and run', false, error instanceof Error ? error.message : String(error))

@@ -37,17 +37,18 @@
   "surfaceFiles": [
     {
       "path": "plugins/analysis",
-      "sha256": "583e8623a1c53acb785632af679b694a5ef872a90c89ba4a79211afef472fcaf"
+      "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
     },
     {
       "path": "plugins/project-state",
-      "sha256": "32bbde79e38fa740c0f5b7bda0997dcc100cc0a4f8f60761571e708620d887cd"
+      "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
     }
   ],
   "linkedTaskId": "task-mxqa10f6-3rod5q",
   "criterionId": "AC-1",
   "coveredCriterionIds": [
-    "AC-1"
+    "AC-1",
+    "AC-2"
   ],
   "reqId": "R-H04",
   "authorRole": "tester",
@@ -69,9 +70,9 @@
       "threshold": 1
     }
   ],
-  "revision": 29,
+  "revision": 33,
   "createdAt": "2026-12-16T15:22:24.476Z",
-  "updatedAt": "2026-12-18T15:03:34.882Z",
+  "updatedAt": "2026-12-22T11:26:56.794Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -361,14 +362,99 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "После седьмого исправления H03: green case_run mxt4bgdf-22ot7-1; red mxt4bbda-cghlr-1 на /tmp/h03-red-2-mxqat0 (коммит b9c4e98)."
+    },
+    {
+      "revision": 29,
+      "at": "2026-12-18T15:03:34.882Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: права и согласие владельца — автор не согласует, агент не пишет согласие",
+        "requirement": "R-H04 AC-1/AC-2: новый документ без источника доступен для просмотра, но не для принятия; сведения об авторе не дают агенту права согласовать. R-H06 AC-1: прогоны и вердикт архитектора не означают приёмку владельцем. R-H24 AC-1/AC-2: согласованное и реализованное различимы, предложение не выдаётся за реализованное. Покрывает критерий задачи H03 AC-1.",
+        "expected": "exit 0 и строка ok true, check h03-rights; на текущем дереве: agentRefused owner_only_field, unsourcedRefused acceptance_requires_owner_basis, authorRefused owner_only_field, proposal proposed. Покрыты AC-1 и AC-2 задачи H03: права (R-H04 AC-1/AC-2, R-H06 AC-1), R-H24 AC-1 (предложение proposed, зависимая работа planned), R-H24 AC-2 (приёмка версии не делает требование proven).",
+        "steps": [
+          "node docs/cases/h03-consent/rights.mjs в корне дерева под проверкой.",
+          "Драйвер собирает одноразовую запись анализа: требования R-OWN и R-OWN2 с owner-основанием, черновик R-NEW без источника (proposal), выполненная задача в trace.",
+          "Пишет productAcceptances от агента через createService().upsert: ожидается отказ и неизменная запись.",
+          "Пишет productAcceptances от владельца (by human) с версией, хешем сборки, объёмом, прогонами, вердиктом, ограничениями и возвратом: ожидается сохранённая отдельная запись.",
+          "Пытается принять требование R-NEW без owner-основания: ожидается отказ, запись не меняется, требование остаётся для просмотра.",
+          "Пытается записать approvals от имени агента-автора: ожидается отказ.",
+          "Записывает предложение архитектуры со статусом proposed и проверяет, что оно не approved, а зависимая работа остаётся planned.",
+          "Проверяет, что принятое требование R-OWN не стало proven: согласованное и реализованное различимы."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rights.mjs",
+        "runCommand": "node docs/cases/h03-consent/rights.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 30,
+      "at": "2026-12-22T11:26:08.174Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 31,
+      "at": "2026-12-22T11:26:08.174Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "H03: права и согласие владельца — автор не согласует, агент не пишет согласие",
+        "requirement": "R-H04 AC-1/AC-2: новый документ без источника доступен для просмотра, но не для принятия; сведения об авторе не дают агенту права согласовать. R-H06 AC-1: прогоны и вердикт архитектора не означают приёмку владельцем. R-H24 AC-1/AC-2: согласованное и реализованное различимы, предложение не выдаётся за реализованное. Покрывает критерий задачи H03 AC-1.",
+        "expected": "exit 0 и строка ok true, check h03-rights; на текущем дереве: agentRefused owner_only_field, unsourcedRefused acceptance_requires_owner_basis, authorRefused owner_only_field, proposal proposed. Покрыты AC-1 и AC-2 задачи H03: права (R-H04 AC-1/AC-2, R-H06 AC-1), R-H24 AC-1 (предложение proposed, зависимая работа planned), R-H24 AC-2 (приёмка версии не делает требование proven).",
+        "steps": [
+          "node docs/cases/h03-consent/rights.mjs в корне дерева под проверкой.",
+          "Драйвер собирает одноразовую запись анализа: требования R-OWN и R-OWN2 с owner-основанием, черновик R-NEW без источника (proposal), выполненная задача в trace.",
+          "Пишет productAcceptances от агента через createService().upsert: ожидается отказ и неизменная запись.",
+          "Пишет productAcceptances от владельца (by human) с версией, хешем сборки, объёмом, прогонами, вердиктом, ограничениями и возвратом: ожидается сохранённая отдельная запись.",
+          "Пытается принять требование R-NEW без owner-основания: ожидается отказ, запись не меняется, требование остаётся для просмотра.",
+          "Пытается записать approvals от имени агента-автора: ожидается отказ.",
+          "Записывает предложение архитектуры со статусом proposed и проверяет, что оно не approved, а зависимая работа остаётся planned.",
+          "Проверяет, что принятое требование R-OWN не стало proven: согласованное и реализованное различимы."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h03-consent/rights.mjs",
+        "runCommand": "node docs/cases/h03-consent/rights.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxqa10f6-3rod5q"
+      }
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-22T11:26:56.794Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
     }
   ],
   "evidence": {
     "observation": {
       "command": "node docs/cases/h03-consent/rights.mjs",
-      "output": "{\"ok\":true,\"check\":\"h03-rights\",\"copied\":\"/tmp/h03-consent-ePJgup\",\"acceptance\":\"PA-1\",\"buildHash\":\"sha256:be02ec57a19ab9331a75ea702871bf9dd8e7e7c7d29be4df4c421b5fe42fc562\",\"agentRefused\":\"owner_only_field\",\"unsourcedRefused\":\"acceptance_requires_owner_basis\",\"authorRefused\":\"owner_only_field\",\"proposal\":\"proposed\",\"noMeasurement\":\"build_measurement_unknown\"}",
+      "output": "{\"ok\":true,\"check\":\"h03-rights\",\"copied\":\"/tmp/h03-consent-0IEo7D\",\"acceptance\":\"PA-1\",\"buildHash\":\"sha256:be02ec57a19ab9331a75ea702871bf9dd8e7e7c7d29be4df4c421b5fe42fc562\",\"agentRefused\":\"owner_only_field\",\"unsourcedRefused\":\"acceptance_requires_owner_basis\",\"authorRefused\":\"owner_only_field\",\"proposal\":\"proposed\",\"noMeasurement\":\"build_measurement_unknown\"}",
       "exitCode": 0,
-      "at": "2026-12-18T15:03:34.862Z",
+      "at": "2026-12-22T11:26:56.787Z",
       "cwd": "/home/iustimov/dsh-kit",
       "cwdRelative": ".",
       "passed": true,
@@ -378,15 +464,15 @@
     "source": "manual"
   },
   "lastVerified": {
-    "at": "2026-12-18T15:03:19.476Z",
+    "at": "2026-12-22T11:26:08.174Z",
     "command": "node docs/cases/h03-consent/rights.mjs",
     "exitCode": 0,
-    "runId": "mxt4bgdf-22ot7-1",
+    "runId": "mxymbk32-ba28q-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
       "taskId": "task-mxqa10f6-3rod5q"
     },
     "cwd": "/home/iustimov/dsh-kit",
@@ -1346,6 +1432,66 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxymbk32-ba28q-1",
+      "at": "2026-12-22T11:26:08.161Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxqa10f6-3rod5q"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 140,
+      "commandSha256": "c9950bb1354ba7bc0e590cf70dc166903589472aeb1418c6abe1f8c509b15369",
+      "testHash": "dead99934ff52d48631a6ba3f7f03bf61cc3b1804b678ee090944370d11e873d",
+      "surfaceFiles": [
+        {
+          "path": "plugins/analysis",
+          "sha256": "fc533b646f4d4521ed1f845a278bf98edda4775be8027cf2d704fbf04a797155"
+        },
+        {
+          "path": "plugins/project-state",
+          "sha256": "bf21506b69a8a5affc8b2ae6021bd5533350664ae4dd55410c6336fd59741e1f"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h03-prava-i-soglasie-vladeltsa-avtor-ne-soglasuet-agent-ne-p/mxymbk32-ba28q-1/stdout.log",
+      "stderr": "docs/cases/runs/h03-prava-i-soglasie-vladeltsa-avtor-ne-soglasuet-agent-ne-p/mxymbk32-ba28q-1/stderr.log",
+      "summary": "docs/cases/runs/h03-prava-i-soglasie-vladeltsa-avtor-ne-soglasuet-agent-ne-p/mxymbk32-ba28q-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
   "verdicts": [
@@ -1698,6 +1844,20 @@
       "role": "tester",
       "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
       "at": "2026-12-18T15:03:34.862Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H04",
+      "taskId": "task-mxqa10f6-3rod5q",
+      "caseId": "h03-prava-i-soglasie-vladeltsa-avtor-ne-soglasuet-agent-ne-p",
+      "runId": "mxymbk32-ba28q-1",
+      "passed": true,
+      "checked": "AC-1: требование R-NEW без owner-основания остаётся видимым в записи, но его принятие отклонено (unsourcedRefused acceptance_requires_owner_basis) и не сохраняется. AC-2: агент не пишет productAcceptances (agentRefused owner_only_field), автор-агент не пишет approvals/согласие (authorRefused owner_only_field); принятое владельцем PA-1 записано на владельца, а не на автора.",
+      "untested": "Проверка идёт на одноразовой записи анализа через createService().upsert; живой интерфейс панели не используется.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:26:56.787Z",
       "source": "case_verify"
     }
   ],

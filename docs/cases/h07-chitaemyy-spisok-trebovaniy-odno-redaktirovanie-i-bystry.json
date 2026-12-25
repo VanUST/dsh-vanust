@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 1,
+  "id": "h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry",
+  "title": "H07: читаемый список требований, одно редактирование и быстрые действия",
+  "requirement": "R-H34 AC-1/AC-2/AC-3: требование читается в списке без открытия перегруженной формы; OPEN и EDIT не дублируются, одна кнопка Edit открывает все подробности; быстрые действия меняют состояние или удаляют без открытия окна с небыстрыми действиями.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h07-panel/edit.mjs",
+  "runCommand": "node docs/cases/h07-panel/edit.mjs",
+  "human": {
+    "what": "Живая проверка читаемого списка и быстрых действий требований",
+    "why": "OPEN/EDIT дублировались, а быстрые действия открывали перегруженное окно",
+    "status": "кейс R-H34 измеряется на изолированном кандидате :3082",
+    "fromYou": "Хочу читать требование в списке и быстро менять состояние или удалять без лишнего окна."
+  },
+  "steps": [
+    "Открыть изолированный кандидат :3082, перейти в Requirements и отфильтровать R-PL01.",
+    "Проверить, что в строке видны заголовок и статус без открытия формы, есть ровно одна кнопка Edit и нет кнопки Open.",
+    "Нажать Edit и убедиться, что подробности открываются справа.",
+    "Нажать Change status и Delete: проверить, что быстрые формы остаются в строке, правая панель не открывается, причина удаления пустая и отмена сохраняет требование."
+  ],
+  "expected": "exit 0 и ok true, check h07-edit, editButtons 1: строка R-PL01 содержит заголовок и Draft, не содержит OPEN, имеет одну кнопку Edit; Edit открывает правую панель; Change status и Delete открывают формы в строке без правой панели; отмена удаления сохраняет R-PL01.",
+  "tags": [
+    "H07",
+    "R-H34",
+    "edit",
+    "live",
+    "panel"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+    }
+  ],
+  "linkedTaskId": "task-mxx4m4fu-ekizhv",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H34",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "889a3a2acb2a707050f156b038b5e8b0cc6b4092256416cd8618929f770e9534",
+  "failsWhen": "Строка требования не читается без формы или дублирует Edit кнопкой Open; Edit не открывает подробности справа; быстрое действие открывает правую панель/окно с небыстрыми действиями; удаление подставляет причину или удаляет без подтверждения.",
+  "trigger": "node docs/cases/h07-panel/edit.mjs против изолированного кандидата :3082: Requirements → поиск R-PL01 → строка, Edit, Change status, Delete и отмена.",
+  "oracle": "R-H34 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json и критерии TASK-545 (task-mxx4m4fu-ekizhv); живые строки и формы панели, положение правой панели, пустая причина удаления, сохранение строки после отмены.",
+  "realism": "Задача TASK-545 (task-mxx4m4fu-ekizhv) и R-H34; живой кандидат панели 0.1.156 с отдельным профилем; реальная строка требования и формы панели; production state не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T16:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 10,
+  "createdAt": "2026-12-22T16:24:19.840Z",
+  "updatedAt": "2026-12-23T12:17:28.190Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T16:25:12.653Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T16:27:08.087Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T16:28:52.455Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxywzzkt-u6fcb-1 на git-копии 24b1d004: падение на edit-right, Edit не открывает подробности справа. Green mxyx2dgc-9avzb-1 на кандидате :3082 с панелью 0.1.156."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T16:43:08.351Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-22T16:44:33.356Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Повторный green mxyxmz9f-8uxgu-1 после пересборки client.js (TASK-677); red wrong-product mxywzzkt-u6fcb-1 сохранён."
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T11:52:49.072Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T11:54:30.192Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Свежий зелёный прогон после изменений продукта."
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T12:15:44.090Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T12:17:28.190Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Свежий зелёный прогон на текущем дереве."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h07-panel/edit.mjs",
+      "output": "{\"ok\":true,\"check\":\"h07-lists\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T12:17:28.178Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxywzzkt-u6fcb-1",
+      "at": "2026-12-22T16:25:12.642Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4m4fu-ekizhv"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 8645,
+      "commandSha256": "658b127ad6f3b2a0c5e2ed67d8a20c921e026af32e29ab37fc4b256e56f7276e",
+      "testHash": "889a3a2acb2a707050f156b038b5e8b0cc6b4092256416cd8618929f770e9534",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h07-a2b-red-tree",
+      "cwdRelative": "../../../tmp/h07-a2b-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxywzzkt-u6fcb-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxywzzkt-u6fcb-1/stderr.log",
+      "summary": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxywzzkt-u6fcb-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyx2dgc-9avzb-1",
+      "at": "2026-12-22T16:27:08.080Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4m4fu-ekizhv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 12771,
+      "commandSha256": "658b127ad6f3b2a0c5e2ed67d8a20c921e026af32e29ab37fc4b256e56f7276e",
+      "testHash": "889a3a2acb2a707050f156b038b5e8b0cc6b4092256416cd8618929f770e9534",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxyx2dgc-9avzb-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxyx2dgc-9avzb-1/stderr.log",
+      "summary": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxyx2dgc-9avzb-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "editButtons": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyxmz9f-8uxgu-1",
+      "at": "2026-12-22T16:43:08.342Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4m4fu-ekizhv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11651,
+      "commandSha256": "658b127ad6f3b2a0c5e2ed67d8a20c921e026af32e29ab37fc4b256e56f7276e",
+      "testHash": "889a3a2acb2a707050f156b038b5e8b0cc6b4092256416cd8618929f770e9534",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "170364febf17603316f4d84abd96990cd6c2eb2f7062ad5d44dfa53e626307e8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxyxmz9f-8uxgu-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxyxmz9f-8uxgu-1/stderr.log",
+      "summary": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/mxyxmz9f-8uxgu-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "editButtons": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my02pgy0-vfb98-1",
+      "at": "2026-12-23T11:52:49.065Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4m4fu-ekizhv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11900,
+      "commandSha256": "658b127ad6f3b2a0c5e2ed67d8a20c921e026af32e29ab37fc4b256e56f7276e",
+      "testHash": "889a3a2acb2a707050f156b038b5e8b0cc6b4092256416cd8618929f770e9534",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/my02pgy0-vfb98-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/my02pgy0-vfb98-1/stderr.log",
+      "summary": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/my02pgy0-vfb98-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "editButtons": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my03j0i6-kg0i1-1",
+      "at": "2026-12-23T12:15:44.080Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4m4fu-ekizhv"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 8538,
+      "commandSha256": "658b127ad6f3b2a0c5e2ed67d8a20c921e026af32e29ab37fc4b256e56f7276e",
+      "testHash": "889a3a2acb2a707050f156b038b5e8b0cc6b4092256416cd8618929f770e9534",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/my03j0i6-kg0i1-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/my03j0i6-kg0i1-1/stderr.log",
+      "summary": "docs/cases/runs/h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry/my03j0i6-kg0i1-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "41e816057f4dedca9d473b4c8d61788fab73c4d7c6969f99d3247cffffcbc3d8",
+      "metrics": {
+        "ok": 1,
+        "editButtons": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T16:25:12.653Z",
+    "runId": "mxywzzkt-u6fcb-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h07-panel/edit.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h07-a2b-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "8a2a06d4fbb88cc9bd1cdd6a6c7a4f259d17a38289addf0d7675b6f9efe6b5ab",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4m4fu-ekizhv"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T12:15:44.090Z",
+    "command": "node docs/cases/h07-panel/edit.mjs",
+    "exitCode": 0,
+    "runId": "my03j0i6-kg0i1-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4m4fu-ekizhv"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H34",
+      "taskId": "task-mxx4m4fu-ekizhv",
+      "caseId": "h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry",
+      "runId": "mxyx2dgc-9avzb-1",
+      "passed": true,
+      "checked": "AC-1: строка R-PL01 в списке показывает заголовок «Работа харнесса не зависит от обучения.» и статус Draft без открытия формы. AC-2: в строке ровно одна кнопка Edit и нет кнопки OPEN; Edit открывает подробности в правой панели. AC-3: Change status и Delete открывают формы в строке, правая панель не открывается; Delete просит пустую причину и отмена сохраняет R-PL01.",
+      "untested": "Реальное подтверждённое удаление и изменение состояния не выполнялись — проверены открытие быстрых форм, пустая причина и отмена; production state не менялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:28:52.448Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H34",
+      "taskId": "task-mxx4m4fu-ekizhv",
+      "caseId": "h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry",
+      "runId": "mxyxmz9f-8uxgu-1",
+      "passed": true,
+      "checked": "AC-1: строка R-PL01 в списке показывает заголовок «Работа харнесса не зависит от обучения.» и статус Draft без открытия формы. AC-2: в строке ровно одна кнопка Edit и нет кнопки OPEN; Edit открывает подробности в правой панели. AC-3: Change status и Delete открывают формы в строке, правая панель не открывается; Delete просит пустую причину и отмена сохраняет R-PL01.",
+      "untested": "Реальное подтверждённое удаление и изменение состояния не выполнялись — проверены открытие быстрых форм, пустая причина и отмена; production state не менялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:44:33.347Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H34",
+      "taskId": "task-mxx4m4fu-ekizhv",
+      "caseId": "h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry",
+      "runId": "my02pgy0-vfb98-1",
+      "passed": true,
+      "checked": "AC-1..AC-3: читаемый список требований, одно редактирование и быстрый режим по данным прогона.",
+      "untested": "Живой UI вне драйвера не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T11:54:30.181Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H34",
+      "taskId": "task-mxx4m4fu-ekizhv",
+      "caseId": "h07-chitaemyy-spisok-trebovaniy-odno-redaktirovanie-i-bystry",
+      "runId": "my03j0i6-kg0i1-1",
+      "passed": true,
+      "checked": "AC-1..AC-3: читаемый список, редактирование, быстрый режим.",
+      "untested": "Ручной UI вне драйвера не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:17:28.178Z",
+      "source": "case_verify"
+    }
+  ]
+}

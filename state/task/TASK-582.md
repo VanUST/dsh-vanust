@@ -3,9 +3,9 @@ id: TASK-582
 kind: task
 title: "H13/R-H53 — подключить сохранение результата к task_wait"
 status: done
-revision: 7
+revision: 8
 createdAt: 2026-12-21T13:17:16.464Z
-updatedAt: 2026-12-21T13:49:31.341Z
+updatedAt: 2026-12-21T15:15:24.726Z
 acceptance:
   - text: "Живой task_wait передаёт save и сохраняет промежуточный результат/последнее состояние; прерванное ожидание возвращает сохранённый результат."
     done: false

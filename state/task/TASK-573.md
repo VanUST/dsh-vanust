@@ -2,10 +2,10 @@
 id: TASK-573
 kind: task
 title: "Qwen-архитектор: переключать модель существующей сессии при пробуждении"
-status: review
-revision: 6
+status: done
+revision: 8
 createdAt: 2026-12-21T12:10:03.993Z
-updatedAt: 2026-12-21T12:27:36.294Z
+updatedAt: 2026-12-24T10:25:11.680Z
 acceptance:
   - text: "Причина падения живого Qwen-архитектора названа по транскрипту/логам; исправлен выбор модели в существующей сессии (id 288 сохраняется), маршрут qwen-plus/qwen4-max high реально применяется."
     done: false
@@ -18,6 +18,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H50]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [plugins/role-model/role-model.mjs, plugins/role-model/test/, plugins/orchestrator/lib/, plugins/orchestrator/test/, plugins/taskboard/taskboard.mjs, plugins/taskboard/lib/, plugins/taskboard/test/]
 ---

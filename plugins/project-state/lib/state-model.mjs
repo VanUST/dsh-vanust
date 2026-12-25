@@ -86,7 +86,7 @@ export function createStateModel(fields) {
       if (input.supersedes !== undefined) frontmatter.supersedes = String(input.supersedes)
     }
     if (kind === 'plan') {
-      const plan = planBuildFields(input)
+      const plan = planBuildFields(input, { now: at })
       if (plan.ok === false) return plan
       Object.assign(frontmatter, plan.fields)
     }

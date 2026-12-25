@@ -153,6 +153,32 @@ export function createRestore(fields) {
    * polling into a write loop; a refusal is logged and the board is left exactly as it was.
    */
   const swept = new Set()
+  // A read is a trigger only for work the RUNTIME proves gone. Taking the board lock and
+  // invalidating the cache on every read turned each panel poll into a disk reload of the whole
+  // journal; the cheap cached check below is the same proof without that cost.
+  const triggerNeeded = (cwd) => {
+    let board
+    try {
+      board = readBoard(pathFor(cwd))
+    } catch {
+      return true
+    }
+    for (const task of Array.isArray(board.tasks) ? board.tasks : []) {
+      if (displayStatus(task?.status) !== 'active') continue
+      const linked = Array.isArray(task.childSessionIds) ? task.childSessionIds : []
+      if (linked.some((id) => typeof id === 'string' && id !== '' && runtimeGone(id))) return true
+    }
+    for (const agent of Array.isArray(board.agents) ? board.agents : []) {
+      if (agent === null || typeof agent !== 'object') continue
+      const sessionId = typeof agent.sessionId === 'string' ? agent.sessionId : ''
+      if (sessionId === '') continue
+      const taskId = typeof agent.currentTaskId === 'string' ? agent.currentTaskId : ''
+      if (agent.status === 'active' || taskId !== '') {
+        if (runtimeGone(sessionId)) return true
+      }
+    }
+    return false
+  }
   const sweepOnLoad = (cwd) => {
     let path
     try {
@@ -162,7 +188,9 @@ export function createRestore(fields) {
     }
     if (swept.has(path)) {
       // A read is a trigger: a child that disappeared after the load pass must not leave its task active.
-      try { reconcileBoard(cwd) } catch (error) { logger?.warn?.(`taskboard: the trigger reconcile of ${path} failed: ${error instanceof Error ? error.message : String(error)}`) }
+      try {
+        if (triggerNeeded(cwd)) reconcileBoard(cwd)
+      } catch (error) { logger?.warn?.(`taskboard: the trigger reconcile of ${path} failed: ${error instanceof Error ? error.message : String(error)}`) }
       return
     }
     swept.add(path)

@@ -132,4 +132,4 @@ export function deletePage(designmapDir, slug) {
   return path
 }
 
-export { renderOverview, clipboardDocuments, overviewDocuments, copyDocuments } from '../../project-state/lib/docs-handoff.mjs'
+export { renderOverview, clipboardDocuments, overviewDocuments, copyDocuments } from '../../host-kit/lib/docs-handoff.mjs'

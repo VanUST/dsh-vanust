@@ -4,7 +4,7 @@
   "title": "Исходные замеры H01 записаны с методом, повтором и неизмеренным",
   "requirement": "Требование R-H01 (видны затраты времени до проверенного результата; пропущенный замер не заменяют нулём) и R-H21 (задержки интерфейса можно локализовать и сравнить для короткого и длинного чата). Запись H01 должна описывать один объём, версию и среду, содержать холодный и повторный запуск, короткий и длинный чат с раздельными этапами, метод сравнения «после», отдельную формулу потенциальной экономии (N−1)×подготовка, повторный прогон со сверкой чисел и названное неизмеренное.",
   "kind": "regression",
-  "status": "verified",
+  "status": "failing",
   "source": "agent",
   "automated": true,
   "testPath": "docs/cases/h01-baseline/check.mjs",
@@ -99,9 +99,9 @@
       "threshold": 1
     }
   ],
-  "revision": 12,
+  "revision": 13,
   "createdAt": "2026-12-16T14:27:03.170Z",
-  "updatedAt": "2026-12-16T14:47:51.194Z",
+  "updatedAt": "2026-12-22T15:32:40.478Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -418,6 +418,13 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "Наблюдение по записанным baseline/repeat и текущему :3080; зелёный прогон кейса mxq8um6g-ayoey-1, красный mxq8ue4h-izgdn-1; права на запись замеров не менялись."
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-22T15:32:40.478Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
     }
   ],
   "evidence": {
@@ -434,21 +441,7 @@
     "commit": null,
     "source": "manual"
   },
-  "lastVerified": {
-    "at": "2026-12-16T14:46:53.981Z",
-    "command": "node docs/cases/h01-baseline/check.mjs",
-    "exitCode": 0,
-    "runId": "mxq8um6g-ayoey-1",
-    "source": "runner",
-    "commit": null,
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
-      "taskId": "task-mxq74937-725mb1"
-    },
-    "cwd": "/home/iustimov/dsh-kit",
-    "cwdRelative": "."
-  },
+  "lastVerified": null,
   "runs": [
     {
       "runId": "mxq85zay-i6ym0-1",
@@ -1169,6 +1162,128 @@
         }
       ],
       "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyv4lwm-3opnq-1",
+      "at": "2026-12-22T15:32:40.475Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxq74937-725mb1"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 144,
+      "commandSha256": "072a14679ad6d20ef1211ca52394a928aefda08421ffc6862e0febe1c714d31a",
+      "testHash": "989fdbba9b7d62ab980e218e77e2037615e21f426b72254b18e7b844f6784368",
+      "surfaceFiles": [
+        {
+          "path": "docs/cases/h01-baseline",
+          "sha256": "5dc73cf937831f11077305f068f2f3df799daee44855d3cf09c0555374dc1611"
+        },
+        {
+          "path": "scripts/session/session-log.mjs",
+          "sha256": "4ec665af239c3b8198f860619d5829c96b91a7e342a66047fb0d5e5a1c4639fc"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/iskhodnye-zamery-h01-zapisany-s-metodom-povtorom-i-neizmeren/mxyv4lwm-3opnq-1/stdout.log",
+      "stderr": "docs/cases/runs/iskhodnye-zamery-h01-zapisany-s-metodom-povtorom-i-neizmeren/mxyv4lwm-3opnq-1/stderr.log",
+      "summary": "docs/cases/runs/iskhodnye-zamery-h01-zapisany-s-metodom-povtorom-i-neizmeren/mxyv4lwm-3opnq-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "failures": 3,
+        "environment_fields": 7,
+        "launches_measured": 2,
+        "chats_measured": 2,
+        "stages_measured": 16,
+        "missing_recorded_as_null": 0,
+        "repeat_compared": 35,
+        "parallel_not_summed": 1,
+        "savings_formula_separate": 1,
+        "deployment_unchanged": 0
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "no failures",
+          "metric": "failures",
+          "op": "==",
+          "measured": 3,
+          "threshold": 0,
+          "pass": false,
+          "reason": "3 is not == 0"
+        },
+        {
+          "name": "both launches",
+          "metric": "launches_measured",
+          "op": ">=",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "both chats",
+          "metric": "chats_measured",
+          "op": ">=",
+          "measured": 2,
+          "threshold": 2,
+          "pass": true
+        },
+        {
+          "name": "repeat compared",
+          "metric": "repeat_compared",
+          "op": ">=",
+          "measured": 35,
+          "threshold": 25,
+          "pass": true
+        },
+        {
+          "name": "parallel not summed",
+          "metric": "parallel_not_summed",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "saving separate",
+          "metric": "savings_formula_separate",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "deployment unchanged",
+          "metric": "deployment_unchanged",
+          "op": "==",
+          "measured": 0,
+          "threshold": 1,
+          "pass": false,
+          "reason": "0 is not == 1"
+        }
+      ],
+      "passed": false,
       "artifacts": []
     }
   ],

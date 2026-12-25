@@ -238,7 +238,8 @@ export function apply(ctx, config = {}) {
    * (and `tools.restrict` validates every name against `restrictableNames`, so an unknown name
    * throws instead of being ignored). This runs at `agent/created` and on EVERY
    * `agent/pre-step` — before the request header of that step exists — so a preset selected
-   * after creation, or a pattern that matched nothing yet, is recomputed.
+   * after creation, a pattern that matched nothing yet, or a changed global tool surface is
+   * recomputed; the tool-surface fingerprint is stored beside the preset in `applied`.
    *
    * REPLACE, DO NOT STACK: `dsh-tools` intersects restrictions ("Restrictions intersect;
    * scoped registrations remain visible"), so a second `restrict` keeps the first preset's
@@ -251,13 +252,34 @@ export function apply(ctx, config = {}) {
   const applyTo = (agent, when, presetOverride) => {
     const preset = presetOverride ?? resolvePreset(agent)
     const current = applied.get(agent)
-    if (current !== undefined && current.preset === preset) return true
     const cwd = agent?.session?.header?.cwd
     const tools = agent?.ctx?.tools
+    const policyEntry = resolved.disabled ? undefined : resolved.families[preset]
+    // A preset without a row (PTC, standard, cordis, an unknown role) is out of policy: an
+    // installed restriction from another preset is lifted, and no policy probe runs for it.
+    if (current !== undefined && current.preset === preset && policyEntry === undefined) return true
     if (typeof tools?.restrict !== 'function') {
       if (debug) console.error(`tool-families[debug:${when}]: no agent-scoped tools.restrict (preset=${preset})`)
       return false
     }
+    const has = (marker) => {
+      if (typeof cwd !== 'string' || cwd === '') return false
+      try {
+        return existsSync(join(cwd, marker))
+      } catch {
+        return false
+      }
+    }
+    // The early return is only safe while the settable surface is the same: which global names
+    // `restrict` can mask, and whether the active projectDeny markers exist. A new MCP tool or a
+    // project.godot appearing/disappearing changes the decision even though the preset did not.
+    const restrictable = policyEntry === undefined ? undefined : restrictableNames(agent)
+    const markerState = policyEntry === undefined ? [] : [...new Set(policyEntry.projectDeny ?? [])].sort().map((pattern) => {
+      const marker = resolved.projectMarkers[pattern]
+      return `${pattern}:${marker === undefined ? 'none' : has(marker) ? 'present' : 'absent'}`
+    })
+    const fingerprint = restrictable === undefined ? undefined : JSON.stringify({ names: [...restrictable].sort(), markers: markerState })
+    if (current !== undefined && current.preset === preset && fingerprint !== undefined && current.fingerprint === fingerprint) return true
     const lift = (why) => {
       try {
         current.dispose?.()
@@ -274,14 +296,6 @@ export function apply(ctx, config = {}) {
       const agentSchemas = typeof tools.schemas === 'function' ? tools.schemas() : []
       const schemas = hostSchemas.length > 0 ? hostSchemas : agentSchemas
       const visible = schemas.map((schema) => schema?.name).filter((name) => typeof name === 'string')
-      const has = (marker) => {
-        if (typeof cwd !== 'string' || cwd === '') return false
-        try {
-          return existsSync(join(cwd, marker))
-        } catch {
-          return false
-        }
-      }
       const decision = decide(resolved, preset, { visible, hostHas: has })
       if (debug) {
         console.error(`tool-families[debug:${when}]: preset=${preset} host=${hostSchemas.length} agent=${agentSchemas.length} deny=${decision.deny.length} unmatched=${decision.unmatched.join(',') || '-'} kept=${decision.keptProjectDeny.join(',') || '-'}`)
@@ -305,17 +319,16 @@ export function apply(ctx, config = {}) {
       // A scoped tool (mounted by the preset) cannot be masked by `restrict()` and must not be
       // named: only the global names are the policy's business. The kept header therefore
       // includes the preset's own tools, which the budget counts.
-      const restrictable = restrictableNames(agent)
-      const entry = resolved.families[preset] ?? {}
       const globalDeny = restrictable === undefined ? decision.deny : decision.deny.filter((name) => restrictable.has(name))
       const scopedKept = decision.deny.length - globalDeny.length
       const narrowed = restrictable === undefined ? decision : decide(resolved, preset, { visible: [...restrictable], hostHas: has })
       const removed = narrowed.removed
       const bytes = removedBytes(schemas, globalDeny)
-      if (current !== undefined) lift(`preset changed to "${preset}"`)
+      if (current !== undefined) lift(current.preset === preset ? `the tool surface or project marker changed for "${preset}"` : `preset changed to "${preset}"`)
       const dispose = globalDeny.length === 0 ? undefined : tools.restrict({ deny: globalDeny })
       applied.set(agent, {
         preset,
+        fingerprint,
         dispose: typeof dispose === 'function' ? dispose : undefined,
         matched: decision.matched,
         removed,
@@ -324,7 +337,7 @@ export function apply(ctx, config = {}) {
       ctx.logger?.info?.(
         `tool-families: preset "${preset}" denied ${globalDeny.length} global tool(s) (${bytes} B of schema) via ${decision.patterns.join(', ')}`
           + `${scopedKept > 0 ? `; ${scopedKept} preset-scoped tool(s) stay` : ''}`
-          + `${current !== undefined ? ` [recomputed from "${current.preset}"]` : ''}`
+          + `${current !== undefined ? (current.preset === preset ? ' [recomputed for the changed tool surface]' : ` [recomputed from "${current.preset}"]`) : ''}`
           + `${decision.keptProjectDeny.length > 0 ? `; kept ${decision.keptProjectDeny.join(', ')}` : ''}`
           + `${decision.unmatched.length > 0 ? `; unmatched ${decision.unmatched.join(', ')}` : ''}`,
       )

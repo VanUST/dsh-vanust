@@ -11,6 +11,14 @@ profiles-web.bak/
 # a diff on every check and drown the changes that matter.
 reports/
 
+# Private export supplied for analysis, not a fixture. Keep new scratch captures
+# out of git; do not hide scripts or untrack any existing evidence.
+/session.zip
+/session.v4.jsonl
+/subagents/*/session.v4.jsonl
+/.tmp/**/*.png
+/.tmp/**/*.json
+
 # Workspace-local application state: the taskboard ledger and similar per-checkout
 # records. The kit ships the plugin, not your board.
 .dsh/
@@ -66,3 +74,8 @@ docs/cases/runs/
 # tree carried 492 file entries and 3 996 bytes of diff; the last 30 days, 60 commits,
 # 1 018 entries and 13 967 bytes - all of it rebuilt output, none of it a fact.
 state/views/
+
+# The shared journal belongs in Git; in-flight writes stay on this machine.
+/state/workspace/.events.lock
+/state/workspace/.events.guard*
+/state/workspace/.events-*.tmp

@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { Refusal } from './store.mjs'
@@ -20,6 +20,26 @@ const hostKit = (() => {
   throw new Error('@cc/dsh-host-kit is not installed next to this plugin')
 })()
 export const { presetOf, surfaceAllows, workingDir, humanFieldProblem } = hostKit
+
+/**
+ * B4: the case library and its relative test/product paths live at the workspace root, not at
+ * whatever subdirectory a session or process happens to run in. Walk up from workingDir to the
+ * nearest ancestor that holds the configured case library; fall back to workingDir when none does.
+ */
+export function workspaceRoot(agent, config = {}) {
+  const start = workingDir(agent)
+  const configured = typeof config?.dir === 'string' && config.dir !== '' ? config.dir : 'docs/cases'
+  if (isAbsolute(configured)) return start
+  const parts = configured.split('/').filter(Boolean)
+  let current = resolve(start)
+  for (let depth = 0; depth < 64; depth += 1) {
+    if (existsSync(join(current, ...parts))) return current
+    const parent = dirname(current)
+    if (parent === current) break
+    current = parent
+  }
+  return start
+}
 
 
 /**

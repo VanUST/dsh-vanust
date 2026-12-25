@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex",
-  "title": "Все пресеты компактятся одинаково: порог 0.8, у openai-codex своя политика, исключений нет",
-  "requirement": "Ни у одного пресета нет собственного отличного лимита компакции: одинаковый набор modelPolicies во всех пресетах, предел выбирается по паре провайдер/модель; все модели openai-codex компактятся при thresholdRatio 0.8 с одинаковым порогом на всех пресетах. Критерии R-COMPACT AC-1 и AC-2.",
+  "title": "gpt-6.3-astra: окно 1M и компакция на 0.4, остальные Codex на 0.8, 18 политик в десяти tool-пресетах",
+  "requirement": "Маршрут openai-codex/gpt-6.3-astra работает с контекстным окном 1 000 000 токенов и сжимает контекст при thresholdRatio 0.4 на всех пресетах: порог 400 000 токенов. Остальные модели openai-codex компактятся при 0.8. Десять tool-пресетов несут одинаковый набор из 18 политик; у preset-architect нет собственного исключения. Критерии R-COMPACT-ASTRA AC-1 и AC-2.",
   "kind": "regression",
   "status": "verified",
   "source": "agent",
@@ -10,46 +10,47 @@
   "testPath": "scripts/context-bounds-proof.mjs",
   "runCommand": "node scripts/context-bounds-proof.mjs",
   "human": {
-    "what": "Все пресеты компактятся одинаково, порог 0.8, у моделей Codex своя политика, исключений нет",
-    "why": "Владелец получает один и тот же предел компакции во всех пресетах",
+    "what": "gpt-6.3-astra получает окно 1M и границу компакции около 0.4, остальные Codex — 0.8; все десять tool-пресетов несут 18 одинаковых политик",
+    "why": "Владелец видит у gpt-6.3-astra реальное окно 1M и компакцию на 40%, а не 272K и прежний порог",
     "status": "успешный на рабочем дереве, провальный на неверном продукте",
-    "fromYou": "у всех пресетов один порог компакции"
+    "fromYou": "у астра6.3 заявлено контекстное окно 1M токенов, но у меня 276. сделай так что бы было реально 1м и граница компакции примерно на 0.4"
   },
   "steps": [
     "node scripts/context-bounds-proof.mjs в корне репозитория.",
-    "Доказательство читает компакцию каждого пресета из profile/cordis.patch.yml: одинаковый набор modelPolicies, defaultRatio 0.8, retainRatio 0.08, без headroomTokens; у openai-codex gpt-6.3-astra, gpt-6.2-astra и gpt-6.2-sol порог 0.8 и одинаковый предел на всех пресетах; у preset-architect нет исключения 0.5 и запаса 32K."
+    "Доказательство читает профиль profile/cordis.patch.yml и объявления gpt-6.3-astra: окно 1 000 000 токенов; компакцию каждого из 11 пресетов: одинаковый набор modelPolicies, defaultRatio 0.8, retainRatio 0.08, без headroomTokens; у gpt-6.3-astra порог 0.4 (400 000/77 378), у остальных Codex 0.8 (272 000/32 768 → 217 600/19 138); у preset-architect нет исключения 0.5 и запаса 32K.",
+    "Для красного прогона: CASE_NEGATIVE_CONTROL=pre-change node scripts/context-bounds-proof.mjs подставляет старые значения и обязан упасть с exit 1."
   ],
-  "expected": "exit 0: все 26 проверок контекстного бюджета проходят, включая одинаковые modelPolicies, порог 0.8 у всех моделей openai-codex и отсутствие исключения у пресета архитектора; на неверном продукте с изменённым thresholdRatio 0.8 на 0.5 доказательство падает (26 checks FAIL).",
+  "expected": "exit 0: все 26 проверок контекстного бюджета проходят, включая окно gpt-6.3-astra 1 000 000/32 768 и порог 400 000 с резервом 77 378, порог 0.8 у остальных моделей Codex на окне 272 000 (217 600/19 138), одинаковые 18 политик в десяти tool-пресетах и отсутствие исключения у preset-architect. На неверном продукте (CASE_NEGATIVE_CONTROL=pre-change или профиль до изменения) доказательство падает: 26 checks FAIL, exit 1.",
   "tags": [
     "acceptance",
-    "R-COMPACT"
+    "R-COMPACT-ASTRA"
   ],
   "surfaceFiles": [
     {
       "path": "profile/cordis.patch.yml",
-      "sha256": "1cad97e09ba2098356e6aeba4502803af7f6f60f1a69d6f414e7120f36892747"
+      "sha256": "d82a8bd9f4fbcff276e96dd1d5d0820722a7a19cf7aaff79ca3f0b106ab6b82e"
     },
     {
       "path": "scripts",
-      "sha256": "69c13e5626fdfd52f6936f04a0f71ee746982e1f4188db8641c93fdcec425280"
+      "sha256": "eef216487dbb10a18472df8bfdc3de3613c21e29a7f12a9c5679bd6abb8d6721"
     }
   ],
-  "linkedTaskId": "task-mxpvguma-1s1pw6",
-  "reqId": "R-COMPACT",
+  "linkedTaskId": "task-my1fbfqf-clb6na",
+  "reqId": "R-COMPACT-ASTRA",
   "authorRole": "tester",
   "authorPreset": "tester",
   "authorSessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
   "purpose": "acceptance",
-  "testHash": "1b3be987cf33a41d1988f848a323fafa41ab7cd62ab30dba6a6b3d6309cf2b4a",
-  "failsWhen": "У пресета остаётся свой отличный лимит компакции, набор modelPolicies различается между пресетами, модель openai-codex компактится не при 0.8 или у preset-architect остаётся исключение.",
-  "trigger": "node scripts/context-bounds-proof.mjs: чтение компакции всех 11 пресетов из profile/cordis.patch.yml, проверка modelPolicies, defaultRatio, retainRatio, openai-codex моделей и preset-architect; на неверном продукте один thresholdRatio 0.8 заменён на 0.5.",
-  "oracle": "Критерии R-COMPACT AC-1 и AC-2 в docs/analysis/harness-workflow.json: одинаковый набор modelPolicies во всех пресетах, предел по паре провайдер/модель; openai-codex gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol при thresholdRatio 0.8 (78 464 токена при окне 272 000 и резерве 128 000).",
-  "realism": "Реальный профиль кита profile/cordis.patch.yml и доказательство контекстного бюджета, которое входит в make verify; сценарий: пресет с собственным лимитом компакции.",
+  "testHash": "1ba580349d39c6b34368468c188bf445d4f7c1be75e8ad71c46f7e48d907d4ae",
+  "failsWhen": "У gpt-6.3-astra окно не 1 000 000 или порог компакции не 0.4; остальные модели Codex компактятся не при 0.8; набор из 18 политик различается между десятью tool-пресетами; у preset-architect остаётся исключение 0.5 или запас 32K.",
+  "trigger": "node scripts/context-bounds-proof.mjs: читает объявление gpt-6.3-astra и компакцию всех 11 пресетов из profile/cordis.patch.yml. CASE_NEGATIVE_CONTROL=pre-change подменяет компакцию старыми значениями (плоский 0.5, пустые политики, headroom); неверный продукт — профиль до изменения, где у gpt-6.3-astra 272 000 и политик 0.4 нет.",
+  "oracle": "Критерии R-COMPACT-ASTRA AC-1 и AC-2 в docs/analysis/harness-workflow.json: gpt-6.3-astra объявлен с окном 1 000 000, thresholdRatio 0.4 на всех пресетах (порог 400 000 при окне 1 000 000); остальные Codex при 0.8. Доказательство scripts/context-bounds-proof.mjs печатает 26 проверок и строку PASS.",
+  "realism": "Реальный профиль кита profile/cordis.patch.yml; доказательство контекстного бюджета входит в make verify. Сценарий владельца: маршрут gpt-6.3-astra показывает 1M окно и границу компакции около 0.4.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-16T10:45:00.000Z",
-  "revision": 5,
+  "revision": 12,
   "createdAt": "2026-12-16T10:49:55.744Z",
-  "updatedAt": "2026-12-16T10:58:02.925Z",
+  "updatedAt": "2026-12-24T10:57:16.546Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -96,22 +97,82 @@
         "negativeControl": null,
         "linkedTaskId": "task-mxpvguma-1s1pw6"
       }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-16T10:58:02.925Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Все пресеты компактятся одинаково: порог 0.8, у openai-codex своя политика, исключений нет",
+        "requirement": "Ни у одного пресета нет собственного отличного лимита компакции: одинаковый набор modelPolicies во всех пресетах, предел выбирается по паре провайдер/модель; все модели openai-codex компактятся при thresholdRatio 0.8 с одинаковым порогом на всех пресетах. Критерии R-COMPACT AC-1 и AC-2.",
+        "expected": "exit 0: все 26 проверок контекстного бюджета проходят, включая одинаковые modelPolicies, порог 0.8 у всех моделей openai-codex и отсутствие исключения у пресета архитектора; на неверном продукте с изменённым thresholdRatio 0.8 на 0.5 доказательство падает (26 checks FAIL).",
+        "steps": [
+          "node scripts/context-bounds-proof.mjs в корне репозитория.",
+          "Доказательство читает компакцию каждого пресета из profile/cordis.patch.yml: одинаковый набор modelPolicies, defaultRatio 0.8, retainRatio 0.08, без headroomTokens; у openai-codex gpt-6.3-astra, gpt-6.2-astra и gpt-6.2-sol порог 0.8 и одинаковый предел на всех пресетах; у preset-architect нет исключения 0.5 и запаса 32K."
+        ],
+        "automated": true,
+        "testPath": "scripts/context-bounds-proof.mjs",
+        "runCommand": "node scripts/context-bounds-proof.mjs",
+        "status": "verified",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxpvguma-1s1pw6"
+      }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-24T10:53:23.421Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "gpt-6.3-astra: окно 1M и компакция на 0.4, остальные Codex на 0.8, 18 политик в десяти tool-пресетах",
+        "requirement": "Маршрут openai-codex/gpt-6.3-astra работает с контекстным окном 1 000 000 токенов и сжимает контекст при thresholdRatio 0.4 на всех пресетах: порог 400 000 токенов. Остальные модели openai-codex компактятся при 0.8. Десять tool-пресетов несут одинаковый набор из 18 политик; у preset-architect нет собственного исключения. Критерии R-COMPACT-ASTRA AC-1 и AC-2.",
+        "expected": "exit 0: все 26 проверок контекстного бюджета проходят, включая окно gpt-6.3-astra 1 000 000/32 768 и порог 400 000 с резервом 77 378, порог 0.8 у остальных моделей Codex на окне 272 000 (217 600/19 138), одинаковые 18 политик в десяти tool-пресетах и отсутствие исключения у preset-architect. На неверном продукте (CASE_NEGATIVE_CONTROL=pre-change или профиль до изменения) доказательство падает: 26 checks FAIL, exit 1.",
+        "steps": [
+          "node scripts/context-bounds-proof.mjs в корне репозитория.",
+          "Доказательство читает профиль profile/cordis.patch.yml и объявления gpt-6.3-astra: окно 1 000 000 токенов; компакцию каждого из 11 пресетов: одинаковый набор modelPolicies, defaultRatio 0.8, retainRatio 0.08, без headroomTokens; у gpt-6.3-astra порог 0.4 (400 000/77 378), у остальных Codex 0.8 (272 000/32 768 → 217 600/19 138); у preset-architect нет исключения 0.5 и запаса 32K.",
+          "Для красного прогона: CASE_NEGATIVE_CONTROL=pre-change node scripts/context-bounds-proof.mjs подставляет старые значения и обязан упасть с exit 1."
+        ],
+        "automated": true,
+        "testPath": "scripts/context-bounds-proof.mjs",
+        "runCommand": "node scripts/context-bounds-proof.mjs",
+        "status": "stale",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-my1fbfqf-clb6na"
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-24T10:54:01.280Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"pre-change\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-24T10:54:31.118Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-24T10:55:59.397Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-24T10:56:30.595Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
     }
   ],
-  "evidence": {
-    "observation": {
-      "command": "node scripts/context-bounds-proof.mjs",
-      "output": "green run mxq0ewiq-rgr2h-1 exit 0; checks=26 failures=0; compactionBlocks=11, compactionCodexThreshold=78464, compactionCodexRetain=11520",
-      "exitCode": 0,
-      "at": "2026-12-16T10:51:52.334Z",
-      "cwd": "/home/iustimov/dsh-kit",
-      "cwdRelative": ".",
-      "passed": true,
-      "source": "manual"
-    },
-    "commit": null,
-    "source": "manual"
-  },
+  "evidence": {},
   "runs": [
     {
       "runId": "mxq0ec7s-zt986-1",
@@ -253,37 +314,305 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "my1g1ego-3rnna-1",
+      "at": "2026-12-24T10:54:01.253Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "54f7ac3b-b6d6-46c1-8def-a3cb41de6c2d",
+        "taskId": "task-my1fbfqf-clb6na"
+      },
+      "control": "pre-change",
+      "redSource": "negative-control",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 26220,
+      "commandSha256": "cd4ab186d9ef8b27318fe1abdace4c22158363b4a3ebfe98f7fbccab5d504aa8",
+      "testHash": "1ba580349d39c6b34368468c188bf445d4f7c1be75e8ad71c46f7e48d907d4ae",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "d82a8bd9f4fbcff276e96dd1d5d0820722a7a19cf7aaff79ca3f0b106ab6b82e"
+        },
+        {
+          "path": "scripts",
+          "sha256": "eef216487dbb10a18472df8bfdc3de3613c21e29a7f12a9c5679bd6abb8d6721"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g1ego-3rnna-1/stdout.log",
+      "stderr": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g1ego-3rnna-1/stderr.log",
+      "summary": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g1ego-3rnna-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "3d8d26564760bb246be7a8491920645cf32643ecd802deb141b1efef2d0f047c",
+      "metrics": {
+        "projectionTools": 1,
+        "projectionBefore": 13061,
+        "projectionAfter": 13061,
+        "projectionSavedPct": 0,
+        "projectionSpillReadable": 0,
+        "taskListRows": 60,
+        "taskListChars": 15147,
+        "taskListTotal": 60,
+        "headerTools": 0,
+        "headerUngranted": 0,
+        "headerSkippedPreBuild": 21,
+        "allowRowEntries": 57,
+        "allowRowChecks": 5,
+        "compactionBlocks": 11,
+        "compactionCodexThreshold": 0,
+        "compactionCodexRetain": 0,
+        "compactionFlashThreshold": 0,
+        "compactionFlashRetain": 0,
+        "checks": 26,
+        "failures": 14,
+        "negativeControl": 1
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1g21hz-fsawx-1",
+      "at": "2026-12-24T10:54:31.102Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "54f7ac3b-b6d6-46c1-8def-a3cb41de6c2d",
+        "taskId": "task-my1fbfqf-clb6na"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 26221,
+      "commandSha256": "cd4ab186d9ef8b27318fe1abdace4c22158363b4a3ebfe98f7fbccab5d504aa8",
+      "testHash": "1ba580349d39c6b34368468c188bf445d4f7c1be75e8ad71c46f7e48d907d4ae",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "d82a8bd9f4fbcff276e96dd1d5d0820722a7a19cf7aaff79ca3f0b106ab6b82e"
+        },
+        {
+          "path": "scripts",
+          "sha256": "eef216487dbb10a18472df8bfdc3de3613c21e29a7f12a9c5679bd6abb8d6721"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g21hz-fsawx-1/stdout.log",
+      "stderr": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g21hz-fsawx-1/stderr.log",
+      "summary": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g21hz-fsawx-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "3d8d26564760bb246be7a8491920645cf32643ecd802deb141b1efef2d0f047c",
+      "metrics": {
+        "projectionTools": 11,
+        "projectionBefore": 13061,
+        "projectionAfter": 4938,
+        "projectionSavedPct": 62.2,
+        "projectionSpillReadable": 1,
+        "taskListRows": 25,
+        "taskListChars": 6503,
+        "taskListTotal": 60,
+        "headerTools": 0,
+        "headerUngranted": 0,
+        "headerSkippedPreBuild": 21,
+        "allowRowEntries": 50,
+        "allowRowChecks": 5,
+        "compactionBlocks": 11,
+        "compactionCodexThreshold": 400000,
+        "compactionCodexRetain": 77378,
+        "compactionFlashThreshold": 524288,
+        "compactionFlashRetain": 63406,
+        "checks": 26,
+        "failures": 0,
+        "negativeControl": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my1g3xmp-dizh7-1",
+      "at": "2026-12-24T10:55:59.378Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "54f7ac3b-b6d6-46c1-8def-a3cb41de6c2d",
+        "taskId": "task-my1fbfqf-clb6na"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 26195,
+      "commandSha256": "cd4ab186d9ef8b27318fe1abdace4c22158363b4a3ebfe98f7fbccab5d504aa8",
+      "testHash": "1ba580349d39c6b34368468c188bf445d4f7c1be75e8ad71c46f7e48d907d4ae",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "396e066f680cea6763a039b175dd91f7c00682bf972c5921d2fea5fcfd3d609e"
+        },
+        {
+          "path": "scripts",
+          "sha256": "eef216487dbb10a18472df8bfdc3de3613c21e29a7f12a9c5679bd6abb8d6721"
+        }
+      ],
+      "cwd": "/tmp/astra-wrong-product",
+      "cwdRelative": "../../../tmp/astra-wrong-product",
+      "head": "86de4c2a4134f981fc89aaf4e86274777e565bcd",
+      "dirty": false,
+      "stdout": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g3xmp-dizh7-1/stdout.log",
+      "stderr": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g3xmp-dizh7-1/stderr.log",
+      "summary": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g3xmp-dizh7-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "3d8d26564760bb246be7a8491920645cf32643ecd802deb141b1efef2d0f047c",
+      "metrics": {
+        "projectionTools": 11,
+        "projectionBefore": 13061,
+        "projectionAfter": 4938,
+        "projectionSavedPct": 62.2,
+        "projectionSpillReadable": 1,
+        "taskListRows": 25,
+        "taskListChars": 6503,
+        "taskListTotal": 60,
+        "headerTools": 0,
+        "headerUngranted": 0,
+        "headerSkippedPreBuild": 21,
+        "allowRowEntries": 49,
+        "allowRowChecks": 5,
+        "compactionBlocks": 11,
+        "compactionCodexThreshold": 217600,
+        "compactionCodexRetain": 19138,
+        "compactionFlashThreshold": 524288,
+        "compactionFlashRetain": 63406,
+        "checks": 26,
+        "failures": 4,
+        "negativeControl": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my1g4lg1-ucrym-1",
+      "at": "2026-12-24T10:56:30.569Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "54f7ac3b-b6d6-46c1-8def-a3cb41de6c2d",
+        "taskId": "task-my1fbfqf-clb6na"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 26513,
+      "commandSha256": "cd4ab186d9ef8b27318fe1abdace4c22158363b4a3ebfe98f7fbccab5d504aa8",
+      "testHash": "1ba580349d39c6b34368468c188bf445d4f7c1be75e8ad71c46f7e48d907d4ae",
+      "surfaceFiles": [
+        {
+          "path": "profile/cordis.patch.yml",
+          "sha256": "d82a8bd9f4fbcff276e96dd1d5d0820722a7a19cf7aaff79ca3f0b106ab6b82e"
+        },
+        {
+          "path": "scripts",
+          "sha256": "eef216487dbb10a18472df8bfdc3de3613c21e29a7f12a9c5679bd6abb8d6721"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g4lg1-ucrym-1/stdout.log",
+      "stderr": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g4lg1-ucrym-1/stderr.log",
+      "summary": "docs/cases/runs/vse-presety-kompaktyatsya-odinakovo-porog-0-8-u-openai-codex/my1g4lg1-ucrym-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "3d8d26564760bb246be7a8491920645cf32643ecd802deb141b1efef2d0f047c",
+      "metrics": {
+        "projectionTools": 11,
+        "projectionBefore": 13061,
+        "projectionAfter": 4938,
+        "projectionSavedPct": 62.2,
+        "projectionSpillReadable": 1,
+        "taskListRows": 25,
+        "taskListChars": 6503,
+        "taskListTotal": 60,
+        "headerTools": 0,
+        "headerUngranted": 0,
+        "headerSkippedPreBuild": 21,
+        "allowRowEntries": 50,
+        "allowRowChecks": 5,
+        "compactionBlocks": 11,
+        "compactionCodexThreshold": 400000,
+        "compactionCodexRetain": 77378,
+        "compactionFlashThreshold": 524288,
+        "compactionFlashRetain": 63406,
+        "checks": 26,
+        "failures": 0,
+        "negativeControl": 0
+      },
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
     }
   ],
-  "redFirst": {
-    "at": "2026-12-16T10:50:31.516Z",
-    "runId": "mxq0ec7s-zt986-1",
-    "exitCode": 1,
-    "control": "",
-    "command": "node scripts/context-bounds-proof.mjs",
-    "source": "wrong-product",
-    "redSource": "runner",
-    "cwd": "/tmp/wrong-debt",
-    "head": "1b015198ae97b04f407559f84072f41f08bae954",
-    "dirty": true,
-    "fingerprint": "7da455758f14b61469a5d2e8b9757a5b3242862af515a192200267dba97a2c5a",
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
-      "taskId": "task-mxpvguma-1s1pw6"
-    }
-  },
   "lastVerified": {
-    "at": "2026-12-16T10:51:03.063Z",
+    "at": "2026-12-24T10:56:30.595Z",
     "command": "node scripts/context-bounds-proof.mjs",
     "exitCode": 0,
-    "runId": "mxq0ewiq-rgr2h-1",
+    "runId": "my1g4lg1-ucrym-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "551d980f-76ed-4812-bc45-e09e1e8aadd7",
-      "taskId": "task-mxpvguma-1s1pw6"
+      "sessionId": "54f7ac3b-b6d6-46c1-8def-a3cb41de6c2d",
+      "taskId": "task-my1fbfqf-clb6na"
     },
     "cwd": "/home/iustimov/dsh-kit",
     "cwdRelative": "."
@@ -306,5 +635,36 @@
   "coveredCriterionIds": [
     "AC-1",
     "AC-2"
+  ],
+  "caseVersion": "3d8d26564760bb246be7a8491920645cf32643ecd802deb141b1efef2d0f047c",
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-24T10:55:59.397Z",
+    "runId": "my1g3xmp-dizh7-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node scripts/context-bounds-proof.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/astra-wrong-product",
+    "head": "86de4c2a4134f981fc89aaf4e86274777e565bcd",
+    "dirty": false,
+    "fingerprint": "7cf7e56e36812004304606e5fe2c359beef9a97f4a4ea224bb90b4cdf88de161",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "54f7ac3b-b6d6-46c1-8def-a3cb41de6c2d",
+      "taskId": "task-my1fbfqf-clb6na"
+    }
+  },
+  "mutations": [
+    {
+      "at": "2026-12-24T10:57:16.546Z",
+      "by": "agent",
+      "mutation": "node -e \"const fs=require('fs');const p='profile/cordis.patch.yml';let s=fs.readFileSync(p,'utf8');const before=s;s=s.replace(/thresholdRatio: 0\\.4/g,'thresholdRatio: 0.8');if(s===before)throw new Error('mutation did not apply');fs.writeFileSync(p,s)\"",
+      "mutationExit": 0,
+      "exitCode": 1,
+      "caught": true,
+      "output": ", openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5 | deepseek-official/deepseek-flash=0.5, kimi-coding/k3.1-pro=0.5, kimi-coding/k3=0.5, kimi-coding/kimi-for-coding=0.5, openai-codex/gpt-5.6-luna=0.8, openai-codex/gpt-5.6-sol=0.8, openai-codex/gpt-5.6-terra=0.8, openai-codex/gpt-6-astra=0.8, openai-codex/gpt-6-luna=0.8, openai-codex/gpt-6-sol=0.8, openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5 | deepseek-official/deepseek-flash=0.5, kimi-coding/k3.1-pro=0.5, kimi-coding/k3=0.5, kimi-coding/kimi-for-coding=0.5, openai-codex/gpt-5.6-luna=0.8, openai-codex/gpt-5.6-sol=0.8, openai-codex/gpt-5.6-terra=0.8, openai-codex/gpt-6-astra=0.8, openai-codex/gpt-6-luna=0.8, openai-codex/gpt-6-sol=0.8, openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5 | deepseek-official/deepseek-flash=0.5, kimi-coding/k3.1-pro=0.5, kimi-coding/k3=0.5, kimi-coding/kimi-for-coding=0.5, openai-codex/gpt-5.6-luna=0.8, openai-codex/gpt-5.6-sol=0.8, openai-codex/gpt-5.6-terra=0.8, openai-codex/gpt-6-astra=0.8, openai-codex/gpt-6-luna=0.8, openai-codex/gpt-6-sol=0.8, openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5 | deepseek-official/deepseek-flash=0.5, kimi-coding/k3.1-pro=0.5, kimi-coding/k3=0.5, kimi-coding/kimi-for-coding=0.5, openai-codex/gpt-5.6-luna=0.8, openai-codex/gpt-5.6-sol=0.8, openai-codex/gpt-5.6-terra=0.8, openai-codex/gpt-6-astra=0.8, openai-codex/gpt-6-luna=0.8, openai-codex/gpt-6-sol=0.8, openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5 | deepseek-official/deepseek-flash=0.5, kimi-coding/k3.1-pro=0.5, kimi-coding/k3=0.5, kimi-coding/kimi-for-coding=0.5, openai-codex/gpt-5.6-luna=0.8, openai-codex/gpt-5.6-sol=0.8, openai-codex/gpt-5.6-terra=0.8, openai-codex/gpt-6-astra=0.8, openai-codex/gpt-6-luna=0.8, openai-codex/gpt-6-sol=0.8, openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5 | deepseek-official/deepseek-flash=0.5, kimi-coding/k3.1-pro=0.5, kimi-coding/k3=0.5, kimi-coding/kimi-for-coding=0.5, openai-codex/gpt-5.6-luna=0.8, openai-codex/gpt-5.6-sol=0.8, openai-codex/gpt-5.6-terra=0.8, openai-codex/gpt-6-astra=0.8, openai-codex/gpt-6-luna=0.8, openai-codex/gpt-6-sol=0.8, openai-codex/gpt-6.1-sol=0.8, openai-codex/gpt-6.1-terra=0.8, openai-codex/gpt-6.2-astra=0.8, openai-codex/gpt-6.2-sol=0.8, openai-codex/gpt-6.3-astra=0.8, qwen-plus/qwen3.8-flash=0.5, qwen-plus/qwen3.8-max=0.5, qwen-plus/qwen4-max=0.5\npreset-architect keeps no 0.5 exception and no 32K headroom                                                                      FAIL 0.8/no-headroom\nCodex gpt-6.3-astra 1 000 000/32 768 compacts at 400 000 and retains 77 378; the 272K Codex models at 217 600 and retain 19 138  FAIL gpt-6.3-astra 800000/77378, gpt-6.2-astra 217600/19138, gpt-6.2-sol 217600/19138\ndeepseek-flash 1 048 576/256 000 compacts at 524 288 and retains 63 406                                                          PASS 524288/63406\n\ncontext-bounds proof: FAIL (26 checks)\n"
+    }
   ]
 }

@@ -1,6 +1,56 @@
-import { CHANGE_CLASSES, CONTRACT_OR_DATA_PATH, computeChangeClass } from './orch-policy.mjs'
+import { CHANGE_CLASSES, CONTRACT_OR_DATA_PATH, computeChangeClass, presetOf } from './orch-policy.mjs'
+import { isRootAgent } from './orch-route.mjs'
 
-export const PRESET_IDS = ['architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'tester', 'docs']
+export const PRESET_IDS = ['architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'tester', 'docs', 'orchestrator']
+
+/** H12 / ARCH-H-20: the one child preset that runs the board for a root architect. */
+export const CHILD_ORCHESTRATOR_PRESET = 'orchestrator'
+
+/**
+ * Whether this agent is the ASSIGNED child orchestrator of a root architect.
+ *
+ * The grant is made from lineage, preset, depth and the parent's preset - never from a role
+ * label, so a specialist cannot acquire the delegation tools by calling itself "orchestrator".
+ * `isRootAgent` stays strict and is not loosened here.
+ */
+export function isAssignedChildOrchestrator(agent, ctx) {
+  if (isRootAgent(agent)) return false
+  const header = agent?.session?.header
+  const depth = Number(header?.delegationDepth)
+  if (!Number.isFinite(depth) || depth !== 1) return false
+  let preset
+  try { preset = presetOf(agent, ctx) } catch { preset = undefined }
+  if (preset !== CHILD_ORCHESTRATOR_PRESET) return false
+  const parentId = typeof header?.parentSession === 'string' ? header.parentSession : ''
+  if (parentId === '') return false
+  let parent
+  try { parent = ctx?.get?.('agents')?.get?.(parentId) } catch { parent = undefined }
+  if (parent === undefined || parent === null) return false
+  if (!isRootAgent(parent)) return false
+  let parentPreset
+  try { parentPreset = presetOf(parent, ctx) } catch { parentPreset = undefined }
+  return parentPreset === 'architect'
+}
+
+/** The root chat's session id, followed from the header chain (a child's parent.id is not it). */
+export function rootChatIdOf(agent, ctx) {
+  const header = agent?.session?.header
+  const own = typeof header?.id === 'string' && header.id !== '' ? header.id : (typeof agent?.id === 'string' ? agent.id : '')
+  if (own === '') return ''
+  let id = own
+  let cursor = header
+  let agents
+  try { agents = ctx?.get?.('agents') } catch { agents = undefined }
+  for (let hop = 0; hop < 8; hop += 1) {
+    const parent = typeof cursor?.parentSession === 'string' ? cursor.parentSession : ''
+    if (parent === '') break
+    id = parent
+    const parentAgent = typeof agents?.get === 'function' ? agents.get(parent) : undefined
+    cursor = parentAgent?.session?.header
+    if (cursor === undefined) break
+  }
+  return id
+}
 
 /**
  * E-W4b: what the class of a planned delegation is, before the call is written. Pure: it reads the
@@ -38,8 +88,15 @@ export function changeClassPreview(args = {}) {
   }
 }
 
-/** Role spellings that denote one of the ten child compositions. Keys are normalizedRole() output. */
+/** Role spellings that denote one of the nine child compositions. Keys are normalizedRole() output. */
 export const ROLE_PRESETS = {
+  // H12: the assigned child orchestrator. Only the root architect may start it; the
+  // guard in delegate_task refuses every other caller. The root policy preset is the same
+  // 'orchestrator' preset, distinguished by lineage and depth, not by its label.
+  orchestrator: 'orchestrator',
+  childorchestrator: 'orchestrator',
+  orchestratorchild: 'orchestrator',
+  suborchestrator: 'orchestrator',
   // The system designer on the expensive route. `architect` is a role NAME; the profession the
   // owner calls "системный дизайнер" is this preset. `designer` stays UX/UI: an interface
   // designer and a system designer are different jobs with different tools.
@@ -83,16 +140,13 @@ export const ROLE_PRESETS = {
   context: 'gatherer',
   gatherer: 'gatherer',
   contextgatherer: 'gatherer',
-  reviewer: 'reviewer',
-  review: 'reviewer',
   // THE CRITIC SEAT IS MERGED INTO TESTER (R-SEAT): the old spellings still resolve, to the one
   // acceptance seat, so a delegation that says CRITIC lands on the seat that does that job.
   critic: 'tester',
   criticgeneral: 'tester',
   generalcritic: 'tester',
   // TESTER is the single acceptance seat: it writes the case, measures the wrong-product red and
-  // the green, and attacks a running behaviour on a disposable copy. It is not the reviewer (which
-  // judges a diff). QA and "test" are what a person calls it.
+  // the green, and attacks a running behaviour on a disposable copy. QA and "test" are what a person calls it.
   qa: 'tester',
   tester: 'tester',
   test: 'tester',
@@ -199,7 +253,7 @@ export function renderRoleCatalog(agents, options = {}) {
   if (ambiguous.length > 0) {
     sections[0].push(
       '',
-      `A name with two presets is ambiguous - ${ambiguous.map((name) => `"${name}"`).join(', ')}. Split it: REVIEWER judges a change, TESTER measures and attacks a running behaviour; pass \`preset\` only for a genuinely new specialty.`,
+      `A name with two presets is ambiguous - ${ambiguous.map((name) => `"${name}"`).join(', ')}. Split it: ARCHITECT judges a change, TESTER measures and attacks a running behaviour; pass \`preset\` only for a genuinely new specialty.`,
     )
   }
   if (elsewhere.length > 0) {

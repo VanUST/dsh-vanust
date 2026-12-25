@@ -2,10 +2,10 @@
 id: TASK-548
 kind: task
 title: "H07 — история требований и плана, связь удаления с журналом"
-status: review
-revision: 6
+status: done
+revision: 8
 createdAt: 2026-12-21T10:26:44.568Z
-updatedAt: 2026-12-21T10:30:45.020Z
+updatedAt: 2026-12-24T10:23:18.726Z
 acceptance:
   - text: "События изменения/удаления сохраняют причину, прежнее содержание и eid/operationId; старые данные читаются с явной неполнотой; seq не используется как постоянный идентификатор."
     done: false
@@ -20,6 +20,8 @@ owner:
   label: BACKEND
 preset: backend
 reqIds: [R-H33]
+resultEvidence: ["Сообщение владельца 24.12.2026: «прими 89 задач - сделай задним числом. ручное живое наблюдение достаточное»", "STATE: 89 unclosed (open 2, review 86, active 1)"]
+resultSummary: "Принято владельцем 24.12.2026 задним числом: владелец распорядился принять 89 незакрытых задач; отдельная проверка по этой задаче не перепроверялась."
 role: BACKEND
 scope: [plugins/project-state/, plugins/analysis/]
 ---

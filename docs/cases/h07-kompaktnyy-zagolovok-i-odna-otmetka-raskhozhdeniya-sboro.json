@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "id": "h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro",
+  "title": "H07: компактный заголовок и одна отметка расхождения сборок",
+  "requirement": "R-H37 AC-1/AC-2/AC-3: вверху показаны рабочая область и чат; расхождение установленной и запущенной сборки отмечено одной компактной строкой снизу слева; старый текст «running build is behind the installation» и иконка состояния убраны.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h07-panel/header.mjs",
+  "runCommand": "node docs/cases/h07-panel/header.mjs",
+  "human": {
+    "what": "Живая проверка заголовка и отметки расхождения сборок",
+    "why": "Верхняя отметка сборки и старый текст мешали, нужна одна строка снизу слева",
+    "status": "кейс R-H37 измеряется на изолированном кандидате :3082",
+    "fromYou": "Хочу видеть рабочую область и чат вверху, а расхождение сборок — одной строкой снизу слева."
+  },
+  "steps": [
+    "В workspace кандидата выставить index.drift.status = behind и запустить отдельный кандидат :3082.",
+    "Открыть панель и проверить, что вверху названы рабочая область и чат.",
+    "Проверить отсутствие старого текста running build is behind the installation, иконки состояния и старой надписи dsh kit project state.",
+    "Проверить, что расхождение сборок отмечено ровно одной компактной строкой внизу слева, без верхней отметки Build: behind."
+  ],
+  "expected": "exit 0 и ok true, check h07-header, buildMarks 1: вверху названы dsh-kit и чат; старого текста и иконки состояния нет; расхождение показано ровно одной строкой снизу слева.",
+  "tags": [
+    "H07",
+    "R-H37",
+    "header",
+    "build",
+    "live",
+    "panel"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state-panel",
+      "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+    }
+  ],
+  "linkedTaskId": "task-mxx4ph6x-9kdzf9",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2",
+    "AC-3"
+  ],
+  "reqId": "R-H37",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+  "failsWhen": "Вверху не названы рабочая область или чат; остался старый текст running build is behind the installation или иконка состояния; расхождение сборок показано не одной строкой снизу слева или дублируется верхней отметкой Build: behind.",
+  "trigger": "node docs/cases/h07-panel/header.mjs против изолированного кандидата :3082 с index.drift.status = behind.",
+  "oracle": "R-H37 AC-1/AC-2/AC-3 из docs/analysis/harness-evolution.json и критерии TASK-546 (task-mxx4ph6x-9kdzf9); живой заголовок, нижняя левая строка расхождения и отсутствие старых элементов.",
+  "realism": "Задача TASK-546 (task-mxx4ph6x-9kdzf9) и R-H37; живой кандидат панели 0.1.156 с временным index.drift.status = behind в копии workspace /tmp; production state не меняется.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-22T16:20:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 12,
+  "createdAt": "2026-12-22T16:24:38.829Z",
+  "updatedAt": "2026-12-23T12:20:59.657Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-22T16:26:21.304Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-22T16:28:36.953Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-22T16:44:23.346Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-22T16:44:33.410Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red wrong-product mxyx1jnm-f2kz2-1 на копии 24b1d004. После пересборки client.js (TASK-677) green mxyxoqr5-79q0d-1: header.mjs exit 0, brand «dsh-kit · H08 candidate session», одна нижняя строка «Сборки различаются»; верхней отметки Build: behind нет."
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T11:54:14.153Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T12:00:59.808Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-23T12:06:51.279Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-23T12:06:58.296Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с workspace panel; :3080 не тронут."
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-23T12:17:01.001Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-23T12:19:54.199Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-23T12:20:59.657Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон на отдельном кандидате 3183 с восстановленной фикстурой; :3080 не перезапускался."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h07-panel/header.mjs",
+      "output": "{\"ok\":true}",
+      "exitCode": 0,
+      "at": "2026-12-23T12:20:59.648Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "mxyx1jnm-f2kz2-1",
+      "at": "2026-12-22T16:26:21.296Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4591,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "0db3258972f985fcec838d9291c1ca9e5827be0bb8de522dd5c1b103c7bc7b0e"
+        }
+      ],
+      "cwd": "/tmp/h07-a2b-red-tree",
+      "cwdRelative": "../../../tmp/h07-a2b-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyx1jnm-f2kz2-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyx1jnm-f2kz2-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyx1jnm-f2kz2-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyx4ggq-oxuqe-1",
+      "at": "2026-12-22T16:28:36.944Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4431,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "a22a128af04df8e3fafc4eee79a8a4081ea371c78d6cedbd52e9f5b8adf81f03"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyx4ggq-oxuqe-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyx4ggq-oxuqe-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyx4ggq-oxuqe-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxyxoqr5-79q0d-1",
+      "at": "2026-12-22T16:44:23.337Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4371,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "170364febf17603316f4d84abd96990cd6c2eb2f7062ad5d44dfa53e626307e8"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyxoqr5-79q0d-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyxoqr5-79q0d-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/mxyxoqr5-79q0d-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "buildMarks": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my02rfnf-a17fb-1",
+      "at": "2026-12-23T11:54:14.145Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 5340,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my02rfnf-a17fb-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my02rfnf-a17fb-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my02rfnf-a17fb-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my0305af-vh7hu-1",
+      "at": "2026-12-23T12:00:59.799Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4520,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my0305af-vh7hu-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my0305af-vh7hu-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my0305af-vh7hu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my037oko-l18v2-1",
+      "at": "2026-12-23T12:06:51.270Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4404,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "6999a1268124f83297feee3d4109164612e872d1615583105c03be3c9a722006"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my037oko-l18v2-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my037oko-l18v2-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my037oko-l18v2-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "buildMarks": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my03kqsm-s1cmu-1",
+      "at": "2026-12-23T12:17:00.989Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4722,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my03kqsm-s1cmu-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my03kqsm-s1cmu-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my03kqsm-s1cmu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "464d5766c032a2c4036c102c50f81db9ff6eb6e097f1aae8e401c42cd20272e5",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my03ogp9-fx2yr-1",
+      "at": "2026-12-23T12:19:54.190Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-mxx4ph6x-9kdzf9"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 4379,
+      "commandSha256": "63047361310af10f356084476e58e74a5045091779664094bb4aeeb9ae82e050",
+      "testHash": "4ef52334850965ace12f447e07468ee8da61c612459929b84679debbbe7a7929",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state-panel",
+          "sha256": "7d9b7d2ead200a1c5e1c81c09166cf8fbad9acde58f5332cade2b1d92d88d9e0"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my03ogp9-fx2yr-1/stdout.log",
+      "stderr": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my03ogp9-fx2yr-1/stderr.log",
+      "summary": "docs/cases/runs/h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro/my03ogp9-fx2yr-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "464d5766c032a2c4036c102c50f81db9ff6eb6e097f1aae8e401c42cd20272e5",
+      "metrics": {
+        "ok": 1,
+        "buildMarks": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-22T16:26:21.304Z",
+    "runId": "mxyx1jnm-f2kz2-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h07-panel/header.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h07-a2b-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "b011f7ddad31f0a5839e51b5a75df9f782099a4d8b9ac9975e075e3399cb5e28",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4ph6x-9kdzf9"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T12:19:54.199Z",
+    "command": "node docs/cases/h07-panel/header.mjs",
+    "exitCode": 0,
+    "runId": "my03ogp9-fx2yr-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-mxx4ph6x-9kdzf9"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H37",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro",
+      "runId": "mxyxoqr5-79q0d-1",
+      "passed": true,
+      "checked": "AC-1: .ps-brand small показывает «dsh-kit · H08 candidate session» — рабочую область и чат. AC-2: расхождение сборок отмечено ровно одной строкой «Сборки различаются» внизу слева (y=828 из 900, x=294 из 1400); верхней отметки Build: behind нет. AC-3: старый текст running build is behind the installation, иконка состояния и старая надпись dsh kit project state отсутствуют.",
+      "untested": "Живой :3080 не проверялся; использован изолированный кандидат :3082 с временным index.drift.status = behind.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-22T16:44:33.402Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H37",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro",
+      "runId": "my037oko-l18v2-1",
+      "passed": true,
+      "checked": "AC-1..AC-3: верхняя строка называет workspace и чат, старая подпись сборки убрана, расхождение сборки одной компактной строкой внизу слева.",
+      "untested": "Проверка на временном кандидате 3183; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:06:58.287Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H37",
+      "taskId": "task-mxx4ph6x-9kdzf9",
+      "caseId": "h07-kompaktnyy-zagolovok-i-odna-otmetka-raskhozhdeniya-sboro",
+      "runId": "my03ogp9-fx2yr-1",
+      "passed": true,
+      "checked": "AC-1..AC-3: верхняя строка называет workspace и чат, старая подпись сборки убрана, расхождение сборки одной компактной строкой внизу слева.",
+      "untested": "Проверка на временном кандидате 3183; живой :3080 не проверялся.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T12:20:59.648Z",
+      "source": "case_verify"
+    }
+  ]
+}

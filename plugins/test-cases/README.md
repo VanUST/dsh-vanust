@@ -17,7 +17,7 @@ a golden hash) is part of the durable case; the measurement is part of the run.
 | `backend` | `case_verify`, `case_run`, `case_suite`, `case_get`, `case_list`, `case_mutate` — the implementer runs the case that proves its change and reports the reproduction; the acceptance case belongs to TESTER, so an implementer neither records nor edits one |
 | `reviewer` | `case_get`, `case_list`, `case_run`, `case_gate`, `case_verify` — records an observation, never edits the case it judges |
 | `critic` | `case_get`, `case_list`, `case_run` |
-| `tester` | `case_record`, `case_update`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_mutate` — the independent acceptance tester: authors the cases, measures the red and the green, never edits product code |
+| `tester` | `case_record`, `case_update`, `case_repin`, `case_verify`, `case_run`, `case_suite`, `case_gate`, `case_list`, `case_get`, `case_supersede`, `case_deprecate`, `case_mutate` — the independent acceptance tester: authors the cases, measures the red and the green, never edits product code |
 | `ux` | `case_record`, `case_list` |
 | `research` | `case_get`, `case_list` |
 | `docs` | `case_get`, `case_list` — reads the library and records no case |

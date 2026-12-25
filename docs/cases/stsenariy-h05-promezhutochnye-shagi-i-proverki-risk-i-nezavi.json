@@ -20,9 +20,11 @@
     "Записать сценарный кейс с промежуточными шагами, но без checks: отказ SCENARIO_CHECKS_REQUIRED.",
     "Записать сценарный кейс с шагами и checks intermediate/final; прогнать драйвер с неверным промежуточным и верным конечным значением: кейс не проходит, промежуточная проверка false, конечная true.",
     "Прогнать тот же кейс с верными обоими значениями: проходит; обе проверки содержат pass и passed true.",
-    "Сравнить класс изменения для локального файла (L0) и изменения контракта (L2) через computeChangeClass."
+    "Сравнить класс изменения для локального файла (L0) и изменения контракта (L2) через computeChangeClass: локальная правка без риска не равна L2.",
+    "На одноразовой библиотеке записать и измерить wrong-product red и green четыре кейса: автор/исполнитель backend, измеренный tester (SELF_AUTHORED); автор tester, измеренный backend (SELF_RUN); автор и исполнитель backend (оба); независимый tester при implementerPreset backend.",
+    "Проверить case_gate и acceptanceOf: исполнителю backend отказ с SELF_AUTHORED/SELF_RUN, независимому tester этих причин нет, gateIndependent true."
   ],
-  "expected": "exit 0 и строка ok true, check h05-scenario: finalOnly SCENARIO_INTERMEDIATE_REQUIRED, noChecks SCENARIO_CHECKS_REQUIRED, wrongMiddle false, middleCheck false, finalCheck true, rightMiddle true, risk local L0, contract L2, contractPath L2.",
+  "expected": "exit 0 и строка ok true, check h05-scenario: finalOnly SCENARIO_INTERMEDIATE_REQUIRED, noChecks SCENARIO_CHECKS_REQUIRED, wrongMiddle false, middleCheck false, finalCheck true, rightMiddle true, risk local L0, contract L2, contractPath L2; independence: selfAuthoredReasons [\"SELF_AUTHORED\"], selfRunReasons [\"SELF_RUN\"], selfBothReasons [\"SELF_AUTHORED\",\"SELF_RUN\"], independentReasons [], gateIndependent true, acceptanceOfSelfReasons [\"SELF_AUTHORED\",\"SELF_RUN\"], acceptanceOfIndependentReasons [].",
   "tags": [
     "H05",
     "R-H27",
@@ -41,7 +43,7 @@
     },
     {
       "path": "plugins/orchestrator",
-      "sha256": "d6d5665af70d7cc1e1ba40e6c93d0f526457555482610062c1c1eddac6a57db3"
+      "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
     }
   ],
   "linkedTaskId": "task-mxt5k62c-di7hbl",
@@ -55,10 +57,10 @@
   "authorPreset": "tester",
   "authorSessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
   "purpose": "acceptance",
-  "testHash": "f5d8eb5e5124d97d23f3a287e090404103c66abfae489c24b2baa3257075fe86",
-  "failsWhen": "Сценарный кейс принимается без промежуточных шагов или checks, неверное промежуточное состояние проходит при верном финале, либо локальная правка и изменение контракта получают одинаковую проверку.",
+  "testHash": "8eb2c634510d8e5af5ef6d17607301881aa18d3803424a3ebf585550b2af1af9",
+  "failsWhen": "Сценарный кейс принимается без промежуточных шагов или checks, неверное промежуточное состояние проходит при верном финале, локальная правка и изменение контракта получают одинаковую проверку, либо case_gate/acceptanceOf принимает кейс, написанный или измеренный исполнителем (SELF_AUTHORED/SELF_RUN), либо требует независимого тестера для локальной правки L0.",
   "trigger": "node docs/cases/h05-verification/scenario.mjs: case_record для scenario, case_run с драйвером, читающим fixture.json, computeChangeClass.",
-  "oracle": "R-H27, R-H12, R-H13, критерии H05 AC-2/AC-1; контракт case_record (SCENARIO_INTERMEDIATE_REQUIRED, SCENARIO_CHECKS_REQUIRED) в test-cases-tools-record.mjs, evaluateChecks (pass/passed) в checks.mjs и computeChangeClass в orch-policy.mjs.",
+  "oracle": "R-H27, R-H12 AC-1/AC-2, R-H13, критерии H05 AC-2/AC-1; контракт case_record (SCENARIO_INTERMEDIATE_REQUIRED, SCENARIO_CHECKS_REQUIRED) в test-cases, evaluateChecks (pass/passed), computeChangeClass в orch-policy.mjs, причины SELF_AUTHORED/SELF_RUN в acceptanceOf и case_gate.",
   "realism": "Задача H05 AC-2 и AC-1, R-H27/R-H12/R-H13: сценарный кейс с промежуточными шагами и checks, неверное промежуточное состояние при верном конечном результате, разная проверка по риску; штатные case_record/case_run и computeChangeClass на одноразовом каталоге.",
   "realismReviewedBy": "orchestrator",
   "realismReviewedAt": "2026-12-19T08:35:00.000Z",
@@ -70,9 +72,9 @@
       "threshold": 1
     }
   ],
-  "revision": 8,
+  "revision": 14,
   "createdAt": "2026-12-19T08:32:43.629Z",
-  "updatedAt": "2026-12-19T08:46:04.703Z",
+  "updatedAt": "2026-12-22T11:15:16.578Z",
   "createdBy": "tester",
   "createdByKind": "agent",
   "history": [
@@ -126,14 +128,82 @@
       "action": "observed-manual",
       "reason": "observed manually; the case keeps its measured verification",
       "notes": "H05 после исправления повтора: green case_run mxu69ml2-t2zus-1; red mxu68x0j-eu8ga-1 на /tmp/h05-red-verification (коммит 13afd2a)."
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-22T10:08:16.633Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 9,
+      "at": "2026-12-22T10:08:16.633Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "Сценарий H05: промежуточные шаги и проверки, риск и независимость",
+        "requirement": "Автоматизированный сценарный кейс приёмки требует не менее двух шагов с промежуточным состоянием и checks; неверное промежуточное состояние обнаруживается при верном конечном результате; снимков без checks недостаточно; локальная правка и изменение контракта получают разную проверку (R-H27, R-H12, R-H13).",
+        "expected": "exit 0 и строка ok true, check h05-scenario: finalOnly SCENARIO_INTERMEDIATE_REQUIRED, noChecks SCENARIO_CHECKS_REQUIRED, wrongMiddle false, middleCheck false, finalCheck true, rightMiddle true, risk local L0, contract L2, contractPath L2.",
+        "steps": [
+          "Записать сценарный кейс только с финальным шагом: отказ SCENARIO_INTERMEDIATE_REQUIRED.",
+          "Записать сценарный кейс с промежуточными шагами, но без checks: отказ SCENARIO_CHECKS_REQUIRED.",
+          "Записать сценарный кейс с шагами и checks intermediate/final; прогнать драйвер с неверным промежуточным и верным конечным значением: кейс не проходит, промежуточная проверка false, конечная true.",
+          "Прогнать тот же кейс с верными обоими значениями: проходит; обе проверки содержат pass и passed true.",
+          "Сравнить класс изменения для локального файла (L0) и изменения контракта (L2) через computeChangeClass."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h05-verification/scenario.mjs",
+        "runCommand": "node docs/cases/h05-verification/scenario.mjs",
+        "status": "verified",
+        "checks": [
+          {
+            "name": "driver ok",
+            "metric": "ok",
+            "op": "==",
+            "threshold": 1
+          }
+        ],
+        "negativeControl": null,
+        "linkedTaskId": "task-mxt5k62c-di7hbl"
+      }
+    },
+    {
+      "revision": 10,
+      "at": "2026-12-22T11:13:17.009Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-22T11:13:22.016Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-22T11:13:29.866Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": null
+    },
+    {
+      "revision": 13,
+      "at": "2026-12-22T11:15:16.578Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
     }
   ],
   "evidence": {
     "observation": {
       "command": "node docs/cases/h05-verification/scenario.mjs",
-      "output": "{\"ok\":true,\"check\":\"h05-scenario\",\"cwd\":\"/tmp/h05-scenario-5JWSY6\",\"id\":\"the-continuous-scenario-measures-its-intermediate-state\",\"finalOnly\":\"SCENARIO_INTERMEDIATE_REQUIRED\",\"noChecks\":\"SCENARIO_CHECKS_REQUIRED\",\"wrongMiddle\":false,\"middleCheck\":false,\"finalCheck\":true,\"rightMiddle\":true,\"risk\":{\"local\":\"L0\",\"contract\":\"L2\",\"contractPath\":\"L2\"}}",
+      "output": "{\"ok\":true,\"check\":\"h05-scenario\",\"risk\":{\"local\":\"L0\",\"contract\":\"L2\",\"contractPath\":\"L2\"},\"independence\":{\"selfAuthoredReasons\":[\"SELF_AUTHORED\"],\"selfRunReasons\":[\"SELF_RUN\"],\"selfBothReasons\":[\"SELF_AUTHORED\",\"SELF_RUN\"],\"independentReasons\":[],\"gateIndependent\":true,\"acceptanceOfSelfReasons\":[\"SELF_AUTHORED\",\"SELF_RUN\"],\"acceptanceOfIndependentReasons\":[]}}",
       "exitCode": 0,
-      "at": "2026-12-19T08:46:04.692Z",
+      "at": "2026-12-22T11:13:29.853Z",
       "cwd": "/home/iustimov/dsh-kit",
       "cwdRelative": ".",
       "passed": true,
@@ -443,40 +513,262 @@
       ],
       "passed": true,
       "artifacts": []
+    },
+    {
+      "runId": "mxyjjfbs-td7x9-1",
+      "at": "2026-12-22T10:08:16.618Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 367,
+      "commandSha256": "7be4e3b248aa742c88b2c2ce8e2850264d046b839c4006d1b548c9a09476ce55",
+      "testHash": "f5d8eb5e5124d97d23f3a287e090404103c66abfae489c24b2baa3257075fe86",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxyjjfbs-td7x9-1/stdout.log",
+      "stderr": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxyjjfbs-td7x9-1/stderr.log",
+      "summary": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxyjjfbs-td7x9-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2",
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxylv12f-6jigc-1",
+      "at": "2026-12-22T11:13:16.995Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 121,
+      "commandSha256": "7be4e3b248aa742c88b2c2ce8e2850264d046b839c4006d1b548c9a09476ce55",
+      "testHash": "8eb2c634510d8e5af5ef6d17607301881aa18d3803424a3ebf585550b2af1af9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "faf48b2537a4f0c1d38098c31382dd2f1f91a55d4307d2d3b21550e2115f8821"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "5a00e9e62d6cf9b78e86002136a9738d34afe3c6ec28a30cc51cd57fc2e2d181"
+        }
+      ],
+      "cwd": "/tmp/h05-old-141",
+      "cwdRelative": "../../../tmp/h05-old-141",
+      "head": "1418c5b71a3ed21e694a66a1c2e9baa374f018a1",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylv12f-6jigc-1/stdout.log",
+      "stderr": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylv12f-6jigc-1/stderr.log",
+      "summary": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylv12f-6jigc-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "mxylv42h-s4zr0-1",
+      "at": "2026-12-22T11:13:22.002Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1231,
+      "commandSha256": "7be4e3b248aa742c88b2c2ce8e2850264d046b839c4006d1b548c9a09476ce55",
+      "testHash": "8eb2c634510d8e5af5ef6d17607301881aa18d3803424a3ebf585550b2af1af9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "536ddab779c76ac85bcf69eee014ee319f992a733d1db3fc75e639e15be1ad59"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylv42h-s4zr0-1/stdout.log",
+      "stderr": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylv42h-s4zr0-1/stderr.log",
+      "summary": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylv42h-s4zr0-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-2",
+        "AC-1"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "mxylxla6-6ap85-1",
+      "at": "2026-12-22T11:15:16.563Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+        "taskId": "task-mxt5k62c-di7hbl"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 183,
+      "commandSha256": "7be4e3b248aa742c88b2c2ce8e2850264d046b839c4006d1b548c9a09476ce55",
+      "testHash": "8eb2c634510d8e5af5ef6d17607301881aa18d3803424a3ebf585550b2af1af9",
+      "surfaceFiles": [
+        {
+          "path": "plugins/test-cases",
+          "sha256": "c87ff9e25967493b67f20f8e8d5a12023dd7fa96efb9a782aaebd32141119e2e"
+        },
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "1b46d22df7aaffe19145a7b4eeeba34f61f9754c1906b4c0897ff45a66dfe171"
+        }
+      ],
+      "cwd": "/tmp/h05-red-h05",
+      "cwdRelative": "../../../tmp/h05-red-h05",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylxla6-6ap85-1/stdout.log",
+      "stderr": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylxla6-6ap85-1/stderr.log",
+      "summary": "docs/cases/runs/stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi/mxylxla6-6ap85-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
     }
   ],
-  "redFirst": {
-    "at": "2026-12-19T08:45:06.507Z",
-    "runId": "mxu68x0j-eu8ga-1",
-    "exitCode": 1,
-    "control": "",
-    "command": "node docs/cases/h05-verification/scenario.mjs",
-    "source": "wrong-product",
-    "redSource": "runner",
-    "cwd": "/tmp/h05-red-verification",
-    "head": "13afd2a21bb0428133aafb0a83a9ec0a1dabdf6a",
-    "dirty": true,
-    "fingerprint": "1fa6c0f4229f8cbaa6642e9b9e68c177a0b2110ded06147413051fdbf39bd0ec",
-    "runBy": {
-      "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
-      "taskId": "task-mxt5k62c-di7hbl"
-    }
-  },
   "lastVerified": {
-    "at": "2026-12-19T08:45:51.362Z",
+    "at": "2026-12-22T11:13:22.016Z",
     "command": "node docs/cases/h05-verification/scenario.mjs",
     "exitCode": 0,
-    "runId": "mxu69ml2-t2zus-1",
+    "runId": "mxylv42h-s4zr0-1",
     "source": "runner",
     "commit": null,
     "runBy": {
       "preset": "tester",
-      "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
       "taskId": "task-mxt5k62c-di7hbl"
     },
-    "cwd": "/home/iustimov/dsh-kit",
-    "cwdRelative": "."
+    "cwd": "/tmp/h05-red-h05",
+    "cwdRelative": "../../../tmp/h05-red-h05"
   },
   "verdicts": [
     {
@@ -556,6 +848,39 @@
       "sessionId": "5ac1c083-19e8-4f57-83d6-0542c726eb30",
       "at": "2026-12-19T08:46:04.692Z",
       "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H12",
+      "taskId": "task-mxt5k62c-di7hbl",
+      "caseId": "stsenariy-h05-promezhutochnye-shagi-i-proverki-risk-i-nezavi",
+      "runId": "mxylv42h-s4zr0-1",
+      "passed": true,
+      "checked": "AC-2: на одноразовой библиотеке кейсов созданы и измерены (wrong-product red + green) четыре кейса: автор backend, измеренный tester — case_gate называет SELF_AUTHORED; автор tester, измеренный backend — SELF_RUN; автор и исполнитель backend — оба SELF_AUTHORED и SELF_RUN; независимый tester при implementerPreset backend — case_gate ok true и причин SELF_AUTHORED/SELF_RUN нет. acceptanceOf напрямую так же блокирует кейс исполнителя и пропускает независимого tester. AC-1: computeChangeClass для локальной правки одного файла даёт L0 (не L2), изменение контракта по флагу и по docs/ARCHITECTURE.md — L2; локальная правка без риска не требует тестера класса L2.",
+      "untested": "Проверка выполнена на одноразовой библиотеке кейсов и подставленном taskPresetFor backend; живая доска tasks и реальный implementerPreset из taskboard в этом сценарии не проверялись.",
+      "role": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "at": "2026-12-22T11:13:29.854Z",
+      "source": "case_verify"
     }
-  ]
+  ],
+  "degraded": false,
+  "redFirst": {
+    "at": "2026-12-22T11:15:16.578Z",
+    "runId": "mxylxla6-6ap85-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h05-verification/scenario.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h05-red-h05",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "23a413c23d610d95be1ded69ff87c1b5dd90f3dac0f31c295ee9d3cb7beb5762",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "ba5c61a4-4da8-44d0-a1e3-ca9fed0cb4c2",
+      "taskId": "task-mxt5k62c-di7hbl"
+    }
+  }
 }

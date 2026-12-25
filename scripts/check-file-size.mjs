@@ -17,20 +17,13 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { generatedClients as GENERATED } from './lib/client-bundles.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const MAX_LINES = 500
 const SOURCE_ROOTS = ['plugins', 'scripts', 'tests']
 const SOURCE_EXTENSIONS = new Set(['.mjs', '.js', '.cjs', '.jsx'])
 
-/** Generated build outputs: built from the sources this check measures. */
-const GENERATED = new Set([
-  'plugins/project-state-panel/client.js',
-  'plugins/taskboard/client.js',
-  'plugins/test-cases/client.js',
-  'plugins/designmap/dist/index.mjs',
-  'plugins/designmap/client.js',
-])
 
 /** Counts logical lines: a trailing newline ends the last line, it does not add one.
  * Kept beside economy-report.mjs's copy: the gate must run without importing the report. */

@@ -1,5 +1,6 @@
 import { join } from 'node:path'
-import { displayStatus, now } from './model.mjs'
+import { criteriaOf, displayStatus, now } from './model.mjs'
+import { returnRouteOf } from './rules.mjs'
 import { dependencyRefusal, timeline } from './timeline.mjs'
 import { FAILED_STOP_REASONS, INTERRUPTED_STOP_REASONS } from './shell.mjs'
 import { breakOf, checkpointOf } from './workspace.mjs'
@@ -230,16 +231,70 @@ export function createLifecycle(fields) {
         if (['done', 'cancelled'].includes(displayStatus(task.status))) return { value: { ok: false, code: 'closed', task } }
         const { interrupted, errors, skipped, gone } = interruptChildren(task, requestedParent, board)
         if (errors.length > 0) return { value: { ok: false, code: 'interrupt_failed', task, interrupted, errors } }
+        const reason = typeof input?.reason === 'string' ? input.reason.trim() : ''
         task.checkpoint = checkpointOf(task)
         markChildren(board, task, 'paused', 'paused')
         task.status = 'paused'
         task.revision += 1
         task.updatedAt = now()
-        timeline(task, 'paused', input?.actor === 'human' ? 'human' : 'orchestrator', `Paused${interrupted.length === 0 ? '' : `; interrupted ${interrupted.length} child session(s)`}; checkpoint at step ${task.checkpoint.step}/${task.checkpoint.total}`, { sessionIds: interrupted }, timelineLimit)
+        const why = reason === '' ? '' : `: ${reason}`
+        timeline(task, 'paused', input?.actor === 'human' ? 'human' : 'orchestrator', `Paused${interrupted.length === 0 ? '' : `; interrupted ${interrupted.length} child session(s)`}; checkpoint at step ${task.checkpoint.step}/${task.checkpoint.total}${why}`, { sessionIds: interrupted, ...(reason === '' ? {} : { reason }) }, timelineLimit)
         return { changed: true, value: { ok: true, task, interrupted, errors, skipped, gone } }
       })
       if (paused?.ok === true) mirrorTasks(cwd, [paused.task])
       return paused
+    },
+    /** R-H45: return one task to the addressee named by its reason; the owner route carries the package. */
+    routeReturn(cwd, input = {}) {
+      const id = typeof input?.id === 'string' ? input.id : ''
+      const route = returnRouteOf(input?.returnReason)
+      if (route === null) return { ok: false, code: 'invalid_return_reason', message: 'returnReason names no return route; use the reason that says what went wrong' }
+      const observation = typeof input?.observation === 'string' ? input.observation.trim() : ''
+      const options = Array.isArray(input?.options) ? input.options.filter((option) => typeof option === 'string' && option.trim() !== '').map((option) => option.trim()) : []
+      const recommendation = typeof input?.recommendation === 'string' ? input.recommendation.trim() : ''
+      const price = typeof input?.price === 'string' ? input.price.trim() : ''
+      if (route === 'owner' && (observation === '' || options.length < 2 || recommendation === '' || price === '')) {
+        return { ok: false, code: 'owner_package_incomplete', message: 'an owner return needs observation, at least two options, recommendation and price' }
+      }
+      const expected = Number.isSafeInteger(input?.expectedRevision) ? input.expectedRevision : null
+      const chatId = typeof input?.chatId === 'string' ? input.chatId : ''
+      return mutate(cwd, (board) => {
+        const task = board.tasks.find((entry) => entry.id === id)
+        if (task === undefined) return { value: { ok: false, code: 'not_found' } }
+        if (!writable(task, chatId, input?.actor, input?.scope)) return otherChat(task)
+        if (expected !== null && task.revision !== expected) return { value: { ok: false, code: 'stale', task } }
+        const ownerPackage = route === 'owner' ? { observation, options, recommendation, price } : null
+        const returnReason = typeof input?.returnReason === 'string' ? input.returnReason.trim() : ''
+        task.returnRoute = route
+        task.returnReason = returnReason
+        if (ownerPackage !== null) task.ownerPackage = ownerPackage
+        task.revision += 1
+        task.updatedAt = now()
+        timeline(task, 'return', 'orchestrator', 'Returned to ' + route + ': ' + returnReason, { route, ...(ownerPackage === null ? {} : { ownerPackage }) }, timelineLimit)
+        return { changed: true, value: { ok: true, id: task.id, revision: task.revision, route, task, ...(ownerPackage === null ? {} : { ownerPackage }) } }
+      })
+    },
+    /** R-H45: after the answer to the current requirement version, resume only the dependent tasks with the new criteria. */
+    resumeAfterRequirementChange(cwd, input = {}) {
+      const requirementId = typeof input?.requirementId === 'string' ? input.requirementId.trim() : ''
+      const criteria = criteriaOf(input?.criteria)
+      if (requirementId === '' || criteria.length === 0) {
+        return { ok: false, code: 'requirement_resume_incomplete', message: 'resuming after a requirement change needs the requirementId and the new criteria' }
+      }
+      const resumed = mutate(cwd, (board) => {
+        const targets = board.tasks.filter((task) => displayStatus(task.status) === 'needs-rebrief' && Array.isArray(task.reqIds) && task.reqIds.includes(requirementId))
+        for (const task of targets) {
+          task.criteria = criteria
+          task.acceptance = criteria.map((criterion) => criterion.text)
+          task.status = 'active'
+          task.revision += 1
+          task.updatedAt = now()
+          timeline(task, 'resumed', 'orchestrator', 'Requirement ' + requirementId + ' changed; resumed with the new criteria', { requirementId }, timelineLimit)
+        }
+        return { changed: targets.length > 0, value: { ok: true, resumed: targets.length, requirementId, tasks: targets } }
+      })
+      if (resumed?.ok === true && Array.isArray(resumed.tasks) && resumed.tasks.length > 0) mirrorTasks(cwd, resumed.tasks)
+      return resumed
     },
     /** Resume tracking a paused task. Child sessions are not auto-prompted. */
     resume(cwd, input) {

@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real",
+  "title": "R-H43 AC-2: убранный из брифа раздел обнаруживается до реализации путём оркестратора",
+  "requirement": "R-H43 AC-2: Убранный из брифа раздел при неизменном источнике обнаруживается до реализации, даже если перечисленные проверки прошли. Проверяется публичный контракт оркестратора до работы, а не только готовый auditPromise.",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h24-h10-gaps/r43.mjs",
+  "runCommand": "node docs/cases/h24-h10-gaps/r43.mjs",
+  "human": {
+    "what": "Потерянный в брифе раздел должен ловиться до реализации автоматически",
+    "why": "Живая проверка TASK-693 показала, что auditPromise не вызывается в оркестраторе",
+    "status": "ожидает исправления BACKEND",
+    "fromYou": "Встроить проверку потерянного раздела в путь делегирования/приёмки до работы."
+  },
+  "steps": [
+    "Взять согласованные источники с пятью разделами, требования и план со всеми пятью, бриф без одного раздела и список пройденных проверок.",
+    "Вызвать публичную проверку обещания оркестратора (promiseReviewOf/briefPromiseAudit/...).",
+    "Убедиться, что она отказывает, называет missing раздел и beforeImplementation true; полный бриф проходит."
+  ],
+  "expected": "exit 0 и ok true, check h24-r43: публичная проверка оркестратора отказывает на потерянном разделе с точным missing и проходит полный бриф.",
+  "tags": [
+    "H24",
+    "R-H43",
+    "brief",
+    "promise",
+    "orchestrator"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/orchestrator",
+      "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+    },
+    {
+      "path": "plugins/test-cases",
+      "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+    }
+  ],
+  "linkedTaskId": "task-my004pr2-bvksmk",
+  "reqId": "R-H43",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "8423dc25ce1a7e14b63dd85bd6810cb30b4b83b803b85a4e21d3fa4739d7babf",
+  "failsWhen": "Потерянный раздел обнаруживается только готовым auditPromise; путь оркестратора до работы его не проверяет или не называет missing.",
+  "trigger": "node docs/cases/h24-h10-gaps/r43.mjs: источники/требования/план с пятью разделами, бриф без одного, пройденные checks; вызов публичной проверки обещания оркестратора.",
+  "oracle": "R-H43 AC-2 и TASK-693; отказ с missing Documents details right и beforeImplementation true; полный бриф проходит.",
+  "realism": "Задача task-my004pr2-bvksmk и TASK-693; фикстура разделов и реальный путь orchestrator; production state и :3080 не меняются.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T10:45:00.000Z",
+  "revision": 6,
+  "createdAt": "2026-12-23T10:42:37.794Z",
+  "updatedAt": "2026-12-23T10:48:58.000Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T10:43:18.647Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T10:43:27.717Z",
+      "editedBy": "agent",
+      "action": "ran-failed",
+      "reason": "1 run(s), 0 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T10:43:27.717Z",
+      "editedBy": "agent",
+      "action": "edit",
+      "snapshot": {
+        "title": "R-H43 AC-2: убранный из брифа раздел обнаруживается до реализации путём оркестратора",
+        "requirement": "R-H43 AC-2: Убранный из брифа раздел при неизменном источнике обнаруживается до реализации, даже если перечисленные проверки прошли. Проверяется публичный контракт оркестратора до работы, а не только готовый auditPromise.",
+        "expected": "exit 0 и ok true, check h24-r43: публичная проверка оркестратора отказывает на потерянном разделе с точным missing и проходит полный бриф.",
+        "steps": [
+          "Взять согласованные источники с пятью разделами, требования и план со всеми пятью, бриф без одного раздела и список пройденных проверок.",
+          "Вызвать публичную проверку обещания оркестратора (promiseReviewOf/briefPromiseAudit/...).",
+          "Убедиться, что она отказывает, называет missing раздел и beforeImplementation true; полный бриф проходит."
+        ],
+        "automated": true,
+        "testPath": "docs/cases/h24-h10-gaps/r43.mjs",
+        "runCommand": "node docs/cases/h24-h10-gaps/r43.mjs",
+        "status": "failing",
+        "checks": [],
+        "negativeControl": null,
+        "linkedTaskId": "task-my004pr2-bvksmk"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T10:48:48.624Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T10:48:58.000Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Зелёный прогон после BACKEND TASK-694; red wrong-product сохранён."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h24-h10-gaps/r43.mjs",
+      "output": "{\"ok\":true,\"check\":\"h24-r43\",\"prework\":\"promiseReviewOf\",\"missing\":[\"Documents details right\"]}",
+      "exitCode": 0,
+      "at": "2026-12-23T10:48:57.994Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "runs": [
+    {
+      "runId": "my008c3o-fsuwu-1",
+      "at": "2026-12-23T10:43:18.633Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 122,
+      "commandSha256": "6297867450562e6791e855722f2e4f9fe387ff2a8a1331a72dcc0a29a8f72a32",
+      "testHash": "8423dc25ce1a7e14b63dd85bd6810cb30b4b83b803b85a4e21d3fa4739d7babf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "98f9358319b72ef3eaa23b7eee0c579065391718ec702565dd84914005d8169f"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "a8f2f4841302c03e6dd34c66719e622097909f6846afb75672b2c75150e94593"
+        }
+      ],
+      "cwd": "/tmp/h24-red-tree",
+      "cwdRelative": "../../../tmp/h24-red-tree",
+      "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my008c3o-fsuwu-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my008c3o-fsuwu-1/stderr.log",
+      "summary": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my008c3o-fsuwu-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my008j34-vav9n-1",
+      "at": "2026-12-23T10:43:27.710Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 141,
+      "commandSha256": "6297867450562e6791e855722f2e4f9fe387ff2a8a1331a72dcc0a29a8f72a32",
+      "testHash": "8423dc25ce1a7e14b63dd85bd6810cb30b4b83b803b85a4e21d3fa4739d7babf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "52d10c8798fed3c8c23c4ef78e4e6b62b7145b69253d86134dfd8fea117b5e13"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my008j34-vav9n-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my008j34-vav9n-1/stderr.log",
+      "summary": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my008j34-vav9n-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my00feo1-6tted-1",
+      "at": "2026-12-23T10:48:48.617Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my004pr2-bvksmk"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 184,
+      "commandSha256": "6297867450562e6791e855722f2e4f9fe387ff2a8a1331a72dcc0a29a8f72a32",
+      "testHash": "8423dc25ce1a7e14b63dd85bd6810cb30b4b83b803b85a4e21d3fa4739d7babf",
+      "surfaceFiles": [
+        {
+          "path": "plugins/orchestrator",
+          "sha256": "2ecaa5a8d17f134bef604c6edae487e5fd50ac6bdd10ff36682a94db7b66e7da"
+        },
+        {
+          "path": "plugins/test-cases",
+          "sha256": "4e712574eeae0b9d8b4bf1b41278a0ade5c39ece7d253a8c8354c0ea97652bbf"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my00feo1-6tted-1/stdout.log",
+      "stderr": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my00feo1-6tted-1/stderr.log",
+      "summary": "docs/cases/runs/r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real/my00feo1-6tted-1/summary.json",
+      "summaryError": null,
+      "metrics": {
+        "ok": 1,
+        "sections": 5
+      },
+      "coveredCriterionIds": [
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T10:43:18.647Z",
+    "runId": "my008c3o-fsuwu-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h24-h10-gaps/r43.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h24-red-tree",
+    "head": "24b1d0046486ac22f9b5d8bf8cf5986412bac70b",
+    "dirty": true,
+    "fingerprint": "ebd1085f9cdfc6d1c905edca18b874415caf3de3805bcdc4d2579ae219889949",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my004pr2-bvksmk"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T10:48:48.624Z",
+    "command": "node docs/cases/h24-h10-gaps/r43.mjs",
+    "exitCode": 0,
+    "runId": "my00feo1-6tted-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my004pr2-bvksmk"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "coveredCriterionIds": [
+    "AC-2"
+  ],
+  "criterionId": "AC-2",
+  "verdicts": [
+    {
+      "analysisRecord": "harness-evolution",
+      "requirementId": "R-H43",
+      "taskId": "task-my004pr2-bvksmk",
+      "caseId": "r-h43-ac-2-ubrannyy-iz-brifa-razdel-obnaruzhivaetsya-do-real",
+      "runId": "my00feo1-6tted-1",
+      "passed": true,
+      "checked": "AC-2: публичная pre-work проверка обещания promiseReviewOf в orch-brief отказывает при убранном из брифа разделе Documents details right (missing назван, beforeImplementation true) и пропускает полный бриф.",
+      "untested": "Полный живой путь delegate_task с моделью не запускался; проверен публичный контракт оркестратора на фикстуре разделов. production state и :3080 не менялись.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T10:48:57.994Z",
+      "source": "case_verify"
+    }
+  ]
+}

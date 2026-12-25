@@ -21,7 +21,7 @@ export function renderPlanJson(initiatives = [], model = { tasks: [] }, cases = 
  * DETERMINISM. Work in flight first, then the stage order, then id; requirements and tasks by id;
  * no date, no wall clock and no absolute path reaches the text. One input, one byte sequence.
  */
-export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) {
+export function renderPlan(initiatives = [], model = { tasks: [] }, cases = [], options = {}) {
   const { records, rows, inFlight, withRemaining, provenWithoutCapability, withoutProof } = planSections(initiatives, model, cases)
   const lines = [
     '# План: инициативы журнала',
@@ -30,7 +30,7 @@ export function renderPlan(initiatives = [], model = { tasks: [] }, cases = []) 
     '',
   ]
   const decisions = planDecisions(model)
-  const planItems = planItemRows(model.plans ?? [], model, cases, initiatives)
+  const planItems = planItemRows(model.plans ?? [], model, cases, initiatives, { events: options.events })
   const hasPlans = (Array.isArray(model.plans) ? model.plans : []).some((plan) => plan !== null && typeof plan === 'object' && typeof plan.id === 'string')
   // THE LEDGER'S PLAN ITEMS ARE THE HUMAN PLAN once the owner has written them: the generated
   // initiative rows stay only as the fallback, so the owner's plan view does not show that word.
@@ -121,6 +121,21 @@ export function planItemSection(items = []) {
       lines.push(`  - требования: ${idCell(item.requirements.map((requirement) => requirement.reqId ?? requirement.id))}`)
       lines.push(`  - кейсы: ${idCell(item.cases.map((entry) => entry.id))}`)
       lines.push(`  - задачи: ${idCell(item.tasks.map((task) => task.id))}`)
+      if (item.estimate !== null || item.timeLimit !== null || item.estimateHistory.length > 0 || item.timeLimitHistory.length > 0) {
+        const estimate = item.estimate === null
+          ? 'не измерено'
+          : `${item.estimate.unit} ${item.estimate.value === null ? 'не измерено' : item.estimate.value} (${item.estimate.by}, ${item.estimate.at})`
+        lines.push(`  - оценка: ${estimate}`)
+        if (item.timeLimit !== null) {
+          const parts = []
+          if (item.timeLimit.limit !== undefined) parts.push(`предел ${item.timeLimit.limit}`)
+          if (item.timeLimit.minimumUsefulResult !== undefined) parts.push(`минимальный полезный результат: ${item.timeLimit.minimumUsefulResult}`)
+          if (item.timeLimit.demoDate !== undefined) parts.push(`дата демонстрации ${item.timeLimit.demoDate}`)
+          if (item.timeLimit.returnConditions !== undefined) parts.push(`условия возврата: ${item.timeLimit.returnConditions}`)
+          lines.push(`  - предел: ${parts.join('; ')}`)
+        }
+        lines.push(`  - факт: ${item.fact.measured ? `${item.fact.value} ${item.fact.unit}` : 'не измерено'}`)
+      }
     }
   }
   return lines

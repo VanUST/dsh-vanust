@@ -277,11 +277,13 @@ async function violations() {
   // writer, the REQ mirror is not edited by hand). The design map is still not one of them: v2
   // P2 mounts the designmap PAGE EDITOR, which speaks to the host through its own bridge
   // (@cc/dsh-designmap client). A fourth call site means a new write path appeared.
-  // FIVE COMMAND CALL SITES: the four owner writes plus /docs, which registers one document in
-  // docs/INDEX.md for the Documents screen. A sixth means a new write path appeared.
+  // FIVE COMMAND CALL SITES: the four owner writes plus the Documents screen's one dispatch,
+  // which sends register to the panel /docs-register and clipboard/overview to the core /docs.
+  // A sixth means a new write path appeared.
   const commandCalls = source.match(/commands\.execute\(/g) ?? []
   if (commandCalls.length !== 5) found.push(`the panel has ${commandCalls.length} command call sites; only taskboard owner-status, the state edit, the analysis requirement write, the case library write and the document registry write are allowed`)
-  if (!/\/docs /.test(source)) found.push('the document registry command is missing')
+  if (!/\/docs-register /.test(source)) found.push('the panel document registry command is missing')
+  if (!/\/docs /.test(source)) found.push('the state core /docs command is missing')
   if (!/\/test-cases /.test(source)) found.push('the case library command is missing')
   if (/\/designmap /.test(source)) found.push('the panel still sends designmap commands itself; the page editor owns that transport')
   if (!/\/taskboard /.test(source)) found.push('the taskboard owner-status command is missing')

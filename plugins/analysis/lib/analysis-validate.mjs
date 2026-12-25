@@ -149,7 +149,7 @@ export function validateStrict(raw, options = {}) {
     // E-W2a: `expectedRev` is a delta's CONTROL field (the record revision the row was read at),
     // accepted here so a one-field delta passes validation, and never stored: mergePatchByIds strips
     // it after the compare-and-set.
-    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt', 'expectedRev', 'version'])
+    const item = keys(requirements[at], path, ['id', 'kind', 'text', 'acceptance', 'status', 'capability', 'newRequirementWhy', 'reason', 'tier', 'source', 'expiresAt', 'ownerQuote', 'ownerReview', 'by', 'build', 'provenAt', 'criteriaHash', 'criteria', 'draft', 'archivedAt', 'archiveReason', 'updatedAt', 'expectedRev', 'version', 'forecast', 'falsification'])
     if (item === null) continue
     const id = string(item, 'id', `${path}.id`, true)
     if (id !== '') requirementIds.add(id)
@@ -160,6 +160,8 @@ export function validateStrict(raw, options = {}) {
     strings(item, 'acceptance', `${path}.acceptance`, LIMITS.acceptance)
     string(item, 'capability', `${path}.capability`, false, LIMITS.capability)
     string(item, 'newRequirementWhy', `${path}.newRequirementWhy`, false, LIMITS.newRequirementWhy)
+    string(item, 'forecast', `${path}.forecast`, false, LIMITS.forecast)
+    string(item, 'falsification', `${path}.falsification`, false, LIMITS.falsification)
     const reqStatus = item.status === undefined ? 'unverified' : string(item, 'status', `${path}.status`)
     if (!REQUIREMENT_STATUSES.includes(reqStatus)) add('invalid_enum', `${path}.status`, `status must be one of ${REQUIREMENT_STATUSES.join(', ')}`)
     string(item, 'reason', `${path}.reason`, false, LIMITS.reason)
@@ -327,13 +329,16 @@ export function validateStrict(raw, options = {}) {
   const decisions = list(raw, 'decisions', 'decisions')
   for (let at = 0; at < decisions.length; at += 1) {
     const path = `decisions[${at}]`
-    const item = keys(decisions[at], path, ['id', 'decision', 'rationale', 'alternatives', 'requirementIds'])
+    const item = keys(decisions[at], path, ['id', 'decision', 'rationale', 'alternatives', 'requirementIds', 'forecast', 'falsification', 'observation'])
     if (item === null) continue
     string(item, 'id', `${path}.id`, true)
     string(item, 'decision', `${path}.decision`, true, LIMITS.decision)
     string(item, 'rationale', `${path}.rationale`, true, LIMITS.rationale)
     strings(item, 'alternatives', `${path}.alternatives`, LIMITS.alternatives)
     strings(item, 'requirementIds', `${path}.requirementIds`)
+    string(item, 'forecast', `${path}.forecast`, false, LIMITS.forecast)
+    string(item, 'falsification', `${path}.falsification`, false, LIMITS.falsification)
+    string(item, 'observation', `${path}.observation`, false, LIMITS.observation)
   }
   unique(decisions, 'decisions')
 

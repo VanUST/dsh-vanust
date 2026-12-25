@@ -1,10 +1,10 @@
 /*
 PROOF: document registration fills path, dates and owner, keeps extras folded and a manual path
 Behavior: the form shows the selected document, prefilled path/owner/dates, owner orchestrator by
-  default, a manual path field inside More, folded extra fields, and submits the existing /docs
-  register operation with the form values.
+  default, a manual path field inside More, folded extra fields, and submits the panel
+  /docs-register command with op register and the form values.
 Fails when: the owner is not prefilled or cannot be changed, the manual path is gone, extra fields
-  are not folded, or registration stops using op register.
+  are not folded, registration stops using op register, or the built client sends register to /docs.
 Production path: plugins/project-state-panel/client.js - DocumentRegister; docs-command-host register.
 */
 import { test } from 'node:test'
@@ -45,6 +45,8 @@ test('the registration form shows prefilled path, owner and dates with folded ex
 })
 test('registration still uses the existing register command and keeps the validation message', () => {
   assert.match(SOURCE, /op: 'register'/, 'register operation is missing')
+  assert.match(SOURCE, /'\/docs-register '/, 'the panel docs-register command is missing')
+  assert.match(SOURCE, /'\/docs '/, 'the state core /docs command is missing')
   assert.match(SOURCE, /Say what the document is for/, 'purpose validation message is missing')
   assert.match(SOURCE, /An owner is required/, 'owner validation is missing')
 })

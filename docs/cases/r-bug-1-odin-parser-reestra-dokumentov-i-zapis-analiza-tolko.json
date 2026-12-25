@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "id": "r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko",
+  "title": "R-BUG-1: один парсер реестра документов и запись анализа только сервисом",
+  "requirement": "R-BUG-1",
+  "kind": "regression",
+  "status": "verified",
+  "source": "agent",
+  "automated": true,
+  "testPath": "docs/cases/h26-b1/rbug1.mjs",
+  "runCommand": "node docs/cases/h26-b1/rbug1.mjs",
+  "human": {
+    "what": "R-BUG-1: один парсер реестра документов и запись анализа только сервисом",
+    "why": "Исправление дефектов реестра документов и записи анализа",
+    "status": "кейс написан в ходе исправления реестра и анализа",
+    "fromYou": "Исправить реестр документов и запись анализа."
+  },
+  "steps": [
+    "Создать временный каталог /tmp и фикстуру.",
+    "Вызвать реальные функции реестра/proof-guard или сервис анализа.",
+    "Проверить поведение и вернуть exit 0/1."
+  ],
+  "expected": "exit 0 и ok true.",
+  "tags": [
+    "H26",
+    "R-BUG-1",
+    "B1"
+  ],
+  "surfaceFiles": [
+    {
+      "path": "plugins/project-state",
+      "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+    },
+    {
+      "path": "plugins/analysis",
+      "sha256": "6f95a7f683371ca6f35a609ef9ccccf546b7131c07a8a47445123cf43f96bb20"
+    }
+  ],
+  "linkedTaskId": "task-my06r7lf-gtmyec",
+  "criterionId": "AC-1",
+  "coveredCriterionIds": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reqId": "R-BUG-1",
+  "authorRole": "tester",
+  "authorPreset": "tester",
+  "authorSessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+  "purpose": "acceptance",
+  "testHash": "0925868b8deb9a18292ebe364e00d12599ee4cfca7c933dde4b5d5980af44545",
+  "failsWhen": "Путь в обратных кавычках не зарегистрирован одинаково или запись docs/analysis/*.json разрешена write/edit без analysis_upsert.",
+  "trigger": "node docs/cases/h26-b1/rbug1.mjs: временный docs/INDEX.md с путём в обратных кавычках; parseRegistry/registeredDocuments/docsProjection и documentationRefusal.",
+  "oracle": "R-BUG-1 AC-1/AC-2: один парсер снимает кавычки, путь одинаков в proof-guard и проекции; владелец docs пишет документ, чужой пресет получает DOCS_OWNER, запись анализа отклонена с ANALYSIS_OWNER и analysis_upsert.",
+  "realism": "Задача task-my06r7lf-gtmyec; реальные функции реестра и proof-guard на временном каталоге /tmp.",
+  "realismReviewedBy": "orchestrator",
+  "realismReviewedAt": "2026-12-23T13:55:00.000Z",
+  "checks": [
+    {
+      "name": "driver ok",
+      "metric": "ok",
+      "op": "==",
+      "threshold": 1
+    }
+  ],
+  "revision": 7,
+  "createdAt": "2026-12-23T13:52:12.752Z",
+  "updatedAt": "2026-12-23T15:17:54.712Z",
+  "createdBy": "tester",
+  "createdByKind": "agent",
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-23T13:53:08.951Z",
+      "editedBy": "agent",
+      "action": "red",
+      "reason": "negative control \"\" failed as expected (exit 1)"
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-23T13:53:10.880Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-23T13:53:21.009Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Red на прошлой копии, green на текущем дереве."
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-23T14:51:12.283Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-23T15:17:45.531Z",
+      "editedBy": "agent",
+      "action": "ran-verified",
+      "reason": "1 run(s), 1 passed"
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-23T15:17:54.712Z",
+      "editedBy": "agent",
+      "action": "observed-manual",
+      "reason": "observed manually; the case keeps its measured verification",
+      "notes": "Green на текущем дереве после изменений analysis; red на прошлой копии."
+    }
+  ],
+  "evidence": {
+    "observation": {
+      "command": "node docs/cases/h26-b1/rbug1.mjs",
+      "output": "{\"ok\":true,\"check\":\"h26-rbug1\",\"path\":\"docs/GUIDE.md\",\"owner\":\"docs\",\"analysisRefusal\":\"analysis_upsert\"}",
+      "exitCode": 0,
+      "at": "2026-12-23T15:17:54.704Z",
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "passed": true,
+      "source": "manual"
+    },
+    "commit": null,
+    "source": "manual"
+  },
+  "caseVersion": "34e88bfb532c57beca6ba802837338a4a77cddaaf6ce85771a90866c05a2fb9f",
+  "runs": [
+    {
+      "runId": "my070gxb-zs56z-1",
+      "at": "2026-12-23T13:53:08.927Z",
+      "mode": "red",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "control": "",
+      "redSource": "wrong-product",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 110,
+      "commandSha256": "9415afd1ded7a734ab41894f56b870b5077604165be062ec8d04808abf1bd310",
+      "testHash": "0925868b8deb9a18292ebe364e00d12599ee4cfca7c933dde4b5d5980af44545",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "50f88358a3b88a922f9ec5e68fab477f768439e3ad93b0016f8a33964cb3f7c2"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "13e604b028deaec7963a51828252294faa8772026cfbee02f89ac542ade2a33b"
+        }
+      ],
+      "cwd": "/tmp/h09-red-tree",
+      "cwdRelative": "../../../tmp/h09-red-tree",
+      "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my070gxb-zs56z-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my070gxb-zs56z-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my070gxb-zs56z-1/summary.json",
+      "summaryError": "no summary written (CASE_SUMMARY was not used)",
+      "caseVersion": "34e88bfb532c57beca6ba802837338a4a77cddaaf6ce85771a90866c05a2fb9f",
+      "metrics": {},
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 1,
+          "pass": false,
+          "reason": "the command exited non-zero"
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": null,
+          "threshold": 1,
+          "pass": false,
+          "passed": false,
+          "reason": "metric_missing: the summary has no numeric metric \"ok\" (no summary written (CASE_SUMMARY was not used))"
+        }
+      ],
+      "passed": false,
+      "artifacts": []
+    },
+    {
+      "runId": "my070iel-l96gl-1",
+      "at": "2026-12-23T13:53:10.866Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 129,
+      "commandSha256": "9415afd1ded7a734ab41894f56b870b5077604165be062ec8d04808abf1bd310",
+      "testHash": "0925868b8deb9a18292ebe364e00d12599ee4cfca7c933dde4b5d5980af44545",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "dc90f87d432327ed00eb22fee480d6fc967287888c5b1f216016575bb601079e"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my070iel-l96gl-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my070iel-l96gl-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my070iel-l96gl-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "34e88bfb532c57beca6ba802837338a4a77cddaaf6ce85771a90866c05a2fb9f",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0934on-88ake-1",
+      "at": "2026-12-23T14:51:12.272Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 109,
+      "commandSha256": "9415afd1ded7a734ab41894f56b870b5077604165be062ec8d04808abf1bd310",
+      "testHash": "0925868b8deb9a18292ebe364e00d12599ee4cfca7c933dde4b5d5980af44545",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "75a260f482c2846d7286ff797b45d13411a1531dc23857d0401563cd9573617c"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my0934on-88ake-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my0934on-88ake-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my0934on-88ake-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "34e88bfb532c57beca6ba802837338a4a77cddaaf6ce85771a90866c05a2fb9f",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    },
+    {
+      "runId": "my0a1a12-pw0l1-1",
+      "at": "2026-12-23T15:17:45.519Z",
+      "mode": "green",
+      "runBy": {
+        "preset": "tester",
+        "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+        "taskId": "task-my06r7lf-gtmyec"
+      },
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 119,
+      "commandSha256": "9415afd1ded7a734ab41894f56b870b5077604165be062ec8d04808abf1bd310",
+      "testHash": "0925868b8deb9a18292ebe364e00d12599ee4cfca7c933dde4b5d5980af44545",
+      "surfaceFiles": [
+        {
+          "path": "plugins/project-state",
+          "sha256": "7f21810f9f2785050c11a8760d8e1f5f613b3d69e6fcfcdb25528b1afbd95f6f"
+        },
+        {
+          "path": "plugins/analysis",
+          "sha256": "6f95a7f683371ca6f35a609ef9ccccf546b7131c07a8a47445123cf43f96bb20"
+        }
+      ],
+      "cwd": "/home/iustimov/dsh-kit",
+      "cwdRelative": ".",
+      "head": "f447a0fd9ec5e239ca0fbe3111c06f1ce40fb6c9",
+      "dirty": true,
+      "stdout": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my0a1a12-pw0l1-1/stdout.log",
+      "stderr": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my0a1a12-pw0l1-1/stderr.log",
+      "summary": "docs/cases/runs/r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko/my0a1a12-pw0l1-1/summary.json",
+      "summaryError": null,
+      "caseVersion": "34e88bfb532c57beca6ba802837338a4a77cddaaf6ce85771a90866c05a2fb9f",
+      "metrics": {
+        "ok": 1
+      },
+      "coveredCriterionIds": [
+        "AC-1",
+        "AC-2"
+      ],
+      "checks": [
+        {
+          "name": "exit code",
+          "metric": "exitCode",
+          "op": "==",
+          "threshold": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "driver ok",
+          "metric": "ok",
+          "op": "==",
+          "measured": 1,
+          "threshold": 1,
+          "pass": true,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "artifacts": []
+    }
+  ],
+  "redFirst": {
+    "at": "2026-12-23T13:53:08.951Z",
+    "runId": "my070gxb-zs56z-1",
+    "exitCode": 1,
+    "control": "",
+    "command": "node docs/cases/h26-b1/rbug1.mjs",
+    "source": "wrong-product",
+    "redSource": "runner",
+    "cwd": "/tmp/h09-red-tree",
+    "head": "0b06be320549fd599f365a03bcda85d404210cfc",
+    "dirty": true,
+    "fingerprint": "b3e1d0ce1f09f28153b93a9c989eaacd8d36bccd7daaaf379d22f47e532f297f",
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my06r7lf-gtmyec"
+    }
+  },
+  "lastVerified": {
+    "at": "2026-12-23T15:17:45.531Z",
+    "command": "node docs/cases/h26-b1/rbug1.mjs",
+    "exitCode": 0,
+    "runId": "my0a1a12-pw0l1-1",
+    "source": "runner",
+    "commit": null,
+    "runBy": {
+      "preset": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "taskId": "task-my06r7lf-gtmyec"
+    },
+    "cwd": "/home/iustimov/dsh-kit",
+    "cwdRelative": "."
+  },
+  "verdicts": [
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-1",
+      "taskId": "task-my06r7lf-gtmyec",
+      "caseId": "r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko",
+      "runId": "my070iel-l96gl-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: parseRegistry и registeredDocuments одинаково снимают обратные кавычки; docs preset пишет зарегистрированный документ, чужой предел получает DOCS_OWNER, запись docs/analysis/*.json отклонена с ANALYSIS_OWNER и analysis_upsert.",
+      "untested": "Живой путь write/edit через инструменты не запускался; проверены публичные функции политики и реестра.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T13:53:21.002Z",
+      "source": "case_verify"
+    },
+    {
+      "analysisRecord": "harness-bugfix-design",
+      "requirementId": "R-BUG-1",
+      "taskId": "task-my06r7lf-gtmyec",
+      "caseId": "r-bug-1-odin-parser-reestra-dokumentov-i-zapis-analiza-tolko",
+      "runId": "my0a1a12-pw0l1-1",
+      "passed": true,
+      "checked": "AC-1/AC-2: parseRegistry и registeredDocuments одинаково снимают обратные кавычки; docs preset пишет зарегистрированный документ, чужой пресет получает DOCS_OWNER, запись docs/analysis/*.json отклонена с ANALYSIS_OWNER и analysis_upsert.",
+      "untested": "Живой путь write/edit через инструменты не запускался; проверены публичные функции политики и реестра.",
+      "role": "tester",
+      "sessionId": "0032aa95-da6c-4fdd-8d3c-895c856c1a80",
+      "at": "2026-12-23T15:17:54.704Z",
+      "source": "case_verify"
+    }
+  ]
+}

@@ -1,15 +1,17 @@
 {
   "name": "@cc/dsh-host-kit",
-  "version": "0.1.8",
+  "version": "0.1.10",
   "description": "The one host adapter the kit plugins share: preset resolution, the tool-surface policy, the session working directory, the preset gate and the shared human-layer check. A library, not a mounted plugin.",
   "type": "module",
   "main": "index.mjs",
   "exports": {
     ".": "./index.mjs",
+    "./lib/*.mjs": "./lib/*.mjs",
     "./package.json": "./package.json"
   },
   "files": [
     "index.mjs",
+    "lib/",
     "language-rules.json",
     "README.md"
   ],
