@@ -503,6 +503,7 @@
               - analysis_schema
               - analysis_upsert
               - clarity_signal
+              - ask
               - ask_user_question
               - case_drift
               - case_gate
@@ -555,6 +556,8 @@
               - send_message
               - wait_agent
               - interrupt_agent
+              - delegate_task
+              - reply
               - edit
               - write
               - ask_user_question

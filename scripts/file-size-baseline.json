@@ -450,7 +450,7 @@
   "plugins/tool-families/tool-families.mjs": 477,
   "plugins/work-modes/lib/ledger.mjs": 405,
   "plugins/work-modes/work-modes.mjs": 243,
-  "plugins/workspace-plan/build-client.mjs": 37,
+  "plugins/workspace-plan/build-client.mjs": 39,
   "plugins/workspace-plan/events.cjs": 356,
   "plugins/workspace-plan/history.cjs": 236,
   "plugins/workspace-plan/index.cjs": 176,

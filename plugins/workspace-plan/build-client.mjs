@@ -8,6 +8,8 @@
  *   client.js or a read-only comparison. Invalid, missing or repeated fragments fail.
  * KEYWORDS
  *   workspace-plan, project-rules, sandbox, client bundle
+ * ACCEPTS: NONE
+ * PROOF: none
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
