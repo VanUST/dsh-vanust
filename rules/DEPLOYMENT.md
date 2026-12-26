@@ -1161,7 +1161,9 @@ The persistence seam never deletes a log and never recreates one that vanished â
 log is absent fails the turn with `ENOENT`. Two independent controls now stand in front of that.
 
 **1. Deletion guard.** [scripts/session-guard.ps1](session-guard.ps1) holds a read handle on every
-`session.v*.jsonl*` and every snapshot **without delete sharing**. The harness can still append
+`session.v*.jsonl*` and on the files of the **newest** snapshot **without delete sharing**. Older
+snapshots are released so rotation can remove them; holding all of them made every prune fail and
+the vault grow without bound. The harness can still append
 (measured: node `appendFileSync` succeeds); `DeleteFile` and rename fail with a sharing violation
 for every process (measured: `Remove-Item -Recurse` and `fs.rmSync` leave the file in place).
 A recursive delete of the home therefore stops at the first held log instead of erasing the chats.
@@ -1183,9 +1185,13 @@ that switches the home is also the one that names what the live store lacks.
 
 ```bash
 node scripts/session-backup.mjs list                     # snapshots, oldest first
+node scripts/session-backup.mjs prune --keep 7           # delete snapshots older than the newest 7
 node scripts/session-backup.mjs check                    # every log the live home lacks, with the restore line
 node scripts/session-backup.mjs restore <stamp> --apply  # copy back ONLY the missing logs; a live log is never overwritten
 ```
+
+`snapshot` also rotates the vault down to `--keep` even when the live store is unchanged, so a
+vault that grew while rotation was blocked comes back to its configured size on the next run.
 
 `--home` and `--backup` point the script elsewhere. A launch through
 `npx @deepseek-ai/dsh web` bypasses the wrapper and therefore the guard and the snapshot, so

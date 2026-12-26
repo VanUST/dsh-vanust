@@ -25,8 +25,10 @@
  *   nothing changed, because an unchanged log is hard-linked, not copied again.
  *
  * INPUTS
- *   <command>             snapshot (default) | check | restore <stamp> | restore-latest | list
- *                         snapshot: add a snapshot of the live store; no-op when unchanged
+ *   <command>             snapshot (default) | prune | check | restore <stamp> | restore-latest | list
+ *                         snapshot: add a snapshot of the live store; no-op when unchanged,
+ *                                   but still prunes old snapshots down to --keep
+ *                         prune:    delete snapshots older than the newest --keep
  *                         check:    compare the live store with the newest snapshot
  *                         restore:  copy back the logs the live store lacks (needs --apply)
  *                         restore-latest: copy back every lacking log from the newest snapshot
@@ -71,9 +73,10 @@ import { dirname, join, resolve } from 'node:path'
 const SESSION_FILE = /^session\.v\d+\.jsonl(?:\.zstd)?$/
 const STAMP = /^\d{8}-\d{6}(?:-\d+)?$/
 
-const USAGE = `usage: node scripts/session-backup.mjs <snapshot|check|restore|list> [options]
+const USAGE = `usage: node scripts/session-backup.mjs <snapshot|check|restore|prune|list> [options]
 
-  snapshot                copy the live session logs into a new snapshot (default)
+  snapshot                copy the live session logs into a new snapshot (default) and prune old ones
+  prune                   remove snapshots older than the newest --keep
   check                   report the chats the live store no longer has
   restore <stamp>         copy back the logs the live store lacks (needs --apply)
   restore-latest          copy back every log the live home lacks from the newest snapshot
@@ -185,6 +188,40 @@ function snapshots(root) {
 
 const sameFile = (a, b) => a.size === b.size && Math.round(a.mtimeMs) === Math.round(b.mtimeMs)
 
+/** A stamp directory without a usable files.json is an interrupted snapshot, not a snapshot. */
+const ORPHAN_GRACE_MS = 60 * 60 * 1000
+
+/** Remove snapshots older than the newest `keep`, plus abandoned stamp directories; report failures. */
+function pruneSnapshots(root, keep) {
+  const known = snapshots(root)
+  const valid = new Set(known.map((s) => s.stamp))
+  const pruned = []
+  const failed = []
+  const remove = (dir, stamp) => {
+    try {
+      rmSync(dir, { recursive: true, force: true })
+      pruned.push(stamp)
+    } catch (error) {
+      failed.push({ stamp, reason: error instanceof Error ? error.message : String(error) })
+    }
+  }
+  for (const old of known.slice(0, Math.max(0, known.length - keep))) remove(old.dir, old.stamp)
+  if (existsSync(root)) {
+    for (const name of readdirSync(root)) {
+      if (!STAMP.test(name) || valid.has(name)) continue
+      const dir = join(root, name)
+      try {
+        const stat = statSync(dir)
+        if (!stat.isDirectory() || Date.now() - stat.mtimeMs < ORPHAN_GRACE_MS) continue
+        remove(dir, name)
+      } catch {
+        // A vanished or unreadable directory is not a snapshot we can prune.
+      }
+    }
+  }
+  return { pruned, failed }
+}
+
 /** Copy one log, hard-linking a byte-identical copy from the previous snapshot when possible. */
 function materialize(sourceRoot, targetRoot, file, previous) {
   const target = join(targetRoot, file.path)
@@ -206,18 +243,35 @@ function materialize(sourceRoot, targetRoot, file, previous) {
 
 function snapshot(home, root, keep, quiet) {
   const files = liveFiles(home)
+  const rotation = pruneSnapshots(root, keep)
   const known = snapshots(root)
   const newest = known.length > 0 ? known[known.length - 1] : undefined
   if (newest !== undefined) {
     const before = new Map(newest.files.map((f) => [f.path, f]))
     if (before.size === files.length && files.every((f) => before.has(f.path) && sameFile(before.get(f.path), f))) {
       if (!quiet) process.stdout.write(`session-backup: store unchanged since ${newest.stamp}; nothing to snapshot\n`)
-      return { command: 'snapshot', changed: false, stamp: newest.stamp, logs: files.length, written: 0 }
+      return {
+        command: 'snapshot',
+        changed: false,
+        stamp: newest.stamp,
+        logs: files.length,
+        written: 0,
+        pruned: rotation.pruned,
+        pruneFailed: rotation.failed,
+      }
     }
   }
   if (files.length === 0) {
     if (!quiet) process.stdout.write('session-backup: the live session store is empty; nothing to snapshot\n')
-    return { command: 'snapshot', changed: false, stamp: null, logs: 0, written: 0 }
+    return {
+      command: 'snapshot',
+      changed: false,
+      stamp: null,
+      logs: 0,
+      written: 0,
+      pruned: rotation.pruned,
+      pruneFailed: rotation.failed,
+    }
   }
   mkdirSync(root, { recursive: true })
   const stamp = freeStamp(root)
@@ -237,17 +291,17 @@ function snapshot(home, root, keep, quiet) {
     join(dir, LIST_FILE),
     `${JSON.stringify({ version: 1, stamp, createdAt: new Date().toISOString(), home, files: saved }, null, 2)}\n`,
   )
-  const pruned = []
-  const after = snapshots(root)
-  for (const old of after.slice(0, Math.max(0, after.length - keep))) {
-    try {
-      rmSync(old.dir, { recursive: true, force: true })
-      pruned.push(old.stamp)
-    } catch {
-      // A snapshot we cannot prune is a disk-space problem, not a correctness one.
-    }
+  const after = pruneSnapshots(root, keep)
+  return {
+    command: 'snapshot',
+    changed: true,
+    stamp,
+    logs: files.length,
+    written: saved.length,
+    failed,
+    pruned: [...rotation.pruned, ...after.pruned],
+    pruneFailed: [...rotation.failed, ...after.failed],
   }
-  return { command: 'snapshot', changed: true, stamp, logs: files.length, written: saved.length, failed, pruned }
 }
 
 /**
@@ -377,6 +431,21 @@ function main(argv) {
   if (command === 'snapshot') {
     result = snapshot(home, root, keep, quiet)
     if (!json && result.changed) process.stdout.write(`session-backup: snapshot ${result.stamp}: ${result.logs} log(s), ${result.written} written\n`)
+    if (!json && result.pruneFailed.length > 0) {
+      process.stderr.write(`session-backup: could not prune ${result.pruneFailed.length} old snapshot(s):\n` +
+        result.pruneFailed.map((f) => `  ${f.stamp}: ${f.reason}\n`).join(''))
+    }
+  } else if (command === 'prune') {
+    const rotation = pruneSnapshots(root, keep)
+    result = { command: 'prune', ...rotation }
+    if (!json) {
+      process.stdout.write(`session-backup: pruned ${rotation.pruned.length} snapshot(s)` +
+        (rotation.failed.length > 0 ? `, ${rotation.failed.length} failed\n` : '\n'))
+      for (const failure of rotation.failed) {
+        process.stderr.write(`session-backup: could not prune ${failure.stamp}: ${failure.reason}\n`)
+      }
+    }
+    if (rotation.failed.length > 0) exitCode = 1
   } else if (command === 'check') {
     result = check(home, root, quiet, has(argv, '--strict'))
     exitCode = result.exitCode

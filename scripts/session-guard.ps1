@@ -10,8 +10,10 @@
 # writes, deletes or renames anything; it only holds handles. Measured: node append still
 # works, Remove-Item -Recurse and fs.rmSync both fail while the handle is held.
 #
-# SCOPE: every session.v*.jsonl* under <Home>\sessions (shared read/write) and every file
-# under <Vault> (shared read only: snapshots are immutable). The home directory itself is
+# SCOPE: every session.v*.jsonl* under <Home>\sessions (shared read/write) and the files
+# of the NEWEST snapshot under <Vault> (shared read only: snapshots are immutable). Older
+# snapshots are released, so session-backup.mjs can rotate them out; holding all of them
+# made every prune fail and the vault grew without bound. The home directory itself is
 # not locked, so the harness can create projects and sessions.
 #
 # USAGE: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-guard.ps1
@@ -88,8 +90,27 @@ while ($true) {
       ForEach-Object { Protect-File $_.FullName $shareRW }
   }
 
+  # Protect only the newest snapshot. Older snapshots must stay deletable so
+  # session-backup.mjs can rotate the vault; holding them made every prune fail.
+  $newestSnapshot = $null
   if (Test-Path -LiteralPath $Vault) {
-    Get-ChildItem -LiteralPath $Vault -Recurse -File -Force -ErrorAction SilentlyContinue |
+    $newestSnapshot = Get-ChildItem -LiteralPath $Vault -Directory -Force -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -match '^\d{8}-\d{6}(?:-\d+)?$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'files.json')) } |
+      Sort-Object Name |
+      Select-Object -Last 1
+  }
+  $vaultRoot = $Vault.TrimEnd('\') + '\'
+  $newestPrefix = if ($null -ne $newestSnapshot) { $newestSnapshot.FullName.TrimEnd('\') + '\' } else { $null }
+  foreach ($path in @($handles.Keys)) {
+    if (-not $path.StartsWith($vaultRoot, [StringComparison]::OrdinalIgnoreCase)) { continue }
+    if ($null -ne $newestPrefix -and $path.StartsWith($newestPrefix, [StringComparison]::OrdinalIgnoreCase)) { continue }
+    try { $handles[$path].Dispose() } catch {}
+    $handles.Remove($path)
+    $sizes.Remove($path)
+    Write-Log ('released-old-snapshot ' + $path)
+  }
+  if ($null -ne $newestSnapshot) {
+    Get-ChildItem -LiteralPath $newestSnapshot.FullName -Recurse -File -Force -ErrorAction SilentlyContinue |
       ForEach-Object { Protect-File $_.FullName $shareRead }
   }
 
