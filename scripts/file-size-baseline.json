@@ -578,7 +578,7 @@
   "scripts/rtk-selftest.mjs": 179,
   "scripts/run-fingerprint-copies.mjs": 73,
   "scripts/run-language-rules-copies.mjs": 61,
-  "scripts/schema-lint.mjs": 192,
+  "scripts/schema-lint.mjs": 195,
   "scripts/session-backup.mjs": 548,
   "scripts/session-repair.mjs": 414,
   "scripts/session-store.mjs": 387,

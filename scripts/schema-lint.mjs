@@ -92,6 +92,9 @@ async function collectPresets() {
     const line = lines[i]
     if (/^\s*families:\s*$/.test(line)) { inFamilies = true; continue }
     if (!inFamilies) continue
+    const indent = line.length - line.trimStart().length
+    const content = line.trim()
+    if (content !== '' && !content.startsWith('#') && indent <= 8) { inFamilies = false; current = null; continue }
     const preset = line.match(/^ {10}([a-z][a-z0-9_-]*):\s*$/)
     if (preset) { current = preset[1]; presets[current] = []; continue }
     if (!/^ {12}allow:\s*$/.test(line) || current === null) continue
