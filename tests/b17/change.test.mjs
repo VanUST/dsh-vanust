@@ -6,7 +6,7 @@ Behavior: analysis_change changes text, criteria and status in one upsert; it re
   empty quote, proven status) writes nothing.
 Fails when: the change needs several calls, the report omits affected tasks/cases/runs, a vanished
   criterion keeps its evidence, or a refused change leaves the record at a new revision.
-Production path: plugins/analysis/store.mjs (change) and plugins/analysis/analysis.mjs
+Production path: scripts/ledger/analysis/store.mjs (change) and scripts/ledger/analysis/store.mjs
   (analysis_change tool).
 */
 import { test } from 'node:test'
@@ -14,7 +14,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
 
 const logger = { warn() {}, info() {} }
 const service = () => createService({}, logger)

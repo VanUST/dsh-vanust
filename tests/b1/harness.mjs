@@ -1,37 +1,36 @@
-/*
-PROOF: one temporary workspace drives the analysis service, the case library and the taskboard close
-Behavior: a test seeds an Analysis Record through the public analysis service, writes a case the
-  real gateForTask accepts, mounts the taskboard over the same ctx, and can then close a task and
-  read what the analysis record says. Every test runs in its own mkdtemp workspace, never in the
-  live state/ or docs/analysis/.
-Fails when: the harness writes docs/analysis by hand, uses a case the library refuses, or a close
-  cannot reach the analysis service through ctx.get('analysis').
-Production path: plugins/analysis/store.mjs (createService), plugins/taskboard/taskboard.mjs (close,
-  ctx.get('analysis')) and plugins/test-cases/test-cases.mjs (gateForTask).
-*/
-
+/* PROOF: close a task using a measured case in an isolated workspace.
+Behavior: the record, case and task services share the same workspace.
+Fails when: a rejected run can close a task or the close loses its evidence.
+Production path: scripts/ledger/{analysis/store,taskboard/service,test-cases/lib/acceptance}.mjs */
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
-import { runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
-import { apply as applyTaskboard } from '../../plugins/taskboard/taskboard.mjs'
-import { gateForTask } from '../../plugins/test-cases/test-cases.mjs'
-
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
+import { runVerdictOf } from '../../scripts/ledger/test-cases/lib/acceptance.mjs'
+import { bindBoard } from '../../scripts/ledger/taskboard/service.mjs'
+import { gateForTask, verificationPlan } from '../../scripts/ledger/test-cases/lib/test-cases-gate.mjs'
+import { readCase, writeCase } from '../../scripts/ledger/test-cases/lib/store.mjs'
+import { checkRevision } from '../../scripts/ledger/test-cases/lib/test-cases-rules.mjs'
+import { collectVerdicts } from '../../scripts/ledger/test-cases/lib/verdicts.mjs'
 export const NOW = '2026-12-02T00:00:00.000Z'
 export const RUN_AT = '2026-12-02T12:00:00.000Z'
 export const RUN_COMMAND = 'node --test tests/b1/fixture-case.test.mjs'
 export const CASE_TEST_PATH = 'tests/b1/fixture-case.test.mjs'
 export const SURFACE_PATH = 'src/product.mjs'
-// CT-AUTHORITY: the owner's basis every fixture requirement carries - a message that named one
-// section of a versioned document. The bytes are written by workspace().
+export function verifyVerdict(cwd, id, revision, verdicts, command = 'node --test test.mjs') {
+  const dir = join(cwd, 'docs/cases'), { record } = readCase(dir, id)
+  checkRevision(record, revision)
+  const args = { passed: true, verdicts, evidence: { command, output: 'ok', exitCode: 0, cwd } }
+  const { status, evidence, lastVerified } = verificationPlan(record, args, cwd)
+  const session = { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } }
+  const rows = collectVerdicts(record, args, { agent: { session } }, {})
+  writeCase(dir, { ...record, status, evidence, lastVerified, revision: revision + 1, verdicts: [...(record.verdicts ?? []), ...rows] })
+}
 export const OWNER_DOC_PATH = 'docs/owner-decision.md'
 export const OWNER_DOC_TEXT = '# Owner decision\n\n## Scope\n\nThe owner asked for one accepted run on the traced task.\n'
-
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex')
 export const fileSha = (path) => sha256(readFileSync(path))
-
 /** A temp workspace with the four directories a close reads and one surface file to hash. */
 export function workspace(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'b1-case-'))
@@ -43,7 +42,6 @@ export function workspace(t) {
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   return cwd
 }
-
 export function createAnalysis() {
   // CT-INDEPENDENCE: the record asks the case library for the exact run it is handed. The close
   // passes the row's recorded implementer, so the fixture author/runner (tester) is compared with it.
@@ -51,7 +49,6 @@ export function createAnalysis() {
     independence: (cwd, query) => runVerdictOf(cwd, query),
   }, { warn() {}, info() {} })
 }
-
 /** The minimum body a ready Analysis Record needs; tests override requirements and trace. */
 export function analysisPatch(overrides = {}) {
   return {
@@ -67,7 +64,6 @@ export function analysisPatch(overrides = {}) {
     ...overrides,
   }
 }
-
 export function requirement(overrides = {}) {
   return {
     id: 'FR1',
@@ -86,7 +82,6 @@ export function requirement(overrides = {}) {
     ...overrides,
   }
 }
-
 export function traceRow(overrides = {}) {
   return {
     requirementId: 'FR1',
@@ -99,11 +94,9 @@ export function traceRow(overrides = {}) {
     ...overrides,
   }
 }
-
 export function seedRecord(analysis, cwd, { initiative = 'evidence', patch } = {}) {
   return analysis.upsert(cwd, { initiative, patch: patch ?? analysisPatch() })
 }
-
 /**
  * Write a case that the REAL library rule accepts: verified by a runner, run artifact present,
  * author/run presets independent of `backend`, wrong-product red saved, surface and test hashes
@@ -116,7 +109,7 @@ export function seedRecord(analysis, cwd, { initiative = 'evidence', patch } = {
 export function acceptedCase(cwd, {
   id = 'case-a',
   linkedTaskId = 'task-1',
-  criterionId = 'AC-1',
+  reqId = 'FR1', criterionId = 'AC-1',
   runId = 'run-a',
   head = 'green-head',
   extraRuns = [],
@@ -141,7 +134,7 @@ export function acceptedCase(cwd, {
     testHash: fileSha(join(cwd, CASE_TEST_PATH)),
     surfaceFiles: [{ path: SURFACE_PATH, sha256: fileSha(join(cwd, SURFACE_PATH)) }],
     linkedTaskId,
-    reqId: 'REQ-001',
+    reqId,
     authorPreset: 'tester',
     authorRole: 'tester',
     lastVerified: { source: 'runner', runId, at: RUN_AT, runBy },
@@ -169,7 +162,6 @@ export function acceptedCase(cwd, {
   }
   return record
 }
-
 export function writeRun(cwd, { caseId, runId, runBy, exitCode, passed, head }) {
   const dir = join(cwd, 'docs', 'cases', 'runs', caseId, runId)
   mkdirSync(dir, { recursive: true })
@@ -189,7 +181,6 @@ export function writeRun(cwd, { caseId, runId, runBy, exitCode, passed, head }) 
   writeFileSync(join(dir, 'run.json'), `${JSON.stringify(artifact, null, 2)}\n`)
   return artifact
 }
-
 /** One taskboard row; `overrides` sets the fields a scenario cares about. */
 export function boardTask(overrides = {}) {
   return {
@@ -201,7 +192,7 @@ export function boardTask(overrides = {}) {
     chatId: 'chat-1',
     role: 'BACKEND',
     preset: 'backend',
-    reqIds: ['REQ-001'],
+    reqIds: ['FR1'],
     caseIds: ['case-a'],
     criteria: [{ id: 'AC-1', text: 'the accepted run is recorded on the traced task' }],
     createdAt: NOW,
@@ -209,15 +200,13 @@ export function boardTask(overrides = {}) {
     ...overrides,
   }
 }
-
 export function writeBoard(cwd, tasks) {
   const path = join(cwd, 'taskboard.json')
   writeFileSync(path, `${JSON.stringify({ version: 1, revision: 3, tasks }, null, 2)}\n`)
   return path
 }
-
 /**
- * Mount the real taskboard plugin over a temp workspace. `analysis` is the analysis service of
+ * Bind the close service to a temp workspace. `analysis` is the analysis service of
  * this workspace (the one writer of the trace); `cases` is the real library gate.
  */
 export function mountTaskboard(cwd, { analysis, tasks = [boardTask()] } = {}) {
@@ -233,20 +222,16 @@ export function mountTaskboard(cwd, { analysis, tasks = [boardTask()] } = {}) {
       if (name === 'cases') return { gateForTask: (dir, taskId, context) => gateForTask(dir, taskId, { dir: 'docs/cases', ...context }) }
       return undefined
     },
-    tools: { register() { return () => {} }, guard() {} },
-    commands: { register() { return () => {} } },
   }
-  applyTaskboard(ctx, { file: boardPath, linksFile: join(cwd, 'links.json'), lockWaitMs: 1000 })
+  bindBoard(ctx, { file: boardPath, linksFile: join(cwd, 'links.json'), lockWaitMs: 1000 })
   return registry.get('taskboard')
 }
-
 export const closeArgs = (overrides = {}) => ({
   chatId: 'chat-1',
   parentSessionId: 'root',
   result: { summary: 'accepted', evidence: ['node --test tests/b1'] },
   ...overrides,
 })
-
 /** The run reference a close carries: which case, which run, which criteria it covered. */
 export const runRef = (overrides = {}) => ({
   caseId: 'case-a',

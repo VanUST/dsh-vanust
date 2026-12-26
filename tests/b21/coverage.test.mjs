@@ -6,8 +6,8 @@ Behavior: parseSummary reads CASE_SUMMARY.coveredCriterionIds; recordRun stores 
   back to [criterionId].
 Fails when: coverage stays a caller argument, a run covers only its first criterion, or a case
   without coveredCriterionIds loses the fallback.
-Production path: plugins/test-cases/lib/checks.mjs (parseSummary), lib/runner.mjs (run,
-  recordRun), plugins/analysis/store.mjs (admitCloseRuns).
+Production path: scripts/ledger/test-cases/lib/checks.mjs (parseSummary), lib/runner.mjs (run,
+  recordRun), scripts/ledger/analysis/store.mjs (admitCloseRuns).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,11 +15,10 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseSummary } from '../../plugins/test-cases/lib/checks.mjs'
-import { recordRun } from '../../plugins/test-cases/lib/runner.mjs'
-import { independentService, ownerDocument } from '../../plugins/analysis/test/proof-fixture.mjs'
-import { createTools } from '../../plugins/test-cases/test-cases.mjs'
-const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
+import { parseSummary } from '../../scripts/ledger/test-cases/lib/checks.mjs'
+import { recordRun } from '../../scripts/ledger/test-cases/lib/runner.mjs'
+import { independentService, ownerDocument } from '../ledger/analysis/proof-fixture.mjs'
+import { verifyVerdict } from '../b1/harness.mjs'
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 // Current contract (CT-INDEPENDENCE): evidence is admitted only through the case library verdict.
 const service = () => independentService()

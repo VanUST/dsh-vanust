@@ -4,16 +4,16 @@ Behavior: service.close on a review row with changeClass L0 and a two-file scope
   class_mismatch (declared and actual reported) and the row stays review; the same row with L1 or
   L2 closes done. The classifier is the same computeChangeClass the delegation gate uses.
 Fails when: a light declared class closes a heavier diff, or a matching/heavier class is refused.
-Production path: plugins/taskboard/taskboard.mjs (closeOne class_mismatch, classifyChange hook),
-  plugins/orchestrator/orchestrator.mjs (ctx.provide changeClass).
+Production path: scripts/ledger/taskboard/service.mjs (closeOne class_mismatch, classifyChange hook),
+  scripts/ledger/orchestrator/change-class.mjs (ctx.provide changeClass).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../../plugins/taskboard/taskboard.mjs'
-import { computeChangeClass } from '../../plugins/orchestrator/orchestrator.mjs'
+import { bindBoard as apply } from '../../scripts/ledger/taskboard/service.mjs'
+import { computeChangeClass } from '../../scripts/ledger/orchestrator/change-class.mjs'
 import { execFileSync } from 'node:child_process'
 
 const row = (changeClass) => ({

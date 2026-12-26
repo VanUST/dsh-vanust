@@ -6,7 +6,7 @@ Behavior: service.change mode refactor refuses a changed criterion (refactor_cri
   criteria change with mode change returns unverified with the impact report.
 Fails when: a criterion change is accepted as a refactor, green before/after are not required, or a
   refactor clears a proven requirement.
-Production path: plugins/analysis/store.mjs (change mode branch) and plugins/analysis/analysis.mjs
+Production path: scripts/ledger/analysis/store.mjs (change mode branch) and scripts/ledger/analysis/store.mjs
   (analysis_change parameters).
 */
 import { test } from 'node:test'
@@ -15,10 +15,9 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
-import { independentService, ownerDocument } from '../../plugins/analysis/test/proof-fixture.mjs'
-import { createTools } from '../../plugins/test-cases/test-cases.mjs'
-const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
+import { independentService, ownerDocument } from '../ledger/analysis/proof-fixture.mjs'
+import { verifyVerdict } from '../b1/harness.mjs'
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 // Current contract (CT-INDEPENDENCE): evidence is admitted only through the case library verdict.
 const service = () => independentService()

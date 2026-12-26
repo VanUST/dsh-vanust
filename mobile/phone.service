@@ -1,0 +1,14 @@
+# Linux user unit. Adjust the kit directory and Node executable for this account.
+[Unit]
+Description=DSH phone connection
+
+[Service]
+Type=simple
+WorkingDirectory=%h/dsh-kit
+ExecStart=/usr/bin/env node mobile/pc.mjs serve
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

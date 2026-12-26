@@ -18,8 +18,8 @@ Fails when: the close refuses a row a child completion legitimately changed; the
   unconfirmed tail as the confirmed row, or loses the confirmed row; a damaged complete record is
   silently ignored; a lagging export is refused as a mismatch; a hand edit or a removed whole record
   passes; or an old consistent row is refused.
-Production path: plugins/taskboard/taskboard.mjs (childEnded, linkChild, close, readBoard) and
-  plugins/taskboard/lib/{journal,store}.mjs (the verification record and the read of the tail).
+Production path: scripts/ledger/taskboard/service.mjs (childEnded, linkChild, close, readBoard) and
+  scripts/ledger/taskboard/lib/{journal,store}.mjs (the verification record and the read of the tail).
 */
 
 import { test } from 'node:test'
@@ -28,8 +28,8 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../plugins/taskboard/taskboard.mjs'
-import { createStore } from '../plugins/taskboard/lib/store.mjs'
+import { bindBoard as apply } from '../scripts/ledger/taskboard/service.mjs'
+import { createStore } from '../scripts/ledger/taskboard/lib/store.mjs'
 
 const AT = '2026-01-05T00:00:00.000Z'
 /** The driver's self-check: with the control set, the green expectation is inverted and must fail. */

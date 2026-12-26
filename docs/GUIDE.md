@@ -6,11 +6,11 @@
 
 [Общий план](../state/workspace/plan.json) и [архитектура](ARCHITECTURE.md) согласованы с двумя уточнениями: дерево по темам и «Обзор» как авторская HTML-страница. Реализация идёт поэтапно; готовность и приёмку продукта пока не объявляем. Плагин `@cc/dsh-workspace-plan` включён в `profile/cordis.patch.yml` и `plugins/inventory.json`; рабочий профиль применяет и DSH перезапускает владелец. [Термины](TERMINOLOGY.md) поясняют роли, [реестр](INDEX.md) указывает, где искать документы.
 
-В профиле отключены девять прежних компонентов. В [архиве](archive/project-plugins-v1.tar.gz) — девять каталогов без `node_modules` и девять пакетов. Исходные каталоги и пакеты остались на месте.
+Из профиля и новой установки исключены одиннадцать прежних плагинов; их исходники, клиенты и 15 старых архивов удалены из репозитория. `retiredLocalPins` перечисляет 11 пакетов и точные прежние пути `file:` только для перехода ранее установленных профилей: `node scripts/kit-update.mjs --check` показывает план, `node scripts/kit-update.mjs --apply` выполняет переход; к рабочему профилю его применяет владелец. Код чтения журнала, серверных команд и `make cases` сохранён под `scripts/ledger/`.
 
 ## Архив прежней версии
 
-Всё ниже описывает прежнюю версию. Её план, панели и инструменты плагинов не описывают работу после перезапуска DSH.
+Всё ниже описывает прежнюю версию. Её план, панели и инструменты плагинов не описывают работу после перезапуска DSH. Пути `plugins/...` здесь исторические: старые плагины и клиенты удалены, нужный код — под `scripts/ledger/`.
 
 Where the work stands: the panel's **Plan** tab draws the core's machine plan `state/views/plan.json` —
 the owner's groups (needs a decision, deferred, proven, withdrawn or replaced, backlog), the
@@ -28,7 +28,7 @@ reads these files and writes none of them directly.
 
 ## 1. What dsh-kit is
 
-`dsh-kit` installs a pinned **DeepSeek Harness** (`dsh`) and the 30 `@cc/dsh-*` / upstream plugins
+`dsh-kit` installs a pinned **DeepSeek Harness** (`dsh`) and the 20 `@cc/dsh-*` / upstream packages
 in the kit, then composes them into a **web profile** whose sessions run as one of the
 **agent presets**. Not every plugin is mounted in that profile. It is a portable harness +
 workbench, not an application: there is no server of the kit's own, no database, and no build
@@ -36,20 +36,22 @@ step. The artefacts are:
 
 - `profile/cordis.patch.yml` — the profile patch: host rows, one `preset-*` declaration per role, the
   tool-family allow lists and budgets, the model routes.
-- `plugins/inventory.json` — the single source of truth for which plugins ship: 30 plugins. The
-  profile defines which rows are mounted; the workspace plan (`@cc/dsh-workspace-plan`) is
-  enabled in the kit profile and in `plugins/inventory.json`, while the nine previous project
-  plugins stay disabled. The panel opens from the session header button «Plan»; it also
+- `plugins/inventory.json` — the single source of truth for which plugins ship: 20 packages, one
+  of them the shared `@cc/dsh-host-kit` library rather than a plugin. The profile defines which
+  rows are mounted; the workspace plan (`@cc/dsh-workspace-plan`) is enabled in the kit profile
+  and in `plugins/inventory.json`, while the eleven retired project plugins are not installed. The panel opens from the session header button «Plan»; it also
   contains the Rules editor (**Plan → Rules → Save**, currently open live session only; the
   standalone report has no editor). The server `@cc/dsh-project-rules` stays in the profile;
   its client source is included in the Plan client. The client rebuild is in
   [README](../README.md). [Что читает панель](ARCHITECTURE.md#что-читает-панель) names what
   the panel reads.
 - `plugins/cc-dsh-*.tgz` and `dist/plugins/*.tgz` — the packed tarballs. `scripts/lib/plugin-archives.mjs`
-  reads both: old archives stay at their `localPin` paths, the packer writes each new version to
+  reads both: old archives of current packages stay at their `localPin` paths, the packer writes each new version to
   `dist/plugins/`. A `localPin` is one path or an array of old paths: a bare filename under
   `plugins/` or a `dist/plugins/...` path. The installer excludes every listed path; old pins stay
-  there for an existing profile's `file:` links, and the packer does not delete them. A missing
+  there for an existing profile's `file:` links, and the packer does not delete them.
+  `retiredLocalPins` is not a keep-list: the 11 retired packages and their 15 archives were removed;
+  it names their exact old `file:` paths only for the `kit-update` transition. A missing
   current replacement, any other duplicate name or any other second version of one package is
   refused; there is no automatic fallback.
 - `rules/DEPLOYMENT.md` — the procedure the operator follows; `make verify` reads it.
@@ -64,16 +66,15 @@ composition built from three layers at boot: the bundle layers (`@deepseek-ai/ds
 (`$DSH_HOME/profiles/web/cordis.patch.yml`, written from `profile/cordis.patch.yml`), and zero or
 more `--patch` overlays. Every layer is an entry list; later layers patch earlier ones.
 
-Two kinds of rows exist in that tree. **Host rows** mount once for the whole process (taskboard,
-test-cases, skills, research-first, proof-guard, rtk, Hindsight, tool-families, the orchestrator
-policy, the MCP bridges). **Preset rows** are compositions: each `preset-*` declaration mounts its
+Two kinds of rows exist in that tree. **Host rows** mount once for the whole process (skills,
+research-first, proof-guard, rtk, Hindsight, tool-families, workspace-plan, phone and the MCP
+bridges). **Preset rows** are compositions: each `preset-*` declaration mounts its
 own child plugins for sessions that select it. MCP tools are registered at the HOST before a preset
 is chosen, which is why `@cc/dsh-tool-families` (a host row with per-preset allow lists) is the only
 seam that can take them away from a role.
 
 The system prompt is assembled from sections each plugin registers (persona, project instructions
-from `AGENTS.md`, and the root or child policy). The project state feed is not a system-prompt
-section; it appends messages to the root session's history. See
+from `AGENTS.md`, and the root or child policy). See
 [the archived architecture](ARCHITECTURE.md) for the request path. The root policy is rendered per
 session and frozen for a turn — a prompt change needs a new session or a restart to be observed.
 
@@ -91,7 +92,6 @@ session and frozen for a turn — a prompt change needs a new session or a resta
 | `docs/` | the durable contracts and guides (§2.3). |
 | `docs/analysis/` | one JSON Analysis Record per initiative: business outcome, requirements, architecture, decisions, trace. |
 | `docs/cases/` | the case library: one JSON per acceptance case, plus `runs/` artifacts (gitignored). |
-| `designmap/pages/` | the system design map: one Excalidraw page per map; `designmap/logs`, `designmap/out` are agent scratch. |
 | `state/` | the project ledger: `req/`, `task/`, `test/`, `views/`, `events.jsonl`. Generated views are not edited by hand. |
 | `reports/` | agent evidence artifacts (gitignored); never a contract. |
 | `tests/` | acceptance tests and drivers run by `make test` and the case library. |
@@ -104,7 +104,7 @@ session and frozen for a turn — a prompt change needs a new session or a resta
 ```bash
 make verify                  # tree gates: packaging, docs, glossary, role table, playbooks, schema, surface, budget, identity, drift (a running build behind the installation fails)
 make test                    # every plugin test, acceptance file and proof script (stops at the first failure)
-make test ONLY=taskboard     # one plugin's tests
+make test ONLY=notify  # one plugin's tests
 make cases                   # run the case library (TAG=..., ARGS=...)
 node scripts/kit-update.mjs --check [--json]   # what the installed machine is missing
 node scripts/kit-update.mjs --apply --keep-model-config   # converge a machine (stop dsh web first)
@@ -121,7 +121,6 @@ node scripts/audit-preset-composition.mjs   # per-preset composition: stated tas
 node scripts/audit-preset-composition.mjs --surface-lint   # the gate: a persona promise the allow list does not grant (class A), or a global tool no allow list names (class B, dead); exit 2 with a reason on a profile it cannot lint
 node scripts/tail-pruner-savings.mjs [days] # what the tail pruner would have saved on the recorded sessions
 node scripts/normalize-eol.mjs [--check]    # repair CRLF in shipped source (check-portability detects it)
-node scripts/taskboard-flake-probe.mjs [n]  # rerun the taskboard suite in parallel and name a flaky test
 ```
 
 Run a long command in the background (`bash` with `run_in_background`, then `job_output`):
@@ -298,6 +297,8 @@ gives the process a TTY so the launch URL is printed; without one the URL never 
 
 ### 5.5 The harness from a phone
 
+Основной путь — кнопка «Телефон» в веб-интерфейсе; телефон и ПК работают через Tailscale Personal: [правила развёртывания, §8.4](../rules/DEPLOYMENT.md#84-телефон-через-tailscale-personal). Описанный ниже ADB — только диагностика без VPS.
+
 The panel is the same web app in a phone browser. `scripts/phone-connect.mjs` forwards the phone's own
 `:3080` to this machine's `:3080` over the ADB cable (`adb reverse tcp:3080 tcp:3080`): no firewall
 rule, no rebind to a LAN address. **The tunnel is loopback-only on this machine, not on the phone** —
@@ -370,8 +371,7 @@ icon works on any network and keeps its session as a cookie signed with the dura
   The close is refused without both, and refuses a task that is not in `review`. A close that
   accepts measured case runs also passes `resultRuns` (`{caseId, runId, coveredCriterionIds}`):
   the Analysis Record writes `trace[].tasks[].evidence` from those references and can prove the
-  requirement, and the same close refreshes the requirement's `state/req` row — see
-  [plugins/analysis/README.md](../plugins/analysis/README.md).
+  requirement, and the same close refreshes the requirement's `state/req` row.
 - `needs-rebrief` is open work whose brief no longer fits: it stays on the board until a new brief
   and is `cancelled` only as a terminal decision.
 - A task's **scope is a file claim**: entries that start with a path token (a file with its
@@ -404,11 +404,8 @@ on the number of closed tasks. The state of each initiative is the generated vie
 ### 6.2 The architect and the two panels
 
 The chat header switches between two panels, Оркестратор and Архитектор; each opens that session's
-native feed. The architect is one permanent child for the chat, now on `qwen-plus/qwen4-max` at `high`
-(ARCH-H-22). When Qwen is unavailable it switches to Astra `openai-codex/gpt-6.3-astra` at
-`xhigh`, and when Astra is unavailable back to Qwen at `high`; the session stays the same, the
-primary architect and the main chat change, and the owner sees the model and the reason. Route
-choice and model change belong to the orchestrator and `role-model`. Questions and answers go
+native feed. For the architect's current model and the available routes, see the
+[profile settings](../profile/cordis.patch.yml#L953-L957). Questions and answers go
 through `ask`/`reply` verbatim and are stored in the chat row, not in the parent session journal.
 One open question per chat; `waitUntil` only marks it overdue. An answer to an old snapshot is
 refused `architect_answer_stale`; a brief has ten fields and an incomplete one sends nothing. The
@@ -504,8 +501,9 @@ and runs its case is refused `SELF_AUTHORED` even when the implementer was anoth
 ## 8. Working rules
 
 The rules are not written on this page. Their one owner is the `Development rules` paragraph of
-`ROOT_POLICY` in `plugins/orchestrator/orchestrator.mjs`: every root session reads it on every step,
-and it covers one owner per rule, a registered tool that is not yet a behaviour, a defect found by
+`ROOT_POLICY` in `plugins/host-kit/lib/legacy-policy.mjs`. The checks compare documents with it;
+the former orchestrator plugin that injected it into every root session is no longer mounted. It
+covers one owner per rule, a registered tool that is not yet a behaviour, a defect found by
 running rather than reading, the smallest change that is complete, what you skipped, and the rule
 that a change in the kit only counts once the machine is converged and restarted. A second copy here
 would drift, and the copy nobody reads is the one that wins — so this page keeps §9 instead: the
@@ -605,16 +603,12 @@ proposal names its cost and the decision it needs.
    states them; a difference is a named finding. Cost: a list of owners to maintain + false
    positives; run as a warning first, then as a failure. Decision: which literals are worth
    guarding.
-3. **Every documented role spelling is a test (ADOPTED, 2026-11-27).**
-   `plugins/orchestrator/test/role-spellings.test.mjs` parses the §4 table and asserts that every
-   spelling resolves to its row's preset, and that every child preset owns a row. It catches trap 2
-   (the `OPS` class) on the next rename.
-4. **A case can be linked after recording (ADOPTED, 2026-11-27).** `case_update` accepts
+3. **A case can be linked after recording (ADOPTED, 2026-11-27).** `case_update` accepts
    `linkedTaskId`: the write keeps the compare-and-set, drops the recorded verification (the green
    artifact named the previous task, `RUN_MISMATCH`) and KEEPS the wrong-product red, so one fresh
    green re-verifies the case against the implementing task. Fixes trap 3 without hand-editing a
-   case or a TEST row. Proof: `plugins/test-cases/test/relink.test.mjs`.
-5. **A read-the-guide gate.** The first `delegate_task` or product `write` in a workspace that has
+   case or a TEST row.
+4. **A read-the-guide gate.** The first `delegate_task` or product `write` in a workspace that has
    `docs/GUIDE.md`/`AGENTS.md` is refused until that file has been read in the session (the read
    tool's event is the evidence). Cost: a small pre-execute guard, an escape hatch for a typo fix,
    and the risk of a refusal when the guide is not the missing context. Decision: enforce, or keep
@@ -622,14 +616,14 @@ proposal names its cost and the decision it needs.
 
 **Prompt rules (cheap, not enforceable):**
 
-6. **The guide is named in the root policy.** One line: before touching a repository you have not
+5. **The guide is named in the root policy.** One line: before touching a repository you have not
    worked in this session, read its `AGENTS.md` and `docs/GUIDE.md`; name the rule you are following
    in the task note. Cost: a few hundred bytes per root; no enforcement.
-7. **A context question before the first change.** The root states, in the task note, the three
+6. **A context question before the first change.** The root states, in the task note, the three
    facts it relies on (which doc/contract owns the rule, which command proves the behaviour, which
    resource is shared). A missing fact becomes a CONTEXT brief instead of an edit. Cost: one extra
    sentence per task; no enforcement.
-8. **The defect class is named in the development rules (ADOPTED, 2026-11-27).** The
+7. **The defect class is named in the development rules (ADOPTED, 2026-11-27).** The
    `Development rules` block in `ROOT_POLICY` carries one-owner, tool-is-not-behaviour,
    prove-by-running, the smallest complete change, what you skipped, and rule (f): a change in the
    kit is not in force until the machine is converged and the server restarted. Rules (a)-(c) name

@@ -1,29 +1,34 @@
 /**
  * PURPOSE
- *   Prove that the tool-families allow row now decides what a per-agent plugin may register,
- *   not only what tools.restrict can mask. Measured 2026-11-18: the root header carried 54
- *   tools, 8 of them (case_*, delegation_* and the goal tools) the orchestrator row never named, because
- *   tools.restrict masks global and ancestor registrations only and these plugins register
- *   into the agent's own layer.
+ *   Prove that the tool-families allow row decides what a per-agent plugin may register
+ *   through the shared host-kit `surfaceAllows` helper, using the real allow rows parsed from
+ *   profile/cordis.patch.yml, the real tool-families plugin and the real helper. Measured
+ *   2026-11-18: the root header carried 54 tools, 8 of them the orchestrator row never named,
+ *   because tools.restrict masks global and ancestor registrations only and these plugins
+ *   register into the agent's own layer.
+ *
+ * WHY IT EXISTS. Every kit plugin that registers on agent/created asks `surfaceAllows` before
+ * registering. A policy row that is not consulted there lets an excluded tool reach the
+ * request header of the role that must not have it. The proof runs the real pieces on a fake
+ * host: no server, no session, no write.
  *
  * INPUTS
  *   The real allow rows, parsed from profile/cordis.patch.yml (the one owner of the policy),
- *   plus three fake hosts built here. No live server, no session, no write.
+ *   plus one fake host built here.
  *
  * OUTPUTS
  *   One table row per check, then 'tool-surface proof: PASS|FAIL (n checks)'. Exit 0 only when
  *   every row passed.
  *
  * KEYWORDS
- *   tool-families, allow list, per-agent registration, test-cases, delegation-brief,
- *   role surface, context economy, proof
+ *   tool-families, allow list, per-agent registration, host-kit, surfaceAllows, role surface,
+ *   context economy, proof
  */
 
 import { readFileSync } from 'node:fs'
 
 import { apply as applyFamilies } from '../plugins/tool-families/tool-families.mjs'
-import { apply as applyDelegationBrief } from '../plugins/delegation-brief/index.mjs'
-import { apply as applyTestCases } from '../plugins/test-cases/test-cases.mjs'
+import { surfaceAllows } from '../plugins/host-kit/index.mjs'
 
 const PROFILE = new URL('../profile/cordis.patch.yml', import.meta.url)
 
@@ -49,7 +54,7 @@ function allowRow(preset) {
 const rows = []
 let failed = false
 function check(scenario, ok, detail) {
-  rows.push({ scenario, ok, detail: String(detail) })
+  rows.push({ scenario, ok, detail: detail === undefined ? '' : String(detail) })
   if (!ok) failed = true
 }
 
@@ -72,58 +77,28 @@ function host(families) {
   return { ctx, handlers, service: provided.get('toolFamilies') }
 }
 
-/** A fake agent whose own layer captures registrations. */
-function agentFor(sessionId, preset) {
-  const registered = []
-  return {
-    registered,
-    agent: {
-      session: { id: sessionId, header: { agentPreset: preset, cwd: process.cwd() } },
-      ctx: {
-        tools: { register(tool) { registered.push(tool.name); return () => {} } },
-        systemPrompt: { section() {} },
-      },
-    },
-  }
+const families = {
+  orchestrator: { allow: allowRow('orchestrator') },
+  backend: { allow: allowRow('backend') },
+  ux: { allow: allowRow('ux') },
 }
+const env = host(families)
+const agentOf = (preset) => ({ session: { id: 'surface-' + preset, header: { agentPreset: preset, cwd: process.cwd() } } })
 
-const families = { orchestrator: { allow: allowRow('orchestrator') }, backend: { allow: allowRow('backend') } }
-
-// delegation-brief: the row decides each of the two root tools
-{
-  const env = host(families)
-  applyDelegationBrief(env.ctx, {})
-  const { agent, registered } = agentFor('db-session', 'orchestrator')
-  env.handlers.get('agent/created')({ agent })
-  check('delegation_brief is registered (the row names it)', registered.includes('delegation_brief'), registered.join(',') || '(none)')
-  check('delegation_return is not registered (the row omits it)', !registered.includes('delegation_return'), registered.join(',') || '(none)')
-}
-
-// test-cases: the read/gate subset survives, the rest of the family does not.
-// case_gate joined INTAKE_TOOLS on 2026-11-20 and the allow row named it again on 2026-11-28;
-// case_record left INTAKE_TOOLS on 2026-12-11 (recording belongs to the role that observed the
-// behaviour); case_run stays out because the root never measures a run.
-{
-  const env = host(families)
-  applyTestCases(env.ctx, {})
-  const { agent, registered } = agentFor('tc-session', 'orchestrator')
-  env.handlers.get('agent/created')({ agent })
-  const intake = ['case_list', 'case_get', 'case_drift', 'case_gate']
-  check('the case intake subset is registered', intake.every((name) => registered.includes(name)), registered.join(',') || '(none)')
-  check('case_run stays out of the root', !registered.includes('case_run'), registered.join(',') || '(none)')
-}
-
-// a preset without a row keeps its plugin's own policy
-{
-  const env = host(families)
-  applyTestCases(env.ctx, { roles: { standard: ['case_list'] } })
-  const { agent, registered } = agentFor('std-session', 'standard')
-  env.handlers.get('agent/created')({ agent })
-  check('a preset without a row still gets its plugin tools (no row = no filtering)', registered.includes('case_list'), registered.join(',') || '(none)')
-}
+// The orchestrator allow row names the outline tool and omits the shell.
+check('the orchestrator row admits outline through surfaceAllows', surfaceAllows(agentOf('orchestrator'), 'outline', env.ctx) === true)
+check('the orchestrator row refuses bash through surfaceAllows', surfaceAllows(agentOf('orchestrator'), 'bash', env.ctx) === false)
+// The backend allow row names the shell and omits the Playwright family.
+check('the backend row admits bash through surfaceAllows', surfaceAllows(agentOf('backend'), 'bash', env.ctx) === true)
+check('the backend row refuses the Playwright family through surfaceAllows', surfaceAllows(agentOf('backend'), 'mcp__playwright__*', env.ctx) === false)
+// The ux allow row names the Playwright family.
+check('the ux row admits the Playwright family through surfaceAllows', surfaceAllows(agentOf('ux'), 'mcp__playwright__*', env.ctx) === true)
+// A preset without a row keeps its full surface; a composition without the policy owner removes nothing.
+check('a preset with no row keeps its full surface', surfaceAllows(agentOf('standard'), 'anything_at_all', env.ctx) === true)
+check('without the toolFamilies service nothing is removed', surfaceAllows(agentOf('orchestrator'), 'bash', { get: () => undefined }) === true)
 
 const width = rows.reduce((max, row) => Math.max(max, row.scenario.length), 'scenario'.length)
-console.log('tool-surface proof - rows parsed from profile/cordis.patch.yml\n')
+console.log('tool-surface proof - allow rows parsed from profile/cordis.patch.yml and the real host-kit surfaceAllows\n')
 for (const row of rows) console.log(row.scenario.padEnd(width) + '  ' + (row.ok ? 'PASS' : 'FAIL') + ' ' + row.detail)
 console.log('')
 console.log(failed ? 'tool-surface proof: FAIL (' + rows.length + ' checks)' : 'tool-surface proof: PASS (' + rows.length + ' checks)')

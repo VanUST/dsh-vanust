@@ -1,22 +1,21 @@
 /*
-PROOF: the running server records what it actually loaded, and the projection reports drift
-Behavior: a temporary workspace runs the real state core, the real state feed and the real
-  installer state builder. At readiness the feed records one start event in state/events.jsonl
-  with the launcher's profile hash, the launcher's plugin composition (DSH_LOADED_PLUGINS) and
-  the UTC launch time; the projection compares that run with $DSH_HOME/.dsh-kit-state.json and
-  writes drift {status, count, changes, unmeasured, running, installed} into
-  state/views/index.json and a DRIFT line into snapshot.md. A matching installation is in-sync
-  with count 0; a measured profile or plugin difference is behind with one count per difference
-  (even when the other side is unmeasured); no measured change on an incomplete comparison, or
-  absent or older data, is unknown with count null, never 0. An old {} without a source and a
-  launch outside the wrapper are unmeasured, not zero plugins. A start event written by another
-  process is not adopted as current. debt.* keys keep the B1 shape beside the new key.
+PROOF: the state core records what the launcher loaded, and the projection reports drift
+Behavior: the real state core records one start event in state/events.jsonl with the launcher's
+  profile hash, the launcher's plugin composition and the UTC launch time; the projection
+  compares that run with $DSH_HOME/.dsh-kit-state.json and writes drift
+  {status, count, changes, unmeasured, running, installed} into state/views/index.json and a DRIFT
+  line into snapshot.md. A matching installation is in-sync with count 0; a measured profile or
+  plugin difference is behind with one count per difference (even when the other side is
+  unmeasured); no measured change on an incomplete comparison, or absent or older data, is
+  unknown with count null, never 0. An old {} without a source and a launch outside the wrapper
+  are unmeasured, not zero plugins. A start event written by another process is not adopted as
+  current. debt.* keys keep the B1 shape beside the new key.
 Fails when: the event omits the launcher's composition or records {} as measured, a later
   install is counted as zero, a foreign start event becomes current, the index exposes count 0
   for unmeasured data, unmeasured is not named, or the snapshot does not name the drift.
-Production path: plugins/state-feed/index.mjs (readiness collector), plugins/project-state/lib/
-  core.mjs (recordStart, computeDrift), lib/views.mjs (index + snapshot), scripts/dsh-wrapper.sh
-  (exported launch facts) and scripts/kit-update.mjs (--profile-hash, buildState).
+Production path: scripts/ledger/project-state/lib/core.mjs (recordStart, computeDrift),
+  lib/views.mjs (index + snapshot), scripts/dsh-wrapper.sh (exported launch facts) and
+  scripts/kit-update.mjs (--profile-hash, buildState).
 */
 
 import { test } from 'node:test'
@@ -24,14 +23,12 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createHash } from 'node:crypto'
-import { createStateService } from '../../plugins/project-state/lib/core.mjs'
-import { composeL2, readState } from '../../plugins/state-feed/lib/feed.mjs'
-import { apply as applyFeed, launchedSurface } from '../../plugins/state-feed/index.mjs'
+import { createStateService } from '../../scripts/ledger/project-state/lib/core.mjs'
 import { buildState } from '../../scripts/kit-update.mjs'
 
-const KIT = join(dirname(new URL(import.meta.url).pathname), '..', '..')
+const KIT = join(import.meta.dirname, '..', '..')
 const sha = (value) => createHash('sha256').update(value).digest('hex')
 
 function temp(t, prefix) {
@@ -53,72 +50,25 @@ function installed(t, home, { profileHash, pluginVersions, appliedAt = '2026-12-
 const indexOf = (cwd) => JSON.parse(readFileSync(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
 const snapshotOf = (cwd) => readFileSync(join(cwd, 'state', 'views', 'snapshot.md'), 'utf8')
 
-function env(t, values) {
-  const saved = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]))
-  for (const [key, value] of Object.entries(values)) {
-    if (value === undefined) delete process.env[key]
-    else process.env[key] = value
-  }
-  t.after(() => {
-    for (const [key, value] of Object.entries(saved)) {
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
-  })
-}
-
-async function waitForEvent(file) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    try {
-      const lines = readFileSync(file, 'utf8').split('\n').filter((line) => line !== '' && JSON.parse(line).kind === 'start')
-      if (lines.length > 0) return JSON.parse(lines[0])
-    } catch {
-      // the feed writes asynchronously; keep waiting
-    }
-    await new Promise((done) => setTimeout(done, 20))
-  }
-  throw new Error('no start event was written')
-}
-
-test('AC-1: readiness records one start event with the loaded profile hash, plugin versions and UTC time', async (t) => {
+test('AC-1: the recorded start event carries the loaded profile hash, plugin versions and UTC time', async (t) => {
   const home = temp(t, 'b2-home-')
   const cwd = temp(t, 'b2-ws-')
-  // The start event now resolves the ledger from the project root (ARCH-LOCATION-1), so the
-  // fixture names the two project signs; only the fixture changes, the assertion does not.
-  mkdirSync(join(cwd, 'profile'), { recursive: true })
   const profileHash = sha('profile-at-launch')
   installed(t, home, { profileHash, pluginVersions: { '@cc/a': '1.0.0', '@cc/b': '2.0.0' } })
-  env(t, {
-    DSH_LOADED_PROFILE_HASH: profileHash,
-    DSH_LOADED_PLUGINS: JSON.stringify({ '@cc/a': '1.0.0', '@cc/b': '2.0.0' }),
-    DSH_LAUNCH_CWD: cwd,
-    DSH_LAUNCH_STARTED_AT: '2026-12-02T10:00:00.000Z',
-  })
 
   const state = createStateService({ cwd, home })
   await state.ready
-  const ready = []
-  const ctx = {
-    logger: { warn() {}, info() {} },
-    on() {},
-    get(name) {
-      if (name === 'appReady') return { onReady(listener) { ready.push(listener); return () => {} } }
-      // THE PRODUCT'S SHAPE, not the command the owner typed: the harness consumed `web`
-      // into `--profile web` before the profile composed (D1 VERIFY), so the app sees only
-      // the flags. The surface must come from the booted profile/argv, never from this.
-      if (name === 'profileContext') return { name: 'web' }
-      if (name === 'cmdlineArgs') return { get: () => ['--port', '3080'] }
-      if (name === 'ccProjectState') return { open: () => state }
-      // THE PROCESS NEVER ASKS THE LOADER: at application readiness it does not expose the
-      // composition (three live attempts). A fake loader here would test a path the product
-      // does not take; the launcher's env is the only measured input.
-      return undefined
-    },
-  }
-  applyFeed(ctx, {})
-  assert.equal(ready.length, 1, 'the feed registers exactly one readiness listener')
-  ready[0]()
-  const event = await waitForEvent(join(cwd, 'state', 'events.jsonl'))
+  const started = await state.recordStart({
+    profileHash,
+    plugins: { '@cc/a': '1.0.0', '@cc/b': '2.0.0' },
+    pluginsSource: 'launcher',
+    startedAt: '2026-12-02T10:00:00.000Z',
+  })
+  assert.equal(started.ok, true)
+  const starts = readFileSync(join(cwd, 'state', 'events.jsonl'), 'utf8').trim().split('\n')
+    .map((line) => JSON.parse(line)).filter((entry) => entry.kind === 'start')
+  assert.equal(starts.length, 1, 'the core writes one start event')
+  const event = starts[0]
   assert.equal(event.op, 'start')
   assert.equal(event.kind, 'start')
   assert.match(String(event.id), /^[0-9a-f]{24}$/)
@@ -191,15 +141,6 @@ test('an old empty composition is unknown, and a measured profile change is stil
   assert.deepEqual(index.drift.unmeasured, ['plugins', 'profile'])
 })
 
-test('the surface is read where the harness cannot rewrite it', () => {
-  // The app's cmdline args lost `web`; the booted profile still carries it.
-  assert.equal(launchedSurface({ get: (name) => (name === 'profileContext' ? { name: 'web' } : undefined) }), 'web')
-  assert.equal(launchedSurface({ get: (name) => (name === 'profileContext' ? { name: 'desktop' } : undefined) }), 'desktop')
-  // Without a profile context, this test process's argv has no `web` positional: the
-  // fallback must not invent a web surface from flags or a test path.
-  assert.notEqual(launchedSurface({ get: () => undefined }), 'web')
-})
-
 test('AC-2: matching is in-sync 0, every profile/plugin difference is one count, no data is unknown null', async (t) => {
   const home = temp(t, 'b2-home-')
   const cwd = temp(t, 'b2-ws-')
@@ -256,7 +197,7 @@ test('AC-2: matching is in-sync 0, every profile/plugin difference is one count,
   for (const key of ['reqs', 'tasks', 'tests', 'decisions']) assert.ok(Array.isArray(index[key]), `index.${key} is an array`)
 })
 
-test('AC-3: the snapshot the feed reads names the drift, and its hash moves only when the result moves', async (t) => {
+test('AC-3: the generated snapshot names the drift result', async (t) => {
   const home = temp(t, 'b2-home-')
   const cwd = temp(t, 'b2-ws-')
   const runningHash = sha('feed-profile')
@@ -265,18 +206,11 @@ test('AC-3: the snapshot the feed reads names the drift, and its hash moves only
   await state.ready
   await state.recordStart({ profileHash: runningHash, plugins: { '@cc/a': '1.0.0' }, pluginsSource: 'launcher', startedAt: '2026-12-02T10:00:00.000Z' })
 
-  const same = readState(cwd)
-  assert.equal(same.ok, true)
-  assert.equal(readState(cwd).hash, same.hash, 'unchanged input keeps the feed hash, so no second message')
   assert.match(snapshotOf(cwd), /^- DRIFT: in-sync \(0 changes\)$/m)
 
   installed(t, home, { profileHash: runningHash, pluginVersions: { '@cc/a': '2.0.0' } })
   await state.regenerateViews()
-  const moved = readState(cwd)
-  assert.notEqual(moved.hash, same.hash, 'a changed drift changes the hash the feed watches')
   assert.match(snapshotOf(cwd), /^- DRIFT: behind \(1 change\)$/m)
-  const delta = composeL2(moved, same.hash)
-  assert.match(delta, /- DRIFT: behind \(1 change\)/, 'the one delta names the drift result')
   assert.equal(indexOf(cwd).drift.status, 'behind')
 })
 

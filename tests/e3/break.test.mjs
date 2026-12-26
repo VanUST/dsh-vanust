@@ -5,14 +5,14 @@ Behavior: task_break writes {question, options, recommendation, rationale, at} o
   (no question/options/recommendation) is refused with break_incomplete and writes nothing.
 Fails when: the executor chooses for the owner, the row only carries a message, or an incomplete
   break still blocks the task.
-Production path: plugins/taskboard/taskboard.mjs (breakOf, service.break, task_break, rowsText).
+Production path: scripts/ledger/taskboard/service.mjs (breakOf, service.break, task_break, rowsText).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../../plugins/taskboard/taskboard.mjs'
+import { bindBoard as apply } from '../../scripts/ledger/taskboard/service.mjs'
 
 function board(t, rows) {
   const dir = mkdtempSync(join(tmpdir(), 'taskboard-break-'))

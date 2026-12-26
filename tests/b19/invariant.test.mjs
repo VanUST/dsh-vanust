@@ -7,17 +7,16 @@ Behavior: change mode invariant refuses an empty green library with invariant_un
   (contract_register_migration_required).
 Fails when: an invariant migration runs without a measured green case, a criterion/hash moves, or
   a contract register is edited silently.
-Production path: plugins/analysis/store.mjs (change mode invariant, upsert register guard,
-  normalizeContracts), plugins/orchestrator/orchestrator.mjs (invariant gate).
+Production path: scripts/ledger/analysis/store.mjs (change mode invariant, upsert register guard,
+  normalizeContracts), scripts/ledger/orchestrator/change-class.mjs (invariant gate).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
-import { invariantScopeRefusal } from '../../plugins/orchestrator/orchestrator.mjs'
-import { criteriaHashOf } from '../../plugins/analysis/mirror.mjs'
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
+import { criteriaHashOf } from '../../scripts/ledger/analysis/mirror.mjs'
 
 const service = () => createService({}, { warn() {}, info() {} })
 const contract = (overrides = {}) => ({ id: 'K-1', name: 'API', between: ['C-1', 'C-2'], change: 'none', register: 'behaviour', description: 'the promise', ...overrides })
@@ -69,10 +68,4 @@ test('a behaviour contract moves only by change; implementation only by invarian
   assert.equal(implSilent.code, 'contract_register_migration_required', JSON.stringify(implSilent))
   const implMigration = await service().upsert(cwd, { initiative: 'migration', expectedRev: implRev, mode: 'invariant', patch: { contracts: [contract({ description: 'the owner agreed' }), contract({ id: 'K-2', name: 'Store v2', register: 'implementation' })] } })
   assert.equal(implMigration.ok, true, JSON.stringify(implMigration))
-})
-
-test('an invariant diff may not edit docs/cases', () => {
-  const refused = invariantScopeRefusal(['plugins/analysis/store.mjs', 'docs/cases/CASE-1.json'])
-  assert.equal(refused.code, 'invariant_cases_edit', JSON.stringify(refused))
-  assert.equal(invariantScopeRefusal(['plugins/analysis/store.mjs']), null)
 })

@@ -10,9 +10,6 @@
  * KEYWORDS
  *   document intake, plan item, state core, links, revision, idempotent
  */
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const textOf = (value) => typeof value === 'string' ? value.trim() : ''
 const stringsOf = (value) => Array.isArray(value) ? value.filter((entry) => typeof entry === 'string').map((entry) => entry.trim()).filter((entry) => entry !== '') : []
@@ -24,24 +21,12 @@ export async function stateFor(cwd, input = {}) {
   if (provided !== undefined && provided !== null) {
     try { return typeof provided.open === 'function' ? provided.open(cwd) : provided } catch { return null }
   }
-  const candidates = [
-    join(cwd, 'plugins', 'project-state', 'lib', 'core.mjs'),
-    fileURLToPath(new URL('../../../plugins/project-state/lib/core.mjs', import.meta.url)),
-    fileURLToPath(new URL('../../../plugins/dsh-project-state/lib/core.mjs', import.meta.url)),
-  ]
-  for (const path of candidates) {
-    if (!existsSync(path)) continue
-    try {
-      const mod = await import(pathToFileURL(path).href)
-      if (typeof mod.createStateService !== 'function') continue
-      const state = mod.createStateService({ cwd })
-      if (state?.ready) await state.ready
-      return state
-    } catch {
-      // Try the next location of the project state core.
-    }
-  }
-  return null
+  try {
+    const { createStateService } = await import('../../ledger/project-state/lib/core.mjs')
+    const state = createStateService({ cwd })
+    if (state?.ready) await state.ready
+    return state
+  } catch { return null }
 }
 
 async function stateRows(state, kind) {

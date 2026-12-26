@@ -10,8 +10,8 @@ Behavior: one board holds two review tasks and one Analysis Record holds two req
 Fails when: the batch ignores results[] and hands the shared result to every row (no run reaches a
   trace row), or hands one task's run to both rows (a trace row carries the other case, or a board
   row's result.runs holds the other task's reference).
-Production path: plugins/taskboard/taskboard.mjs (closeMany -> closeOne per id with the per-task
-  result) and plugins/analysis/store.mjs (recordEvidence, the one writer of
+Production path: scripts/ledger/taskboard/service.mjs (closeMany -> closeOne per id with the per-task
+  result) and scripts/ledger/analysis/store.mjs (recordEvidence, the one writer of
   trace[].tasks[].evidence), per AC-1 in batch form.
 */
 import { test } from 'node:test'
@@ -22,9 +22,8 @@ import {
   acceptedCase, analysisPatch, boardTask, closeArgs, createAnalysis,
   mountTaskboard, requirement, runRef, seedRecord, traceRow, workspace,
 } from './harness.mjs'
-import { createTools } from '../../plugins/test-cases/test-cases.mjs'; import { createService } from '../../plugins/analysis/store.mjs'; import { requirementVerdictOf, runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
+import { verifyVerdict } from './harness.mjs'; import { createService } from '../../scripts/ledger/analysis/store.mjs'; import { requirementVerdictOf, runVerdictOf } from '../../scripts/ledger/test-cases/lib/acceptance.mjs'
 
-const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
 const analysisWithVerdict = () => createService({ independence: (cwd, q) => runVerdictOf(cwd, q), verdict: (cwd, q) => requirementVerdictOf(cwd, q) }, { warn() {}, info() {} })
 const boardRows = (cwd) => JSON.parse(readFileSync(join(cwd, 'taskboard.json'), 'utf8')).tasks
 const tracedTask = (record, requirementId, taskId) => record.trace
@@ -50,7 +49,7 @@ test('AC-1: a batch close writes each task the run it was measured by, not one s
 
   // Two independent cases: each is linked to its own task and names its own criterion.
   acceptedCase(cwd, { id: 'case-a', linkedTaskId: 'task-a', criterionId: 'AC-1', runId: 'run-a' })
-  acceptedCase(cwd, { id: 'case-b', linkedTaskId: 'task-b', criterionId: 'AC-2', runId: 'run-b' })
+  acceptedCase(cwd, { id: 'case-b', reqId: 'FR2', linkedTaskId: 'task-b', criterionId: 'AC-2', runId: 'run-b' })
   await verifyVerdict(cwd, 'case-a', 1, [{ analysisRecord: 'evidence', requirementId: 'FR1', taskId: 'task-a', runId: 'run-a' }], 'node --test tests/b1/fixture-case.test.mjs'); await verifyVerdict(cwd, 'case-b', 1, [{ analysisRecord: 'evidence', requirementId: 'FR2', taskId: 'task-b', runId: 'run-b' }], 'node --test tests/b1/fixture-case.test.mjs')
 
   const board = mountTaskboard(cwd, {
@@ -93,10 +92,10 @@ test('AC-1: a batch close writes each task the run it was measured by, not one s
   assert.equal(evidenceB.length, 1, `task-b must carry exactly one evidence entry, got ${JSON.stringify(evidenceB)}`)
   assert.equal(evidenceA[0].runId, 'run-a')
   assert.equal(evidenceA[0].caseId, 'case-a')
-  assert.deepEqual(evidenceA[0].coveredCriterionIds, ['AC-1'])
+  assert.deepEqual(evidenceA[0].coveredCriterionIds, ['FR1#AC-1'])
   assert.equal(evidenceB[0].runId, 'run-b')
   assert.equal(evidenceB[0].caseId, 'case-b')
-  assert.deepEqual(evidenceB[0].coveredCriterionIds, ['AC-2'])
+  assert.deepEqual(evidenceB[0].coveredCriterionIds, ['FR2#AC-2'])
   // THE BOARD ROWS: the reference each close accepted stays on that row alone, so a retry reapplies
   // the same closure. A common list on both rows is refused here even when the trace differs.
   const rows = boardRows(cwd)

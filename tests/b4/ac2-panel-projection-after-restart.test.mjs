@@ -2,14 +2,14 @@
 PROOF: the panel projection is rebuilt on every confirmed write and on load
 Behavior: on a throwaway workspace the real service confirms five rows; after each write .dsh/taskboard.rows.json holds all rows, and a fresh service on the same workspace serves the same rows. Old contract: the projection lagged behind a timer window (C1); the current journal store rebuilds it on every write.
 Fails when: .dsh/taskboard.rows.json misses a confirmed row after a write or after a restart.
-Production path: plugins/taskboard/lib/store.mjs (journal) and taskboard.mjs (rows projection).
+Production path: scripts/ledger/taskboard/lib/store.mjs (journal) and taskboard.mjs (rows projection).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/taskboard/taskboard.mjs'
+import { createService } from '../../scripts/ledger/taskboard/service.mjs'
 
 const QUIET = { warn() {}, info() {} }
 

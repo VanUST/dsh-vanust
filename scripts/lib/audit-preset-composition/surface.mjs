@@ -13,19 +13,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PRESETS } from './common.mjs'
-import { checkPresetTools, validateRoleTools } from '../../../plugins/orchestrator/role-tools.mjs'
+import { checkPresetTools } from '../../ledger/orchestrator/role-tools.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
-// ── surface lint: promised vs granted, registered vs reachable ───────────────
-// A role's surface is the allow list of its preset; tools.restrict removes every global tool
-// that list does not name. The lint asks two questions about that surface and nothing else:
-//   class A  does a persona promise a tool the preset's surface does not grant?
-//   class B  does a kit plugin register a GLOBAL tool that NO allow list grants?
-// A tool is a name, and prose is full of words that look like names, so both questions first
-// intersect the token with a universe: class A counts only a global kit tool or a name this
-// preset's allow list carries, and class B counts only registered globals. That is what keeps
-// an op name (`workflow`) or a citation format (file:line) from opening a finding.
+// Check persona promises, globally reachable tools and the services behind grants.
+// Only declared names count as tools, not op names or file:line citations.
 
 /** Every JavaScript source under a plugin tree, in path order (built output is not source). */
 function sourceFiles(dir, out = []) {
@@ -40,20 +33,17 @@ function sourceFiles(dir, out = []) {
   return out
 }
 
-/**
- * The tools the kit's own plugins declare: name -> { file, line, global }.
- *
- * The scope is read from the declaring module's registration call. A bare
- * `ctx.tools.register(` is a GLOBAL registration, which `tools.restrict` can mask; an
- * `agent.ctx.tools.register(` registration is agent-scoped and survives the mask, which is
- * why `delegate_review` is visible although no allow list names it. The name is read from the
- * two declaration shapes the kit uses: `defineTool({ name: 'x' })` and `define({ name: 'x' })`.
- * A name built at run time (`name: spec.name`) is not read; it is not a global tool in this
- * kit today, and a scanner that guessed would be the false positive the lint exists to avoid.
- */
+// Only global registrations can be masked. Read literal tool names; guessing a
+// dynamic name or counting agent.ctx.tools.register creates false positives.
 function kitTools(dir) {
   const tools = new Map()
-  for (const file of sourceFiles(dir)) {
+  // Some source modules remain for journal migration. Only packages in the kit
+  // can register a tool. Standalone audit fixtures have no inventory.
+  const manifest = join(dir, 'inventory.json')
+  const roots = existsSync(manifest)
+    ? JSON.parse(readFileSync(manifest, 'utf8')).plugins.filter(p => p.mounted).map(p => resolve(dir, '..', p.source))
+    : [dir]
+  for (const file of roots.flatMap(root => sourceFiles(root))) {
     let text
     try { text = readFileSync(file, 'utf8') } catch { continue }
     const global = /(?<![\w.])ctx\.tools\.register\(/.test(text)
@@ -120,18 +110,22 @@ export function surfaceFindings({ profilePath, profileText, families, personas, 
     }
   }
 
-  // Class C: a role's work derives a tool that no preset allow list grants, or a keyed tool
-  // whose service is not mounted in this profile (ARCH-TOOLS-1).
+  // Old names must not grant an unrelated future plugin access to a preset.
+  const providers = new Map([
+    ['taskboard', /^(?:task_\w+|ask|reply)$/], ['test-cases', /^case_/],
+    ['analysis', /^(?:analysis_|clarity_signal$)/], ['designmap', /^map_(?:list|lint|read)$/],
+    ['delegation-brief', /^delegation_brief$/], ['orchestrator', /^delegate_(?:task|review)$/],
+  ])
+  const names = new Set([...profileText.matchAll(/^\s*name:\s*['"]?@cc\/dsh-([\w-]+)['"]?\s*$/gm)].map(m => m[1]))
+  const missing = tool => [...providers].find(([name, pattern]) => pattern.test(tool) && !names.has(name))?.[0]
   for (const finding of checkPresetTools(families)) {
     findings.push({ kind: 'C', preset: finding.role, token: finding.tool, where: 'profile families.' + finding.role + '.allow', reason: 'the role work derives this tool but the allow list does not grant it' })
   }
-  const mountedKeys = {
-    taskboard: profileText.includes("name: '@cc/dsh-taskboard'") ? 'profile' : '',
-    'test-cases': profileText.includes("name: '@cc/dsh-test-cases'") ? 'profile' : '',
-    DSH_WEB_KEY: 'profile',
-  }
-  for (const finding of validateRoleTools(Object.keys(families), mountedKeys)) {
-    findings.push({ kind: 'C', preset: finding.role, token: finding.tool, where: 'profile (key ' + finding.key + ')', reason: 'the role declares this tool but its key/service is not available, so it cannot mount' })
+  for (const preset of linted) {
+    for (const { name } of families[preset].allow) {
+      const provider = missing(name)
+      if (provider) findings.push({ kind: 'C', preset, token: name, where: 'profile families.' + preset + '.allow', reason: 'unavailable plugin: ' + provider })
+    }
   }
 
   // Class B: a global registration no allow list names. Agent-scoped tools are not candidates.

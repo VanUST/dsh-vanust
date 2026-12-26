@@ -14,19 +14,6 @@ import { installationArchives } from '../plugin-archives.mjs'
 import { hashFile, log, run, warn } from './core.mjs'
 
 /**
- * The versions of the plugins installed in this profile, by package name. Only a package
- * whose own manifest can be read counts: a declared dependency that was never installed is
- * not a loaded plugin, and the running side will not name it either.
- */
-/**
- * The plugin versions the installation actually MOUNTS. A dependency is not a plugin: the
- * profile may keep a library that no loader row names (`@cc/dsh-work-modes` was one: the row
- * is deliberately absent), and counting it made every restart report one phantom removed
- * plugin after the running side started listing its loaded plugins honestly. A package is a
- * plugin when the profile's patch names it in a row; without a readable patch every installed
- * dependency is kept, because dropping them silently would be the worse answer.
- */
-/**
  * Install the launcher copy into the machine's bin. The kit's scripts/dsh-wrapper.sh is the
  * source; the installed copy is a DERIVATIVE with @KIT_DIR@ baked in. Both install.sh (first
  * install) and --apply (every convergence) call this one function, so the copy cannot lag the
@@ -76,11 +63,16 @@ export function installLauncher(home, kit) {
   return destination
 }
 
+/** Installed, mounted packages only; if the patch is unreadable, keep all versions. */
 function installedPluginVersions(home, profile) {
   const profileDir = join(home, 'profiles', profile)
   const manifest = readJson(join(profileDir, 'package.json'))
   const dependencies = manifest !== null && typeof manifest.dependencies === 'object' && manifest.dependencies !== null ? manifest.dependencies : {}
   const mounted = rowNamesOf(join(profileDir, 'cordis.patch.yml'))
+  // Bundle entries such as the phone panel mount through their own patch.
+  if (mounted?.size && Array.isArray(manifest?.dsh?.profile?.bundles)) {
+    for (const name of manifest.dsh.profile.bundles) mounted.add(name)
+  }
   const versions = {}
   for (const name of Object.keys(dependencies).sort()) {
     if (mounted !== null && mounted.size > 0 && !mounted.has(name)) continue
@@ -287,7 +279,7 @@ function installFiles({ items, home, profile }) {
     // refused for a version the machine had already trusted - measured 2026-12-19: pnpm refused
     // the lockfile (dsh-mobile-tailcat-*@1.1.14), the plugin install fell back to wiping
     // node_modules and the profile re-downloaded its whole tree over the network.
-    if (/(^|\/)pnpm-workspace\.yaml$/.test(item.dst)) {
+    if (/(^|[\\/])pnpm-workspace\.yaml$/.test(item.dst)) {
       const kitRows = readReleaseAgeExclusions(item.src)
       const machineRows = readReleaseAgeExclusions(dst)
       const carried = machineRows.filter((row) => !kitRows.includes(row))

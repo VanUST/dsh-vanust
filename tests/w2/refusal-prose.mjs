@@ -9,7 +9,7 @@ Fails when: any code the case library declares renders a different sentence from
 board kept a second copy or lost a code), including REALISM_UNSIGNED, which today is present only
 in the case library.
 
-Production path: plugins/test-cases/lib/acceptance.mjs (REASONS) and plugins/taskboard/taskboard.mjs
+Production path: scripts/ledger/test-cases/lib/acceptance.mjs (REASONS) and scripts/ledger/taskboard/service.mjs
 (apply -> hooks.beforeClose -> describeBlocker -> CASE_GATE_REASON).
 
 Run from the tree root:  node tests/w2/refusal-prose.mjs
@@ -18,8 +18,8 @@ The CASE_SUMMARY file is written when CASE_SUMMARY is set by the case runner.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { REASONS } from '../../plugins/test-cases/lib/acceptance.mjs'
-import { apply } from '../../plugins/taskboard/taskboard.mjs'
+import { REASONS } from '../../scripts/ledger/test-cases/lib/acceptance.mjs'
+import { bindBoard as apply } from '../../scripts/ledger/taskboard/service.mjs'
 
 const failures = []
 const assert = (condition, message) => {

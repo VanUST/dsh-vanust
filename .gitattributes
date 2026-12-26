@@ -24,6 +24,8 @@
 LICENSE text eol=lf
 NOTICE  text eol=lf
 *.ps1   text eol=crlf
+/mobile/connect.cmd   text eol=crlf
+/mobile/phone.service text eol=lf
 *.tgz   binary
 
 # A line merge can silently include two different events with the same id.

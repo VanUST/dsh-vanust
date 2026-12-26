@@ -10,7 +10,7 @@
  *   case surfaces, lint, internal paths, case library, resolver
  */
 import { readdirSync, readFileSync } from 'node:fs'; import { join } from 'node:path'
-import { lintCaseSurfaces } from '../plugins/test-cases/lib/surface.mjs'
+import { lintCaseSurfaces } from './ledger/test-cases/lib/surface.mjs'
 const dir = join(process.cwd(), 'docs', 'cases')
 const cases = []
 for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json')).sort()) {

@@ -1,12 +1,8 @@
 #!/usr/bin/env node
 /**
  * PURPOSE
- *   Two boundaries of this kit were held by the orchestrator's memory: (1) outside the harness
- *   seam, kit code does not import the harness's internals (node_modules/@deepseek-ai/...);
- *   (2) every state has ONE writer — the board through the taskboard, the Analysis Record
- *   through the analysis plugin, the case library through the case library, the project ledger
- *   through the project-state core. This check turns both into findings, with a named exception
- *   list where a deliberate reach is recorded together with its owner and its reason.
+ *   Only the declared harness API is allowed; journal commands must use their
+ *   owning service. Each crossing names its caller, exact writer and reason.
  * INPUTS
  *   Kit source tree, docs/ARCHITECTURE.md rules and the seam and declared-surface lists.
  * OUTPUTS
@@ -14,18 +10,8 @@
  * KEYWORDS
  *   boundaries, imports, harness seam, state writer, verify gate
  *
- * WHAT IT CHECKS
- *   I-SEAM-ONLY    an import statement in kit code whose specifier is a harness package that is
- *   not part of the plugin API the kit declares in every plugin's package.json
- *   (@deepseek-ai/cordis, @deepseek-ai/dsh-tools), reaches inside a harness
- *   package (@deepseek-ai/<pkg>/<subpath>), or resolves into the installed
- *   harness directory (node_modules/@deepseek-ai/). The seam,
- *   plugins/orchestrator/harness-seam.mjs (docs/ARCHITECTURE.md §3), is where
- *   such a reach is allowed.
- *   I-ONE-WRITER   a write call (writeFile*, appendFile*, createWriteStream, copyFile*, rename*,
- *   rmSync, unlinkSync, truncateSync, writeSync) whose arguments name a state's
- *   file or directory, in a file outside the state's owning component — plus a
- *   module outside the owner that imports the owner's store module.
+ *   I-SEAM-ONLY rejects internal harness imports outside the declared API.
+ *   I-ONE-WRITER checks store imports and file writes outside their owner.
  *
  * WHAT IT DOES NOT CHECK
  *   Reads: reading a state is not a write. Comments are stripped, so a package named in prose is
@@ -76,9 +62,6 @@ export const CODE_ROOTS = ['plugins', 'scripts', 'profile']
 /** Directories whose files are fixtures, not production: a test writes into a temporary tree. */
 const FIXTURE_DIRS = new Set(['node_modules', 'test', 'tests', 'proof', 'dist', '.git', '.tmp', '.cache', '.dsh'])
 
-/** The one place allowed to reach into harness internals. */
-export const SEAM = 'plugins/orchestrator/harness-seam.mjs'
-
 /** The architecture page whose component table names paths in the tree. */
 export const ARCHITECTURE_FILE = 'docs/ARCHITECTURE.md'
 
@@ -99,34 +82,34 @@ export const STATES = [
   {
     id: 'board',
     name: 'таскборд',
-    owner: 'plugins/taskboard',
+    owner: 'scripts/ledger/taskboard',
     invariant: 'I-ONE-WRITER',
     paths: ['taskboard.rows.json', 'taskboard.links.json'],
-    stores: ['plugins/taskboard/taskboard.mjs'],
+    stores: ['scripts/ledger/taskboard/service.mjs'],
   },
   {
     id: 'analysis',
     name: 'запись анализа',
-    owner: 'plugins/analysis',
+    owner: 'scripts/ledger/analysis',
     invariant: 'I-ONE-WRITER',
     paths: ['docs/analysis', "docs', 'analysis'"],
-    stores: ['plugins/analysis/store.mjs'],
+    stores: ['scripts/ledger/analysis/store.mjs'],
   },
   {
     id: 'cases',
     name: 'библиотека кейсов',
-    owner: 'plugins/test-cases',
+    owner: 'scripts/ledger/test-cases',
     invariant: 'I-ONE-WRITER',
     paths: ['docs/cases', "docs', 'cases'"],
-    stores: ['plugins/test-cases/lib/store.mjs', 'plugins/test-cases/lib/journal.mjs'],
+    stores: ['scripts/ledger/test-cases/lib/store.mjs', 'scripts/ledger/test-cases/lib/journal.mjs'],
   },
   {
     id: 'ledger',
     name: 'журнал проекта',
-    owner: 'plugins/project-state',
+    owner: 'scripts/ledger/project-state',
     invariant: 'I-ONE-WRITER',
     paths: ["state', 'events.jsonl'", 'state/events.jsonl', "state', 'views'", 'state/views'],
-    stores: ['plugins/project-state/lib/core.mjs'],
+    stores: ['scripts/ledger/project-state/lib/core.mjs'],
   },
 ]
 
@@ -135,6 +118,17 @@ export const STATES = [
  * (why the reach is deliberate). "match" is the literal the finding carries.
  */
 export const EXCEPTIONS = [
+  // These operators used to reach installed services through dynamic package paths.
+  // After removal they call exactly the same writers in the checkout.
+  ...[
+    ['board-close', 'accept-task', 'taskboard/service', 'close through the board with review and waiver checks'],
+    ['analysis-evidence', 'accept-task', 'analysis/store', 'attach the proof to the requirement before closing'],
+    ['analysis-debt', 'debt-revision', 'analysis/store', 'revise an existing record through its service'],
+    ['ledger-intake', 'lib/plan/intake-plan', 'project-state/lib/core', 'commit imported plan rows through the ledger'],
+  ].map(([id, caller, store, reason]) => ({
+    id, rule: 'I-ONE-WRITER', file: 'scripts/' + caller + '.mjs',
+    match: 'scripts/ledger/' + store + '.mjs', owner: 'BACKEND', reason,
+  })),
   {
     id: 'seam-retainer',
     rule: 'I-SEAM-ONLY',
@@ -148,7 +142,7 @@ export const EXCEPTIONS = [
     id: 'ledger-merge',
     rule: 'I-ONE-WRITER',
     file: 'scripts/state-merge.mjs',
-    match: 'plugins/project-state/lib/core.mjs',
+    match: 'scripts/ledger/project-state/lib/core.mjs',
     owner: 'orchestrator',
     reason:
       'a pull that stops on state/ is resolved by this script (AGENTS.md, "The project ledger across machines"); it writes the whole ledger through the core service, never around it, and only while a merge is in progress',
@@ -157,7 +151,7 @@ export const EXCEPTIONS = [
     id: 'ledger-migrate',
     rule: 'I-ONE-WRITER',
     file: 'scripts/state-migrate.mjs',
-    match: 'plugins/project-state/lib/core.mjs',
+    match: 'scripts/ledger/project-state/lib/core.mjs',
     owner: 'BACKEND',
     reason:
       'one-off fill of the ledger from the sources that predate it; it runs against a workspace the human names, writes nothing outside state/, and goes through the core service so the journal stays replayable',
@@ -166,7 +160,7 @@ export const EXCEPTIONS = [
     id: 'board-migrate',
     rule: 'I-ONE-WRITER',
     file: 'scripts/taskboard-migrate.mjs',
-    match: 'plugins/taskboard/taskboard.mjs',
+    match: 'scripts/ledger/taskboard/service.mjs',
     owner: 'BACKEND',
     reason:
       'an operator runs it with --apply to bring a legacy board (222 tasks, 11 role rows) to the role contract; a plugin-boot migration would rewrite a live board behind a running chat',
@@ -363,11 +357,9 @@ export function scan(root = KIT) {
       continue
     }
     const imports = importSpecifiers(code)
-    if (rel !== SEAM) {
-      for (const entry of imports) {
-        const violation = seamViolation(rel, entry.specifier)
-        if (violation !== null) findings.push(violation)
-      }
+    for (const entry of imports) {
+      const violation = seamViolation(rel, entry.specifier)
+      if (violation !== null) findings.push(violation)
     }
     const calls = writeCalls(code)
     for (const state of STATES) {
@@ -431,7 +423,7 @@ export function main(argv = process.argv.slice(2), root = KIT) {
     return gate && (result.open.length > 0 || result.stale.length > 0) ? 1 : 0
   }
   console.log('boundaries: ' + (gate ? 'gate' : 'report') + ' over ' + result.scanned + ' code file(s) under ' + scanRoot)
-  console.log('  inventory: ' + STATES.length + ' state(s) with one writer, seam ' + SEAM + ', ' + EXCEPTIONS.length + ' named exception(s)')
+  console.log('  inventory: ' + STATES.length + ' state(s) with one writer, ' + EXCEPTIONS.length + ' named exception(s)')
   for (const finding of result.open) {
     const state = finding.state === undefined ? '' : ' [' + finding.state + ']'
     console.log('  FINDING ' + finding.rule + state + ' ' + finding.file + ': ' + finding.detail + ' (' + finding.match + ')')

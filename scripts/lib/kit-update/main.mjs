@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path'
 import { JSON_MODE, log, profileFingerprint, run, setJsonMode, tool, warn } from './core.mjs'
 import { describeRepository, installFiles, installLauncher, installedPluginVersions, inventoryKit, readJson, readModelConfigRow, readPatchRowText } from './inventory.mjs'
 import { convergeTailnetRow, keepModelConfigRow } from './tailnet.mjs'
-import { checkPluginAddition, computeDrift, installPlugins, pluginInstallPlan, reconcileBundles } from './plugins.mjs'
+import { checkPluginInstall, computeDrift, installPlugins, pluginInstallPlan, reconcileBundles } from './plugins.mjs'
 import { convergeHarness, installedHarnessVersion, profileServer, serverView, verifyInstalledBytes } from './harness.mjs'
 import { buildState, createBackup, inspectCompactionFlash, inspectHindsightTools, inspectIdentityGuard, inspectWebToken, restoreBackup, statePath } from './state.mjs'
 import { ensureHomeAlias, homeAliasState } from '../../home-alias.mjs'
@@ -176,14 +176,15 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   // Preview and apply the same package set, before any profile files are copied.
   const profileDir = join(home, 'profiles', opts.profile)
   const manifest = readJson(join(profileDir, 'package.json'))
-  const { items: toInstall, addOnly, pins } = drift
-    ? pluginInstallPlan(items.plugins, drift.plugins, manifest, kit)
-    : { items: [], addOnly: false }
-  if (addOnly || pins) checkPluginAddition(profileDir, toInstall, pins)
+  const selection = drift ? pluginInstallPlan(items.plugins, drift.plugins, manifest, kit, drift.retired) : { items: [] }
+  const { items: toInstall, addOnly, pins } = selection
+  const retiring = Object.keys(drift?.retired ?? {})
+  if (toInstall.length || retiring.length) checkPluginInstall(profileDir, kit, selection)
   const plan = []
   if (drift) {
     if (drift.profileFiles.length) plan.push({ action: 'write-profile-files', items: drift.profileFiles })
-    if (toInstall.length) plan.push({ action: 'install-plugins', items: toInstall.map(p => p.id), addOnly, ...(pins && { updateOnly: true }) })
+    if (retiring.length) plan.push({ action: 'remove-retired-pins', items: retiring })
+    if (toInstall.length) plan.push({ action: 'install-plugins', items: toInstall.map(p => p.id), addOnly, ...(pins && !addOnly && { updateOnly: true }) })
     if (drift.rules) plan.push({ action: 'write-rules', items: items.rules.map((i) => i.id) })
     if (drift.externalMissing?.length) plan.push({ action: 'install-external-plugins', items: drift.externalMissing })
     if (drift.bundles) plan.push({ action: 'reconcile-bundles' })
@@ -235,12 +236,7 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
 
   if (!drift && plan.length === 0) {
     log('kit.current', { state: statePath(home) })
-    // An apply that finds nothing to do still records the head it verified, or the
-    // state's `appliedHead` freezes at the last run that wrote an artifact: the machine
-    // is converged, but the record points at an older commit and `changedSinceApplied`
-    // grows with every scripts-only or documentation commit. Only `--apply` writes —
-    // `--check` promises to write nothing, and a check that mutated the state would be
-    // the one thing a caller runs it to avoid.
+    // Even a no-op apply records the verified head. A check must never write.
     const keepApplied = []
     if (opts.mode === 'apply') {
       // Even an apply with no profile drift rewrites the launcher: the kit wrapper is the
@@ -266,6 +262,7 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
     return 0
   }
 
+  if (retiring.length) log('plugins.remove-retired-pins', { items: retiring })
   log('kit.drift', { reason: drift?.reason ?? 'harness-only', actions: plan.map((p) => p.action) })
   if (opts.mode !== 'apply') {
     log('kit.check-only', { hint: 're-run with --apply to converge' })
@@ -274,10 +271,8 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   }
 
   // ── converge ─────────────────────────────────────────────────────────────
-  // Profile files, plugin tarballs and rules are always written from the kit on
-  // an apply, not only the drifted ones: an earlier run may have been
-  // interrupted between the two, and a whole-file copy is cheap next to the
-  // risk of a machine that believes it converged while a file is stale.
+  // Normally recopy the files together in case a previous apply was interrupted.
+  // Retiring dependencies alone must not overwrite an otherwise current profile.
   // The backup comes FIRST: everything below overwrites files the machine was running,
   // and a backup taken after the first copy protects nothing.
   const backup = createBackup({ home, profile: opts.profile })
@@ -289,7 +284,8 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   // The machine's own connection row, read before the kit copy overwrites the file: the kit
   // profile carries no tailnet name, so this row is the only record of the machine's settings.
   const machineConnectionRow = readPatchRowText(patchPath, 'connection')
-  const writtenFiles = installFiles({ items, home, profile: opts.profile })
+  const keepFiles = retiring.length && !drift.profileFiles.length && !drift.rules
+  const writtenFiles = keepFiles ? [] : installFiles({ items, home, profile: opts.profile })
   const launcherCopy = installLauncher(home, kit)
   if (launcherCopy !== null) {
     applied.push('write-launcher')
@@ -311,7 +307,7 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   }
   if (writtenFiles.length) applied.push('write-profile-files')
   log('files.installed', { items: writtenFiles })
-  if (drift?.rules || items.rules.every((i) => i.hash)) applied.push('write-rules')
+  if (!keepFiles && (drift?.rules || items.rules.every((i) => i.hash))) applied.push('write-rules')
 
   // The Hindsight patch is re-applied on every apply, not only when the pre-check said
   // 'unpatched': the two runs are milliseconds apart and a plugin reinstall in between is
@@ -326,13 +322,12 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
     }
   }
 
-
-  if (toInstall.length) {
-    const result = installPlugins({ items: toInstall, addOnly, pins, home, profile: opts.profile, kit })
-    applied.push('install-plugins')
+  if (toInstall.length || retiring.length) {
+    const result = installPlugins({ ...selection, home, profile: opts.profile, kit })
+    if (retiring.length) applied.push('remove-retired-pins')
+    if (toInstall.length) applied.push('install-plugins')
     log('plugins.installed', { items: result.installed, ok: result.ok })
     if (!result.ok) throw new Error('plugin install failed; see pnpm output above')
-    if (reconcileBundles(opts.kit ?? KIT_DEFAULT, join(home, 'profiles', opts.profile))) applied.push('reconcile-bundles')
     const findings = verifyInstalledBytes({ items: toInstall, home, profile: opts.profile })
     if (findings.length) {
       if (addOnly) throw new Error('added plugin bytes differ from the archive: ' + findings.join('; '))
@@ -345,6 +340,7 @@ export async function main(argv, { parseArgs, USAGE, KIT_DEFAULT, pinnedHarness 
   } else {
     log('plugins.current', { items: items.plugins.map((p) => p.id) })
   }
+  if ((toInstall.length || retiring.length || drift?.bundles) && reconcileBundles(kit, profileDir)) applied.push('reconcile-bundles')
 
   const harnessResult = await convergeHarness({ want: harnessPin, enabled: opts.harness, server, machine: probe.machine })
   if (harnessResult.action === 'installed') applied.push('install-harness')

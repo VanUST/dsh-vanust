@@ -1,0 +1,93 @@
+/** PURPOSE
+ *   Derive each role's tools from its work description, not a hand-written per-role tool list.
+ * INPUTS
+ *   ROLE_WORK, WORK_TOOLS, ROLE_OMIT and the tools available at mount time.
+ * OUTPUTS
+ *   Resolved role tool lists via deriveRoleTools and validation from checkPresetTools and validateRoleTools.
+ * KEYWORDS
+ *   role tools, derivation, preset tools, roster, validation
+ * ACCEPTS: R-HOST
+ * PROOF: node --test tests/e1/role-tools.test.mjs */
+export const WORK_TOOLS = Object.freeze({
+  read: ['read', 'grep', 'glob', 'outline'],
+  write: ['bash', 'edit', 'write'],
+  run: ['bash'],
+  web: ['web_fetch', 'web_search'],
+  delegate: ['subagent'],
+  design: [],
+})
+
+/** The work each role/preset does. This is the ONE source of its tool set. */
+export const ROLE_WORK = Object.freeze({
+  backend: ['read', 'write', 'run'],
+  tester: ['read', 'run'],
+  docs: ['read', 'write'],
+  devops: ['read', 'write', 'run'],
+  architect: ['read', 'design', 'delegate'],
+  gatherer: ['read'],
+  research: ['read', 'web'],
+  ux: ['read', 'write', 'design'],
+  presenter: ['read', 'write'],
+  orchestrator: ['read', 'write', 'run', 'delegate'],
+})
+
+/** Role-specific exceptions to the work mapping, named rather than hidden. */
+export const ROLE_OMIT = Object.freeze({ docs: ['bash'], orchestrator: ['bash'] })
+
+/** Tools that cannot mount without a key: tool id -> the key name the mount needs. */
+export const TOOL_KEYS = Object.freeze({
+  web_fetch: 'DSH_WEB_KEY',
+  web_search: 'DSH_WEB_KEY',
+})
+
+/**
+ * Derive the tools of one role.
+ * @returns {{role, work, tools, mounted, omitted: {tool, key}[]}}
+ */
+export function deriveRoleTools(role, keys = {}) {
+  const id = String(role ?? '').toLowerCase()
+  const work = ROLE_WORK[id] ?? ROLE_WORK.backend
+  const omit = ROLE_OMIT[id] ?? []
+  const declared = [...new Set(work.flatMap((kind) => WORK_TOOLS[kind] ?? []))].filter((tool) => !omit.includes(tool)).sort()
+  const omitted = []
+  const mounted = []
+  for (const tool of declared) {
+    const key = TOOL_KEYS[tool]
+    if (key === undefined) { mounted.push(tool); continue }
+    const value = keys?.[key]
+    if (value === undefined || value === null || String(value).trim() === '') omitted.push({ tool, key })
+    else mounted.push(tool)
+  }
+  return { role: id, work: [...work], tools: declared, mounted, omitted }
+}
+
+/**
+ * The observable refusal: a role whose work declares a keyed tool but whose key is absent.
+ * Returns one finding per (role, tool); an empty array is a healthy roster.
+ */
+/**
+ * The profile's allow lists must grant every tool the role's work derives (ARCH-TOOLS-1). This
+ * is the divergence gate: adding a work kind in ROLE_WORK without its tool in
+ * families.<preset>.allow fails here instead of silently changing the roster.
+ */
+export function checkPresetTools(families) {
+  const findings = []
+  for (const preset of Object.keys(families ?? {})) {
+    const allow = (families[preset]?.allow ?? []).map((entry) => entry?.name ?? String(entry))
+    const plan = deriveRoleTools(preset, {})
+    for (const tool of plan.tools) {
+      if (!allow.includes(tool)) findings.push({ role: plan.role, tool, code: 'role_tool_missing' })
+    }
+  }
+  return findings
+}
+export function validateRoleTools(roster, keys = {}) {
+  const findings = []
+  const roles = Array.isArray(roster) ? roster : (roster !== null && typeof roster === 'object' ? Object.keys(roster) : [])
+  for (const entry of roles) {
+    const role = typeof entry === 'string' ? entry : entry?.role ?? entry?.preset
+    const plan = deriveRoleTools(role, keys)
+    for (const omission of plan.omitted) findings.push({ role: plan.role, tool: omission.tool, key: omission.key, code: 'tool_key_required' })
+  }
+  return findings
+}

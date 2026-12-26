@@ -13,9 +13,7 @@
  *   design audit, impeccable, UI sources, JSON, separate target
  *
  * WHAT IT SCANS
- *   Source files, not the generated bundles: `plugins/designmap/client/*.jsx` and `*.js` (the
- *   hand-written panel) plus `plugins/project-state-panel/client.js`. A generated bundle would
- *   report the same rule dozens of times on minified code, which is noise, not a finding.
+ *   The workspace plan and phone client; pass explicit targets for a narrower audit.
  *
  * OUTPUT
  *   { ok, engine, rules, targets, findings: [...], counts: {bySeverity, byRule} }
@@ -24,7 +22,7 @@
  *   node scripts/design-audit.mjs [--engine <path>] [target ...]
  */
 
-import { accessSync, constants, existsSync, readdirSync } from 'node:fs'
+import { accessSync, constants, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { delimiter, join } from 'node:path'
@@ -49,16 +47,7 @@ function enginePath() {
   return null
 }
 function defaultTargets() {
-  const targets = []
-  try {
-    for (const name of readdirSync(join(KIT, 'plugins', 'designmap', 'client')).sort()) {
-      if (name.endsWith('.jsx') || name.endsWith('.js')) targets.push(join('plugins', 'designmap', 'client', name))
-    }
-  } catch {
-    // A workspace without the design-map client still audits what exists.
-  }
-  if (existsSync(join(KIT, 'plugins', 'project-state-panel', 'client.js'))) targets.push(join('plugins', 'project-state-panel', 'client.js'))
-  return targets
+  return ['plugins/workspace-plan/client.js', 'mobile/client.js'].filter(path => existsSync(join(KIT, path)))
 }
 const engine = enginePath()
 const cliTargets = process.argv.slice(2).filter((arg, index, all) => !arg.startsWith('--') && all[index - 1] !== '--engine')

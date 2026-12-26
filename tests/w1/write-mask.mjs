@@ -14,8 +14,8 @@ Fails when: an agent patch writes a requirement text or the record title, the re
 the field or does not use `owner_only_field`, a refused write changes the record bytes, an agent
 cannot write requirement status, or a human cannot write the requirement text.
 
-Production path: plugins/analysis/store.mjs (createService.upsert), reached through
-plugins/analysis/analysis.mjs (analysis_upsert -> service.upsert).
+Production path: scripts/ledger/analysis/store.mjs (createService.upsert), reached through
+scripts/ledger/analysis/store.mjs (analysis_upsert -> service.upsert).
 
 Run from the tree root:  node tests/w1/write-mask.mjs
 The CASE_SUMMARY file is written when CASE_SUMMARY is set by the case runner.
@@ -23,7 +23,7 @@ The CASE_SUMMARY file is written when CASE_SUMMARY is set by the case runner.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
 
 const HUMAN = { what: 'кейс приёмки маски', why: 'проверить, кто пишет поля', status: 'в работе', fromYou: 'W1-T5' }
 const CONTROL = process.env.CASE_NEGATIVE_CONTROL ?? ''

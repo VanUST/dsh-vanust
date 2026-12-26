@@ -1,6 +1,6 @@
 /*
 PROOF: acceptance case R-ANSWER (P5a) - a document/owner requirement lands confirmed at intake, the full architect answer parses
-Behaviour: drives the analysis document intake (createService + documentIntake preview/commit) and the
+Behavior: drives the analysis document intake (createService + documentIntake preview/commit) and the
   one grammar owner parseDocument from scripts/lib/plan/intake.mjs. Asserts from the requirement: a
   requirement committed through the intake path lands draft:false with source.by 'owner' and the
   record stays ready; an agent-origin commit is still refused (human_origin_required) and writes
@@ -9,6 +9,7 @@ Behaviour: drives the analysis document intake (createService + documentIntake p
 Fails when: a committed requirement stays a draft or loses the owner basis, the record leaves ready
   on an owner commit, an agent commit is accepted, or the parse reports unrecognized entries or
   drops a block kind/field.
+Production path: scripts/lib/plan/intake.mjs and scripts/ledger/analysis/store.mjs
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -16,9 +17,8 @@ import { mkdtemp, mkdir, readFile } from 'node:fs/promises'
 import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
 import { parseDocument } from '../../scripts/lib/plan/intake.mjs'
-
 const HUMAN = { what: 'answer intake acceptance', why: 'the owner pastes an answer', status: 'checked', fromYou: 'paste the answer' }
 const INIT = 'answer-intake-test'
 const doc = (rid, capability) => `# Plan
@@ -48,8 +48,8 @@ requirement: The architect answer is read as requirements, cases, decisions and 
 expected: parseDocument returns zero unrecognized entries
 steps: paste the answer; preview it; commit it
 reason: proves the one grammar owner reads the full format
-testPath: plugins/analysis/test/architect-answer-fixture.test.mjs
-runCommand: node --test plugins/analysis/test/architect-answer-fixture.test.mjs
+testPath: tests/ledger/analysis/architect-answer-fixture.test.mjs
+runCommand: node --test tests/ledger/analysis/architect-answer-fixture.test.mjs
 automated: true
 reqId: R-ANSWER
 authorRole: BACKEND
@@ -105,7 +105,7 @@ const metrics = {}
   assert.equal(made.ok, true, JSON.stringify(made).slice(0, 300))
   const preview = await service.documentIntake(cwd, { action: 'preview', text: doc('R-ANSWER-1', 'The owner confirms an answer at intake') })
   assert.equal(preview.ok, true, JSON.stringify(preview).slice(0, 300))
-  const committed = await service.documentIntake(cwd, { action: 'commit', text: doc('R-ANSWER-1', 'The owner confirms an answer at intake'), expectedRev: preview.rev })
+  const committed = await service.documentIntake(cwd, { action: 'commit', text: doc('R-ANSWER-1', 'The owner confirms an answer at intake'), expectedRev: preview.rev, documentHash: preview.documentHash, by: 'human' })
   assert.equal(committed.ok, true, JSON.stringify(committed).slice(0, 300))
   const recordPath = join(cwd, 'docs', 'analysis', INIT + '.json')
   const record = JSON.parse(await readFile(recordPath, 'utf8'))
@@ -133,7 +133,7 @@ const metrics = {}
   const testCase = parsed.cases.find((row) => row.id === 'case-architect-answer')
   assert.equal(testCase?.expected, 'parseDocument returns zero unrecognized entries')
   assert.deepEqual(testCase?.steps, ['paste the answer', 'preview it', 'commit it'])
-  assert.equal(testCase?.runCommand, 'node --test plugins/analysis/test/architect-answer-fixture.test.mjs')
+  assert.equal(testCase?.runCommand, 'node --test tests/ledger/analysis/architect-answer-fixture.test.mjs')
   assert.equal(testCase?.automated, true)
   assert.equal(testCase?.reqId, 'R-ANSWER')
   const decision = parsed.decisions.find((row) => row.id === 'ARCH-INTAKE-1')

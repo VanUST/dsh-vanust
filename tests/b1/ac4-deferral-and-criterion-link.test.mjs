@@ -8,8 +8,8 @@ Behavior: an existing record is patched to deferred with a reason and an ownerQu
   and no evidence object is written.
 Fails when: a deferral without a deadline or without the owner's words is accepted, or a case that
   names no current criterion still writes evidence; the record changes on any refusal.
-Production path: plugins/analysis/store.mjs (requirement write and the evidence write) and
-  plugins/taskboard/taskboard.mjs (close), per ARCH-STATUS-1, ARCH-EVIDENCE-1 and AC-4.
+Production path: scripts/ledger/analysis/store.mjs (requirement write and the evidence write) and
+  scripts/ledger/taskboard/service.mjs (close), per ARCH-STATUS-1, ARCH-EVIDENCE-1 and AC-4.
 */
 
 import { test } from 'node:test'

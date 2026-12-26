@@ -59,9 +59,9 @@ even when its facts are right.
 
 ## Требования владельца
 
-Новое поведение, названное владельцем — в чате, в задаче или на снимке, — становится **отдельным требованием с его цитатой**: `analysis_intake` черновиком или `analysis_upsert` с `source: {by: "owner", quote}`. Задача привязывается к этому требованию (`reqIds`).
+Новое поведение, названное владельцем — в чате, в задаче или на снимке, — становится **отдельным требованием с его цитатой** в `state/workspace/plan.json`. Задача ссылается на это требование по id и версии в `workspace_event` (`requirement`, `version`).
 
-Привязка к широкому старому требованию без нового — ошибка. Если возможность требования не покрывает задачу, заводится своё требование с возможностью и критериями; отказ гейта называет три выхода: новое требование, привязка к подходящему, побочная работа с причиной.
+Привязка к широкому старому требованию без нового — ошибка. Если возможность требования не покрывает задачу, заводится своё требование с возможностью и критериями. Выходов три: новое требование, привязка к подходящему, побочная работа с причиной.
 
 Требование, на котором висит больше десяти задач, — полка, а не требование: новая задача к нему не привязывается. Заводится отдельное требование или владелец разрешает привязку явно.
 
@@ -95,9 +95,9 @@ The harness home (`~/.dsh`), its `sessions/`, `storages/` and the snapshot vault
 never delete or move them, and never create a fresh home to repair one. A delete or move names
 a literal path under a declared temporary root, prints the resolved path, and refuses when the
 path leaves that root. Never assign to `$home`: it is `$HOME`, the user profile. A lost log
-comes back with `node scripts/session-backup.mjs restore-latest`, not with a deletion; the
-orchestrator's `tools.guard` refuses such a call before it runs. The full
-procedure is [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) §8.2.
+comes back with `node scripts/session-backup.mjs restore-latest`, not with a deletion. The
+guard that once refused such a call is gone: check these limits yourself before a delete or
+move. The full procedure is [rules/DEPLOYMENT.md](rules/DEPLOYMENT.md) §8.2.
 
 ## Reports
 

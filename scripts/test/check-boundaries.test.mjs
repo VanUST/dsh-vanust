@@ -13,8 +13,7 @@ Fails when: the check misses a second writer of the board or a reach into the ha
   matches nothing no longer refuses the gate, a missing path or an unclaimed code file is not
   named, a missing architecture page throws, or the drift counts as a finding that refuses the gate.
 Production path: scripts/check-boundaries.mjs — importSpecifiers, seamViolation, writeCalls,
-  architecturePaths, architectureDrift, scan and main; the seam
-  plugins/orchestrator/harness-seam.mjs and the states in STATES.
+  architecturePaths, architectureDrift, scan and main; all production paths and states in STATES.
 */
 
 import test from 'node:test'
@@ -44,7 +43,7 @@ const SEAM_BREACH = [
   '',
 ].join('\n')
 
-/** A second writer of the board, outside plugins/taskboard. */
+/** A second writer of the board, outside scripts/ledger/taskboard. */
 const BOARD_BREACH = [
   "import { writeFileSync } from 'node:fs'",
   "import { join } from 'node:path'",

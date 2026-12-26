@@ -2,14 +2,14 @@
 PROOF: a lock left by a killed writer does not block the next writer for ten seconds
 Behavior: on a throwaway workspace a dead-owner lock (owner pid no longer exists on this host) is left behind; a real create lands immediately, removes the lock and keeps its row. Old contract: the writer waited the 10 s LOCK_WAIT_MS and threw (C1); the current lock takes over a provably dead owner at once.
 Fails when: the new writer waits the timeout, fails, or leaves the stale lock in place.
-Production path: plugins/taskboard/lib/disk.mjs (withBoardLock, dead-owner takeover) and taskboard.mjs.
+Production path: scripts/ledger/taskboard/lib/disk.mjs (withBoardLock, dead-owner takeover) and taskboard.mjs.
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService, readBoard } from '../../plugins/taskboard/taskboard.mjs'
+import { createService, readBoard } from '../../scripts/ledger/taskboard/service.mjs'
 
 const QUIET = { warn() {}, info() {} }
 const TAKEOVER_BUDGET_MS = 5000

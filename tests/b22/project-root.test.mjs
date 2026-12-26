@@ -1,24 +1,17 @@
 /*
 PROOF: the project root comes from three named sources, so a launch from elsewhere writes the project ledger.
-Behavior: DSH_PROJECT_ROOT wins; otherwise the nearest ancestor with state/ + profile/; otherwise
-  projectRoot in .dsh-kit-state.json; no source returns null (the caller says the journal is
-  unavailable). A state service opened in a child directory records its start event in the project,
-  and two project roots keep two separate journals.
-Fails when: the ledger follows the launch directory, an invalid root is guessed, or two projects
-  share one journal.
-Production path: plugins/project-state/lib/core.mjs (resolveProjectRoot, createStateService) and
-  plugins/state-feed/index.mjs (start event).
+Behavior: explicit root, nearest project and recorded installation are tried in order.
+  A child records its start in its project. Separate projects keep separate journals.
+Fails when: the launch directory wins, an invalid root is guessed or projects share a journal.
+Production path: scripts/ledger/project-state/lib/core.mjs (resolveProjectRoot, createStateService).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createStateService, resolveProjectRoot } from '../../plugins/project-state/lib/core.mjs'
-import { apply as applyState } from '../../plugins/project-state/index.mjs'
-import { apply as applyFeed } from '../../plugins/state-feed/index.mjs'
-
+import { createStateService, resolveProjectRoot } from '../../scripts/ledger/project-state/lib/core.mjs'
 function project() {
   const root = mkdtempSync(join(tmpdir(), 'b22-project-'))
   mkdirSync(join(root, 'state'), { recursive: true })
@@ -72,47 +65,17 @@ test('a child directory writes the start event into the project journal, and two
   setEnv(saved)
 })
 
-test('state-feed uses the published projectRoot and writes the start event into the project', async () => {
-  const root = project()
-  const child = join(root, 'nested', 'deep')
-  const home = mkdtempSync(join(tmpdir(), 'b22-feed-home-'))
-  const previous = { home: process.env.DSH_HOME, cwd: process.env.DSH_LAUNCH_CWD, surface: process.env.DSH_LAUNCH_SURFACE, project: process.env.DSH_PROJECT_ROOT }
-  process.env.DSH_HOME = home
-  process.env.DSH_LAUNCH_CWD = child
-  process.env.DSH_LAUNCH_SURFACE = 'web'
-  delete process.env.DSH_PROJECT_ROOT
-  try {
-    const state = applyState({ logger: { warn() {} }, provide: () => {}, effect: (fn) => fn() }, {})
-    let ready = null
-    const ctx = {
-      logger: { warn() {}, info() {} },
-      get(name) { return name === 'appReady' ? { onReady(fn) { ready = fn } } : name === 'ccProjectState' ? state : undefined },
-      on() {},
-    }
-    applyFeed(ctx)
-    assert.equal(typeof ready, 'function')
-    ready()
-    for (let attempt = 0; attempt < 60; attempt += 1) {
-      if (existsSync(join(root, 'state', 'events.jsonl'))) break
-      await new Promise((done) => setTimeout(done, 20))
-    }
-    assert.equal(existsSync(join(root, 'state', 'events.jsonl')), true, 'start event is in the project journal')
-    assert.equal(existsSync(join(child, 'state', 'events.jsonl')), false, 'start event is not in the launch directory')
-  } finally {
-    if (previous.home === undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME = previous.home
-    if (previous.cwd === undefined) delete process.env.DSH_LAUNCH_CWD; else process.env.DSH_LAUNCH_CWD = previous.cwd
-    if (previous.surface === undefined) delete process.env.DSH_LAUNCH_SURFACE; else process.env.DSH_LAUNCH_SURFACE = previous.surface
-    if (previous.project === undefined) delete process.env.DSH_PROJECT_ROOT; else process.env.DSH_PROJECT_ROOT = previous.project
-  }
-})
-
+// Git Bash translates Windows HOME to a POSIX path. WSL cannot use Windows script paths.
+const gitBash = join(process.env.ProgramFiles || '', 'Git', 'bin', 'bash.exe')
+const bash = process.platform === 'win32' && existsSync(gitBash) ? gitBash : 'bash'
 test('the launcher defaults to the live home ~/.dsh, not the old ~/.npm/dsh', () => {
   const home = mkdtempSync(join(tmpdir(), 'b22-launcher-home-'))
-  const run = spawnSync('bash', ['-x', join(process.cwd(), 'scripts/dsh-wrapper.sh'), '--version'], {
-    encoding: 'utf8',
-    env: { HOME: home, PATH: process.env.PATH, DSH_KIT_BOOT: '0' },
+  const env = { HOME: home, PATH: process.env.PATH, DSH_KIT_BOOT: '0' }
+  const shellHome = execFileSync(bash, ['-c', 'printf %s "$HOME"'], { encoding: 'utf8', env })
+  const run = spawnSync(bash, ['-x', join(process.cwd(), 'scripts/dsh-wrapper.sh'), '--version'], {
+    encoding: 'utf8', env,
   })
-  assert.match(run.stderr, new RegExp('HOME_DIR=' + home.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '/\\.dsh'), run.stderr)
+  assert.match(run.stderr, new RegExp('HOME_DIR=' + shellHome.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '/\\.dsh'), run.stderr)
 })
 
 test('start.sh runs the installed launcher, not dsh from PATH', () => {
@@ -124,7 +87,7 @@ test('start.sh runs the installed launcher, not dsh from PATH', () => {
   const argsFile = join(binDir, 'args.txt')
   writeFileSync(fake, '#!/bin/sh\nprintf \'%s \' "$@" > "$ARGS_FILE"\n')
   chmodSync(fake, 0o755)
-  const run = spawnSync('bash', [join(process.cwd(), 'start.sh')], {
+  const run = spawnSync(bash, [join(process.cwd(), 'start.sh')], {
     encoding: 'utf8',
     env: { ...process.env, DSH_HOME: home, DSH_BIN: fake, ARGS_FILE: argsFile, KIT_UPDATE: '0', SESSION_STORE: '0', OPEN: '0', PORT: '3999' },
   })

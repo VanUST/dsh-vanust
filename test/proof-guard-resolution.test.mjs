@@ -12,7 +12,7 @@ Behavior: REQ-295 AC-1 - the record stores the sha256 of each file after the com
 Fails when: a record keeps refusing after the file was reverted; a false record cannot be resolved
   by its owner with a reason; a surviving edit closes through any door; or the resolve call accepts
   a reasonless or foreign-area request.
-Production path: plugins/taskboard/taskboard.mjs (fileHash, shellViolationRefusal,
+Production path: scripts/ledger/taskboard/service.mjs (fileHash, shellViolationRefusal,
   resolveShellViolation, close/closeMany/applyMany) and the record written by
   plugins/proof-guard/proof-guard.mjs.
 */
@@ -23,7 +23,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../plugins/taskboard/taskboard.mjs'
+import { bindBoard as apply } from '../scripts/ledger/taskboard/service.mjs'
 
 const AT = '2026-01-05T00:00:00.000Z'
 const FILE = 'plugins/sample/product.mjs'

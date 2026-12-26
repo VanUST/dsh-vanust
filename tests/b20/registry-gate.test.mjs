@@ -9,7 +9,7 @@ Fails when: an unregistered or ephemeral file passes, a new untracked document i
   line, a registered domain document is refused, a broken link is silent, or a projection is
   treated as a source.
 Production path: scripts/check-documentation.mjs --registry-only/--propose and
-  plugins/project-state/lib/docs-registry.mjs docsProjection.
+  scripts/ledger/project-state/lib/docs-registry.mjs docsProjection.
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { docsProjection } from '../../plugins/project-state/lib/docs-registry.mjs'
+import { docsProjection } from '../../scripts/ledger/project-state/lib/docs-registry.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SCRIPT = process.env.DOC_CHECK || join(KIT, 'scripts', 'check-documentation.mjs')

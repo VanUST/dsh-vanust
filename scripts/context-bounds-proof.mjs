@@ -1,19 +1,10 @@
 /**
  * PURPOSE
- *   Prove, in one run, the four context-bound changes of the codex-context-bounds initiative:
- *   an oversized tool result from a tool the profile lists arrives as a banner plus a readable
- *   full-text file; the workspace board is paged instead of dumped; the orchestrator allow row
- *   decides what per-agent kit plugins may register; and compaction uses one limit per provider
- *   and model in every preset (R-COMPACT: default 0.8, flash/Kimi 0.5, gpt-6.3-astra 0.4
- *   on its 1M window, the other Codex models 0.8, no exception).
+ *   Check large-result projection, the active role surface and per-model compaction.
  *
  * INPUTS
- *   profile/cordis.patch.yml (read-only): the real allow row, the run-code-projection tool
- *   list and every preset's compaction-basic block. The real plugins
- *   (plugins/run-code-projection, plugins/taskboard) applied to fake contexts, a temporary
- *   workspace holding a seeded .dsh/taskboard.json of 60 tasks, and scripts/tool-surface-proof.mjs
- *   spawned for the kit registrations. No live server, no session, no write outside the
- *   temporary workspace.
+ *   The web profile, real projection plugin and current tool-surface audit.
+ *   Only the temporary workspace receives spill files.
  *
  * OUTPUTS
  *   One row per check, then 'context-bounds proof: PASS|FAIL (n checks)'. Exit 0 only when every
@@ -22,24 +13,23 @@
  *
  *   CASE_NEGATIVE_CONTROL=pre-change re-runs the SAME assertions against the pre-change values:
  *   the one-tool projection list (run_code only), the old allow row, a flat 0.5 compaction with
- *   no model policy in EVERY block (including the general ones), and a whole-board task_list
+ *   no model policy in EVERY block (including the general ones), and a whole-board grep
  *   request. It must exit 1; that is the control proving the checks reject the regression they
  *   exist for.
  *
  * KEYWORDS
- *   context bounds, projection, spill file, task_list paging, allow row, tool registration,
+ *   context bounds, projection, spill file, allow row, tool registration,
  *   compaction threshold, negative control, proof
  */
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { apply as applyProjection, BANNER_PREFIX, parseBanner } from '../plugins/run-code-projection/run-code-projection.mjs'
-import { apply as applyTaskboard } from '../plugins/taskboard/taskboard.mjs'
 import { decodeSession, resolveHome } from './session/session-log.mjs'
 
 /**
@@ -105,9 +95,8 @@ function latestOrchestratorHeaderTools() {
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PROFILE = join(ROOT, 'profile', 'cordis.patch.yml')
 const HARNESS = [join(dirname(process.execPath), '..', 'lib', 'node_modules', '@deepseek-ai', 'dsh'), join(dirname(process.execPath), 'node_modules', '@deepseek-ai', 'dsh')].find((path) => existsSync(path))
-const CONTRACT_TOOLS = ['task_get', 'task_update', 'task_close', 'analysis_read', 'analysis_upsert', 'skill', 'delegation_brief', 'delegation_return']
-const OLD_ROW = ['designmap_apply', 'designmap_export', 'designmap_lint', 'designmap_open', 'designmap_render', 'designmap_scan', 'designmap_status', 'hindsight_reflect', 'task_link', 'task_pause', 'task_remove', 'task_resume']
-const INTAKE = ['case_drift', 'case_gate', 'case_get', 'case_list', 'delegation_brief']
+const CONTRACT_TOOLS = ['workspace_event', 'skill', 'subagent']
+const OLD_ROW = ['task_create', 'task_close', 'case_run', 'analysis_upsert', 'delegation_brief']
 
 const control = process.env.CASE_NEGATIVE_CONTROL ?? ''
 if (control !== '' && control !== 'pre-change') {
@@ -223,48 +212,6 @@ function textOf(content) {
   return Array.isArray(content) && content.length === 1 && content[0]?.type === 'text' && typeof content[0].text === 'string' ? content[0].text : null
 }
 
-const STATUSES = ['open', 'active', 'review', 'done']
-const TASKS = Array.from({ length: 60 }, (_, index) => ({
-  id: 'task-' + index,
-  title: 'Task ' + index,
-  status: STATUSES[index % STATUSES.length],
-  chatId: 'chat-root',
-  revision: 1,
-  createdAt: 1,
-  updatedAt: 1,
-}))
-
-/** Register the real taskboard plugin on a fake context and return its task_list tool. */
-function taskListTool(boardDir) {
-  mkdirSync(join(boardDir, '.dsh'), { recursive: true })
-  writeFileSync(join(boardDir, '.dsh', 'taskboard.json'), JSON.stringify({ version: 1, revision: 1, agents: [], tasks: TASKS }))
-  const registered = []
-  const ctx = {
-    logger: { info() {}, warn() {}, error() {}, debug() {} },
-    get() {
-      return undefined
-    },
-    on() {
-      return () => {}
-    },
-    effect(fn) {
-      return fn()
-    },
-    tools: {
-      register(tool) {
-        registered.push(tool)
-      },
-    },
-    provide(name, value) {
-      return value
-    },
-    systemPrompt: { section: () => () => {} },
-    commands: { register() {} },
-  }
-  applyTaskboard(ctx, {})
-  return registered.find((tool) => tool.name === 'task_list')
-}
-
 const workspace = mkdtempSync(join(tmpdir(), 'context-bounds-'))
 const metrics = {}
 let profileTools = null
@@ -278,8 +225,8 @@ try {
   profileTools = parseProjectionTools(lines)
   if (preChange) profileTools = ['run_code']
   check(
-    'projection config names the bulk tools (read, bash, web_fetch, hindsight_read_page, task_list)',
-    Array.isArray(profileTools) && ['read', 'bash', 'web_fetch', 'hindsight_read_page', 'task_list'].every((name) => profileTools.includes(name)),
+    'projection config names the bulk tools (read, bash, web_fetch, hindsight_read_page, grep)',
+    Array.isArray(profileTools) && ['read', 'bash', 'web_fetch', 'hindsight_read_page', 'grep'].every((name) => profileTools.includes(name)),
     Array.isArray(profileTools) ? profileTools.join(',') : 'no config.tools (the plugin defaults apply)',
   )
   check(
@@ -290,26 +237,26 @@ try {
 
   const listener = projectionListener(Array.isArray(profileTools) ? profileTools : [])
   const spillDir = join(workspace, '.dsh', 'spill')
-  const taskListText = JSON.stringify({ scope: 'workspace', tasks: Array.from({ length: 250 }, (_, index) => ({ id: 'task-' + index, title: 'Task ' + index, status: 'open' })) })
-  const taskListContent = await projectResult(listener, { name: 'task_list', text: taskListText, cwd: workspace })
-  const taskListProjected = textOf(taskListContent)
-  const bannerPath = taskListProjected === null ? null : parseBanner(taskListProjected)
+  const bulkText = JSON.stringify({ scope: 'workspace', tasks: Array.from({ length: 250 }, (_, index) => ({ id: 'task-' + index, title: 'Task ' + index, status: 'open' })) })
+  const bulkContent = await projectResult(listener, { name: 'grep', text: bulkText, cwd: workspace })
+  const bulkProjected = textOf(bulkContent)
+  const bannerPath = bulkProjected === null ? null : parseBanner(bulkProjected)
   const spillRead = bannerPath !== null && bannerPath.startsWith(spillDir) && existsSync(bannerPath) ? readFileSync(bannerPath, 'utf8') : null
-  const middle = taskListText.slice(4000, 4200)
+  const middle = bulkText.slice(4000, 4200)
   check(
-    'a task_list result above the threshold arrives as a banner naming the full text',
-    taskListProjected !== null && taskListProjected.startsWith(BANNER_PREFIX) && bannerPath !== null && bannerPath.startsWith(spillDir),
+    'a grep result above the threshold arrives as a banner naming the full text',
+    bulkProjected !== null && bulkProjected.startsWith(BANNER_PREFIX) && bannerPath !== null && bannerPath.startsWith(spillDir),
     bannerPath ?? 'not projected',
   )
   check(
     'the full text reads back identical from the banner path',
-    spillRead === taskListText,
-    spillRead === null ? 'no readable spill file' : spillRead === taskListText ? 'read back identical' : 'DIFFERS',
+    spillRead === bulkText,
+    spillRead === null ? 'no readable spill file' : spillRead === bulkText ? 'read back identical' : 'DIFFERS',
   )
   check(
     'the projection keeps the head and the tail and drops the middle',
-    taskListProjected !== null && taskListProjected.includes(taskListText.slice(0, 1000)) && taskListProjected.includes(taskListText.slice(-1000)) && !taskListProjected.includes(middle),
-    taskListProjected === null ? 'not projected' : taskListProjected.length + ' chars',
+    bulkProjected !== null && bulkProjected.includes(bulkText.slice(0, 1000)) && bulkProjected.includes(bulkText.slice(-1000)) && !bulkProjected.includes(middle),
+    bulkProjected === null ? 'not projected' : bulkProjected.length + ' chars',
   )
 
   // `read` carries its own floor of 64 KiB (TOOL_MIN_BYTES in the projection plugin): a
@@ -319,55 +266,28 @@ try {
   check('a read above the 64 KiB read floor is projected too', parseBanner(textOf(readContent)) !== null, 'read bounded, ' + readText.length + ' chars')
 
   const getText = JSON.stringify({ task: { id: 'task-1', revision: 7 }, notes: 'x'.repeat(9000) })
-  const getContent = await projectResult(listener, { name: 'task_get', text: getText, cwd: workspace })
-  check('task_get keeps its revision and its whole text', textOf(getContent) === getText, 'untouched')
+  const getContent = await projectResult(listener, { name: 'workspace_event', text: getText, cwd: workspace })
+  check('workspace_event keeps its revision and its whole text', textOf(getContent) === getText, 'untouched')
 
   const skillText = 'Follow these instructions: ' + 's'.repeat(12000)
   const skillContent = await projectResult(listener, { name: 'skill', text: skillText, cwd: workspace })
   check('skill keeps its instructions whole', textOf(skillContent) === skillText, 'untouched')
 
-  const errorContent = await projectResult(listener, { name: 'task_list', text: taskListText, cwd: workspace, isError: true })
-  check('a failed result is never projected', textOf(errorContent) === taskListText, 'error untouched')
+  const errorContent = await projectResult(listener, { name: 'grep', text: bulkText, cwd: workspace, isError: true })
+  check('a failed result is never projected', textOf(errorContent) === bulkText, 'error untouched')
 
-  const again = await projectResult(listener, { name: 'task_list', text: taskListProjected ?? taskListText, cwd: workspace })
-  check('a second pass creates no second projection', textOf(again) === taskListProjected, taskListProjected === null ? 'nothing projected once' : 'same banner')
+  const again = await projectResult(listener, { name: 'grep', text: bulkProjected ?? bulkText, cwd: workspace })
+  check('a second pass creates no second projection', textOf(again) === bulkProjected, bulkProjected === null ? 'nothing projected once' : 'same banner')
 
   metrics.projectionTools = Array.isArray(profileTools) ? profileTools.length : 0
-  metrics.projectionBefore = taskListText.length
-  metrics.projectionAfter = taskListProjected === null ? taskListText.length : taskListProjected.length
+  metrics.projectionBefore = bulkText.length
+  metrics.projectionAfter = bulkProjected === null ? bulkText.length : bulkProjected.length
   metrics.projectionSavedPct = metrics.projectionBefore > 0 ? Math.round(1000 * (1 - metrics.projectionAfter / metrics.projectionBefore)) / 10 : 0
-  metrics.projectionSpillReadable = spillRead === taskListText ? 1 : 0
+  metrics.projectionSpillReadable = spillRead === bulkText ? 1 : 0
 
-  // ── task_list: the workspace board is paged, not dumped ────────────────────
-  const boardDir = join(workspace, 'board')
-  const tool = taskListTool(boardDir)
-  check('task_list is registered', tool !== undefined, tool === undefined ? 'no task_list tool' : 'task_list found')
-  if (tool === undefined) throw new Error('cannot continue without the task_list tool')
-  const exec = { agent: { id: 'chat-root', session: { header: { cwd: boardDir } } } }
-
-  const pageOne = await tool.execute(preChange ? { scope: 'workspace', limit: 200 } : { scope: 'workspace' }, exec)
-  const pageOneChars = JSON.stringify(pageOne).length
-  check('page one is 25 rows of 60, with counts and a next cursor', pageOne.tasks.length === 25 && pageOne.total === 60 && pageOne.counts?.open === 15 && pageOne.counts?.review === 15 && pageOne.next?.offset === 25 && typeof pageOne.hint === 'string', 'rows=' + pageOne.tasks.length + ' total=' + pageOne.total + ' next=' + JSON.stringify(pageOne.next))
-  check('page one stays far below the old whole-board dump', pageOneChars < 12000, pageOneChars + ' chars')
-
-  const offsetPage = await tool.execute({ scope: 'workspace', limit: 10, offset: 50 }, exec)
-  check('limit and offset read the requested page', offsetPage.tasks.length === 10 && offsetPage.next === undefined && offsetPage.total === 60, 'rows=' + offsetPage.tasks.length)
-
-  const review = await tool.execute({ scope: 'workspace', status: 'review' }, exec)
-  check('a status filter narrows the page', review.total === 15 && review.tasks.every((task) => task.status === 'review'), 'total=' + review.total)
-
-  const chat = await tool.execute({}, exec)
-  check('chat scope keeps its own 50-row default', chat.tasks.length === 50 && chat.next?.offset === 50, 'rows=' + chat.tasks.length)
-
-  metrics.taskListRows = pageOne.tasks.length
-  metrics.taskListChars = pageOneChars
-  metrics.taskListTotal = pageOne.total
-
-  // ── the allow row acts on per-agent kit registrations ──────────────────────
   allowNames = parseAllowRow(lines, 'orchestrator')
-  if (preChange) allowNames = [...allowNames.filter((name) => !INTAKE.includes(name)), ...OLD_ROW]
-  check('the allow row names the case read/gate subset and delegation_brief', INTAKE.every((name) => allowNames.includes(name)), INTAKE.filter((name) => allowNames.includes(name)).join(',') || 'none')
-  check('the allow row drops the zero-use tools', OLD_ROW.every((name) => !allowNames.includes(name)) && !allowNames.includes('case_run'), OLD_ROW.filter((name) => allowNames.includes(name)).join(',') || 'none')
+  if (preChange) allowNames.push(...OLD_ROW)
+  check('the allow row grants no retired tools', OLD_ROW.every(name => !allowNames.includes(name)), OLD_ROW.filter(name => allowNames.includes(name)).join(',') || 'none')
   // C4: THE HEADER, MEASURED. The row's length was never the question; a tool the row does not
   // name either reaches the request header or does not. The preset's own tools (tool-goal's
   // create/get/update_goal and tool-fs's read_image) cannot be masked by tools.restrict; every
@@ -383,14 +303,10 @@ try {
   metrics.headerUngranted = headerUngranted.length
   metrics.headerSkippedPreBuild = header.skipped.length
 
-  const surface = spawnSync(process.execPath, [join(ROOT, 'scripts', 'tool-surface-proof.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 60000 })
-  const surfaceOut = (surface.stdout ?? '') + (surface.stderr ?? '')
-  const surfaceMatch = /tool-surface proof: (PASS|FAIL) \((\d+) checks\)/.exec(surfaceOut)
-  const surfaceChecks = surfaceMatch === null ? 0 : Number(surfaceMatch[2])
-  check('the kit plugins register through the row (tool-surface proof against the profile on disk)', surface.status === 0 && surfaceMatch?.[1] === 'PASS', surface.status === 0 ? surfaceChecks + ' registration checks' : 'exit ' + surface.status)
-
+  const surface = spawnSync(process.execPath, [join(ROOT, 'scripts', 'audit-preset-composition.mjs'), '--surface-lint'], { cwd: ROOT, encoding: 'utf8' })
+  check('the current profile grants the tools it promises', surface.status === 0, (surface.stdout || surface.stderr || '').trim().slice(0, 180))
   metrics.allowRowEntries = allowNames.length
-  metrics.allowRowChecks = surface.status === 0 ? surfaceChecks : 0
+  metrics.allowRowChecks = surface.status === 0 ? 1 : 0
 
   // ── compaction: R-COMPACT — one limit per provider and model, the same in every preset ──
   blocks = parseCompactionBlocks(lines)
@@ -459,7 +375,7 @@ try {
   check('Codex gpt-6.3-astra 1 000 000/32 768 compacts at 400 000 and retains 77 378; the 272K Codex models at 217 600 and retain 19 138', codex[0].threshold === 400000 && codex[0].retain === 77378 && codex.slice(1).every((entry) => entry.threshold === 217600 && entry.retain === 19138), codex.map((entry) => entry.model + ' ' + entry.threshold + '/' + entry.retain).join(', '))
   check('deepseek-flash 1 048 576/256 000 compacts at 524 288 and retains 63 406', flash.threshold === 524288 && flash.retain === 63406, flash.threshold + '/' + flash.retain)
 } catch (error) {
-  check('the four settings parse and run', false, error instanceof Error ? error.message : String(error))
+  check('the profile settings parse and run', false, error instanceof Error ? error.message : String(error))
 } finally {
   rmSync(workspace, { recursive: true, force: true })
 }
@@ -471,7 +387,6 @@ metrics.negativeControl = preChange ? 1 : 0
 const hashes = {
   profile: createHash('sha256').update(readFileSync(PROFILE)).digest('hex'),
   projection: createHash('sha256').update(readFileSync(join(ROOT, 'plugins', 'run-code-projection', 'run-code-projection.mjs'))).digest('hex'),
-  taskboard: createHash('sha256').update(readFileSync(join(ROOT, 'plugins', 'taskboard', 'taskboard.mjs'))).digest('hex'),
   toolFamilies: createHash('sha256').update(readFileSync(join(ROOT, 'plugins', 'tool-families', 'tool-families.mjs'))).digest('hex'),
 }
 const summaryPath = process.env.CASE_SUMMARY

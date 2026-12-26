@@ -6,7 +6,7 @@ Behavior: draftRequirement refuses an empty quote before writing, stores draft:t
   is refused and writes nothing; confirmRequirement removes the flag and keeps the quote; archiveStale archives only old planned
   rows with a date and reason, leaving proven untouched.
 Fails when: a draft is written without a quote, without capability or acceptance, confirmation loses the quote, or a proven row is archived.
-Production path: plugins/analysis/store.mjs (draftRequirement, confirmRequirement, archiveStale).
+Production path: scripts/ledger/analysis/store.mjs (draftRequirement, confirmRequirement, archiveStale).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,10 +15,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createService, REQUIREMENT_ARCHIVE_DAYS } from '../../plugins/analysis/store.mjs'
-import { independentRun, independentService } from '../../plugins/analysis/test/proof-fixture.mjs'
-import { createTools } from '../../plugins/test-cases/test-cases.mjs'
-const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
+import { createService, REQUIREMENT_ARCHIVE_DAYS } from '../../scripts/ledger/analysis/store.mjs'
+import { independentRun, independentService } from '../ledger/analysis/proof-fixture.mjs'
+import { verifyVerdict } from '../b1/harness.mjs'
 const service = () => createService()
 /** An owner message that named one section of a versioned document: the basis a confirm can check. */
 function ownerDocument(cwd) {
@@ -133,7 +132,7 @@ test('auto-archive takes only old planned rows, with a date and reason', async (
   assert.equal(byId.get('REQ-902').archivedAt, undefined)
 })
 test('the plan shows drafts and the archive separately; active count excludes both', async () => {
-  const { renderPlan } = await import('../../plugins/project-state/lib/views.mjs')
+  const { renderPlan } = await import('../../scripts/ledger/project-state/lib/views.mjs')
   const record = {
     id: 'b13', title: 'B13', status: 'draft', human: { what: 'приём', why: 'владелец', status: 'в работе', fromYou: 'подтвердить' },
     requirements: [
@@ -148,23 +147,6 @@ test('the plan shows drafts and the archive separately; active count excludes bo
   assert.match(text, /Автоархив требований \(1\)/)
   assert.match(text, /0 из 1/)
 })
-test('the root preset mounts analysis_intake; removing the allow row fails this test', () => {
-  const kit = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
-  const profile = process.env.B13_PROFILE || join(kit, 'profile', 'cordis.patch.yml')
-  const lines = readFileSync(profile, 'utf8').split('\n')
-  const start = lines.findIndex((line) => /^\s+orchestrator:\s*$/.test(line))
-  assert.notEqual(start, -1, 'the profile has no orchestrator family')
-  const allowAt = lines.findIndex((line, index) => index > start && /^\s+allow:\s*$/.test(line))
-  assert.notEqual(allowAt, -1, 'the orchestrator family has no allow list')
-  const allow = []
-  for (let index = allowAt + 1; index < lines.length; index += 1) {
-    const match = /^\s+- (\S+)\s*$/.exec(lines[index])
-    if (match === null) break
-    allow.push(match[1])
-  }
-  assert.ok(allow.includes('analysis_intake'), 'analysis_intake is missing from the root allow-list')
-})
-
 test('negative control: CASE_NEGATIVE_CONTROL breaks the driver on its own check', () => {
   if (process.env.CASE_NEGATIVE_CONTROL) assert.fail('negative control: the driver was asked to fail')
 })

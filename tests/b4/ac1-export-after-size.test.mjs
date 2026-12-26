@@ -2,14 +2,14 @@
 PROOF: a confirmed row reaches the board export whatever its size
 Behavior: on a throwaway workspace the real taskboard service creates rows until the export passes 512 KiB, then one more confirmed row; the last row is in .dsh/taskboard.json and the export holds every row the service lists. Old contract: the export used to stop updating past 512 KiB (C1); the current journal store rebuilds it on every confirmed write.
 Fails when: the export stops updating past 512 KiB, so a confirmed row is missing from the file the panel and gate read.
-Production path: plugins/taskboard/lib/store.mjs and taskboard.mjs (export and journal).
+Production path: scripts/ledger/taskboard/lib/store.mjs and taskboard.mjs (export and journal).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService, readBoard } from '../../plugins/taskboard/taskboard.mjs'
+import { createService, readBoard } from '../../scripts/ledger/taskboard/service.mjs'
 
 const QUIET = { warn() {}, info() {} }
 const EXPORT_LIMIT = 512 * 1024

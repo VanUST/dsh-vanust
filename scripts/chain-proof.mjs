@@ -24,8 +24,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { apply } from '../plugins/proof-guard/proof-guard.mjs'
 import { conformanceFor, hasChainHeader, parseChainHeader } from '../plugins/proof-guard/lib/chain.mjs'
-import { recordRun } from '../plugins/test-cases/lib/runner.mjs'
-import { PROOF_JOURNAL_FILE, proofBuild, proofJournalPath, proofsFor } from '../plugins/test-cases/lib/proof-journal.mjs'
+import { recordRun } from './ledger/test-cases/lib/runner.mjs'
+import { PROOF_JOURNAL_FILE, proofBuild, proofJournalPath, proofsFor } from './ledger/test-cases/lib/proof-journal.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const say = (line) => console.log('ok: ' + line)
@@ -79,7 +79,7 @@ say('a proof recorded on another build is not counted for this build')
 const noBuild = { ...makeRun('run-x', HEX_A), testHash: null, surfaceFiles: [], head: null }
 recordRun(makeRecord(), { workspace, attempt: green(noBuild), mode: 'green', runBy: noBuild.runBy })
 assert.equal(journalLines().length, 1)
-assert.equal(proofJournalPath(workspace).endsWith(PROOF_JOURNAL_FILE), true)
+assert.equal(proofJournalPath(workspace), join(workspace, PROOF_JOURNAL_FILE))
 say('a run with no measurable build appends nothing')
 
 // 3. The write-time rule: warn when exact final bytes are unseen, refuse when they are seen.

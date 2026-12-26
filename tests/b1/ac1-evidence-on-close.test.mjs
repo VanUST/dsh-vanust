@@ -11,21 +11,20 @@ Behavior: the analysis record carries a requirement traced to task-1 and a case 
 Fails when: a close writes only the old string list, leaves the requirement planned/unverified,
   loses the run references, or a refused close changes the record; the six fields are incomplete or
   carry values that are not the run's own (time, exit code, case id).
-Production path: plugins/taskboard/taskboard.mjs (close) and plugins/analysis/store.mjs (the one
+Production path: scripts/ledger/taskboard/service.mjs (close) and scripts/ledger/analysis/store.mjs (the one
   writer of trace[].tasks[].evidence), per ARCH-EVIDENCE-1 and AC-1.
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'; import { requirementVerdictOf, runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
-import { createTools } from '../../plugins/test-cases/test-cases.mjs'
+import { createService } from '../../scripts/ledger/analysis/store.mjs'; import { requirementVerdictOf, runVerdictOf } from '../../scripts/ledger/test-cases/lib/acceptance.mjs'
+import { verifyVerdict } from './harness.mjs'
 import {
   RUN_AT, acceptedCase, analysisPatch, boardTask, closeArgs, createAnalysis,
   mountTaskboard, requirement, runRef, seedRecord, traceRow, workspace,
 } from './harness.mjs'
 
-const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
 const analysisWithVerdict = () => createService({ independence: (cwd, q) => runVerdictOf(cwd, q), verdict: (cwd, q) => requirementVerdictOf(cwd, q) }, { warn() {}, info() {} })
 const EVIDENCE_FIELDS = ['build', 'caseId', 'coveredCriterionIds', 'exitCode', 'finishedAt', 'runId']
 const tracedTask = (record) => record.trace
@@ -81,7 +80,7 @@ test('AC-1: an accepted full run is written as the six-field evidence object and
   assert.equal(evidence.caseId, 'case-a')
   assert.equal(evidence.finishedAt, RUN_AT, 'finishedAt is the run\'s own finish time')
   assert.equal(evidence.exitCode, 0, 'exitCode is the run\'s own return code')
-  assert.deepEqual(evidence.coveredCriterionIds, ['AC-1'])
+  assert.deepEqual(evidence.coveredCriterionIds, ['FR1#AC-1'])
   assert.equal(typeof evidence.build, 'object')
   assert.ok(['tree', 'build'].includes(evidence.build.kind), `build.kind must be tree or build, got ${String(evidence.build.kind)}`)
   assert.equal(typeof evidence.build.hash, 'string')

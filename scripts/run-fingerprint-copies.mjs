@@ -21,12 +21,12 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const KIT = resolve(HERE, '..')
 
 /** The case library's source; the other packages carry copies of these exact bytes. */
-export const CANONICAL = 'plugins/test-cases/lib/run-fingerprint.mjs'
+export const CANONICAL = 'scripts/ledger/test-cases/lib/run-fingerprint.mjs'
 
 /** The local copies the analysis record and the state core import. */
 export const COPIES = [
-  'plugins/analysis/run-fingerprint.mjs',
-  'plugins/project-state/lib/run-fingerprint.mjs',
+  'scripts/ledger/analysis/run-fingerprint.mjs',
+  'scripts/ledger/project-state/lib/run-fingerprint.mjs',
 ]
 
 /**

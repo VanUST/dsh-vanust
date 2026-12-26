@@ -36,7 +36,7 @@ export async function runBundleChecks(check) {
   )
 }
 
-// ── bundle freshness (W2-T3 designmap, W9-T1 panel) ───────────────────────
+// ── bundle freshness (workspace plan) ───────────────────────
 /**
  * Is the COMMITTED bundle the one its source produces?
  *
@@ -51,8 +51,6 @@ export async function runBundleChecks(check) {
  */
 function bundleProblems({ sourceDir, imports = [], bundleRoot, artifacts }) {
   const skip = artifacts.map(file => file.split('/')[0])
-  const env = sourceDir === 'plugins/project-state-panel'
-    ? { DSH_PANEL_ESBUILD: join(KIT, 'plugins/designmap/package.json') } : {}
   const source = join(KIT, sourceDir)
   if (!existsSync(join(source, 'build-client.mjs'))) return [sourceDir + '/build-client.mjs is missing, so the committed bundle cannot be rebuilt']
   const scratch = mkdtempSync(join(tmpdir(), 'dsh-bundle-'))
@@ -67,7 +65,7 @@ function bundleProblems({ sourceDir, imports = [], bundleRoot, artifacts }) {
     }
     const modules = join(source, 'node_modules')
     if (existsSync(modules)) symlinkSync(modules, join(temp, 'node_modules'), 'junction')
-    execFileSync(process.execPath, [join(temp, 'build-client.mjs')], { cwd: temp, stdio: 'pipe', env: { ...process.env, ...env } })
+    execFileSync(process.execPath, [join(temp, 'build-client.mjs')], { cwd: temp, stdio: 'pipe' })
     const problems = []
     for (const name of artifacts) {
       const committed = join(bundleRoot, name)

@@ -1,22 +1,23 @@
 #!/usr/bin/env node
 /**
  * PURPOSE
- *   Prove the route contract that replaces the dead ARCHITECT children of 2026-12-01:
+ *   Prove the role-model route contract of the shipped profile against the real plugin:
  *
- *     1. a delegated child keeps the route its delegation chose (an explicit provider/model
- *        from the orchestrator is not re-selected by @cc/dsh-role-model);
- *     2. a route whose provider cannot serve anything (PI_AI_ERROR: no grant) falls back to the
- *        role's configured fallback and retries the step, with one log line naming the cause;
- *     3. the gpt route is an allowed explicit choice now that the owner made the route
- *        selectable by the orchestrator, while a route outside allowedModels is still refused;
- *     4. without an explicit choice the delegation starts the child on the role's own route
- *        from the profile.
+ *     1. the profile's role-model row declares the owner's architect route and the routes of
+ *        the working presets, and the profile allows the architect route to be chosen;
+ *     2. the roleModel service reports the primary route for a role that has a rule and null
+ *        for a role without one;
+ *     3. a fresh session of a configured role selects that route, an architect session is put
+ *        on the owner route, a delegated non-architect child keeps the route its delegation
+ *        chose, and a role without a rule keeps the deployment default;
+ *     4. without a configured fallback a request failure is handed to the next listener and
+ *        no route switch is claimed.
  *
  * WHY IT EXISTS
- *   The failure is invisible in the UI: the child session is created, then the first request
- *   dies in ~250 ms with PI_AI_ERROR. This proof drives the plugin's real listeners and the
- *   orchestrator's real route function with the facts recorded from the dead sessions, so the
- *   fix is measured on the same code the harness calls, without a server restart.
+ *   The failure is invisible in the UI: a session starts on the deployment default while the
+ *   profile names a route for its role. This proof applies the real plugin's listeners to the
+ *   routes read from the profile, so a drifted row or a regressed listener fails here without a
+ *   server restart.
  *
  * INPUTS
  *   --profile <file>   profile patch (default profile/cordis.patch.yml)
@@ -29,18 +30,17 @@
  *   `n/m checks passed`; exit 0 only when every decision holds.
  *
  * KEYWORDS
- *   role-model, delegation, route, fallback, PI_AI_ERROR, architect, proof
+ *   role-model, route, architect, delegated child, profile, proof
  *
  * BEHAVIOUR ON EDGE CASES
  *   A profile without the role-model row, a rule without both halves, a missing roleModel service
  *   and an unreadable session store are reported as the FAIL or as "not recorded" with the reason;
  *   none of them is silently treated as a pass.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { apply as applyRoleModel } from '../plugins/role-model/role-model.mjs'
-import { delegationRoute } from '../plugins/orchestrator/orchestrator.mjs'
 import { decodeSession, resolveHome, sessionFiles } from './session/session-log.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -140,15 +140,16 @@ const parsed = roleRules(profileText)
 const allowed = allowedChildRoutes(profileText)
 const architectRule = parsed.roles.architect
 check('the profile declares the ARCHITECT rule', parsed.found && architectRule !== undefined, architectRule === undefined ? 'no architect row' : architectRule.provider + '/' + architectRule.model)
-check('the ARCHITECT rule carries a fallback', architectRule?.fallback !== undefined, architectRule?.fallback === undefined ? 'none' : architectRule.fallback.provider + '/' + architectRule.fallback.model)
+const workingPresets = ['backend', 'devops', 'docs', 'orchestrator', 'ux', 'presenter', 'research', 'gatherer', 'tester']
+const missingPresets = workingPresets.filter((preset) => typeof parsed.roles[preset]?.provider !== 'string' || typeof parsed.roles[preset]?.model !== 'string')
+check('the profile declares a route for every working preset', missingPresets.length === 0, missingPresets.join(',') || 'all present')
 const offersArchitectRoute = allowed.routes.some((route) => route.provider === 'openai-codex' && route.model === 'gpt-6.2-sol')
-check('the orchestrator may choose the ARCHITECT route (allowedModels)', offersArchitectRoute, JSON.stringify(allowed.routes))
+check('the profile allows the ARCHITECT route to be chosen explicitly (allowedModels)', offersArchitectRoute, JSON.stringify(allowed.routes))
 
 // The facts recorded from the dead children (session a3b2ed02, 2026-12-01): the delegation named
 // kimi-coding/k3.1-pro, the rule re-selected openai-codex/gpt-6.2-sol, and the provider answered
 // PI_AI_ERROR because no grant exists on this machine.
 const ARCHITECT = { provider: architectRule?.provider ?? 'openai-codex', model: architectRule?.model ?? 'gpt-6.3-astra', reasoningEffort: architectRule?.reasoningEffort ?? 'high' }
-const FALLBACK = { provider: architectRule?.fallback?.provider ?? 'deepseek-official', model: architectRule?.fallback?.model ?? 'deepseek-flash' }
 const EXPLICIT = { provider: 'openai-codex', model: 'gpt-6.2-sol', reasoningEffort: 'high' }
 
 // ── the recorded failure, quoted (read-only) ─────────────────────────────────
@@ -202,65 +203,50 @@ ctx.root = ctx
 applyRoleModel(ctx, { roles: parsed.roles })
 const emit = async (event, ...args) => { for (const handler of handlers.get(event) ?? []) await handler(...args) }
 
-const selections = []
-let current = EXPLICIT
-const agent = {
-  id: 'proof-child',
-  session: {
-    id: 'proof-child',
-    header: { agentPreset: 'architect', origin: 'subagent', delegationDepth: 1, cwd: process.cwd() },
-    requestHeader: () => undefined,
-  },
-  model: { current: () => current, select: (route) => { selections.push(route); current = route } },
+/** A fake agent whose own model selection records what the plugin chose. */
+const makeAgent = ({ preset, header = {}, current = EXPLICIT }) => {
+  const picked = []
+  const id = 'proof-' + preset + '-' + (header.origin ?? 'user')
+  const agent = {
+    id,
+    session: { id, header: { agentPreset: preset, ...header, cwd: process.cwd() }, requestHeader: () => undefined },
+    model: { current: () => current, select: (route) => { picked.push(route); current = route } },
+  }
+  return { agent, picked }
 }
-await emit('agent/created', { agent })
-check('a delegated child keeps the route its delegation chose', selections.length === 0, 'requested ' + EXPLICIT.provider + '/' + EXPLICIT.model)
+const created = async (spec) => { await emit('agent/created', { agent: spec.agent }); return spec }
 
-// The 2026-12-01 failure: the delegation used the role rule, so the child was created on
-// openai-codex/gpt-6.2-sol - a provider with no grant. Before the fix the first request died
-// PI_AI_ERROR and the turn was over; now the child is moved to the rule's fallback before it.
-const primarySelections = []
-let primaryCurrent = ARCHITECT
-const primaryChild = {
-  id: 'proof-child-primary',
-  session: { id: 'proof-child-primary', header: { agentPreset: 'architect', origin: 'subagent', delegationDepth: 1, cwd: process.cwd() }, requestHeader: () => undefined },
-  model: { current: () => primaryCurrent, select: (route) => { primarySelections.push(route); primaryCurrent = route } },
-}
-await emit('agent/created', { agent: primaryChild })
-check('a child created on the rule primary with no credential starts on the fallback', primarySelections.length === 1 && primarySelections[0].provider === FALLBACK.provider && primarySelections[0].model === FALLBACK.model, JSON.stringify(primarySelections))
+const roleModel = services.get('roleModel')
+const primary = roleModel?.primaryRouteFor?.('architect')
+check('the roleModel service reports the profile route for the architect', primary?.provider === ARCHITECT.provider && primary?.model === ARCHITECT.model, JSON.stringify(primary))
+check('the roleModel service reports no route for a role without a rule', roleModel?.primaryRouteFor?.('standard') === null)
+const startRoute = await roleModel?.startRouteFor?.('architect')
+check('the route a child starts on is the profile route for the architect', startRoute?.provider === ARCHITECT.provider && startRoute?.model === ARCHITECT.model && startRoute?.source === 'role-rule', JSON.stringify(startRoute))
 
+const fresh = await created(makeAgent({ preset: 'backend' }))
+check('a fresh session of a configured role selects the profile route', fresh.picked.length === 1 && fresh.picked[0].provider === parsed.roles.backend.provider && fresh.picked[0].model === parsed.roles.backend.model, JSON.stringify(fresh.picked))
+
+const child = await created(makeAgent({ preset: 'backend', header: { origin: 'subagent', delegationDepth: 1 }, current: EXPLICIT }))
+check('a delegated non-architect child keeps the route its delegation chose', child.picked.length === 0 && child.agent.model.current().provider === EXPLICIT.provider && child.agent.model.current().model === EXPLICIT.model, JSON.stringify(child.picked))
+
+const archRoot = await created(makeAgent({ preset: 'architect', current: EXPLICIT }))
+check('an architect session is put on the owner route', archRoot.picked.length === 1 && archRoot.picked[0].provider === ARCHITECT.provider && archRoot.picked[0].model === ARCHITECT.model, JSON.stringify(archRoot.picked))
+
+const archChild = await created(makeAgent({ preset: 'architect', header: { origin: 'subagent', delegationDepth: 1 }, current: EXPLICIT }))
+check('an architect child is put on the owner route', archChild.picked.length === 1 && archChild.picked[0].provider === ARCHITECT.provider && archChild.picked[0].model === ARCHITECT.model, JSON.stringify(archChild.picked))
+
+const unrouted = await created(makeAgent({ preset: 'standard' }))
+check('a role without a rule keeps the deployment default', unrouted.picked.length === 0, JSON.stringify(unrouted.picked))
+
+const failure = await created(makeAgent({ preset: 'backend' }))
+const before = failure.picked.length
 const listener = handlers.get('agent/request-error')?.[0]
 let nextCalls = 0
 const action = listener === undefined ? undefined : await listener(
-  { agent, provider: ARCHITECT.provider, failure: { code: 'PI_AI_ERROR', message: 'Provider is not configured: ' + ARCHITECT.provider } },
+  { agent: failure.agent, provider: parsed.roles.backend.provider, failure: { code: 'PI_AI_ERROR', message: 'Provider is not configured: ' + parsed.roles.backend.provider } },
   async () => { nextCalls += 1; return undefined },
 )
-// The harness retries a failed request with the step's fixed selection (journal 4e2264f1: the
-// second attempt re-ran openai-codex and the turn ended PI_AI_ERROR), so the switch is recorded
-// for the NEXT turn and the turn fails honestly - no claimed retry.
-check('an unavailable route (gpt without a grant) records the role fallback for the next turn', action === undefined && nextCalls === 1 && selections.at(-1)?.provider === FALLBACK.provider && selections.at(-1)?.model === FALLBACK.model, JSON.stringify(action))
-check('the fallback is logged once with its cause', warnings.some((line) => line.includes('switched to the fallback') && line.includes('provider-unavailable') && line.includes(FALLBACK.model)), warnings.at(-1))
-
-// ── the delegation's route decision ─────────────────────────────────────────
-// The routes come from the profile row the orchestrator's delegate_task reads, not from a copy:
-// the gpt case below is the profile's own decision (allowedModels) being exercised.
-const ALLOWED = { enabled: true, allowedModels: allowed.routes }
-const routeCtx = { get: (name) => (name === 'roleModel' ? services.get('roleModel') : name === 'subagentModelSelection' ? { current: () => ALLOWED } : undefined) }
-const explicit = await delegationRoute(routeCtx, { provider: EXPLICIT.provider, model: EXPLICIT.model }, FALLBACK, 'architect')
-check('an explicit provider/model from the orchestrator wins', explicit.provider === EXPLICIT.provider && explicit.model === EXPLICIT.model && explicit.source === 'orchestrator', JSON.stringify(explicit))
-const gptChoice = await delegationRoute(routeCtx, { provider: 'openai-codex', model: 'gpt-6.2-sol' }, FALLBACK, 'architect')
-check('the gpt route is an allowed explicit choice', gptChoice.provider === 'openai-codex' && gptChoice.model === 'gpt-6.2-sol' && gptChoice.source === 'orchestrator', JSON.stringify(gptChoice))
-// The profile's architect rule names gpt as primary and flash as fallback, and the machine in
-// this proof has no codex grant: the route the child is STARTED on must be the fallback.
-const rule = await delegationRoute(routeCtx, {}, FALLBACK, 'architect')
-check('without a choice the role rule starts the child on a route the machine can serve', rule.source === 'role-fallback' && rule.cause === 'provider-unavailable' && rule.provider === FALLBACK.provider && rule.model === FALLBACK.model, JSON.stringify(rule))
-// The owner (2026-12-14): the orchestrator may name any provider/model for any preset, and the
-// default stays the configured route. Only a half route cannot identify one route and is refused.
-const astra = await delegationRoute(routeCtx, { provider: 'openai-codex', model: 'gpt-6.2-astra' }, FALLBACK, 'backend')
-check('an explicit complete route is accepted for any preset', astra.provider === 'openai-codex' && astra.model === 'gpt-6.2-astra' && astra.source === 'orchestrator', JSON.stringify(astra))
-let halfRefused = false
-try { await delegationRoute(routeCtx, { provider: 'openai-codex' }, FALLBACK, 'architect') } catch { halfRefused = true }
-check('a half route (provider without model) is refused', halfRefused)
+check('a request failure without a configured fallback is handed to the next listener without a switch', action === undefined && nextCalls === 1 && failure.picked.length === before, `action=${JSON.stringify(action)} next=${nextCalls} picked=${failure.picked.length}`)
 
 if (process.env.CASE_NEGATIVE_CONTROL) checks.push(false)
 const passed = checks.filter(Boolean).length

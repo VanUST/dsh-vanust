@@ -17,11 +17,6 @@ const root = process.cwd()
 const EXT = new Set(['.mjs', '.js', '.cjs', '.jsx'])
 const GENERATED = new Set([
   'plugins/workspace-plan/client.js', // rebuilt from six measured sources by build-client.mjs
-  'plugins/project-state-panel/client.js',
-  'plugins/taskboard/client.js',
-  'plugins/test-cases/client.js',
-  'plugins/designmap/dist/index.mjs',
-  'plugins/designmap/client.js',
 ])
 const gate = spawnSync(process.execPath, ['scripts/check-file-size.mjs'], { cwd: root, encoding: 'utf8' })
 const out = `${gate.stdout ?? ''}${gate.stderr ?? ''}`

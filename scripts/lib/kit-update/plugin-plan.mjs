@@ -1,33 +1,25 @@
 // Read-only update planning. Preview and apply share the same selection and
 // archive checks. Only plugins.mjs writes the profile or invokes pnpm.
 import { existsSync, readFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, join } from 'node:path'
+import { prepareLocalPins, retiredLocalPins, retiredPlugins } from './local-pins.mjs'
 import { createHash } from 'node:crypto'
 import { readJson } from './inventory.mjs'
 
-/**
- * Compare the kit inventory with the machine's recorded state and return the
- * concrete work needed, or null when the machine already matches the kit.
- *
- * The comparison is content-hash based on purpose: a plugin can be repacked
- * without a version bump, and a hash catches that where a version number does
- * not. `unrecorded` covers the first run, where nothing is known to be applied.
- */
+/** Compare hashes as well as versions: a repacked archive can keep the same version. */
 function computeDrift({ items, state, profile, home, kit }) {
-  // The recorded rules hash was a single string in the version that shipped one rules
-  // file; a state written by that version cannot vouch for `DEPLOYMENT.md` (indexing a
-  // string yields nothing), so it counts as drift and the next apply rewrites it.
+  const profileDir = join(home, 'profiles', profile)
+  const profileJson = readJson(join(profileDir, 'package.json'))
+  const retired = retiredLocalPins(kit, profileDir, profileJson?.dependencies)
   const recordedRule = (id) => state?.rules?.[id] ?? null
   if (!state) {
     return {
-      reason: 'no-state-record',
+      reason: 'no-state-record', retired,
       profileFiles: items.profile.filter((i) => i.hash).map((i) => i.id),
       rules: items.rules.every((i) => i.hash),
       plugins: items.plugins.map((p) => p.id),
     }
   }
-  const profileDir = join(home, 'profiles', profile)
-  const profileJson = readJson(join(profileDir, 'package.json'))
   // A matching state hash is not proof the plugin is installed: the manifest dependency or
   // the installed package may be gone. That archive is still missing from the profile.
   const pluginMissing = (item) => {
@@ -51,10 +43,12 @@ function computeDrift({ items, state, profile, home, kit }) {
     .filter((name) => name && !installedPlugins.includes(name))
 
   const bundlesNow = profileJson?.dsh?.profile?.bundles ?? []
-  const bundlesDiffer = JSON.stringify(bundlesNow) !== JSON.stringify(expectedBundles(kit, join(home, 'profiles', profile)))
-  if (profileFiles.length === 0 && plugins.length === 0 && !rules && externalMissing.length === 0 && !bundlesDiffer) return null
+  const bundlesDiffer = JSON.stringify(bundlesNow) !== JSON.stringify(expectedBundles(kit, profileDir, retired))
   const onlyComposition = profileFiles.length === 0 && plugins.length === 0 && !rules
-  return { reason: onlyComposition ? 'external-plugins' : 'kit-changed', profileFiles, plugins, rules, installedPlugins, externalMissing, bundles: bundlesDiffer }
+  const retiring = Object.keys(retired).length > 0
+  if (onlyComposition && !externalMissing.length && !bundlesDiffer && !retiring) return null
+  const reason = onlyComposition ? (retiring ? 'retired-local-pins' : 'external-plugins') : 'kit-changed'
+  return { reason, profileFiles, plugins, retired, rules, installedPlugins, externalMissing, bundles: bundlesDiffer }
 }
 
 /** Plugin package names currently recorded as dependencies of the profile. */
@@ -79,50 +73,54 @@ function externalName(spec) {
 }
 
 /** Bundle entries the profile must carry: the kit's own list plus external plugins that declare one. */
-function expectedBundles(kit, profileDir) {
+function expectedBundles(kit, profileDir, retiring = {}) {
   const base = readJson(join(kit, 'profile', 'package.json'))?.dsh?.profile?.bundles ?? []
   const external = externalPluginSpecs(kit)
     .map(externalName)
     .filter((name) => Boolean(readJson(join(profileDir, 'node_modules', name, 'package.json'))?.dsh?.bundle?.patch))
-  return [...new Set([...base, ...external])]
+  // A package selected by the owner is not ours to disable when a kit bundle changes.
+  const pkg = readJson(join(profileDir, 'package.json'))
+  const current = pkg?.dsh?.profile?.bundles ?? []
+  const removed = new Set(retiredPlugins(kit).map(row => row.name))
+  const keep = current.filter(name => name !== 'dsh-mobile-plugin' && (!removed.has(name) ||
+    (Object.hasOwn(pkg.dependencies ?? {}, name) && !Object.hasOwn(retiring, name))))
+  return [...new Set([...base, ...external, ...keep])]
 }
 
 // Keep external versions intact on additions, local replacements and retries.
 // A retry after pnpm wrote the manifest still has to verify the cached archive.
-export function pluginInstallPlan(plugins, changedIds, manifest, kit) {
-  const external = new Set(externalPluginSpecs(kit).map(externalName))
+export function pluginInstallPlan(plugins, changedIds, manifest, kit, retired = {}) {
   const installed = new Set(installedPluginNames(manifest))
   // A package provided by the owner is neither missing kit state nor a request
   // to reinstall the whole profile. Only kit packages participate in this diff.
   const existing = plugins.some(p => installed.has(p.package))
-  const full = [...external].some(name => !installed.has(name))
+  const extra = externalPluginSpecs(kit).filter(spec => !installed.has(externalName(spec)))
+  const retiring = Object.keys(retired).length > 0
   const changed = new Set(changedIds)
   const missing = plugins.filter(p => p.package && !installed.has(p.package))
   const drifted = plugins.filter(p => p.package && changed.has(p.id))
-  if (!full && existing && drifted.length && drifted.length === changed.size && missing.every(p => changed.has(p.id))) {
+  const targeted = !extra.length && existing && drifted.length && drifted.length === changed.size && missing.every(p => changed.has(p.id))
+  if (retiring || targeted) {
+    if (drifted.length !== changed.size) throw new Error('cannot identify every changed plugin archive')
     const pins = Object.fromEntries(drifted.filter(p => installed.has(p.package))
       .map(p => [p.package, manifest.dependencies[p.package]]))
+    // Retirements never need a full reinstall, even if an external plugin is missing.
+    if (retiring) return { items: drifted, addOnly: !Object.keys(pins).length, pins, extra, retired }
     if (!Object.keys(pins).length) return { items: drifted, addOnly: true }
     if (Object.values(pins).every(pin => typeof pin === 'string' && pin.startsWith('file:'))) {
       return { items: drifted, addOnly: false, pins }
     }
   }
-  return { items: full || missing.length ? plugins : drifted, addOnly: false }
+  return { items: extra.length || missing.length ? plugins : drifted, addOnly: false }
 }
 
 // An interrupted add may already have written the archive into pnpm's lock.
 // A matching sha512 permits the retry. Unknown records are not a cache hit.
-export function checkPluginAddition(profileDir, items, pins = {}) {
-  const deps = readJson(join(profileDir, 'package.json'))?.dependencies ?? {}
+export function checkPluginAddition(profileDir, items, pins = {}, retired = {}, kit) {
+  const changes = prepareLocalPins(profileDir, items, pins, retired, kit)
+  const { deps } = changes
   const lockfile = join(profileDir, 'pnpm-lock.yaml')
   const lock = existsSync(lockfile) ? readFileSync(lockfile, 'utf8') : ''
-  const replacements = new Map(items.map(item => [item.package, item.src]))
-  for (const [name, spec] of Object.entries(deps)) {
-    if (typeof spec === 'string' && spec.startsWith('file:') && !existsSync(resolve(profileDir, spec.slice(5)))) {
-      if (Object.hasOwn(pins, name) && pins[name] === spec && existsSync(replacements.get(name))) continue
-      throw new Error('plugin addition blocked: restore the missing local dependency for ' + name)
-    }
-  }
   for (const item of items) {
     if (Object.hasOwn(pins, item.package)) {
       if (deps[item.package] !== pins[item.package]) throw new Error('plugin pin changed during update: ' + item.package)
@@ -135,7 +133,7 @@ export function checkPluginAddition(profileDir, items, pins = {}) {
       throw new Error('cached archive differs or is unverifiable; bump the version and repack ' + item.package)
     }
   }
-
+  return changes
 }
 
 export { computeDrift, installedPluginNames, externalPluginSpecs, externalName, expectedBundles }

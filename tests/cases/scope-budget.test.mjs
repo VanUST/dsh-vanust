@@ -1,6 +1,6 @@
 /*
 PROOF: acceptance case R-SCOPEBUDGET (measurement half) - the close measures the scope budget
-Behaviour: drives the taskboard service (apply -> service.close) over a temp git repo and asserts,
+Behavior: drives the taskboard service (apply -> service.close) over a temp git repo and asserts,
   from the requirement: a budgeted task within limits closes with scopeUsage measured and excess
   false; a task whose net lines exceed expectedNetLines.max still closes (not blocked) and the
   reply carries economyReview:true and delegate_review(ids, economy:true); a changed file outside
@@ -8,6 +8,7 @@ Behaviour: drives the taskboard service (apply -> service.close) over a temp git
   task without a budget behaves as before (no scopeUsage).
 Fails when: the close does not measure the diff, blocks on excess, misses an unexpected file,
   reports measured for a missing baseCommit, or adds scopeUsage to a task without a budget.
+Production path: scripts/ledger/taskboard/lib/budget.mjs
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,8 +16,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../../plugins/taskboard/taskboard.mjs'
-
+import { bindBoard as apply } from '../../scripts/ledger/taskboard/service.mjs'
 const AT = '2026-01-05T00:00:00.000Z'
 const row = (id, overrides = {}) => ({
   id, revision: 1, title: id, status: 'review', verification: 'proof', priority: 'normal',

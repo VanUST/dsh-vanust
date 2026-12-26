@@ -12,8 +12,8 @@ Fails when: an agent submission is stored as an owner basis, a human owner basis
 reads unapproved, a changed quote still reads approved, a tampered quote is written, or a refused
 write changes the record bytes.
 
-Production path: plugins/analysis/store.mjs (createService.upsert, authorityOf), reached through
-plugins/analysis/analysis.mjs (analysis_upsert -> service.upsert).
+Production path: scripts/ledger/analysis/store.mjs (createService.upsert, authorityOf), reached through
+scripts/ledger/analysis/store.mjs (analysis_upsert -> service.upsert).
 
 Run from the tree root:  node tests/w1/authority-basis.mjs
 The CASE_SUMMARY file is written when CASE_SUMMARY is set by the case runner.
@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { authorityOf, createService } from '../../plugins/analysis/store.mjs'
+import { authorityOf, createService } from '../../scripts/ledger/analysis/store.mjs'
 
 const HUMAN = { what: 'кейс приёмки основы', why: 'проверить, кто создаёт основание', status: 'в работе', fromYou: 'W1-T5' }
 const QUOTE = 'Owner said: the basis is the owner own words, marker A.'

@@ -2,7 +2,7 @@
 PROOF: one run covers NFR-4 — the C1 loss does not reproduce, a restart keeps open rows and does not resurrect closed ones, and two concurrent writers lose no acknowledged row
 Behavior: on throwaway workspaces the export past 512 KiB keeps every confirmed row and the panel rows projection holds every write at once; a restart lists open rows and keeps a closed row done; two concurrent writer processes append acknowledged rows that all survive. Old contract: the C1 reproducers lived in reports/c1 and the export/projection lagged; the current journal store rebuilds both from the journal.
 Fails when: a confirmed row is missing from the export or projection, a restart drops an open row or resurrects a closed one, or two concurrent writers lose an acknowledged row.
-Production path: plugins/taskboard/lib/store.mjs (journal), taskboard.mjs (export, rows projection, restore) and lib/disk.mjs (lock).
+Production path: scripts/ledger/taskboard/lib/store.mjs (journal), taskboard.mjs (export, rows projection, restore) and lib/disk.mjs (lock).
 */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createService, readBoard } from '../../plugins/taskboard/taskboard.mjs'
+import { createService, readBoard } from '../../scripts/ledger/taskboard/service.mjs'
 
 const QUIET = { warn() {}, info() {} }
 const configOf = (dir) => ({ file: join(dir, '.dsh', 'taskboard.json'), linksFile: join(dir, 'links.json'), maxTasks: 0 })
@@ -67,7 +67,7 @@ test('NFR-4: the C1 loss does not reproduce, a restart restores open rows only, 
   const concurrentDir = mkdtempSync(join(tmpdir(), 'nfr4-concurrent-'))
   t.after(() => rmSync(concurrentDir, { recursive: true, force: true }))
   mkdirSync(join(concurrentDir, '.dsh'), { recursive: true })
-  const moduleUrl = pathToFileURL(join(process.cwd(), 'plugins', 'taskboard', 'taskboard.mjs')).href
+  const moduleUrl = pathToFileURL(join(process.cwd(), 'scripts/ledger/taskboard/service.mjs')).href
   const script = `import { createService } from '${moduleUrl}'
 const [dir, prefix] = process.argv.slice(1)
 const service = createService({ file: dir + '/.dsh/taskboard.json', linksFile: dir + '/links.json', maxTasks: 0 }, { warn() {}, info() {} })

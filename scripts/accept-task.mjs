@@ -9,15 +9,15 @@
  * KEYWORDS
  *   accept task, installed plugins, taskboard, analysis, acceptance
  */
-import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { register } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import * as taskboard from './ledger/taskboard/service.mjs'
+import { computeChangeClass } from './ledger/orchestrator/change-class.mjs'
+import { createService } from './ledger/analysis/store.mjs'
+import { runVerdictOf } from './ledger/test-cases/lib/acceptance.mjs'
 
 const HELP = `Usage: node scripts/accept-task.mjs --id <task> --run <caseId>:<runId> [options]
 
-Close one or more REVIEW tasks with the INSTALLED plugins (no server restart):
+Close one or more REVIEW tasks with the checkout’s journal commands:
   --id <task>             task id (repeatable)
   --run <case>:<run>      measured run reference (repeatable); optional :AC-1,AC-2 coverage
   --require <req>=<case>:<run>[:AC-1,AC-2]
@@ -30,8 +30,7 @@ Close one or more REVIEW tasks with the INSTALLED plugins (no server restart):
                           resolve the row's product_shell_violation as the area owner; the owner
                           is derived from the changed paths the same way the board does it
   --cwd <dir>             workspace (default: current directory)
-  --home <dir>            installed harness home (default: $DSH_HOME or ~/.dsh)
-  --profile <name>        installed profile under <home>/profiles (default: web)
+  --home, --profile       accepted for compatibility; no installed plugins are loaded
   --dry-run               preflight only; write nothing
   --help                  this text
 
@@ -69,40 +68,12 @@ if (requireRuns.length > 0 && proofTask === '') {
   process.exit(2)
 }
 const cwd = value('--cwd', process.cwd())
-const home = value('--home', process.env.DSH_HOME || join(homedir(), '.dsh'))
-const profile = value('--profile', 'web')
 const dryRun = argv.includes('--dry-run')
 const summary = value('--summary', '')
 const evidence = values('--evidence')
 const resolveShell = value('--resolve-shell', '')
 
-// The installed plugin imports the harness by bare name; the harness lives beside the node
-// executable, not in the profile's node_modules. Redirect only @deepseek-ai/* through the loader.
-const harnessRoot = process.env.DSH_HARNESS_ROOT || join(dirname(dirname(process.execPath)), 'lib', 'node_modules', '@deepseek-ai', 'dsh')
-process.env.DSH_HARNESS_ROOT = harnessRoot
-register(new URL('./harness-resolve.mjs', import.meta.url))
-const modules = join(home, 'profiles', profile, 'node_modules', '@cc')
-const taskboardPath = join(modules, 'dsh-taskboard', 'taskboard.mjs')
-const analysisPath = join(modules, 'dsh-analysis', 'store.mjs')
-const orchestratorPath = join(modules, 'dsh-orchestrator', 'orchestrator.mjs')
-for (const path of [taskboardPath, analysisPath]) {
-  if (!existsSync(path)) {
-    console.error('accept-task: installed plugin not found: ' + path + '; pass --home/--profile or install the kit into the profile')
-    process.exit(2)
-  }
-}
-
-const load = async (path) => import(pathToFileURL(path).href)
-const taskboard = await load(taskboardPath)
-const { apply } = taskboard
-const { createService } = await load(analysisPath)
-const { computeChangeClass } = existsSync(orchestratorPath) ? await load(orchestratorPath) : { computeChangeClass: null }
-// CT-INDEPENDENCE: THE RECORD ASKS THE CASE LIBRARY, NOT THIS SCRIPT. The mounted plugin wires
-// this adapter in analysis.mjs; a headless close built the service without it, so the record saw
-// "unknown provenance" for every run, admitted none, and recordEvidence returned written:0 while
-// the row closed - a close that looked accepted and proved nothing. The rule is imported, never
-// re-implemented: the same runVerdictOf the cases service calls.
-const { runVerdictOf } = await load(fileURLToPath(new URL('../plugins/test-cases/lib/acceptance.mjs', import.meta.url)))
+// Check the evidence with the same verdict rule as the case CLI.
 const serviceFor = (registry) => (cwdForVerdict, query = {}) => {
   let implementerPreset = typeof query.implementerPreset === 'string' ? query.implementerPreset : ''
   if (implementerPreset === '' && typeof query.taskId === 'string' && query.taskId !== '') {
@@ -125,14 +96,14 @@ const ctx = {
   tools: { register() { return () => {} } },
   commands: { register() { return () => {} } },
 }
-const stop = apply(ctx, {
+taskboard.bindBoard(ctx, {
   file: join(cwd, '.dsh', 'taskboard.json'),
   linksFile: join(cwd, '.dsh', 'taskboard-child-links.json'),
   lockWaitMs: 10000,
 })
 const board = registry.get('taskboard')
 if (board === undefined) {
-  console.error('accept-task: the installed taskboard did not provide its service')
+  console.error('accept-task: the journal service could not open')
   process.exit(2)
 }
 
@@ -234,7 +205,7 @@ for (const id of ids) {
   let shellResolution = null
   if (resolveShell !== '') {
     if (typeof taskboard.shellFilesForTask !== 'function' || typeof taskboard.shellAreaOwner !== 'function') {
-      fail('shell_resolution_unavailable', 'the installed taskboard does not expose the shell owner helpers; install the new taskboard archive', { task: id })
+      fail('shell_resolution_unavailable', 'the journal command lacks shell owner helpers', { task: id })
     }
     const files = taskboard.shellFilesForTask(cwd, task)
     if (files.length === 0) fail('no_product_shell_violation', 'no unresolved product shell record for ' + id, { task: id })

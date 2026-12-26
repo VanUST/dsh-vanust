@@ -11,7 +11,7 @@ Fails when: any of the five checks fails or is missing, because then no single r
 Production path: tests/b1/ac1-evidence-on-close.test.mjs, ac2-inadmissible-runs.test.mjs,
   ac3-debt-statuses.test.mjs, ac4-deferral-and-criterion-link.test.mjs, ac5-batch-runs.test.mjs,
   combined by this file; the
-  proven rule lives in plugins/analysis/store.mjs (one entry whose coveredCriterionIds covers
+  proven rule lives in scripts/ledger/analysis/store.mjs (one entry whose coveredCriterionIds covers
   criteriaOf(requirement)).
 */
 

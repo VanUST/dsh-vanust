@@ -41,7 +41,7 @@ HOW TO RUN
 import { createReadStream, existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { basename, join, resolve } from 'node:path'
-import { createStore } from '../plugins/taskboard/lib/store.mjs'
+import { createStore } from './ledger/taskboard/lib/store.mjs'
 const apply = process.argv.includes('--apply')
 const cwd = resolve(process.env.DSH_PROJECT_ROOT || process.cwd())
 const dir = join(cwd, '.dsh')

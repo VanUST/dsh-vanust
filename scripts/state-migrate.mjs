@@ -27,10 +27,10 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { createStateService } from '../plugins/project-state/lib/core.mjs'
-import { criteriaHashOf, reqStatusOf } from '../plugins/analysis/mirror.mjs'
-import { evidenceRefsOf, frozenHashOf } from '../plugins/test-cases/mirror.mjs'
-import { taskSpecifics } from '../plugins/taskboard/mirror.mjs'
+import { createStateService } from './ledger/project-state/lib/core.mjs'
+import { criteriaHashOf, reqStatusOf } from './ledger/analysis/mirror.mjs'
+import { evidenceRefsOf, frozenHashOf } from './ledger/test-cases/mirror.mjs'
+import { taskSpecifics } from './ledger/taskboard/mirror.mjs'
 
 const args = process.argv.slice(2)
 const cwdIndex = args.indexOf('--cwd')

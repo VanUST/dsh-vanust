@@ -10,7 +10,7 @@ Behavior: one record holds seven requirements on a fixed clock: unverified (debt
   is accepted.
 Fails when: debt counts a status it should exclude, misses violated or an expired deferral, mixes
   the two requirements on one side of the boundary, or lets an agent defer a must requirement.
-Production path: plugins/analysis/store.mjs (debt, requirement write), per ARCH-STATUS-1 and AC-3.
+Production path: scripts/ledger/analysis/store.mjs (debt, requirement write), per ARCH-STATUS-1 and AC-3.
 */
 
 import { test } from 'node:test'

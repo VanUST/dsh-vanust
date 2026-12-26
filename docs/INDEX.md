@@ -9,7 +9,7 @@
 | Путь | Тип | Владелец | Назначение | Срок | Дата проверки | Ссылки |
 |---|---|---|---|---|---|---|
 | docs/INDEX.md | реестр | orchestrator | этот реестр: типы, владельцы, сроки и ссылки живых документов | 2027-03-21 | 2026-12-26 | docs/GUIDE.md, docs/ARCHITECTURE.md, docs/TERMINOLOGY.md, rules/DEPLOYMENT.md, README.md, AGENTS.md |
-| docs/GUIDE.md | справочник | orchestrator | навигация по новой версии и архиву | 2027-03-21 | 2026-12-25 | docs/ARCHITECTURE.md, docs/TERMINOLOGY.md, docs/archive/project-plugins-v1.tar.gz |
+| docs/GUIDE.md | справочник | orchestrator | навигация по новой версии | 2027-03-21 | 2026-12-25 | docs/ARCHITECTURE.md, docs/TERMINOLOGY.md |
 | docs/ARCHITECTURE.md | справочник | architect | новая версия: план и архитектура согласованы с уточнениями (дерево по темам, «Обзор» — авторская HTML-страница), реализация поэтапно; прежняя архитектура — в архивной части | 2027-03-21 | 2026-12-25 | docs/GUIDE.md, docs/TERMINOLOGY.md |
 | docs/TERMINOLOGY.md | справочник | orchestrator | слова проекта: одно понятие — одно имя | 2027-03-21 | 2026-12-25 | docs/GUIDE.md, docs/ARCHITECTURE.md |
 | rules/DEPLOYMENT.md | справочник | devops | развёртывание, установка и обновление набора | 2027-03-21 | 2026-12-26 | install.sh |

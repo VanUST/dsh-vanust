@@ -21,7 +21,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createStateService } from '../plugins/project-state/lib/core.mjs'
+import { createStateService } from './ledger/project-state/lib/core.mjs'
 import { parseJournal, readSide, sha256 } from '../plugins/host-kit/lib/merge.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')

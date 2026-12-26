@@ -5,9 +5,9 @@ Behavior: run.json records testHash and surfaceFiles at run time; analysis evide
   before the close; a green-mode run that FAILED writes evidence and sets the requirement violated.
 Fails when: evidence only names case/run, a changed surface still proves, or a failed live run is
   silently skipped or marked proven.
-Production path: plugins/test-cases/lib/runner.mjs (run.json testHash/surfaceFiles),
-  plugins/analysis/store.mjs (treeBuildOf, admitCloseRuns, recordEvidence) and
-  plugins/test-cases/lib/acceptance.mjs (runVerdictOf - the provenance seam the fixture wires;
+Production path: scripts/ledger/test-cases/lib/runner.mjs (run.json testHash/surfaceFiles),
+  scripts/ledger/analysis/store.mjs (treeBuildOf, admitCloseRuns, recordEvidence) and
+  scripts/ledger/test-cases/lib/acceptance.mjs (runVerdictOf - the provenance seam the fixture wires;
   a self-run or an unknown run proves nothing).
 */
 import { test } from 'node:test'
@@ -16,10 +16,9 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../../plugins/analysis/store.mjs'
-import { requirementVerdictOf, runVerdictOf } from '../../plugins/test-cases/lib/acceptance.mjs'
-import { createTools } from '../../plugins/test-cases/test-cases.mjs'
-const verifyVerdict = (cwd, id, revision, verdicts, command = 'node --test test.mjs') => createTools({ dir: 'docs/cases' }).case_verify.execute({ id, expectedRevision: revision, passed: true, evidence: { command, output: 'ok', exitCode: 0, cwd }, verdicts }, { agent: { session: { id: 'sess-tester-1', header: { cwd, agentPreset: 'tester' } } } }).then((result) => assert.equal(result.ok, true, JSON.stringify(result)))
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
+import { requirementVerdictOf, runVerdictOf } from '../../scripts/ledger/test-cases/lib/acceptance.mjs'
+import { verifyVerdict } from '../b1/harness.mjs'
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const logger = { warn() {}, info() {} }
 // THE PROVENANCE SEAM (ARCH-HARNESS-1), the same shape tests/b1/harness.mjs wires: the record asks

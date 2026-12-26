@@ -1,0 +1,3 @@
+- insert:
+    - id: phone-access
+      name: '@cc/dsh-phone'

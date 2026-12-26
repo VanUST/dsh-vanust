@@ -19,11 +19,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { deriveRoleTools } from '../../plugins/orchestrator/role-tools.mjs'
+import { deriveRoleTools } from '../ledger/orchestrator/role-tools.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
-// The mode under test is one script; SURFACE_LINT_SCRIPT points the test at a variant, which
-// is how the detector's red is measured (remove one class from a copy and the test must fail).
 const SCRIPT = process.env.SURFACE_LINT_SCRIPT ?? join(KIT, 'scripts', 'audit-preset-composition.mjs')
 const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'tester', 'docs']
 
@@ -63,10 +61,6 @@ function fixture({ allow = {}, personas = {}, plugins = {}, retired = [], extraP
 ` + text.split('\n').map((line) => '                ' + line).join('\n')).join('\n')
     const retiredLine = retired.length === 0 ? '' : `        # retired tools: ${retired.join(' ')}\n`
     writeFileSync(profilePath, `- insert:
-    - id: taskboard-fixture
-      name: '@cc/dsh-taskboard'
-    - id: cases-fixture
-      name: '@cc/dsh-test-cases'
     - id: tool-families
       name: '@cc/dsh-tool-families'
       config:

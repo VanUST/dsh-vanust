@@ -426,6 +426,1083 @@
       "next": "Владельцу: принять или вернуть результат; отдельно решить, считать ли serviceTier:'auto' обычной скоростью. Вне проверки: настоящий HTTP к провайдеру и настройки Codex CLI.",
       "build": "role-model 0.1.24 / b002eb8c8e9193e1",
       "evidence": "sha256 b002eb8c8e9193e1… совпал в plugins/role-model/role-model.mjs и ship-0.10.1/.../role-model.mjs; profile/cordis.patch.yml:1285 blockCodexFast:true. node /tmp/kit-standard-codex.dMZvZ3It/route.cjs <installed>: exit 0, normal bodies 16, refused 55. node /tmp/codex-standard-check.AGckkJ/probe.cjs <installed> <profile>: exit 0, control serviceTier priority dispatched=1 wire service_tier=undefined; 11 default + 69 effort bodies equal control; refused 108; background 3; other providers 16; network 0."
+    },
+    {
+      "id": "phone-design",
+      "work": "phone-design",
+      "op": "start",
+      "at": "2026-12-26T14:24:52.534Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "1",
+      "conditions": "c61645bf302a74e87cdbb566318367e8390d9c7bc87c9d681e1fc7bfac97e6a6",
+      "request": {
+        "id": "14126f6f-5111-4318-977b-193583fd1e1a",
+        "seq": 407
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Начато",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сверить существующие способы подключения с пятью требованиями владельца и представить проект."
+    },
+    {
+      "id": "qwen-off",
+      "work": "qwen-off",
+      "op": "start",
+      "at": "2026-12-26T14:24:52.549Z",
+      "requirement": "QWEN-OFF",
+      "version": "1",
+      "conditions": "02cfd8d61e31046b19161ccdca09e1fc1f4bd4abeb3faed0727eaf98ed662193",
+      "request": {
+        "id": "14126f6f-5111-4318-977b-193583fd1e1a",
+        "seq": 407
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Исключить недоступный маршрут Qwen",
+      "status": "Начато",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Убрать маршрут из выбора и запасных маршрутов, проверить профиль без перезапуска."
+    },
+    {
+      "id": "qwen-off-profile",
+      "work": "qwen-off",
+      "op": "submit",
+      "at": "2026-12-26T14:25:57.265Z",
+      "requirement": "QWEN-OFF",
+      "version": "1",
+      "conditions": "02cfd8d61e31046b19161ccdca09e1fc1f4bd4abeb3faed0727eaf98ed662193",
+      "parents": [
+        "qwen-off"
+      ],
+      "type": "task",
+      "title": "Исключить недоступный маршрут Qwen",
+      "status": "На проверке",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "В профиле кита удалены маршрут qwen-plus, три модели из списка поручений и запасной маршрут архитектора. Рабочий харнесс не перезапускался.",
+      "next": "Независимо проверить профиль по обоим критериям. Изменение в запущенном интерфейсе пока не проверено.",
+      "build": "44c193f901080dbd85e42d4a03d9778efe78e6a8"
+    },
+    {
+      "id": "qwen-off-check",
+      "work": "qwen-off",
+      "op": "checked",
+      "at": "2026-12-26T14:27:24.881Z",
+      "requirement": "QWEN-OFF",
+      "version": "1",
+      "conditions": "02cfd8d61e31046b19161ccdca09e1fc1f4bd4abeb3faed0727eaf98ed662193",
+      "parents": [
+        "qwen-off-profile"
+      ],
+      "type": "test",
+      "title": "Исключить недоступный маршрут Qwen",
+      "status": "Проверено",
+      "session": "5571373c-60b6-44dd-8068-cd34e0dcd5f7",
+      "agent": {
+        "id": "5571373c-60b6-44dd-8068-cd34e0dcd5f7",
+        "role": "tester",
+        "model": "deepseek-flash",
+        "provider": "deepseek-official",
+        "effort": "low"
+      },
+      "detail": "Проверен profile/cordis.patch.yml (blob 44c193f9) через Python yaml.BaseLoader без исполнения !!js и git diff против HEAD. qwen-plus удалён, три модели убраны из выбора субагента, запасной маршрут архитектора удалён; остальные маршруты и настройки не изменились. Запущенный интерфейс не проверялся, харнесс не перезапускался.",
+      "next": "Проверить изменение в запущенном интерфейсе после согласованного перезапуска харнесса; сейчас не проверено.",
+      "build": "44c193f901080dbd85e42d4a03d9778efe78e6a8",
+      "evidence": "git hash-object profile/cordis.patch.yml=44c193f901080dbd85e42d4a03d9778efe78e6a8; git diff: 3 insertions, 56 deletions; BaseLoader: providers=[openai-codex]; allowedModels=[deepseek-official/deepseek-flash, openai-codex/gpt-6.3-astra, openai-codex/gpt-6.2-sol]; architect={openai-codex, gpt-6.3-astra, xhigh}; fallback paths=[]; против HEAD другие провайдеры, роли и настройки без изменений.",
+      "observations": [
+        {
+          "criterionId": "AC-1",
+          "detail": "В llm-pi-ai.config.providers только openai-codex; qwen-plus отсутствует. В allowedModels субагента только deepseek-official/deepseek-flash, openai-codex/gpt-6.3-astra, openai-codex/gpt-6.2-sol; три модели qwen-plus удалены. Остальные упоминания qwen-plus — только modelPolicies компакции, не доступные маршруты."
+        },
+        {
+          "criterionId": "AC-2",
+          "detail": "У architect только openai-codex/gpt-6.3-astra, reasoningEffort xhigh; ключа fallback нет ни у одной роли. Сравнение с HEAD: другие провайдеры, модели openai-codex, роли и настройки совпадают с прежними."
+        }
+      ]
+    },
+    {
+      "id": "phone-design-options",
+      "work": "phone-design",
+      "op": "handoff",
+      "at": "2026-12-26T14:30:19.808Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "1",
+      "conditions": "c61645bf302a74e87cdbb566318367e8390d9c7bc87c9d681e1fc7bfac97e6a6",
+      "parents": [
+        "phone-design"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Передача",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Проект. В подписанном APK для Android у каждого ПК свой ключ, последняя сессия и черновики. Имя ПК видно над чатом, панели открываются по одной. При переключении запоздалый ответ не попадает на другой ПК. Веб-интерфейс и сессии остаются на ПК.\nПлагин показывает одноразовый QR-код без паролей. Сверяем код и подтверждаем на ПК. Телефон и ПК проверяют ключи друг друга. Отзыв закрывает и открытое соединение. Нельзя оставлять обход через старый адрес. Чат даёт права пользователя харнесса.\nДля одного APK оба устройства сами подключаются к серверу пересылки. Шифрование между устройствами, включая списки сессий. Порт 3080 наружу не открывать. С уже настроенным Tailscale свой сервер не нужен.\nОтдельная служба Windows или Linux стартует с системой. После падения харнесса — ограниченные повторы, затем ручной запуск с телефона. Команда запуска не принимает путь и аргументы. Нет связи — не перезапускать. После обрыва сверить историю без повтора команд. Проверить на двух ПК смену сети, перезагрузку до входа, падение процесса, повтор QR и отзыв при открытом чате.",
+      "next": "Владельцу выбрать: один APK с сервером пересылки или уже настроенный Tailscale. До отдельного поручения не внедрять."
+    },
+    {
+      "id": "phone-dev-v2",
+      "work": "phone-design",
+      "op": "revision",
+      "at": "2026-12-26T15:03:01.275Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "2",
+      "conditions": "8e4601842f775b5a333cb37a2b9b466608b041aeaa238b80a3a90606ebbe3ded",
+      "request": {
+        "id": "842a23a4-7b8d-479c-bed8-7521d5f0e309",
+        "seq": 980
+      },
+      "fromVersion": "1",
+      "parents": [
+        "phone-design-options"
+      ],
+      "type": "req",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец выбрал один APK и сервер пересылки, разрешил реализацию и проверку по ADB. На ПК есть Node 24.21.0 и Android SDK 35/36, телефон Android 15. По документации Node 24 TLS может запросить сертификат клиента. Проверяем его на ПК до доступа к харнессу.",
+      "next": "Собрать проверяемое соединение телефон — сервер пересылки — ПК, испытать на изолированном адресе."
+    },
+    {
+      "id": "phone-v2-transport",
+      "work": "phone-design",
+      "op": "progress",
+      "at": "2026-12-26T15:18:50.180Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "2",
+      "conditions": "8e4601842f775b5a333cb37a2b9b466608b041aeaa238b80a3a90606ebbe3ded",
+      "parents": [
+        "phone-dev-v2"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Собран APK с привязкой, отдельными ключами, списком ПК и WebView. Первая сборка запустилась на Samsung. В локальной проверке обнаружил и исправил потерю начала TLS: теперь телефон ждёт READY. Повторный прогон через сервер пересылки с тестовой страницей: DENIED → PAIRED → running, запрос без секрета 403, с ним 200. Отзыв закрыл соединение. Новая сборка APK 198F8C97 подписана, ещё не проверена на телефоне. Рабочий харнесс не затронут.",
+      "next": "Независимо проверить соединение и ограничения. Испытать последнюю сборку на телефоне, описать развёртывание под Windows и Linux."
+    },
+    {
+      "id": "phone-v2-build-1",
+      "work": "phone-design",
+      "op": "handoff",
+      "at": "2026-12-26T15:34:36.094Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "2",
+      "conditions": "8e4601842f775b5a333cb37a2b9b466608b041aeaa238b80a3a90606ebbe3ded",
+      "parents": [
+        "phone-v2-transport"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Передача",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Тестовая версия: APK 198F8C97 установлен на Samsung SM-S921B, контрольная сумма совпала. Комплект ПК 1A292540 собран без ключей. На отдельном порту штатный загрузчик DSH подключил плагин: локальный вход 303 → 200, при снятии плагина доступ закрыт. Независимый тестировщик подтвердил это и отказ непривязанному клиенту, проверил подпись и разрешения APK. На ПК декодированы три QR из терминала. Отдельно проверены WebSocket, отказ при неверном коде и отзыв. Проверка внешнего TLS остановлена политикой доступа к сертификатам. Windows не запустила неподписанный сценарий экспорта задания. Рабочий харнесс не перезапускался, автозапуск и сервер в интернете не включены. Вся цепочка с реальным телефоном не проверена.",
+      "next": "Испытать сканирование и вход с телефона на двух ПК. Нужен запуск владельцем с дополнительным профилем. Для работы через интернет нужны сервер, адрес и TLS-сертификат. Затем проверить восстановление при смене сети, падении и загрузке Windows и Linux."
+    },
+    {
+      "id": "phone-cost-v3",
+      "work": "phone-design",
+      "op": "revision",
+      "at": "2026-12-26T15:42:02.937Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "3",
+      "conditions": "858328ad583c4e87472f7d53c9bec15dc1be36da6721b8fc3eaf857930b6aeab",
+      "request": {
+        "id": "a1b813b2-c819-4067-9593-036a67fcb4d4",
+        "seq": 2209
+      },
+      "fromVersion": "2",
+      "parents": [
+        "phone-v2-build-1"
+      ],
+      "type": "req",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец уточнил, что рассматривает только бесплатные решения, VPS нет. Остальные требования к APK и защите доступа сохраняются.",
+      "next": "Сравнить закрытый доступ с вариантом без второго приложения. Не включать публичный доступ."
+    },
+    {
+      "id": "phone-cost-options-v3",
+      "work": "phone-design",
+      "op": "handoff",
+      "at": "2026-12-26T15:42:46.187Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "3",
+      "conditions": "858328ad583c4e87472f7d53c9bec15dc1be36da6721b8fc3eaf857930b6aeab",
+      "parents": [
+        "phone-cost-v3"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Передача",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На ПК Tailscale 1.104.7 работает, на Samsung установлен. Включённых публичных адресов не найдено. Для личного использования бесплатный тариф подходит. Предложение: оставить подключение закрытым через Tailscale на обоих устройствах. Если нужен только один APK и на новом телефоне без Tailscale, отдельную службу ПК можно адаптировать к Funnel: тогда её адрес будет публичным. Не публиковать сам харнесс. Сеть и приложение не менялись.",
+      "next": "Уточнить, допустима ли зависимость от уже установленного приложения Tailscale. До решения не открывать публичную точку входа."
+    },
+    {
+      "id": "phone-ts-v4",
+      "work": "phone-design",
+      "op": "revision",
+      "at": "2026-12-26T15:47:57.990Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "request": {
+        "id": "63b9489b-18a8-48f3-8b5f-973c0af80d25",
+        "seq": 2343
+      },
+      "fromVersion": "3",
+      "parents": [
+        "phone-cost-options-v3"
+      ],
+      "type": "req",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Выбран Tailscale без платного сервера. На Windows установлен 1.104.7, на Samsung 1.106.5. В манифесте телефона есть AutomationActivity для CONNECT_VPN. Штатный механизм не обходит согласие Android.",
+      "next": "Добавить закрытый режим и автоматическое восстановление доступа. Проверить на отдельном порту без перезапуска рабочего харнесса."
+    },
+    {
+      "id": "phone-v4-link",
+      "work": "phone-design",
+      "op": "progress",
+      "at": "2026-12-26T15:55:20.972Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "parents": [
+        "phone-ts-v4"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Добавлен режим init tailscale. Служба принимает только на подтверждённом адресе Tailscale, ждёт сеть и повторяет привязку порта. На Samsung установлена сборка D1312842: при выборе ПК запрашивает штатное подключение Tailscale и повторяет только проверку состояния. На отдельном порту дважды проверен отказ клиенту без привязки и отсутствие входа на localhost.",
+      "next": "Испытать возврат сети и порта без вмешательства, проверить запуск VPN и обновить инструкции. Не трогать действующий адрес харнесса."
+    },
+    {
+      "id": "phone-v4-adb",
+      "work": "phone-design",
+      "op": "blocked",
+      "at": "2026-12-26T16:04:10.794Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "parents": [
+        "phone-v4-link"
+      ],
+      "type": "stop",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Блокер",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Комплект ПК DDBB4309 и APK E50FC6D2 собраны. Тестировщик подтвердил автоматический возврат службы после недоступности Tailscale и занятого порта. На Samsung стоит промежуточный APK D1312842. Отладка по USB теперь отвечает unauthorized. ПК не видит Android в Tailscale. Не удалось завершить установку исправлений и проверить вход с телефона и восстановление после реального обрыва. Настройки VPN, автозапуска и рабочий харнесс не менял.",
+      "next": "Попросить владельца разблокировать телефон, разрешить отладку и проверить, нет ли другого VPN в этом же профиле Android."
+    },
+    {
+      "id": "phone-v4-device-check",
+      "work": "phone-design",
+      "op": "question",
+      "at": "2026-12-26T16:04:10.812Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "parents": [
+        "phone-v4-adb"
+      ],
+      "type": "ask",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Вопрос владельцу",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Разблокируйте Samsung и подтвердите отладку по USB, если запрошена. Сообщите, когда телефон готов. Другой VPN самостоятельно не отключаю.",
+      "next": "Сверить версию, установить APK E50FC6D2 на этот Samsung и проверить восстановление через частный адрес без перезагрузки рабочего харнесса."
+    },
+    {
+      "id": "phone-v4-adb-resume",
+      "work": "phone-design",
+      "op": "resume",
+      "at": "2026-12-26T16:06:06.510Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "request": {
+        "id": "d89cfea1-de66-44c1-b384-62b8b807dcbe",
+        "seq": 2914
+      },
+      "parents": [
+        "phone-v4-device-check"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Продолжено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец сообщил: «доступ есть». Продолжаю проверку на Samsung в прежних границах, без отключения другого VPN и без перезапуска рабочего харнесса.",
+      "next": "Сверить подпись, установить APK E50FC6D2 по ADB, проверить запуск и закрытую связь."
+    },
+    {
+      "id": "phone-v4-other-vpn",
+      "work": "phone-design",
+      "op": "blocked",
+      "at": "2026-12-26T16:07:50.583Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "parents": [
+        "phone-v4-adb-resume"
+      ],
+      "type": "stop",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Блокер",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Установлено на Samsung: adb install -r → Success, SHA-256 установленного APK совпал с E50FC6D2, открытие dev.dsh.phone → Status: ok, 126 мс. В том же профиле Android активный VPN принадлежит другому приложению. Tailscale на ПК не показывает подключённый Android. Чужой VPN не отключался. Проверка связи и автоматического восстановления через Tailscale остановлена.",
+      "next": "Уточнить, можно ли освободить VPN на время проверки или он нужен постоянно."
+    },
+    {
+      "id": "phone-v4-vpn-choice",
+      "work": "phone-design",
+      "op": "question",
+      "at": "2026-12-26T16:07:50.605Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "4",
+      "conditions": "30bffc0f57fe7332ec963234d5d0cad646e305d83b39cd1167190370d41a4a58",
+      "parents": [
+        "phone-v4-other-vpn"
+      ],
+      "type": "ask",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Вопрос владельцу",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Другой VPN на Samsung нужен постоянно? Если нет, отключите его на время проверки и сообщите, когда можно продолжать. Если да, нужно решение без переключения VPN.",
+      "next": "После ответа проверить актуальные условия. При свободном VPN запустить штатное подключение Tailscale и проверить частную связь, не перезапуская рабочий харнесс."
+    },
+    {
+      "id": "phone-v5-vpn-return",
+      "work": "phone-design",
+      "op": "revision",
+      "at": "2026-12-26T16:09:50.649Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "request": {
+        "id": "f028c1d4-9499-42a0-8a35-eab589316b62",
+        "seq": 2982
+      },
+      "fromVersion": "4",
+      "parents": [
+        "phone-v4-vpn-choice"
+      ],
+      "type": "req",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец разрешил автоматическое переключение на время работы в приложении. Сначала проверить, поддерживает ли активный VPN возврат после Tailscale.",
+      "next": "Уточнить на телефоне возможности активного VPN и Android. Сохранить исходное состояние сети, не прерывать доступ без способа его вернуть."
+    },
+    {
+      "id": "phone-v5-vpn-restore-unverified",
+      "work": "phone-design",
+      "op": "blocked",
+      "at": "2026-12-26T16:15:04.675Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "parents": [
+        "phone-v5-vpn-return"
+      ],
+      "type": "stop",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Блокер",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На Samsung с Android 15 активен Red Shield VPN v5.1.2. У Red Shield и Tailscale есть согласие на VPN. Для Tailscale есть штатная команда подключения. У Red Shield обнаружена команда нажатия кнопки виджета, но не подтверждена команда восстановления прежнего соединения. Android скрывает владельца чужого VPN от обычного приложения. При сбое возврата остальные приложения могут остаться без привычной защиты. Оба VPN оставил без изменений.",
+      "next": "Уточнить допустимость короткой проверки возврата в присутствии владельца либо выбрать способ, который не меняет VPN телефона."
+    },
+    {
+      "id": "phone-v5-vpn-restore-test",
+      "work": "phone-design",
+      "op": "question",
+      "at": "2026-12-26T16:15:04.691Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "parents": [
+        "phone-v5-vpn-restore-unverified"
+      ],
+      "type": "ask",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Вопрос владельцу",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Готов ли владелец при первой проверке вручную включить Red Shield, если автоматический возврат не сработает? Если нет, проверить возможность отдельного подключения только внутри приложения.",
+      "next": "Не отключать действующий VPN в отсутствие владельца. После ответа открыть работу и сверить ограничения."
+    },
+    {
+      "id": "phone-v5-vpn-try",
+      "work": "phone-design",
+      "op": "resume",
+      "at": "2026-12-26T16:16:20.300Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "request": {
+        "id": "20d26f8d-7700-4cc6-9348-5e9145640570",
+        "seq": 3151
+      },
+      "parents": [
+        "phone-v5-vpn-restore-test"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Продолжено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец разрешил короткую проверку сейчас: «да можем». Проверяем Red Shield → Tailscale → Red Shield на этом Samsung без изменения постоянных настроек.",
+      "next": "Сверить активный VPN, выполнить однократное переключение и проверить, какой VPN остался активным."
+    },
+    {
+      "id": "phone-v5-return-failed",
+      "work": "phone-design",
+      "op": "blocked",
+      "at": "2026-12-26T16:18:59.034Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "parents": [
+        "phone-v5-vpn-try"
+      ],
+      "type": "stop",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Блокер",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На Samsung с Android 15 однократное переключение не вернуло Red Shield. До теста — Red Shield; через 0,63 с Android не показывал активного VPN, через 2,42 с активен Tailscale. Команда виджету Red Shield доставлена (exit 0), но через 10 секунд и при отдельной проверке активным остался Tailscale. Сразу предупредил владельца. Повторные переключения и автоматизация этого пути остановлены.",
+      "next": "Владельцу вернуть Red Shield вручную. Не трогать VPN повторно, проверить его состояние только чтением."
+    },
+    {
+      "id": "phone-v5-user-restore",
+      "work": "phone-design",
+      "op": "question",
+      "at": "2026-12-26T16:18:59.046Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "parents": [
+        "phone-v5-return-failed"
+      ],
+      "type": "ask",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Вопрос владельцу",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Удалось ли включить Red Shield вручную? Для дальнейшей работы рекомендую не переключать VPN всего телефона.",
+      "next": "После подтверждения проверить состояние без переключения. Рассмотреть отдельное подключение внутри APK, сохранив бесплатную частную сеть."
+    },
+    {
+      "id": "phone-v5-restored-observed",
+      "work": "phone-design",
+      "op": "resume",
+      "at": "2026-12-26T16:19:33.688Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "5",
+      "conditions": "4ca9f2f6a60c84fd900b4600e74e94328ea2556f241a86cc4bf564e99dd40070",
+      "request": {
+        "id": "20d26f8d-7700-4cc6-9348-5e9145640570",
+        "seq": 3151
+      },
+      "parents": [
+        "phone-v5-user-restore"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Продолжено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Отдельная проверка только чтением после предупреждения: Android показывает один активный VPN — Red Shield; Tailscale не активен. Причина возврата не установлена. Это не доказательство автоматического восстановления.",
+      "next": "Сообщить результат эксперимента. Не повторять переключение; предложить доступ к частной сети внутри приложения."
+    },
+    {
+      "id": "phone-v6-live",
+      "work": "phone-design",
+      "op": "revision",
+      "at": "2026-12-26T16:22:39.811Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "6",
+      "conditions": "4ce6c29b539f0f76b6cccbb9b4ce46b3a803dfb13958f801a5c60f56f08f1321",
+      "request": {
+        "id": "dc497d8a-0044-4bb0-a5e1-8fa9467524f9",
+        "seq": 3241
+      },
+      "fromVersion": "5",
+      "parents": [
+        "phone-v5-restored-observed"
+      ],
+      "type": "req",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец подтвердил ручной возврат Red Shield. Просит оформление DeepSeek Harness и реальную проверку с телефона. Не переключать чужой VPN автоматически.",
+      "next": "Использовать существующий значок и цвета DSH, установить сборку, подготовить привязку к работающему локальному серверу, не перезапуская его."
+    },
+    {
+      "id": "phone-v7-panel",
+      "work": "phone-design",
+      "op": "revision",
+      "at": "2026-12-26T16:39:20.635Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "request": {
+        "id": "85c4fe7e-e931-45ed-9637-e74d5e0f2eb1",
+        "seq": 3813
+      },
+      "fromVersion": "6",
+      "parents": [
+        "phone-v6-live"
+      ],
+      "type": "req",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Вместо терминала владелец выбрал панель по значку телефона. Узнал пакет: dsh-mobile-plugin 0.5.178 установлен в web. Вход Android должен сразу открывать системную разблокировку.",
+      "next": "Сверить место кнопки и безопасный способ замены плагина. Реализовать панель и прямой вызов разблокировки, не перезапускать харнесс."
+    },
+    {
+      "id": "phone-v7-installed",
+      "work": "phone-design",
+      "op": "progress",
+      "at": "2026-12-26T16:55:46.994Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-v7-panel"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Через Plugins установил и включил @cc/dsh-phone 0.4.1, удалил dsh-mobile-plugin. В исходном веб-интерфейсе одна кнопка после settings.launcher, QR отрисован, при отмене время обнуляется. На Samsung установил APK 0.4 E7DF5B07, контрольная сумма совпала. Холодный запуск 123 мс; Android видит запрос разблокировки приложения. Фактическая привязка требует подтверждения владельцем.",
+      "next": "Независимо проверить панель и снятие старого плагина, сверить код входа Android. Не менять привязки и не переключать VPN."
+    },
+    {
+      "id": "plugins-unmounted-1",
+      "work": "plugins-unmounted-1",
+      "op": "start",
+      "at": "2026-12-26T16:59:11.323Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "1",
+      "conditions": "3f9c72e1f541152913f14aa107b2b08e78d0db5aa41c37c8eb75a8add96749f8",
+      "request": {
+        "id": "5fe9a0e9-4c53-4c5f-8039-89cd5b0dc0c3",
+        "seq": 4524
+      },
+      "parents": [],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Начато",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "next": "Сверить поставку, прямые зависимости и пределы удаления, сохранить рабочие функции и данные."
+    },
+    {
+      "id": "plugins-unmounted-list",
+      "work": "plugins-unmounted-1",
+      "op": "progress",
+      "at": "2026-12-26T17:18:37.987Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "1",
+      "conditions": "3f9c72e1f541152913f14aa107b2b08e78d0db5aa41c37c8eb75a8add96749f8",
+      "parents": [
+        "plugins-unmounted-1"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Убрал из установки и профиля 11 плагинов, их разрешения и сторонний dsh-mobile-plugin. host-kit нужен девяти работающим плагинам. Старые пути архивов не входят в новую установку. Слияние журнала, миграция и проверки пока зависят от прежних исходников.",
+      "next": "Проверить установку в отдельной папке и обновление, сверить документацию и получить независимую проверку. Не менять действующий профиль и историю."
+    },
+    {
+      "id": "plugins-unmounted-verified",
+      "work": "plugins-unmounted-1",
+      "op": "progress",
+      "at": "2026-12-26T17:24:05.198Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "1",
+      "conditions": "3f9c72e1f541152913f14aa107b2b08e78d0db5aa41c37c8eb75a8add96749f8",
+      "parents": [
+        "plugins-unmounted-list"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Независимая проверка: 20 архивов (19 плагинов и host-kit), 26/26 проверок поставки. Снятые 11 пакетов и dsh-mobile-plugin не подключаются повторно. Во временном профиле Windows: установлены 20 пакетов кита и 4 внешних, повторное обновление без изменений. make verify с библиотеками установленного DSH — 0, проверки ролей — 9/9. Linux проверен только по коду. Рабочий харнесс не перезапускал.",
+      "next": "Отдельно решить перенос зависимостей чтения старой истории и проверок из прежних исходников, а также переход установок с локальных ссылок.",
+      "build": "inventory E5A9AD1EC120, patch 71332C9A65F6, plugin-plan BB17A8AAD9FB"
+    },
+    {
+      "id": "plugins-unmounted-legacy",
+      "work": "plugins-unmounted-1",
+      "op": "blocked",
+      "at": "2026-12-26T17:24:05.209Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "1",
+      "conditions": "3f9c72e1f541152913f14aa107b2b08e78d0db5aa41c37c8eb75a8add96749f8",
+      "parents": [
+        "plugins-unmounted-verified"
+      ],
+      "type": "stop",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Блокер",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "На диске остались 11 каталогов исходников и 15 архивов. Полное удаление без переноса сломает слияние старого журнала (scripts/state-merge.mjs:209), миграцию (scripts/state-migrate.mjs:30–33), проверки и локальные file: ссылки прежних профилей.",
+      "next": "Согласовать отдельное изменение старых команд и переход установленных профилей. Не трогать пользовательские данные."
+    },
+    {
+      "id": "plugins-unmounted-migration",
+      "work": "plugins-unmounted-1",
+      "op": "question",
+      "at": "2026-12-26T17:24:05.221Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "1",
+      "conditions": "3f9c72e1f541152913f14aa107b2b08e78d0db5aa41c37c8eb75a8add96749f8",
+      "parents": [
+        "plugins-unmounted-legacy"
+      ],
+      "type": "ask",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Вопрос владельцу",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Можно ли перенести нужный для журнала и проверок код в отдельные команды и подготовить обновление старых профилей, чтобы убрать из репозитория и исходники, и архивы?",
+      "next": "После ответа сверить версию требования. Не менять работающий профиль без отдельного разрешения."
+    },
+    {
+      "id": "plugins-unmounted-physical",
+      "work": "plugins-unmounted-1",
+      "op": "revision",
+      "at": "2026-12-26T17:31:34.764Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "2",
+      "conditions": "c27f8a7ddf7f23956d4de5aaa05646c47e97e4f4b671807a1d4a7690360db233",
+      "request": {
+        "id": "678327c6-1cb6-47a2-a6b6-6887a8de2bb5",
+        "seq": 6043
+      },
+      "fromVersion": "1",
+      "parents": [
+        "plugins-unmounted-migration"
+      ],
+      "type": "req",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец согласовал перенос необходимого кода, переход старых установок и физическое удаление 11 каталогов и 15 архивов. Рабочий харнесс и пользовательские данные не трогать.",
+      "next": "Отделить команды и проверки от старой поставки. Проверить перенос в изолированных профилях и только затем убрать старые файлы."
+    },
+    {
+      "id": "plugins-unmounted-removed",
+      "work": "plugins-unmounted-1",
+      "op": "progress",
+      "at": "2026-12-26T17:50:34.698Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "2",
+      "conditions": "c27f8a7ddf7f23956d4de5aaa05646c47e97e4f4b671807a1d4a7690360db233",
+      "parents": [
+        "plugins-unmounted-physical"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Убрал из рабочей копии 11 каталогов и 15 архивов. 437 отслеживаемых файлов перед переносом совпали с HEAD. Копия для отката во временной папке вне кита, ручных изменений не было. Код журнала и команд перенесён в scripts/ledger, примеры старого API — в тесты. Подготовлен переход по точным прежним ссылкам.",
+      "next": "Сверить сборку без прежних файлов, запуск команд и проверок из новой структуры и обновление копии профиля."
+    },
+    {
+      "id": "halt:plugins-unmounted-removed",
+      "work": "plugins-unmounted-1",
+      "op": "pause",
+      "at": "2026-12-26T17:53:32.311Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "2",
+      "conditions": "c27f8a7ddf7f23956d4de5aaa05646c47e97e4f4b671807a1d4a7690360db233",
+      "parents": [
+        "plugins-unmounted-removed"
+      ],
+      "type": "stop",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Прервано",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Ход прерван. Перед продолжением проверьте состояние работы.",
+      "next": "Сверить сборку без прежних файлов, запуск команд и проверок из новой структуры и обновление копии профиля."
+    },
+    {
+      "id": "plugins-unmounted-verify-v2",
+      "work": "plugins-unmounted-1",
+      "op": "resume",
+      "at": "2026-12-26T17:54:29.988Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "2",
+      "conditions": "c27f8a7ddf7f23956d4de5aaa05646c47e97e4f4b671807a1d4a7690360db233",
+      "request": {
+        "id": "f159a3b2-6a4f-493e-9d22-fba78e65755e",
+        "seq": 9465
+      },
+      "parents": [
+        "halt:plugins-unmounted-removed"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Продолжено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Условия v2 и согласие владельца сохранены. Физическое удаление завершено, make verify с библиотеками DSH прошёл, 61 проверка прошла.",
+      "next": "Сверить старые ссылки в остальных проверках, получить независимые результаты, не менять живой профиль."
+    },
+    {
+      "id": "plugins-unmounted-v2-result",
+      "work": "plugins-unmounted-1",
+      "op": "submit",
+      "at": "2026-12-26T18:05:35.970Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "2",
+      "conditions": "c27f8a7ddf7f23956d4de5aaa05646c47e97e4f4b671807a1d4a7690360db233",
+      "parents": [
+        "plugins-unmounted-verify-v2"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "На проверке",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "11 каталогов и 15 архивов физически убраны. Код журнала в scripts/ledger. В действующем профиле распознаны 11 старых ссылок, --apply не запускал. Независимо: поставка 24/24, слияние 23/23, replay без несовпадений.",
+      "next": "Владелец решает об обновлении и коммите. Linux и полный --apply не проверены. Для владельца правил: AGENTS.md:62 и :99 упоминают инструменты снятых плагинов.",
+      "build": "d8f893fd + рабочие правки; local-pins 8055464CF3A3, core 76A768E32AC7",
+      "evidence": "make verify с библиотеками DSH — 0. node --test последовательно 621/621 и 47/47. git diff --check — 0. На одном снимке 2243 прежних замечания совпали с HEAD. Один параллельный прогон дал EPERM, отдельно три повтора прошли."
+    },
+    {
+      "id": "plugins-unmounted-clean-rest",
+      "work": "plugins-unmounted-1",
+      "op": "revision",
+      "at": "2026-12-26T18:07:59.092Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "3",
+      "conditions": "042582d99d3f55d02548775174452ca92eb5c5784bb87140282924a634d72ec1",
+      "request": {
+        "id": "d66d657c-a1ad-4b52-8052-790063393cbc",
+        "seq": 9868
+      },
+      "fromVersion": "2",
+      "parents": [
+        "plugins-unmounted-v2-result"
+      ],
+      "type": "req",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "Требование изменено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец просит убрать и остатки прежних плагинов, сделать коммит и пуш. Сохраняю работающие команды, переход установок, пользовательские данные и журнал.",
+      "next": "Отделить старые проверочные примеры и снимок от живых зависимостей. Проверить рабочую копию, содержимое коммита и адрес отправки."
+    },
+    {
+      "id": "plugins-unmounted-v3-clean",
+      "work": "plugins-unmounted-1",
+      "op": "progress",
+      "at": "2026-12-26T18:33:23.647Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "3",
+      "conditions": "042582d99d3f55d02548775174452ca92eb5c5784bb87140282924a634d72ec1",
+      "parents": [
+        "plugins-unmounted-clean-rest"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Убрал исторический снимок, копии 7 обработчиков и оставшиеся проверки снятого API. 138 файлов прежней панели из .tmp сохранены для отката за пределами проекта. Рабочие проверки подключены к службам журнала напрямую. Тесты запуска b2: шесть исходных ошибок Windows воспроизводятся и на d8f893fd.",
+      "next": "Сверить полный состав коммита, независимо проверить изменения, сделать коммит и отправить в origin/main без переписывания истории."
+    },
+    {
+      "id": "plugins-unmounted-v3-publish",
+      "work": "plugins-unmounted-1",
+      "op": "submit",
+      "at": "2026-12-26T18:38:32.263Z",
+      "requirement": "REMOVE-UNMOUNTED",
+      "version": "3",
+      "conditions": "042582d99d3f55d02548775174452ca92eb5c5784bb87140282924a634d72ec1",
+      "parents": [
+        "plugins-unmounted-v3-clean"
+      ],
+      "type": "task",
+      "title": "Убрать отключённые плагины из состава проекта",
+      "status": "На проверке",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Комплект и экспорт без 11 плагинов, 15 архивов, снимка, прежних обработчиков и 138 файлов проверок старых панелей. Реальный профиль не менял. Старые адреса сохранены для перехода установок. Независимо проверены отсутствие пакетов и зависимостей, план перехода, команды истории и слияние.",
+      "next": "Отправить main в origin без переписывания истории. Linux: синтаксис Bash, не полный запуск. Владельцу host-kit: README:12 ещё ссылается на прежние точки входа. Применение перехода отдельно, без перезапуска харнесса.",
+      "build": "Индекс 1498dbc24011 на d8f893fd перед записью результата",
+      "evidence": "make verify с зависимостями DSH: 0. В чистом экспорте поставка 24/24. Журнал 23/23, выборка тестировщика 26/26. node --test: 505 прошли, 7 пропущены, 6 ошибок запуска Windows также на d8f893fd. git diff --cached --check: 0."
     }
   ]
 }

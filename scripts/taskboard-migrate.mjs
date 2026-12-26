@@ -38,7 +38,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
-import { reconcileTasks } from '../plugins/taskboard/taskboard.mjs'
+import { reconcileTasks } from './ledger/taskboard/service.mjs'
 
 const argv = process.argv.slice(2)
 const flag = (name) => argv.includes(name)

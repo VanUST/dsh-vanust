@@ -1,28 +1,24 @@
 /*
-PROOF: acceptance batch 1 - R-PLAN, R-INTAKE, R-CHAIN, R-BRIEFCTX, R-LIFECYCLE, R-VERDICT
-Behaviour: drives the product's own proofs and behaviour suites for the six requirements against
+PROOF: acceptance batch 1 - R-PLAN, R-INTAKE, R-CHAIN, R-LIFECYCLE, R-VERDICT
+Behavior: drives the product's own proofs and behaviour suites for the remaining requirements against
   the tree in the working directory and requires every one to pass; writes the CASE_SUMMARY
   metrics the case library reads (one exit code per product run).
 Fails when: any of the six requirements' behaviours regresses or the product lacks them.
+Production path: scripts/ledger/project-state/lib/core.mjs and scripts/ledger/analysis/store.mjs
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-
 const root = process.cwd()
 const run = (args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' })
 const jobs = {
-  plan_exit: ['--test', 'plugins/project-state/test/plan-entity.test.mjs', 'plugins/project-state/test/completion-context.test.mjs'],
-  intake_exit: ['--test', 'plugins/analysis/test/document-intake.test.mjs', 'plugins/analysis/test/confirm-origin.test.mjs'],
+  plan_exit: ['--test', 'tests/ledger/project-state/plan-entity.test.mjs', 'tests/ledger/project-state/completion-context.test.mjs'],
+  intake_exit: ['--test', 'tests/ledger/analysis/document-intake.test.mjs'],
   chain_proof_exit: ['scripts/chain-proof.mjs'],
   check_chain_exit: ['scripts/check-chain.mjs'],
-  brief_proof_exit: ['plugins/delegation-brief/proof/rule-excerpt-proof.mjs'],
-  brief_excerpt_exit: ['--test', 'plugins/delegation-brief/test/brief-excerpt.test.mjs'],
-  lifecycle_child_exit: ['--test', 'plugins/taskboard/test/child-end-rule.test.mjs'],
-  lifecycle_role_exit: ['scripts/taskboard-role-proof.mjs'],
-  verdict_authority_exit: ['--test', 'plugins/analysis/test/verdict-authority.test.mjs'],
-  verdict_close_exit: ['--test', 'plugins/analysis/test/r-close.test.mjs'],
+  lifecycle_child_exit: ['--test', 'tests/ledger/taskboard/child-end-rule.test.mjs'],
+  verdict_close_exit: ['--test', 'tests/ledger/analysis/r-close.test.mjs'],
 }
 const metrics = {}
 const tails = {}

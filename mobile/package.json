@@ -1,0 +1,48 @@
+{
+  "name": "@cc/dsh-phone",
+  "version": "0.4.2",
+  "private": true,
+  "type": "module",
+  "main": "plugin.mjs",
+  "exports": {
+    ".": "./plugin.mjs",
+    "./package.json": "./package.json",
+    "./client": "./client.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "plugin.mjs",
+    "state.mjs",
+    "phone.patch.yml",
+    "relay.mjs",
+    "pc.mjs",
+    "connect.cmd",
+    "service.mjs",
+    "tailnet.mjs",
+    "harness.mjs",
+    "gateway.mjs",
+    "wire.mjs",
+    "windows-task.ps1",
+    "phone.service",
+    "client.js",
+    "pairing.mjs",
+    "cordis.patch.yml"
+  ],
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  }
+}

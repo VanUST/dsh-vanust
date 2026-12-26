@@ -10,13 +10,7 @@ import { KIT, comparableManifest, inventoryCoverageProblems, isVersionOf, mounte
 export async function runPackageChecks(check) {
   const archives = pluginArchives(KIT)
   const filenames = [...archives.keys()]
-// ── the plugin inventory: one row per shipped plugin, checked against disk ──
-// The count is the point. Three documents once described this kit as shipping one
-// plugin and another as shipping three, while four tarballs were installed and four
-// rows mounted; every one of those sentences was true when written and none was
-// checked. This is what makes the inventory a claim rather than a comment: a row, a
-// tarball, a source directory, a packing entry point, a mounted profile row and a
-// README mention must all agree.
+// Each row must agree with the archive, source, packer, mounted row and README.
 {
   const inventoryPath = join(KIT, 'plugins', 'inventory.json')
   let inventory = null
@@ -33,6 +27,12 @@ export async function runPackageChecks(check) {
     const patch = withoutComments(readFileSync(join(KIT, 'profile', 'cordis.patch.yml'), 'utf8'))
     const readme = readFileSync(join(KIT, 'README.md'), 'utf8')
     problems.push(...inventoryCoverageProblems(rows))
+    const bundles = JSON.parse(readFileSync(join(KIT, 'profile', 'package.json'), 'utf8')).dsh?.profile?.bundles ?? []
+    for (const { tarballPrefix } of inventory.retiredLocalPins ?? []) {
+      const id = tarballPrefix.replace(/^cc-dsh-/, ''), name = '@cc/dsh-' + id
+      if (existsSync(join(KIT, 'plugins', id)) || rows.some(row => row.package === name) ||
+          bundles.includes(name) || patch.split('\n').some(line => line.trim().replaceAll(/['"]/g, '') === 'name: ' + name)) problems.push('retired plugin returned: ' + id)
+    }
     for (const row of rows) {
       const id = row.id ?? '(unnamed row)'
       if (typeof row.package !== 'string' || row.package.length === 0) problems.push(`${id}: declares no package name`)
@@ -78,7 +78,16 @@ export async function runPackageChecks(check) {
         )
       }
       for (const version of versions) claimed.add(version)
-      if (row.mounted === true && !mountedInPatch(patch, id)) {
+      if (row.mounted === true && row.bundle === true) {
+        const profile = JSON.parse(readFileSync(join(KIT, 'profile', 'package.json'), 'utf8'))
+        const pkg = JSON.parse(readFileSync(join(KIT, row.source, 'package.json'), 'utf8'))
+        const path = pkg.dsh?.bundle?.patch
+        const layer = path && join(KIT, row.source, path)
+        if (!profile.dsh?.profile?.bundles?.includes(row.package) || !layer || !existsSync(layer) ||
+            !mountedInPatch(withoutComments(readFileSync(layer, 'utf8')), id) || mountedInPatch(patch, id)) {
+          problems.push(id + ': bundle must mount its row exactly once through profile/package.json')
+        }
+      } else if (row.mounted === true && !mountedInPatch(patch, id)) {
         problems.push(`${id}: declared mounted but profile/cordis.patch.yml has no \`id: ${id}\` row`)
       }
       if (typeof row.package === 'string' && !readme.includes(row.package)) {
@@ -99,11 +108,6 @@ export async function runPackageChecks(check) {
   }
 }
 
-// ── the negative control: an input that would pass silently must be REFUSED ───────────────
-// The failure shape shared by the checks above is a search that finds nothing and reports
-// success. This pushes the empty and comment-only inputs through the SAME predicates the real
-// run uses and fails the run when one is accepted; the healthy input is checked too, so a
-// predicate that refuses everything cannot pass here either.
 {
   const controlProblems = []
   if (mountedInPatch(withoutComments('# - id: ghost-plugin\n'), 'ghost-plugin')) {
@@ -127,16 +131,8 @@ export async function runPackageChecks(check) {
   )
 }
 
-// ── an id the deployment GENERATES must not spell an id somebody AUTHORED ───
-// Measured 2026-09-28, and the reason this check exists: the sync materialized a row whose id
-// was the SERVER's id (`godot-mcp`) while the kit's own plugin row — whose loader id is its
-// function name, `godot-mcp` — was mounted in `profile/cordis.patch.yml`. A composition has ONE
-// loader-id namespace, so the harness refused the whole tree with `duplicate loader entry id:
-// godot-mcp` and `dsh web` would not start at all. Neither file was wrong on its own — a server
-// id is deployment DATA and a plugin's entry id is AUTHORSHIP — and nothing compared them.
-// A throwaway composition could not catch it either: the home it boots is a THROWAWAY one
-// that never receives the generated layer. This compares the ids the sync would mint for the
-// SHIPPED spec with the ids authored in the SHIPPED patch, hermetically, on every machine.
+// Generated server ids and authored plugin ids share one loader namespace.
+// A duplicate (e.g. godot-mcp) prevents the entire web profile from starting.
 {
   const { readSpec, rowIdsFor } = await import(
     pathToFileURL(join(KIT, 'plugins', 'godot-mcp', 'godot-mcp.mjs')).href

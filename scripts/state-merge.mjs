@@ -206,7 +206,7 @@ const sources = { base: baseRef === '' ? new Map() : readRef(baseRef), ours: rea
 const legacy = Object.values(sources).some(files => files.size > 0)
 // The legacy writer is unnecessary for a preview or a workspace-only merge.
 // Resolve it before either journal changes; a missing writer must fail early.
-const { createStateService } = legacy && !checkOnly ? await import('../plugins/project-state/lib/core.mjs') : {}
+const { createStateService } = legacy && !checkOnly ? await import('./ledger/project-state/lib/core.mjs') : {}
 const merged = mergeStates(sources)
 if (merged.ok === false) fail(`${merged.code}: ${merged.message}`)
 const { report, entities, events } = merged

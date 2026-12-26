@@ -14,20 +14,8 @@ export const clientBundles = [
     imports: ['plugins/project-rules/client.js'],
     artifacts: ['client.js'],
   },
-  {
-    sourceDir: 'plugins/designmap', envVar: 'DSH_DESIGNMAP_BUNDLE',
-    artifacts: ['dist/index.mjs', 'client.js'],
-    imports: ['plugins/host-kit/lib/docs-handoff.mjs', 'plugins/host-kit/lib/docs-registry.mjs'],
-  },
-  {
-    sourceDir: 'plugins/project-state-panel', envVar: 'DSH_PANEL_BUNDLE',
-    artifacts: ['client.js'],
-    imports: ['plugins/host-kit/lib/limit-options.mjs'],
-  },
 ]
 
 export const generatedClients = new Set([
-  'plugins/taskboard/client.js',
-  'plugins/test-cases/client.js',
   ...clientBundles.flatMap(({ sourceDir, artifacts }) => artifacts.map(file => sourceDir + '/' + file)),
 ])

@@ -5,19 +5,17 @@ Behavior: ROLE_WORK is the one source; deriveRoleTools maps work kinds to tools;
   key; validateRoleTools returns tool_key_required findings for every such role/tool.
 Fails when: a role's tool list is hand-written per tool, a keyed tool mounts without its key, or the
   validator stays silent about a declared tool whose key is missing.
-Production path: plugins/orchestrator/role-tools.mjs (ROLE_WORK, WORK_TOOLS, TOOL_KEYS,
+Production path: scripts/ledger/orchestrator/role-tools.mjs (ROLE_WORK, WORK_TOOLS, TOOL_KEYS,
   deriveRoleTools, validateRoleTools).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ROLE_WORK, WORK_TOOLS, deriveRoleTools, validateRoleTools } from '../../plugins/orchestrator/role-tools.mjs'
+import { ROLE_WORK, WORK_TOOLS, deriveRoleTools, validateRoleTools } from '../../scripts/ledger/orchestrator/role-tools.mjs'
 
 test('the tool set follows the role work, not a per-tool list', () => {
-  // The area owner closes its own row: without close, BACKEND had to ask the root to close a
-  // task it had implemented and resolved, which is the bypass TASK-130/TASK-085 closed.
-  assert.deepEqual(ROLE_WORK.backend, ['read', 'write', 'run', 'close'])
+  assert.deepEqual(ROLE_WORK.backend, ['read', 'write', 'run'])
   const backend = deriveRoleTools('backend', {})
-  assert.deepEqual(backend.tools, [...new Set(['read', 'grep', 'glob', 'outline', 'bash', 'edit', 'write', 'task_close'])].sort())
+  assert.deepEqual(backend.tools, [...new Set(['read', 'grep', 'glob', 'outline', 'bash', 'edit', 'write'])].sort())
   assert.equal(backend.mounted.includes('web_search'), false, 'backend work does not declare web')
   assert.equal(backend.role, 'backend')
   const research = deriveRoleTools('research', { DSH_WEB_KEY: 'k' })
@@ -37,17 +35,9 @@ test('a keyed tool without its key is omitted and the roster validation names it
   assert.deepEqual(withKey, [])
 })
 
-test('the board and case tools are keyed too, so a role without the service does not mount them', () => {
-  const orchestrator = deriveRoleTools('orchestrator', {})
-  assert.ok(orchestrator.omitted.some((entry) => entry.tool === 'task_create' && entry.key === 'taskboard'))
-  const tester = deriveRoleTools('tester', {})
-  assert.ok(tester.omitted.some((entry) => entry.tool === 'case_run' && entry.key === 'test-cases'))
-  const mounted = deriveRoleTools('orchestrator', { taskboard: 'yes' })
-  assert.ok(mounted.mounted.includes('task_create'))
-})
 
 test('the composition check names a role whose allow list lost a tool its work derives', async () => {
-  const { checkPresetTools } = await import('../../plugins/orchestrator/role-tools.mjs')
+  const { checkPresetTools } = await import('../../scripts/ledger/orchestrator/role-tools.mjs')
   const findings = checkPresetTools({ backend: { allow: [{ name: 'read' }] } })
   assert.ok(findings.some((entry) => entry.role === 'backend' && entry.code === 'role_tool_missing'), JSON.stringify(findings))
   assert.equal(findings.some((entry) => entry.tool === 'read'), false)

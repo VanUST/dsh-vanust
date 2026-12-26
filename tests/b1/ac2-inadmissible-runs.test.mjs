@@ -9,7 +9,7 @@ Behavior: three separate closes present (1) an accepted run whose coveredCriteri
   the criteria) so the record says what was checked without claiming proof.
 Fails when: a partial run proves the requirement, a failed or foreign run is written as evidence,
   the requirement leaves the debt count, or the partial run leaves no trace at all.
-Production path: plugins/taskboard/taskboard.mjs (close) and plugins/analysis/store.mjs (debt and
+Production path: scripts/ledger/taskboard/service.mjs (close) and scripts/ledger/analysis/store.mjs (debt and
   the evidence write), per ARCH-EVIDENCE-1 and AC-2.
 */
 
@@ -64,7 +64,7 @@ test('AC-2: a partial, failed or foreign run does not prove the requirement and 
     const evidence = taskEvidence(analysis.read(cwd, { initiative: 'evidence' }).record)
     assert.equal(evidence.length, 1, 'partial coverage is recorded, not dropped')
     assert.equal(typeof evidence[0], 'object', 'the partial run is stored as the contract object')
-    assert.deepEqual(evidence[0].coveredCriterionIds, ['AC-1'], 'the object names only the criteria the run covered')
+    assert.deepEqual(evidence[0].coveredCriterionIds, ['FR1#AC-1'], 'the object names only the criteria the run covered')
     assert.equal(evidence[0].runId, 'run-a')
   })
 

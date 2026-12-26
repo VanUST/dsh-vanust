@@ -49,8 +49,8 @@ const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** Two real files of this kit, one of them large enough that a read would cost. */
 const FILES = [
-  'plugins/orchestrator/orchestrator.mjs',
-  'plugins/analysis/store.mjs',
+  'scripts/ledger/orchestrator/role-tools.mjs',
+  'scripts/ledger/analysis/store.mjs',
 ]
 
 /** A saving below this fraction fails: the outline must be at most a tenth of the file. */

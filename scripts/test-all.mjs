@@ -44,7 +44,7 @@ import { spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { TEST_QUARANTINE } from '../plugins/project-state/lib/views.mjs'
+import { TEST_QUARANTINE } from './ledger/project-state/lib/views.mjs'
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -173,7 +173,7 @@ if (selected.length === 0) {
 }
 
 if (runnable.length === 0) {
-  console.log('refused: every selected step is quarantined; nothing ran. Remove a file from TEST_QUARANTINE in plugins/project-state/lib/views.mjs when its red is fixed.')
+  console.log('refused: every selected step is quarantined; nothing ran. Remove a file from TEST_QUARANTINE in scripts/ledger/project-state/lib/views.mjs when its red is fixed.')
   process.exit(1)
 }
 const started = Date.now()

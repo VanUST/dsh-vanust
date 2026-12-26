@@ -17,4 +17,3 @@ allowBuilds:
 # (kit-update installFiles, `files.release-age-kept`).
 minimumReleaseAgeExclude:
   - cc-safety-net@2.9.3
-  - dsh-mobile-plugin

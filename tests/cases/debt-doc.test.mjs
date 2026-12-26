@@ -1,21 +1,21 @@
 /*
 PROOF: acceptance case R-DOC - only the documentation preset writes registered documents, the docs preset writes no product code or design map, every preset may write a scratch note
-Behaviour: reads the registry from docs/INDEX.md through plugins/proof-guard/lib/policy.mjs and
+Behavior: reads the registry from docs/INDEX.md through plugins/proof-guard/lib/policy.mjs and
   asks documentationRefusal(cwd, path, preset) for every preset: registered path docs/TERMINOLOGY.md
   (refused for every preset except docs), product code and design-map page (refused for docs),
   notes/scratch.md (open for every preset).
 Fails when: a preset other than docs may write a registered path, the docs preset may write
   product code or a design-map page, or a scratch note under notes/ is refused for any preset.
+Production path: plugins/proof-guard/lib/policy.mjs (documentationRefusal).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { documentationRefusal, registeredDocuments } from '../../plugins/proof-guard/lib/policy.mjs'
-
 const cwd = process.cwd()
 const presets = ['architect', 'backend', 'devops', 'orchestrator', 'reviewer', 'tester', 'docs']
 const registered = 'docs/TERMINOLOGY.md'
-const productCode = 'plugins/analysis/lib/analysis-service.mjs'
+const productCode = 'scripts/ledger/analysis/store.mjs'
 const designMap = 'designmap/pages/example.md'
 const scratch = 'notes/scratch.md'
 const refused = presets.filter((preset) => preset !== 'docs').filter((preset) => documentationRefusal(cwd, registered, preset) !== null).length

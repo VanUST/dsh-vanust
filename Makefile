@@ -165,7 +165,6 @@ verify:
 	node scripts/check-prompt-budget.mjs
 	node scripts/emit-shared-doc-block.mjs --check
 	node scripts/check-glossary.mjs
-	node scripts/check-role-table.mjs
 	node scripts/check-prompt-playbooks.mjs
 	node scripts/schema-lint.mjs
 	node scripts/check-preset-configs.mjs
@@ -192,7 +191,7 @@ test:
 # host tool uses, the measured result is written back, and a case that is not verified exits 1.
 # Artifacts land under docs/cases/runs/ (gitignored).
 cases:
-	@$(NODE) plugins/test-cases/bin/cases.mjs suite $(if $(TAG),--tag $(TAG),) $(ARGS)
+	@$(NODE) scripts/ledger/test-cases/bin/cases.mjs suite $(if $(TAG),--tag $(TAG),) $(ARGS)
 
 # A pull is the one operation that can bring another machine's ledger into this checkout: git stops
 # on an add/add row conflict and on state/events.jsonl. The resolver reads both sides from git,

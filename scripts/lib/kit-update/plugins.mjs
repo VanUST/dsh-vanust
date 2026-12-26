@@ -8,12 +8,13 @@
  * KEYWORDS
  *   kit-update, drift, plugins, pnpm, bundles
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { prepareLocalPins } from './local-pins.mjs'
 import { log, runToolVisible, warn } from './core.mjs'
 import { readJson } from './inventory.mjs'
 
-import { checkPluginAddition, expectedBundles, externalPluginSpecs, installedPluginNames } from './plugin-plan.mjs'
+import { checkPluginAddition, expectedBundles, externalName, externalPluginSpecs, installedPluginNames } from './plugin-plan.mjs'
 
 export * from './plugin-plan.mjs'
 export { reconcileBundles }
@@ -21,13 +22,14 @@ export { reconcileBundles }
 /** Write the expected bundle list into the profile manifest; true when it changed. */
 function reconcileBundles(kit, profileDir) {
   const file = join(profileDir, 'package.json')
-  const pkg = readJson(file)
-  if (!pkg) return false
+  if (!existsSync(file)) return false
+  const prior = readFileSync(file, 'utf8')
+  const pkg = JSON.parse(prior)
   const next = expectedBundles(kit, profileDir)
   const current = pkg.dsh?.profile?.bundles ?? []
   if (JSON.stringify(current) === JSON.stringify(next)) return false
   pkg.dsh = { ...pkg.dsh, profile: { ...pkg.dsh?.profile, bundles: next } }
-  writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
+  replaceManifest(file, prior, JSON.stringify(pkg, null, 2) + '\n')
   return true
 }
 
@@ -67,32 +69,32 @@ const PNPM_EXEC = {
   killSignal: 'SIGTERM',
 }
 
-/**
- * Replace or drop profile `file:` pins that point at tarball files that no longer exist.
- * Returns true when the profile manifest was rewritten.
- */
-function repairTarballPins(profileDir, items, pins) {
-  const file = join(profileDir, 'package.json')
-  const pkg = readJson(file)
-  if (!pkg?.dependencies) return false
-  const srcOf = new Map(items.filter((p) => p.package && p.src).map((p) => [p.package, p.src]))
-  let changed = false
-  for (const [name, spec] of Object.entries(pkg.dependencies)) {
-    if (typeof spec !== 'string' || !spec.startsWith('file:')) continue
-    if (existsSync(resolve(profileDir, spec.slice('file:'.length)))) continue
-    const next = srcOf.get(name)
-    if (pins && (pins[name] !== spec || !next || !existsSync(next))) {
-      throw new Error('plugin update blocked: local dependency changed for ' + name)
-    }
-    if (next && existsSync(next)) pkg.dependencies[name] = `file:${next}`
-    else delete pkg.dependencies[name]
-    changed = true
+// Check the full install too: never discard a missing user dependency to make pnpm pass.
+export function checkPluginInstall(profileDir, kit, { items, addOnly, pins, retired = {}, extra = [] }) {
+  if (!addOnly && !pins && !Object.keys(retired).length) {
+    return prepareLocalPins(profileDir, items, undefined, retired, kit)
   }
-  if (changed) writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
-  return changed
+  const changes = checkPluginAddition(profileDir, items, pins, retired, kit)
+  for (const spec of extra) {
+    if (Object.hasOwn(changes.deps, externalName(spec))) throw new Error('plugin already installed: ' + spec)
+  }
+  return changes
 }
 
-
+// Publish only complete JSON. A failed pnpm must not roll back someone else's edit.
+function replaceManifest(file, expected, next) {
+  const stat = lstatSync(file)
+  if (!stat.isFile()) throw new Error('not a regular profile manifest: ' + file)
+  const staged = file + '.tmp-' + process.pid
+  writeFileSync(staged, next, { flag: 'wx', mode: stat.mode })
+  try {
+    if (readFileSync(file, 'utf8') !== expected) throw new Error('profile manifest changed during update: ' + file)
+    renameSync(staged, file)
+  } catch (error) {
+    rmSync(staged, { force: true })
+    throw error
+  }
+}
 
 /**
  * PURPOSE
@@ -104,36 +106,29 @@ function repairTarballPins(profileDir, items, pins) {
  * KEYWORDS
  *   plugin install, pnpm, tarball, lockfile, fallback
  */
-export function installPlugins({ items, home, profile, kit, addOnly = false, pins, runner = runToolVisible }) {
-  if (items.length === 0) return { installed: [], skipped: true }
+export function installPlugins({ items, home, profile, kit, addOnly = false, pins, retired = {}, extra = [], runner = runToolVisible }) {
+  const retiring = Object.keys(retired).length > 0
+  if (!items.length && !retiring) return { installed: [], skipped: true }
   const profileDir = join(home, 'profiles', profile)
+  const { file, prior, updated } = checkPluginInstall(profileDir, kit, { items, addOnly, pins, retired, extra })
   mkdirSync(profileDir, { recursive: true })
   const pnpm = ['pnpm@11.7.0']
   const lockfile = join(profileDir, 'pnpm-lock.yaml')
-  if (addOnly || pins) {
-    // pnpm resolves even stale local pins before it examines the new archives.
-    // Change only known replacements; never remove a dependency or prune on failure.
-    checkPluginAddition(profileDir, items, pins)
-    const file = join(profileDir, 'package.json')
-    const prior = pins && readFileSync(file, 'utf8')
-    const updated = pins && repairTarballPins(profileDir, items, pins) && readFileSync(file, 'utf8')
+  if (updated) replaceManifest(file, prior, updated)
+  if (addOnly || pins || retiring) {
+    // pnpm reads every file: reference even on add. Reconcile the lock and installed
+    // tree in one operation, including when there are no archives to add.
     let ok = false
     try {
-      ok = runner('corepack', [...pnpm, 'add', ...items.map(p => p.src)], { cwd: profileDir, exec: PNPM_EXEC })
+      const specs = [...items.map(p => p.src), ...extra]
+      const args = specs.length ? ['add', ...specs] : ['install', '--no-frozen-lockfile']
+      ok = runner('corepack', [...pnpm, ...args], { cwd: profileDir, exec: PNPM_EXEC })
       return { installed: ok ? items.map(p => p.id) : [], ok }
     } finally {
-      if (!ok && updated && readFileSync(file, 'utf8') === updated) writeFileSync(file, prior)
+      if (!ok && updated) replaceManifest(file, updated, prior)
     }
   }
-  // pnpm resolves EVERY pinned dependency before it runs remove or add: a pin whose
-  // tarball file was replaced by a repack (or dropped from the kit) fails the whole
-  // install with ENOENT and leaves the profile with no plugins at all (measured
-  // 2026-12-14). Repair the pins first: point the changed ones at the new tarball,
-  // drop the ones the kit no longer ships.
-  const repaired = repairTarballPins(profileDir, items)
-  if (repaired) log('plugins.manifest-repaired', { path: join(profileDir, 'package.json'), reason: 'a pinned tarball file no longer exists' })
-  // THE INSTALL IS PROPORTIONAL TO THE DRIFT. Removing every installed plugin and re-adding the
-  // whole kit made a one-plugin change pay for all of them (10-40 minutes of pnpm per repack).
+  if (updated) log('plugins.manifest-repaired', { path: file, reason: 'a pinned tarball file no longer exists' })
   // Only the packages being installed are removed first; the others stay untouched.
   const target = new Set(items.map((p) => p.package).filter(Boolean))
   const stale = installedPluginNames(readJson(join(profileDir, 'package.json')))

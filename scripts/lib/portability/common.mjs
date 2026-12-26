@@ -72,7 +72,7 @@ export const CHECKS = [
     // godot-mcp plugin's whole purpose is resolving a launcher and a project on the
     // machine that runs it, so a `C:\…` literal there is the exact defect this check
     // exists to catch.
-    paths: ['plugins/godot-mcp', 'plugins/notify', 'plugins/work-modes'],
+    paths: ['plugins/godot-mcp', 'plugins/notify'],
     allow: [],
   },
   {
@@ -80,9 +80,7 @@ export const CHECKS = [
     pattern: /\.replace\(\/\\\\\/g,\s*['"]\/['"]\)/,
     why: 'splitting on a backslash is a no-op on Linux and hides a real separator assumption',
     paths: ['plugins'],
-    allow: ['plugins/designmap/client.frame.js'],
-    allowReason:
-      'the vendored Excalidraw frame is generated minified code; the matched sequence is inside a Vite env string constant, not a separator assumption in kit source',
+    allow: [],
   },
   {
     id: 'no-windows-only-env-vars',
@@ -138,14 +136,14 @@ export const CHECKS = [
     pattern: /^\s*(?:const|let|var|[A-Za-z_$][\w$]*\s*=)?\s*[^/*]*execFileSync\(\s*['"](npm|pnpm|bash|sh|git)['"]/,
     why: 'a bare binary name is not resolvable by execFileSync; resolve the CLI entry instead',
     paths: ['scripts'],
-    // Exempt because these two spawns are deliberate: git is a prerequisite for having a checkout
+    // Exempt because these Git calls are deliberate: git is a prerequisite for having a checkout
     // at all, so it cannot be "unavailable on Linux" the way npm is unresolvable on Windows.
     // check-documentation reads `git ls-files` for one purpose: a plugin whose source is not
     // committed yet (another chat's working-tree row) must not move the count the documents
     // state. Same prerequisite as here - git is what makes a checkout a checkout.
-    allow: ['scripts/check-portability.mjs', 'scripts/lib/portability/source.mjs', 'scripts/lib/portability/packages.mjs', 'scripts/check-documentation.mjs', 'scripts/independent-verification-proof.mjs', 'scripts/state-merge-proof.mjs'],
+    allow: ['scripts/check-portability.mjs', 'scripts/lib/portability/source.mjs', 'scripts/lib/portability/packages.mjs', 'scripts/check-documentation.mjs', 'scripts/state-merge-proof.mjs', 'scripts/ledger/taskboard/lib/budget.mjs', 'scripts/ledger/taskboard/lib/workspace.mjs', 'scripts/ledger/test-cases/lib/runner.mjs'],
     allowReason:
-      'git is required to have a checkout at all, so it cannot be "unavailable on Linux" the way npm is unresolvable on Windows; unlike npm it is on PATH everywhere the kit runs. The P1 proof commits the wrong-product tree so its HEAD can be named (W1), which only git can do',
+      'git is required to have a checkout at all, so it cannot be "unavailable on Linux" the way npm is unresolvable on Windows; unlike npm it is on PATH everywhere the kit runs. The merge proof also needs the Git history',
   },
   {
     id: 'no-crlf-in-sources',

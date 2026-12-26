@@ -3,36 +3,6 @@
   "description": "The plugins this kit ships beyond upstream, one row each. This is the single source of truth for the count and for each plugin's provenance; README.md and the injected rules describe the kit from it, and scripts/check-portability.mjs fails when a row, a tarball, a mounted profile row or a packing entry point disagrees with what is on disk.",
   "plugins": [
     {
-      "id": "project-state",
-      "package": "@cc/dsh-project-state",
-      "tarballPrefix": "cc-dsh-project-state",
-      "localPin": "cc-dsh-project-state-0.1.78.tgz",
-      "provenance": "in-repo",
-      "source": "plugins/project-state",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
-    },
-    {
-      "id": "project-state-panel",
-      "package": "@cc/dsh-project-state-panel",
-      "tarballPrefix": "cc-dsh-project-state-panel",
-      "localPin": "cc-dsh-project-state-panel-0.1.159.tgz",
-      "provenance": "in-repo",
-      "source": "plugins/project-state-panel",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false,
-      "note": "read-only lens; four modes over state/views"
-    },
-    {
-      "id": "state-feed",
-      "package": "@cc/dsh-state-feed",
-      "tarballPrefix": "cc-dsh-state-feed",
-      "provenance": "in-repo",
-      "source": "plugins/state-feed",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
-    },
-    {
       "id": "presentation",
       "package": "@cc/dsh-presentation",
       "tarballPrefix": "cc-dsh-presentation",
@@ -41,15 +11,6 @@
       "pack": "scripts/pack-plugin.mjs",
       "mounted": true,
       "note": "two tools, presentation and dashboard; self-contained HTML, five themes, CSS/WAAPI motion"
-    },
-    {
-      "id": "work-modes",
-      "package": "@cc/dsh-work-modes",
-      "tarballPrefix": "cc-dsh-work-modes",
-      "provenance": "in-repo",
-      "source": "plugins/work-modes",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
     },
     {
       "id": "godot-mcp",
@@ -99,15 +60,6 @@
       "mounted": true
     },
     {
-      "id": "flash-guard",
-      "package": "@cc/dsh-flash-guard",
-      "tarballPrefix": "cc-dsh-flash-guard",
-      "provenance": "in-repo",
-      "source": "plugins/flash-guard",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
-    },
-    {
       "id": "role-model",
       "package": "@cc/dsh-role-model",
       "tarballPrefix": "cc-dsh-role-model",
@@ -126,25 +78,6 @@
       "source": "plugins/proof-guard",
       "pack": "scripts/pack-plugin.mjs",
       "mounted": true
-    },
-    {
-      "id": "taskboard",
-      "package": "@cc/dsh-taskboard",
-      "tarballPrefix": "cc-dsh-taskboard",
-      "provenance": "in-repo",
-      "source": "plugins/taskboard",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
-    },
-    {
-      "id": "orchestrator",
-      "package": "@cc/dsh-orchestrator",
-      "tarballPrefix": "cc-dsh-orchestrator",
-      "localPin": "cc-dsh-orchestrator-0.1.162.tgz",
-      "provenance": "in-repo",
-      "source": "plugins/orchestrator",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
     },
     {
       "id": "papers",
@@ -193,24 +126,6 @@
       "mounted": true
     },
     {
-      "id": "test-cases",
-      "package": "@cc/dsh-test-cases",
-      "tarballPrefix": "cc-dsh-test-cases",
-      "provenance": "in-repo",
-      "source": "plugins/test-cases",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
-    },
-    {
-      "id": "analysis",
-      "package": "@cc/dsh-analysis",
-      "tarballPrefix": "cc-dsh-analysis",
-      "provenance": "in-repo",
-      "source": "plugins/analysis",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
-    },
-    {
       "id": "run-code-projection",
       "package": "@cc/dsh-run-code-projection",
       "tarballPrefix": "cc-dsh-run-code-projection",
@@ -237,26 +152,6 @@
       "source": "plugins/tool-families",
       "pack": "scripts/pack-plugin.mjs",
       "mounted": true
-    },
-    {
-      "id": "designmap",
-      "package": "@cc/dsh-designmap",
-      "tarballPrefix": "cc-dsh-designmap",
-      "localPin": "cc-dsh-designmap-1.0.20.tgz",
-      "provenance": "in-repo",
-      "source": "plugins/designmap",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false,
-      "note": "the only design map"
-    },
-    {
-      "id": "delegation-brief",
-      "package": "@cc/dsh-delegation-brief",
-      "tarballPrefix": "cc-dsh-delegation-brief",
-      "provenance": "in-repo",
-      "source": "plugins/delegation-brief",
-      "pack": "scripts/pack-plugin.mjs",
-      "mounted": false
     },
     {
       "id": "codex-signin",
@@ -292,6 +187,92 @@
       "pack": "scripts/pack-plugin.mjs",
       "mounted": true,
       "note": "Shared workspace plan, event log and session activity panel."
+    },
+    {
+      "id": "phone-access",
+      "package": "@cc/dsh-phone",
+      "tarballPrefix": "cc-dsh-phone",
+      "localPin": [
+        "dist/plugins/cc-dsh-phone-0.4.0.tgz",
+        "dist/plugins/cc-dsh-phone-0.4.1.tgz"
+      ],
+      "provenance": "in-repo",
+      "source": "mobile",
+      "pack": "scripts/pack-plugin.mjs",
+      "mounted": true,
+      "bundle": true
+    }
+  ],
+  "retiredLocalPins": [
+    {
+      "tarballPrefix": "cc-dsh-project-state",
+      "localPin": [
+        "cc-dsh-project-state-0.1.78.tgz",
+        "dist/plugins/cc-dsh-project-state-0.1.79.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-project-state-panel",
+      "localPin": [
+        "cc-dsh-project-state-panel-0.1.159.tgz",
+        "dist/plugins/cc-dsh-project-state-panel-0.1.161.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-state-feed",
+      "localPin": [
+        "cc-dsh-state-feed-0.1.40.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-work-modes",
+      "localPin": [
+        "cc-dsh-work-modes-0.1.12.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-flash-guard",
+      "localPin": [
+        "cc-dsh-flash-guard-0.1.5.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-taskboard",
+      "localPin": [
+        "cc-dsh-taskboard-0.1.160.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-orchestrator",
+      "localPin": [
+        "cc-dsh-orchestrator-0.1.162.tgz",
+        "dist/plugins/cc-dsh-orchestrator-0.1.164.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-test-cases",
+      "localPin": [
+        "cc-dsh-test-cases-0.1.95.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-analysis",
+      "localPin": [
+        "cc-dsh-analysis-0.1.101.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-designmap",
+      "localPin": [
+        "cc-dsh-designmap-1.0.20.tgz",
+        "dist/plugins/cc-dsh-designmap-1.0.21.tgz"
+      ]
+    },
+    {
+      "tarballPrefix": "cc-dsh-delegation-brief",
+      "localPin": [
+        "cc-dsh-delegation-brief-0.1.18.tgz"
+      ]
     }
   ]
 }

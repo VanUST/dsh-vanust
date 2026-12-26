@@ -37,10 +37,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
-import { createStore } from '../plugins/taskboard/lib/store.mjs'
+import { createStore } from './ledger/taskboard/lib/store.mjs'
 import { parse } from '../plugins/host-kit/lib/format.mjs'
 
-/** The same wait and stale window the board uses for its lock (plugins/taskboard/taskboard.mjs). */
+/** The same wait and stale window the board uses for its lock (scripts/ledger/taskboard/service.mjs). */
 const LOCK_WAIT_MS = 10000
 const LOCK_STALE_MS = 30000
 const LOCK_POLL_MS = 25
@@ -105,7 +105,7 @@ const asStrings = (value) => (Array.isArray(value) ? value.map((item) => String(
 /**
  * A board row for one TASK, at revision 1.
  *
- * The fields are the TASK's own, in the shape the mirror writes back (plugins/taskboard/mirror.mjs,
+ * The fields are the TASK's own, in the shape the mirror writes back (scripts/ledger/taskboard/mirror.mjs,
  * taskPayload), so the first status change does not empty the register: the mirror reads the row
  * and writes the TASK from it.
  */

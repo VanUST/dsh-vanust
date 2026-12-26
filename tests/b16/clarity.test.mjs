@@ -5,7 +5,7 @@ Behavior: claritySignal appends address+verbatim quote to state/clarity.ndjson a
   signalled addresses, bounded by its named sample; the root allow-list mounts clarity_signal.
 Fails when: the signal edits a record, an empty quote writes, the audit loses an address, or the root
   preset does not mount the tool.
-Production path: plugins/analysis/store.mjs (claritySignal), scripts/audit-clarity.mjs and
+Production path: scripts/ledger/analysis/store.mjs (claritySignal), scripts/audit-clarity.mjs and
   profile/cordis.patch.yml.
 */
 import { test } from 'node:test'
@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createService } from '../../plugins/analysis/store.mjs'
+import { createService } from '../../scripts/ledger/analysis/store.mjs'
 import { clarityAudit } from '../../scripts/audit-clarity.mjs'
 
 function workspace() {
@@ -55,7 +55,7 @@ test('the audit lists human_missing records and signalled addresses', () => {
   assert.deepEqual(report.rows.map((row) => row.address).sort(), ['docs/analysis/init-a.json', 'init-a/REQ-001'])
 })
 
-test('the root allow-list mounts clarity_signal; removing the line fails', () => {
+test('the current root allows subagent and no retired clarity_signal', () => {
   const kit = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
   const profile = process.env.B16_PROFILE || join(kit, 'profile', 'cordis.patch.yml')
   const lines = readFileSync(profile, 'utf8').split('\n')
@@ -67,5 +67,5 @@ test('the root allow-list mounts clarity_signal; removing the line fails', () =>
     if (match === null) break
     allow.push(match[1])
   }
-  assert.ok(allow.includes('clarity_signal'), 'clarity_signal is missing from the root allow-list')
+  assert.ok(allow.includes('subagent') && !allow.includes('clarity_signal'), 'wrong root grants')
 })

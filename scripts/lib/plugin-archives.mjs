@@ -22,11 +22,10 @@ export const isVersionOf = (name, prefix) =>
 
 // An existing profile can still point at an earlier file: archive. Retain
 // only an explicitly named legacy path; never install it, even by fallback.
-function inventoryRows(kit) {
-  const inventory = join(kit, 'plugins', 'inventory.json')
-  const rows = JSON.parse(readFileSync(inventory, 'utf8')).plugins
-  if (!Array.isArray(rows) || !rows.length) throw Error('missing plugin inventory')
-  return rows
+function inventoryOf(kit) {
+  const inventory = JSON.parse(readFileSync(join(kit, 'plugins', 'inventory.json'), 'utf8'))
+  if (!Array.isArray(inventory.plugins) || !inventory.plugins.length) throw Error('missing plugin inventory')
+  return inventory
 }
 
 function localPins(rows) {
@@ -44,9 +43,10 @@ function localPins(rows) {
   return pins
 }
 
-export function pluginArchives(kit, rows = inventoryRows(kit)) {
+export function pluginArchives(kit, inventory = inventoryOf(kit)) {
   const files = new Map()
-  const pins = localPins(rows)
+  // Migration records no longer reserve archive paths in the source tree.
+  const pins = localPins(inventory.plugins)
   for (const dir of [join(kit, 'plugins'), outputDir(kit)]) {
     if (!existsSync(dir)) continue
     if (!lstatSync(dir).isDirectory()) throw Error('invalid archive directory: ' + dir)
@@ -67,15 +67,15 @@ export function pluginArchives(kit, rows = inventoryRows(kit)) {
 
 // Refuse ambiguous installs before handing paths to pnpm.
 export function installationArchives(kit) {
-  const rows = inventoryRows(kit)
-  const files = pluginArchives(kit, rows)
+  const inventory = inventoryOf(kit)
+  const files = pluginArchives(kit, inventory)
   const packages = new Set()
   for (const name of files.keys()) {
     const prefix = name.replace(/-\d+\.\d+\.\d+[^/]*\.tgz$/, '')
     if (packages.has(prefix)) throw Error('multiple versions of ' + prefix)
     packages.add(prefix)
   }
-  for (const { tarballPrefix } of rows) {
+  for (const { tarballPrefix } of inventory.plugins) {
     if (!packages.delete(tarballPrefix)) throw Error('missing current archive for ' + tarballPrefix)
   }
   if (packages.size) throw Error('unregistered plugin archive: ' + [...packages].join(', '))

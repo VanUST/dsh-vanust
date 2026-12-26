@@ -49,7 +49,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { createService } from '../plugins/analysis/analysis.mjs'
+import { createService } from './ledger/analysis/store.mjs'
 
 const REVISION_STAMP = '2026-12-02'
 const CLOSED_TASK_STATUSES = new Set(['done', 'cancelled'])

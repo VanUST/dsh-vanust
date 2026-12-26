@@ -5,16 +5,16 @@ Behavior: runMutation copies the workspace, applies the mutation there, runs the
   tree is untouched. mutationProjection counts measured cases and cases whose last break was missed.
 Fails when: the mutation runs in the working tree, a green case is called caught, or the projection
   reports an opinion instead of the stored measurement.
-Production path: plugins/test-cases/lib/mutation.mjs (runMutation); plugins/test-cases/test-cases.mjs
-  (case_mutate); plugins/project-state/lib/views.mjs (mutationProjection, index.mutation).
+Production path: scripts/ledger/test-cases/lib/mutation.mjs (runMutation); scripts/ledger/test-cases/lib/acceptance.mjs
+  (case_mutate); scripts/ledger/project-state/lib/views.mjs (mutationProjection, index.mutation).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { runMutation } from '../../plugins/test-cases/lib/mutation.mjs'
-import { mutationProjection, renderIndex } from '../../plugins/project-state/lib/views.mjs'
+import { runMutation } from '../../scripts/ledger/test-cases/lib/mutation.mjs'
+import { mutationProjection, renderIndex } from '../../scripts/ledger/project-state/lib/views.mjs'
 
 function workspace() {
   const dir = mkdtempSync(join(tmpdir(), 'e4-ws-'))

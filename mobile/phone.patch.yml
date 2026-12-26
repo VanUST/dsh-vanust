@@ -1,0 +1,4 @@
+# Extra layer: dsh web --patch ./mobile/phone.patch.yml
+- insert:
+    - id: phone-access
+      name: ./plugin.mjs

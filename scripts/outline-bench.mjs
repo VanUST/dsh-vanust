@@ -34,17 +34,15 @@ const flag = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 
 const bin = flag('--bin') ?? process.env.OUTLINE_BIN ?? 'code-skeleton-mcp'
 
 const DEFAULT_FILES = [
-  'plugins/taskboard/taskboard.mjs',
-  'plugins/test-cases/test-cases.mjs',
-  'plugins/project-state/lib/core.mjs',
-  'plugins/orchestrator/orchestrator.mjs',
-  'plugins/analysis/analysis.mjs',
-  'plugins/designmap/src/pages.mjs',
+  'scripts/ledger/taskboard/service.mjs',
+  'scripts/ledger/test-cases/lib/runner.mjs',
+  'scripts/ledger/project-state/lib/core.mjs',
+  'scripts/ledger/analysis/store.mjs',
   'plugins/tool-families/tool-families.mjs',
   'plugins/outline/outline.mjs',
   'scripts/provision-tools.mjs',
-  'plugins/designmap/client.js',
-  'plugins/project-state-panel/client.js',
+  'plugins/workspace-plan/client.js',
+  'mobile/client.js',
 ]
 const explicit = argv.filter((arg, index) => !arg.startsWith('--') && argv[index - 1] !== '--bin')
 const files = explicit.length > 0 ? explicit : DEFAULT_FILES
