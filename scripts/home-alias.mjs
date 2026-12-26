@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 /**
- * Keep an old installation's home visible at the harness default ~/.dsh.
+ * PURPOSE
+ *   Keep an old installation's home visible at the harness default ~/.dsh.
+ * INPUTS
+ *   --check (default) or --apply; DSH_HOME and the user home from the environment.
+ * OUTPUTS
+ *   The alias plan or the created link; an existing ~/.dsh is never replaced.
+ * KEYWORDS
+ *   home alias, legacy home, junction, symlink, DSH_HOME
  *
  * The harness resolves its home as $DSH_HOME else ~/.dsh. An old machine has its
  * profiles, sessions and storages/workspace.json in the legacy ~/.npm/dsh. When

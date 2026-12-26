@@ -1,8 +1,12 @@
 /**
- * PURPOSE: keep the measured Web fixes across reinstalls of the supported DSH build.
- * INPUTS: --check (default), --apply or --restore, optional --port and --json.
- * OUTPUTS: JSON status. No profile/session changes. Only known assets may change.
- * KEYWORDS: Web, typing, file navigator, spinner, shimmer, kit-update
+ * PURPOSE
+ *   Keep the measured Web fixes across reinstalls of the supported DSH build.
+ * INPUTS
+ *   --check (default), --apply or --restore, optional --port and --json.
+ * OUTPUTS
+ *   JSON status. No profile/session changes. Only known assets may change.
+ * KEYWORDS
+ *   web, typing, file navigator, spinner, shimmer, kit-update
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
