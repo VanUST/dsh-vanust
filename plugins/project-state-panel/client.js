@@ -234,6 +234,95 @@ function planV2Problem(value) {
   if (value.groups !== void 0 && !Array.isArray(value.groups)) return 'plan.json has no groups array';
   return null;
 }
+function graphTone(status) {
+  const key = String(status ?? '');
+  if (key === 'proven' || key === 'verified' || key === 'done' || key === 'passing') return 'ok';
+  if (key === 'violated' || key === 'failed' || key === 'failing' || key === 'blocked' || key === 'cancelled') return 'bad';
+  if (key === 'deferred' || key === 'stale' || key === 'flaky' || key === 'review' || key === 'active') return 'warn';
+  if (key === 'withdrawn' || key === 'superseded' || key === 'dropped' || key === 'retired') return 'muted';
+  return 'info';
+}
+function buildPlanGraph({ initiatives = [], rows = [], tasks = [], cases = [] } = {}) {
+  const nodes = [];
+  const edges = [];
+  const byKey = /* @__PURE__ */ new Map();
+  const add = (kind, sourceKey, id, label, extra = {}) => {
+    const key = kind + ':' + String(sourceKey);
+    if (byKey.has(key)) return key;
+    const node = { key, kind, id: String(id ?? ''), title: String(label ?? id ?? ''), ...extra };
+    byKey.set(key, node);
+    nodes.push(node);
+    return key;
+  };
+  const edge = (from, to) => {
+    if (from !== void 0 && to !== void 0 && from !== to && !edges.some((entry) => entry.from === from && entry.to === to)) edges.push({ from, to });
+  };
+  const planKeys = /* @__PURE__ */ new Map();
+  for (const initiative of Array.isArray(initiatives) ? initiatives : []) {
+    const id = String(initiative?.id ?? '');
+    if (id !== '') planKeys.set(id, add('plan', id, id, initiative?.title ?? id, { status: String(initiative?.status ?? '') }));
+  }
+  const rowKeys = /* @__PURE__ */ new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const id = String(row?.id ?? '');
+    if (id === '') continue;
+    const sourceKey = String(row?.key ?? id);
+    const planId = String(row?.initiative ?? '');
+    if (planId !== '' && !planKeys.has(planId)) planKeys.set(planId, add('plan', planId, planId, planId, { status: 'ready' }));
+    const key = add('req', sourceKey, id, row?.title ?? row?.text ?? id, {
+      status: String(row?.status ?? ''),
+      draft: row?.draft === true,
+      proofLabel: row?.proofLabel ? String(row.proofLabel) : ''
+    });
+    rowKeys.set(String(row?.id ?? ''), key);
+    if (planId !== '') edge(planKeys.get(planId), key);
+  }
+  for (const task of Array.isArray(tasks) ? tasks : []) {
+    const id = String(task?.id ?? '');
+    if (id === '') continue;
+    const key = add('task', id, id, task?.title ?? id, { status: String(task?.status ?? '') });
+    const linked = Array.isArray(task?.reqIds) && task.reqIds.length > 0 ? task.reqIds : task?.reqId ? [task.reqId] : [];
+    for (const reqId of linked) {
+      const target = rowKeys.get(String(reqId));
+      if (target !== void 0) edge(target, key);
+    }
+  }
+  for (const row of Array.isArray(cases) ? cases : []) {
+    const id = String(row?.id ?? '');
+    if (id === '') continue;
+    const key = add('case', id, id, row?.title ?? id, { status: String(row?.status ?? '') });
+    const reqId = String(row?.reqId ?? '');
+    if (reqId !== '' && rowKeys.has(reqId)) edge(rowKeys.get(reqId), key);
+  }
+  return { nodes, edges };
+}
+function wrapTitle(text, limit = 28) {
+  const words2 = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const word of words2) {
+    const next = line === '' ? word : line + ' ' + word;
+    if (next.length <= limit) {
+      line = next;
+      continue;
+    }
+    if (line !== '') lines.push(line);
+    line = word.length > limit ? word.slice(0, limit - 1) + '…' : word;
+  }
+  if (line !== '') lines.push(line);
+  if (lines.length === 0) return [''];
+  if (lines.length <= 2) return lines;
+  return [lines[0], lines[1].slice(0, limit - 1) + '…'];
+}
+function planRequirements(item) {
+  const entries = Array.isArray(item?.requirements) ? item.requirements : [];
+  return entries.map((entry) => typeof entry === 'string' ? { id: entry, title: entry, status: '' } : entry).filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string' && entry.id !== '');
+}
+function requirementProgress(item) {
+  const reqs = planRequirements(item);
+  const proven = reqs.filter((req) => String(req.status ?? '') === 'proven').length;
+  return { proven, total: reqs.length };
+}
 
 // src/store/projection.mjs
 var shortDate;
@@ -4083,86 +4172,6 @@ function useNarrow(maxWidth = 760) {
   }, [query]);
   return narrow;
 }
-function graphTone(status) {
-  const key = String(status ?? '');
-  if (key === 'proven' || key === 'verified' || key === 'done' || key === 'passing') return 'ok';
-  if (key === 'violated' || key === 'failed' || key === 'failing' || key === 'blocked' || key === 'cancelled') return 'bad';
-  if (key === 'deferred' || key === 'stale' || key === 'flaky' || key === 'review' || key === 'active') return 'warn';
-  if (key === 'withdrawn' || key === 'superseded' || key === 'dropped' || key === 'retired') return 'muted';
-  return 'info';
-}
-function buildPlanGraph({ initiatives = [], rows = [], tasks = [], cases = [] } = {}) {
-  const nodes = [];
-  const edges = [];
-  const byKey = /* @__PURE__ */ new Map();
-  const add = (kind, sourceKey, id, label, extra = {}) => {
-    const key = kind + ':' + String(sourceKey);
-    if (byKey.has(key)) return key;
-    const node = { key, kind, id: String(id ?? ''), title: String(label ?? id ?? ''), ...extra };
-    byKey.set(key, node);
-    nodes.push(node);
-    return key;
-  };
-  const edge = (from, to) => {
-    if (from !== void 0 && to !== void 0 && from !== to && !edges.some((entry) => entry.from === from && entry.to === to)) edges.push({ from, to });
-  };
-  const planKeys = /* @__PURE__ */ new Map();
-  for (const initiative of Array.isArray(initiatives) ? initiatives : []) {
-    const id = String(initiative?.id ?? '');
-    if (id !== '') planKeys.set(id, add('plan', id, id, initiative?.title ?? id, { status: String(initiative?.status ?? '') }));
-  }
-  const rowKeys = /* @__PURE__ */ new Map();
-  for (const row of Array.isArray(rows) ? rows : []) {
-    const id = String(row?.id ?? '');
-    if (id === '') continue;
-    const sourceKey = String(row?.key ?? id);
-    const planId = String(row?.initiative ?? '');
-    if (planId !== '' && !planKeys.has(planId)) planKeys.set(planId, add('plan', planId, planId, planId, { status: 'ready' }));
-    const key = add('req', sourceKey, id, row?.title ?? row?.text ?? id, {
-      status: String(row?.status ?? ''),
-      draft: row?.draft === true,
-      proofLabel: row?.proofLabel ? String(row.proofLabel) : ''
-    });
-    rowKeys.set(String(row?.id ?? ''), key);
-    if (planId !== '') edge(planKeys.get(planId), key);
-  }
-  for (const task of Array.isArray(tasks) ? tasks : []) {
-    const id = String(task?.id ?? '');
-    if (id === '') continue;
-    const key = add('task', id, id, task?.title ?? id, { status: String(task?.status ?? '') });
-    const linked = Array.isArray(task?.reqIds) && task.reqIds.length > 0 ? task.reqIds : task?.reqId ? [task.reqId] : [];
-    for (const reqId of linked) {
-      const target = rowKeys.get(String(reqId));
-      if (target !== void 0) edge(target, key);
-    }
-  }
-  for (const row of Array.isArray(cases) ? cases : []) {
-    const id = String(row?.id ?? '');
-    if (id === '') continue;
-    const key = add('case', id, id, row?.title ?? id, { status: String(row?.status ?? '') });
-    const reqId = String(row?.reqId ?? '');
-    if (reqId !== '' && rowKeys.has(reqId)) edge(rowKeys.get(reqId), key);
-  }
-  return { nodes, edges };
-}
-function wrapTitle(text, limit = 28) {
-  const words2 = String(text ?? '').trim().split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = '';
-  for (const word of words2) {
-    const next = line === '' ? word : line + ' ' + word;
-    if (next.length <= limit) {
-      line = next;
-      continue;
-    }
-    if (line !== '') lines.push(line);
-    line = word.length > limit ? word.slice(0, limit - 1) + '…' : word;
-  }
-  if (line !== '') lines.push(line);
-  if (lines.length === 0) return [''];
-  if (lines.length <= 2) return lines;
-  return [lines[0], lines[1].slice(0, limit - 1) + '…'];
-}
 var GRAPH_SHAPES = { plan: { rx: 12, colour: 'var(--ps-accent)' }, req: { rx: 4, colour: '#FFB020' }, case: { rx: 12, colour: '#A3E635' }, task: { rx: 6, colour: '#38BDF8' } };
 function PlanGraph({ initiatives = [], rows = [], tasks = [], cases = [], onOpenRequirement, onOpenMode }) {
   const [selected, setSelected] = useState(null);
@@ -4342,15 +4351,6 @@ function PlanGraph({ initiatives = [], rows = [], tasks = [], cases = [], onOpen
       );
     })()
   );
-}
-function planRequirements(item) {
-  const entries = Array.isArray(item?.requirements) ? item.requirements : [];
-  return entries.map((entry) => typeof entry === 'string' ? { id: entry, title: entry, status: '' } : entry).filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string' && entry.id !== '');
-}
-function requirementProgress(item) {
-  const reqs = planRequirements(item);
-  const proven = reqs.filter((req) => String(req.status ?? '') === 'proven').length;
-  return { proven, total: reqs.length };
 }
 function PlanDetail({ item, onClose, history, reviews, reviewSummary }) {
   const closeRef = useRef(null);

@@ -38,7 +38,6 @@ export function EntityLinks({ kind, id, filter, data, analysisLinks, node, onOpe
         : h('p', { className: 'muted' }, h(Gap, { onClick: () => onOpenMode('trace', req.id) }, 'no test'), ' No test proves this requirement yet.'),
     ))
   }
-
   if (task !== null) {
     sections.push(h('div', { className: 'ps-sec', key: 'req' },
       h('h3', null, 'Requirement'),

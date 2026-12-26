@@ -3,7 +3,8 @@
    SVG, narrow screens get the list fallback from PlanMode. Nothing is derived here that the
    projections do not carry: an edge exists only where a row names the linked id. */
 import { h, useEffect, useRef, useState } from './core.mjs'
-import { clampTitle, orderedPlanItems, planWindow } from './plan-window.mjs'
+import { buildPlanGraph, clampTitle, graphTone, orderedPlanItems, planRequirements, planWindow, requirementProgress, wrapTitle } from './plan-window.mjs'
+export { buildPlanGraph, graphTone } from './plan-window.mjs'
 import { HistoryReview } from './entity-history.mjs'
 
 export const GRAPH_KINDS = ['plan', 'req', 'case', 'task']
@@ -26,90 +27,6 @@ export function useNarrow(maxWidth = 760) {
     return () => { if (typeof media.removeEventListener === 'function') media.removeEventListener('change', change) }
   }, [query])
   return narrow
-}
-
-export function graphTone(status) {
-  const key = String(status ?? '')
-  if (key === 'proven' || key === 'verified' || key === 'done' || key === 'passing') return 'ok'
-  if (key === 'violated' || key === 'failed' || key === 'failing' || key === 'blocked' || key === 'cancelled') return 'bad'
-  if (key === 'deferred' || key === 'stale' || key === 'flaky' || key === 'review' || key === 'active') return 'warn'
-  if (key === 'withdrawn' || key === 'superseded' || key === 'dropped' || key === 'retired') return 'muted'
-  return 'info'
-}
-
-/**
- * Build the nodes and edges from the rows the screen already has. A node key is kind:source-key;
- * an edge is added only for a link the rows name, never for a guessed relationship.
- */
-export function buildPlanGraph({ initiatives = [], rows = [], tasks = [], cases = [] } = {}) {
-  const nodes = []
-  const edges = []
-  const byKey = new Map()
-  const add = (kind, sourceKey, id, label, extra = {}) => {
-    const key = kind + ':' + String(sourceKey)
-    if (byKey.has(key)) return key
-    const node = { key, kind, id: String(id ?? ''), title: String(label ?? id ?? ''), ...extra }
-    byKey.set(key, node)
-    nodes.push(node)
-    return key
-  }
-  const edge = (from, to) => {
-    if (from !== undefined && to !== undefined && from !== to && !edges.some((entry) => entry.from === from && entry.to === to)) edges.push({ from, to })
-  }
-  const planKeys = new Map()
-  for (const initiative of Array.isArray(initiatives) ? initiatives : []) {
-    const id = String(initiative?.id ?? '')
-    if (id !== '') planKeys.set(id, add('plan', id, id, initiative?.title ?? id, { status: String(initiative?.status ?? '') }))
-  }
-  const rowKeys = new Map()
-  for (const row of Array.isArray(rows) ? rows : []) {
-    const id = String(row?.id ?? '')
-    if (id === '') continue
-    const sourceKey = String(row?.key ?? id)
-    const planId = String(row?.initiative ?? '')
-    if (planId !== '' && !planKeys.has(planId)) planKeys.set(planId, add('plan', planId, planId, planId, { status: 'ready' }))
-    const key = add('req', sourceKey, id, row?.title ?? row?.text ?? id, {
-      status: String(row?.status ?? ''),
-      draft: row?.draft === true,
-      proofLabel: row?.proofLabel ? String(row.proofLabel) : '',
-    })
-    rowKeys.set(String(row?.id ?? ''), key)
-    if (planId !== '') edge(planKeys.get(planId), key)
-  }
-  for (const task of Array.isArray(tasks) ? tasks : []) {
-    const id = String(task?.id ?? '')
-    if (id === '') continue
-    const key = add('task', id, id, task?.title ?? id, { status: String(task?.status ?? '') })
-    const linked = Array.isArray(task?.reqIds) && task.reqIds.length > 0 ? task.reqIds : (task?.reqId ? [task.reqId] : [])
-    for (const reqId of linked) {
-      const target = rowKeys.get(String(reqId))
-      if (target !== undefined) edge(target, key)
-    }
-  }
-  for (const row of Array.isArray(cases) ? cases : []) {
-    const id = String(row?.id ?? '')
-    if (id === '') continue
-    const key = add('case', id, id, row?.title ?? id, { status: String(row?.status ?? '') })
-    const reqId = String(row?.reqId ?? '')
-    if (reqId !== '' && rowKeys.has(reqId)) edge(rowKeys.get(reqId), key)
-  }
-  return { nodes, edges }
-}
-
-function wrapTitle(text, limit = 28) {
-  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean)
-  const lines = []
-  let line = ''
-  for (const word of words) {
-    const next = line === '' ? word : line + ' ' + word
-    if (next.length <= limit) { line = next; continue }
-    if (line !== '') lines.push(line)
-    line = word.length > limit ? word.slice(0, limit - 1) + '…' : word
-  }
-  if (line !== '') lines.push(line)
-  if (lines.length === 0) return ['']
-  if (lines.length <= 2) return lines
-  return [lines[0], lines[1].slice(0, limit - 1) + '…']
 }
 
 const GRAPH_SHAPES = { plan: { rx: 12, colour: 'var(--ps-accent)' }, req: { rx: 4, colour: '#FFB020' }, case: { rx: 12, colour: '#A3E635' }, task: { rx: 6, colour: '#38BDF8' } }
@@ -267,18 +184,6 @@ export function PlanGraph({ initiatives = [], rows = [], tasks = [], cases = [],
               : null)
         })(),
   )
-}
-
-function planRequirements(item) {
-  const entries = Array.isArray(item?.requirements) ? item.requirements : []
-  return entries.map((entry) => (typeof entry === 'string' ? { id: entry, title: entry, status: '' } : entry))
-    .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string' && entry.id !== '')
-}
-
-function requirementProgress(item) {
-  const reqs = planRequirements(item)
-  const proven = reqs.filter((req) => String(req.status ?? '') === 'proven').length
-  return { proven, total: reqs.length }
 }
 
 /**
