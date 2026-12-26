@@ -630,7 +630,7 @@
   "scripts/usage/report.mjs": 352,
   "scripts/waiver-proof.mjs": 127,
   "tests/acceptance-draw-removed.test.mjs": 46,
-  "tests/acceptance-file-size.test.mjs": 51,
+  "tests/acceptance-file-size.test.mjs": 54,
   "tests/acceptance-nav-gate-scope.test.mjs": 59,
   "tests/acceptance-nav-orchestrator-panel.test.mjs": 65,
   "tests/acceptance-nav-source-size.test.mjs": 58,
