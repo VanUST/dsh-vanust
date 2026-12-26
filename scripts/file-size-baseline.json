@@ -513,7 +513,7 @@
   "scripts/lib/installer-steps.mjs": 118,
   "scripts/lib/kit-update/core.mjs": 205,
   "scripts/lib/kit-update/harness.mjs": 325,
-  "scripts/lib/kit-update/inventory.mjs": 328,
+  "scripts/lib/kit-update/inventory.mjs": 330,
   "scripts/lib/kit-update/main.mjs": 467,
   "scripts/lib/kit-update/plugin-plan.mjs": 141,
   "scripts/lib/kit-update/plugins.mjs": 199,

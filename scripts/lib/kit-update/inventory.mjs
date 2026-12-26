@@ -272,7 +272,9 @@ function installFiles({ items, home, profile }) {
     // declares no dependencies; copying it over the profile's own manifest erases the installed
     // plugin set, so the drift check that follows sees an empty profile and every apply widens to
     // all plugins. pnpm writes this file itself when it adds or removes a package.
-    if (/(^|\/)package\.json$/.test(item.dst)) {
+    // item.dst is a host path: on Windows join() writes backslashes, so the separator must
+    // accept both forms or the profile manifest is overwritten and the installed pins are lost.
+    if (/(^|[\\/])package\.json$/.test(item.dst)) {
       log('files.manifest-kept', { path: item.dst, reason: 'pnpm owns the profile manifest' })
       continue
     }
