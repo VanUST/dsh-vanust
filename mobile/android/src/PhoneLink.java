@@ -75,7 +75,8 @@ public final class PhoneLink {
             KeyPairGenerator gen = KeyPairGenerator.getInstance("EC","AndroidKeyStore");
             gen.initialize(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_SIGN)
                 .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
-                .setDigests(KeyProperties.DIGEST_SHA256).build());
+                // Conscrypt hashes the TLS transcript itself, then asks Keystore to sign that digest.
+                .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE).build());
             gen.generateKeyPair();
         }
         return hex(MessageDigest.getInstance("SHA-256").digest(ks.getCertificate(alias).getEncoded()))

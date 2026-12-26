@@ -1503,6 +1503,110 @@
       "next": "Отправить main в origin без переписывания истории. Linux: синтаксис Bash, не полный запуск. Владельцу host-kit: README:12 ещё ссылается на прежние точки входа. Применение перехода отдельно, без перезапуска харнесса.",
       "build": "Индекс 1498dbc24011 на d8f893fd перед записью результата",
       "evidence": "make verify с зависимостями DSH: 0. В чистом экспорте поставка 24/24. Журнал 23/23, выборка тестировщика 26/26. node --test: 505 прошли, 7 пропущены, 6 ошибок запуска Windows также на d8f893fd. git diff --cached --check: 0."
+    },
+    {
+      "id": "phone-v7-qr-android15",
+      "work": "phone-design",
+      "op": "progress",
+      "at": "2026-12-26T21:21:28.557Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-v7-installed"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец: «связка телефона и пк по куаркоду не работает», «ПК не подтвердил подключение пишет». На подключённом Android 15 в журнале приложения 0.4 при привязке Conscrypt получает INCOMPATIBLE_DIGEST в хранилище ключей. ПК в Tailscale отвечает. Привязка не завершена.",
+      "next": "Исправить создание ключа для подписи TLS в APK, сверить подпись сборки, установить обновлением без сброса. Подтверждение на ПК остаётся за владельцем. VPN и харнесс не переключать."
+    },
+    {
+      "id": "phone-v7-qr-android15-installed",
+      "work": "phone-design",
+      "op": "progress",
+      "at": "2026-12-26T21:23:22.240Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-v7-qr-android15"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "В работе",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Исправил создание ключа телефона для системной подписи TLS. На подключённом Android 15 обновил APK с 0.4 до 0.5 через adb install -r, код 0. Подпись совпала с прежней, SHA-256 установленного файла 478CF9001C05E8FF62DB752E58981D16566FA755E7919419755AC2CEBD1A8E1F. Харнесс не перезапускал. Настройки VPN и привязки не менял.",
+      "next": "Владельцу: запросить новый QR-код на ПК, отсканировать и ввести восемь символов с телефона на ПК. Перепроверить появление ПК в списке и открытие сессии. Привязка пока не проверена."
+    },
+    {
+      "id": "halt:phone-v7-qr-android15-installed",
+      "work": "phone-design",
+      "op": "pause",
+      "at": "2026-12-26T21:25:29.521Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "parents": [
+        "phone-v7-qr-android15-installed"
+      ],
+      "type": "stop",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Прервано",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Ход прерван. Перед продолжением проверьте состояние работы.",
+      "next": "Владельцу: запросить новый QR-код на ПК, отсканировать и ввести восемь символов с телефона на ПК. Перепроверить появление ПК в списке и открытие сессии. Привязка пока не проверена."
+    },
+    {
+      "id": "phone-v7-qr-android15-push",
+      "work": "phone-design",
+      "op": "resume",
+      "at": "2026-12-26T21:26:28.101Z",
+      "requirement": "PHONE-DESIGN",
+      "version": "7",
+      "conditions": "e369d68cd3bcf0e3e58dc8729480bccae43cb335a581dd03892e3652521345f0",
+      "request": {
+        "id": "470726fa-3dcf-4897-b573-3f00d50d5cf1",
+        "seq": 12673
+      },
+      "parents": [
+        "halt:phone-v7-qr-android15-installed"
+      ],
+      "type": "task",
+      "title": "Сравнить варианты удалённой работы с телефона",
+      "status": "Продолжено",
+      "session": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+      "agent": {
+        "id": "session-3b3c1de3-0b7e-4d71-b658-ef873f29f08a",
+        "role": "architect",
+        "model": "gpt-6.3-astra",
+        "provider": "openai-codex",
+        "effort": "xhigh"
+      },
+      "detail": "Владелец после обновления: «Вроде работает», «Запуши изменения». Тестировщик независимо сверил подпись и установку версии 0.5, проверил исправление в APK. Вход в чат и отзыв доступа отдельно не проверены.",
+      "next": "Отправить в origin/main только исправление Android 0.5 и записи журнала об этой работе. Не включать данные телефона и локальную сборку."
     }
   ]
 }
