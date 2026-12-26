@@ -93,6 +93,7 @@ test('the debt projection carries the Analysis Record answer and no computed age
     lastTracedClosure: { taskId: 'TASK-9', initiative: 'alpha', requirementId: 'FR9', at: '2026-01-03T00:00:00.000Z', proved: false },
   }
   const state = createStateService({ cwd, now: clock, debtSource: () => debt })
+  await state.ready
   await state.regenerateViews()
   const index = JSON.parse(await readFile(join(cwd, 'state', 'views', 'index.json'), 'utf8'))
   assert.equal(index.debt.count, 11)

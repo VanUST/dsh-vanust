@@ -7,8 +7,7 @@ Production path: scripts/lib/plan/intake.mjs, plugins/analysis/lib/analysis-docu
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { chmodSync } from 'node:fs'
-import { mkdtemp, mkdir, readFile, readdir } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createService } from '../store.mjs'
@@ -300,14 +299,16 @@ reason: documented case
 `
   const preview = await service.documentIntake(cwd, { action: 'preview', text: doc })
   const caseDir = join(cwd, 'docs', 'cases')
-  chmodSync(caseDir, 0o555)
+  // A directory where the case file would be refuses the write on every platform; chmod 0o555
+  // does not stop writes on Windows.
+  await mkdir(join(caseDir, 'case-retry.json'), { recursive: true })
   let failed
   try {
     failed = await service.documentIntake(cwd, { action: 'commit', text: doc, expectedRev: preview.rev, documentHash: preview.documentHash, operationId: 'op-changed', by: 'human' })
   } catch (error) {
     failed = { ok: false, code: 'write_failed', message: error instanceof Error ? error.message : String(error) }
   }
-  chmodSync(caseDir, 0o755)
+  await rm(join(caseDir, 'case-retry.json'), { recursive: true, force: true })
   const afterFail = JSON.parse(await readFile(join(cwd, 'docs', 'analysis', INIT + '.json'), 'utf8'))
   assert.equal(afterFail.requirements.find((row) => row.id === 'R-OLD')?.draft, true, 'the changed requirement is a draft before consent')
   assert.equal((afterFail.consentOperations ?? []).some((op) => op.id === 'op-changed'), false, 'no completed operation on failure')

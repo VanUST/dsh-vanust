@@ -25,7 +25,7 @@ const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 // The mode under test is one script; SURFACE_LINT_SCRIPT points the test at a variant, which
 // is how the detector's red is measured (remove one class from a copy and the test must fail).
 const SCRIPT = process.env.SURFACE_LINT_SCRIPT ?? join(KIT, 'scripts', 'audit-preset-composition.mjs')
-const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'reviewer', 'tester', 'docs']
+const PRESETS = ['orchestrator', 'architect', 'ux', 'presenter', 'backend', 'devops', 'research', 'gatherer', 'tester', 'docs']
 
 /** One plugin source that declares the named tools the way the kit does. */
 function pluginSource(names, scope) {

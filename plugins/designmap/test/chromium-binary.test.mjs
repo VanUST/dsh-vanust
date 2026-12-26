@@ -9,7 +9,7 @@ Production path: plugins/designmap/src/excalidraw-render.mjs (chromiumBinary).
 */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { win32 } from 'node:path'
+import { join, win32 } from 'node:path'
 import { chromiumBinary } from '../src/excalidraw-render.mjs'
 
 test('Windows resolves chrome-win64/chrome.exe and falls back to chrome-win/chrome.exe', () => {
@@ -37,10 +37,11 @@ test('Windows resolves chrome-win64/chrome.exe and falls back to chrome-win/chro
 
 test('macOS resolves Chromium.app under chrome-mac* and Linux keeps chrome-linux64/chrome', () => {
   const home = '/Users/me'
-  const root = '/Users/me/Library/Caches/ms-playwright'
-  const mac = '/Users/me/Library/Caches/ms-playwright/chromium-1200/chrome-mac-arm64/Chromium.app/Contents/MacOS/Chromium'
-  const entries = new Map([[root, ['chromium-1200']], [root + '/chromium-1200', ['chrome-mac-arm64']]])
+  const root = join(home, 'Library', 'Caches', 'ms-playwright')
+  const mac = join(root, 'chromium-1200', 'chrome-mac-arm64', 'Chromium.app', 'Contents', 'MacOS', 'Chromium')
+  const entries = new Map([[root, ['chromium-1200']], [join(root, 'chromium-1200'), ['chrome-mac-arm64']]])
   assert.equal(chromiumBinary({ platform: 'darwin', home, exists: (path) => path === root || path === mac, readdir: (path) => entries.get(path) ?? [] }), mac)
-  const linux = '/home/me/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome'
-  assert.equal(chromiumBinary({ platform: 'linux', home: '/home/me', exists: (path) => path === '/home/me/.cache/ms-playwright' || path === linux, readdir: (path) => path.endsWith('chromium-1200') ? [] : ['chromium-1200'] }), linux)
+  const linuxRoot = join('/home/me', '.cache', 'ms-playwright')
+  const linux = join(linuxRoot, 'chromium-1200', 'chrome-linux64', 'chrome')
+  assert.equal(chromiumBinary({ platform: 'linux', home: '/home/me', exists: (path) => path === linuxRoot || path === linux, readdir: (path) => path.endsWith('chromium-1200') ? [] : ['chromium-1200'] }), linux)
 })

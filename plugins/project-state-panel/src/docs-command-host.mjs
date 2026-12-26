@@ -1,6 +1,6 @@
 /* The host-side /docs-register command: registration writes one row to docs/INDEX.md. Clipboard and overview belong to the state core /docs command. */
 import { statSync, readFileSync, writeFileSync } from 'node:fs'
-import { isAbsolute, join, normalize } from 'node:path'
+import { isAbsolute, join, posix } from 'node:path'
 
 const DOC_TYPES = ['справочник', 'решение', 'доменный', 'проекция', 'реестр', 'эфемерное']
 const REGISTRY = 'docs/INDEX.md'
@@ -36,7 +36,7 @@ export function registerDocsCommand(ctx) {
       if (!isHuman(invocation)) return refuse('human_origin_required', 'the document registry is the owner\'s; an agent-origin call writes nothing')
       const relative = String(op.path ?? '').trim()
       if (relative === '' || relative.includes('\0') || isAbsolute(relative) || relative.includes('\\')) return refuse('path_invalid', 'path must be workspace-relative')
-      const clean = normalize(relative)
+      const clean = posix.normalize(relative)
       if (clean === '..' || clean.startsWith('..' + '/') || clean.split('/').includes('..')) return refuse('path_invalid', 'path must stay inside the workspace')
       let stat
       try {
